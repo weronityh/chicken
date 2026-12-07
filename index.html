@@ -1010,8 +1010,17 @@
 /* ===== THE DOG HOUSE ===== */
 #doghouseScreen {
     position: fixed; inset: 0; overflow-y: auto;
-    background: radial-gradient(circle at 50% 30%, #3d220f 0%, #1a100a 60%, #0d0805 100%);
+    background:
+    linear-gradient(180deg, rgba(8, 14, 20, 0.30) 0%, rgba(6, 10, 16, 0.12) 42%, rgba(4, 8, 12, 0.60) 100%),
+    url('bg-doghouse.jpg') center center / cover no-repeat #0d0805;
     color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+        @media (max-width: 760px) {
+    #doghouseScreen {
+        background-image:
+            linear-gradient(180deg, rgba(8, 14, 20, 0.30) 0%, rgba(6, 10, 16, 0.12) 42%, rgba(4, 8, 12, 0.60) 100%),
+            url('bg-doghouse-portrait.jpg');
+    }
 }
 #doghouseScreen .dh-app { display: flex; flex-direction: column; min-height: 100dvh; }
 #doghouseScreen .dh-top-bar {
@@ -1837,14 +1846,17 @@ const DH_PAYLINES = [
     [{c:0,r:2},{c:1,r:1},{c:2,r:0},{c:3,r:1},{c:4,r:2}]
 ];
 const DH_SYMBOLS = [
-    { id: 'rottweiler', fallback: '🐕‍🦺', p3: 2.1, p4: 6.2, p5: 30.0 },
-    { id: 'shitzu',     fallback: '🐕',   p3: 1.5, p4: 4.1, p5: 20.5 },
-    { id: 'pug',        fallback: '🦮',   p3: 1.05, p4: 2.5, p5: 12.5 },
-    { id: 'collar',     fallback: '📿',   p3: 0.5, p4: 1.05, p5: 6.2 },
-    { id: 'bone',       fallback: '🦴',   p3: 0.32, p4: 0.78, p5: 4.2 },
-    { id: 'ace',        fallback: '🅰️',   p3: 0.25, p4: 0.5, p5: 2.5 },
-    { id: 'king',       fallback: '🇰',   p3: 0.25, p4: 0.5, p5: 2.5 },
-    { id: 'ten',        fallback: '🔟',   p3: 0.1, p4: 0.25, p5: 1.25 }
+    { id: 'rottweiler', img: 'glavniypes22.png', fallback: '🐕‍🦺' },
+    { id: 'shitzu',     img: 'shitsu.png',       fallback: '🐕'   },
+    { id: 'pug',        img: 'pesorange.jpg',    fallback: '🦮'   },
+    { id: 'dachshund',  img: 'taksa.png',        fallback: '🐩'   },
+    { id: 'collar',     img: 'iiosheinick.png',  fallback: '📿'   },
+    { id: 'bone',       img: 'iikost.png',       fallback: '🦴'   },
+    { id: 'ace',        img: 'iityz.png',        fallback: '🅰️'   },
+    { id: 'king',       img: 'iikorol.png',      fallback: '🇰'   },
+    { id: 'queen',      img: 'iidama.png',       fallback: '🇶'   },
+    { id: 'jack',       img: 'iivolet.png',      fallback: '🇯'   },
+    { id: 'ten',        img: 'iidesyat.png',     fallback: '🔟'   }
 ];
 
 let dhGrid = Array.from({ length: DH_COLS }, () => Array(DH_ROWS).fill(null));
@@ -1872,14 +1884,15 @@ function dhRender() {
             cell.id = `dh-cell-${c}-${r}`;
             const sticky = dhInFreeSpins ? dhStickyWilds[c][r] : null;
             const sym = sticky || dhGrid[c][r];
-            if (sym?.id === 'wild') {
-                if (sticky) cell.classList.add('sticky-wild');
-                cell.innerHTML = `<div class="dh-wild-badge"><span style="font-size:2rem;">🏠</span><span class="dh-wild-mult">x${sym.mult}</span></div>`;
-            } else if (sym?.id === 'scatter') {
-                cell.innerHTML = `<span style="font-size:2.1rem;">🐾</span>`;
-            } else if (sym) {
-                cell.innerHTML = `<span style="font-size:2rem;">${sym.fallback}</span>`;
-            }
+           if (sym?.id === 'wild') {
+             if (sticky) cell.classList.add('sticky-wild');
+             cell.innerHTML = `<div class="dh-wild-badge"><img src="bydkastandart.png" class="dh-wild-img" alt="Wild"><span class="dh-wild-mult">x${sym.mult}</span></div>`;
+         } else if (sym?.id === 'scatter') {
+             cell.innerHTML = `<img src="bonusdoghouselapa.png" class="dh-sym-img" style="object-fit:contain;" alt="Bonus">`;
+         } else if (sym) {
+             const cfg = DH_SYMBOLS.find(x => x.id === sym.id) || sym;
+             cell.innerHTML = `<img src="${cfg.img}" class="dh-sym-img" alt="" onerror="this.outerHTML='<span style=\\'font-size:2rem;\\'>${cfg.fallback || '🐾'}</span>';">`;
+         }
             gridEl.appendChild(cell);
         }
     }
@@ -1907,52 +1920,34 @@ window.spinDogHouse = async () => {
     if (dhSpinning) return;
     dhSpinning = true;
     document.getElementById('dh-spin-btn').disabled = true;
-    for (let c = 0; c < DH_COLS; c++) {
-        for (let r = 0; r < DH_ROWS; r++) {
-            if (dhInFreeSpins && dhStickyWilds[c][r]) continue;
-            dhGrid[c][r] = dhRandSym(c);
-            if (dhInFreeSpins && dhGrid[c][r].id === 'wild') dhStickyWilds[c][r] = { ...dhGrid[c][r] };
+    try {
+        const res = await fetch('https://chicken-api.reghot21.workers.dev/api/doghouse/spin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ initData: window.Telegram?.WebApp?.initData || '', bet: dhCurrentBet })
+        });
+        const d = await res.json();
+        if (!d.ok) {
+            dhAutoActive = false;
+            document.getElementById('dh-auto-btn').style.background = '';
+            return;
         }
-    }
-    dhRender();
-    let totalWin = 0;
-    for (const line of DH_PAYLINES) {
-        const syms = line.map(p => (dhInFreeSpins && dhStickyWilds[p.c][p.r]) || dhGrid[p.c][p.r]);
-        const target = syms.find(s => s && s.id !== 'wild' && s.id !== 'scatter');
-        if (!target) continue;
-        let cnt = 0, wMult = 0;
-        for (const s of syms) {
-            if (s && (s.id === target.id || s.id === 'wild')) { cnt++; if (s.id === 'wild') wMult += s.mult; }
-            else break;
-        }
-        if (cnt >= 3) {
-            const m = cnt === 5 ? target.p5 : (cnt === 4 ? target.p4 : target.p3);
-            totalWin += dhCurrentBet * m * (wMult || 1);
-        }
-    }
-    totalWin = +totalWin.toFixed(2);
-    document.getElementById('dh-hud-win').textContent = totalWin.toFixed(2);
-    if (dhInFreeSpins) {
-        dhFreeSpinsLeft--;
-        dhFreeSpinsTotalWin = +(dhFreeSpinsTotalWin + totalWin).toFixed(2);
+        dhGrid = d.grid;
+        if (d.stickyWilds) dhStickyWilds = d.stickyWilds;
+        dhRender();
+        (d.winCells || []).forEach(k => document.getElementById(`dh-cell-${k}`)?.classList.add('win-pop'));
+        document.getElementById('dh-hud-balance').textContent = d.balance;
+        document.getElementById('balanceVal').textContent = d.balance;
+        document.getElementById('dh-hud-win').textContent = Number(d.win || 0).toFixed(2);
+        dhInFreeSpins = d.freeSpinsLeft > 0;
+        dhFreeSpinsLeft = d.freeSpinsLeft || 0;
+        document.getElementById('dh-fs-banner').classList.toggle('active', dhInFreeSpins);
         document.getElementById('dh-fs-left').textContent = dhFreeSpinsLeft;
-        document.getElementById('dh-fs-total-win').textContent = dhFreeSpinsTotalWin.toFixed(2);
-        if (dhFreeSpinsLeft <= 0) {
-            dhInFreeSpins = false;
-            dhStickyWilds = Array.from({ length: DH_COLS }, () => Array(DH_ROWS).fill(null));
-            document.getElementById('dh-fs-banner').classList.remove('active');
-        }
-    } else {
-        let sc = 0;
-        for (let c = 0; c < DH_COLS; c++) for (let r = 0; r < DH_ROWS; r++) if (dhGrid[c][r]?.id === 'scatter') sc++;
-        if (sc >= 3) {
-            dhInFreeSpins = true; dhFreeSpinsLeft = 10; dhFreeSpinsTotalWin = 0;
-            document.getElementById('dh-fs-banner').classList.add('active');
-        }
+    } finally {
+        dhSpinning = false;
+        document.getElementById('dh-spin-btn').disabled = false;
+        if (dhInFreeSpins || dhAutoActive) setTimeout(() => window.spinDogHouse(), 650);
     }
-    dhSpinning = false;
-    document.getElementById('dh-spin-btn').disabled = false;
-    if (dhInFreeSpins || dhAutoActive) setTimeout(() => window.spinDogHouse(), 650);
 };
 
 for (let c = 0; c < DH_COLS; c++) for (let r = 0; r < DH_ROWS; r++) dhGrid[c][r] = dhRandSym(c);
