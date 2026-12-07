@@ -169,24 +169,18 @@
         .grate-bar { width: 5px; height: 88%; background: #333952; border-radius: 3px; }
         .flames {
             position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
-            width: 110px; height: 95vh; display: none; align-items: flex-end; justify-content: center;
-            pointer-events: none; z-index: 15;
-        }
-        .lane.has-fire .manhole { overflow: visible; }
-        .lane.has-fire .flames { display: flex; }
-        .lane.lost .mult-circle {
-            background: #b8253f; border-color: #ff4d6d; color: #fff;
-            box-shadow: 0 0 22px rgba(255, 77, 79, 0.55), inset 0 0 0 5px #8a182c;
+            width: 168px; height: 100vh; display: none; align-items: flex-end; justify-content: center;
+            pointer-events: none; z-index: 15; overflow: visible;
         }
         .flame-img {
-            width: 115px; height: 100%; object-fit: fill;
+            width: 168px; height: 100%; object-fit: cover;
             transform-origin: bottom center;
             animation: pillarFlicker 0.16s infinite alternate ease-in-out;
-            filter: drop-shadow(0 0 16px rgba(255, 95, 0, 0.85));
+            filter: drop-shadow(0 0 18px rgba(255, 95, 0, 0.9));
         }
         @keyframes pillarFlicker {
-            0% { transform: scaleX(0.95) scaleY(0.97) skewX(-2deg); }
-            100% { transform: scaleX(1.05) scaleY(1.03) skewX(2deg); }
+            0% { transform: scaleX(1.45) scaleY(0.97) skewX(-2deg); }
+            100% { transform: scaleX(1.6) scaleY(1.03) skewX(2deg); }
         }
 
         /* КУРИЦА: БЫСТРЫЙ БЕГ И СМЕРТЬ */
@@ -199,7 +193,7 @@
         .chicken-actor img { width: 104px; height: 114px; object-fit: contain; animation: idleBob 1.8s infinite ease-in-out; }
         .chicken-actor.running img { animation: runScamper 0.11s infinite alternate ease-in-out; }
         .chicken-actor .drumstick {
-            display: none; width: 92px; height: 92px; object-fit: contain;
+            display: none; width: 118px; height: 118px; object-fit: contain;
             filter: drop-shadow(0 6px 12px rgba(0,0,0,0.55));
         }
         .chicken-actor.fried img { animation: chickenDie 0.65s cubic-bezier(0.3, 0.7, 0.4, 1) forwards; }
