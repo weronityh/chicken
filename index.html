@@ -457,6 +457,97 @@
         .menu-divider { height: 1px; background: rgba(255,255,255,0.08); margin: 4px 0; }
         .menu-link { background: none; border: none; color: #e2e6f3; font-size: 14px; font-weight: 600; padding: 8px 2px; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 10px; }
         .menu-link:active { opacity: 0.7; }
+
+        /* ==== GAME FEEL: АНИМАЦИИ И ЧАСТИЦЫ ==== */
+        .arena.shake { animation: arenaShake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+        @keyframes arenaShake {
+            10%, 90% { transform: translate(-1px, 0); }
+            20%, 80% { transform: translate(2px, -1px); }
+            30%, 50%, 70% { transform: translate(-4px, 1px); }
+            40%, 60% { transform: translate(4px, -1px); }
+        }
+
+        .death-flash {
+            position: absolute; inset: 0; z-index: 20; pointer-events: none; opacity: 0;
+            background: radial-gradient(circle at 50% 78%,
+                rgba(255, 225, 130, 0.9) 0%,
+                rgba(255, 100, 0, 0.55) 30%,
+                rgba(255, 30, 0, 0) 68%);
+        }
+        .death-flash.show { animation: deathFlash 0.55s ease-out; }
+        @keyframes deathFlash {
+            0% { opacity: 0; }
+            15% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        .death-stamp {
+            position: absolute; top: 28%; left: 50%; z-index: 26; pointer-events: none;
+            font-size: clamp(34px, 9vw, 52px); font-weight: 900; letter-spacing: 2px;
+            color: #fff; text-shadow: 0 4px 0 #8f1a1f, 0 8px 22px rgba(0,0,0,0.55);
+            transform: translate(-50%, -50%) scale(0.2) rotate(-16deg); opacity: 0;
+            white-space: nowrap;
+        }
+        .death-stamp.show { animation: stampIn 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) forwards; }
+        @keyframes stampIn {
+            0% { transform: translate(-50%, -50%) scale(0.2) rotate(-16deg); opacity: 0; }
+            60% { transform: translate(-50%, -50%) scale(1.12) rotate(-7deg); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1) rotate(-9deg); opacity: 1; }
+        }
+
+        .confetti, .coin, .dust, .float-text { position: absolute; pointer-events: none; z-index: 24; }
+        .confetti {
+            width: 10px; height: 14px; border-radius: 2px; top: -16px;
+            animation: confettiFall 1.25s cubic-bezier(0.2, 0.6, 0.5, 1) forwards;
+        }
+        @keyframes confettiFall {
+            0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+            100% { transform: translate(var(--dx), 110vh) rotate(var(--rot)); opacity: 0.15; }
+        }
+        .coin {
+            top: -22px; font-size: 20px; line-height: 1;
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.4));
+            animation: coinFall 1.15s ease-in forwards;
+        }
+        @keyframes coinFall {
+            0% { transform: translateY(0) rotate(0); opacity: 1; }
+            100% { transform: translate(var(--dx), 92vh) rotate(var(--rot)); opacity: 0; }
+        }
+        .dust {
+            width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.55);
+            animation: dustPuff 0.5s ease-out forwards;
+        }
+        @keyframes dustPuff {
+            0% { transform: scale(0.4) translateY(0); opacity: 0.8; }
+            100% { transform: scale(1.7) translate(var(--dx), -14px); opacity: 0; }
+        }
+        .float-text {
+            font-weight: 900; font-size: 16px; color: #bff7d2; white-space: nowrap;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.65);
+            animation: floatUp 0.8s ease-out forwards;
+        }
+        @keyframes floatUp {
+            0% { transform: translate(-50%, 0) scale(0.7); opacity: 0; }
+            25% { opacity: 1; transform: translate(-50%, -8px) scale(1.05); }
+            100% { transform: translate(-50%, -46px) scale(0.9); opacity: 0; }
+        }
+
+        .play-btn.replay {
+            background: linear-gradient(135deg, #ff8a3d, #ff4d4f);
+            animation: replayPulse 1s ease-in-out infinite;
+        }
+        .play-btn.replay:hover { background: linear-gradient(135deg, #ff9a55, #ff6163); }
+        @keyframes replayPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 110, 60, 0.55); }
+            50% { box-shadow: 0 0 0 9px rgba(255, 110, 60, 0); }
+        }
+
+        .balance-pill.bump { animation: balanceBump 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
+        @keyframes balanceBump {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.12); }
+            100% { transform: scale(1); }
+        }
     </style>
 </head>
 <body>
@@ -502,6 +593,8 @@
             </div>
 
             <div class="result-banner" id="resultBanner"></div>
+            <div class="death-flash" id="deathFlash"></div>
+            <div class="death-stamp" id="deathStamp">FRIED!</div>
         </main>
 
         <section class="controls-wrap">
@@ -611,10 +704,10 @@
             <div style="font-size:13px; color:#d8ddf0; line-height:1.55; display:flex; flex-direction:column; gap:8px;">
                 <div><b>1.</b> Укажите сумму вашей ставки в звёздах ⭐.</div>
                 <div><b>2.</b> Выберите уровень сложности. От него зависит количество полос и шанс попасть на огонь:<br>
-                    • <b>Easy</b> — 12 полос (риск 4%)<br>
-                    • <b>Medium</b> — 12 полос (риск 12%)<br>
-                    • <b>Hard</b> — 10 полос (риск 20%)<br>
-                    • <b>Hardcore</b> — 8 полос (риск 32%)
+                    • <b>Easy</b> — 12 полос (риск 17%)<br>
+                    • <b>Medium</b> — 12 полос (риск 24%)<br>
+                    • <b>Hard</b> — 10 полос (риск 30%)<br>
+                    • <b>Hardcore</b> — 8 полос (риск 41%)
                 </div>
                 <div><b>3.</b> Нажмите кнопку <b>«Play»</b>.</div>
                 <div><b>4.</b> Ваша цель — пройти как можно дальше и не сгореть. Забрать выигрыш можно на любом шаге.</div>
@@ -695,7 +788,9 @@
         let autoTarget = 2;
         let cfgAutoRounds = 25;
         let cfgAutoStep = 2;
+        let lastOutcome = null;
 
+        const arena = document.querySelector('.arena');
         const roadTrack = document.getElementById('roadTrack');
         const roadViewport = document.getElementById('roadViewport');
         const chicken = document.getElementById('chicken');
@@ -703,40 +798,117 @@
         const betInput = document.getElementById('betInput');
         const actionRow = document.getElementById('actionRow');
         const resultBanner = document.getElementById('resultBanner');
+        const deathFlash = document.getElementById('deathFlash');
+        const deathStamp = document.getElementById('deathStamp');
 
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         let audioCtx = null;
-        function playTone(freq, dur, type = 'sine') {
-            if (!soundOn || !AudioCtx) return;
+        let masterGain = null;
+        let noiseBuffer = null;
+
+        function ensureAudio() {
+            if (!soundOn || !AudioCtx) return null;
             try {
-                if (!audioCtx) audioCtx = new AudioCtx();
-                const osc = audioCtx.createOscillator();
-                const g = audioCtx.createGain();
+                if (!audioCtx) {
+                    audioCtx = new AudioCtx();
+                    masterGain = audioCtx.createGain();
+                    masterGain.gain.value = 0.85;
+                    masterGain.connect(audioCtx.destination);
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                return audioCtx;
+            } catch (e) { return null; }
+        }
+
+        // Короткий синтезированный «8-бит» тон (не сэмплы и не ИИ-голос).
+        function tone(freq, dur = 0.1, type = 'triangle', vol = 0.06, delay = 0, slideTo = null) {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            try {
+                const t = ctx.currentTime + delay;
+                const osc = ctx.createOscillator();
+                const g = ctx.createGain();
                 osc.type = type;
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                g.gain.setValueAtTime(0.08, audioCtx.currentTime);
-                g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-                osc.connect(g); g.connect(audioCtx.destination);
-                osc.start(); osc.stop(audioCtx.currentTime + dur);
+                osc.frequency.setValueAtTime(freq, t);
+                if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(24, slideTo), t + dur);
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                osc.connect(g); g.connect(masterGain);
+                osc.start(t); osc.stop(t + dur + 0.03);
             } catch (e) {}
         }
-        function playRoosterSquawk() {
-            if (!soundOn || !AudioCtx) return;
+
+        function getNoiseBuffer(ctx) {
+            if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) return noiseBuffer;
+            const len = Math.floor(ctx.sampleRate * 1.2);
+            noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+            const data = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+            return noiseBuffer;
+        }
+
+        // Шум для огня, порыва ветра и «шипения».
+        function noiseBurst(dur = 0.3, vol = 0.08, freq = 1200, delay = 0, type = 'bandpass', freqEnd = null, q = 1) {
+            const ctx = ensureAudio();
+            if (!ctx) return;
             try {
-                if (!audioCtx) audioCtx = new AudioCtx();
-                [620, 780, 520, 340].forEach((freq, i) => {
-                    const osc = audioCtx.createOscillator();
-                    const g = audioCtx.createGain();
-                    osc.type = 'sawtooth';
-                    const t = audioCtx.currentTime + i * 0.065;
-                    osc.frequency.setValueAtTime(freq, t);
-                    osc.frequency.exponentialRampToValueAtTime(freq * 0.75, t + 0.06);
-                    g.gain.setValueAtTime(0.09, t);
-                    g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
-                    osc.connect(g); g.connect(audioCtx.destination);
-                    osc.start(t); osc.stop(t + 0.075);
-                });
+                const t = ctx.currentTime + delay;
+                const src = ctx.createBufferSource();
+                src.buffer = getNoiseBuffer(ctx);
+                const filt = ctx.createBiquadFilter();
+                filt.type = type;
+                filt.frequency.setValueAtTime(freq, t);
+                if (freqEnd) filt.frequency.exponentialRampToValueAtTime(freqEnd, t + dur);
+                filt.Q.value = q;
+                const g = ctx.createGain();
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                src.connect(filt); filt.connect(g); g.connect(masterGain);
+                src.start(t); src.stop(t + dur + 0.03);
             } catch (e) {}
+        }
+
+        function playTone(freq, dur, type = 'sine') { tone(freq, dur, type, 0.07); }
+
+        function sfxStart() {
+            [392, 523, 659].forEach((f, i) => tone(f, 0.1, 'triangle', 0.055, i * 0.075));
+            noiseBurst(0.12, 0.025, 3200, 0, 'highpass');
+        }
+
+        function sfxStep(step) {
+            const base = 460 + Math.min(step, 12) * 34;
+            tone(base, 0.07, 'triangle', 0.055);
+            tone(base * 1.5, 0.09, 'sine', 0.04, 0.05);
+            noiseBurst(0.1, 0.02, 2400, 0.01, 'highpass');
+        }
+
+        function sfxWin() {
+            [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, 'triangle', 0.065, i * 0.085));
+            tone(1568, 0.35, 'sine', 0.035, 0.36);
+            [0, 0.12, 0.24].forEach(d => noiseBurst(0.18, 0.025, 7000, d, 'highpass'));
+        }
+
+        function sfxLoss() {
+            // «Вум-вум» + петушиный крик + столб огня + шипение.
+            noiseBurst(0.9, 0.14, 260, 0, 'bandpass', 2400, 0.7);
+            [330, 294, 262, 196].forEach((f, i) => {
+                tone(f, 0.17, 'sawtooth', 0.07, i * 0.105);
+                tone(f * 0.5, 0.19, 'square', 0.032, i * 0.105);
+            });
+            [640, 820, 540, 360].forEach((f, i) => {
+                tone(f, 0.075, 'sawtooth', 0.075, 0.12 + i * 0.055);
+                tone(f * 1.02, 0.05, 'square', 0.03, 0.14 + i * 0.055);
+            });
+            for (let i = 0; i < 9; i++) {
+                noiseBurst(0.08, 0.045, 2500 + Math.random() * 2500, 0.42 + i * 0.06, 'highpass');
+            }
+        }
+
+        function sfxReplay() {
+            tone(523, 0.08, 'square', 0.05);
+            tone(784, 0.1, 'square', 0.05, 0.07);
         }
         function haptic(type) {
             try { tg?.HapticFeedback?.impactOccurred?.(type); } catch (e) {}
@@ -837,9 +1009,19 @@
 
         function updateActionButtons() {
             if (!gameActive) {
+                let label = 'Play';
+                let isReplay = false;
+                if (autoRunning) {
+                    label = 'Стоп';
+                } else if (lastOutcome === 'lost') {
+                    label = 'ЕЩЁ РАЗ 🔥';
+                    isReplay = true;
+                } else if (lastOutcome === 'won') {
+                    label = 'ЕЩЁ РАЗ ⭐';
+                }
                 actionRow.innerHTML = `
                     <button class="auto-btn ${autoRunning ? 'running' : ''}" id="autoBtn" title="Autoplay">🔄</button>
-                    <button class="play-btn" id="playBtn">${autoRunning ? 'Стоп' : 'Play'}</button>
+                    <button class="play-btn ${isReplay ? 'replay' : ''}" id="playBtn">${label}</button>
                 `;
                 document.getElementById('autoBtn').onclick = () => {
                     if (autoRunning) { autoRunning = false; updateActionButtons(); return; }
@@ -848,6 +1030,7 @@
                 };
                 document.getElementById('playBtn').onclick = () => {
                     if (autoRunning) { autoRunning = false; updateActionButtons(); return; }
+                    if (isReplay) sfxReplay();
                     startGame();
                 };
             } else {
@@ -865,10 +1048,106 @@
             }
         }
 
-        function showBanner(text, type) {
+        function showBanner(text, type, ms = 1600) {
             resultBanner.textContent = text;
             resultBanner.className = `result-banner show ${type}`;
-            setTimeout(() => resultBanner.classList.remove('show'), 1600);
+            clearTimeout(showBanner._timer);
+            showBanner._timer = setTimeout(() => resultBanner.classList.remove('show'), ms);
+        }
+
+        function chickenScreenPoint() {
+            const a = arena.getBoundingClientRect();
+            const c = chicken.getBoundingClientRect();
+            return {
+                x: c.left - a.left + c.width / 2,
+                top: c.top - a.top,
+                bottom: c.bottom - a.top
+            };
+        }
+
+        function spawnDust() {
+            const p = chickenScreenPoint();
+            for (let i = 0; i < 7; i++) {
+                const d = document.createElement('div');
+                d.className = 'dust';
+                d.style.left = (p.x + (Math.random() - 0.5) * 46) + 'px';
+                d.style.top = (p.bottom - 4 - Math.random() * 8) + 'px';
+                d.style.setProperty('--dx', `${(Math.random() - 0.5) * 38}px`);
+                arena.appendChild(d);
+                setTimeout(() => d.remove(), 550);
+            }
+        }
+
+        function spawnFloatText(text) {
+            const p = chickenScreenPoint();
+            const el = document.createElement('div');
+            el.className = 'float-text';
+            el.textContent = text;
+            el.style.left = p.x + 'px';
+            el.style.top = (p.top + 6) + 'px';
+            arena.appendChild(el);
+            setTimeout(() => el.remove(), 850);
+        }
+
+        function spawnConfetti() {
+            const colors = ['#3cd070', '#f5b942', '#ff4d4f', '#5b8cff', '#ff9ff3', '#ffffff'];
+            for (let i = 0; i < 30; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti';
+                c.style.left = (Math.random() * 100) + '%';
+                c.style.background = colors[Math.floor(Math.random() * colors.length)];
+                c.style.animationDelay = (Math.random() * 0.2) + 's';
+                c.style.setProperty('--dx', `${(Math.random() - 0.5) * 140}px`);
+                c.style.setProperty('--rot', `${(Math.random() - 0.5) * 900}deg`);
+                arena.appendChild(c);
+                setTimeout(() => c.remove(), 1600);
+            }
+            for (let i = 0; i < 9; i++) {
+                const s = document.createElement('div');
+                s.className = 'coin';
+                s.textContent = '⭐';
+                s.style.left = (8 + Math.random() * 84) + '%';
+                s.style.animationDelay = (Math.random() * 0.25) + 's';
+                s.style.setProperty('--dx', `${(Math.random() - 0.5) * 90}px`);
+                s.style.setProperty('--rot', `${(Math.random() - 0.5) * 540}deg`);
+                arena.appendChild(s);
+                setTimeout(() => s.remove(), 1600);
+            }
+        }
+
+        function bumpBalance() {
+            const pill = document.getElementById('topUpBtn');
+            pill.classList.remove('bump');
+            void pill.offsetWidth;
+            pill.classList.add('bump');
+            setTimeout(() => pill.classList.remove('bump'), 500);
+        }
+
+        const LOSS_STAMPS = ['FRIED!', 'ХРУСТ!', 'ГОТОВО!', 'КУ-КУ!'];
+        const LOSS_QUIPS = ['Хрустящая!', 'С дымком!', 'Подгорела!', 'Прямо в пламя!', 'Ой, горячо!'];
+
+        function lossSequence() {
+            lastOutcome = 'lost';
+            const quip = LOSS_QUIPS[Math.floor(Math.random() * LOSS_QUIPS.length)];
+            const stamp = LOSS_STAMPS[Math.floor(Math.random() * LOSS_STAMPS.length)];
+
+            arena.classList.remove('shake');
+            void arena.offsetWidth;
+            arena.classList.add('shake');
+            setTimeout(() => arena.classList.remove('shake'), 550);
+
+            deathFlash.classList.remove('show');
+            void deathFlash.offsetWidth;
+            deathFlash.classList.add('show');
+
+            deathStamp.textContent = stamp;
+            deathStamp.classList.remove('show');
+            void deathStamp.offsetWidth;
+            deathStamp.classList.add('show');
+            clearTimeout(lossSequence._stampTimer);
+            lossSequence._stampTimer = setTimeout(() => deathStamp.classList.remove('show'), 1600);
+
+            return quip;
         }
 
         function spawnFeathers() {
@@ -910,11 +1189,16 @@
                 currentGameId = data.gameId;
                 gameActive = true;
                 currentStep = 0;
+                lastOutcome = null;
                 renderRoad();
                 setControlsDisabled(true);
+                deathFlash.classList.remove('show');
+                deathStamp.classList.remove('show');
+                clearTimeout(lossSequence._stampTimer);
+                arena.classList.remove('shake');
                 roadTrack.querySelector('.lane[data-step="1"]')?.classList.add('next-target');
                 updateActionButtons();
-                playTone(420, 0.08);
+                sfxStart();
             } catch (e) {
                 showBanner('Ошибка сети', 'lose');
             } finally {
@@ -931,7 +1215,8 @@
             roadTrack.querySelectorAll('.lane').forEach(l => l.classList.remove('next-target'));
 
             moveChickenToStep(optimisticStep);
-            playTone(520 + optimisticStep * 45, 0.08);
+            sfxStep(optimisticStep);
+            spawnDust();
             haptic('light');
 
             try {
@@ -944,9 +1229,10 @@
                     chicken.classList.remove('running');
                     chicken.classList.add('fried');
                     spawnFeathers();
-                    playRoosterSquawk();
+                    const quip = lossSequence();
+                    sfxLoss();
                     haptic('heavy');
-                    showBanner(`СГОРЕЛ! −${currentBet} ⭐`, 'lose');
+                    showBanner(`🍗 ${quip} −${currentBet} ⭐`, 'lose', 2200);
                     setControlsDisabled(false);
                     updateActionButtons();
                     scheduleAutoNext();
@@ -987,9 +1273,13 @@
                 balance = data.balance;
                 balanceEl.textContent = balance;
                 gameActive = false;
-                playTone(880, 0.16);
+                lastOutcome = 'won';
+                sfxWin();
+                spawnConfetti();
+                bumpBalance();
+                spawnFloatText(`+${data.win} ⭐`);
                 haptic('medium');
-                showBanner(`+${data.win} ⭐ (${mult.toFixed(2)}x)`, 'win');
+                showBanner(`🎉 +${data.win} ⭐ (${mult.toFixed(2)}x)`, 'win', 2000);
                 setControlsDisabled(false);
                 updateActionButtons();
                 scheduleAutoNext();
