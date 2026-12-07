@@ -214,76 +214,63 @@
             box-shadow: inset 0 0 0 1px rgba(0,0,0,0.35);
         }
 
-        /* ЖИВОЙ СТОЛБ ОГНЯ ИЗ ЛЮКА — ЧИСТЫЙ CSS, БЕЗ КАРТИНОК */
+        /* ОГОНЬ КАК В ОРИГИНАЛЕ — МУЛЬТЯШНОЕ ПЛАМЯ С КРАСНЫМ КОНТУРОМ */
         .flames {
             position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
-            width: 100%; height: 100%; display: none; pointer-events: none;
-            z-index: 12; overflow: visible; transform-origin: 50% 100%;
+            width: 100%; height: 102%; display: none; pointer-events: none;
+            z-index: 18; overflow: visible; transform-origin: 50% 100%;
         }
         .lane.has-fire .flames {
             display: block;
-            animation: fireBurst 2s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+            animation: fireBurst 1.9s cubic-bezier(0.22, 0.8, 0.3, 1) forwards;
         }
         @keyframes fireBurst {
-            0% { opacity: 0; transform: translateX(-50%) scaleY(0.04) scaleX(0.55); }
-            9% { opacity: 1; transform: translateX(-50%) scaleY(1.18) scaleX(1.14); }
-            22% { transform: translateX(-50%) scaleY(0.97) scaleX(1.03); }
-            34% { transform: translateX(-50%) scaleY(1.05) scaleX(1.06); }
+            0% { opacity: 0; transform: translateX(-50%) scaleY(0.05) scaleX(0.7); }
+            7% { opacity: 1; transform: translateX(-50%) scaleY(1.1) scaleX(1.06); }
+            16% { transform: translateX(-50%) scaleY(0.98) scaleX(1); }
+            24% { transform: translateX(-50%) scaleY(1.03) scaleX(1.02); }
             72% { opacity: 1; transform: translateX(-50%) scaleY(1) scaleX(1); }
-            100% { opacity: 0; transform: translateX(-50%) scaleY(0.72) scaleX(0.86); }
+            88% { opacity: 0.9; }
+            100% { opacity: 0; transform: translateX(-50%) scaleY(0.62) scaleX(0.82); }
         }
 
         .fire-glow {
-            position: absolute; left: 50%; bottom: -2%; width: 240%; height: 130%;
+            position: absolute; left: 50%; bottom: -4%; width: 200%; height: 118%;
             transform: translateX(-50%);
-            background: radial-gradient(ellipse 42% 55% at 50% 100%,
-                rgba(255, 240, 160, 0.72) 0%,
-                rgba(255, 180, 40, 0.5) 26%,
-                rgba(255, 90, 0, 0.26) 52%,
-                rgba(255, 40, 0, 0) 76%);
-            filter: blur(4px);
+            background: radial-gradient(ellipse 40% 52% at 50% 100%,
+                rgba(255, 230, 120, 0.55) 0%,
+                rgba(255, 150, 20, 0.34) 34%,
+                rgba(255, 70, 0, 0.14) 62%,
+                rgba(255, 40, 0, 0) 82%);
+            filter: blur(5px);
             animation: fireGlow 0.32s ease-in-out infinite alternate;
         }
 
-        .flame {
-            position: absolute; bottom: -2%;
-            left: calc(var(--l) - var(--w) * 0.5);
-            width: var(--w); height: var(--h);
-            transform-origin: 50% 100%;
-            mix-blend-mode: screen;
-            opacity: var(--o, 1);
-            will-change: transform;
-            pointer-events: none;
-            animation: flameDance var(--d, 0.34s) calc(var(--dl, 0s) * -1) infinite alternate ease-in-out;
+        .fire-svg {
+            position: absolute; inset: 0; width: 100%; height: 100%;
+            overflow: visible;
+            filter: drop-shadow(0 0 14px rgba(255, 120, 0, 0.5)) drop-shadow(0 0 42px rgba(255, 70, 0, 0.32));
+            animation: fireFlicker 0.16s infinite alternate;
         }
-        .flame-shape {
-            position: absolute; inset: 0;
-            background: linear-gradient(to top,
-                #fffde8 0%,
-                #ffe873 10%,
-                #ffc21a 26%,
-                #ff8a00 46%,
-                #ff4a00 66%,
-                #d61e00 82%,
-                rgba(170, 20, 0, 0) 100%);
-            clip-path: polygon(50% 0%, 59% 8%, 67% 19%, 79% 29%, 90% 43%, 97% 60%,
-                94% 78%, 82% 92%, 66% 99%, 50% 100%, 34% 99%, 18% 92%, 6% 78%,
-                3% 60%, 10% 43%, 21% 29%, 33% 19%, 41% 8%);
+        .fire-svg path { vector-effect: non-scaling-stroke; }
+        .fire-svg .ft {
+            transform-box: fill-box; transform-origin: 50% 100%;
+            animation: tongueSway var(--d, 0.9s) infinite alternate ease-in-out;
         }
-        .flame.core {
-            filter: blur(6px) brightness(1.28) saturate(0.9);
-        }
-        .flame.mid { filter: blur(3px); }
-        .flame.out {
-            filter: blur(11px) saturate(1.2);
-        }
+        .fire-svg .ft1 { animation-delay: -0.12s; }
+        .fire-svg .ft2 { animation-delay: -0.4s; }
+        .fire-svg .ft3 { animation-delay: -0.65s; }
+        .fire-svg .ft4 { animation-delay: -0.27s; }
 
-        @keyframes flameDance {
-            0% { transform: rotate(var(--r, 0deg)) scaleY(0.9) scaleX(1.04) skewX(-2.6deg); }
-            30% { transform: rotate(var(--r, 0deg)) scaleY(1.08) scaleX(0.93) skewX(1.8deg); }
-            55% { transform: rotate(var(--r, 0deg)) scaleY(0.96) scaleX(1.06) skewX(-1.4deg); }
-            80% { transform: rotate(var(--r, 0deg)) scaleY(1.12) scaleX(0.9) skewX(2.4deg); }
-            100% { transform: rotate(var(--r, 0deg)) scaleY(1.02) scaleX(1.01) skewX(-0.6deg); }
+        @keyframes tongueSway {
+            0% { transform: rotate(-2.4deg) scaleY(0.95) translateX(-1px); }
+            35% { transform: rotate(0.8deg) scaleY(1.06) translateX(1.5px); }
+            70% { transform: rotate(2.2deg) scaleY(0.99) translateX(0.5px); }
+            100% { transform: rotate(-1.2deg) scaleY(1.04) translateX(-1.5px); }
+        }
+        @keyframes fireFlicker {
+            0% { opacity: 0.94; }
+            100% { opacity: 1; }
         }
         @keyframes fireGlow {
             0% { opacity: 0.66; transform: translateX(-50%) scale(0.94); }
@@ -306,29 +293,6 @@
             65% { opacity: 0.85; }
             100% { transform: translate(var(--dx), calc(var(--rise) * -1)) scale(0.15); opacity: 0; }
         }
-        .smoke {
-            position: absolute; left: var(--l); bottom: var(--b);
-            width: var(--s); height: var(--s); border-radius: 50%;
-            background: radial-gradient(circle at 45% 45%,
-                rgba(70, 76, 96, 0.5) 0%, rgba(50, 55, 72, 0.28) 55%, rgba(40, 44, 58, 0) 100%);
-            filter: blur(4px); z-index: 13; pointer-events: none;
-            animation: smokeRise var(--dur) ease-out forwards;
-        }
-        @keyframes smokeRise {
-            0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
-            20% { opacity: 0.7; }
-            100% { transform: translate(var(--dx), calc(var(--rise) * -1)) scale(2.1); opacity: 0; }
-        }
-
-        /* ВЫЖЖЕННЫЙ ЛЮК ПОСЛЕ ВСПЫШКИ */
-        .lane.burned .manhole {
-            box-shadow: 0 0 22px rgba(255, 80, 0, 0.35), inset 0 0 22px rgba(0, 0, 0, 0.7);
-            border-color: #6a3626;
-        }
-        .lane.burned .manhole::after {
-            content: ''; position: absolute; inset: 0; pointer-events: none;
-            background: radial-gradient(ellipse 70% 90% at 50% 100%, rgba(0, 0, 0, 0.55), transparent 70%);
-        }
 
         /* КУРИЦА: КРУПНАЯ, БЫСТРЫЙ БЕГ И СМЕРТЬ */
         .chicken-actor {
@@ -344,48 +308,18 @@
             filter: drop-shadow(0 10px 8px rgba(0, 0, 0, 0.28));
         }
         .chicken-actor.running .chicken-body { animation: runScamper 0.1s infinite alternate ease-in-out; }
-        .chicken-actor .drumstick {
-            display: none; position: absolute; left: 0; right: 0; bottom: -46px; margin: 0 auto;
-            width: clamp(190px, 52vw, 240px); height: auto;
-            filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.55));
-            z-index: 40;
+        .chicken-actor.scared { animation: scaredHop 0.55s ease-out; }
+        @keyframes scaredHop {
+            0% { transform: translateY(0) rotate(0deg); }
+            22% { transform: translateY(-16px) rotate(-9deg); }
+            52% { transform: translateY(0) rotate(7deg); }
+            74% { transform: translateY(-7px) rotate(-4deg); }
+            100% { transform: translateY(0) rotate(0deg); }
         }
-        .chicken-actor.fried .chicken-body {
-            animation: chickenDie 0.8s cubic-bezier(0.3, 0.7, 0.5, 1) forwards;
-        }
-        .chicken-actor.fried .drumstick {
-            display: block;
-            animation: meatPop 0.55s 0.35s both cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
         @keyframes idleBob { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-3px) scaleY(1.025); } }
         @keyframes runScamper {
             0% { transform: translateY(0) rotate(-6deg) scaleY(0.96); }
             100% { transform: translateY(-7px) rotate(5deg) scaleY(1.04); }
-        }
-        @keyframes chickenDie {
-            0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
-            22% { transform: translate(0, -82px) rotate(-18deg) scale(1.09); opacity: 1; }
-            46% { transform: translate(8px, 16px) rotate(34deg) scale(0.92); opacity: 1; }
-            100% { transform: translate(0, 96vh) rotate(210deg) scale(0.55); opacity: 0; }
-        }
-        @keyframes meatPop {
-            0% { transform: translateY(-32px) scale(0.32) rotate(-9deg); opacity: 0; }
-            62% { transform: translateY(7px) scale(1.09) rotate(2deg); opacity: 1; }
-            100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
-        }
-
-        .feather {
-            position: absolute; width: 16px; height: 8px;
-            background: linear-gradient(180deg, #ffffff 0%, #e4e7f0 100%);
-            border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
-            pointer-events: none; z-index: 40;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.28);
-            animation: featherFly 0.85s cubic-bezier(0.2, 0.6, 0.5, 1) forwards;
-        }
-        @keyframes featherFly {
-            0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
-            100% { transform: translate(var(--fx), var(--fy)) rotate(var(--fr)) scale(0.35); opacity: 0; }
         }
 
         .result-banner {
@@ -516,42 +450,6 @@
         .menu-link:active { opacity: 0.7; }
 
         /* ==== GAME FEEL: АНИМАЦИИ И ЧАСТИЦЫ ==== */
-        .arena.shake { animation: arenaShake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
-        @keyframes arenaShake {
-            10%, 90% { transform: translate(-1px, 0); }
-            20%, 80% { transform: translate(2px, -1px); }
-            30%, 50%, 70% { transform: translate(-4px, 1px); }
-            40%, 60% { transform: translate(4px, -1px); }
-        }
-
-        .death-flash {
-            position: absolute; inset: 0; z-index: 20; pointer-events: none; opacity: 0;
-            background: radial-gradient(circle at 50% 78%,
-                rgba(255, 225, 130, 0.9) 0%,
-                rgba(255, 100, 0, 0.55) 30%,
-                rgba(255, 30, 0, 0) 68%);
-        }
-        .death-flash.show { animation: deathFlash 0.55s ease-out; }
-        @keyframes deathFlash {
-            0% { opacity: 0; }
-            15% { opacity: 1; }
-            100% { opacity: 0; }
-        }
-
-        .death-stamp {
-            position: absolute; top: 28%; left: 50%; z-index: 26; pointer-events: none;
-            font-size: clamp(34px, 9vw, 52px); font-weight: 900; letter-spacing: 2px;
-            color: #fff; text-shadow: 0 4px 0 #8f1a1f, 0 8px 22px rgba(0,0,0,0.55);
-            transform: translate(-50%, -50%) scale(0.2) rotate(-16deg); opacity: 0;
-            white-space: nowrap;
-        }
-        .death-stamp.show { animation: stampIn 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) forwards; }
-        @keyframes stampIn {
-            0% { transform: translate(-50%, -50%) scale(0.2) rotate(-16deg); opacity: 0; }
-            60% { transform: translate(-50%, -50%) scale(1.12) rotate(-7deg); opacity: 1; }
-            100% { transform: translate(-50%, -50%) scale(1) rotate(-9deg); opacity: 1; }
-        }
-
         .confetti, .coin, .dust, .float-text { position: absolute; pointer-events: none; z-index: 24; }
         .confetti {
             width: 10px; height: 14px; border-radius: 2px; top: -16px;
@@ -644,14 +542,11 @@
                     </div>
                     <div class="chicken-actor" id="chicken">
                         <img src="chicken.png" class="chicken-body" alt="chicken">
-                        <img src="meat.png" class="drumstick" alt="meat">
                     </div>
                 </div>
             </div>
 
             <div class="result-banner" id="resultBanner"></div>
-            <div class="death-flash" id="deathFlash"></div>
-            <div class="death-stamp" id="deathStamp">FRIED!</div>
         </main>
 
         <section class="controls-wrap">
@@ -855,8 +750,6 @@
         const betInput = document.getElementById('betInput');
         const actionRow = document.getElementById('actionRow');
         const resultBanner = document.getElementById('resultBanner');
-        const deathFlash = document.getElementById('deathFlash');
-        const deathStamp = document.getElementById('deathStamp');
 
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         let audioCtx = null;
@@ -1015,13 +908,23 @@
                     </div>
                     <div class="flames">
                         <div class="fire-glow"></div>
-                        <div class="flame out" style="--l:50%;--w:96%;--h:72%;--d:.55s;--dl:.12s;--o:.5"><div class="flame-shape"></div></div>
-                        <div class="flame" style="--l:35%;--w:46%;--h:72%;--d:.46s;--dl:.28s;--o:.85;--r:-7deg"><div class="flame-shape"></div></div>
-                        <div class="flame" style="--l:65%;--w:44%;--h:66%;--d:.5s;--dl:.1s;--o:.85;--r:7deg"><div class="flame-shape"></div></div>
-                        <div class="flame mid" style="--l:50%;--w:62%;--h:94%;--d:.38s;--dl:.04s;--o:.95"><div class="flame-shape"></div></div>
-                        <div class="flame" style="--l:43%;--w:38%;--h:84%;--d:.33s;--dl:.2s;--o:.9;--r:-4deg"><div class="flame-shape"></div></div>
-                        <div class="flame" style="--l:57%;--w:32%;--h:74%;--d:.36s;--dl:.32s;--o:.88;--r:5deg"><div class="flame-shape"></div></div>
-                        <div class="flame core" style="--l:50%;--w:30%;--h:82%;--d:.27s;--dl:0s;--o:1"><div class="flame-shape"></div></div>
+                        <svg class="fire-svg" viewBox="0 0 100 340" preserveAspectRatio="none" aria-hidden="true">
+                            <g class="ft ft3" style="--d:0.72s">
+                                <path d="M84 170 C90 186 86 202 92 220 C98 240 90 258 94 278 C98 300 88 322 80 340 C70 340 64 328 64 310 C64 292 70 274 68 254 C66 232 74 214 72 196 C70 182 76 174 84 170 Z" fill="#ffe81a" stroke="#ff3d00" stroke-width="6" stroke-linejoin="round"/>
+                            </g>
+                            <g class="ft ft4" style="--d:0.68s">
+                                <path d="M20 196 C18 214 9 228 12 250 C15 274 6 296 12 316 C16 330 22 338 26 340 C34 340 40 332 40 318 C40 300 34 286 36 266 C38 244 30 228 32 212 C33 204 27 198 20 196 Z" fill="#ffe81a" stroke="#ff3d00" stroke-width="6" stroke-linejoin="round"/>
+                            </g>
+                            <g class="ft ft2" style="--d:0.86s">
+                                <path d="M64 52 C70 72 64 90 72 112 C80 134 72 152 78 178 C84 204 74 226 80 252 C86 278 76 302 70 322 C66 334 60 340 56 340 C44 340 38 326 38 306 C38 284 46 266 42 242 C38 216 48 196 44 170 C40 146 50 126 46 102 C42 80 54 66 58 58 C60 55 62 53 64 52 Z" fill="#ffe81a" stroke="#ff3d00" stroke-width="6" stroke-linejoin="round"/>
+                            </g>
+                            <g class="ft ft1" style="--d:0.78s">
+                                <path d="M34 8 C40 30 34 48 42 68 C50 90 42 108 48 132 C54 156 46 174 52 200 C58 226 48 250 54 276 C58 298 50 322 44 340 C30 340 16 330 14 308 C12 286 20 266 16 242 C12 216 22 196 18 170 C14 146 24 126 20 102 C16 78 28 54 30 34 C31 24 31 14 34 8 Z" fill="#ffe81a" stroke="#ff3d00" stroke-width="6" stroke-linejoin="round"/>
+                            </g>
+                            <path d="M46 336 C58 316 44 300 54 280 C64 260 46 242 54 222" fill="none" stroke="#ff3d00" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M70 336 C60 318 72 302 64 284 C56 266 68 248 60 230" fill="none" stroke="#ff3d00" stroke-width="3.5" stroke-linecap="round"/>
+                            <path d="M30 300 C38 286 28 272 34 256 C40 242 32 230 36 216" fill="none" stroke="#ff3d00" stroke-width="3.5" stroke-linecap="round"/>
+                        </svg>
                     </div>
                 `;
                 roadTrack.appendChild(lane);
@@ -1045,7 +948,7 @@
         }
 
         function resetChicken() {
-            chicken.classList.remove('fried', 'running');
+            chicken.classList.remove('running', 'scared');
             chicken.style.transition = 'none';
             placeChicken(0);
             void chicken.offsetWidth;
@@ -1184,46 +1087,11 @@
             setTimeout(() => pill.classList.remove('bump'), 500);
         }
 
-        const LOSS_STAMPS = ['FRIED!', 'ХРУСТ!', 'ГОТОВО!', 'КУ-КУ!'];
-        const LOSS_QUIPS = ['Хрустящая!', 'С дымком!', 'Подгорела!', 'Прямо в пламя!', 'Ой, горячо!'];
+        const LOSS_QUIPS = ['Ой, горячо!', 'В самое пекло!', 'Огонь!', 'Чуть не сгорела!', 'Жарко!'];
 
         function lossSequence() {
             lastOutcome = 'lost';
-            const quip = LOSS_QUIPS[Math.floor(Math.random() * LOSS_QUIPS.length)];
-            const stamp = LOSS_STAMPS[Math.floor(Math.random() * LOSS_STAMPS.length)];
-
-            arena.classList.remove('shake');
-            void arena.offsetWidth;
-            arena.classList.add('shake');
-            setTimeout(() => arena.classList.remove('shake'), 550);
-
-            deathFlash.classList.remove('show');
-            void deathFlash.offsetWidth;
-            deathFlash.classList.add('show');
-
-            deathStamp.textContent = stamp;
-            deathStamp.classList.remove('show');
-            void deathStamp.offsetWidth;
-            deathStamp.classList.add('show');
-            clearTimeout(lossSequence._stampTimer);
-            lossSequence._stampTimer = setTimeout(() => deathStamp.classList.remove('show'), 1600);
-
-            return quip;
-        }
-
-        function spawnFeathers() {
-            const center = chicken.offsetLeft + chicken.offsetWidth / 2;
-            for (let i = 0; i < 14; i++) {
-                const f = document.createElement('div');
-                f.className = 'feather';
-                f.style.left = (center + (Math.random() - 0.5) * 46) + 'px';
-                f.style.bottom = (28 + Math.random() * 34) + 'px';
-                f.style.setProperty('--fx', `${(Math.random() - 0.5) * 190}px`);
-                f.style.setProperty('--fy', `${-30 - Math.random() * 130}px`);
-                f.style.setProperty('--fr', `${(Math.random() - 0.5) * 720}deg`);
-                roadTrack.appendChild(f);
-                setTimeout(() => f.remove(), 900);
-            }
+            return LOSS_QUIPS[Math.floor(Math.random() * LOSS_QUIPS.length)];
         }
 
         function spawnEmbers(lane) {
@@ -1241,19 +1109,6 @@
                 e.style.animationDelay = `${Math.random() * 0.9}s`;
                 flames.appendChild(e);
                 setTimeout(() => e.remove(), 2100);
-            }
-            for (let i = 0; i < 7; i++) {
-                const s = document.createElement('div');
-                s.className = 'smoke';
-                s.style.setProperty('--l', `${42 + (Math.random() - 0.5) * 32}%`);
-                s.style.setProperty('--b', `${64 + Math.random() * 70}px`);
-                s.style.setProperty('--s', `${34 + Math.random() * 30}px`);
-                s.style.setProperty('--dx', `${(Math.random() - 0.5) * 90}px`);
-                s.style.setProperty('--rise', `${140 + Math.random() * 200}px`);
-                s.style.setProperty('--dur', `${1.3 + Math.random() * 0.8}s`);
-                s.style.animationDelay = `${0.55 + Math.random() * 0.7}s`;
-                flames.appendChild(s);
-                setTimeout(() => s.remove(), 3000);
             }
         }
 
@@ -1284,10 +1139,6 @@
                 lastOutcome = null;
                 renderRoad();
                 setControlsDisabled(true);
-                deathFlash.classList.remove('show');
-                deathStamp.classList.remove('show');
-                clearTimeout(lossSequence._stampTimer);
-                arena.classList.remove('shake');
                 roadTrack.querySelector('.lane[data-step="1"]')?.classList.add('next-target');
                 updateActionButtons();
                 sfxStart();
@@ -1319,21 +1170,26 @@
                     gameActive = false;
                     lane.classList.add('lost', 'has-fire');
                     chicken.classList.remove('running');
-                    chicken.classList.add('fried');
-                    spawnFeathers();
+                    // Как в оригинале: курица остаётся на безопасной полосе, огонь бьёт в следующую.
+                    const backCenter = placeChicken(currentStep);
+                    roadViewport.scrollTo({ left: Math.max(0, backCenter - roadViewport.clientWidth / 2), behavior: 'smooth' });
+                    chicken.classList.remove('scared');
+                    void chicken.offsetWidth;
+                    chicken.classList.add('scared');
+                    clearTimeout(makeStep._scaredTimer);
+                    makeStep._scaredTimer = setTimeout(() => chicken.classList.remove('scared'), 700);
                     spawnEmbers(lane);
                     clearTimeout(makeStep._fireTimer);
                     makeStep._fireTimer = setTimeout(() => {
                         lane.classList.remove('has-fire');
-                        lane.classList.add('burned');
-                    }, 2000);
+                    }, 1900);
                     const quip = lossSequence();
                     sfxLoss();
                     haptic('heavy');
-                    showBanner(`🍗 ${quip} −${currentBet} ⭐`, 'lose', 2200);
+                    showBanner(`🔥 ${quip} −${currentBet} ⭐`, 'lose', 2200);
                     setControlsDisabled(false);
                     updateActionButtons();
-                    scheduleAutoNext();
+                    scheduleAutoNext(2000);
                 } else {
                     currentStep = data.step;
                     lane.classList.add('passed');
@@ -1388,7 +1244,7 @@
             }
         }
 
-        function scheduleAutoNext() {
+        function scheduleAutoNext(delay = 900) {
             if (!autoRunning) return;
             autoLeft--;
             if (autoLeft <= 0 || balance < currentBet) {
@@ -1400,7 +1256,7 @@
                 if (!autoRunning) return;
                 await startGame();
                 setTimeout(() => { if (gameActive && autoRunning) makeStep(); }, 350);
-            }, 900);
+            }, delay);
         }
 
         function updateAutoPreview() {
