@@ -443,7 +443,7 @@
         </div>
     </div>
 
-    <div class="modal-bg" id="menuModal">
+   <div class="modal-bg" id="menuModal">
         <div class="modal-card">
             <div class="modal-title">
                 <span>⚙️ Меню</span>
@@ -451,6 +451,23 @@
             </div>
             <button class="pack-btn" id="howToBtn">ⓘ Как играть?</button>
             <button class="pack-btn" id="soundBtn">🔊 Звук: Вкл</button>
+            <button class="pack-btn" id="adminOpenBtn" style="display:none; border-color: var(--gold); color: var(--gold);">👑 Админка</button>
+        </div>
+    </div>
+
+    <div class="modal-bg" id="adminModal">
+        <div class="modal-card">
+            <div class="modal-title">
+                <span>👑 Админ-панель</span>
+                <button class="close-x" onclick="closeModals()">✕</button>
+            </div>
+            <div id="adminStatsBox" style="font-size:13px; color:#d8ddf0; background:#1c1f2b; padding:10px; border-radius:10px; line-height:1.6;">
+                Загрузка статистики...
+            </div>
+            <div style="font-size:12px; color:var(--text-dim);">Выдать или списать звёзды (например: 50 или -50):</div>
+            <input type="text" class="auto-select" id="admTargetUser" placeholder="@username игрока">
+            <input type="number" class="auto-select" id="admGiveAmount" placeholder="Сумма ⭐ (например: 100)">
+            <button class="play-btn" style="height:46px; font-size:15px;" id="admGiveBtn">Выполнить</button>
         </div>
     </div>
 
@@ -522,9 +539,12 @@
             }
             try {
                 const data = await api('/api/auth');
-                if (data.ok) {
+               if (data.ok) {
                     balance = data.balance;
                     balanceEl.textContent = balance;
+                    if (data.isAdmin) {
+                        document.getElementById('adminOpenBtn').style.display = 'block';
+                    }
                 }
             } catch (e) { console.error(e); }
         }
@@ -801,6 +821,34 @@
             document.getElementById('liveWinPill').innerHTML = `<span>🐤 ${u}</span><span style="color:#3cd070; font-weight:800;">+${w} ⭐</span>`;
         }, 3500);
 
+        document.getElementById('adminOpenBtn').onclick = async () => {
+            closeModals();
+            document.getElementById('adminModal').classList.add('open');
+            const box = document.getElementById('adminStatsBox');
+            box.textContent = 'Загрузка...';
+            const st = await api('/api/admin/stats');
+            if (st.ok) {
+                box.innerHTML = `👥 Игроков: <b>${st.usersCount}</b><br>💰 На балансах: <b>${st.totalBalance} ⭐</b><br>💳 Задоначено: <b>${st.totalDonated} ⭐</b>`;
+            } else {
+                box.textContent = st.error || 'Ошибка доступа';
+            }
+        };
+
+        document.getElementById('admGiveBtn').onclick = async () => {
+            const username = document.getElementById('admTargetUser').value.trim();
+            const amount = Number(document.getElementById('admGiveAmount').value);
+            const res = await api('/api/admin/give', { username, amount });
+            if (res.ok) {
+                showBanner(`@${res.username}: баланс ${res.newBalance} ⭐`, 'win');
+                document.getElementById('admGiveAmount').value = '';
+                if (res.username === (tg?.initDataUnsafe?.user?.username || '').toLowerCase()) {
+                    balance = res.newBalance;
+                    balanceEl.textContent = balance;
+                }
+            } else {
+                showBanner(res.error || 'Ошибка', 'lose');
+            }
+        };
         renderRoad();
         updateActionButtons();
         authUser();
