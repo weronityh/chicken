@@ -39,34 +39,37 @@
         /* ХЕДЕР */
         .header {
             display: flex; align-items: center; justify-content: space-between;
-            padding: 10px 16px; background: var(--bg-header);
-            gap: 8px; flex-shrink: 0; z-index: 20;
+            padding: 10px 14px; background: var(--bg-header);
+            gap: 10px; flex-shrink: 0; z-index: 20;
         }
         .logo {
-            display: flex; align-items: center; font-weight: 900; font-size: clamp(16px, 4vw, 22px);
-            letter-spacing: 0.8px; white-space: nowrap;
+            display: flex; align-items: center; gap: 7px; font-weight: 900;
+            font-size: 14px; line-height: 1.05; letter-spacing: 0.6px;
         }
-        .logo-egg {
-            display: inline-block; width: 0.78em; height: 0.98em; margin: 0 2px;
+        .logo-egg-mobile {
+            width: 22px; height: 27px; flex-shrink: 0;
             background: radial-gradient(circle at 35% 30%, #ffe98a, #f5b942 60%, #c98614 100%);
             border-radius: 50% 50% 46% 46% / 58% 58% 42% 42%;
             box-shadow: 0 0 10px rgba(245, 185, 66, 0.4);
         }
         .header-right { display: flex; align-items: center; gap: 8px; }
         .hdr-btn {
-            height: 34px; padding: 0 12px; border-radius: 8px; border: none;
-            background: #363b4e; color: #e2e6f3; font-size: 12px; font-weight: 600;
-            cursor: pointer; display: flex; align-items: center; gap: 5px;
+            height: 36px; width: 36px; padding: 0; border-radius: 10px; border: none;
+            background: #363b4e; color: #e2e6f3; font-size: 18px; font-weight: 600;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
         }
-        .hdr-btn:active { transform: scale(0.96); }
+        .hdr-btn:active { transform: scale(0.95); }
         .balance-pill {
-            height: 34px; padding: 0 12px; border-radius: 8px; background: #363b4e;
-            display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px;
+            height: 36px; padding: 0 14px; border-radius: 10px; background: #363b4e;
+            display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px;
             cursor: pointer;
         }
         .plus-badge {
-            width: 18px; height: 18px; border-radius: 50%; background: var(--green);
-            color: #092613; font-size: 14px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+            width: 20px; height: 20px; border-radius: 50%; background: var(--green);
+            color: #092613; font-size: 15px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+        }
+        @media (max-width: 739px) {
+            .controls-card.is-playing .diff-box { display: none; }
         }
 
         /* ИГРОВАЯ АРЕНА */
@@ -121,7 +124,6 @@
         .lane.passed { background: rgba(60, 208, 112, 0.08); }
         .lane.lost { background: rgba(255, 77, 79, 0.14); }
 
-        /* Декоративные плитки на асфальте */
         .road-brick {
             position: absolute; width: 36px; height: 20px; border-radius: 6px;
             background: rgba(24, 27, 40, 0.28); pointer-events: none;
@@ -130,7 +132,7 @@
         .rb-2 { top: 26%; left: 20px; }
         .rb-3 { bottom: 20%; left: 22px; }
 
-        /* ДВОЙНОЕ КОЛЬЦО КОЭФФИЦИЕНТА (ПО ЦЕНТРУ ДОРОГИ) */
+        /* ДВОЙНОЕ КОЛЬЦО КОЭФФИЦИЕНТА */
         .mult-circle {
             width: 112px; height: 112px; border-radius: 50%;
             margin: auto 0;
@@ -247,9 +249,9 @@
         .diff-btn.active { background: #4c536e; color: #fff; }
         .diff-btn:disabled, .q-bet:disabled, .bet-edge-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-        .action-row { display: flex; gap: 12px; height: 78px; }
+        .action-row { display: flex; gap: 12px; height: 74px; }
         .auto-btn {
-            width: 78px; height: 78px; border-radius: 14px; border: none; background: #3a3f54;
+            width: 74px; height: 74px; border-radius: 14px; border: none; background: #3a3f54;
             color: #fff; font-size: 26px; cursor: pointer; display: flex; align-items: center; justify-content: center;
             flex-shrink: 0;
         }
@@ -257,15 +259,16 @@
         @keyframes spinIcon { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
         .play-btn {
-            flex: 1; height: 78px; border-radius: 14px; border: none; background: var(--green);
+            flex: 1; height: 74px; border-radius: 14px; border: none; background: var(--green);
             color: #fff; font-size: 22px; font-weight: 800; cursor: pointer;
             transition: background 0.15s, transform 0.1s;
         }
         .play-btn:hover { background: var(--green-hover); }
         .play-btn:active { transform: scale(0.98); }
         .cashout-btn {
-            flex: 1; height: 78px; border-radius: 14px; border: none; background: var(--gold);
-            color: #1f1400; font-size: 16px; font-weight: 900; cursor: pointer;
+            flex: 1; height: 74px; border-radius: 14px; border: none; background: var(--gold);
+            color: #1f1400; font-weight: 900; cursor: pointer;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
         }
 
         /* МОДАЛКИ */
@@ -296,15 +299,15 @@
     <div class="app">
         <header class="header">
             <div class="logo">
-                CHICKEN R<span class="logo-egg"></span>AD
+                <span class="logo-egg-mobile"></span>
+                <span>CHICKEN<br>ROAD</span>
             </div>
             <div class="header-right">
-                <button class="hdr-btn" id="howToBtn">ⓘ Как играть?</button>
                 <div class="balance-pill" id="topUpBtn">
                     <span id="balanceVal">0</span> ⭐
                     <span class="plus-badge">+</span>
                 </div>
-                <button class="hdr-btn" id="soundBtn">🔊</button>
+                <button class="hdr-btn" id="menuBtn" aria-label="Меню">☰</button>
             </div>
         </header>
 
@@ -383,7 +386,7 @@
         </section>
     </div>
 
-    <!-- МОДАЛКА ПОПОЛНЕНИЯ STARS -->
+    <!-- МОДАЛКИ -->
     <div class="modal-bg" id="topUpModal">
         <div class="modal-card">
             <div class="modal-title">
@@ -437,6 +440,17 @@
                 3. С каждым шагом множитель растёт, но под люками может скрываться огонь.<br>
                 4. Вы можете нажать <b>Забрать</b> в любой момент и зафиксировать выигрыш!
             </div>
+        </div>
+    </div>
+
+    <div class="modal-bg" id="menuModal">
+        <div class="modal-card">
+            <div class="modal-title">
+                <span>⚙️ Меню</span>
+                <button class="close-x" onclick="closeModals()">✕</button>
+            </div>
+            <button class="pack-btn" id="howToBtn">ⓘ Как играть?</button>
+            <button class="pack-btn" id="soundBtn">🔊 Звук: Вкл</button>
         </div>
     </div>
 
@@ -558,6 +572,7 @@
 
         function setControlsDisabled(disabled) {
             betInput.disabled = disabled;
+            document.querySelector('.controls-card')?.classList.toggle('is-playing', disabled);
             document.querySelectorAll('.diff-btn, .q-bet, .bet-edge-btn').forEach(b => b.disabled = disabled);
         }
 
@@ -580,9 +595,10 @@
                 const winAmount = currentStep > 0 ? +(currentBet * mults[currentStep - 1]).toFixed(2) : 0;
                 actionRow.innerHTML = `
                     <button class="cashout-btn" id="cashoutBtn" ${currentStep === 0 ? 'disabled style="opacity:0.5"' : ''}>
-                        Забрать ${winAmount} ⭐
+                        <div style="font-size:12px; opacity:0.85;">ЗАБРАТЬ</div>
+                        <div style="font-size:17px;">${winAmount} ⭐</div>
                     </button>
-                    <button class="play-btn" id="stepBtn">Шаг →</button>
+                    <button class="play-btn" id="stepBtn">GO</button>
                 `;
                 document.getElementById('cashoutBtn').onclick = cashOut;
                 document.getElementById('stepBtn').onclick = makeStep;
@@ -754,12 +770,17 @@
         });
         document.getElementById('minBetBtn').onclick = () => { if (!gameActive) betInput.value = 1; };
         document.getElementById('maxBetBtn').onclick = () => { if (!gameActive) betInput.value = Math.max(1, Math.floor(balance)); };
+
+        document.getElementById('menuBtn').onclick = () => document.getElementById('menuModal').classList.add('open');
         document.getElementById('soundBtn').onclick = (e) => {
             soundOn = !soundOn;
-            e.target.textContent = soundOn ? '🔊' : '🔇';
+            e.target.textContent = soundOn ? '🔊 Звук: Вкл' : '🔇 Звук: Выкл';
+        };
+        document.getElementById('howToBtn').onclick = () => {
+            closeModals();
+            document.getElementById('howModal').classList.add('open');
         };
         document.getElementById('topUpBtn').onclick = () => document.getElementById('topUpModal').classList.add('open');
-        document.getElementById('howToBtn').onclick = () => document.getElementById('howModal').classList.add('open');
         document.getElementById('startAutoBtn').onclick = async () => {
             autoLeft = Number(document.getElementById('autoRounds').value);
             autoTarget = Number(document.getElementById('autoTargetStep').value);
