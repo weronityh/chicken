@@ -1007,7 +1007,84 @@
 #gamePickerModal { z-index: 300; }
 #gamePickerModal .game-card { font: inherit; text-align: left; cursor: pointer; }
 #gamePickerModal .game-card[hidden], #gamePickerModal .game-active-badge[hidden] { display: none; }
-
+/* ===== THE DOG HOUSE ===== */
+#doghouseScreen {
+    position: fixed; inset: 0; overflow-y: auto;
+    background: radial-gradient(circle at 50% 30%, #3d220f 0%, #1a100a 60%, #0d0805 100%);
+    color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+#doghouseScreen .dh-app { display: flex; flex-direction: column; min-height: 100dvh; }
+#doghouseScreen .dh-top-bar {
+    display: flex; align-items: center; justify-content: space-between; padding: 10px 14px;
+    background: rgba(20, 10, 5, 0.85); border-bottom: 1px solid rgba(245, 158, 11, 0.3); gap: 8px;
+}
+#doghouseScreen .dh-logo-title {
+    font-size: 1.05rem; font-weight: 900; letter-spacing: 0.5px;
+    background: linear-gradient(180deg, #fffbeb 0%, #fde047 55%, #f59e0b 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+#doghouseScreen .dh-btn {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
+    color: #fff; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; cursor: pointer;
+}
+#doghouseScreen .dh-fs-banner {
+    display: none; margin: 6px auto 0; background: linear-gradient(90deg, #b45309, #d97706);
+    color: #fff; padding: 5px 14px; border-radius: 999px; font-weight: 900; font-size: 12px; border: 1.5px solid #fef08a;
+}
+#doghouseScreen .dh-fs-banner.active { display: inline-flex; gap: 8px; }
+#doghouseScreen .dh-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px; }
+#doghouseScreen .dh-ticker {
+    background: linear-gradient(90deg, #3d220f, #78350f, #3d220f); border: 2px solid #f59e0b; border-bottom: none;
+    border-radius: 12px 12px 0 0; padding: 5px 14px; font-size: 11px; font-weight: 900; color: #fef08a; text-align: center;
+}
+#doghouseScreen .dh-wooden-frame {
+    width: 100%; max-width: 560px; padding: 10px; border-radius: 16px;
+    background: linear-gradient(180deg, #854d0e 0%, #713f12 50%, #451a03 100%);
+    border: 3px solid #fde047; position: relative;
+}
+#doghouseScreen .dh-grid-5x3 {
+    display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(3, 1fr);
+    gap: 5px; background: radial-gradient(circle at 50% 45%, rgba(69, 30, 10, 0.92), rgba(20, 8, 2, 0.96));
+    border-radius: 12px; padding: 8px;
+}
+#doghouseScreen .dh-cell {
+    aspect-ratio: 1 / 1; background: rgba(255,255,255,0.05); border-radius: 8px;
+    border: 1px solid rgba(254, 240, 138, 0.18); display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+}
+#doghouseScreen .dh-sym-img { width: 92%; height: 92%; object-fit: cover; border-radius: 7px; }
+#doghouseScreen .dh-cell.win-pop { background: rgba(253, 224, 71, 0.45); border-color: #fde047; box-shadow: 0 0 16px rgba(253,224,71,0.85); }
+#doghouseScreen .dh-cell.sticky-wild { background: rgba(239, 68, 68, 0.4); border-color: #fca5a5; }
+#doghouseScreen .dh-wild-badge { position: relative; width: 95%; height: 95%; display: flex; align-items: center; justify-content: center; }
+#doghouseScreen .dh-wild-img { width: 100%; height: 100%; object-fit: contain; }
+#doghouseScreen .dh-wild-mult {
+    position: absolute; bottom: 2px; right: 2px; background: #dc2626; border: 1.5px solid #fde047;
+    border-radius: 6px; padding: 1px 5px; font-size: 11px; font-weight: 900; color: #fff;
+}
+#doghouseScreen .dh-pragmatic-hud {
+    background: rgba(20, 10, 5, 0.96); border-top: 2px solid #78350f;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+#doghouseScreen .dh-credits-box { background: rgba(0,0,0,0.4); border: 1px solid #78350f; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 800; }
+#doghouseScreen .dh-credits-box span:first-child { display: block; color: #d6b89c; font-size: 9px; }
+#doghouseScreen .dh-credits-box span:last-child { color: #fde047; font-size: 14px; }
+#doghouseScreen .dh-bet-adjust-btn {
+    width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #b45309, #78350f);
+    border: 2px solid #fde047; color: #fff; font-size: 18px; font-weight: 900; cursor: pointer;
+}
+#doghouseScreen .dh-spin-circle-btn {
+    width: 66px; height: 66px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fde047, #b45309 65%, #451a03 100%);
+    border: 3px solid #fff; color: #fff; display: grid; place-items: center; cursor: pointer;
+}
+#doghouseScreen .dh-spin-circle-btn svg { width: 32px; height: 32px; fill: #fff; }
+#doghouseScreen .dh-spin-circle-btn:disabled { opacity: 0.5; }
+.game-card.dog-card {
+    background: linear-gradient(135deg, #4d290c 0%, #2b1606 55%, #1c0e04 100%);
+    border-color: rgba(245, 185, 66, 0.35);
+}
+.dog-card .game-art { background: radial-gradient(circle at 35% 28%, #fde047, #d97706 60%, #78350f 100%); }
     </style>
 </head>
 <body>
@@ -1358,7 +1435,47 @@
 <div class="modal-bg" id="fb-adminModal"><div class="modal-card"><div class="modal-title"><span>👑 Админ-панель</span><button class="close-x" onclick="fbCloseModals()">✕</button></div><div id="fb-adminStatsBox" style="font-size:12.5px; color:#d5f2ff;">Загрузка...</div><input type="text" class="auto-select" id="fb-admTargetUser" placeholder="@username"><input type="number" class="auto-select" id="fb-admGiveAmount" placeholder="Сумма ⭐"><button class="pack-btn" id="fb-admGiveBtn">Выполнить</button></div></div>
 <div class="toast" id="fb-toast"></div>
 </div>
+<!-- ================= THE DOG HOUSE ================= -->
+<div id="doghouseScreen" class="game-screen">
+    <div class="dh-app">
+        <div class="dh-top-bar">
+            <button class="dh-btn" onclick="openGamePicker()">🎮 Игры</button>
+            <div class="dh-logo-title">THE DOG HOUSE</div>
+            <button class="dh-btn" id="dh-auto-btn" onclick="toggleDogHouseAuto()">AUTO</button>
+        </div>
 
+        <div class="dh-fs-banner" id="dh-fs-banner">
+            <span>🐶 ФРИСПИНЫ: <b id="dh-fs-left">10</b></span>
+            <span>|</span>
+            <span>ВЫИГРЫШ: <b id="dh-fs-total-win">0.00</b> ⭐</span>
+        </div>
+
+        <div class="dh-stage">
+            <div class="dh-ticker">20 ЛИНИЙ • ЛИПКИЕ БУДКИ x2/x3 • ФРИСПИНЫ</div>
+            <div class="dh-wooden-frame">
+                <div class="dh-grid-5x3" id="dh-grid"></div>
+            </div>
+        </div>
+
+        <div class="dh-pragmatic-hud">
+            <div style="display:flex; gap:8px;">
+                <div class="dh-credits-box"><span>БАЛАНС</span><span><span id="dh-hud-balance">0</span> ⭐</span></div>
+                <div class="dh-credits-box"><span>СТАВКА</span><span><span id="dh-hud-total-bet">1</span> ⭐</span></div>
+            </div>
+            <div style="text-align:center;">
+                <div style="font-size:10px; color:#fef08a; font-weight:700;">ВЫИГРЫШ</div>
+                <div style="font-size:18px; font-weight:900; color:#fde047;"><span id="dh-hud-win">0.00</span> ⭐</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <button class="dh-bet-adjust-btn" onclick="changeDogHouseBet(-1)">−</button>
+                <button class="dh-spin-circle-btn" id="dh-spin-btn" onclick="spinDogHouse()">
+                    <svg viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>
+                </button>
+                <button class="dh-bet-adjust-btn" onclick="changeDogHouseBet(1)">+</button>
+            </div>
+        </div>
+    </div>
+</div>
 <!-- ================= ВЫБОР ИГРЫ ================= -->
 <div class="modal-bg" id="gamePickerModal">
     <div class="modal-card games-card">
@@ -1381,6 +1498,12 @@
                 <div class="game-go">→</div>
             </a>
         </div>
+        <a class="game-card dog-card" data-game="doghouse" href="?game=doghouse" onclick="switchGame('doghouse');return false;">
+             <span class="game-active-badge" hidden>ВЫ ЗДЕСЬ</span>
+             <div class="game-art">🐶</div>
+             <div class="game-body"><div class="game-name">The Dog House</div><div class="game-desc">20 линий, липкие будки x2/x3 и фриспины.</div><div class="game-tags"><span class="game-tag">Слот 5×3</span><span class="game-tag">Sticky Wilds</span></div></div>
+             <div class="game-go">→</div>
+         </a>
         <div class="games-foot">⭐ Один баланс на обе игры</div>
     </div>
 </div>
@@ -1703,7 +1826,139 @@ renderRoad(); updateActionButtons(); syncQuickBetHighlight(); authUser();
 window.closeModals = closeModals; window.buyStars = buyStars; window.changeAutoRounds = changeAutoRounds;
 window.setAutoRounds = setAutoRounds; window.changeAutoStep = changeAutoStep; window.chickenAuth = authUser;
 })();
+(function () {
+'use strict';
+const DH_COLS = 5, DH_ROWS = 3;
+const DH_PAYLINES = [
+    [{c:0,r:1},{c:1,r:1},{c:2,r:1},{c:3,r:1},{c:4,r:1}],
+    [{c:0,r:0},{c:1,r:0},{c:2,r:0},{c:3,r:0},{c:4,r:0}],
+    [{c:0,r:2},{c:1,r:2},{c:2,r:2},{c:3,r:2},{c:4,r:2}],
+    [{c:0,r:0},{c:1,r:1},{c:2,r:2},{c:3,r:1},{c:4,r:0}],
+    [{c:0,r:2},{c:1,r:1},{c:2,r:0},{c:3,r:1},{c:4,r:2}]
+];
+const DH_SYMBOLS = [
+    { id: 'rottweiler', fallback: '🐕‍🦺', p3: 2.1, p4: 6.2, p5: 30.0 },
+    { id: 'shitzu',     fallback: '🐕',   p3: 1.5, p4: 4.1, p5: 20.5 },
+    { id: 'pug',        fallback: '🦮',   p3: 1.05, p4: 2.5, p5: 12.5 },
+    { id: 'collar',     fallback: '📿',   p3: 0.5, p4: 1.05, p5: 6.2 },
+    { id: 'bone',       fallback: '🦴',   p3: 0.32, p4: 0.78, p5: 4.2 },
+    { id: 'ace',        fallback: '🅰️',   p3: 0.25, p4: 0.5, p5: 2.5 },
+    { id: 'king',       fallback: '🇰',   p3: 0.25, p4: 0.5, p5: 2.5 },
+    { id: 'ten',        fallback: '🔟',   p3: 0.1, p4: 0.25, p5: 1.25 }
+];
 
+let dhGrid = Array.from({ length: DH_COLS }, () => Array(DH_ROWS).fill(null));
+let dhStickyWilds = Array.from({ length: DH_COLS }, () => Array(DH_ROWS).fill(null));
+let dhSpinning = false, dhInFreeSpins = false, dhAutoActive = false, dhFreeSpinsLeft = 0, dhFreeSpinsTotalWin = 0, dhCurrentBet = 1;
+
+function dhRandSym(col) {
+    if (col >= 1 && col <= 3 && Math.random() < (dhInFreeSpins ? 0.09 : 0.045)) {
+        return { id: 'wild', mult: Math.random() < 0.8 ? 2 : 3 };
+    }
+    if (!dhInFreeSpins && (col === 0 || col === 2 || col === 4) && Math.random() < 0.06) {
+        return { id: 'scatter' };
+    }
+    return { ...DH_SYMBOLS[Math.floor(Math.random() * DH_SYMBOLS.length)] };
+}
+
+function dhRender() {
+    const gridEl = document.getElementById('dh-grid');
+    if (!gridEl) return;
+    gridEl.innerHTML = '';
+    for (let r = 0; r < DH_ROWS; r++) {
+        for (let c = 0; c < DH_COLS; c++) {
+            const cell = document.createElement('div');
+            cell.className = 'dh-cell';
+            cell.id = `dh-cell-${c}-${r}`;
+            const sticky = dhInFreeSpins ? dhStickyWilds[c][r] : null;
+            const sym = sticky || dhGrid[c][r];
+            if (sym?.id === 'wild') {
+                if (sticky) cell.classList.add('sticky-wild');
+                cell.innerHTML = `<div class="dh-wild-badge"><span style="font-size:2rem;">🏠</span><span class="dh-wild-mult">x${sym.mult}</span></div>`;
+            } else if (sym?.id === 'scatter') {
+                cell.innerHTML = `<span style="font-size:2.1rem;">🐾</span>`;
+            } else if (sym) {
+                cell.innerHTML = `<span style="font-size:2rem;">${sym.fallback}</span>`;
+            }
+            gridEl.appendChild(cell);
+        }
+    }
+}
+
+function dhSyncUI() {
+    const bal = document.getElementById('balanceVal')?.textContent || '0';
+    document.getElementById('dh-hud-balance').textContent = bal;
+    document.getElementById('dh-hud-total-bet').textContent = dhCurrentBet;
+}
+
+window.changeDogHouseBet = (d) => {
+    if (dhSpinning || dhInFreeSpins) return;
+    dhCurrentBet = Math.max(1, Math.min(100, dhCurrentBet + d));
+    dhSyncUI();
+};
+
+window.toggleDogHouseAuto = () => {
+    dhAutoActive = !dhAutoActive;
+    document.getElementById('dh-auto-btn').style.background = dhAutoActive ? '#22c55e' : '';
+    if (dhAutoActive && !dhSpinning) window.spinDogHouse();
+};
+
+window.spinDogHouse = async () => {
+    if (dhSpinning) return;
+    dhSpinning = true;
+    document.getElementById('dh-spin-btn').disabled = true;
+    for (let c = 0; c < DH_COLS; c++) {
+        for (let r = 0; r < DH_ROWS; r++) {
+            if (dhInFreeSpins && dhStickyWilds[c][r]) continue;
+            dhGrid[c][r] = dhRandSym(c);
+            if (dhInFreeSpins && dhGrid[c][r].id === 'wild') dhStickyWilds[c][r] = { ...dhGrid[c][r] };
+        }
+    }
+    dhRender();
+    let totalWin = 0;
+    for (const line of DH_PAYLINES) {
+        const syms = line.map(p => (dhInFreeSpins && dhStickyWilds[p.c][p.r]) || dhGrid[p.c][p.r]);
+        const target = syms.find(s => s && s.id !== 'wild' && s.id !== 'scatter');
+        if (!target) continue;
+        let cnt = 0, wMult = 0;
+        for (const s of syms) {
+            if (s && (s.id === target.id || s.id === 'wild')) { cnt++; if (s.id === 'wild') wMult += s.mult; }
+            else break;
+        }
+        if (cnt >= 3) {
+            const m = cnt === 5 ? target.p5 : (cnt === 4 ? target.p4 : target.p3);
+            totalWin += dhCurrentBet * m * (wMult || 1);
+        }
+    }
+    totalWin = +totalWin.toFixed(2);
+    document.getElementById('dh-hud-win').textContent = totalWin.toFixed(2);
+    if (dhInFreeSpins) {
+        dhFreeSpinsLeft--;
+        dhFreeSpinsTotalWin = +(dhFreeSpinsTotalWin + totalWin).toFixed(2);
+        document.getElementById('dh-fs-left').textContent = dhFreeSpinsLeft;
+        document.getElementById('dh-fs-total-win').textContent = dhFreeSpinsTotalWin.toFixed(2);
+        if (dhFreeSpinsLeft <= 0) {
+            dhInFreeSpins = false;
+            dhStickyWilds = Array.from({ length: DH_COLS }, () => Array(DH_ROWS).fill(null));
+            document.getElementById('dh-fs-banner').classList.remove('active');
+        }
+    } else {
+        let sc = 0;
+        for (let c = 0; c < DH_COLS; c++) for (let r = 0; r < DH_ROWS; r++) if (dhGrid[c][r]?.id === 'scatter') sc++;
+        if (sc >= 3) {
+            dhInFreeSpins = true; dhFreeSpinsLeft = 10; dhFreeSpinsTotalWin = 0;
+            document.getElementById('dh-fs-banner').classList.add('active');
+        }
+    }
+    dhSpinning = false;
+    document.getElementById('dh-spin-btn').disabled = false;
+    if (dhInFreeSpins || dhAutoActive) setTimeout(() => window.spinDogHouse(), 650);
+};
+
+for (let c = 0; c < DH_COLS; c++) for (let r = 0; r < DH_ROWS; r++) dhGrid[c][r] = dhRandSym(c);
+dhRender(); dhSyncUI();
+window.dhSyncUI = dhSyncUI;
+})();
 /* ===== ОБЩЕЕ ПЕРЕКЛЮЧЕНИЕ ИГР ===== */
 (function () {
 'use strict';
@@ -2206,12 +2461,15 @@ function openGamePicker() {
 }
 function closeGamePicker() { document.getElementById('gamePickerModal')?.classList.remove('open'); }
 function switchGame(game, opts) {
-    game = game === 'fish' ? 'fish' : 'chicken';
+    game = (game === 'fish' || game === 'doghouse') ? game : 'chicken';
     currentGame = game;
     document.getElementById('chickenScreen').classList.toggle('active', game === 'chicken');
     document.getElementById('fishScreen').classList.toggle('active', game === 'fish');
-    document.title = game === 'fish' ? 'FISH BOOM ⭐' : 'CHICKEN ROAD ⭐';
-    try { window.Telegram?.WebApp?.setHeaderColor?.(game === 'fish' ? '#128fc4' : '#120f20'); } catch (e) {}
+    document.getElementById('doghouseScreen').classList.toggle('active', game === 'doghouse');
+    document.title = game === 'fish' ? 'FISH BOOM ⭐' : (game === 'doghouse' ? 'THE DOG HOUSE ⭐' : 'CHICKEN ROAD ⭐');
+    try {
+        window.Telegram?.WebApp?.setHeaderColor?.(game === 'fish' ? '#128fc4' : (game === 'doghouse' ? '#2b1606' : '#120f20'));
+    } catch (e) {}
     updateGamePicker();
     closeGamePicker();
     try {
@@ -2222,6 +2480,7 @@ function switchGame(game, opts) {
     } catch (e) {}
     if (!opts || !opts.silent) {
         if (game === 'fish') window.fishLoadState?.();
+        else if (game === 'doghouse') window.dhSyncUI?.();
         else window.chickenAuth?.();
         window.dispatchEvent(new Event('resize'));
     }
@@ -2233,8 +2492,8 @@ let startGame = null;
 try {
     const q = new URLSearchParams(location.search).get('game');
     const h = location.hash.replace('#', '');
-    if (q === 'fish' || q === 'chicken') startGame = q;
-    else if (h === 'fish' || h === 'chicken') startGame = h;
+    if (q === 'fish' || q === 'chicken' || q === 'doghouse') startGame = q;
+else if (h === 'fish' || h === 'chicken' || h === 'doghouse') startGame = h;
 } catch (e) {
     if (location.hash === '#fish') startGame = 'fish';
     else if (location.hash === '#chicken') startGame = 'chicken';
