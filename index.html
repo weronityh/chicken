@@ -510,6 +510,26 @@
             40% { transform: scale(1.12); }
             100% { transform: scale(1); }
         }
+
+        /* АДМИН-СПИСОК И ПРОФИЛЬ ИГРОКА */
+        .admin-list {
+            max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+        }
+        .admin-user-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            background: #1c1f2b; padding: 9px 11px; border-radius: 10px;
+            cursor: pointer; border: 1px solid rgba(255,255,255,0.07);
+        }
+        .admin-user-row:active { background: #33384b; }
+        .admin-user-info { display: flex; flex-direction: column; min-width: 0; }
+        .admin-user-name { font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .admin-user-sub { font-size: 11px; color: var(--text-dim); }
+        .admin-user-bal { font-size: 13px; font-weight: 800; color: var(--gold); white-space: nowrap; }
+
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .stat-item { background: #1c1f2b; padding: 9px 10px; border-radius: 10px; }
+        .stat-label { font-size: 11px; color: var(--text-dim); }
+        .stat-val { font-size: 14px; font-weight: 800; margin-top: 2px; }
     </style>
 </head>
 <body>
@@ -706,7 +726,7 @@
     </div>
 
     <div class="modal-bg" id="adminModal">
-        <div class="modal-card">
+        <div class="modal-card" style="max-width: 400px;">
             <div class="modal-title">
                 <span>👑 Админ-панель</span>
                 <button class="close-x" onclick="closeModals()">✕</button>
@@ -714,10 +734,54 @@
             <div id="adminStatsBox" style="font-size:13px; color:#d8ddf0; background:#1c1f2b; padding:10px; border-radius:10px; line-height:1.6;">
                 Загрузка статистики...
             </div>
-            <div style="font-size:12px; color:var(--text-dim);">Выдать или списать звёзды (например: 50 или -50):</div>
-            <input type="text" class="auto-select" id="admTargetUser" placeholder="@username игрока">
-            <input type="number" class="auto-select" id="admGiveAmount" placeholder="Сумма ⭐ (например: 100)">
-            <button class="play-btn" style="height:46px; font-size:15px;" id="admGiveBtn">Выполнить</button>
+            <input type="text" class="auto-select" id="admSearchUser" placeholder="Поиск по @username, имени или ID...">
+            <div class="admin-list" id="adminUsersList">
+                <div style="font-size:12px; color:var(--text-dim); text-align:center; padding:10px;">Загрузка игроков...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-bg" id="adminUserModal">
+        <div class="modal-card" style="max-width: 400px;">
+            <div class="modal-title">
+                <span id="admUserTitle">Игрок</span>
+                <button class="close-x" style="font-size:13px; font-weight:700;" onclick="backToAdminList()">← Назад</button>
+            </div>
+            <div style="font-size:12px; color:var(--text-dim);" id="admUserMeta">ID: —</div>
+
+            <div class="stat-grid">
+                <div class="stat-item">
+                    <div class="stat-label">Баланс сейчас</div>
+                    <div class="stat-val" style="color:var(--gold);" id="admU_balance">0 ⭐</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Задонатил (Stars)</div>
+                    <div class="stat-val" style="color:#69b1ff;" id="admU_donated">0 ⭐</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Выдано админом</div>
+                    <div class="stat-val" style="color:#b37feb;" id="admU_adminGiven">0 ⭐</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Вывел</div>
+                    <div class="stat-val" id="admU_withdrawn">0 ⭐</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Выиграл (профит)</div>
+                    <div class="stat-val" style="color:var(--green);" id="admU_won">0 ⭐</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Проиграл</div>
+                    <div class="stat-val" style="color:var(--red);" id="admU_lost">0 ⭐</div>
+                </div>
+            </div>
+
+            <div style="font-size:12px; color:var(--text-dim);">Выдать или забрать звёзды:</div>
+            <input type="number" class="auto-select" id="admUserAmount" placeholder="Сумма ⭐ (например: 50)">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <button class="play-btn" style="height:44px; font-size:14px;" id="admUserAddBtn">+ Выдать</button>
+                <button class="play-btn" style="height:44px; font-size:14px; background:var(--red);" id="admUserSubBtn">− Забрать</button>
+            </div>
         </div>
     </div>
 
@@ -848,7 +912,6 @@
         }
 
         function sfxLoss() {
-            // «Вум-вум» + петушиный крик + столб огня + шипение.
             noiseBurst(0.9, 0.14, 260, 0, 'bandpass', 2400, 0.7);
             [330, 294, 262, 196].forEach((f, i) => {
                 tone(f, 0.17, 'sawtooth', 0.07, i * 0.105);
@@ -1158,7 +1221,6 @@
                 if (data.lost) {
                     gameActive = false;
                     lane.classList.add('lost', 'has-fire');
-                    // Курица вбегает в огонь, под ней открывается люк — и она прыгает вниз.
                     chicken.classList.remove('running', 'diving');
                     void chicken.offsetWidth;
                     chicken.classList.add('diving');
@@ -1333,33 +1395,127 @@
             setTimeout(() => { if (gameActive && autoRunning) makeStep(); }, 350);
         };
 
-        document.getElementById('adminOpenBtn').onclick = async () => {
-            closeModals();
+        /* АДМИН-ПАНЕЛЬ: СПИСОК ИГРОКОВ И КАРТОЧКА ПРОФИЛЯ */
+        let adminUsersCache = [];
+        let selectedAdminUser = null;
+        const escHtml = (s) => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+        function renderAdminUsersList(filter = '') {
+            const listEl = document.getElementById('adminUsersList');
+            const q = filter.trim().toLowerCase().replace(/^@/, '');
+            const filtered = adminUsersCache.filter(u => {
+                if (!q) return true;
+                return String(u.tgId).includes(q)
+                    || (u.username || '').toLowerCase().includes(q)
+                    || (u.firstName || '').toLowerCase().includes(q);
+            });
+
+            if (!filtered.length) {
+                listEl.innerHTML = `<div style="font-size:12px; color:var(--text-dim); text-align:center; padding:12px;">Игроки не найдены</div>`;
+                return;
+            }
+
+            listEl.innerHTML = '';
+            filtered.forEach(u => {
+                const row = document.createElement('div');
+                row.className = 'admin-user-row';
+                const displayName = u.username ? `@${u.username}` : (u.firstName || `ID ${u.tgId}`);
+                row.innerHTML = `
+                    <div class="admin-user-info">
+                        <div class="admin-user-name">${escHtml(displayName)}</div>
+                        <div class="admin-user-sub">ID: ${escHtml(u.tgId)} • Донат: ${u.donated} ⭐</div>
+                    </div>
+                    <div class="admin-user-bal">${u.balance} ⭐</div>
+                `;
+                row.onclick = () => openAdminUserCard(u);
+                listEl.appendChild(row);
+            });
+        }
+
+        function openAdminUserCard(u) {
+            selectedAdminUser = u;
+            const title = u.username ? `@${u.username}` : (u.firstName || `ID ${u.tgId}`);
+            document.getElementById('admUserTitle').textContent = title;
+            document.getElementById('admUserMeta').textContent =
+                `Telegram ID: ${u.tgId}` + (u.lastSeen ? ` • Заходил: ${new Date(u.lastSeen).toLocaleString('ru-RU')}` : '');
+
+            document.getElementById('admU_balance').textContent = `${u.balance} ⭐`;
+            document.getElementById('admU_donated').textContent = `${u.donated} ⭐`;
+            document.getElementById('admU_adminGiven').textContent =
+                u.adminTaken > 0 ? `${u.adminGiven} ⭐ (−${u.adminTaken})` : `${u.adminGiven} ⭐`;
+            document.getElementById('admU_withdrawn').textContent = `${u.withdrawn} ⭐`;
+            document.getElementById('admU_won').textContent = `${u.totalWon} ⭐`;
+            document.getElementById('admU_lost').textContent = `${u.totalLost} ⭐`;
+            document.getElementById('admUserAmount').value = '';
+
+            document.getElementById('adminModal').classList.remove('open');
+            document.getElementById('adminUserModal').classList.add('open');
+        }
+
+        function backToAdminList() {
+            document.getElementById('adminUserModal').classList.remove('open');
             document.getElementById('adminModal').classList.add('open');
+        }
+
+        async function loadAdminData() {
             const box = document.getElementById('adminStatsBox');
+            const listEl = document.getElementById('adminUsersList');
             box.textContent = 'Загрузка...';
-            const st = await api('/api/admin/stats');
+            listEl.innerHTML = `<div style="font-size:12px; color:var(--text-dim); text-align:center; padding:10px;">Загрузка игроков...</div>`;
+
+            const [st, us] = await Promise.all([
+                api('/api/admin/stats'),
+                api('/api/admin/users')
+            ]);
+
             if (st.ok) {
                 box.innerHTML = `👥 Игроков: <b>${st.usersCount}</b><br>💰 На балансах: <b>${st.totalBalance} ⭐</b><br>💳 Задоначено: <b>${st.totalDonated} ⭐</b>`;
             } else {
                 box.textContent = st.error || 'Ошибка доступа';
             }
-        };
 
-        document.getElementById('admGiveBtn').onclick = async () => {
-            const username = document.getElementById('admTargetUser').value.trim();
-            const amount = Number(document.getElementById('admGiveAmount').value);
-            const res = await api('/api/admin/give', { username, amount });
+            if (us.ok) {
+                adminUsersCache = us.users || [];
+                renderAdminUsersList(document.getElementById('admSearchUser').value);
+            } else {
+                listEl.innerHTML = `<div style="font-size:12px; color:var(--red); text-align:center; padding:10px;">${escHtml(us.error || 'Ошибка загрузки')}</div>`;
+            }
+        }
+
+        async function adminChangeUserBalance(sign) {
+            if (!selectedAdminUser) return;
+            const raw = Math.abs(Number(document.getElementById('admUserAmount').value));
+            if (!raw || raw <= 0) {
+                showBanner('Введите сумму больше 0', 'lose');
+                return;
+            }
+            const res = await api('/api/admin/give', { tgId: selectedAdminUser.tgId, amount: sign * raw });
             if (res.ok) {
-                showBanner(`@${res.username}: баланс ${res.newBalance} ⭐`, 'win');
-                document.getElementById('admGiveAmount').value = '';
-                if (res.username === (tg?.initDataUnsafe?.user?.username || '').toLowerCase()) {
+                selectedAdminUser.balance = res.newBalance;
+                selectedAdminUser.adminGiven = res.adminGiven;
+                selectedAdminUser.adminTaken = res.adminTaken;
+                openAdminUserCard(selectedAdminUser);
+                renderAdminUsersList(document.getElementById('admSearchUser').value);
+                showBanner(`Баланс: ${res.newBalance} ⭐`, 'win');
+                if (String(selectedAdminUser.tgId) === String(tg?.initDataUnsafe?.user?.id)) {
                     balance = res.newBalance;
                     balanceEl.textContent = balance;
                 }
             } else {
                 showBanner(res.error || 'Ошибка', 'lose');
             }
+        }
+
+        document.getElementById('admSearchUser').addEventListener('input', (e) => {
+            renderAdminUsersList(e.target.value);
+        });
+        document.getElementById('admUserAddBtn').onclick = () => adminChangeUserBalance(1);
+        document.getElementById('admUserSubBtn').onclick = () => adminChangeUserBalance(-1);
+
+        document.getElementById('adminOpenBtn').onclick = async () => {
+            closeModals();
+            document.getElementById('adminModal').classList.add('open');
+            await loadAdminData();
         };
 
         function closeModals() {
