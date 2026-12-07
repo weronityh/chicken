@@ -159,7 +159,7 @@
         }
         @keyframes pulseTarget { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 
-        /* ЛЮК С РЕШЁТКОЙ */
+        /* ЛЮК С РЕШЁТКОЙ И ВЫСОКИМ ОГНЁМ */
         .manhole {
             width: 102px; height: 58px; background: #222638;
             border-radius: 51px 51px 0 0; border: 4px solid #444b66; border-bottom: none;
@@ -168,22 +168,33 @@
         }
         .grate-bar { width: 5px; height: 88%; background: #333952; border-radius: 3px; }
         .flames {
-            position: absolute; inset: 0; display: none; align-items: flex-end; justify-content: center; gap: 5px;
-            background: radial-gradient(circle at 50% 95%, rgba(255, 95, 0, 0.8), transparent 72%);
+            position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 110px; height: 95vh; display: none; align-items: flex-end; justify-content: center;
+            pointer-events: none; z-index: 15;
         }
+        .lane.has-fire .manhole { overflow: visible; }
         .lane.has-fire .flames { display: flex; }
-        .flame {
-            width: 15px; height: 32px; background: linear-gradient(180deg, #ffe600 0%, #ff5500 65%, #c41d00 100%);
-            border-radius: 50% 50% 20% 20%; animation: flicker 0.25s infinite alternate ease-in-out;
+        .lane.lost .mult-circle {
+            background: #b8253f; border-color: #ff4d6d; color: #fff;
+            box-shadow: 0 0 22px rgba(255, 77, 79, 0.55), inset 0 0 0 5px #8a182c;
         }
-        .flame:nth-child(2) { height: 42px; animation-delay: 0.08s; }
-        .flame:nth-child(3) { height: 28px; animation-delay: 0.16s; }
-        @keyframes flicker { from { transform: scaleY(0.85) translateY(2px); } to { transform: scaleY(1.12) translateY(-2px); } }
+        .flame-pillar {
+            width: 82px; height: 100%;
+            background: linear-gradient(180deg, #fff56b 0%, #ffea38 40%, #ff7b00 85%, #ff2a00 100%);
+            border-radius: 50% 50% 10% 10% / 80% 80% 10% 10%;
+            box-shadow: 0 0 24px #ff5500, inset 0 0 16px #ff3b00;
+            animation: pillarFlicker 0.18s infinite alternate ease-in-out;
+            transform-origin: bottom center;
+        }
+        @keyframes pillarFlicker {
+            0% { transform: scaleX(0.94) scaleY(0.98) skewX(-2deg); }
+            100% { transform: scaleX(1.06) scaleY(1.03) skewX(2deg); }
+        }
 
         /* КУРИЦА И АНИМАЦИИ */
         .chicken-actor {
             position: absolute; bottom: 0; left: 25px; width: 104px; height: 114px;
-            z-index: 12; pointer-events: none;
+            z-index: 16; pointer-events: none;
             transition: left 0.24s cubic-bezier(0.28, 0.84, 0.42, 1);
             display: flex; align-items: flex-end; justify-content: center;
         }
@@ -428,25 +439,44 @@
     </div>
 
     <div class="modal-bg" id="autoModal">
-        <div class="modal-card">
+        <div class="modal-card" style="max-width: 390px;">
             <div class="modal-title">
-                <span>🔄 Настройка Autoplay</span>
+                <span>Autoplay</span>
                 <button class="close-x" onclick="closeModals()">✕</button>
             </div>
-            <label style="font-size:12px; color:var(--text-dim);">Количество раундов:</label>
-            <select class="auto-select" id="autoRounds">
-                <option value="5">5 раундов</option>
-                <option value="10" selected>10 раундов</option>
-                <option value="25">25 раундов</option>
-            </select>
-            <label style="font-size:12px; color:var(--text-dim);">Забирать выигрыш после шага:</label>
-            <select class="auto-select" id="autoTargetStep">
-                <option value="1">Шаг 1</option>
-                <option value="2" selected>Шаг 2</option>
-                <option value="3">Шаг 3</option>
-                <option value="5">Шаг 5</option>
-            </select>
-            <button class="play-btn" style="height:46px; font-size:15px;" id="startAutoBtn">Запустить Autoplay</button>
+
+            <div style="font-size:12px; color:var(--text-dim);">Количество раундов:</div>
+            <div class="bet-input-row">
+                <button class="bet-edge-btn" onclick="changeAutoRounds(-5)">−</button>
+                <div class="bet-val" id="autoRoundsVal">25</div>
+                <button class="bet-edge-btn" onclick="changeAutoRounds(5)">+</button>
+            </div>
+            <div class="quick-bets">
+                <button class="q-bet" onclick="setAutoRounds(25)">25</button>
+                <button class="q-bet" onclick="setAutoRounds(50)">50</button>
+                <button class="q-bet" onclick="setAutoRounds(75)">75</button>
+                <button class="q-bet" onclick="setAutoRounds(100)">100</button>
+            </div>
+
+            <div style="font-size:12px; color:var(--text-dim);">Шаг для кэшаута:</div>
+            <div class="bet-input-row">
+                <button class="bet-edge-btn" onclick="changeAutoStep(-1)">−</button>
+                <div class="bet-val" id="autoStepVal">2</div>
+                <button class="bet-edge-btn" onclick="changeAutoStep(1)">+</button>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <div style="background:#1c1f2b; padding:10px; border-radius:10px;">
+                    <div style="font-size:11px; color:var(--text-dim);">Coef</div>
+                    <div style="font-size:16px; font-weight:800;" id="autoCoefPreview">x1.28</div>
+                </div>
+                <div style="background:#1c1f2b; padding:10px; border-radius:10px;">
+                    <div style="font-size:11px; color:var(--text-dim);">Win</div>
+                    <div style="font-size:16px; font-weight:800; color:var(--green);" id="autoWinPreview">6.4 ⭐</div>
+                </div>
+            </div>
+
+            <button class="play-btn" style="height:48px; font-size:16px;" id="startAutoBtn">START (25)</button>
         </div>
     </div>
 
@@ -541,6 +571,8 @@
         let autoRunning = false;
         let autoLeft = 0;
         let autoTarget = 2;
+        let cfgAutoRounds = 25;
+        let cfgAutoStep = 2;
 
         const roadTrack = document.getElementById('roadTrack');
         const roadViewport = document.getElementById('roadViewport');
@@ -611,9 +643,7 @@
                     <div class="manhole">
                         <div class="grate-bar"></div><div class="grate-bar"></div>
                         <div class="grate-bar"></div><div class="grate-bar"></div>
-                        <div class="flames">
-                            <div class="flame"></div><div class="flame"></div><div class="flame"></div>
-                        </div>
+                        <div class="flames"><div class="flame-pillar"></div></div>
                     </div>
                 `;
                 roadTrack.appendChild(lane);
@@ -651,6 +681,7 @@
                 `;
                 document.getElementById('autoBtn').onclick = () => {
                     if (autoRunning) { autoRunning = false; updateActionButtons(); return; }
+                    updateAutoPreview();
                     document.getElementById('autoModal').classList.add('open');
                 };
                 document.getElementById('playBtn').onclick = () => {
@@ -820,6 +851,22 @@
             }, 900);
         }
 
+        function updateAutoPreview() {
+            const mults = DIFFICULTIES[currentDiff].mults;
+            cfgAutoStep = Math.max(1, Math.min(mults.length, cfgAutoStep));
+            cfgAutoRounds = Math.max(1, cfgAutoRounds);
+            const coef = mults[cfgAutoStep - 1];
+            const bet = Math.max(1, Math.floor(Number(betInput.value) || 1));
+            document.getElementById('autoRoundsVal').textContent = cfgAutoRounds;
+            document.getElementById('autoStepVal').textContent = cfgAutoStep;
+            document.getElementById('autoCoefPreview').textContent = `x${coef.toFixed(2)}`;
+            document.getElementById('autoWinPreview').textContent = `${+(bet * coef).toFixed(2)} ⭐`;
+            document.getElementById('startAutoBtn').textContent = `START (${cfgAutoRounds})`;
+        }
+        function changeAutoRounds(d) { cfgAutoRounds += d; updateAutoPreview(); }
+        function setAutoRounds(n) { cfgAutoRounds = n; updateAutoPreview(); }
+        function changeAutoStep(d) { cfgAutoStep += d; updateAutoPreview(); }
+
         async function buyStars(amount) {
             if (!tg?.initData) { showBanner('Откройте игру в Telegram', 'lose'); return; }
             closeModals();
@@ -850,7 +897,7 @@
         });
 
         document.querySelectorAll('.q-bet').forEach(b => {
-            b.onclick = () => { if (!gameActive) betInput.value = b.dataset.bet; };
+            if (b.dataset.bet) b.onclick = () => { if (!gameActive) betInput.value = b.dataset.bet; };
         });
         document.getElementById('minBetBtn').onclick = () => { if (!gameActive) betInput.value = 1; };
         document.getElementById('maxBetBtn').onclick = () => { if (!gameActive) betInput.value = Math.max(1, Math.floor(balance)); };
@@ -890,8 +937,8 @@
 
         document.getElementById('topUpBtn').onclick = () => document.getElementById('topUpModal').classList.add('open');
         document.getElementById('startAutoBtn').onclick = async () => {
-            autoLeft = Number(document.getElementById('autoRounds').value);
-            autoTarget = Number(document.getElementById('autoTargetStep').value);
+            autoLeft = cfgAutoRounds;
+            autoTarget = cfgAutoStep;
             autoRunning = true;
             closeModals();
             await startGame();
