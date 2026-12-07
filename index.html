@@ -3276,18 +3276,22 @@ document.getElementById('gamePickerModal').addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
     if (e.code === 'Escape') closeGamePicker();
 });
-let startGame = 'chicken';
+let startGame = null;
 try {
     const q = new URLSearchParams(location.search).get('game');
     const h = location.hash.replace('#', '');
-    const saved = localStorage.getItem('chickenGame');
     if (q === 'fish' || q === 'chicken') startGame = q;
     else if (h === 'fish' || h === 'chicken') startGame = h;
-    else if (saved === 'fish') startGame = 'fish';
 } catch (e) {
     if (location.hash === '#fish') startGame = 'fish';
+    else if (location.hash === '#chicken') startGame = 'chicken';
 }
-switchGame(startGame, { silent: true });
+if (startGame) {
+    switchGame(startGame, { silent: true });
+} else {
+    switchGame('chicken', { silent: true });
+    openGamePicker();
+}
 
 </script>
 </body>
