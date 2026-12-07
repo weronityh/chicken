@@ -178,35 +178,41 @@
             background: #b8253f; border-color: #ff4d6d; color: #fff;
             box-shadow: 0 0 22px rgba(255, 77, 79, 0.55), inset 0 0 0 5px #8a182c;
         }
-        .flame-pillar {
-            width: 82px; height: 100%;
-            background: linear-gradient(180deg, #fff56b 0%, #ffea38 40%, #ff7b00 85%, #ff2a00 100%);
-            border-radius: 50% 50% 10% 10% / 80% 80% 10% 10%;
-            box-shadow: 0 0 24px #ff5500, inset 0 0 16px #ff3b00;
-            animation: pillarFlicker 0.18s infinite alternate ease-in-out;
+        .flame-svg {
+            width: 110px; height: 100%;
             transform-origin: bottom center;
+            animation: pillarFlicker 0.16s infinite alternate ease-in-out;
+            filter: drop-shadow(0 0 14px rgba(255, 85, 0, 0.75));
         }
         @keyframes pillarFlicker {
-            0% { transform: scaleX(0.94) scaleY(0.98) skewX(-2deg); }
-            100% { transform: scaleX(1.06) scaleY(1.03) skewX(2deg); }
+            0% { transform: scaleX(0.95) scaleY(0.97) skewX(-2deg); }
+            100% { transform: scaleX(1.05) scaleY(1.03) skewX(2deg); }
         }
 
-        /* КУРИЦА И АНИМАЦИИ */
+        /* КУРИЦА: БЫСТРЫЙ БЕГ И СМЕРТЬ */
         .chicken-actor {
             position: absolute; bottom: 0; left: 25px; width: 104px; height: 114px;
             z-index: 16; pointer-events: none;
-            transition: left 0.24s cubic-bezier(0.28, 0.84, 0.42, 1);
+            transition: left 0.22s linear;
             display: flex; align-items: flex-end; justify-content: center;
         }
         .chicken-actor img { width: 104px; height: 114px; object-fit: contain; animation: idleBob 1.8s infinite ease-in-out; }
-        .chicken-actor.hopping img { animation: hopArc 0.24s ease; }
+        .chicken-actor.running img { animation: runScamper 0.11s infinite alternate ease-in-out; }
         .chicken-actor .drumstick { display: none; font-size: 62px; line-height: 1; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.5)); }
-        .chicken-actor.fried img { display: none; }
-        .chicken-actor.fried .drumstick { display: block; animation: drumPop 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+        .chicken-actor.fried img { animation: chickenDie 0.65s cubic-bezier(0.3, 0.7, 0.4, 1) forwards; }
+        .chicken-actor.fried .drumstick { display: block; animation: drumPop 0.4s 0.25s both cubic-bezier(0.22, 1, 0.36, 1); }
 
         @keyframes idleBob { 0%,100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-3px) scaleY(1.03); } }
-        @keyframes hopArc { 0% { transform: translateY(0) scale(1); } 45% { transform: translateY(-44px) scale(1.08); } 100% { transform: translateY(0) scale(1); } }
-        @keyframes drumPop { 0% { transform: translateY(-35px) scale(0.4) rotate(-25deg); opacity: 0; } 100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; } }
+        @keyframes runScamper {
+            0% { transform: translateY(0) rotate(-7deg) scaleY(0.96); }
+            100% { transform: translateY(-7px) rotate(7deg) scaleY(1.04); }
+        }
+        @keyframes chickenDie {
+            0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+            30% { transform: translateY(-65px) rotate(-20deg) scale(1.1); opacity: 1; }
+            100% { transform: translateY(180px) rotate(140deg) scale(0.7); opacity: 0; }
+        }
+        @keyframes drumPop { 0% { transform: translateY(-25px) scale(0.2); opacity: 0; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
 
         .feather {
             position: absolute; width: 14px; height: 7px; background: #fff; border-radius: 50%;
@@ -598,6 +604,24 @@
                 osc.start(); osc.stop(audioCtx.currentTime + dur);
             } catch (e) {}
         }
+        function playRoosterSquawk() {
+            if (!soundOn || !AudioCtx) return;
+            try {
+                if (!audioCtx) audioCtx = new AudioCtx();
+                [620, 780, 520, 340].forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    const t = audioCtx.currentTime + i * 0.065;
+                    osc.frequency.setValueAtTime(freq, t);
+                    osc.frequency.exponentialRampToValueAtTime(freq * 0.75, t + 0.06);
+                    g.gain.setValueAtTime(0.09, t);
+                    g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+                    osc.connect(g); g.connect(audioCtx.destination);
+                    osc.start(t); osc.stop(t + 0.075);
+                });
+            } catch (e) {}
+        }
         function haptic(type) {
             try { tg?.HapticFeedback?.impactOccurred?.(type); } catch (e) {}
         }
@@ -643,7 +667,13 @@
                     <div class="manhole">
                         <div class="grate-bar"></div><div class="grate-bar"></div>
                         <div class="grate-bar"></div><div class="grate-bar"></div>
-                        <div class="flames"><div class="flame-pillar"></div></div>
+                        <div class="flames">
+                            <svg class="flame-svg" viewBox="0 0 100 300" preserveAspectRatio="none">
+                                <path d="M15,300 C5,220 25,150 12,80 C30,120 40,60 52,5 C62,70 78,40 88,100 C78,170 95,230 85,300 Z" fill="#ff3b00"/>
+                                <path d="M24,300 C18,230 35,160 26,105 C42,135 48,80 54,35 C63,95 72,70 78,125 C70,185 84,240 76,300 Z" fill="#ff8c00"/>
+                                <path d="M34,300 C30,240 44,185 38,140 C48,160 52,115 55,75 C60,125 66,110 70,155 C64,205 72,250 66,300 Z" fill="#fff36b"/>
+                            </svg>
+                        </div>
                     </div>
                 `;
                 roadTrack.appendChild(lane);
@@ -652,17 +682,16 @@
         }
 
         function resetChicken() {
-            chicken.classList.remove('fried', 'hopping');
+            chicken.classList.remove('fried', 'running');
             chicken.style.left = '25px';
             roadViewport.scrollTo({ left: 0, behavior: 'smooth' });
         }
 
         function moveChickenToStep(step) {
             const x = step === 0 ? 25 : (155 + (step - 1) * 168 + 32);
-            chicken.classList.remove('hopping');
-            void chicken.offsetWidth;
-            chicken.classList.add('hopping');
+            chicken.classList.add('running');
             chicken.style.left = x + 'px';
+            setTimeout(() => chicken.classList.remove('running'), 230);
             const scrollTarget = Math.max(0, x - roadViewport.clientWidth / 2 + 52);
             roadViewport.scrollTo({ left: scrollTarget, behavior: 'smooth' });
         }
@@ -780,7 +809,7 @@
                     lane.classList.add('lost', 'has-fire');
                     chicken.classList.add('fried');
                     spawnFeathers(parseFloat(chicken.style.left) || 0);
-                    playTone(130, 0.25, 'sawtooth');
+                    playRoosterSquawk();
                     haptic('heavy');
                     showBanner(`СГОРЕЛ! −${currentBet} ⭐`, 'lose');
                     setControlsDisabled(false);
