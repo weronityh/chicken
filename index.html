@@ -103,133 +103,252 @@
         .road-viewport::-webkit-scrollbar { display: none; }
         .road-track {
             display: flex; height: 100%; min-width: max-content; position: relative;
+            --lane-w: clamp(140px, 40vw, 172px);
+            --start-w: clamp(120px, 34vw, 168px);
+            --chicken-w: clamp(150px, 43vw, 192px);
             background: var(--bg-road);
-            border-bottom: 18px solid #262a3a;
+            border-bottom: 16px solid #262a3a;
         }
 
         /* СТАРТОВЫЙ ТУННЕЛЬ */
         .start-zone {
-            width: 155px; flex-shrink: 0; position: relative;
-            background: var(--bg-start); border-right: 4px dashed rgba(255,255,255,0.28);
+            width: var(--start-w); flex-shrink: 0; position: relative;
+            background: linear-gradient(90deg, #31354a 0%, #282c3e 70%, #232737 100%);
+            border-right: 3px dashed rgba(255,255,255,0.26);
             display: flex; align-items: flex-end; justify-content: center;
         }
         .tunnel-arch {
-            width: 106px; height: 220px; background: #141722;
-            border-radius: 53px 53px 0 0; border: 4px solid #353a4f; border-bottom: none;
-            box-shadow: inset 0 14px 28px rgba(0,0,0,0.85);
+            width: 82%; max-width: 128px; height: 62%; min-height: 190px;
+            background: radial-gradient(ellipse 130% 62% at 50% 100%, #0b0d16 38%, #141727 72%, #1b1f31 100%);
+            border-radius: 62px 62px 0 0; border: 4px solid #3d435c; border-bottom: none;
+            box-shadow: inset 0 16px 34px rgba(0,0,0,0.9), 0 0 0 6px rgba(18,21,32,0.35);
         }
 
         /* ПОЛОСА ДОРОГИ */
         .lane {
-            width: 168px; flex-shrink: 0; position: relative;
-            border-right: 4px dashed rgba(255,255,255,0.28);
-            display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-            padding: 0 8px 0; transition: background 0.25s;
+            width: var(--lane-w); flex-shrink: 0; position: relative;
+            border-right: 3px dashed rgba(255,255,255,0.26);
+            background:
+                linear-gradient(90deg, rgba(0,0,0,0.22) 0%, rgba(255,255,255,0.03) 14%, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0.03) 86%, rgba(0,0,0,0.22) 100%),
+                #3a3f57;
         }
-        .lane.passed { background: rgba(60, 208, 112, 0.08); }
-        .lane.lost { background: rgba(255, 77, 79, 0.14); }
+        .lane::after {
+            content: ''; position: absolute; inset: 0; background: transparent;
+            transition: background 0.3s; pointer-events: none; z-index: 1;
+        }
+        .lane.passed::after { background: rgba(60, 208, 112, 0.09); }
+        .lane.lost::after { background: rgba(255, 90, 60, 0.16); }
 
         .road-brick {
-            position: absolute; width: 36px; height: 20px; border-radius: 6px;
-            background: rgba(24, 27, 40, 0.28); pointer-events: none;
+            position: absolute; width: 34px; height: 18px; border-radius: 6px;
+            background: rgba(22, 25, 38, 0.32); pointer-events: none; z-index: 2;
         }
-        .rb-1 { top: 14%; right: 20px; }
-        .rb-2 { top: 26%; left: 20px; }
-        .rb-3 { bottom: 20%; left: 22px; }
+        .rb-1 { top: 13%; right: 16px; }
+        .rb-2 { top: 25%; left: 16px; }
+        .rb-3 { bottom: 19%; left: 18px; }
 
-        /* ДВОЙНОЕ КОЛЬЦО КОЭФФИЦИЕНТА */
+        /* ДВОЙНОЕ КОЛЬЦО КОЭФФИЦИЕНТА — РОВНО ПО ЦЕНТРУ ДОРОГИ */
         .mult-circle {
-            width: 112px; height: 112px; border-radius: 50%;
-            margin: auto 0;
-            background: #3d435c;
-            border: 8px solid #49506d;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.28), inset 0 0 0 5px #33384e;
+            position: absolute; top: calc(50% + 8px); left: 50%;
+            transform: translate(-50%, -50%);
+            width: clamp(104px, 30vw, 126px); height: clamp(104px, 30vw, 126px);
+            border-radius: 50%;
+            background: radial-gradient(circle at 38% 28%, #4b5376 0%, #3c4362 56%, #333a54 100%);
+            border: 6px solid #4d5578;
+            box-shadow:
+                inset 0 0 0 6px #2c3248,
+                inset 0 10px 20px rgba(255,255,255,0.06),
+                inset 0 -12px 20px rgba(0,0,0,0.28),
+                0 10px 24px rgba(0,0,0,0.38);
             display: flex; align-items: center; justify-content: center;
-            font-size: 21px; font-weight: 800; color: #c7cde6;
-            position: relative; z-index: 2; transition: all 0.25s;
+            font-size: clamp(22px, 6.5vw, 29px); font-weight: 800; color: #d7dcf0;
+            letter-spacing: 0.3px; white-space: nowrap;
+            z-index: 14;
+            transition: background 0.25s, border-color 0.25s, box-shadow 0.25s, color 0.25s;
+        }
+        .mult-circle::before {
+            content: ''; position: absolute; inset: 5px; border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.11); pointer-events: none;
         }
         .lane.passed .mult-circle {
-            background: #27a859; border-color: #4ce386; color: #fff;
-            box-shadow: 0 0 22px rgba(60, 208, 112, 0.45), inset 0 0 0 5px #1f8a48;
+            background: radial-gradient(circle at 38% 28%, #55ec92 0%, #27a859 58%, #1f8a48 100%);
+            border-color: #5ef095; color: #fff;
+            box-shadow:
+                inset 0 0 0 6px #16713a,
+                inset 0 10px 18px rgba(255,255,255,0.12),
+                0 0 28px rgba(60, 208, 112, 0.55);
+        }
+        .lane.lost .mult-circle {
+            background: radial-gradient(circle at 38% 28%, #ff8a80 0%, #d63434 58%, #a81f24 100%);
+            border-color: #ff9a90; color: #fff;
+            box-shadow:
+                inset 0 0 0 6px #8f1a1f,
+                inset 0 10px 18px rgba(255,255,255,0.14),
+                0 0 34px rgba(255, 60, 50, 0.68);
         }
         .lane.next-target .mult-circle {
             border-color: var(--gold); color: #fff;
-            box-shadow: 0 0 20px rgba(245, 185, 66, 0.35), inset 0 0 0 5px #33384e;
             animation: pulseTarget 1.2s infinite ease-in-out;
         }
-        @keyframes pulseTarget { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-
-        /* ЛЮК С РЕШЁТКОЙ И ВЫСОКИМ ОГНЁМ */
-        .manhole {
-            width: 102px; height: 58px; background: #222638;
-            border-radius: 51px 51px 0 0; border: 4px solid #444b66; border-bottom: none;
-            position: relative; overflow: hidden; display: flex; justify-content: space-evenly; align-items: flex-end;
-            padding: 10px 12px 0; z-index: 2; flex-shrink: 0;
+        @keyframes pulseTarget {
+            0%, 100% {
+                box-shadow: inset 0 0 0 6px #33384e, 0 0 0 2px rgba(245,185,66,0.18), 0 0 16px rgba(245,185,66,0.35);
+            }
+            50% {
+                box-shadow: inset 0 0 0 6px #33384e, 0 0 0 5px rgba(245,185,66,0.38), 0 0 32px rgba(245,185,66,0.62);
+            }
         }
-        .grate-bar { width: 5px; height: 88%; background: #333952; border-radius: 3px; }
+
+        /* ЛЮК С РЕШЁТКОЙ */
+        .manhole {
+            position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: min(78%, 118px); height: clamp(58px, 17vw, 76px);
+            background: radial-gradient(ellipse at 50% 100%, #141724 18%, #222638 82%);
+            border-radius: 50% 50% 0 0 / 80% 80% 0 0;
+            border: 4px solid #4a5170; border-bottom: none;
+            display: flex; justify-content: space-evenly; align-items: flex-end;
+            padding: 9px 12px 0; z-index: 3; overflow: hidden; flex-shrink: 0;
+        }
+        .grate-bar {
+            width: 4px; height: 86%; background: #3a415e; border-radius: 3px;
+            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.35);
+        }
+
+        /* МОЩНЫЙ СТОЛБ ОГНЯ ИЗ ЛЮКА */
         .flames {
             position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
-            width: 168px; height: 100vh; display: none; align-items: flex-end; justify-content: center;
-            pointer-events: none; z-index: 15; overflow: visible;
+            width: 100%; height: 100%; display: none; pointer-events: none;
+            z-index: 12; overflow: visible;
+        }
+        .lane.has-fire .flames {
+            display: block;
+            animation: fireRise 0.42s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+        }
+        .fire-glow {
+            position: absolute; left: 50%; bottom: -2%; width: 210%; height: 100%;
+            transform: translateX(-50%);
+            background: radial-gradient(ellipse 46% 60% at 50% 100%,
+                rgba(255, 200, 90, 0.6) 0%,
+                rgba(255, 120, 10, 0.38) 36%,
+                rgba(255, 60, 0, 0.16) 62%,
+                rgba(255, 40, 0, 0) 80%);
+            filter: blur(3px);
+            animation: fireGlow 0.7s ease-in-out infinite alternate;
         }
         .flame-img {
-            width: 168px; height: 100%; object-fit: cover;
+            position: absolute; left: 50%; bottom: 0;
+            width: 100%; height: 105%;
+            object-fit: cover; object-position: center bottom;
             transform-origin: bottom center;
-            animation: pillarFlicker 0.16s infinite alternate ease-in-out;
-            filter: drop-shadow(0 0 18px rgba(255, 95, 0, 0.9));
+        }
+        .f-main {
+            transform: translateX(-50%) scaleX(1.42) scaleY(1.02);
+            filter: drop-shadow(0 0 16px rgba(255, 130, 0, 0.95)) drop-shadow(0 0 44px rgba(255, 60, 0, 0.6));
+            animation: pillarFlicker 0.17s infinite alternate ease-in-out;
+        }
+        .f-side {
+            width: 82%; height: 90%;
+            transform: translateX(-50%) scaleX(1.15) scaleY(0.98);
+            opacity: 0.42; mix-blend-mode: screen;
+            filter: blur(3px) brightness(1.12) saturate(1.25);
+            animation: sideFlicker 0.24s infinite alternate ease-in-out;
+        }
+        .f-side.left { left: 27%; }
+        .f-side.right { left: 73%; }
+
+        @keyframes fireRise {
+            from { transform: translateX(-50%) scaleY(0.04); opacity: 0; }
+            to { transform: translateX(-50%) scaleY(1); opacity: 1; }
         }
         @keyframes pillarFlicker {
-            0% { transform: scaleX(1.45) scaleY(0.97) skewX(-2deg); }
-            100% { transform: scaleX(1.6) scaleY(1.03) skewX(2deg); }
+            0% { transform: translateX(-50%) scaleX(1.34) scaleY(0.985) skewX(-1.6deg); }
+            100% { transform: translateX(-50%) scaleX(1.5) scaleY(1.035) skewX(1.6deg); }
+        }
+        @keyframes sideFlicker {
+            0% { opacity: 0.32; transform: translateX(-50%) scaleX(1.08) scaleY(0.97) skewX(2deg); }
+            100% { opacity: 0.55; transform: translateX(-50%) scaleX(1.22) scaleY(1.02) skewX(-2deg); }
+        }
+        @keyframes fireGlow {
+            0% { opacity: 0.72; transform: translateX(-50%) scale(0.96); }
+            100% { opacity: 1; transform: translateX(-50%) scale(1.06); }
         }
 
-        /* КУРИЦА: БЫСТРЫЙ БЕГ И СМЕРТЬ */
+        /* КУРИЦА: КРУПНАЯ, БЫСТРЫЙ БЕГ И СМЕРТЬ */
         .chicken-actor {
-            position: absolute; bottom: 0; left: 25px; width: 104px; height: 114px;
-            z-index: 16; pointer-events: none;
-            transition: left 0.22s linear;
+            position: absolute; bottom: -10px; left: 25px;
+            width: var(--chicken-w); height: calc(var(--chicken-w) * 1.06);
+            z-index: 30; pointer-events: none;
+            transition: left 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             display: flex; align-items: flex-end; justify-content: center;
         }
-        .chicken-actor img { width: 104px; height: 114px; object-fit: contain; animation: idleBob 1.8s infinite ease-in-out; }
-        .chicken-actor.running img { animation: runScamper 0.11s infinite alternate ease-in-out; }
-        .chicken-actor .drumstick {
-            display: none; width: 118px; height: 118px; object-fit: contain;
-            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.55));
+        .chicken-actor .chicken-body {
+            width: 100%; height: 100%; object-fit: contain;
+            animation: idleBob 1.8s infinite ease-in-out;
+            filter: drop-shadow(0 10px 8px rgba(0, 0, 0, 0.28));
         }
-        .chicken-actor.fried img { animation: chickenDie 0.65s cubic-bezier(0.3, 0.7, 0.4, 1) forwards; }
-        .chicken-actor.fried .drumstick { display: block; animation: drumPop 0.4s 0.25s both cubic-bezier(0.22, 1, 0.36, 1); }
+        .chicken-actor.running .chicken-body { animation: runScamper 0.1s infinite alternate ease-in-out; }
+        .chicken-actor .drumstick {
+            display: none; position: absolute; left: 0; right: 0; bottom: -46px; margin: 0 auto;
+            width: clamp(190px, 52vw, 240px); height: auto;
+            filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.55));
+            z-index: 40;
+        }
+        .chicken-actor.fried .chicken-body {
+            animation: chickenDie 0.8s cubic-bezier(0.3, 0.7, 0.5, 1) forwards;
+        }
+        .chicken-actor.fried .drumstick {
+            display: block;
+            animation: meatPop 0.55s 0.35s both cubic-bezier(0.22, 1, 0.36, 1);
+        }
 
-        @keyframes idleBob { 0%,100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-3px) scaleY(1.03); } }
+        @keyframes idleBob { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-3px) scaleY(1.025); } }
         @keyframes runScamper {
-            0% { transform: translateY(0) rotate(-7deg) scaleY(0.96); }
-            100% { transform: translateY(-7px) rotate(7deg) scaleY(1.04); }
+            0% { transform: translateY(0) rotate(-6deg) scaleY(0.96); }
+            100% { transform: translateY(-7px) rotate(5deg) scaleY(1.04); }
         }
         @keyframes chickenDie {
-            0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
-            30% { transform: translateY(-65px) rotate(-20deg) scale(1.1); opacity: 1; }
-            100% { transform: translateY(180px) rotate(140deg) scale(0.7); opacity: 0; }
+            0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+            22% { transform: translate(0, -82px) rotate(-18deg) scale(1.09); opacity: 1; }
+            46% { transform: translate(8px, 16px) rotate(34deg) scale(0.92); opacity: 1; }
+            100% { transform: translate(0, 96vh) rotate(210deg) scale(0.55); opacity: 0; }
         }
-        @keyframes drumPop { 0% { transform: translateY(-25px) scale(0.2); opacity: 0; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+        @keyframes meatPop {
+            0% { transform: translateY(-32px) scale(0.32) rotate(-9deg); opacity: 0; }
+            62% { transform: translateY(7px) scale(1.09) rotate(2deg); opacity: 1; }
+            100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+        }
 
         .feather {
-            position: absolute; width: 14px; height: 7px; background: #fff; border-radius: 50%;
-            pointer-events: none; z-index: 20; box-shadow: 0 2px 4px rgba(0,0,0,0.25);
-            animation: featherFly 0.7s ease-out forwards;
+            position: absolute; width: 16px; height: 8px;
+            background: linear-gradient(180deg, #ffffff 0%, #e4e7f0 100%);
+            border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+            pointer-events: none; z-index: 40;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.28);
+            animation: featherFly 0.85s cubic-bezier(0.2, 0.6, 0.5, 1) forwards;
         }
         @keyframes featherFly {
             0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
-            100% { transform: translate(var(--fx), var(--fy)) rotate(var(--fr)) scale(0.4); opacity: 0; }
+            100% { transform: translate(var(--fx), var(--fy)) rotate(var(--fr)) scale(0.35); opacity: 0; }
         }
 
         .result-banner {
-            position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%) scale(0.9);
-            padding: 12px 22px; border-radius: 14px; font-size: 18px; font-weight: 900;
+            position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%) scale(0.88);
+            padding: 14px 26px; border-radius: 16px; font-size: 19px; font-weight: 900;
             z-index: 25; pointer-events: none; opacity: 0; transition: all 0.2s ease;
-            text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            text-align: center; border: 1px solid rgba(255,255,255,0.18);
+            backdrop-filter: blur(4px);
         }
         .result-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-        .result-banner.win { background: rgba(60, 208, 112, 0.96); color: #06210f; }
-        .result-banner.lose { background: rgba(255, 77, 79, 0.96); color: #fff; }
+        .result-banner.win {
+            background: linear-gradient(180deg, rgba(60,208,112,0.97), rgba(34,168,84,0.97));
+            color: #04210f;
+            box-shadow: 0 12px 36px rgba(0,0,0,0.5), 0 0 34px rgba(60,208,112,0.38);
+        }
+        .result-banner.lose {
+            background: linear-gradient(180deg, rgba(255,90,80,0.97), rgba(206,44,44,0.97));
+            color: #fff;
+            box-shadow: 0 12px 36px rgba(0,0,0,0.5), 0 0 34px rgba(255,60,50,0.4);
+        }
 
         /* НИЖНЯЯ КАРТОЧКА УПРАВЛЕНИЯ */
         .controls-wrap {
@@ -376,7 +495,7 @@
                         <div class="tunnel-arch"></div>
                     </div>
                     <div class="chicken-actor" id="chicken">
-                        <img src="chicken.png" alt="chicken">
+                        <img src="chicken.png" class="chicken-body" alt="chicken">
                         <img src="meat.png" class="drumstick" alt="meat">
                     </div>
                 </div>
@@ -664,7 +783,12 @@
                     <div class="manhole">
                         <div class="grate-bar"></div><div class="grate-bar"></div>
                         <div class="grate-bar"></div><div class="grate-bar"></div>
-                        <div class="flames"><img src="fire.png" class="flame-img" alt="fire"></div>
+                    </div>
+                    <div class="flames">
+                        <div class="fire-glow"></div>
+                        <img src="fire.png" class="flame-img f-side left" alt="">
+                        <img src="fire.png" class="flame-img f-side right" alt="">
+                        <img src="fire.png" class="flame-img f-main" alt="fire">
                     </div>
                 `;
                 roadTrack.appendChild(lane);
@@ -672,18 +796,36 @@
             resetChicken();
         }
 
+        function laneCenterX(step) {
+            if (step <= 0) {
+                const zone = roadTrack.querySelector('.start-zone');
+                return zone ? zone.offsetLeft + zone.offsetWidth / 2 : 0;
+            }
+            const lane = roadTrack.querySelector(`.lane[data-step="${step}"]`);
+            return lane ? lane.offsetLeft + lane.offsetWidth / 2 : 0;
+        }
+
+        function placeChicken(step) {
+            const center = laneCenterX(step);
+            chicken.style.left = (center - chicken.offsetWidth / 2) + 'px';
+            return center;
+        }
+
         function resetChicken() {
             chicken.classList.remove('fried', 'running');
-            chicken.style.left = '25px';
+            chicken.style.transition = 'none';
+            placeChicken(0);
+            void chicken.offsetWidth;
+            chicken.style.transition = '';
             roadViewport.scrollTo({ left: 0, behavior: 'smooth' });
         }
 
         function moveChickenToStep(step) {
-            const x = step === 0 ? 25 : (155 + (step - 1) * 168 + 32);
+            const center = placeChicken(step);
             chicken.classList.add('running');
-            chicken.style.left = x + 'px';
-            setTimeout(() => chicken.classList.remove('running'), 230);
-            const scrollTarget = Math.max(0, x - roadViewport.clientWidth / 2 + 52);
+            clearTimeout(chicken._runTimer);
+            chicken._runTimer = setTimeout(() => chicken.classList.remove('running'), 240);
+            const scrollTarget = Math.max(0, center - roadViewport.clientWidth / 2);
             roadViewport.scrollTo({ left: scrollTarget, behavior: 'smooth' });
         }
 
@@ -729,17 +871,18 @@
             setTimeout(() => resultBanner.classList.remove('show'), 1600);
         }
 
-        function spawnFeathers(x) {
-            for (let i = 0; i < 10; i++) {
+        function spawnFeathers() {
+            const center = chicken.offsetLeft + chicken.offsetWidth / 2;
+            for (let i = 0; i < 14; i++) {
                 const f = document.createElement('div');
                 f.className = 'feather';
-                f.style.left = (x + 45) + 'px';
-                f.style.bottom = '45px';
-                f.style.setProperty('--fx', `${(Math.random() - 0.5) * 140}px`);
-                f.style.setProperty('--fy', `${-40 - Math.random() * 90}px`);
-                f.style.setProperty('--fr', `${Math.random() * 360}deg`);
+                f.style.left = (center + (Math.random() - 0.5) * 46) + 'px';
+                f.style.bottom = (28 + Math.random() * 34) + 'px';
+                f.style.setProperty('--fx', `${(Math.random() - 0.5) * 190}px`);
+                f.style.setProperty('--fy', `${-30 - Math.random() * 130}px`);
+                f.style.setProperty('--fr', `${(Math.random() - 0.5) * 720}deg`);
                 roadTrack.appendChild(f);
-                setTimeout(() => f.remove(), 750);
+                setTimeout(() => f.remove(), 900);
             }
         }
 
@@ -798,8 +941,9 @@
                 if (data.lost) {
                     gameActive = false;
                     lane.classList.add('lost', 'has-fire');
+                    chicken.classList.remove('running');
                     chicken.classList.add('fried');
-                    spawnFeathers(parseFloat(chicken.style.left) || 0);
+                    spawnFeathers();
                     playRoosterSquawk();
                     haptic('heavy');
                     showBanner(`СГОРЕЛ! −${currentBet} ⭐`, 'lose');
