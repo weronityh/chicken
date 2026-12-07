@@ -213,6 +213,21 @@
             width: 4px; height: 86%; background: #3a415e; border-radius: 3px;
             box-shadow: inset 0 0 0 1px rgba(0,0,0,0.35);
         }
+        .lane.lost .grate-bar { animation: grateOpen 0.42s cubic-bezier(0.5, 0, 0.7, 1) forwards; }
+        .lane.lost .grate-bar:nth-child(1) { --gx: -16px; --gr: -62deg; animation-delay: 0.06s; }
+        .lane.lost .grate-bar:nth-child(2) { --gx: -6px; --gr: -30deg; animation-delay: 0.03s; }
+        .lane.lost .grate-bar:nth-child(3) { --gx: 6px; --gr: 30deg; animation-delay: 0.09s; }
+        .lane.lost .grate-bar:nth-child(4) { --gx: 16px; --gr: 62deg; animation-delay: 0.12s; }
+        @keyframes grateOpen {
+            0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+            40% { opacity: 1; }
+            100% { transform: translate(var(--gx, 0), 118%) rotate(var(--gr, 0deg)); opacity: 0; }
+        }
+        .lane.lost .manhole {
+            background: radial-gradient(ellipse at 50% 100%, #05060a 22%, #0d0f18 70%, #171a26 100%);
+            box-shadow: inset 0 14px 26px rgba(0, 0, 0, 0.95), inset 0 0 0 2px rgba(255, 90, 20, 0.18);
+        }
+        .lane.has-fire .manhole { z-index: 19; }
 
         /* ОГОНЬ КАК В ОРИГИНАЛЕ — МУЛЬТЯШНОЕ ПЛАМЯ С КРАСНЫМ КОНТУРОМ */
         .flames {
@@ -308,13 +323,15 @@
             filter: drop-shadow(0 10px 8px rgba(0, 0, 0, 0.28));
         }
         .chicken-actor.running .chicken-body { animation: runScamper 0.1s infinite alternate ease-in-out; }
-        .chicken-actor.scared { animation: scaredHop 0.55s ease-out; }
-        @keyframes scaredHop {
-            0% { transform: translateY(0) rotate(0deg); }
-            22% { transform: translateY(-16px) rotate(-9deg); }
-            52% { transform: translateY(0) rotate(7deg); }
-            74% { transform: translateY(-7px) rotate(-4deg); }
-            100% { transform: translateY(0) rotate(0deg); }
+        .chicken-actor.diving {
+            animation: chickenDive 0.75s 0.16s cubic-bezier(0.5, 0.05, 0.6, 0.95) forwards;
+        }
+        @keyframes chickenDive {
+            0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+            20% { transform: translate(0, -44px) rotate(-12deg) scale(1.03); opacity: 1; }
+            42% { transform: translate(3px, -2px) rotate(10deg) scale(0.94); opacity: 1; }
+            68% { transform: translate(6px, 14px) rotate(38deg) scale(0.6); opacity: 0.95; }
+            100% { transform: translate(9px, 30px) rotate(88deg) scale(0.1); opacity: 0; }
         }
         @keyframes idleBob { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-3px) scaleY(1.025); } }
         @keyframes runScamper {
@@ -450,7 +467,7 @@
         .menu-link:active { opacity: 0.7; }
 
         /* ==== GAME FEEL: АНИМАЦИИ И ЧАСТИЦЫ ==== */
-        .confetti, .coin, .dust, .float-text { position: absolute; pointer-events: none; z-index: 24; }
+        .confetti, .coin, .dust { position: absolute; pointer-events: none; z-index: 24; }
         .confetti {
             width: 10px; height: 14px; border-radius: 2px; top: -16px;
             animation: confettiFall 1.25s cubic-bezier(0.2, 0.6, 0.5, 1) forwards;
@@ -475,16 +492,6 @@
         @keyframes dustPuff {
             0% { transform: scale(0.4) translateY(0); opacity: 0.8; }
             100% { transform: scale(1.7) translate(var(--dx), -14px); opacity: 0; }
-        }
-        .float-text {
-            font-weight: 900; font-size: 16px; color: #bff7d2; white-space: nowrap;
-            text-shadow: 0 2px 6px rgba(0,0,0,0.65);
-            animation: floatUp 0.8s ease-out forwards;
-        }
-        @keyframes floatUp {
-            0% { transform: translate(-50%, 0) scale(0.7); opacity: 0; }
-            25% { opacity: 1; transform: translate(-50%, -8px) scale(1.05); }
-            100% { transform: translate(-50%, -46px) scale(0.9); opacity: 0; }
         }
 
         .play-btn.replay {
@@ -948,7 +955,7 @@
         }
 
         function resetChicken() {
-            chicken.classList.remove('running', 'scared');
+            chicken.classList.remove('running', 'diving');
             chicken.style.transition = 'none';
             placeChicken(0);
             void chicken.offsetWidth;
@@ -1042,17 +1049,6 @@
             }
         }
 
-        function spawnFloatText(text) {
-            const p = chickenScreenPoint();
-            const el = document.createElement('div');
-            el.className = 'float-text';
-            el.textContent = text;
-            el.style.left = p.x + 'px';
-            el.style.top = (p.top + 6) + 'px';
-            arena.appendChild(el);
-            setTimeout(() => el.remove(), 850);
-        }
-
         function spawnConfetti() {
             const colors = ['#3cd070', '#f5b942', '#ff4d4f', '#5b8cff', '#ff9ff3', '#ffffff'];
             for (let i = 0; i < 30; i++) {
@@ -1085,13 +1081,6 @@
             void pill.offsetWidth;
             pill.classList.add('bump');
             setTimeout(() => pill.classList.remove('bump'), 500);
-        }
-
-        const LOSS_QUIPS = ['Ой, горячо!', 'В самое пекло!', 'Огонь!', 'Чуть не сгорела!', 'Жарко!'];
-
-        function lossSequence() {
-            lastOutcome = 'lost';
-            return LOSS_QUIPS[Math.floor(Math.random() * LOSS_QUIPS.length)];
         }
 
         function spawnEmbers(lane) {
@@ -1169,24 +1158,18 @@
                 if (data.lost) {
                     gameActive = false;
                     lane.classList.add('lost', 'has-fire');
-                    chicken.classList.remove('running');
-                    // Как в оригинале: курица остаётся на безопасной полосе, огонь бьёт в следующую.
-                    const backCenter = placeChicken(currentStep);
-                    roadViewport.scrollTo({ left: Math.max(0, backCenter - roadViewport.clientWidth / 2), behavior: 'smooth' });
-                    chicken.classList.remove('scared');
+                    // Курица вбегает в огонь, под ней открывается люк — и она прыгает вниз.
+                    chicken.classList.remove('running', 'diving');
                     void chicken.offsetWidth;
-                    chicken.classList.add('scared');
-                    clearTimeout(makeStep._scaredTimer);
-                    makeStep._scaredTimer = setTimeout(() => chicken.classList.remove('scared'), 700);
+                    chicken.classList.add('diving');
                     spawnEmbers(lane);
                     clearTimeout(makeStep._fireTimer);
                     makeStep._fireTimer = setTimeout(() => {
                         lane.classList.remove('has-fire');
                     }, 1900);
-                    const quip = lossSequence();
+                    lastOutcome = 'lost';
                     sfxLoss();
                     haptic('heavy');
-                    showBanner(`🔥 ${quip} −${currentBet} ⭐`, 'lose', 2200);
                     setControlsDisabled(false);
                     updateActionButtons();
                     scheduleAutoNext(2000);
@@ -1223,7 +1206,6 @@
             try {
                 const data = await api('/api/game/cashout', { gameId: currentGameId });
                 if (!data.ok) { showBanner(data.error || 'Ошибка', 'lose'); return; }
-                const mult = DIFFICULTIES[currentDiff].mults[currentStep - 1];
                 balance = data.balance;
                 balanceEl.textContent = balance;
                 gameActive = false;
@@ -1231,9 +1213,7 @@
                 sfxWin();
                 spawnConfetti();
                 bumpBalance();
-                spawnFloatText(`+${data.win} ⭐`);
                 haptic('medium');
-                showBanner(`🎉 +${data.win} ⭐ (${mult.toFixed(2)}x)`, 'win', 2000);
                 setControlsDisabled(false);
                 updateActionButtons();
                 scheduleAutoNext();
