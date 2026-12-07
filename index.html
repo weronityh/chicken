@@ -85,8 +85,6 @@
             display: flex; align-items: center; gap: 7px;
             font-size: 11px; color: #dcd7f0; white-space: nowrap; overflow: hidden;
         }
-        .cr-live-left { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-        .cr-live-sep { width: 1px; height: 14px; background: rgba(255, 255, 255, 0.14); flex-shrink: 0; }
         .online-dot {
             width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
             background: #3cd070; box-shadow: 0 0 8px #3cd070;
@@ -118,10 +116,6 @@
             display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
         #chickenScreen .hdr-btn:active, #chickenScreen .balance-pill:active { transform: scale(0.94); }
-        @media (max-width: 390px) {
-            .cr-live-pill { padding: 0 8px; gap: 5px; font-size: 10.5px; }
-            .cr-live-sep, #chickenScreen .live-win-pill span:first-child { display: none; }
-        }
         @media (max-width: 739px) { .controls-card.is-playing .diff-box { display: none; } }
 
         /* ИГРОВАЯ АРЕНА (CHICKEN ROAD — NEON PURPLE) */
@@ -215,7 +209,6 @@
         .rb-2 { top: 12%; left: 16px; width: 24px; opacity: 0.45; }
         .rb-3 { bottom: 26%; right: 16px; width: 24px; opacity: 0.45; }
 
-        /* ОВАЛЬНЫЕ НЕОНОВЫЕ МНОЖИТЕЛИ */
         .mult-circle {
             position: absolute; top: 47%; left: 50%;
             transform: translate(-50%, -50%);
@@ -258,7 +251,6 @@
             50% { box-shadow: inset 0 2px 6px rgba(255,255,255,0.3), 0 0 0 3px rgba(192, 132, 252, 0.35), 0 0 30px rgba(192, 132, 252, 0.85); }
         }
 
-        /* НЕОНОВЫЕ ФИОЛЕТОВЫЕ ЛЮКИ */
         .manhole {
             position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
             width: min(80%, 116px); height: clamp(54px, 16vw, 72px);
@@ -405,7 +397,7 @@
             color: #fff; box-shadow: 0 12px 36px rgba(0,0,0,0.5), 0 0 34px rgba(255,60,50,0.4);
         }
 
-        /* НИЖНЯЯ ПАНЕЛЬ УПРАВЛЕНИЯ КАК НА ФОТО */
+        /* НИЖНЯЯ ПАНЕЛЬ УПРАВЛЕНИЯ */
         .controls-wrap {
             background: linear-gradient(180deg, rgba(16, 13, 28, 0.92), #0f0c1a);
             padding: 8px 12px 8px;
@@ -454,7 +446,6 @@
         }
         .q-bet:active, .bet-edge-btn:active { transform: scale(0.95); }
 
-        /* СЛОЖНОСТЬ КАК НА ФОТО */
         .diff-box { display: flex; flex-direction: column; gap: 6px; position: relative; }
         .diff-head-row {
             display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -490,7 +481,6 @@
         }
         .diff-btn:disabled, .q-bet:disabled, .bet-edge-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-        /* КНОПКИ АВТО И ИГРАТЬ */
         .action-row { display: flex; gap: 10px; height: 58px; }
         .auto-btn {
             width: 78px; height: 58px; border-radius: 18px;
@@ -538,7 +528,6 @@
             box-shadow: 0 6px 22px rgba(245, 185, 66, 0.45);
         }
 
-        /* НИЖНЕЕ МЕНЮ НАВИГАЦИИ КАК НА ФОТО */
         .cr-bottom-nav {
             display: grid; grid-template-columns: repeat(4, 1fr);
             background: linear-gradient(180deg, rgba(31, 26, 52, 0.96), rgba(18, 15, 31, 0.99));
@@ -630,7 +619,6 @@
         .stat-box small { display: block; font-size: 11px; color: var(--text-dim); margin-bottom: 3px; }
         .stat-box b { font-size: 16px; color: #fff; }
 
-        /* МОДАЛКА ВЫБОРА ИГР */
         .games-card { max-width: 390px; padding: 17px; gap: 13px; overflow: hidden; }
         .games-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
         .games-eyebrow {
@@ -770,7 +758,6 @@
 #fishScreen input[type=number]::-webkit-inner-spin-button,
 #fishScreen input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 #fishScreen input[type=number] { -moz-appearance: textfield; }
-
 #fishScreen .app {
     display: flex; flex-direction: column; height: 100%; width: 100%;
     position: relative; overflow: hidden;
@@ -779,7 +766,6 @@
         radial-gradient(ellipse 85% 55% at 50% 108%, rgba(6, 48, 86, 0.95), transparent 72%),
         linear-gradient(180deg, #52eeff 0%, #37d4f2 16%, #1ca6da 42%, #117bb7 68%, #0c528c 88%, #073866 100%);
 }
-
 #fishScreen .ocean-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
 #fishScreen .sunbeams {
     position: absolute; top: -18%; left: -12%; width: 124%; height: 100%;
@@ -793,158 +779,66 @@
     filter: blur(3px); mix-blend-mode: screen; transform-origin: 50% 0%;
     animation: rayFan 11s ease-in-out infinite alternate;
 }
-@keyframes rayFan {
-    0% { transform: scaleX(0.96) rotate(-2.2deg); opacity: 0.72; }
-    100% { transform: scaleX(1.06) rotate(2.4deg); opacity: 1; }
-}
-#fishScreen .caustics {
-    position: absolute; top: 0; left: 0; right: 0; height: 22%;
-    background: radial-gradient(ellipse 75% 90% at 50% 0%, rgba(225, 255, 255, 0.42), transparent 78%);
-    mix-blend-mode: screen;
-}
+@keyframes rayFan { 0% { transform: scaleX(0.96) rotate(-2.2deg); opacity: 0.72; } 100% { transform: scaleX(1.06) rotate(2.4deg); opacity: 1; } }
+#fishScreen .caustics { position: absolute; top: 0; left: 0; right: 0; height: 22%; background: radial-gradient(ellipse 75% 90% at 50% 0%, rgba(225, 255, 255, 0.42), transparent 78%); mix-blend-mode: screen; }
 #fishScreen .ocean-floor-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #fishScreen .kelp-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: kelpMove 5.2s ease-in-out infinite alternate; }
 #fishScreen .kelp-sway.k2 { animation-delay: -1.7s; animation-duration: 6.1s; }
 #fishScreen .kelp-sway.k3 { animation-delay: -3.2s; animation-duration: 4.8s; }
-@keyframes kelpMove {
-    0% { transform: rotate(-2.6deg) skewX(-1.2deg); }
-    100% { transform: rotate(2.8deg) skewX(1.5deg); }
-}
+@keyframes kelpMove { 0% { transform: rotate(-2.6deg) skewX(-1.2deg); } 100% { transform: rotate(2.8deg) skewX(1.5deg); } }
 #fishScreen .bg-bubble {
     position: absolute; bottom: -20px; border-radius: 50%;
     background: radial-gradient(circle at 30% 28%, rgba(255,255,255,0.92), rgba(180,248,255,0.18) 52%, rgba(110,220,245,0.04) 76%);
-    border: 1px solid rgba(215, 252, 255, 0.45);
-    animation: fbBubbleRise linear forwards;
+    border: 1px solid rgba(215, 252, 255, 0.45); animation: fbBubbleRise linear forwards;
 }
-@keyframes fbBubbleRise {
-    0% { transform: translateY(0) translateX(0); opacity: 0; }
-    10% { opacity: 0.85; }
-    88% { opacity: 0.65; }
-    100% { transform: translateY(-106vh) translateX(var(--dx, 18px)); opacity: 0; }
-}
-
-#fishScreen .fb-header {
-    position: relative; z-index: 30; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 14px 4px; gap: 8px;
-}
+@keyframes fbBubbleRise { 0% { transform: translateY(0) translateX(0); opacity: 0; } 10% { opacity: 0.85; } 88% { opacity: 0.65; } 100% { transform: translateY(-106vh) translateX(var(--dx, 18px)); opacity: 0; } }
+#fishScreen .fb-header { position: relative; z-index: 30; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 4px; gap: 8px; }
 #fishScreen .fb-logo { display: flex; align-items: center; flex-shrink: 0; filter: drop-shadow(0 3px 6px rgba(0, 40, 80, 0.35)); }
 #fishScreen .fb-logo-svg { width: clamp(104px, 24vw, 134px); height: auto; display: block; }
 #fishScreen .header-right { display: flex; align-items: center; gap: 7px; min-width: 0; }
 #fishScreen .games-btn {
-    height: 36px; padding: 0 11px; border-radius: 99px; cursor: pointer;
-    display: flex; align-items: center; gap: 5px; white-space: nowrap;
+    height: 36px; padding: 0 11px; border-radius: 99px; cursor: pointer; display: flex; align-items: center; gap: 5px; white-space: nowrap;
     color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 0.2px;
-    background: rgba(12, 68, 104, 0.56); border: 1px solid rgba(255, 255, 255, 0.26);
-    backdrop-filter: blur(8px); box-shadow: 0 3px 10px rgba(0,0,0,0.16);
+    background: rgba(12, 68, 104, 0.56); border: 1px solid rgba(255, 255, 255, 0.26); backdrop-filter: blur(8px); box-shadow: 0 3px 10px rgba(0,0,0,0.16);
 }
 #fishScreen .games-btn:active { transform: scale(0.95); }
 #fishScreen .games-btn .games-btn-icon { font-size: 14px; line-height: 1; }
 #fishScreen .balance-pill {
-    height: 36px; padding: 0 10px; border-radius: 99px;
-    background: rgba(12, 68, 104, 0.56); border: 1px solid rgba(255, 255, 255, 0.26);
-    backdrop-filter: blur(8px); display: flex; align-items: center; gap: 5px;
-    font-weight: 800; font-size: 12.5px; cursor: pointer; white-space: nowrap;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.16);
+    height: 36px; padding: 0 10px; border-radius: 99px; background: rgba(12, 68, 104, 0.56); border: 1px solid rgba(255, 255, 255, 0.26);
+    backdrop-filter: blur(8px); display: flex; align-items: center; gap: 5px; font-weight: 800; font-size: 12.5px; cursor: pointer; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,0.16);
 }
-#fishScreen .plus-badge {
-    width: 18px; height: 18px; border-radius: 50%; background: var(--green);
-    color: #062612; font-size: 14px; font-weight: 900; display: flex; align-items: center; justify-content: center;
-}
+#fishScreen .plus-badge { width: 18px; height: 18px; border-radius: 50%; background: var(--green); color: #062612; font-size: 14px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
 #fishScreen .hdr-btn {
-    height: 40px; width: 40px; border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    background: rgba(18, 86, 122, 0.52); color: #ffffff;
-    cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    height: 40px; width: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(18, 86, 122, 0.52); color: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     backdrop-filter: blur(8px); box-shadow: 0 3px 12px rgba(0,0,0,0.18);
 }
 #fishScreen .hdr-btn:active, #fishScreen .balance-pill:active { transform: scale(0.94); }
 #fishScreen .balance-pill.bump { animation: fbBalanceBump 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
 @keyframes fbBalanceBump { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
-
-#fishScreen .fb-arena {
-    position: relative; z-index: 5; flex: 1; min-height: 0;
-    display: flex; align-items: center; justify-content: center;
-    padding: 4px 8px 6px; overflow: hidden;
-}
-#fishScreen .grid-wrap {
-    position: relative;
-    height: min(67vh, 590px);
-    width: min(94vw, calc(min(67vh, 590px) * 0.82));
-    aspect-ratio: 4 / 5;
-    max-width: 470px;
-}
-#fishScreen .grid {
-    position: absolute; inset: 0; display: grid;
-    grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(5, 1fr);
-    z-index: 2;
-}
-#fishScreen .cell {
-    position: relative;
-    border-right: 1px solid rgba(8, 72, 114, 0.42);
-    border-bottom: 1px solid rgba(8, 72, 114, 0.42);
-    transition: box-shadow 0.25s, transform 0.25s, background 0.25s;
-    animation: fbCellIn 0.38s cubic-bezier(0.2, 1.25, 0.4, 1) both;
-    overflow: visible;
-}
+#fishScreen .fb-arena { position: relative; z-index: 5; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 4px 8px 6px; overflow: hidden; }
+#fishScreen .grid-wrap { position: relative; height: min(67vh, 590px); width: min(94vw, calc(min(67vh, 590px) * 0.82)); aspect-ratio: 4 / 5; max-width: 470px; }
+#fishScreen .grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(5, 1fr); z-index: 2; }
+#fishScreen .cell { position: relative; border-right: 1px solid rgba(8, 72, 114, 0.42); border-bottom: 1px solid rgba(8, 72, 114, 0.42); transition: box-shadow 0.25s, transform 0.25s, background 0.25s; animation: fbCellIn 0.38s cubic-bezier(0.2, 1.25, 0.4, 1) both; overflow: visible; }
 #fishScreen .cell:nth-child(4n) { border-right: none; }
 #fishScreen .cell:nth-child(n+17) { border-bottom: none; }
 @keyframes fbCellIn { from { opacity: 0; transform: scale(0.84); } to { opacity: 1; transform: scale(1); } }
-
 #fishScreen .cell.reel-hidden { opacity: 0 !important; animation: none !important; }
-#fishScreen .cell.reel-land {
-    animation: fbReelLand 0.23s cubic-bezier(0.22, 1.18, 0.36, 1) both !important;
-}
-@keyframes fbReelLand {
-    0% { transform: translateY(-34%); opacity: 0.6; }
-    68% { transform: translateY(6%); opacity: 1; }
-    100% { transform: translateY(0); opacity: 1; }
-}
-
-#fishScreen .reels-layer {
-    position: absolute; inset: 0; z-index: 4; display: none;
-    grid-template-columns: repeat(4, 1fr); overflow: hidden; pointer-events: none;
-}
+#fishScreen .cell.reel-land { animation: fbReelLand 0.23s cubic-bezier(0.22, 1.18, 0.36, 1) both !important; }
+@keyframes fbReelLand { 0% { transform: translateY(-34%); opacity: 0.6; } 68% { transform: translateY(6%); opacity: 1; } 100% { transform: translateY(0); opacity: 1; } }
+#fishScreen .reels-layer { position: absolute; inset: 0; z-index: 4; display: none; grid-template-columns: repeat(4, 1fr); overflow: hidden; pointer-events: none; }
 #fishScreen .reels-layer.active { display: grid; }
-#fishScreen .reel-col {
-    position: relative; height: 100%; overflow: hidden;
-    border-right: 1px solid rgba(8, 72, 114, 0.42);
-}
+#fishScreen .reel-col { position: relative; height: 100%; overflow: hidden; border-right: 1px solid rgba(8, 72, 114, 0.42); }
 #fishScreen .reel-col:last-child { border-right: none; }
 #fishScreen .reel-col.stopped { visibility: hidden; }
-#fishScreen .reel-strip {
-    position: absolute; top: 0; left: 0; right: 0; height: 200%;
-    display: flex; flex-direction: column;
-    animation: fbReelSpin 0.26s linear infinite;
-    will-change: transform;
-    filter: blur(0.45px);
-}
+#fishScreen .reel-strip { position: absolute; top: 0; left: 0; right: 0; height: 200%; display: flex; flex-direction: column; animation: fbReelSpin 0.26s linear infinite; will-change: transform; filter: blur(0.45px); }
 #fishScreen .app.turbo-on .reel-strip { animation-duration: 0.12s; }
-@keyframes fbReelSpin {
-    0% { transform: translateY(-50%); }
-    100% { transform: translateY(0%); }
-}
-#fishScreen .reel-item {
-    position: relative; height: 10%; width: 100%; flex-shrink: 0;
-    border-bottom: 1px solid rgba(8, 72, 114, 0.24);
-}
-#fishScreen .reel-item .fish-svg,
-#fishScreen .reel-item .tnt-svg { animation: none; }
-
-#fishScreen .cell-art {
-    position: absolute; inset: 3% 4% 25% 4%;
-    display: flex; align-items: center; justify-content: center; pointer-events: none;
-}
-#fishScreen .fish-svg {
-    width: 84%; height: 92%; overflow: visible;
-    filter: drop-shadow(0 3px 4px rgba(0, 26, 56, 0.26));
-    animation: fbSwimIdle 2.7s ease-in-out infinite;
-}
-#fishScreen .fish-svg.fish-big {
-    width: 112%; height: 102%;
-    filter: drop-shadow(0 0 9px rgba(255, 224, 90, 0.7)) drop-shadow(0 4px 5px rgba(0, 24, 52, 0.3));
-    animation: fbBigIdle 2.1s ease-in-out infinite;
-}
+@keyframes fbReelSpin { 0% { transform: translateY(-50%); } 100% { transform: translateY(0%); } }
+#fishScreen .reel-item { position: relative; height: 10%; width: 100%; flex-shrink: 0; border-bottom: 1px solid rgba(8, 72, 114, 0.24); }
+#fishScreen .reel-item .fish-svg, #fishScreen .reel-item .tnt-svg { animation: none; }
+#fishScreen .cell-art { position: absolute; inset: 3% 4% 25% 4%; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+#fishScreen .fish-svg { width: 84%; height: 92%; overflow: visible; filter: drop-shadow(0 3px 4px rgba(0, 26, 56, 0.26)); animation: fbSwimIdle 2.7s ease-in-out infinite; }
+#fishScreen .fish-svg.fish-big { width: 112%; height: 102%; filter: drop-shadow(0 0 9px rgba(255, 224, 90, 0.7)) drop-shadow(0 4px 5px rgba(0, 24, 52, 0.3)); animation: fbBigIdle 2.1s ease-in-out infinite; }
 #fishScreen .cell:nth-child(2n) .fish-svg { animation-delay: -0.75s; animation-duration: 3s; }
 #fishScreen .cell:nth-child(3n) .fish-svg { animation-delay: -1.35s; animation-duration: 2.4s; }
 #fishScreen .cell:nth-child(5n) .fish-svg { animation-delay: -0.4s; }
@@ -952,347 +846,123 @@
 @keyframes fbBigIdle { 0%, 100% { transform: translateY(0) scale(1) rotate(-1.5deg); } 50% { transform: translateY(-5%) scale(1.04) rotate(1.5deg); } }
 #fishScreen .sparkles { animation: fbSparkle 1.15s ease-in-out infinite alternate; }
 @keyframes fbSparkle { from { opacity: 0.4; } to { opacity: 1; } }
-
-#fishScreen .tnt-svg {
-    width: 84%; height: 92%; overflow: visible;
-    animation: fbTntBob 2s ease-in-out infinite;
-    filter: drop-shadow(0 4px 6px rgba(0, 35, 70, 0.25));
-}
+#fishScreen .tnt-svg { width: 84%; height: 92%; overflow: visible; animation: fbTntBob 2s ease-in-out infinite; filter: drop-shadow(0 4px 6px rgba(0, 35, 70, 0.25)); }
 @keyframes fbTntBob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
 #fishScreen .fuse-spark { animation: fbSparkBlink 0.2s infinite alternate; }
 @keyframes fbSparkBlink { from { opacity: 0.6; transform: scale(0.82); } to { opacity: 1; transform: scale(1.22); } }
-
-#fishScreen .plate {
-    position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%);
-    width: 66%; min-width: 50px; max-width: 82px; height: 20%; min-height: 16px; max-height: 24px;
-    border-radius: 5px; display: flex; align-items: center; justify-content: center;
-    font-size: clamp(9.5px, 2.2vw, 12px); font-weight: 800; letter-spacing: 0.2px;
-    color: #fff; z-index: 3; white-space: nowrap;
-    transition: background 0.25s, color 0.25s, box-shadow 0.25s, transform 0.2s;
-}
-#fishScreen .plate-empty {
-    background: rgba(24, 152, 194, 0.58);
-    border-top: 1px solid rgba(190, 248, 255, 0.25);
-    color: rgba(255, 255, 255, 0.92);
-}
-#fishScreen .plate-dark, #fishScreen .plate-tnt {
-    background: #0a1016; box-shadow: 0 2px 5px rgba(0, 12, 24, 0.42); color: #ffffff;
-}
-
-#fishScreen .cell.hooked {
-    background: radial-gradient(circle, rgba(255, 225, 95, 0.28), transparent 72%);
-    transform: scale(1.04); z-index: 6;
-}
-#fishScreen .cell.hooked .plate {
-    background: linear-gradient(180deg, #ffdf4b, #f09c14);
-    color: #2c1500; box-shadow: 0 0 16px rgba(255, 210, 60, 0.85);
-}
-#fishScreen .cell.hooked-tnt {
-    background: radial-gradient(circle, rgba(255, 110, 40, 0.45), transparent 72%);
-    animation: fbTntShake 0.16s infinite alternate; z-index: 6;
-}
+#fishScreen .plate { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); width: 66%; min-width: 50px; max-width: 82px; height: 20%; min-height: 16px; max-height: 24px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: clamp(9.5px, 2.2vw, 12px); font-weight: 800; letter-spacing: 0.2px; color: #fff; z-index: 3; white-space: nowrap; transition: background 0.25s, color 0.25s, box-shadow 0.25s, transform 0.2s; }
+#fishScreen .plate-empty { background: rgba(24, 152, 194, 0.58); border-top: 1px solid rgba(190, 248, 255, 0.25); color: rgba(255, 255, 255, 0.92); }
+#fishScreen .plate-dark, #fishScreen .plate-tnt { background: #0a1016; box-shadow: 0 2px 5px rgba(0, 12, 24, 0.42); color: #ffffff; }
+#fishScreen .cell.hooked { background: radial-gradient(circle, rgba(255, 225, 95, 0.28), transparent 72%); transform: scale(1.04); z-index: 6; }
+#fishScreen .cell.hooked .plate { background: linear-gradient(180deg, #ffdf4b, #f09c14); color: #2c1500; box-shadow: 0 0 16px rgba(255, 210, 60, 0.85); }
+#fishScreen .cell.hooked-tnt { background: radial-gradient(circle, rgba(255, 110, 40, 0.45), transparent 72%); animation: fbTntShake 0.16s infinite alternate; z-index: 6; }
 @keyframes fbTntShake { from { transform: translateX(-2px); } to { transform: translateX(2px); } }
 #fishScreen .cell.linked { background: radial-gradient(circle, rgba(255, 232, 110, 0.35), transparent 75%); z-index: 6; }
-#fishScreen .cell.linked .plate {
-    background: linear-gradient(180deg, #ffe570, #f5a623);
-    color: #2e1700; box-shadow: 0 0 16px rgba(255, 225, 95, 0.9);
-}
+#fishScreen .cell.linked .plate { background: linear-gradient(180deg, #ffe570, #f5a623); color: #2e1700; box-shadow: 0 0 16px rgba(255, 225, 95, 0.9); }
 #fishScreen .cell.exploded { animation: fbExploded 0.72s ease-out forwards; }
-@keyframes fbExploded {
-    0% { background: radial-gradient(circle, rgba(255, 230, 100, 0.85), transparent 75%); transform: scale(1.08); }
-    100% { background: transparent; transform: scale(1); opacity: 0.45; }
-}
+@keyframes fbExploded { 0% { background: radial-gradient(circle, rgba(255, 230, 100, 0.85), transparent 75%); transform: scale(1.08); } 100% { background: transparent; transform: scale(1); opacity: 0.45; } }
 #fishScreen .cell.miss-shake { animation: fbMissShake 0.36s ease-in-out; }
 @keyframes fbMissShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-3px)} 50%{transform:translateX(3px)} 75%{transform:translateX(-2px)} }
-
 #fishScreen .hook-layer { position: absolute; inset: 0; z-index: 9; pointer-events: none; overflow: visible; }
-#fishScreen .hook-rig {
-    position: absolute; top: -120px; left: 50%; width: 76px;
-    transform: translateX(-50%); display: flex; flex-direction: column; align-items: center;
-    transition: left 0.42s cubic-bezier(0.34, 1.25, 0.64, 1); will-change: left;
-}
-#fishScreen .rope {
-    width: 8px; height: 0; border-radius: 4px;
-    background: repeating-linear-gradient(145deg, #c89151 0 6px, #855123 6px 9px, #deb172 9px 14px, #724117 14px 17px);
-    box-shadow: 2px 0 6px rgba(0, 20, 40, 0.35), inset 1px 0 2px rgba(255,255,255,0.35);
-    transition: height 0.52s cubic-bezier(0.28, 1.22, 0.5, 1); will-change: height;
-}
+#fishScreen .hook-rig { position: absolute; top: -120px; left: 50%; width: 76px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; transition: left 0.42s cubic-bezier(0.34, 1.25, 0.64, 1); will-change: left; }
+#fishScreen .rope { width: 8px; height: 0; border-radius: 4px; background: repeating-linear-gradient(145deg, #c89151 0 6px, #855123 6px 9px, #deb172 9px 14px, #724117 14px 17px); box-shadow: 2px 0 6px rgba(0, 20, 40, 0.35), inset 1px 0 2px rgba(255,255,255,0.35); transition: height 0.52s cubic-bezier(0.28, 1.22, 0.5, 1); will-change: height; }
 #fishScreen .hook-head { position: relative; width: 72px; height: 92px; margin-top: -4px; flex-shrink: 0; }
 #fishScreen .hook-svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 6px rgba(0, 18, 38, 0.4)); }
-#fishScreen .hook-catch {
-    position: absolute; left: 50%; top: 54%; width: 70px; height: 54px;
-    transform: translateX(-50%); animation: fbCatchPop 0.28s cubic-bezier(0.2, 1.6, 0.4, 1) both;
-}
+#fishScreen .hook-catch { position: absolute; left: 50%; top: 54%; width: 70px; height: 54px; transform: translateX(-50%); animation: fbCatchPop 0.28s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
 #fishScreen .hook-catch .fish-svg { width: 100%; height: 100%; animation: none; }
-@keyframes fbCatchPop {
-    from { transform: translateX(-50%) scale(0.2) rotate(-26deg); opacity: 0; }
-    to { transform: translateX(-50%) scale(1) rotate(0); opacity: 1; }
-}
-#fishScreen .hk-bubble {
-    position: absolute; width: var(--s); height: var(--s); border-radius: 50%;
-    border: 1px solid rgba(210, 252, 255, 0.72);
-    background: radial-gradient(circle at 34% 30%, rgba(255,255,255,0.9), rgba(160,240,255,0.14) 60%);
-    animation: fbHkBubble 0.85s ease-out forwards; pointer-events: none;
-}
-@keyframes fbHkBubble {
-    0% { transform: translate(0,0) scale(0.5); opacity: 0.95; }
-    100% { transform: translate(var(--dx), var(--dy)) scale(1.15); opacity: 0; }
-}
+@keyframes fbCatchPop { from { transform: translateX(-50%) scale(0.2) rotate(-26deg); opacity: 0; } to { transform: translateX(-50%) scale(1) rotate(0); opacity: 1; } }
+#fishScreen .hk-bubble { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; border: 1px solid rgba(210, 252, 255, 0.72); background: radial-gradient(circle at 34% 30%, rgba(255,255,255,0.9), rgba(160,240,255,0.14) 60%); animation: fbHkBubble 0.85s ease-out forwards; pointer-events: none; }
+@keyframes fbHkBubble { 0% { transform: translate(0,0) scale(0.5); opacity: 0.95; } 100% { transform: translate(var(--dx), var(--dy)) scale(1.15); opacity: 0; } }
 #fishScreen .water-shake { animation: fbWaterShake 0.42s ease-in-out; }
-@keyframes fbWaterShake {
-    0%,100% { transform: translate(0,0); } 20% { transform: translate(-4px, 2px); }
-    40% { transform: translate(4px, -2px); } 60% { transform: translate(-3px, -2px); } 80% { transform: translate(3px, 2px); }
-}
+@keyframes fbWaterShake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-4px, 2px); } 40% { transform: translate(4px, -2px); } 60% { transform: translate(-3px, -2px); } 80% { transform: translate(3px, 2px); } }
 #fishScreen .arc-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 8; }
-#fishScreen .arc-path {
-    fill: none; stroke: #ffe680; stroke-width: 4.5; stroke-linecap: round;
-    filter: drop-shadow(0 0 8px #ffd23f) drop-shadow(0 0 18px rgba(255,220,90,0.75));
-    stroke-dasharray: 600; stroke-dashoffset: 600; animation: fbArcDraw 0.55s ease-out forwards;
-}
+#fishScreen .arc-path { fill: none; stroke: #ffe680; stroke-width: 4.5; stroke-linecap: round; filter: drop-shadow(0 0 8px #ffd23f) drop-shadow(0 0 18px rgba(255,220,90,0.75)); stroke-dasharray: 600; stroke-dashoffset: 600; animation: fbArcDraw 0.55s ease-out forwards; }
 @keyframes fbArcDraw { to { stroke-dashoffset: 0; } }
-#fishScreen .float-text {
-    position: absolute; z-index: 22; font-weight: 900; pointer-events: none;
-    font-size: clamp(18px, 4.8vw, 26px); color: #ffe548;
-    text-shadow: 0 2px 0 #7a3e00, 0 0 14px rgba(255, 210, 60, 0.95);
-    animation: fbFloatUp 1.25s cubic-bezier(0.2, 0.7, 0.4, 1) forwards; transform: translate(-50%, -50%);
-}
-@keyframes fbFloatUp {
-    0% { opacity: 0; transform: translate(-50%, -40%) scale(0.6); }
-    18% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
-    100% { opacity: 0; transform: translate(-50%, -195%) scale(1); }
-}
-#fishScreen .fx-flash {
-    position: absolute; border-radius: 50%; pointer-events: none; z-index: 18;
-    background: radial-gradient(circle, #fff 0%, #ffe680 22%, #ff9b2b 48%, rgba(255,80,0,0) 72%);
-    animation: fbFlashBoom 0.62s ease-out forwards;
-}
+#fishScreen .float-text { position: absolute; z-index: 22; font-weight: 900; pointer-events: none; font-size: clamp(18px, 4.8vw, 26px); color: #ffe548; text-shadow: 0 2px 0 #7a3e00, 0 0 14px rgba(255, 210, 60, 0.95); animation: fbFloatUp 1.25s cubic-bezier(0.2, 0.7, 0.4, 1) forwards; transform: translate(-50%, -50%); }
+@keyframes fbFloatUp { 0% { opacity: 0; transform: translate(-50%, -40%) scale(0.6); } 18% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); } 100% { opacity: 0; transform: translate(-50%, -195%) scale(1); } }
+#fishScreen .fx-flash { position: absolute; border-radius: 50%; pointer-events: none; z-index: 18; background: radial-gradient(circle, #fff 0%, #ffe680 22%, #ff9b2b 48%, rgba(255,80,0,0) 72%); animation: fbFlashBoom 0.62s ease-out forwards; }
 @keyframes fbFlashBoom { 0% { transform: scale(0.1); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
-#fishScreen .fx-spark {
-    position: absolute; width: var(--s); height: var(--s); border-radius: 50%;
-    background: radial-gradient(circle, #fff 0%, #ffd23f 40%, #ff6b2b 70%, rgba(255,80,0,0) 100%);
-    box-shadow: 0 0 8px rgba(255,170,30,0.9); z-index: 19; pointer-events: none;
-    animation: fbSparkFly 0.7s cubic-bezier(0.15, 0.7, 0.4, 1) forwards;
-}
+#fishScreen .fx-spark { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fff 0%, #ffd23f 40%, #ff6b2b 70%, rgba(255,80,0,0) 100%); box-shadow: 0 0 8px rgba(255,170,30,0.9); z-index: 19; pointer-events: none; animation: fbSparkFly 0.7s cubic-bezier(0.15, 0.7, 0.4, 1) forwards; }
 @keyframes fbSparkFly { 0% { transform: translate(0,0) scale(1); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; } }
-#fishScreen .fx-piece {
-    position: absolute; width: 8px; height: 8px; border-radius: 2px;
-    background: var(--c); z-index: 19; pointer-events: none;
-    animation: fbPieceFly 0.8s cubic-bezier(0.15, 0.7, 0.4, 1) forwards;
-}
+#fishScreen .fx-piece { position: absolute; width: 8px; height: 8px; border-radius: 2px; background: var(--c); z-index: 19; pointer-events: none; animation: fbPieceFly 0.8s cubic-bezier(0.15, 0.7, 0.4, 1) forwards; }
 @keyframes fbPieceFly { 0% { transform: translate(0,0) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; } }
-
-#fishScreen .controls {
-    position: relative; z-index: 30; flex-shrink: 0;
-    padding: 8px 10px calc(12px + env(safe-area-inset-bottom));
-    display: flex; justify-content: center;
-}
-#fishScreen .dock {
-    width: 100%; max-width: 790px;
-    background: rgba(14, 21, 28, 0.78);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 14px; backdrop-filter: blur(12px);
-    box-shadow: 0 12px 34px rgba(0, 10, 22, 0.48), inset 0 1px 0 rgba(255,255,255,0.08);
-    padding: 7px 10px; display: flex; flex-direction: column; gap: 6px;
-}
+#fishScreen .controls { position: relative; z-index: 30; flex-shrink: 0; padding: 8px 10px calc(12px + env(safe-area-inset-bottom)); display: flex; justify-content: center; }
+#fishScreen .dock { width: 100%; max-width: 790px; background: rgba(14, 21, 28, 0.78); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px; backdrop-filter: blur(12px); box-shadow: 0 12px 34px rgba(0, 10, 22, 0.48), inset 0 1px 0 rgba(255,255,255,0.08); padding: 7px 10px; display: flex; flex-direction: column; gap: 6px; }
 #fishScreen .dock-strip { display: flex; align-items: center; gap: 6px; }
-#fishScreen .dock-card {
-    background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.11);
-    border-radius: 10px; padding: 6px 10px;
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-}
+#fishScreen .dock-card { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.11); border-radius: 10px; padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 #fishScreen .balance-card { min-width: 0; cursor: pointer; }
-#fishScreen .card-lbl {
-    font-size: 9.5px; font-weight: 700; letter-spacing: 0.5px;
-    color: rgba(220, 236, 245, 0.62); text-transform: uppercase; line-height: 1.1;
-}
+#fishScreen .card-lbl { font-size: 9.5px; font-weight: 700; letter-spacing: 0.5px; color: rgba(220, 236, 245, 0.62); text-transform: uppercase; line-height: 1.1; }
 #fishScreen .bal-val { font-size: 15px; font-weight: 900; color: #fff; white-space: nowrap; }
-
-#fishScreen .betbar-box {
-    flex: 1; min-width: 0;
-    background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.11);
-    border-radius: 10px; padding: 6px 9px;
-    display: flex; align-items: center; gap: 7px;
-}
+#fishScreen .betbar-box { flex: 1; min-width: 0; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.11); border-radius: 10px; padding: 6px 9px; display: flex; align-items: center; gap: 7px; }
 #fishScreen .betbar-label { font-size: 9px; letter-spacing: 0.5px; color: #67e8f9; font-weight: 800; white-space: nowrap; }
 #fishScreen .betbar-bubbles { flex: 1; display: flex; align-items: center; gap: 3px; min-width: 0; }
-#fishScreen .bb {
-    flex: 1; height: 14px; max-width: 16px; border-radius: 50%;
-    background: rgba(160, 225, 245, 0.12); border: 1px solid rgba(170, 235, 255, 0.25);
-    transition: background 0.25s, box-shadow 0.25s, transform 0.25s;
-}
-#fishScreen .bb.on {
-    background: radial-gradient(circle at 32% 30%, #eaffff, #63e7ee 45%, #18a5c4 100%);
-    border-color: #bffaff; box-shadow: 0 0 8px rgba(90, 230, 255, 0.85); transform: scale(1.06);
-}
+#fishScreen .bb { flex: 1; height: 14px; max-width: 16px; border-radius: 50%; background: rgba(160, 225, 245, 0.12); border: 1px solid rgba(170, 235, 255, 0.25); transition: background 0.25s, box-shadow 0.25s, transform 0.25s; }
+#fishScreen .bb.on { background: radial-gradient(circle at 32% 30%, #eaffff, #63e7ee 45%, #18a5c4 100%); border-color: #bffaff; box-shadow: 0 0 8px rgba(90, 230, 255, 0.85); transform: scale(1.06); }
 #fishScreen .betbar-count { font-size: 10.5px; font-weight: 900; color: #fff; white-space: nowrap; }
-
 #fishScreen .dock-main { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-
-#fishScreen .tnt-btn {
-    height: 54px; min-width: 96px; padding: 6px 8px;
-    border-radius: 10px; cursor: pointer;
-    border: 1px solid rgba(255, 255, 255, 0.13); background: rgba(255, 255, 255, 0.04);
-    color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    transition: 0.2s; flex-shrink: 0;
-}
+#fishScreen .tnt-btn { height: 54px; min-width: 96px; padding: 6px 8px; border-radius: 10px; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.13); background: rgba(255, 255, 255, 0.04); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 6px; transition: 0.2s; flex-shrink: 0; }
 #fishScreen .tnt-btn-info { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
 #fishScreen .tnt-btn-title { font-size: 9.5px; font-weight: 700; color: rgba(220,236,245,0.68); letter-spacing: 0.3px; }
 #fishScreen .tnt-btn .tnt-x { font-size: 13.5px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 4px; }
 #fishScreen .tnt-slot { width: 24px; height: 42px; position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 #fishScreen .tnt-slot-track { width: 8px; height: 34px; border-radius: 99px; background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.16); }
-#fishScreen .tnt-slot-stick {
-    position: absolute; bottom: 0; width: 22px; height: 28px;
-    transition: transform 0.24s cubic-bezier(0.2, 1.4, 0.4, 1); filter: drop-shadow(0 2px 4px rgba(0,0,0,0.55));
-}
-#fishScreen .tnt-btn.active {
-    border-color: #ff9c38;
-    background: linear-gradient(135deg, rgba(255, 110, 30, 0.38), rgba(185, 45, 10, 0.55));
-    box-shadow: 0 0 18px rgba(255, 120, 30, 0.55);
-}
+#fishScreen .tnt-slot-stick { position: absolute; bottom: 0; width: 22px; height: 28px; transition: transform 0.24s cubic-bezier(0.2, 1.4, 0.4, 1); filter: drop-shadow(0 2px 4px rgba(0,0,0,0.55)); }
+#fishScreen .tnt-btn.active { border-color: #ff9c38; background: linear-gradient(135deg, rgba(255, 110, 30, 0.38), rgba(185, 45, 10, 0.55)); box-shadow: 0 0 18px rgba(255, 120, 30, 0.55); }
 #fishScreen .tnt-btn.active .tnt-btn-title { color: #ffd49e; }
 #fishScreen .tnt-btn.active .tnt-slot-stick { transform: translateY(-9px) rotate(12deg); }
 #fishScreen .tnt-btn:disabled { opacity: 0.42; }
 #fishScreen .tnt-btn:active { transform: scale(0.96); }
-
-#fishScreen .bet-box {
-    flex: 1; min-width: 0; height: 54px;
-    background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: 10px; padding: 4px 8px;
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-}
+#fishScreen .bet-box { flex: 1; min-width: 0; height: 54px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.13); border-radius: 10px; padding: 4px 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 #fishScreen .bet-left { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; }
 #fishScreen .bet-label { font-size: 9.5px; color: rgba(220,236,245,0.68); font-weight: 700; letter-spacing: 0.5px; line-height: 1; }
 #fishScreen .bet-val-row { display: flex; align-items: center; gap: 5px; }
 #fishScreen .bet-value { font-size: 14px; font-weight: 900; color: #fff; white-space: nowrap; }
 #fishScreen .quick-bets { display: flex; gap: 3px; }
-#fishScreen .q-bet {
-    border: none; border-radius: 5px; padding: 2px 5px; cursor: pointer;
-    background: rgba(255, 255, 255, 0.09); color: #dceeff; font-size: 9px; font-weight: 800;
-}
+#fishScreen .q-bet { border: none; border-radius: 5px; padding: 2px 5px; cursor: pointer; background: rgba(255, 255, 255, 0.09); color: #dceeff; font-size: 9px; font-weight: 800; }
 #fishScreen .q-bet:active { background: rgba(110, 225, 255, 0.35); }
 #fishScreen .bet-arrows { display: flex; flex-direction: column; gap: 3px; flex-shrink: 0; }
-#fishScreen .step-btn {
-    width: 24px; height: 20px; border: none; border-radius: 5px; cursor: pointer;
-    background: rgba(255, 255, 255, 0.11); color: #fff; font-size: 9px; font-weight: 900;
-    display: flex; align-items: center; justify-content: center;
-}
+#fishScreen .step-btn { width: 24px; height: 20px; border: none; border-radius: 5px; cursor: pointer; background: rgba(255, 255, 255, 0.11); color: #fff; font-size: 9px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
 #fishScreen .step-btn:active { transform: scale(0.9); background: rgba(255,255,255,0.22); }
-
 #fishScreen .spin-col { position: relative; display: flex; flex-direction: column; align-items: center; flex-shrink: 0; margin: -16px 2px; }
-#fishScreen .spin-wrap {
-    position: relative; width: 82px; height: 82px; border-radius: 50%;
-    background: rgba(12, 18, 24, 0.92); border: 2px solid rgba(255, 255, 255, 0.14);
-    box-shadow: 0 6px 22px rgba(0, 12, 24, 0.65);
-}
+#fishScreen .spin-wrap { position: relative; width: 82px; height: 82px; border-radius: 50%; background: rgba(12, 18, 24, 0.92); border: 2px solid rgba(255, 255, 255, 0.14); box-shadow: 0 6px 22px rgba(0, 12, 24, 0.65); }
 #fishScreen .turbo-svg { position: absolute; inset: 1px; width: calc(100% - 2px); height: calc(100% - 2px); transform: rotate(-90deg); pointer-events: none; z-index: 3; }
 #fishScreen .turbo-track { fill: none; stroke: rgba(255, 255, 255, 0.1); stroke-width: 3.5; }
 #fishScreen .turbo-arc { fill: none; stroke: url(#fb-turboGrad); stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: 289; stroke-dashoffset: 289; transition: stroke-dashoffset 0.08s linear; }
-#fishScreen .spin-btn {
-    position: absolute; inset: 7px; border-radius: 50%; border: none; cursor: pointer;
-    background: radial-gradient(circle at 38% 26%, #74ff9c 0%, #27cd62 48%, #0e8b3c 100%);
-    box-shadow: inset 0 2px 6px rgba(255,255,255,0.45), 0 3px 12px rgba(0,0,0,0.45);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    transition: transform 0.1s, filter 0.2s; z-index: 2; overflow: hidden;
-}
+#fishScreen .spin-btn { position: absolute; inset: 7px; border-radius: 50%; border: none; cursor: pointer; background: radial-gradient(circle at 38% 26%, #74ff9c 0%, #27cd62 48%, #0e8b3c 100%); box-shadow: inset 0 2px 6px rgba(255,255,255,0.45), 0 3px 12px rgba(0,0,0,0.45); display: flex; flex-direction: column; align-items: center; justify-content: center; transition: transform 0.1s, filter 0.2s; z-index: 2; overflow: hidden; }
 #fishScreen .spin-btn:active { transform: scale(0.96); }
 #fishScreen .spin-btn.turbo { filter: saturate(1.35) drop-shadow(0 0 12px rgba(90,255,155,0.85)); }
 #fishScreen .spin-btn:disabled { filter: grayscale(0.45) brightness(0.76); }
 #fishScreen .spin-hold-top { font-size: 6.5px; font-weight: 900; letter-spacing: 0.4px; color: rgba(255,255,255,0.92); margin-bottom: 2px; line-height: 1; }
-#fishScreen .play-tri {
-    width: 0; height: 0; margin-left: 4px;
-    border-top: 10px solid transparent; border-bottom: 10px solid transparent;
-    border-left: 17px solid #fff; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.22));
-}
+#fishScreen .play-tri { width: 0; height: 0; margin-left: 4px; border-top: 10px solid transparent; border-bottom: 10px solid transparent; border-left: 17px solid #fff; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.22)); }
 #fishScreen .turbo-hint { font-size: 6px; letter-spacing: 0.35px; color: rgba(255,255,255,0.92); font-weight: 900; margin-top: 3px; white-space: nowrap; line-height: 1; }
-#fishScreen .free-badge {
-    display: none; position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
-    background: linear-gradient(180deg, #ffd23f, #f59b18); color: #4a2400;
-    font-size: 9px; font-weight: 900; padding: 2px 8px; border-radius: 99px;
-    white-space: nowrap; z-index: 5; box-shadow: 0 2px 6px rgba(0,0,0,0.35);
-}
+#fishScreen .free-badge { display: none; position: absolute; top: -11px; left: 50%; transform: translateX(-50%); background: linear-gradient(180deg, #ffd23f, #f59b18); color: #4a2400; font-size: 9px; font-weight: 900; padding: 2px 8px; border-radius: 99px; white-space: nowrap; z-index: 5; box-shadow: 0 2px 6px rgba(0,0,0,0.35); }
 #fishScreen .free-mode .free-badge { display: block; }
-
-#fishScreen .auto-btn {
-    width: 58px; height: 54px; flex-shrink: 0; border-radius: 10px; cursor: pointer;
-    border: 1px solid rgba(255,255,255,0.13); background: rgba(255, 255, 255, 0.04); color: #fff;
-    display: flex; align-items: center; justify-content: center; transition: 0.2s;
-}
+#fishScreen .auto-btn { width: 58px; height: 54px; flex-shrink: 0; border-radius: 10px; cursor: pointer; border: 1px solid rgba(255,255,255,0.13); background: rgba(255, 255, 255, 0.04); color: #fff; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
 #fishScreen .auto-btn svg { width: 23px; height: 23px; transition: transform 0.3s; }
 #fishScreen .auto-btn.running { background: var(--gold); color: #3d2300; border-color: #ffe680; }
 #fishScreen .auto-btn.running svg { animation: fbSpinIcon 1.4s linear infinite; }
 @keyframes fbSpinIcon { to { transform: rotate(360deg); } }
 #fishScreen .auto-btn:active { transform: scale(0.95); }
-
-@media (min-width: 720px) {
-    #fishScreen .dock { flex-direction: row; align-items: center; gap: 8px; padding: 8px 12px; }
-    #fishScreen .dock-strip { flex: 1.15; min-width: 0; }
-    #fishScreen .dock-main { flex: 1.5; min-width: 0; gap: 8px; }
-    #fishScreen .spin-col { margin: -22px 4px; }
-    #fishScreen .spin-wrap { width: 88px; height: 88px; }
-    #fishScreen .auto-btn { width: 68px; }
-}
-@media (max-width: 410px) {
-    #fishScreen .quick-bets { display: none; }
-    #fishScreen .tnt-btn { min-width: 82px; padding: 5px 6px; }
-    #fishScreen .spin-wrap { width: 74px; height: 74px; }
-    #fishScreen .auto-btn { width: 46px; }
-    #fishScreen .games-btn .games-btn-label { display: none; }
-}
-@media (max-height: 650px) {
-    #fishScreen .grid-wrap { height: min(59vh, 450px); width: min(92vw, calc(min(59vh, 450px) * 0.82)); }
-    #fishScreen .spin-wrap { width: 70px; height: 70px; }
-    #fishScreen .tnt-btn, #fishScreen .bet-box, #fishScreen .auto-btn { height: 48px; }
-}
-
-#fishScreen .bigwin-overlay {
-    position: absolute; inset: 0; z-index: 60; display: none;
-    align-items: center; justify-content: center; pointer-events: none;
-    background: radial-gradient(circle at 50% 50%, rgba(0, 20, 35, 0.52), rgba(0, 10, 20, 0.82));
-    backdrop-filter: blur(3px); overflow: hidden;
-}
+@media (min-width: 720px) { #fishScreen .dock { flex-direction: row; align-items: center; gap: 8px; padding: 8px 12px; } #fishScreen .dock-strip { flex: 1.15; min-width: 0; } #fishScreen .dock-main { flex: 1.5; min-width: 0; gap: 8px; } #fishScreen .spin-col { margin: -22px 4px; } #fishScreen .spin-wrap { width: 88px; height: 88px; } #fishScreen .auto-btn { width: 68px; } }
+@media (max-width: 410px) { #fishScreen .quick-bets { display: none; } #fishScreen .tnt-btn { min-width: 82px; padding: 5px 6px; } #fishScreen .spin-wrap { width: 74px; height: 74px; } #fishScreen .auto-btn { width: 46px; } #fishScreen .games-btn .games-btn-label { display: none; } }
+@media (max-height: 650px) { #fishScreen .grid-wrap { height: min(59vh, 450px); width: min(92vw, calc(min(59vh, 450px) * 0.82)); } #fishScreen .spin-wrap { width: 70px; height: 70px; } #fishScreen .tnt-btn, #fishScreen .bet-box, #fishScreen .auto-btn { height: 48px; } }
+#fishScreen .bigwin-overlay { position: absolute; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(0, 20, 35, 0.52), rgba(0, 10, 20, 0.82)); backdrop-filter: blur(3px); overflow: hidden; }
 #fishScreen .bigwin-overlay.open { display: flex; }
 #fishScreen .bigwin-card { position: relative; text-align: center; padding: 20px 26px; animation: fbBigwinIn 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
 @keyframes fbBigwinIn { from { transform: scale(0.4) rotate(-6deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
-#fishScreen .bigwin-title {
-    font-size: clamp(32px, 10vw, 58px); font-weight: 900; font-style: italic; letter-spacing: 1px;
-    background: linear-gradient(180deg, #fffbe0 0%, #ffe04a 30%, #ff9b18 62%, #ff5a00 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 3px 0 #7a2a00) drop-shadow(0 0 22px rgba(255,200,40,0.9));
-    animation: fbBigwinPulse 0.6s ease-in-out infinite alternate;
-}
+#fishScreen .bigwin-title { font-size: clamp(32px, 10vw, 58px); font-weight: 900; font-style: italic; letter-spacing: 1px; background: linear-gradient(180deg, #fffbe0 0%, #ffe04a 30%, #ff9b18 62%, #ff5a00 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 #7a2a00) drop-shadow(0 0 22px rgba(255,200,40,0.9)); animation: fbBigwinPulse 0.6s ease-in-out infinite alternate; }
 @keyframes fbBigwinPulse { from { transform: scale(1); } to { transform: scale(1.055); } }
 #fishScreen .bigwin-sub { font-size: clamp(13px, 3.6vw, 18px); font-weight: 900; color: #bff8ff; letter-spacing: 3px; margin-top: 2px; }
-#fishScreen .bigwin-amount {
-    font-size: clamp(30px, 9vw, 52px); font-weight: 900; color: #fff; margin-top: 8px;
-    text-shadow: 0 3px 0 #a33d00, 0 0 24px rgba(255,220,80,0.95);
-}
+#fishScreen .bigwin-amount { font-size: clamp(30px, 9vw, 52px); font-weight: 900; color: #fff; margin-top: 8px; text-shadow: 0 3px 0 #a33d00, 0 0 24px rgba(255,220,80,0.95); }
 #fishScreen .bigwin-stars { position: absolute; inset: -40px; pointer-events: none; overflow: visible; }
 #fishScreen .bw-star { position: absolute; font-size: 18px; animation: fbBwStar 1.4s ease-in-out infinite; }
-@keyframes fbBwStar {
-    0%,100% { transform: translateY(0) scale(0.9) rotate(0); opacity: 0.6; }
-    50% { transform: translateY(-12px) scale(1.15) rotate(20deg); opacity: 1; }
-}
-
-#fishScreen .free-overlay {
-    position: fixed; inset: 0; z-index: 80; display: none;
-    align-items: center; justify-content: center; padding: 16px;
-    background: radial-gradient(circle at 50% 40%, rgba(16, 130, 175, 0.9), rgba(2, 24, 48, 0.96));
-    backdrop-filter: blur(5px);
-}
+@keyframes fbBwStar { 0%,100% { transform: translateY(0) scale(0.9) rotate(0); opacity: 0.6; } 50% { transform: translateY(-12px) scale(1.15) rotate(20deg); opacity: 1; } }
+#fishScreen .free-overlay { position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center; padding: 16px; background: radial-gradient(circle at 50% 40%, rgba(16, 130, 175, 0.9), rgba(2, 24, 48, 0.96)); backdrop-filter: blur(5px); }
 #fishScreen .free-overlay.open { display: flex; }
 #fishScreen .free-inner { position: relative; width: 100%; max-width: 430px; height: min(72vh, 560px); }
-#fishScreen .free-title {
-    text-align: center; font-size: clamp(20px, 6vw, 30px); font-weight: 900; font-style: italic;
-    background: linear-gradient(180deg, #eaffff, #67e7f0 55%, #18a5c4);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 2px 0 #064a63) drop-shadow(0 0 14px rgba(90,230,255,0.6));
-}
+#fishScreen .free-title { text-align: center; font-size: clamp(20px, 6vw, 30px); font-weight: 900; font-style: italic; background: linear-gradient(180deg, #eaffff, #67e7f0 55%, #18a5c4); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #064a63) drop-shadow(0 0 14px rgba(90,230,255,0.6)); }
 #fishScreen .free-hint { text-align: center; font-size: 12px; color: #c8f4ff; margin-top: 3px; font-weight: 600; }
-#fishScreen .free-fish {
-    position: absolute; width: 68px; height: 68px; padding: 0; border: none; background: none;
-    cursor: pointer; animation: fbFreeFloat var(--dur, 3s) ease-in-out infinite alternate;
-    filter: drop-shadow(0 0 12px rgba(120,240,255,0.65)); transition: transform 0.2s, opacity 0.3s; z-index: 2;
-}
+#fishScreen .free-fish { position: absolute; width: 68px; height: 68px; padding: 0; border: none; background: none; cursor: pointer; animation: fbFreeFloat var(--dur, 3s) ease-in-out infinite alternate; filter: drop-shadow(0 0 12px rgba(120,240,255,0.65)); transition: transform 0.2s, opacity 0.3s; z-index: 2; }
 #fishScreen .free-fish .fish-svg { width: 100%; height: 100%; animation: none; }
 #fishScreen .free-fish:hover { transform: scale(1.12); }
 #fishScreen .free-fish.dim { opacity: 0.18; pointer-events: none; filter: grayscale(0.8); }
@@ -1301,38 +971,19 @@
 @keyframes fbFreeFloat { from { transform: translateY(-8px) rotate(-4deg); } to { transform: translateY(8px) rotate(4deg); } }
 #fishScreen .free-bubble-ring { position: absolute; border-radius: 50%; border: 2px solid rgba(150, 245, 255, 0.45); pointer-events: none; animation: fbRingPulse 2s ease-in-out infinite; }
 @keyframes fbRingPulse { 0%,100% { transform: scale(0.94); opacity: 0.35; } 50% { transform: scale(1.06); opacity: 0.8; } }
-#fishScreen .free-result {
-    position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column;
-    text-align: center; z-index: 10;
-}
+#fishScreen .free-result { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; text-align: center; z-index: 10; }
 #fishScreen .free-result.show { display: flex; animation: fbBigwinIn 0.4s ease both; }
 #fishScreen .free-result .fr-num { font-size: 72px; font-weight: 900; color: #ffe680; text-shadow: 0 4px 0 #a35a00, 0 0 30px rgba(255,220,80,0.9); line-height: 1; }
 #fishScreen .free-result .fr-label { font-size: 15px; font-weight: 900; letter-spacing: 2px; color: #fff; margin-top: 4px; }
-
-#fishScreen .modal-bg {
-    position: fixed; inset: 0; z-index: 100; background: rgba(0, 8, 16, 0.78);
-    backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px;
-}
+#fishScreen .modal-bg { position: fixed; inset: 0; z-index: 100; background: rgba(0, 8, 16, 0.78); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px; }
 #fishScreen .modal-bg.open { display: flex; }
-#fishScreen .modal-card {
-    width: 100%; max-width: 370px; max-height: 84vh; overflow-y: auto;
-    background: linear-gradient(180deg, #073b52, #042638);
-    border: 1px solid rgba(120, 235, 255, 0.25); border-radius: 16px; padding: 17px;
-    display: flex; flex-direction: column; gap: 11px;
-    box-shadow: 0 18px 50px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08);
-}
+#fishScreen .modal-card { width: 100%; max-width: 370px; max-height: 84vh; overflow-y: auto; background: linear-gradient(180deg, #073b52, #042638); border: 1px solid rgba(120, 235, 255, 0.25); border-radius: 16px; padding: 17px; display: flex; flex-direction: column; gap: 11px; box-shadow: 0 18px 50px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08); }
 #fishScreen .modal-title { font-size: 17px; font-weight: 900; display: flex; justify-content: space-between; align-items: center; color: #eaffff; }
 #fishScreen .close-x { background: none; border: none; color: #9fc7d8; font-size: 18px; cursor: pointer; }
 #fishScreen .pack-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-#fishScreen .pack-btn {
-    padding: 12px; border-radius: 10px; border: 1px solid rgba(255, 210, 63, 0.3);
-    background: rgba(10, 72, 96, 0.8); color: #fff; font-weight: 800; font-size: 14px; cursor: pointer;
-}
+#fishScreen .pack-btn { padding: 12px; border-radius: 10px; border: 1px solid rgba(255, 210, 63, 0.3); background: rgba(10, 72, 96, 0.8); color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; }
 #fishScreen .pack-btn:active { background: var(--gold); color: #3d2300; }
-#fishScreen .auto-select {
-    width: 100%; padding: 10px; border-radius: 10px; background: rgba(2, 24, 38, 0.9);
-    border: 1px solid rgba(120,235,255,0.18); color: #fff; font-size: 14px;
-}
+#fishScreen .auto-select { width: 100%; padding: 10px; border-radius: 10px; background: rgba(2, 24, 38, 0.9); border: 1px solid rgba(120,235,255,0.18); color: #fff; font-size: 14px; }
 #fishScreen .menu-user { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(120,235,255,0.13); }
 #fishScreen .menu-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(180deg, #67e7f0, #18a5c4); color: #04283a; font-weight: 900; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
 #fishScreen .menu-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -1347,13 +998,7 @@
 #fishScreen .menu-link:active { opacity: 0.7; }
 #fishScreen .rules-text { font-size: 12.5px; color: #d5f2ff; line-height: 1.55; display: flex; flex-direction: column; gap: 7px; }
 #fishScreen .rules-text b { color: #ffe680; }
-#fishScreen .toast {
-    position: fixed; left: 50%; bottom: 130px; transform: translateX(-50%) translateY(10px);
-    background: rgba(2, 28, 44, 0.95); border: 1px solid rgba(120,235,255,0.35);
-    color: #eaffff; padding: 9px 16px; border-radius: 99px; font-size: 13px; font-weight: 700;
-    z-index: 120; opacity: 0; pointer-events: none; transition: 0.25s; white-space: nowrap;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-}
+#fishScreen .toast { position: fixed; left: 50%; bottom: 130px; transform: translateX(-50%) translateY(10px); background: rgba(2, 28, 44, 0.95); border: 1px solid rgba(120,235,255,0.35); color: #eaffff; padding: 9px 16px; border-radius: 99px; font-size: 13px; font-weight: 700; z-index: 120; opacity: 0; pointer-events: none; transition: 0.25s; white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
 #fishScreen .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 .game-screen { position: fixed; inset: 0; display: none; overflow: hidden; }
@@ -1370,7 +1015,6 @@
 <div id="chickenScreen" class="game-screen active">
     <div class="app">
         <header class="header">
-            <!-- Верхний переключатель игр как на фото -->
             <div class="cr-switcher">
                 <button class="cr-switch-tab active" id="gamesBtn" type="button">
                     <span class="cr-switch-ico">🐔</span>
@@ -1382,18 +1026,11 @@
                 </button>
             </div>
 
-            <!-- Строка Live wins + баланс + быстрая справка -->
             <div class="cr-subbar">
                 <div class="cr-live-pill">
-                    <div class="cr-live-left">
-                        <span class="online-dot"></span>
-                        <span>Live wins: <b id="onlineCount">1278</b></span>
-                    </div>
-                    <span class="cr-live-sep"></span>
+                    <span class="online-dot"></span>
                     <div class="live-win-pill" id="liveWinPill">
-                        <span>🐤</span>
-                        <span>@kate_m</span>
-                        <span style="color:#3cd070; font-weight:800;">+30.9 ⭐</span>
+                        <span style="color:var(--text-dim);">Загрузка выигрышей...</span>
                     </div>
                 </div>
                 <div class="balance-pill" id="topUpBtn" title="Пополнить баланс">
@@ -1472,7 +1109,6 @@
             </div>
         </section>
 
-        <!-- Нижняя панель навигации как на фото -->
         <nav class="cr-bottom-nav" aria-label="Навигация">
             <button class="cr-nav-item" id="navTopBtn" type="button">
                 <span class="cr-nav-ico">
@@ -1504,8 +1140,15 @@
 
     <div class="modal-bg" id="topUpModal">
         <div class="modal-card">
-            <div class="modal-title"><span>⭐ Пополнить Stars</span><button class="close-x" onclick="closeModals()">✕</button></div>
-            <div style="font-size:12px; color:var(--text-dim);">Выберите количество звёзд для пополнения баланса:</div>
+            <div class="modal-title"><span>🎁 Бонусы и пополнение</span><button class="close-x" onclick="closeModals()">✕</button></div>
+            <div style="background:rgba(139,92,246,0.16); border:1px solid rgba(182,138,255,0.3); border-radius:12px; padding:12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <div>
+                    <div style="font-size:13px; font-weight:800; color:#fff;">🎁 Кэшбэк 10%</div>
+                    <div style="font-size:11px; color:var(--text-dim);" id="cashbackInfo">Раз в 24 часа от проигрышей</div>
+                </div>
+                <button class="pack-btn" id="claimCashbackBtn" style="padding:8px 12px; font-size:12px; border-color:rgba(60,208,112,0.5);">Забрать</button>
+            </div>
+            <div style="font-size:12px; color:var(--text-dim);">Пополнить баланс Stars ⭐:</div>
             <div class="pack-grid">
                 <button class="pack-btn" onclick="buyStars(1)">+ 1 ⭐ (тест)</button>
                 <button class="pack-btn" onclick="buyStars(10)">+ 10 ⭐</button>
@@ -1552,44 +1195,37 @@
 
     <div class="modal-bg" id="howModal">
         <div class="modal-card" style="max-width: 400px;">
-            <div class="modal-title"><span>How to play?</span><button class="close-x" onclick="closeModals()">✕</button></div>
+            <div class="modal-title"><span>Правила игры</span><button class="close-x" onclick="closeModals()">✕</button></div>
             <div style="font-size:13px; color:#d8ddf0; line-height:1.55; display:flex; flex-direction:column; gap:8px;">
                 <div><b>1.</b> Укажите сумму вашей ставки в звёздах ⭐.</div>
-                <div><b>2.</b> Выберите уровень сложности. От него зависит количество полос и шанс попасть на огонь:<br>
-                    • <b>Easy</b> — 12 полос (риск 17%)<br>
-                    • <b>Medium</b> — 12 полос (риск 24%)<br>
-                    • <b>Hard</b> — 10 полос (риск 30%)<br>
-                    • <b>Hardcore</b> — 8 полос (риск 41%)
+                <div><b>2.</b> Выберите уровень сложности:<br>
+                    • <b>Easy</b> — 12 полос<br>
+                    • <b>Medium</b> — 12 полос<br>
+                    • <b>Hard</b> — 10 полос<br>
+                    • <b>Hardcore</b> — 8 полос
                 </div>
-                <div><b>3.</b> Нажмите кнопку <b>«Играть»</b>.</div>
-                <div><b>4.</b> Ваша цель — пройти как можно дальше и не сгореть. Забрать выигрыш можно на любом шаге.</div>
-                <div><b>5.</b> В настройках можно включить управление клавишей <b>«Space»</b> для быстрого шага вперёд.</div>
-                <div><b>6.</b> Технический сбой аннулирует все ставки и выплаты.</div>
+                <div><b>3.</b> Нажмите <b>«Играть»</b> и проходите полосы, не попадая на огонь.</div>
+                <div><b>4.</b> Забрать выигрыш можно на любом шаге кнопкой <b>«ЗАБРАТЬ»</b>.</div>
+                <div><b>5.</b> Раз в 24 часа в разделе <b>«Бонусы»</b> можно забрать <b>10% кэшбэк</b> от проигранных средств.</div>
             </div>
         </div>
     </div>
 
     <div class="modal-bg" id="topModal">
         <div class="modal-card">
-            <div class="modal-title"><span>🏆 Топ выигрышей</span><button class="close-x" onclick="closeModals()">✕</button></div>
+            <div class="modal-title"><span>🏆 Последние выигрыши</span><button class="close-x" onclick="closeModals()">✕</button></div>
             <div style="display:flex; flex-direction:column; gap:6px;" id="topListBox">
-                <div class="top-row"><span>🥇 @kate_m</span><span style="color:#3cd070;">+142.5 ⭐</span></div>
-                <div class="top-row"><span>🥈 @max_pro</span><span style="color:#3cd070;">+98.0 ⭐</span></div>
-                <div class="top-row"><span>🥉 @denis_v</span><span style="color:#3cd070;">+64.4 ⭐</span></div>
-                <div class="top-row"><span>4. @serega77</span><span style="color:#3cd070;">+41.2 ⭐</span></div>
-                <div class="top-row"><span>5. @oleg_tg</span><span style="color:#3cd070;">+30.9 ⭐</span></div>
+                <div class="top-row" style="justify-content:center; color:var(--text-dim);">Пока нет выигрышей</div>
             </div>
         </div>
     </div>
 
     <div class="modal-bg" id="statsModal">
         <div class="modal-card">
-            <div class="modal-title"><span>📊 Статистика сессии</span><button class="close-x" onclick="closeModals()">✕</button></div>
+            <div class="modal-title"><span>📊 Статистика за всё время</span><button class="close-x" onclick="closeModals()">✕</button></div>
             <div class="stats-grid">
-                <div class="stat-box"><small>Раундов</small><b id="stGames">0</b></div>
-                <div class="stat-box"><small>Побед</small><b id="stWins" style="color:#3cd070;">0</b></div>
-                <div class="stat-box"><small>Лучший x</small><b id="stBestMult" style="color:#ffd23f;">0.00x</b></div>
-                <div class="stat-box"><small>Выиграно</small><b id="stTotalWon">0 ⭐</b></div>
+                <div class="stat-box"><small>Выиграно всего</small><b id="stTotalWon" style="color:#3cd070;">0 ⭐</b></div>
+                <div class="stat-box"><small>Проиграно всего</small><b id="stTotalLost" style="color:#ff6b6b;">0 ⭐</b></div>
             </div>
             <button class="pack-btn" style="border-color:rgba(182,138,255,0.35);" onclick="closeModals(); document.getElementById('howModal').classList.add('open');">📄 Правила игры</button>
         </div>
@@ -1604,11 +1240,8 @@
             </div>
             <div class="menu-row"><span>🔊 Sound</span><button class="switch on" id="soundSwitch"></button></div>
             <div class="menu-row"><span>🎵 Music</span><button class="switch" id="musicSwitch"></button></div>
-            <div class="menu-row"><span>⌨️ «Space» to spin &amp; go</span><button class="switch" id="spaceSwitch"></button></div>
             <div class="menu-divider"></div>
             <button class="menu-link" id="howToBtn">📄 Game rules</button>
-            <button class="menu-link" id="menuGamesBtn">🎮 Выбрать игру</button>
-            <button class="menu-link" id="provablyBtn">🛡️ Provably fair settings</button>
             <button class="menu-link" id="adminOpenBtn" style="display:none; color: var(--gold);">👑 Админка</button>
         </div>
     </div>
@@ -1627,53 +1260,23 @@
 
 <!-- ================= FISH BOOM 1:1 ================= -->
 <div id="fishScreen" class="game-screen">
-
 <div class="app" id="fb-app">
     <div class="ocean-bg" aria-hidden="true">
         <div class="caustics"></div>
         <div class="sunbeams"></div>
         <svg class="ocean-floor-svg" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMax slice">
             <defs>
-                <linearGradient id="fbRockBack" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#1476aa" stop-opacity="0.58"/>
-                    <stop offset="100%" stop-color="#073964" stop-opacity="0.92"/>
-                </linearGradient>
-                <linearGradient id="fbRockMid" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#13699b" stop-opacity="0.72"/>
-                    <stop offset="100%" stop-color="#063158" stop-opacity="0.96"/>
-                </linearGradient>
-                <linearGradient id="fbRockFront" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#0d4e7a" stop-opacity="0.88"/>
-                    <stop offset="100%" stop-color="#042240" stop-opacity="1"/>
-                </linearGradient>
+                <linearGradient id="fbRockBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1476aa" stop-opacity="0.58"/><stop offset="100%" stop-color="#073964" stop-opacity="0.92"/></linearGradient>
+                <linearGradient id="fbRockMid" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#13699b" stop-opacity="0.72"/><stop offset="100%" stop-color="#063158" stop-opacity="0.96"/></linearGradient>
+                <linearGradient id="fbRockFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0d4e7a" stop-opacity="0.88"/><stop offset="100%" stop-color="#042240" stop-opacity="1"/></linearGradient>
             </defs>
             <path d="M0 800 L0 390 L75 340 L170 365 L285 280 L395 360 L460 440 L560 560 L690 610 L820 580 L940 520 L1050 420 L1185 320 L1310 350 L1440 270 L1440 800 Z" fill="url(#fbRockBack)"/>
-            <g class="kelp-sway k2" opacity="0.55">
-                <path d="M195 560 C180 480 218 440 198 370 C178 300 212 245 200 185" fill="none" stroke="#18849a" stroke-width="11" stroke-linecap="round"/>
-                <path d="M225 560 C215 495 245 450 232 390 C220 330 245 280 238 220" fill="none" stroke="#1a96ab" stroke-width="10" stroke-linecap="round"/>
-                <path d="M162 560 C152 500 180 460 165 405 C150 355 178 305 168 255" fill="none" stroke="#147388" stroke-width="9" stroke-linecap="round"/>
-            </g>
+            <g class="kelp-sway k2" opacity="0.55"><path d="M195 560 C180 480 218 440 198 370 C178 300 212 245 200 185" fill="none" stroke="#18849a" stroke-width="11" stroke-linecap="round"/><path d="M225 560 C215 495 245 450 232 390 C220 330 245 280 238 220" fill="none" stroke="#1a96ab" stroke-width="10" stroke-linecap="round"/></g>
             <path d="M0 800 L0 485 L125 460 L235 480 L355 530 L455 615 L590 670 L740 700 L900 660 L1035 555 L1175 490 L1320 460 L1440 435 L1440 800 Z" fill="url(#fbRockMid)"/>
-            <g opacity="0.48">
-                <path d="M275 505 C265 480 250 475 246 462 M275 505 C278 478 286 468 292 456 M275 505 C288 486 300 484 306 474" fill="none" stroke="#2c8ca5" stroke-width="7" stroke-linecap="round"/>
-                <path d="M1110 515 C1100 492 1085 488 1082 476 M1110 515 C1114 488 1122 478 1128 468 M1110 515 C1124 498 1134 494 1142 486" fill="none" stroke="#2c8ca5" stroke-width="7" stroke-linecap="round"/>
-                <path d="M175 615 C168 592 156 588 152 576 M175 615 C180 588 188 578 192 566 M175 615 C190 598 202 592 208 584" fill="none" stroke="#8c5864" stroke-width="6.5" stroke-linecap="round"/>
-            </g>
-            <g class="kelp-sway k3" opacity="0.62">
-                <path d="M1285 480 C1272 410 1308 365 1290 295 C1272 225 1304 175 1294 115" fill="none" stroke="#167b92" stroke-width="11" stroke-linecap="round"/>
-                <path d="M1320 480 C1310 415 1344 375 1328 310 C1314 250 1342 205 1334 150" fill="none" stroke="#1b8ea5" stroke-width="10" stroke-linecap="round"/>
-                <path d="M1250 480 C1240 425 1272 385 1258 330 C1244 275 1268 235 1262 185" fill="none" stroke="#136a7e" stroke-width="9" stroke-linecap="round"/>
-            </g>
+            <g class="kelp-sway k3" opacity="0.62"><path d="M1285 480 C1272 410 1308 365 1290 295 C1272 225 1304 175 1294 115" fill="none" stroke="#167b92" stroke-width="11" stroke-linecap="round"/></g>
             <path d="M0 800 L0 645 L165 620 L310 665 L490 735 L720 755 L965 730 L1145 655 L1315 625 L1440 645 L1440 800 Z" fill="url(#fbRockFront)"/>
-            <g class="kelp-sway" opacity="0.88">
-                <path d="M275 800 C252 720 296 675 276 595 C256 515 294 465 280 390" fill="none" stroke="#246e78" stroke-width="16" stroke-linecap="round"/>
-                <path d="M312 800 C295 735 335 690 318 625 C302 560 332 515 322 455" fill="none" stroke="#2e8388" stroke-width="14" stroke-linecap="round"/>
-                <path d="M242 800 C228 740 260 700 246 645 C234 590 258 550 250 500" fill="none" stroke="#1c5c66" stroke-width="12" stroke-linecap="round"/>
-            </g>
-            <g class="kelp-sway k2" opacity="0.88">
-                <path d="M1245 800 C1222 720 1266 675 1246 595 C1226 515 1264 465 1250 395" fill="none" stroke="#246e78" stroke-width="16" stroke-linecap="round"/>
-                <path d="M1282 800 C1265 735 1305 690 1288 625 C1272 560 1302 515 1292 460" fill="none" stroke="#2e8388" stroke-width="14" stroke-linecap="round"/>
-            </g>
+            <g class="kelp-sway" opacity="0.88"><path d="M275 800 C252 720 296 675 276 595 C256 515 294 465 280 390" fill="none" stroke="#246e78" stroke-width="16" stroke-linecap="round"/></g>
+            <g class="kelp-sway k2" opacity="0.88"><path d="M1245 800 C1222 720 1266 675 1246 595 C1226 515 1264 465 1250 395" fill="none" stroke="#246e78" stroke-width="16" stroke-linecap="round"/></g>
         </svg>
         <div id="fb-bubbles"></div>
     </div>
@@ -1683,44 +1286,22 @@
             <svg class="fb-logo-svg" viewBox="0 0 185 88" aria-label="FISH BOOM">
                 <path d="M32 6 L32 45 C32 65 8 69 6 51" fill="none" stroke="#ffb829" stroke-width="6.5" stroke-linecap="round"/>
                 <path d="M6 51 L3 42" fill="none" stroke="#ffb829" stroke-width="5" stroke-linecap="round"/>
-                <path d="M32 6 L32 45 C32 65 8 69 6 51" fill="none" stroke="#fff3a8" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
                 <path d="M22 21 C15 24 14 34 21 38 C28 42 36 39 39 33 C42 27 37 21 32 23" fill="#ff84a6" stroke="#8c2345" stroke-width="2.4" stroke-linecap="round"/>
-                <circle cx="24" cy="24" r="3.6" fill="#fff" stroke="#8c2345" stroke-width="1.3"/>
-                <circle cx="31" cy="23" r="3.4" fill="#fff" stroke="#8c2345" stroke-width="1.3"/>
-                <circle cx="24.5" cy="24.2" r="1.6" fill="#18121e"/>
-                <circle cx="31.2" cy="23.2" r="1.5" fill="#18121e"/>
                 <text x="50" y="39" font-family="Impact, Arial Black, sans-serif" font-style="italic" font-weight="900" font-size="36" fill="#ffd429" stroke="#7d2200" stroke-width="5.5" paint-order="stroke" letter-spacing="1">FISH</text>
                 <text x="50" y="39" font-family="Impact, Arial Black, sans-serif" font-style="italic" font-weight="900" font-size="36" fill="#ffea64" letter-spacing="1">FISH</text>
                 <text x="42" y="69" font-family="Impact, Arial Black, sans-serif" font-style="italic" font-weight="900" font-size="34" fill="#ff3b22" stroke="#5e0d00" stroke-width="5.5" paint-order="stroke" letter-spacing="0.5">BOOM</text>
                 <text x="42" y="69" font-family="Impact, Arial Black, sans-serif" font-style="italic" font-weight="900" font-size="34" fill="#ffffff" stroke="#d92214" stroke-width="1.8" paint-order="stroke" letter-spacing="0.5">BOOM</text>
-                <g transform="translate(88, 60) rotate(-14)">
-                    <rect x="0" y="4" width="22" height="12" rx="3" fill="#e52d22" stroke="#5c0c07" stroke-width="1.6"/>
-                    <text x="11" y="13" text-anchor="middle" font-size="7.5" font-weight="900" fill="#fff" font-family="Arial">TNT</text>
-                </g>
-                <path d="M114 73 l3 6 6 1 -4.5 4.5 1 6.5 -5.5-3 -5.5 3 1-6.5 -4.5-4.5 6-1 Z" fill="#ffe138" stroke="#854500" stroke-width="1.3"/>
             </svg>
         </div>
-
         <div class="header-right">
-            <button class="games-btn" id="fb-gamesBtn" aria-label="Выбрать игру">
-                <span class="games-btn-icon">🎮</span><span class="games-btn-label">Игры</span>
-            </button>
-            <div class="balance-pill" id="fb-topUpBtn">
-                <span>⭐</span><span id="fb-balanceVal">0</span><span class="plus-badge">+</span>
-            </div>
-            <button class="hdr-btn" id="fb-menuBtn" aria-label="Меню">
-                <svg width="18" height="14" viewBox="0 0 18 14" fill="none" aria-hidden="true">
-                    <path d="M1 1.5H17M1 7H17M1 12.5H17" stroke="white" stroke-width="2" stroke-linecap="round"/>
-                </svg>
-            </button>
+            <button class="games-btn" id="fb-gamesBtn" aria-label="Выбрать игру"><span class="games-btn-icon">🎮</span><span class="games-btn-label">Игры</span></button>
+            <div class="balance-pill" id="fb-topUpBtn"><span>⭐</span><span id="fb-balanceVal">0</span><span class="plus-badge">+</span></div>
+            <button class="hdr-btn" id="fb-menuBtn" aria-label="Меню"><svg width="18" height="14" viewBox="0 0 18 14" fill="none"><path d="M1 1.5H17M1 7H17M1 12.5H17" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></button>
         </div>
     </header>
 
     <main class="fb-arena" id="fb-arena">
-        <div class="grid-wrap">
-            <div class="grid" id="fb-grid"></div>
-            <div class="reels-layer" id="fb-reels" aria-hidden="true"></div>
-        </div>
+        <div class="grid-wrap"><div class="grid" id="fb-grid"></div><div class="reels-layer" id="fb-reels" aria-hidden="true"></div></div>
         <div class="hook-layer" id="fb-hookLayer">
             <div class="hook-rig" id="fb-hookRig">
                 <div class="rope" id="fb-rope"></div>
@@ -1729,280 +1310,80 @@
                         <circle cx="46" cy="9" r="6.5" fill="none" stroke="#ffd23f" stroke-width="4.5"/>
                         <path d="M46 15 L46 65 C46 95 14 100 10 77" fill="none" stroke="#965600" stroke-width="12" stroke-linecap="round"/>
                         <path d="M46 15 L46 65 C46 95 14 100 10 77" fill="none" stroke="#ffbe28" stroke-width="8.5" stroke-linecap="round"/>
-                        <path d="M46 15 L46 65 C46 95 14 100 10 77" fill="none" stroke="#fff099" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
-                        <path d="M10 77 L6 61 L20 67" fill="none" stroke="#965600" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M10 77 L6 61 L20 67" fill="#ffbe28" stroke="#ffbe28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-                        <g>
-                            <path d="M35 31 C24 35 23 51 35 55 C48 59 59 54 61 44 C63 36 56 30 46 31" fill="#ff7ca2" stroke="#8c2345" stroke-width="2.6" stroke-linecap="round"/>
-                            <path d="M36 42 C41 44 49 44 54 41" fill="none" stroke="#ffaac4" stroke-width="2.5" stroke-linecap="round"/>
-                            <circle cx="37" cy="31" r="5" fill="#fff" stroke="#8c2345" stroke-width="1.8"/>
-                            <circle cx="47" cy="30" r="4.8" fill="#fff" stroke="#8c2345" stroke-width="1.8"/>
-                            <circle cx="37.8" cy="31.5" r="2.2" fill="#1b1324"/>
-                            <circle cx="47.4" cy="30.5" r="2.1" fill="#1b1324"/>
-                            <circle cx="38.6" cy="30.5" r="0.8" fill="#fff"/>
-                            <circle cx="48.2" cy="29.5" r="0.8" fill="#fff"/>
-                            <path d="M39 38 Q42.5 41 46 38" fill="none" stroke="#8c2345" stroke-width="1.8" stroke-linecap="round"/>
-                        </g>
+                        <path d="M10 77 L6 61 L20 67" fill="#ffbe28" stroke="#965600" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </div>
             </div>
             <svg class="arc-svg" id="fb-arcSvg"></svg>
         </div>
         <div class="bigwin-overlay" id="fb-bigWinOverlay">
-            <div class="bigwin-card">
-                <div class="bigwin-stars" id="fb-bigWinStars"></div>
-                <div class="bigwin-title" id="fb-bigWinTitle">BIG WIN!</div>
-                <div class="bigwin-sub" id="fb-bigWinSub">ОТЛИЧНЫЙ УЛОВ</div>
-                <div class="bigwin-amount" id="fb-bigWinAmount">0 ⭐</div>
-            </div>
+            <div class="bigwin-card"><div class="bigwin-stars" id="fb-bigWinStars"></div><div class="bigwin-title" id="fb-bigWinTitle">BIG WIN!</div><div class="bigwin-sub" id="fb-bigWinSub">ОТЛИЧНЫЙ УЛОВ</div><div class="bigwin-amount" id="fb-bigWinAmount">0 ⭐</div></div>
         </div>
     </main>
 
     <section class="controls">
         <div class="dock">
             <div class="dock-strip">
-                <div class="dock-card balance-card" onclick="fbOpenModal('topUpModal')" title="Пополнить баланс">
-                    <div>
-                        <div class="card-lbl">BALANCE</div>
-                        <div class="bal-val">⭐ <span id="fb-ctlBalance">0</span></div>
-                    </div>
-                </div>
-                <div class="betbar-box">
-                    <span class="betbar-label">FREE SPIN</span>
-                    <div class="betbar-bubbles" id="fb-betBarBubbles"></div>
-                    <span class="betbar-count" id="fb-betBarCount">0/12</span>
-                </div>
+                <div class="dock-card balance-card" onclick="fbOpenModal('topUpModal')" title="Пополнить баланс"><div><div class="card-lbl">BALANCE</div><div class="bal-val">⭐ <span id="fb-ctlBalance">0</span></div></div></div>
+                <div class="betbar-box"><span class="betbar-label">FREE SPIN</span><div class="betbar-bubbles" id="fb-betBarBubbles"></div><span class="betbar-count" id="fb-betBarCount">0/12</span></div>
             </div>
-
             <div class="dock-main">
                 <button class="tnt-btn" id="fb-tntBtn" title="TNT Bet — двойная ставка">
-                    <div class="tnt-btn-info">
-                        <span class="tnt-btn-title">TNT BET</span>
-                        <span class="tnt-x" id="fb-tntCost">⭐ 10</span>
-                    </div>
-                    <div class="tnt-slot" aria-hidden="true">
-                        <div class="tnt-slot-track"></div>
-                        <svg class="tnt-slot-stick" viewBox="0 0 36 46">
-                            <path d="M18 2 L18 14" stroke="#ffd23f" stroke-width="2.5" stroke-linecap="round"/>
-                            <g transform="translate(18, 28) rotate(-25)">
-                                <rect x="-8" y="-11" width="16" height="22" rx="3.5" fill="#e5392c" stroke="#6b0f0a" stroke-width="2"/>
-                                <rect x="-8" y="-4" width="16" height="8" fill="#ffffff" opacity="0.9"/>
-                                <text x="0" y="2.5" text-anchor="middle" font-size="6.5" font-weight="900" fill="#a8130c" font-family="Arial">TNT</text>
-                                <path d="M2 -11 C5 -17 11 -16 13 -20" fill="none" stroke="#e8d6a0" stroke-width="2" stroke-linecap="round"/>
-                                <circle cx="14" cy="-21" r="2.5" fill="#ffe680"/>
-                            </g>
-                        </svg>
-                    </div>
+                    <div class="tnt-btn-info"><span class="tnt-btn-title">TNT BET</span><span class="tnt-x" id="fb-tntCost">⭐ 10</span></div>
+                    <div class="tnt-slot" aria-hidden="true"><div class="tnt-slot-track"></div></div>
                 </button>
-
                 <div class="bet-box">
-                    <div class="bet-left">
-                        <div class="bet-label">BET</div>
-                        <div class="bet-val-row">
-                            <div class="bet-value">⭐ <span id="fb-betVal">5</span></div>
-                            <div class="quick-bets">
-                                <button class="q-bet" data-bet="1">1</button>
-                                <button class="q-bet" data-bet="5">5</button>
-                                <button class="q-bet" data-bet="10">10</button>
-                                <button class="q-bet" data-bet="25">25</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="bet-arrows">
-                        <button class="step-btn" id="fb-betUp" aria-label="Увеличить ставку">▲</button>
-                        <button class="step-btn" id="fb-betDown" aria-label="Уменьшить ставку">▼</button>
-                    </div>
+                    <div class="bet-left"><div class="bet-label">BET</div><div class="bet-val-row"><div class="bet-value">⭐ <span id="fb-betVal">5</span></div><div class="quick-bets"><button class="q-bet" data-bet="1">1</button><button class="q-bet" data-bet="5">5</button><button class="q-bet" data-bet="10">10</button><button class="q-bet" data-bet="25">25</button></div></div></div>
+                    <div class="bet-arrows"><button class="step-btn" id="fb-betUp">▲</button><button class="step-btn" id="fb-betDown">▼</button></div>
                 </div>
-
                 <div class="spin-col">
                     <div class="spin-wrap">
                         <div class="free-badge" id="fb-freeBadge">FREE x3</div>
-                        <svg class="turbo-svg" viewBox="0 0 100 100" aria-hidden="true">
-                            <defs>
-                                <linearGradient id="fb-turboGrad" x1="0" y1="0" x2="1" y2="1">
-                                    <stop offset="0%" stop-color="#3cd070"/>
-                                    <stop offset="55%" stop-color="#ffe680"/>
-                                    <stop offset="100%" stop-color="#ff9b18"/>
-                                </linearGradient>
-                            </defs>
-                            <circle class="turbo-track" cx="50" cy="50" r="46"/>
-                            <circle class="turbo-arc" id="fb-turboArc" cx="50" cy="50" r="46"/>
-                        </svg>
-                        <button class="spin-btn" id="fb-spinBtn" aria-label="Spin">
-                            <span class="spin-hold-top">HOLD</span>
-                            <span class="play-tri"></span>
-                            <span class="turbo-hint" id="fb-turboHint">FOR TURBO</span>
-                        </button>
+                        <svg class="turbo-svg" viewBox="0 0 100 100"><defs><linearGradient id="fb-turboGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3cd070"/><stop offset="55%" stop-color="#ffe680"/><stop offset="100%" stop-color="#ff9b18"/></linearGradient></defs><circle class="turbo-track" cx="50" cy="50" r="46"/><circle class="turbo-arc" id="fb-turboArc" cx="50" cy="50" r="46"/></svg>
+                        <button class="spin-btn" id="fb-spinBtn"><span class="spin-hold-top">HOLD</span><span class="play-tri"></span><span class="turbo-hint" id="fb-turboHint">FOR TURBO</span></button>
                     </div>
                 </div>
-
-                <button class="auto-btn" id="fb-autoBtn" title="Autoplay">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-                        <path d="M3 3v5h5"/>
-                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
-                        <path d="M16 16h5v5"/>
-                    </svg>
-                </button>
+                <button class="auto-btn" id="fb-autoBtn" title="Autoplay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button>
             </div>
         </div>
     </section>
 </div>
 
-<div class="free-overlay" id="fb-freeOverlay">
-    <div class="free-inner" id="fb-freeInner">
-        <div class="free-title">FREE SPIN MINI-GAME</div>
-        <div class="free-hint" id="fb-freePickHint">Лови рыбку в пузыре — она подарит 3–10 Free Spins!</div>
-        <div class="free-result" id="fb-freeResult">
-            <div class="fr-num" id="fb-freeResultNum">5</div>
-            <div class="fr-label">FREE SPINS</div>
-        </div>
-    </div>
-</div>
-
-<div class="modal-bg" id="fb-topUpModal">
-    <div class="modal-card">
-        <div class="modal-title"><span>⭐ Пополнить Stars</span><button class="close-x" onclick="fbCloseModals()">✕</button></div>
-        <div style="font-size:12px; color:var(--dim);">Выберите количество звёзд. Баланс общий с Chicken Road:</div>
-        <div class="pack-grid">
-            <button class="pack-btn" onclick="fbBuyStars(1)">+ 1 ⭐ (тест)</button>
-            <button class="pack-btn" onclick="fbBuyStars(10)">+ 10 ⭐</button>
-            <button class="pack-btn" onclick="fbBuyStars(50)">+ 50 ⭐</button>
-            <button class="pack-btn" onclick="fbBuyStars(100)">+ 100 ⭐</button>
-        </div>
-    </div>
-</div>
-
-<div class="modal-bg" id="fb-menuModal">
-    <div class="modal-card">
-        <div class="menu-user">
-            <div class="menu-avatar" id="fb-menuAvatar">F</div>
-            <div class="menu-name" id="fb-menuUserName">Игрок</div>
-            <button class="close-x" onclick="fbCloseModals()">✕</button>
-        </div>
-        <div class="menu-row"><span>🔊 Sound</span><button class="switch on" id="fb-soundSwitch"></button></div>
-        <div class="menu-divider"></div>
-        <button class="menu-link" onclick="fbOpenModal('rulesModal')">📄 Game rules</button>
-        <button class="menu-link" onclick="fbOpenModal('howModal')">❓ How to play?</button>
-        <button class="menu-link" onclick="fbOpenModal('fairModal')">🛡️ Provably fair</button>
-        <button class="menu-link" id="fb-adminOpenBtn" style="display:none; color:var(--gold);">👑 Админка</button>
-        <div class="menu-divider"></div>
-        <button class="menu-link" id="fb-menuGamesBtn">🎮 Выбрать игру</button>
-    </div>
-</div>
-
-<div class="modal-bg" id="fb-rulesModal">
-    <div class="modal-card">
-        <div class="modal-title"><span>📄 Game rules</span><button class="close-x" onclick="fbCloseModals()">✕</button></div>
-        <div class="rules-text">
-            <div><b>Fish Boom</b> — подводный слот 4×5. Крючок с червяком опускается в одну из 20 клеток и ловит то, что там спрятано.</div>
-            <div><b>Множители клеток:</b> верхний ряд — 0.5x–0.75x, второй — 0.5x–1.0x, третий — 2.0x–4.0x, четвёртый — 5.0x–10.0x, нижний — 15.0x–100.0x.</div>
-            <div><b>Рыба.</b> Крючок цепляет рыбу — выплата равна <b>ставка × множитель</b> клетки.</div>
-            <div><b>Big Fish (Золотая рыба в короне).</b> Крупный улов связывает две клетки светящейся дугой. Их множители складываются.</div>
-            <div><b>Dynamit (TNT).</b> Фитиль вспыхивает, взрыв детонирует соседние клетки с рыбами, а их множители суммируются.</div>
-            <div><b>TNT BET.</b> Ставка удваивается (2×), а шанс выпадения динамита заметно выше. TNT BET недоступен во время Free Spins.</div>
-            <div><b>Free Spin Mini-Game.</b> Каждый обычный спин заполняет шкалу пузырьков (0/12). Когда она заполнена, выберите летающую рыбку и получите от <b>3 до 10 Free Spins</b>.</div>
-            <div><b>Free Spins.</b> Бесплатные спины играются без списания баланса. Шкала и TNT BET в это время не работают.</div>
-            <div><b>Ставки:</b> минимум <b>1 ⭐</b>, максимум <b>500 ⭐</b> (или весь доступный баланс). Выигрыш начисляется на общий баланс Chicken Road / Fish Boom.</div>
-            <div><b>RTP</b> игры ≈ 85%. Все результаты рассчитываются на сервере. Технический сбой аннулирует ставки и выплаты.</div>
-        </div>
-    </div>
-</div>
-
-<div class="modal-bg" id="fb-howModal">
-    <div class="modal-card">
-        <div class="modal-title"><span>❓ How to play?</span><button class="close-x" onclick="fbCloseModals()">✕</button></div>
-        <div class="rules-text">
-            <div><b>1.</b> Укажите ставку в звёздах ⭐ кнопками ▲ / ▼ или быстрыми ставками.</div>
-            <div><b>2.</b> Нажмите большую зелёную кнопку <b>Spin</b>. Барабаны прокрутятся и крючок опустится в клетку.</div>
-            <div><b>3.</b> Если в клетке рыба — она зацепится за крючок, а на баланс упадёт <b>ставка × множитель</b>.</div>
-            <div><b>4.</b> Хотите больше риска — включите <b>TNT BET</b>: ставка ×2 и повышенный шанс динамита.</div>
-            <div><b>5.</b> Зажимайте кнопку Spin, чтобы включить <b>Turbo</b> — спины ускоряются в 2.5 раза.</div>
-            <div><b>6.</b> Кнопка 🔄 запускает Autoplay на 10, 25, 50 или 100 раундов.</div>
-            <div><b>7.</b> Следите за шкалой FREE SPIN: 12 обычных спинов открывают мини-игру с бесплатными вращениями.</div>
-            <div><b>8.</b> Играйте ответственно. Ставки от 1 ⭐ до 500 ⭐.</div>
-        </div>
-    </div>
-</div>
-
-<div class="modal-bg" id="fb-fairModal">
-    <div class="modal-card">
-        <div class="modal-title"><span>🛡️ Provably fair</span><button class="close-x" onclick="fbCloseModals()">✕</button></div>
-        <div class="rules-text">
-            <div>Каждый спин рассчитывается <b>только на сервере</b> Cloudflare Workers. Клиент получает уже готовый результат и лишь проигрывает анимацию.</div>
-            <div>Сервер проверяет подпись Telegram <b>initData</b>, списывает ставку, строит раскладку 4×5, определяет клетку крючка, рыбу, Big Fish или TNT и начисляет выигрыш.</div>
-            <div>Вероятности нормированы так, чтобы целевой RTP составлял <b>≈85%</b>. Изменить результат из клиента нельзя.</div>
-            <div>Транзакции сохраняются в Firestore в документе <b>chicken_users/&lt;tgId&gt;</b> вместе с полями balance, totalWon, totalLost.</div>
-        </div>
-    </div>
-</div>
-
-<div class="modal-bg" id="fb-autoModal">
-    <div class="modal-card">
-        <div class="modal-title"><span>🔄 Autoplay</span><button class="close-x" onclick="fbCloseModals()">✕</button></div>
-        <div style="font-size:12px; color:var(--dim);" id="fb-autoInfo">Выберите количество авто-раундов:</div>
-        <div class="pack-grid">
-            <button class="pack-btn" onclick="fbStartAuto(10)">10</button>
-            <button class="pack-btn" onclick="fbStartAuto(25)">25</button>
-            <button class="pack-btn" onclick="fbStartAuto(50)">50</button>
-            <button class="pack-btn" onclick="fbStartAuto(100)">100</button>
-        </div>
-        <button class="pack-btn" id="fb-autoStopBtn" style="display:none; border-color:rgba(255,90,80,0.5); color:#ffb3a8;" onclick="fbStopAuto()">🛑 Остановить Autoplay</button>
-        <div style="font-size:11px; color:var(--dim); line-height:1.45;">Autoplay остановится сам, если баланса не хватит на следующую ставку.</div>
-    </div>
-</div>
-
-<div class="modal-bg" id="fb-adminModal">
-    <div class="modal-card">
-        <div class="modal-title"><span>👑 Админ-панель</span><button class="close-x" onclick="fbCloseModals()">✕</button></div>
-        <div id="fb-adminStatsBox" style="font-size:12.5px; color:#d5f2ff; background:rgba(2,24,38,0.8); padding:10px; border-radius:10px; line-height:1.65;">Загрузка статистики...</div>
-        <div style="font-size:12px; color:var(--dim);">Выдать или списать звёзды (например: 50 или -50):</div>
-        <input type="text" class="auto-select" id="fb-admTargetUser" placeholder="@username игрока">
-        <input type="number" class="auto-select" id="fb-admGiveAmount" placeholder="Сумма ⭐ (например: 100)">
-        <button class="pack-btn" id="fb-admGiveBtn" style="border-color:rgba(60,208,112,0.5);">Выполнить</button>
-    </div>
-</div>
-
+<div class="free-overlay" id="fb-freeOverlay"><div class="free-inner" id="fb-freeInner"><div class="free-title">FREE SPIN MINI-GAME</div><div class="free-hint" id="fb-freePickHint">Лови рыбку в пузыре — она подарит 3–10 Free Spins!</div><div class="free-result" id="fb-freeResult"><div class="fr-num" id="fb-freeResultNum">5</div><div class="fr-label">FREE SPINS</div></div></div></div>
+<div class="modal-bg" id="fb-topUpModal"><div class="modal-card"><div class="modal-title"><span>⭐ Пополнить Stars</span><button class="close-x" onclick="fbCloseModals()">✕</button></div><div class="pack-grid"><button class="pack-btn" onclick="fbBuyStars(1)">+ 1 ⭐</button><button class="pack-btn" onclick="fbBuyStars(10)">+ 10 ⭐</button><button class="pack-btn" onclick="fbBuyStars(50)">+ 50 ⭐</button><button class="pack-btn" onclick="fbBuyStars(100)">+ 100 ⭐</button></div></div></div>
+<div class="modal-bg" id="fb-menuModal"><div class="modal-card"><div class="menu-user"><div class="menu-avatar" id="fb-menuAvatar">F</div><div class="menu-name" id="fb-menuUserName">Игрок</div><button class="close-x" onclick="fbCloseModals()">✕</button></div><div class="menu-row"><span>🔊 Sound</span><button class="switch on" id="fb-soundSwitch"></button></div><div class="menu-divider"></div><button class="menu-link" onclick="fbOpenModal('rulesModal')">📄 Game rules</button><button class="menu-link" onclick="fbOpenModal('howModal')">❓ How to play?</button><button class="menu-link" id="fb-adminOpenBtn" style="display:none; color:var(--gold);">👑 Админка</button><div class="menu-divider"></div><button class="menu-link" id="fb-menuGamesBtn">🎮 Выбрать игру</button></div></div>
+<div class="modal-bg" id="fb-rulesModal"><div class="modal-card"><div class="modal-title"><span>📄 Game rules</span><button class="close-x" onclick="fbCloseModals()">✕</button></div><div class="rules-text"><div><b>Fish Boom</b> — подводный слот 4×5.</div><div><b>RTP</b> ≈ 92%.</div></div></div></div>
+<div class="modal-bg" id="fb-howModal"><div class="modal-card"><div class="modal-title"><span>❓ How to play?</span><button class="close-x" onclick="fbCloseModals()">✕</button></div><div class="rules-text"><div>Выберите ставку и нажмите Spin!</div></div></div></div>
+<div class="modal-bg" id="fb-autoModal"><div class="modal-card"><div class="modal-title"><span>🔄 Autoplay</span><button class="close-x" onclick="fbCloseModals()">✕</button></div><div style="font-size:12px; color:var(--dim);" id="fb-autoInfo">Выберите количество авто-раундов:</div><div class="pack-grid"><button class="pack-btn" onclick="fbStartAuto(10)">10</button><button class="pack-btn" onclick="fbStartAuto(25)">25</button><button class="pack-btn" onclick="fbStartAuto(50)">50</button><button class="pack-btn" onclick="fbStartAuto(100)">100</button></div><button class="pack-btn" id="fb-autoStopBtn" style="display:none;" onclick="fbStopAuto()">🛑 Стоп</button></div></div>
+<div class="modal-bg" id="fb-adminModal"><div class="modal-card"><div class="modal-title"><span>👑 Админ-панель</span><button class="close-x" onclick="fbCloseModals()">✕</button></div><div id="fb-adminStatsBox" style="font-size:12.5px; color:#d5f2ff;">Загрузка...</div><input type="text" class="auto-select" id="fb-admTargetUser" placeholder="@username"><input type="number" class="auto-select" id="fb-admGiveAmount" placeholder="Сумма ⭐"><button class="pack-btn" id="fb-admGiveBtn">Выполнить</button></div></div>
 <div class="toast" id="fb-toast"></div>
-
 </div>
 
 <!-- ================= ВЫБОР ИГРЫ ================= -->
-    <div class="modal-bg" id="gamePickerModal">
-        <div class="modal-card games-card">
-            <div class="games-head">
-                <div>
-                    <div class="games-eyebrow">Telegram Mini Games</div>
-                    <div class="games-title">Выберите игру</div>
-                </div>
-                <button class="close-x" onclick="closeGamePicker()">✕</button>
-            </div>
-            <div class="games-sub">Баланс ⭐, статистика и пополнение Stars общие для обеих игр.</div>
-            <div class="games-list">
-                <a class="game-card chicken-card" data-game="chicken" href="?game=chicken" onclick="switchGame('chicken');return false;">
-                    <span class="game-active-badge" hidden>ВЫ ЗДЕСЬ</span>
-                    <div class="game-art">🐔</div>
-                    <div class="game-body">
-                        <div class="game-name">Chicken Road</div>
-                        <div class="game-desc">Перепрыгивай машины и забирай умноженную ставку.</div>
-                        <div class="game-tags"><span class="game-tag">Побег</span><span class="game-tag">Множители</span></div>
-                    </div>
-                    <div class="game-go">→</div>
-                </a>
-                <a class="game-card fish-card" data-game="fish" href="?game=fish" onclick="switchGame('fish');return false;">
-                    <span class="game-active-badge" hidden>ВЫ ЗДЕСЬ</span>
-                    <div class="game-art">🐠</div>
-                    <div class="game-body">
-                        <div class="game-name">Fish Boom</div>
-                        <div class="game-desc">Подводный слот 4×5: крючок, рыба, TNT и фриспины.</div>
-                        <div class="game-tags"><span class="game-tag">Слот</span><span class="game-tag">Free Spins</span></div>
-                    </div>
-                    <div class="game-go">→</div>
-                </a>
-            </div>
-            <div class="games-foot">⭐ Один баланс на обе игры</div>
+<div class="modal-bg" id="gamePickerModal">
+    <div class="modal-card games-card">
+        <div class="games-head">
+            <div><div class="games-eyebrow">Telegram Mini Games</div><div class="games-title">Выберите игру</div></div>
+            <button class="close-x" onclick="closeGamePicker()">✕</button>
         </div>
+        <div class="games-sub">Баланс ⭐, статистика и пополнение Stars общие для обеих игр.</div>
+        <div class="games-list">
+            <a class="game-card chicken-card" data-game="chicken" href="?game=chicken" onclick="switchGame('chicken');return false;">
+                <span class="game-active-badge" hidden>ВЫ ЗДЕСЬ</span>
+                <div class="game-art">🐔</div>
+                <div class="game-body"><div class="game-name">Chicken Road</div><div class="game-desc">Перепрыгивай машины и забирай умноженную ставку.</div><div class="game-tags"><span class="game-tag">Побег</span><span class="game-tag">Множители</span></div></div>
+                <div class="game-go">→</div>
+            </a>
+            <a class="game-card fish-card" data-game="fish" href="?game=fish" onclick="switchGame('fish');return false;">
+                <span class="game-active-badge" hidden>ВЫ ЗДЕСЬ</span>
+                <div class="game-art">🐠</div>
+                <div class="game-body"><div class="game-name">Fish Boom</div><div class="game-desc">Подводный слот 4×5: крючок, рыба, TNT и фриспины.</div><div class="game-tags"><span class="game-tag">Слот</span><span class="game-tag">Free Spins</span></div></div>
+                <div class="game-go">→</div>
+            </a>
+        </div>
+        <div class="games-foot">⭐ Один баланс на обе игры</div>
     </div>
+</div>
 
 <script>
 (function () {
@@ -2013,16 +1394,17 @@ const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor?.('#120f20'); }
 
 const DIFFICULTIES = {
-    easy:     { label: 'Easy',     chanceText: 'Риск огня: 17%', mults: [1.03, 1.08, 1.14, 1.21, 1.29, 1.38, 1.49, 1.62, 1.77, 1.95, 2.16, 2.40] },
-    medium:   { label: 'Medium',   chanceText: 'Риск огня: 24%', mults: [1.12, 1.28, 1.47, 1.70, 1.98, 2.33, 2.76, 3.32, 4.05, 5.02, 6.35, 8.20] },
-    hard:     { label: 'Hard',     chanceText: 'Риск огня: 30%', mults: [1.22, 1.54, 1.96, 2.50, 3.22, 4.18, 5.48, 7.25, 9.70, 13.1] },
-    hardcore: { label: 'Hardcore', chanceText: 'Риск огня: 41%', mults: [1.44, 2.15, 3.25, 4.90, 7.50, 11.6, 18.2, 29.0] }
+    easy:     { label: 'Easy',     chanceText: 'Риск огня: 11%', mults: [1.03, 1.08, 1.14, 1.21, 1.29, 1.38, 1.49, 1.62, 1.77, 1.95, 2.16, 2.40] },
+    medium:   { label: 'Medium',   chanceText: 'Риск огня: 18%', mults: [1.12, 1.28, 1.47, 1.70, 1.98, 2.33, 2.76, 3.32, 4.05, 5.02, 6.35, 8.20] },
+    hard:     { label: 'Hard',     chanceText: 'Риск огня: 25%', mults: [1.22, 1.54, 1.96, 2.50, 3.22, 4.18, 5.48, 7.25, 9.70, 13.1] },
+    hardcore: { label: 'Hardcore', chanceText: 'Риск огня: 36%', mults: [1.44, 2.15, 3.25, 4.90, 7.50, 11.6, 18.2, 29.0] }
 };
 
 let balance = 0, currentDiff = 'medium', gameActive = false, currentGameId = null;
-let currentStep = 0, currentBet = 5, isBusy = false, soundOn = true, spaceEnabled = false;
+let currentStep = 0, currentBet = 5, isBusy = false, soundOn = true;
 let autoRunning = false, autoLeft = 0, autoTarget = 2, cfgAutoRounds = 25, cfgAutoStep = 2, lastOutcome = null;
-let sessionStats = { games: 0, wins: 0, bestMult: 0, totalWon: 0 };
+let allTimeWon = 0, allTimeLost = 0;
+let realLiveWins = [], liveIdx = 0;
 
 const arena = chickenRoot.querySelector('.arena');
 const roadTrack = document.getElementById('roadTrack');
@@ -2037,16 +1419,10 @@ const diffTrigger = document.getElementById('diffTrigger');
 
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
 let audioCtx = null, masterGain = null, noiseBuffer = null;
-
 function ensureAudio() {
     if (!soundOn || !AudioCtx) return null;
     try {
-        if (!audioCtx) {
-            audioCtx = new AudioCtx();
-            masterGain = audioCtx.createGain();
-            masterGain.gain.value = 0.85;
-            masterGain.connect(audioCtx.destination);
-        }
+        if (!audioCtx) { audioCtx = new AudioCtx(); masterGain = audioCtx.createGain(); masterGain.gain.value = 0.85; masterGain.connect(audioCtx.destination); }
         if (audioCtx.state === 'suspended') audioCtx.resume();
         return audioCtx;
     } catch (e) { return null; }
@@ -2057,45 +1433,14 @@ function tone(freq, dur = 0.1, type = 'triangle', vol = 0.06, delay = 0, slideTo
         const t = ctx.currentTime + delay, osc = ctx.createOscillator(), g = ctx.createGain();
         osc.type = type; osc.frequency.setValueAtTime(freq, t);
         if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(24, slideTo), t + dur);
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
         osc.connect(g); g.connect(masterGain); osc.start(t); osc.stop(t + dur + 0.03);
     } catch (e) {}
 }
-function getNoiseBuffer(ctx) {
-    if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) return noiseBuffer;
-    const len = Math.floor(ctx.sampleRate * 1.2);
-    noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
-    const data = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-    return noiseBuffer;
-}
-function noiseBurst(dur = 0.3, vol = 0.08, freq = 1200, delay = 0, type = 'bandpass', freqEnd = null, q = 1) {
-    const ctx = ensureAudio(); if (!ctx) return;
-    try {
-        const t = ctx.currentTime + delay, src = ctx.createBufferSource();
-        src.buffer = getNoiseBuffer(ctx);
-        const filt = ctx.createBiquadFilter();
-        filt.type = type; filt.frequency.setValueAtTime(freq, t);
-        if (freqEnd) filt.frequency.exponentialRampToValueAtTime(freqEnd, t + dur);
-        filt.Q.value = q;
-        const g = ctx.createGain();
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-        src.connect(filt); filt.connect(g); g.connect(masterGain); src.start(t); src.stop(t + dur + 0.03);
-    } catch (e) {}
-}
-function sfxStart() { [392, 523, 659].forEach((f, i) => tone(f, 0.1, 'triangle', 0.055, i * 0.075)); noiseBurst(0.12, 0.025, 3200, 0, 'highpass'); }
-function sfxStep(step) { const b = 460 + Math.min(step, 12) * 34; tone(b, 0.07, 'triangle', 0.055); tone(b * 1.5, 0.09, 'sine', 0.04, 0.05); noiseBurst(0.1, 0.02, 2400, 0.01, 'highpass'); }
-function sfxWin() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, 'triangle', 0.065, i * 0.085)); tone(1568, 0.35, 'sine', 0.035, 0.36); [0, 0.12, 0.24].forEach(d => noiseBurst(0.18, 0.025, 7000, d, 'highpass')); }
-function sfxLoss() {
-    noiseBurst(0.9, 0.14, 260, 0, 'bandpass', 2400, 0.7);
-    [330, 294, 262, 196].forEach((f, i) => { tone(f, 0.17, 'sawtooth', 0.07, i * 0.105); tone(f * 0.5, 0.19, 'square', 0.032, i * 0.105); });
-    [640, 820, 540, 360].forEach((f, i) => { tone(f, 0.075, 'sawtooth', 0.075, 0.12 + i * 0.055); tone(f * 1.02, 0.05, 'square', 0.03, 0.14 + i * 0.055); });
-    for (let i = 0; i < 9; i++) noiseBurst(0.08, 0.045, 2500 + Math.random() * 2500, 0.42 + i * 0.06, 'highpass');
-}
+function sfxStart() { [392, 523, 659].forEach((f, i) => tone(f, 0.1, 'triangle', 0.055, i * 0.075)); }
+function sfxStep(step) { const b = 460 + Math.min(step, 12) * 34; tone(b, 0.07, 'triangle', 0.055); tone(b * 1.5, 0.09, 'sine', 0.04, 0.05); }
+function sfxWin() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, 'triangle', 0.065, i * 0.085)); }
+function sfxLoss() { [330, 294, 262, 196].forEach((f, i) => tone(f, 0.17, 'sawtooth', 0.07, i * 0.105)); }
 function sfxReplay() { tone(523, 0.08, 'square', 0.05); tone(784, 0.1, 'square', 0.05, 0.07); }
 function haptic(type) { try { tg?.HapticFeedback?.impactOccurred?.(type); } catch (e) {} }
 
@@ -2106,12 +1451,29 @@ async function api(path, payload = {}) {
     });
     return res.json();
 }
+function renderLiveWin() {
+    const el = document.getElementById('liveWinPill');
+    if (!realLiveWins.length) { el.innerHTML = '<span style="color:var(--text-dim);">Пока нет выигрышей</span>'; return; }
+    const item = realLiveWins[liveIdx % realLiveWins.length];
+    el.innerHTML = `<span>🐤</span><span>${item.username}</span><span style="color:#3cd070; font-weight:800;">+${item.win} ⭐</span>`;
+    liveIdx++;
+}
+async function fetchLiveWins() {
+    try {
+        const d = await api('/api/live-wins');
+        if (d.ok && Array.isArray(d.items)) { realLiveWins = d.items; renderLiveWin(); }
+    } catch (e) {}
+}
 async function authUser() {
     if (!tg?.initData) { balanceEl.textContent = '0'; return; }
     try {
         const data = await api('/api/auth');
         if (data.ok) {
             balance = data.balance; balanceEl.textContent = balance;
+            allTimeWon = data.totalWon || 0; allTimeLost = data.totalLost || 0;
+            if (Array.isArray(data.liveWins)) { realLiveWins = data.liveWins; renderLiveWin(); }
+            const cbInfo = document.getElementById('cashbackInfo');
+            if (cbInfo) cbInfo.textContent = data.canCashback ? `Доступно: ${data.cashbackAmount || 0} ⭐` : 'Уже получено (раз в 24ч)';
             if (data.isAdmin) document.getElementById('adminOpenBtn').style.display = 'flex';
         }
     } catch (e) { console.error(e); }
@@ -2119,9 +1481,7 @@ async function authUser() {
 
 function syncQuickBetHighlight() {
     const v = Math.floor(Number(betInput.value) || 0);
-    chickenRoot.querySelectorAll('.controls-card .q-bet[data-bet]').forEach((b) => {
-        b.classList.toggle('active', Number(b.dataset.bet) === v);
-    });
+    chickenRoot.querySelectorAll('.controls-card .q-bet[data-bet]').forEach((b) => b.classList.toggle('active', Number(b.dataset.bet) === v));
 }
 
 function renderRoad() {
@@ -2129,21 +1489,7 @@ function renderRoad() {
     DIFFICULTIES[currentDiff].mults.forEach((m, idx) => {
         const lane = document.createElement('div');
         lane.className = 'lane'; lane.dataset.step = idx + 1;
-        lane.innerHTML = `
-            <div class="road-brick rb-1"></div><div class="road-brick rb-2"></div><div class="road-brick rb-3"></div>
-            <div class="mult-circle">${m.toFixed(2)}x</div>
-            <div class="manhole"><div class="grate-bar"></div><div class="grate-bar"></div><div class="grate-bar"></div><div class="grate-bar"></div></div>
-            <div class="flames"><div class="fire-glow"></div>
-                <svg class="fire-svg" viewBox="0 0 100 340" preserveAspectRatio="none" aria-hidden="true">
-                    <g class="ft ft3" style="--d:0.72s"><path d="M84 170 C90 186 86 202 92 220 C98 240 90 258 94 278 C98 300 88 322 80 340 C70 340 64 328 64 310 C64 292 70 274 68 254 C66 232 74 214 72 196 C70 182 76 174 84 170 Z" fill="#ffe81a" stroke="#ff3d00" stroke-width="6" stroke-linejoin="round"/></g>
-                    <g class="ft ft4" style="--d:0.68s"><path d="M20 196 C18 214 9 228 12 250 C15 274 6 296 12 316 C16 330 22 338 26 340 C34 340 40 332 40 318 C40 300 34 286 36 266 C38 244 30 228 32 212 C33 204 27 198 20 196 Z" fill="#ffe81a" stroke="#ff3d00" stroke-width="6" stroke-linejoin="round"/></g>
-                    <g class="ft ft2" style="--d:0.86s"><path d="M64 52 C70 72 64 90 72 112 C80 134 72 152 78 178 C84 204 74 226 80 252 C86 278 76 302 70 322 C66 334 60 340 56 340 C44 340 38 326 38 306 C38 284 46 266 42 242 C38 216 48 196 44 170 C40 146 50 126 46 102 C42 80 54 66 58 58 C60 55 62 53 64 52 Z" fill="#ffe81a" stroke="#ff3d00" stroke-width="6" stroke-linejoin="round"/></g>
-                    <g class="ft ft1" style="--d:0.78s"><path d="M34 8 C40 30 34 48 42 68 C50 90 42 108 48 132 C54 156 46 174 52 200 C58 226 48 250 54 276 C58 298 50 322 44 340 C30 340 16 330 14 308 C12 286 20 266 16 242 C12 216 22 196 18 170 C14 146 24 126 20 102 C16 78 28 54 30 34 C31 24 31 14 34 8 Z" fill="#ffe81a" stroke="#ff3d00" stroke-width="6" stroke-linejoin="round"/></g>
-                    <path d="M46 336 C58 316 44 300 54 280 C64 260 46 242 54 222" fill="none" stroke="#ff3d00" stroke-width="4" stroke-linecap="round"/>
-                    <path d="M70 336 C60 318 72 302 64 284 C56 266 68 248 60 230" fill="none" stroke="#ff3d00" stroke-width="3.5" stroke-linecap="round"/>
-                    <path d="M30 300 C38 286 28 272 34 256 C40 242 32 230 36 216" fill="none" stroke="#ff3d00" stroke-width="3.5" stroke-linecap="round"/>
-                </svg>
-            </div>`;
+        lane.innerHTML = `<div class="road-brick rb-1"></div><div class="road-brick rb-2"></div><div class="road-brick rb-3"></div><div class="mult-circle">${m.toFixed(2)}x</div><div class="manhole"><div class="grate-bar"></div><div class="grate-bar"></div><div class="grate-bar"></div><div class="grate-bar"></div></div><div class="flames"><div class="fire-glow"></div></div>`;
         roadTrack.appendChild(lane);
     });
     resetChicken();
@@ -2165,8 +1511,7 @@ function moveChickenToStep(step) {
     roadViewport.scrollTo({ left: Math.max(0, c - roadViewport.clientWidth / 2), behavior: 'smooth' });
 }
 function setControlsDisabled(d) {
-    betInput.disabled = d;
-    diffTrigger.disabled = d;
+    betInput.disabled = d; diffTrigger.disabled = d;
     if (d) diffBox.classList.remove('open');
     chickenRoot.querySelector('.controls-card')?.classList.toggle('is-playing', d);
     chickenRoot.querySelectorAll('.diff-btn, .q-bet, .bet-edge-btn').forEach(b => b.disabled = d);
@@ -2178,14 +1523,8 @@ function updateActionButtons() {
         else if (lastOutcome === 'lost') { btnInner = '<span>ЕЩЁ РАЗ 🔥</span>'; isReplay = true; }
         else if (lastOutcome === 'won') { btnInner = '<span>ЕЩЁ РАЗ ⭐</span>'; }
         actionRow.innerHTML = `<button class="auto-btn ${autoRunning ? 'running' : ''}" id="autoBtn" title="Autoplay"><span class="auto-btn-ico">↻</span><span class="auto-btn-lbl">${autoRunning ? 'Стоп' : 'Авто'}</span></button><button class="play-btn ${isReplay ? 'replay' : ''}" id="playBtn">${btnInner}</button>`;
-        document.getElementById('autoBtn').onclick = () => {
-            if (autoRunning) { autoRunning = false; updateActionButtons(); return; }
-            updateAutoPreview(); document.getElementById('autoModal').classList.add('open');
-        };
-        document.getElementById('playBtn').onclick = () => {
-            if (autoRunning) { autoRunning = false; updateActionButtons(); return; }
-            if (isReplay) sfxReplay(); startGame();
-        };
+        document.getElementById('autoBtn').onclick = () => { if (autoRunning) { autoRunning = false; updateActionButtons(); return; } updateAutoPreview(); document.getElementById('autoModal').classList.add('open'); };
+        document.getElementById('playBtn').onclick = () => { if (autoRunning) { autoRunning = false; updateActionButtons(); return; } if (isReplay) sfxReplay(); startGame(); };
     } else {
         const mults = DIFFICULTIES[currentDiff].mults;
         const winAmount = currentStep > 0 ? +(currentBet * mults[currentStep - 1]).toFixed(2) : 0;
@@ -2198,63 +1537,9 @@ function showBanner(text, type, ms = 1600) {
     resultBanner.textContent = text; resultBanner.className = `result-banner show ${type}`;
     clearTimeout(showBanner._timer); showBanner._timer = setTimeout(() => resultBanner.classList.remove('show'), ms);
 }
-function chickenScreenPoint() {
-    const a = arena.getBoundingClientRect(), c = chicken.getBoundingClientRect();
-    return { x: c.left - a.left + c.width / 2, top: c.top - a.top, bottom: c.bottom - a.top };
-}
-function spawnDust() {
-    const p = chickenScreenPoint();
-    for (let i = 0; i < 7; i++) {
-        const d = document.createElement('div'); d.className = 'dust';
-        d.style.left = (p.x + (Math.random() - 0.5) * 46) + 'px';
-        d.style.top = (p.bottom - 4 - Math.random() * 8) + 'px';
-        d.style.setProperty('--dx', `${(Math.random() - 0.5) * 38}px`);
-        arena.appendChild(d); setTimeout(() => d.remove(), 550);
-    }
-}
-function spawnConfetti() {
-    const colors = ['#3cd070', '#f5b942', '#ff4d4f', '#9b5cff', '#ff9ff3', '#ffffff'];
-    for (let i = 0; i < 30; i++) {
-        const c = document.createElement('div'); c.className = 'confetti';
-        c.style.left = (Math.random() * 100) + '%'; c.style.background = colors[Math.floor(Math.random() * colors.length)];
-        c.style.animationDelay = (Math.random() * 0.2) + 's';
-        c.style.setProperty('--dx', `${(Math.random() - 0.5) * 140}px`);
-        c.style.setProperty('--rot', `${(Math.random() - 0.5) * 900}deg`);
-        arena.appendChild(c); setTimeout(() => c.remove(), 1600);
-    }
-    for (let i = 0; i < 9; i++) {
-        const s = document.createElement('div'); s.className = 'coin'; s.textContent = '⭐';
-        s.style.left = (8 + Math.random() * 84) + '%'; s.style.animationDelay = (Math.random() * 0.25) + 's';
-        s.style.setProperty('--dx', `${(Math.random() - 0.5) * 90}px`);
-        s.style.setProperty('--rot', `${(Math.random() - 0.5) * 540}deg`);
-        arena.appendChild(s); setTimeout(() => s.remove(), 1600);
-    }
-}
-function bumpBalance() {
-    const pill = document.getElementById('topUpBtn');
-    pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump');
-    setTimeout(() => pill.classList.remove('bump'), 500);
-}
-function spawnEmbers(lane) {
-    const flames = lane.querySelector('.flames'); if (!flames) return;
-    for (let i = 0; i < 26; i++) {
-        const e = document.createElement('div'); e.className = 'ember';
-        e.style.setProperty('--l', `${45 + (Math.random() - 0.5) * 28}%`);
-        e.style.setProperty('--b', `${2 + Math.random() * 50}px`);
-        e.style.setProperty('--s', `${4 + Math.random() * 7}px`);
-        e.style.setProperty('--dx', `${(Math.random() - 0.5) * 120}px`);
-        e.style.setProperty('--rise', `${150 + Math.random() * 230}px`);
-        e.style.setProperty('--dur', `${0.7 + Math.random() * 0.9}s`);
-        e.style.animationDelay = `${Math.random() * 0.9}s`;
-        flames.appendChild(e); setTimeout(() => e.remove(), 2100);
-    }
-}
-
 function updateStatsModal() {
-    document.getElementById('stGames').textContent = sessionStats.games;
-    document.getElementById('stWins').textContent = sessionStats.wins;
-    document.getElementById('stBestMult').textContent = `${sessionStats.bestMult.toFixed(2)}x`;
-    document.getElementById('stTotalWon').textContent = `${+sessionStats.totalWon.toFixed(2)} ⭐`;
+    document.getElementById('stTotalWon').textContent = `${+allTimeWon.toFixed(2)} ⭐`;
+    document.getElementById('stTotalLost').textContent = `${+allTimeLost.toFixed(2)} ⭐`;
 }
 
 async function startGame() {
@@ -2268,7 +1553,6 @@ async function startGame() {
         if (!data.ok) { showBanner(data.error || 'Ошибка старта', 'lose'); autoRunning = false; updateActionButtons(); return; }
         balance = data.balance; balanceEl.textContent = balance; currentGameId = data.gameId;
         gameActive = true; currentStep = 0; lastOutcome = null;
-        sessionStats.games++;
         renderRoad(); setControlsDisabled(true);
         roadTrack.querySelector('.lane[data-step="1"]')?.classList.add('next-target');
         updateActionButtons(); sfxStart();
@@ -2280,15 +1564,14 @@ async function makeStep() {
     const optimisticStep = currentStep + 1;
     const lane = roadTrack.querySelector(`.lane[data-step="${optimisticStep}"]`);
     roadTrack.querySelectorAll('.lane').forEach(l => l.classList.remove('next-target'));
-    moveChickenToStep(optimisticStep); sfxStep(optimisticStep); spawnDust(); haptic('light');
+    moveChickenToStep(optimisticStep); sfxStep(optimisticStep); haptic('light');
     try {
         const data = await api('/api/game/step', { gameId: currentGameId });
         if (!data.ok) { showBanner(data.error || 'Ошибка', 'lose'); return; }
         if (data.lost) {
             gameActive = false; lane.classList.add('lost', 'has-fire');
             chicken.classList.remove('running', 'diving'); void chicken.offsetWidth; chicken.classList.add('diving');
-            spawnEmbers(lane); clearTimeout(makeStep._fireTimer);
-            makeStep._fireTimer = setTimeout(() => lane.classList.remove('has-fire'), 1900);
+            allTimeLost = +(allTimeLost + currentBet).toFixed(2);
             lastOutcome = 'lost'; sfxLoss(); haptic('heavy'); setControlsDisabled(false); updateActionButtons(); scheduleAutoNext(2000);
         } else {
             currentStep = data.step; lane.classList.add('passed');
@@ -2305,13 +1588,9 @@ async function cashOut() {
     try {
         const data = await api('/api/game/cashout', { gameId: currentGameId });
         if (!data.ok) { showBanner(data.error || 'Ошибка', 'lose'); return; }
-        const mult = DIFFICULTIES[currentDiff].mults[currentStep - 1] || 0;
-        const won = +(currentBet * mult).toFixed(2);
-        sessionStats.wins++;
-        sessionStats.totalWon += won;
-        if (mult > sessionStats.bestMult) sessionStats.bestMult = mult;
+        allTimeWon = +(allTimeWon + (data.win || 0)).toFixed(2);
         balance = data.balance; balanceEl.textContent = balance; gameActive = false; lastOutcome = 'won';
-        sfxWin(); spawnConfetti(); bumpBalance(); haptic('medium'); setControlsDisabled(false); updateActionButtons(); scheduleAutoNext();
+        sfxWin(); haptic('medium'); setControlsDisabled(false); updateActionButtons(); fetchLiveWins(); scheduleAutoNext();
     } catch (e) { showBanner('Ошибка сети', 'lose'); } finally { isBusy = false; }
 }
 function scheduleAutoNext(delay = 900) {
@@ -2326,8 +1605,7 @@ function scheduleAutoNext(delay = 900) {
 }
 function updateAutoPreview() {
     const mults = DIFFICULTIES[currentDiff].mults;
-    cfgAutoStep = Math.max(1, Math.min(mults.length, cfgAutoStep));
-    cfgAutoRounds = Math.max(1, cfgAutoRounds);
+    cfgAutoStep = Math.max(1, Math.min(mults.length, cfgAutoStep)); cfgAutoRounds = Math.max(1, cfgAutoRounds);
     const coef = mults[cfgAutoStep - 1], bet = Math.max(1, Math.floor(Number(betInput.value) || 1));
     document.getElementById('autoRoundsVal').textContent = cfgAutoRounds;
     document.getElementById('autoStepVal').textContent = cfgAutoStep;
@@ -2348,10 +1626,7 @@ async function buyStars(amount) {
     } catch (e) { showBanner('Ошибка оплаты', 'lose'); }
 }
 
-diffTrigger.addEventListener('click', () => {
-    if (gameActive) return;
-    diffBox.classList.toggle('open');
-});
+diffTrigger.addEventListener('click', () => { if (!gameActive) diffBox.classList.toggle('open'); });
 document.getElementById('diffTabs').addEventListener('click', (e) => {
     const btn = e.target.closest('.diff-btn');
     if (!btn || gameActive) return;
@@ -2362,11 +1637,7 @@ document.getElementById('diffTabs').addEventListener('click', (e) => {
     diffBox.classList.remove('open');
     renderRoad();
 });
-chickenRoot.querySelectorAll('.q-bet').forEach(b => {
-    if (b.dataset.bet) b.onclick = () => {
-        if (!gameActive) { betInput.value = b.dataset.bet; syncQuickBetHighlight(); }
-    };
-});
+chickenRoot.querySelectorAll('.q-bet').forEach(b => { if (b.dataset.bet) b.onclick = () => { if (!gameActive) { betInput.value = b.dataset.bet; syncQuickBetHighlight(); } }; });
 betInput.addEventListener('input', syncQuickBetHighlight);
 document.getElementById('minBetBtn').onclick = () => { if (!gameActive) { betInput.value = 1; syncQuickBetHighlight(); } };
 document.getElementById('maxBetBtn').onclick = () => { if (!gameActive) { betInput.value = Math.max(1, Math.floor(balance)); syncQuickBetHighlight(); } };
@@ -2381,21 +1652,26 @@ if (tgUser) {
 document.getElementById('menuBtn').onclick = () => document.getElementById('menuModal').classList.add('open');
 document.getElementById('gamesBtn').onclick = () => window.openGamePicker();
 document.getElementById('switchToFishBtn').onclick = () => window.switchGame('fish');
-document.getElementById('menuGamesBtn').onclick = () => window.openGamePicker();
 document.getElementById('howToBtnHdr').onclick = () => document.getElementById('howModal').classList.add('open');
 document.getElementById('howToBtn').onclick = () => { closeModals(); document.getElementById('howModal').classList.add('open'); };
-document.getElementById('navTopBtn').onclick = () => { closeModals(); document.getElementById('topModal').classList.add('open'); };
+document.getElementById('navTopBtn').onclick = () => {
+    closeModals();
+    const box = document.getElementById('topListBox');
+    box.innerHTML = realLiveWins.length
+        ? realLiveWins.slice(0, 10).map((it, idx) => `<div class="top-row"><span>${idx + 1}. ${it.username}</span><span style="color:#3cd070;">+${it.win} ⭐</span></div>`).join('')
+        : '<div class="top-row" style="justify-content:center; color:var(--text-dim);">Пока нет выигрышей</div>';
+    document.getElementById('topModal').classList.add('open');
+};
 document.getElementById('navBonusBtn').onclick = () => { closeModals(); document.getElementById('topUpModal').classList.add('open'); };
 document.getElementById('navStatsBtn').onclick = () => { closeModals(); updateStatsModal(); document.getElementById('statsModal').classList.add('open'); };
-document.getElementById('provablyBtn').onclick = () => { closeModals(); showBanner('Все шаги считаются на сервере', 'win'); };
 document.getElementById('soundSwitch').onclick = (e) => { soundOn = !soundOn; e.target.classList.toggle('on', soundOn); };
 document.getElementById('musicSwitch').onclick = (e) => { e.target.classList.toggle('on'); };
-document.getElementById('spaceSwitch').onclick = (e) => { spaceEnabled = !spaceEnabled; e.target.classList.toggle('on', spaceEnabled); };
-document.addEventListener('keydown', (e) => {
-    if (!chickenRoot.classList.contains('active')) return;
-    if (spaceEnabled && e.code === 'Space') { e.preventDefault(); if (!gameActive) startGame(); else makeStep(); }
-});
 document.getElementById('topUpBtn').onclick = () => document.getElementById('topUpModal').classList.add('open');
+document.getElementById('claimCashbackBtn').onclick = async () => {
+    const res = await api('/api/bonus/cashback');
+    if (res.ok) { balance = res.balance; balanceEl.textContent = balance; showBanner(`+${res.cashback} ⭐ кэшбэк!`, 'win'); authUser(); }
+    else showBanner(res.error || 'Пока недоступно', 'lose');
+};
 document.getElementById('startAutoBtn').onclick = async () => {
     autoLeft = cfgAutoRounds; autoTarget = cfgAutoStep; autoRunning = true; closeModals();
     await startGame(); setTimeout(() => { if (gameActive && autoRunning) makeStep(); }, 350);
@@ -2419,17 +1695,16 @@ function closeModals() { chickenRoot.querySelectorAll('.modal-bg').forEach(m => 
 chickenRoot.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click', (e) => { if (e.target === m) closeModals(); }));
 document.addEventListener('keydown', (e) => { if (e.code === 'Escape') closeModals(); });
 
-const fakeUsers = ['@denis_v', '@kate_m', '@serega77', '@max_pro', '@oleg_tg'];
-setInterval(() => {
-    const u = fakeUsers[Math.floor(Math.random() * fakeUsers.length)], w = (Math.random() * 45 + 3).toFixed(1);
-    document.getElementById('liveWinPill').innerHTML = `<span>🐤</span><span>${u}</span><span style="color:#3cd070; font-weight:800;">+${w} ⭐</span>`;
-}, 3500);
+setInterval(renderLiveWin, 3500);
+setInterval(fetchLiveWins, 15000);
+fetchLiveWins();
 
 renderRoad(); updateActionButtons(); syncQuickBetHighlight(); authUser();
 window.closeModals = closeModals; window.buyStars = buyStars; window.changeAutoRounds = changeAutoRounds;
 window.setAutoRounds = setAutoRounds; window.changeAutoStep = changeAutoStep; window.chickenAuth = authUser;
 })();
 
+/* ===== ОБЩЕЕ ПЕРЕКЛЮЧЕНИЕ ИГР ===== */
 (function () {
 'use strict';
 const fishRoot = document.getElementById('fishScreen');
@@ -2542,70 +1817,40 @@ function tone(freq, dur = 0.1, type = 'sine', vol = 0.06, delay = 0, slideTo = n
         const t = ctx.currentTime + delay, osc = ctx.createOscillator(), g = ctx.createGain();
         osc.type = type; osc.frequency.setValueAtTime(freq, t);
         if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(24, slideTo), t + dur);
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
         osc.connect(g); g.connect(master); osc.start(t); osc.stop(t + dur + 0.03);
     } catch (e) {}
 }
 function getNoise(ctx) {
     if (noiseBuf && noiseBuf.sampleRate === ctx.sampleRate) return noiseBuf;
-    const len = Math.floor(ctx.sampleRate * 1.2);
-    noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const d = noiseBuf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    return noiseBuf;
+    const len = Math.floor(ctx.sampleRate * 1.2); noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; return noiseBuf;
 }
 function noiseBurst(dur = 0.3, vol = 0.08, freq = 1200, delay = 0, type = 'bandpass', freqEnd = null, q = 1) {
     const ctx = ensureAudio(); if (!ctx) return;
     try {
-        const t = ctx.currentTime + delay, src = ctx.createBufferSource();
-        src.buffer = getNoise(ctx);
-        const filt = ctx.createBiquadFilter();
-        filt.type = type; filt.frequency.setValueAtTime(freq, t);
-        if (freqEnd) filt.frequency.exponentialRampToValueAtTime(freqEnd, t + dur);
-        filt.Q.value = q;
-        const g = ctx.createGain();
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        const t = ctx.currentTime + delay, src = ctx.createBufferSource(); src.buffer = getNoise(ctx);
+        const filt = ctx.createBiquadFilter(); filt.type = type; filt.frequency.setValueAtTime(freq, t);
+        if (freqEnd) filt.frequency.exponentialRampToValueAtTime(freqEnd, t + dur); filt.Q.value = q;
+        const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
         src.connect(filt); filt.connect(g); g.connect(master); src.start(t); src.stop(t + dur + 0.04);
     } catch (e) {}
 }
 function sfxBubble() { tone(620 + Math.random() * 500, 0.08, 'sine', 0.035); tone(900 + Math.random() * 400, 0.06, 'sine', 0.022, 0.035); }
 function sfxReelTick() { tone(360 + Math.random() * 140, 0.035, 'triangle', 0.022); }
-function sfxReelStop(col) {
-    tone(240 + col * 38, 0.08, 'triangle', 0.06, 0, 140);
-    tone(520 + col * 60, 0.045, 'sine', 0.03, 0.01);
-    noiseBurst(0.055, 0.025, 1100, 0, 'bandpass');
-}
-function sfxDrop() {
-    noiseBurst(0.48, 0.05, 2600, 0, 'bandpass', 380, 1.6);
-    tone(880, 0.42, 'sine', 0.05, 0, 180);
-    for (let i = 0; i < 4; i++) tone(500 + i * 130, 0.09, 'sine', 0.025, 0.06 + i * 0.08);
-}
-function sfxCatch() {
-    [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.14, 'triangle', 0.06, i * 0.06));
-    tone(1319, 0.3, 'sine', 0.035, 0.26);
-    noiseBurst(0.12, 0.02, 5200, 0.02, 'highpass');
-}
-function sfxMiss() { tone(180, 0.22, 'sine', 0.06, 0, 90); noiseBurst(0.25, 0.04, 700, 0, 'lowpass', 180, 1); }
-function sfxFuse() { noiseBurst(0.45, 0.07, 3400, 0, 'highpass'); tone(1600, 0.4, 'sawtooth', 0.02, 0.05, 2400); }
-function sfxExplosion() {
-    noiseBurst(0.8, 0.2, 900, 0, 'lowpass', 90, 0.8);
-    tone(110, 0.6, 'sine', 0.16, 0, 30); tone(70, 0.8, 'triangle', 0.12, 0.04, 24);
-    for (let i = 0; i < 8; i++) noiseBurst(0.14, 0.05, 1600 + Math.random() * 3000, 0.1 + i * 0.055, 'bandpass');
-}
+function sfxReelStop(col) { tone(240 + col * 38, 0.08, 'triangle', 0.06, 0, 140); tone(520 + col * 60, 0.045, 'sine', 0.03, 0.01); noiseBurst(0.055, 0.025, 1100, 0, 'bandpass'); }
+function sfxDrop() { noiseBurst(0.48, 0.05, 2600, 0, 'bandpass', 380, 1.6); tone(880, 0.42, 'sine', 0.05, 0, 180); }
+function sfxCatch() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.14, 'triangle', 0.06, i * 0.06)); }
+function sfxMiss() { tone(180, 0.22, 'sine', 0.06, 0, 90); }
+function sfxFuse() { noiseBurst(0.45, 0.07, 3400, 0, 'highpass'); }
+function sfxExplosion() { noiseBurst(0.8, 0.2, 900, 0, 'lowpass', 90, 0.8); tone(110, 0.6, 'sine', 0.16, 0, 30); }
 function sfxCoin() { [1047, 1319, 1568].forEach((f, i) => tone(f, 0.08, 'square', 0.03, i * 0.05)); }
-function sfxBigWin() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.22, 'triangle', 0.06, i * 0.09)); noiseBurst(0.5, 0.03, 7000, 0.1, 'highpass'); }
+function sfxBigWin() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.22, 'triangle', 0.06, i * 0.09)); }
 function haptic(type) { try { TG?.HapticFeedback?.impactOccurred?.(type); } catch (e) {} }
 
 const fmt = (n) => { const v = Number(n) || 0; return Number.isInteger(v) ? String(v) : String(+v.toFixed(2)); };
 const wait = (ms) => new Promise((r) => setTimeout(r, Math.max(0, ms * (turbo ? 1 / TURBO_FACTOR : 1))));
-function toast(msg) {
-    const t = $('toast'); t.textContent = msg; t.classList.add('show');
-    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1900);
-}
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1900); }
 function setBalance(v, animate) {
     balance = +Number(v || 0).toFixed(2);
     const txt = fmt(balance); balanceEl.textContent = txt; ctlBalanceEl.textContent = txt;
@@ -2621,7 +1866,6 @@ async function api(path, payload = {}) {
     });
     return res.json();
 }
-
 function makePreviewGrid() {
     return Array.from({ length: 20 }, (_, i) => {
         const r = Math.floor(i / 4), roll = Math.random();
@@ -2631,7 +1875,6 @@ function makePreviewGrid() {
         return { t: 'empty', m: 0 };
     });
 }
-
 function cellInnerHTML(cell, row, col, b) {
     let art = '';
     if (cell.t === 'fish' || cell.t === 'big') art = fishSVG(row, cell.t === 'big');
@@ -2641,10 +1884,9 @@ function cellInnerHTML(cell, row, col, b) {
     const plateTxt = cell.t === 'tnt' ? 'TNT' : `${fmt(b * MULTS[row][col])} ⭐`;
     return `<div class="cell-art">${art}</div><div class="plate ${plateCls}">${plateTxt}</div>`;
 }
-
 function renderGrid(cells, opts) {
     currentCells = cells || [];
-const b = plateBet();
+    const b = plateBet();
     gridEl.innerHTML = '';
     const frag = document.createDocumentFragment();
     currentCells.forEach((cell, i) => {
@@ -2660,9 +1902,7 @@ const b = plateBet();
     });
     gridEl.appendChild(frag);
 }
-
 function refreshPlates() { if (currentCells.length) renderGrid(currentCells, { skipAnim: true }); }
-
 function buildReelItemHTML(row, col, b) {
     const roll = Math.random();
     let cell = { t: 'empty' };
@@ -2671,20 +1911,15 @@ function buildReelItemHTML(row, col, b) {
     else if (roll < 0.56) cell = { t: 'tnt' };
     return `<div class="reel-item">${cellInnerHTML(cell, row, col, b)}</div>`;
 }
-
 function startReelsSpin() {
     const b = plateBet();
     reelsEl.innerHTML = '';
     for (let col = 0; col < 4; col++) {
-        const colEl = document.createElement('div');
-        colEl.className = 'reel-col';
-        const strip = document.createElement('div');
-        strip.className = 'reel-strip';
+        const colEl = document.createElement('div'); colEl.className = 'reel-col';
+        const strip = document.createElement('div'); strip.className = 'reel-strip';
         strip.style.animationDelay = `${-(col * 0.055)}s`;
         const half = Array.from({ length: 5 }, (_, row) => buildReelItemHTML(row, col, b)).join('');
-        strip.innerHTML = half + half;
-        colEl.appendChild(strip);
-        reelsEl.appendChild(colEl);
+        strip.innerHTML = half + half; colEl.appendChild(strip); reelsEl.appendChild(colEl);
     }
     gridEl.querySelectorAll('.cell').forEach((el) => el.classList.add('reel-hidden'));
     reelsEl.classList.add('active');
@@ -2692,84 +1927,55 @@ function startReelsSpin() {
     clearInterval(reelTickTimer);
     reelTickTimer = setInterval(() => { if (spinning) sfxReelTick(); }, turbo ? 65 : 110);
 }
-
-function cancelReelsSpin() {
-    clearInterval(reelTickTimer);
-    reelsEl.classList.remove('active');
-    reelsEl.innerHTML = '';
-    gridEl.querySelectorAll('.cell').forEach((el) => el.classList.remove('reel-hidden', 'reel-land'));
-}
-
+function cancelReelsSpin() { clearInterval(reelTickTimer); reelsEl.classList.remove('active'); reelsEl.innerHTML = ''; gridEl.querySelectorAll('.cell').forEach((el) => el.classList.remove('reel-hidden', 'reel-land')); }
 async function stopReelsWithGrid(newGrid) {
     renderGrid(newGrid, { hidden: true, skipAnim: true });
-    const minSpinMs = turbo ? 210 : 520;
-    const elapsed = performance.now() - spinStartTs;
+    const minSpinMs = turbo ? 210 : 520, elapsed = performance.now() - spinStartTs;
     if (elapsed < minSpinMs) await new Promise((r) => setTimeout(r, minSpinMs - elapsed));
-
     const staggerMs = turbo ? 55 : 135;
     for (let col = 0; col < 4; col++) {
         if (col > 0) await new Promise((r) => setTimeout(r, staggerMs));
-        const reelCol = reelsEl.children[col];
-        if (reelCol) reelCol.classList.add('stopped');
+        const reelCol = reelsEl.children[col]; if (reelCol) reelCol.classList.add('stopped');
         for (let row = 0; row < 5; row++) {
             const cellEl = gridEl.querySelector(`[data-i="${row * 4 + col}"]`);
-            if (cellEl) {
-                cellEl.classList.remove('reel-hidden');
-                cellEl.classList.add('reel-land');
-            }
+            if (cellEl) { cellEl.classList.remove('reel-hidden'); cellEl.classList.add('reel-land'); }
         }
-        sfxReelStop(col);
-        haptic('light');
+        sfxReelStop(col); haptic('light');
         if (col === 3) clearInterval(reelTickTimer);
     }
     await new Promise((r) => setTimeout(r, turbo ? 90 : 210));
-    reelsEl.classList.remove('active');
-    reelsEl.innerHTML = '';
+    reelsEl.classList.remove('active'); reelsEl.innerHTML = '';
     gridEl.querySelectorAll('.cell').forEach((el) => el.classList.remove('reel-land'));
 }
-
 function updateBetBar() {
     if (!betBarBubbles.children.length) betBarBubbles.innerHTML = Array.from({ length: BETBAR_MAX }, () => '<span class="bb"></span>').join('');
     const n = Math.max(0, Math.min(betBarMax || BETBAR_MAX, betBar));
     Array.from(betBarBubbles.children).forEach((el, i) => el.classList.toggle('on', i < n));
     betBarCount.textContent = `${n}/${betBarMax || BETBAR_MAX}`;
 }
-
 function updateUI() {
-    betValEl.textContent = fmt(bet);
-    tntCost.textContent = `⭐ ${fmt(bet * 2)}`;
-    tntBtn.classList.toggle('active', tntMode);
-    tntBtn.disabled = spinning || freeSpinsLeft > 0;
-    spinBtn.disabled = spinning;
-    spinBtn.classList.toggle('turbo', turbo);
-    app.classList.toggle('turbo-on', turbo);
-    autoBtn.classList.toggle('running', autoRunning);
-    app.classList.toggle('free-mode', freeSpinsLeft > 0);
+    betValEl.textContent = fmt(bet); tntCost.textContent = `⭐ ${fmt(bet * 2)}`;
+    tntBtn.classList.toggle('active', tntMode); tntBtn.disabled = spinning || freeSpinsLeft > 0;
+    spinBtn.disabled = spinning; spinBtn.classList.toggle('turbo', turbo); app.classList.toggle('turbo-on', turbo);
+    autoBtn.classList.toggle('running', autoRunning); app.classList.toggle('free-mode', freeSpinsLeft > 0);
     freeBadge.textContent = `FREE x${freeSpinsLeft}`;
-    $('betUp').disabled = spinning || freeSpinsLeft > 0;
-    $('betDown').disabled = spinning || freeSpinsLeft > 0;
+    $('betUp').disabled = spinning || freeSpinsLeft > 0; $('betDown').disabled = spinning || freeSpinsLeft > 0;
     fishRoot.querySelectorAll('.q-bet').forEach((b) => { b.disabled = spinning || freeSpinsLeft > 0; });
     $('turboHint').textContent = turbo ? 'TURBO ×2.5' : 'FOR TURBO';
     updateBetBar();
     if (autoRunning) $('autoInfo').textContent = `Autoplay: осталось ${autoLeft} раундов`;
 }
-
-const ARC_LEN = 2 * Math.PI * 46;
-turboArc.style.strokeDasharray = String(ARC_LEN);
+const ARC_LEN = 2 * Math.PI * 46; turboArc.style.strokeDasharray = String(ARC_LEN);
 function setTurboArc(p) { turboArc.style.strokeDashoffset = String(ARC_LEN * (1 - Math.max(0, Math.min(1, p)))); }
 setTurboArc(0);
 
-/* ================= HOOK ================= */
 function resetHook() {
-    hookRig.style.transition = 'none'; hookRig.style.left = '50%';
-    ropeEl.style.transition = 'none'; ropeEl.style.height = '0px';
-    void hookRig.offsetWidth;
-    hookRig.style.transition = ''; ropeEl.style.transition = '';
+    hookRig.style.transition = 'none'; hookRig.style.left = '50%'; ropeEl.style.transition = 'none'; ropeEl.style.height = '0px';
+    void hookRig.offsetWidth; hookRig.style.transition = ''; ropeEl.style.transition = '';
     hookHead.querySelector('.hook-catch')?.remove();
 }
 function cellCenter(index) {
-    const el = gridEl.querySelector(`[data-i="${index}"]`);
-    if (!el) return { x: 0, y: 0 };
+    const el = gridEl.querySelector(`[data-i="${index}"]`); if (!el) return { x: 0, y: 0 };
     const a = arena.getBoundingClientRect(), r = el.getBoundingClientRect();
     return { x: r.left - a.left + r.width / 2, y: r.top - a.top + r.height / 2 };
 }
@@ -2783,292 +1989,143 @@ function bubbleBurstAt(x, y, n = 7) {
         hookLayer.appendChild(b); setTimeout(() => b.remove(), 950);
     }
 }
-function attachCatch(row, big) {
-    hookHead.querySelector('.hook-catch')?.remove();
-    const d = document.createElement('div'); d.className = 'hook-catch'; d.innerHTML = fishSVG(row, big);
-    hookHead.appendChild(d);
-}
-function spawnFloat(x, y, text) {
-    const d = document.createElement('div'); d.className = 'float-text';
-    d.style.left = x + 'px'; d.style.top = y + 'px'; d.textContent = text;
-    arena.appendChild(d); setTimeout(() => d.remove(), 1350);
-}
+function attachCatch(row, big) { hookHead.querySelector('.hook-catch')?.remove(); const d = document.createElement('div'); d.className = 'hook-catch'; d.innerHTML = fishSVG(row, big); hookHead.appendChild(d); }
+function spawnFloat(x, y, text) { const d = document.createElement('div'); d.className = 'float-text'; d.style.left = x + 'px'; d.style.top = y + 'px'; d.textContent = text; arena.appendChild(d); setTimeout(() => d.remove(), 1350); }
 function showArc(a, b) {
     const ca = cellCenter(a), cb = cellCenter(b), r = arena.getBoundingClientRect();
     arcSvg.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
     const mx = (ca.x + cb.x) / 2, my = (ca.y + cb.y) / 2;
-    let cx, cy;
-    if (Math.abs(ca.x - cb.x) < 46) { cx = mx + Math.min(90, 46 + Math.abs(ca.y - cb.y) * 0.45); cy = my; }
-    else { cx = mx; cy = Math.min(ca.y, cb.y) - Math.max(26, Math.abs(ca.x - cb.x) * 0.18); }
+    const cx = Math.abs(ca.x - cb.x) < 46 ? mx + Math.min(90, 46 + Math.abs(ca.y - cb.y) * 0.45) : mx;
+    const cy = Math.abs(ca.x - cb.x) < 46 ? my : Math.min(ca.y, cb.y) - Math.max(26, Math.abs(ca.x - cb.x) * 0.18);
     arcSvg.innerHTML = `<path class="arc-path" d="M ${ca.x} ${ca.y} Q ${cx} ${cy} ${cb.x} ${cb.y}" />`;
     setTimeout(() => { arcSvg.innerHTML = ''; }, 1500);
 }
 function explosionFx(x, y) {
     const size = Math.max(arena.clientWidth, arena.clientHeight) * 0.9;
     const flash = document.createElement('div'); flash.className = 'fx-flash';
-    flash.style.width = flash.style.height = size + 'px';
-    flash.style.left = (x - size / 2) + 'px'; flash.style.top = (y - size / 2) + 'px';
+    flash.style.width = flash.style.height = size + 'px'; flash.style.left = (x - size / 2) + 'px'; flash.style.top = (y - size / 2) + 'px';
     arena.appendChild(flash); setTimeout(() => flash.remove(), 700);
-    for (let i = 0; i < 26; i++) {
-        const s = document.createElement('div'); s.className = 'fx-spark';
-        const ang = Math.random() * Math.PI * 2, dist = 40 + Math.random() * 130;
-        s.style.left = x + 'px'; s.style.top = y + 'px';
-        s.style.setProperty('--s', `${3 + Math.random() * 7}px`);
-        s.style.setProperty('--dx', `${Math.cos(ang) * dist}px`);
-        s.style.setProperty('--dy', `${Math.sin(ang) * dist - 20}px`);
-        arena.appendChild(s); setTimeout(() => s.remove(), 800);
-    }
-    const colors = ['#ff4d4f', '#ffd23f', '#ff9b18', '#ffffff', '#8a5f2a'];
-    for (let i = 0; i < 14; i++) {
-        const p = document.createElement('div'); p.className = 'fx-piece';
-        const ang = Math.random() * Math.PI * 2, dist = 35 + Math.random() * 120;
-        p.style.left = x + 'px'; p.style.top = y + 'px';
-        p.style.setProperty('--c', colors[i % colors.length]);
-        p.style.setProperty('--dx', `${Math.cos(ang) * dist}px`);
-        p.style.setProperty('--dy', `${Math.sin(ang) * dist - 25}px`);
-        p.style.setProperty('--rot', `${(Math.random() - 0.5) * 540}deg`);
-        arena.appendChild(p); setTimeout(() => p.remove(), 900);
-    }
-    bubbleBurstAt(x, y, 16);
-    arena.classList.add('water-shake'); setTimeout(() => arena.classList.remove('water-shake'), 460);
+    bubbleBurstAt(x, y, 16); arena.classList.add('water-shake'); setTimeout(() => arena.classList.remove('water-shake'), 460);
 }
-async function retractHook(withCatch) {
-    ropeEl.style.height = '0px';
-    await wait(withCatch ? 620 : 460);
-    hookHead.querySelector('.hook-catch')?.remove();
-}
+async function retractHook(withCatch) { ropeEl.style.height = '0px'; await wait(withCatch ? 620 : 460); hookHead.querySelector('.hook-catch')?.remove(); }
 async function animateOutcome(d) {
-    resetHook();
-    const c = cellCenter(d.targetIndex);
-    hookRig.style.left = c.x + 'px';
-    await wait(360);
-    ropeEl.style.height = Math.max(0, c.y + 72) + 'px';
-    sfxDrop();
-    for (let k = 0; k < 5; k++) {
-        setTimeout(() => bubbleBurstAt(c.x + (Math.random() - 0.5) * 22, c.y + (Math.random() - 0.5) * 20, 2), k * 95);
-    }
-    await wait(600);
-    const cell = gridEl.querySelector(`[data-i="${d.targetIndex}"]`);
-    if (!cell) return;
-
+    resetHook(); const c = cellCenter(d.targetIndex); hookRig.style.left = c.x + 'px'; await wait(360);
+    ropeEl.style.height = Math.max(0, c.y + 72) + 'px'; sfxDrop(); await wait(600);
+    const cell = gridEl.querySelector(`[data-i="${d.targetIndex}"]`); if (!cell) return;
     if (d.outcomeType === 'miss') {
-        cell.classList.add('miss-shake'); arena.classList.add('water-shake');
-        sfxMiss(); haptic('soft'); await wait(340);
-        cell.classList.remove('miss-shake'); arena.classList.remove('water-shake');
-        await retractHook(false);
+        cell.classList.add('miss-shake'); arena.classList.add('water-shake'); sfxMiss(); haptic('soft'); await wait(340);
+        cell.classList.remove('miss-shake'); arena.classList.remove('water-shake'); await retractHook(false);
     } else if (d.outcomeType === 'tnt') {
         cell.classList.add('hooked-tnt'); sfxFuse(); haptic('medium'); await wait(460);
         explosionFx(c.x, c.y); sfxExplosion(); haptic('heavy');
-        (d.explodedCells || []).forEach((idx, k) => {
-            if (idx === d.targetIndex) return;
-            const el = gridEl.querySelector(`[data-i="${idx}"]`);
-            if (el) setTimeout(() => el.classList.add('exploded'), k * 55);
-        });
-        spawnFloat(c.x, c.y - 18, `+${fmt(d.win)} ⭐`);
-        await wait(620); await retractHook(false); cell.classList.remove('hooked-tnt');
+        (d.explodedCells || []).forEach((idx, k) => { if (idx === d.targetIndex) return; const el = gridEl.querySelector(`[data-i="${idx}"]`); if (el) setTimeout(() => el.classList.add('exploded'), k * 55); });
+        spawnFloat(c.x, c.y - 18, `+${fmt(d.win)} ⭐`); await wait(620); await retractHook(false); cell.classList.remove('hooked-tnt');
     } else {
         if (d.outcomeType === 'bigfish' && d.linkedIndex != null) {
-            showArc(d.targetIndex, d.linkedIndex);
-            const other = gridEl.querySelector(`[data-i="${d.linkedIndex}"]`);
-            other?.classList.add('linked'); cell.classList.add('linked');
+            showArc(d.targetIndex, d.linkedIndex); gridEl.querySelector(`[data-i="${d.linkedIndex}"]`)?.classList.add('linked'); cell.classList.add('linked');
             sfxCoin(); haptic('medium'); await wait(520);
         }
-        cell.classList.add('hooked');
-        const row = Math.floor(d.targetIndex / 4);
+        cell.classList.add('hooked'); const row = Math.floor(d.targetIndex / 4);
         const art = cell.querySelector('.cell-art'); if (art) art.innerHTML = '';
-        const plate = cell.querySelector('.plate');
-        if (plate) { plate.classList.remove('plate-dark'); plate.classList.add('plate-empty'); }
-        attachCatch(row, d.outcomeType === 'bigfish');
-        spawnFloat(c.x, c.y - 10, `+${fmt(d.win)} ⭐`);
-        sfxCatch(); haptic('medium'); await wait(430);
-        await retractHook(true);
-        cell.classList.remove('hooked');
-        gridEl.querySelectorAll('.linked').forEach((el) => el.classList.remove('linked'));
+        const plate = cell.querySelector('.plate'); if (plate) { plate.classList.remove('plate-dark'); plate.classList.add('plate-empty'); }
+        attachCatch(row, d.outcomeType === 'bigfish'); spawnFloat(c.x, c.y - 10, `+${fmt(d.win)} ⭐`);
+        sfxCatch(); haptic('medium'); await wait(430); await retractHook(true);
+        cell.classList.remove('hooked'); gridEl.querySelectorAll('.linked').forEach((el) => el.classList.remove('linked'));
     }
     setTimeout(() => gridEl.querySelectorAll('.exploded').forEach((el) => el.classList.remove('exploded')), 400);
 }
-
 async function showBigWin(win, mult) {
     const ov = $('bigWinOverlay'), title = $('bigWinTitle'), amount = $('bigWinAmount');
-    if (mult >= 100) { title.textContent = 'ULTRA WIN!'; $('bigWinSub').textContent = 'ЛЕГЕНДАРНЫЙ УЛОВ'; }
-    else if (mult >= 30) { title.textContent = 'MEGA WIN!'; $('bigWinSub').textContent = 'ОГРОМНЫЙ УЛОВ'; }
-    else { title.textContent = 'BIG WIN!'; $('bigWinSub').textContent = 'ОТЛИЧНЫЙ УЛОВ'; }
-    amount.textContent = '0 ⭐';
-    $('bigWinStars').innerHTML = Array.from({ length: 12 }, () => {
-        const s = document.createElement('span'); s.className = 'bw-star'; s.textContent = '⭐';
-        s.style.left = `${Math.random() * 100}%`; s.style.top = `${Math.random() * 100}%`;
-        s.style.animationDelay = `${Math.random() * 1.2}s`; s.style.fontSize = `${12 + Math.random() * 18}px`;
-        return s.outerHTML;
-    }).join('');
-    ov.classList.add('open'); sfxBigWin(); haptic('heavy');
-    const dur = 1100, t0 = performance.now();
-    await new Promise((resolve) => {
-        function tick(now) {
-            const p = Math.min(1, (now - t0) / dur);
-            amount.textContent = `${fmt(+(win * p).toFixed(2))} ⭐`;
-            if (p < 1) requestAnimationFrame(tick); else resolve();
-        }
-        requestAnimationFrame(tick);
-    });
-    await wait(1500); ov.classList.remove('open');
+    title.textContent = mult >= 100 ? 'ULTRA WIN!' : (mult >= 30 ? 'MEGA WIN!' : 'BIG WIN!');
+    amount.textContent = `${fmt(win)} ⭐`;
+    ov.classList.add('open'); sfxBigWin(); haptic('heavy'); await wait(2000); ov.classList.remove('open');
 }
 
-/* ================= SPIN FLOW ================= */
 async function doSpin() {
     if (spinning || freeGameOpen) return;
     if (pendingFreeGame) { openFreeGame(); return; }
     if (!TG?.initData) { toast('Откройте игру в Telegram'); return; }
-
-    const free = freeSpinsLeft > 0, useTnt = tntMode && !free;
-    const cost = free ? 0 : (useTnt ? bet * 2 : bet);
+    const free = freeSpinsLeft > 0, useTnt = tntMode && !free, cost = free ? 0 : (useTnt ? bet * 2 : bet);
     if (!free && balance < cost) { toast('Недостаточно ⭐'); stopAuto(); return; }
-
-    spinning = true;
-    updateUI();
-    sfxBubble();
-    startReelsSpin();
+    spinning = true; updateUI(); sfxBubble(); startReelsSpin();
     try {
         const d = await api('/api/fish/spin', { bet, tnt: useTnt });
-        if (!d.ok) {
-            cancelReelsSpin();
-            toast(d.error || 'Ошибка спина');
-            if (d.pendingFreeGame) { pendingFreeGame = true; openFreeGame(); }
-            spinning = false; updateUI(); stopAuto();
-            return;
-        }
-        betBar = d.betBar;
-        betBarMax = d.betBarMax || BETBAR_MAX;
-        freeSpinsLeft = d.freeSpinsLeft || 0;
+        if (!d.ok) { cancelReelsSpin(); toast(d.error || 'Ошибка спина'); if (d.pendingFreeGame) { pendingFreeGame = true; openFreeGame(); } spinning = false; updateUI(); stopAuto(); return; }
+        betBar = d.betBar; betBarMax = d.betBarMax || BETBAR_MAX; freeSpinsLeft = d.freeSpinsLeft || 0;
         if (!free) bet = useTnt ? Math.max(1, Math.round(d.bet / 2)) : d.bet;
         pendingFreeGame = !!d.pendingFreeGame;
         if (freeSpinsLeft > 0) freeBet = free ? (freeBet || d.bet) : freeBet;
         if (freeSpinsLeft === 0) freeBet = 0;
         if (d.triggeredFreeSpinGame) freeBet = d.bet;
-        setBalance(d.balance, false);
-        updateBetBar();
-        await stopReelsWithGrid(d.grid);
-        await animateOutcome(d);
+        setBalance(d.balance, false); updateBetBar();
+        await stopReelsWithGrid(d.grid); await animateOutcome(d);
         setBalance(d.balance, d.win > 0);
         if (d.win > 0) sfxCoin();
         if (d.win > 0 && d.mult >= 10) await showBigWin(d.win, d.mult);
-        spinning = false;
-        updateUI();
-        afterSpin(d);
-    } catch (e) {
-        console.error(e);
-        cancelReelsSpin();
-        toast('Ошибка сети');
-        spinning = false;
-        autoRunning = false;
-        updateUI();
-    }
+        spinning = false; updateUI(); afterSpin(d);
+    } catch (e) { cancelReelsSpin(); toast('Ошибка сети'); spinning = false; autoRunning = false; updateUI(); }
 }
-
 function afterSpin(d) {
     if (d && d.triggeredFreeSpinGame) { pendingFreeGame = true; setTimeout(openFreeGame, 300); return; }
     if (freeSpinsLeft > 0) { setTimeout(() => { if (!spinning && !freeGameOpen) doSpin(); }, 850); return; }
     if (autoRunning) {
-        if (autoLeft > 0 && balance >= (tntMode ? bet * 2 : bet)) {
-            autoLeft--; updateUI();
-            setTimeout(() => { if (autoRunning && !spinning) doSpin(); }, 620);
-        } else {
-            autoRunning = false; updateUI(); toast('Autoplay завершён');
-        }
+        if (autoLeft > 0 && balance >= (tntMode ? bet * 2 : bet)) { autoLeft--; updateUI(); setTimeout(() => { if (autoRunning && !spinning) doSpin(); }, 620); }
+        else { autoRunning = false; updateUI(); toast('Autoplay завершён'); }
     } else updateUI();
 }
-
-/* ================= FREE SPIN MINI-GAME ================= */
 const FREE_POS = [[8, 24], [46, 16], [70, 30], [20, 52], [56, 48], [80, 62], [34, 74], [62, 76]];
 function openFreeGame() {
-    if (freeGameOpen) return;
-    freeGameOpen = true; pendingFreeGame = true;
+    if (freeGameOpen) return; freeGameOpen = true; pendingFreeGame = true;
     freeOverlay.classList.add('open'); freeResult.classList.remove('show');
-    freePickHint.textContent = 'Лови рыбку в пузыре — она подарит 3–10 Free Spins!';
     freeInner.querySelectorAll('.free-fish,.free-bubble-ring').forEach((el) => el.remove());
     FREE_POS.forEach(([x, y], i) => {
-        const btn = document.createElement('button'); btn.className = 'free-fish';
-        btn.style.left = x + '%'; btn.style.top = y + '%';
-        btn.style.setProperty('--dur', `${2.2 + Math.random() * 1.8}s`);
-        btn.style.animationDelay = `${-Math.random() * 2}s`;
-        btn.innerHTML = fishSVG(Math.floor(Math.random() * 5), false);
-        btn.onclick = () => pickFreeFish(btn); freeInner.appendChild(btn);
-        const ring = document.createElement('div'); ring.className = 'free-bubble-ring';
-        ring.style.left = `calc(${x}% - 8px)`; ring.style.top = `calc(${y}% - 8px)`;
-        ring.style.width = '82px'; ring.style.height = '82px'; ring.style.animationDelay = `${-i * 0.3}s`;
-        freeInner.appendChild(ring);
+        const btn = document.createElement('button'); btn.className = 'free-fish'; btn.style.left = x + '%'; btn.style.top = y + '%';
+        btn.innerHTML = fishSVG(Math.floor(Math.random() * 5), false); btn.onclick = () => pickFreeFish(btn); freeInner.appendChild(btn);
     });
     sfxBubble();
 }
 async function pickFreeFish(btn) {
-    if (freePicking) return;
-    freePicking = true; btn.classList.add('chosen');
-    freeInner.querySelectorAll('.free-fish').forEach((el) => { if (el !== btn) el.classList.add('dim'); });
-    sfxCatch();
+    if (freePicking) return; freePicking = true; btn.classList.add('chosen'); sfxCatch();
     try {
         const d = await api('/api/fish/freespin-pick');
-        if (!d.ok) {
-            toast(d.error || 'Ошибка Free Spins'); freePicking = false;
-            setTimeout(() => { freeOverlay.classList.remove('open'); freeGameOpen = false; pendingFreeGame = false; updateUI(); }, 1100);
-            return;
-        }
-        freeSpinsLeft = d.freeSpinsLeft || d.freeSpins || 0;
-        freeBet = d.freeBet || bet; betBar = 0; pendingFreeGame = false;
-        setBalance(d.balance, false);
-        freeResultNum.textContent = String(d.freeSpins); freeResult.classList.add('show');
-        freePickHint.textContent = 'Отличный улов! Бесплатные спины начинаются...';
+        if (!d.ok) { toast(d.error || 'Ошибка'); freePicking = false; return; }
+        freeSpinsLeft = d.freeSpinsLeft || d.freeSpins || 0; freeBet = d.freeBet || bet; betBar = 0; pendingFreeGame = false;
+        setBalance(d.balance, false); freeResultNum.textContent = String(d.freeSpins); freeResult.classList.add('show');
         sfxBigWin(); haptic('heavy'); await wait(1700);
         freeOverlay.classList.remove('open'); freeGameOpen = false; freePicking = false; updateUI();
         setTimeout(() => { if (!spinning) doSpin(); }, 450);
-    } catch (e) { console.error(e); toast('Ошибка сети'); freePicking = false; }
+    } catch (e) { toast('Ошибка сети'); freePicking = false; }
 }
-
-function startAuto(n) {
-    if (freeSpinsLeft > 0) { toast('Дождитесь окончания Free Spins'); return; }
-    if (spinning) { toast('Дождитесь окончания спина'); return; }
-    autoLeft = n; autoRunning = true; closeModals(); updateUI(); doSpin();
-}
+function startAuto(n) { if (freeSpinsLeft > 0 || spinning) return; autoLeft = n; autoRunning = true; closeModals(); updateUI(); doSpin(); }
 function stopAuto() { autoRunning = false; $('autoStopBtn').style.display = 'none'; updateUI(); }
-function openModal(id) {
-    closeModals(); $(id)?.classList.add('open');
-    if (id === 'autoModal') {
-        $('autoInfo').textContent = autoRunning ? `Autoplay: осталось ${autoLeft} раундов` : 'Выберите количество авто-раундов:';
-        $('autoStopBtn').style.display = autoRunning ? 'block' : 'none';
-    }
-}
+function openModal(id) { closeModals(); $(id)?.classList.add('open'); }
 function closeModals() { fishRoot.querySelectorAll('.modal-bg').forEach((m) => m.classList.remove('open')); }
-
 async function buyStars(amount) {
-    if (!TG?.initData) { toast('Откройте игру в Telegram'); return; }
-    closeModals();
+    if (!TG?.initData) { toast('Откройте игру в Telegram'); return; } closeModals();
     try {
         const d = await api('/api/create-invoice', { amount });
         if (!d.ok || !d.invoiceUrl) { toast(d.error || 'Ошибка инвойса'); return; }
         TG.openInvoice(d.invoiceUrl, async (status) => { if (status === 'paid') { await loadState(); toast(`+${amount} ⭐ зачислено!`); } });
     } catch (e) { toast('Ошибка оплаты'); }
 }
-
 async function loadState() {
     if (!TG?.initData) { renderGrid(makePreviewGrid()); updateBetBar(); updateUI(); return; }
     try {
-        const d = await api('/api/fish/state');
-        if (!d.ok) return;
-        setBalance(d.balance, false);
-        betBar = d.betBar || 0; betBarMax = d.betBarMax || BETBAR_MAX;
+        const d = await api('/api/fish/state'); if (!d.ok) return;
+        setBalance(d.balance, false); betBar = d.betBar || 0; betBarMax = d.betBarMax || BETBAR_MAX;
         freeSpinsLeft = d.freeSpinsLeft || 0; freeBet = d.freeBet || 0;
         if (freeBet > 0) bet = Math.max(MIN_BET, Math.min(MAX_BET, freeBet));
         pendingFreeGame = !!d.pendingFreeGame; isAdmin = !!d.isAdmin;
         if (d.grid && d.grid.length) { currentCells = d.grid; renderGrid(currentCells); }
         if (isAdmin) $('adminOpenBtn').style.display = 'flex';
-        updateBetBar(); updateUI();
-        if (pendingFreeGame) openFreeGame();
-    } catch (e) { console.error(e); }
+        updateBetBar(); updateUI(); if (pendingFreeGame) openFreeGame();
+    } catch (e) {}
 }
-
 async function openAdmin() {
     openModal('adminModal'); const box = $('adminStatsBox'); box.textContent = 'Загрузка...';
     try {
         const st = await api('/api/admin/stats');
-        box.innerHTML = st.ok ? `👥 Игроков: <b>${st.usersCount}</b><br>💰 На балансах: <b>${st.totalBalance} ⭐</b><br>💳 Пополнено: <b>${st.totalDonated} ⭐</b><br>📈 totalWon: <b>${st.totalWon || 0} ⭐</b><br>📉 totalLost: <b>${st.totalLost || 0} ⭐</b>` : (st.error || 'Ошибка доступа');
+        box.innerHTML = st.ok ? `👥 Игроков: <b>${st.usersCount}</b><br>💰 На балансах: <b>${st.totalBalance} ⭐</b><br>💳 Пополнено: <b>${st.totalDonated} ⭐</b>` : (st.error || 'Ошибка доступа');
     } catch (e) { box.textContent = 'Ошибка сети'; }
 }
 async function adminGive() {
@@ -3076,91 +2133,35 @@ async function adminGive() {
     if (!username || !amount) { toast('Укажите @username и сумму'); return; }
     try {
         const res = await api('/api/admin/give', { username, amount });
-        if (res.ok) {
-            toast(`@${res.username}: баланс ${res.newBalance} ⭐`); $('admGiveAmount').value = '';
-            if (res.username === (TG?.initDataUnsafe?.user?.username || '').toLowerCase()) setBalance(res.newBalance, true);
-        } else toast(res.error || 'Ошибка');
+        if (res.ok) { toast(`@${res.username}: баланс ${res.newBalance} ⭐`); $('admGiveAmount').value = ''; }
+        else toast(res.error || 'Ошибка');
     } catch (e) { toast('Ошибка сети'); }
 }
-
 function setBet(v) {
     if (spinning || freeSpinsLeft > 0) return;
     const cap = Math.min(MAX_BET, Math.max(MIN_BET, Math.floor(balance) || MIN_BET));
     bet = Math.max(MIN_BET, Math.min(cap, Math.floor(Number(v) || MIN_BET)));
-    if (currentCells.length) refreshPlates();
-    updateUI();
+    if (currentCells.length) refreshPlates(); updateUI();
 }
-function bumpBet(dir) {
-    if (spinning || freeSpinsLeft > 0) return;
-    const step = bet < 10 ? 1 : bet < 50 ? 5 : bet < 100 ? 10 : 25;
-    setBet(bet + dir * step);
-}
-
+function bumpBet(dir) { if (!spinning && freeSpinsLeft === 0) setBet(bet + dir * (bet < 10 ? 1 : bet < 50 ? 5 : 10)); }
 function turboHoldDown(e) {
-    if (e && e.cancelable) e.preventDefault();
-    if (spinning) return;
-    ensureAudio();
-    turboHoldTriggered = false;
-    turboHoldStart = performance.now();
-    cancelAnimationFrame(turboHoldRAF);
+    if (e && e.cancelable) e.preventDefault(); if (spinning) return; ensureAudio();
+    turboHoldTriggered = false; turboHoldStart = performance.now(); cancelAnimationFrame(turboHoldRAF);
     const tick = () => {
-        const p = Math.min(1, (performance.now() - turboHoldStart) / 720);
-        setTurboArc(p);
-        if (p < 1) {
-            turboHoldRAF = requestAnimationFrame(tick);
-        } else if (!turboHoldTriggered) {
-            turboHoldTriggered = true;
-            turbo = !turbo;
-            setTurboArc(turbo ? 1 : 0);
-            haptic('medium');
-            toast(turbo ? 'Turbo ON ×2.5' : 'Turbo OFF');
-            updateUI();
-        }
+        const p = Math.min(1, (performance.now() - turboHoldStart) / 720); setTurboArc(p);
+        if (p < 1) turboHoldRAF = requestAnimationFrame(tick);
+        else if (!turboHoldTriggered) { turboHoldTriggered = true; turbo = !turbo; setTurboArc(turbo ? 1 : 0); haptic('medium'); toast(turbo ? 'Turbo ON ×2.5' : 'Turbo OFF'); updateUI(); }
     };
     turboHoldRAF = requestAnimationFrame(tick);
 }
-function turboHoldUp() {
-    cancelAnimationFrame(turboHoldRAF);
-    if (!turboHoldTriggered) {
-        setTurboArc(turbo ? 1 : 0);
-        doSpin();
-    }
-    turboHoldTriggered = false;
-}
+function turboHoldUp() { cancelAnimationFrame(turboHoldRAF); if (!turboHoldTriggered) { setTurboArc(turbo ? 1 : 0); doSpin(); } turboHoldTriggered = false; }
 
-/* ================= BACKGROUND ================= */
-function spawnBgBubble() {
-    const host = $('bubbles');
-    if (!host || document.hidden || !fishRoot.classList.contains('active')) return;
-    const b = document.createElement('div');
-    b.className = 'bg-bubble';
-    const size = 4 + Math.random() * 12;
-    b.style.width = b.style.height = size + 'px';
-    b.style.left = (Math.random() * 100) + '%';
-    b.style.animationDuration = (7 + Math.random() * 9) + 's';
-    b.style.setProperty('--dx', `${(Math.random() - 0.5) * 90}px`);
-    b.style.opacity = String(0.28 + Math.random() * 0.5);
-    host.appendChild(b);
-    b.addEventListener('animationend', () => b.remove());
-}
-
-/* ================= EVENTS ================= */
 $('betDown').onclick = () => bumpBet(-1);
 $('betUp').onclick = () => bumpBet(1);
-fishRoot.querySelectorAll('.q-bet').forEach((b) => {
-    b.onclick = () => { if (!spinning && freeSpinsLeft === 0) setBet(Number(b.dataset.bet)); };
-});
-tntBtn.onclick = () => {
-    if (freeSpinsLeft > 0) { toast('TNT BET недоступен во время Free Spins'); return; }
-    tntMode = !tntMode;
-    if (currentCells.length) refreshPlates();
-    updateUI();
-    toast(tntMode ? `TNT BET ON: ставка ${fmt(bet * 2)} ⭐` : 'TNT BET OFF');
-};
+fishRoot.querySelectorAll('.q-bet').forEach((b) => { b.onclick = () => { if (!spinning && freeSpinsLeft === 0) setBet(Number(b.dataset.bet)); }; });
+tntBtn.onclick = () => { if (freeSpinsLeft > 0) return; tntMode = !tntMode; if (currentCells.length) refreshPlates(); updateUI(); };
 spinBtn.addEventListener('pointerdown', turboHoldDown);
 spinBtn.addEventListener('pointerup', turboHoldUp);
-spinBtn.addEventListener('pointercancel', () => { cancelAnimationFrame(turboHoldRAF); turboHoldTriggered = false; setTurboArc(turbo ? 1 : 0); });
-spinBtn.addEventListener('contextmenu', (e) => e.preventDefault());
 autoBtn.onclick = () => openModal('autoModal');
 $('autoStopBtn').onclick = () => { stopAuto(); closeModals(); };
 $('menuBtn').onclick = () => openModal('menuModal');
@@ -3169,29 +2170,8 @@ $('menuGamesBtn').onclick = () => window.openGamePicker();
 $('topUpBtn').onclick = () => openModal('topUpModal');
 $('adminOpenBtn').onclick = openAdmin;
 $('admGiveBtn').onclick = adminGive;
-$('soundSwitch').onclick = (e) => {
-    soundOn = !soundOn;
-    e.currentTarget.classList.toggle('on', soundOn);
-    try { localStorage.setItem('fishSound', soundOn ? '1' : '0'); } catch (_) {}
-    if (soundOn) { ensureAudio(); sfxBubble(); }
-};
-fishRoot.querySelectorAll('.modal-bg').forEach((m) => {
-    m.addEventListener('click', (e) => { if (e.target === m) closeModals(); });
-});
-document.addEventListener('keydown', (e) => {
-    if (!fishRoot.classList.contains('active')) return;
-    if (e.code === 'Escape') closeModals();
-    if (e.code === 'Space' && !spinning && !freeGameOpen && !fishRoot.querySelector('.modal-bg.open')) {
-        e.preventDefault();
-        doSpin();
-    }
-});
-
-/* ================= INIT ================= */
-try {
-    const saved = localStorage.getItem('fishSound');
-    if (saved === '0') { soundOn = false; $('soundSwitch').classList.remove('on'); }
-} catch (_) {}
+$('soundSwitch').onclick = (e) => { soundOn = !soundOn; e.currentTarget.classList.toggle('on', soundOn); };
+fishRoot.querySelectorAll('.modal-bg').forEach((m) => { m.addEventListener('click', (e) => { if (e.target === m) closeModals(); }); });
 
 const tgUser = TG?.initDataUnsafe?.user;
 if (tgUser) {
@@ -3200,26 +2180,12 @@ if (tgUser) {
     if (tgUser.photo_url) av.innerHTML = `<img src="${tgUser.photo_url}" alt="">`;
     else av.textContent = (tgUser.first_name || 'F')[0].toUpperCase();
 }
+renderGrid(makePreviewGrid()); updateBetBar(); updateUI(); loadState();
 
-renderGrid(makePreviewGrid());
-updateBetBar();
-updateUI();
-loadState();
-
-for (let i = 0; i < 14; i++) setTimeout(spawnBgBubble, i * 420);
-setInterval(spawnBgBubble, 620);
-
-window.fbCloseModals = closeModals;
-window.fbBuyStars = buyStars;
-window.fbOpenModal = openModal;
-window.fbStartAuto = startAuto;
-window.fbStopAuto = stopAuto;
-window.fishLoadState = loadState;
+window.fbCloseModals = closeModals; window.fbBuyStars = buyStars; window.fbOpenModal = openModal;
+window.fbStartAuto = startAuto; window.fbStopAuto = stopAuto; window.fishLoadState = loadState;
 })();
-
-/* ===== ОБЩЕЕ ПЕРЕКЛЮЧЕНИЕ ИГР ===== */
 let currentGame = 'chicken';
-
 function updateGamePicker() {
     const picker = document.getElementById('gamePickerModal');
     if (!picker) return;
@@ -3232,29 +2198,20 @@ function updateGamePicker() {
         if (go) go.textContent = on ? '✓' : '→';
     });
 }
-
 function openGamePicker() {
     try { window.closeModals?.(); } catch (e) {}
     try { window.fbCloseModals?.(); } catch (e) {}
     updateGamePicker();
     document.getElementById('gamePickerModal').classList.add('open');
 }
-
-function closeGamePicker() {
-    document.getElementById('gamePickerModal')?.classList.remove('open');
-}
-
+function closeGamePicker() { document.getElementById('gamePickerModal')?.classList.remove('open'); }
 function switchGame(game, opts) {
     game = game === 'fish' ? 'fish' : 'chicken';
     currentGame = game;
-    const chickenScreen = document.getElementById('chickenScreen');
-    const fishScreen = document.getElementById('fishScreen');
-    chickenScreen.classList.toggle('active', game === 'chicken');
-    fishScreen.classList.toggle('active', game === 'fish');
+    document.getElementById('chickenScreen').classList.toggle('active', game === 'chicken');
+    document.getElementById('fishScreen').classList.toggle('active', game === 'fish');
     document.title = game === 'fish' ? 'FISH BOOM ⭐' : 'CHICKEN ROAD ⭐';
-    try {
-        window.Telegram?.WebApp?.setHeaderColor?.(game === 'fish' ? '#128fc4' : '#120f20');
-    } catch (e) {}
+    try { window.Telegram?.WebApp?.setHeaderColor?.(game === 'fish' ? '#128fc4' : '#120f20'); } catch (e) {}
     updateGamePicker();
     closeGamePicker();
     try {
@@ -3269,13 +2226,9 @@ function switchGame(game, opts) {
         window.dispatchEvent(new Event('resize'));
     }
 }
+document.getElementById('gamePickerModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeGamePicker(); });
+document.addEventListener('keydown', (e) => { if (e.code === 'Escape') closeGamePicker(); });
 
-document.getElementById('gamePickerModal').addEventListener('click', (e) => {
-    if (e.target === e.currentTarget) closeGamePicker();
-});
-document.addEventListener('keydown', (e) => {
-    if (e.code === 'Escape') closeGamePicker();
-});
 let startGame = null;
 try {
     const q = new URLSearchParams(location.search).get('game');
@@ -3292,7 +2245,6 @@ if (startGame) {
     switchGame('chicken', { silent: true });
     openGamePicker();
 }
-
 </script>
 </body>
 </html>
