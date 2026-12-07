@@ -73,8 +73,110 @@
             width: 18px; height: 18px; border-radius: 50%; background: var(--green);
             color: #092613; font-size: 14px; font-weight: 900; display: flex; align-items: center; justify-content: center;
         }
+        @media (max-width: 430px) {
+            .how-btn-hdr { padding: 0 7px; }
+        }
         @media (max-width: 739px) {
             .controls-card.is-playing .diff-box { display: none; }
+        }
+
+        /* ПЕРЕКЛЮЧАТЕЛЬ ИГР */
+        .games-btn {
+            height: 34px; padding: 0 10px; border-radius: 9px; cursor: pointer;
+            display: flex; align-items: center; gap: 6px; white-space: nowrap;
+            color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 0.2px;
+            background: linear-gradient(135deg, #35405a, #242838);
+            border: 1px solid rgba(130, 200, 255, 0.28);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.09), 0 2px 8px rgba(0,0,0,0.25);
+        }
+        .games-btn:active { transform: scale(0.96); }
+        .games-btn .games-btn-icon { font-size: 14px; line-height: 1; }
+
+        .games-card { max-width: 390px; padding: 17px; gap: 13px; overflow: hidden; }
+        .games-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+        .games-eyebrow {
+            font-size: 8.5px; font-weight: 900; letter-spacing: 2.2px;
+            color: #8f98b8; text-transform: uppercase; margin-bottom: 3px;
+        }
+        .games-title { font-size: 21px; font-weight: 900; letter-spacing: -0.3px; line-height: 1.1; }
+        .games-sub { font-size: 11.5px; line-height: 1.45; color: #9aa0b8; margin-top: -5px; }
+        .games-list { display: flex; flex-direction: column; gap: 10px; }
+        .game-card {
+            position: relative; display: flex; align-items: center; gap: 12px;
+            padding: 12px; border-radius: 14px; text-decoration: none;
+            color: #fff; overflow: hidden; border: 1px solid transparent;
+            transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .game-card:active { transform: scale(0.985); }
+        .game-card.chicken-card {
+            background: linear-gradient(135deg, #42331f 0%, #2c2f3d 55%, #252936 100%);
+            border-color: rgba(245, 185, 66, 0.28);
+        }
+        .game-card.fish-card {
+            background: linear-gradient(135deg, #07445e 0%, #063248 55%, #042535 100%);
+            border-color: rgba(120, 235, 255, 0.26);
+        }
+        .game-card.chicken-card.is-active {
+            border-color: #f5b942;
+            box-shadow: 0 0 0 1px rgba(245,185,66,0.7), 0 10px 28px rgba(245,185,66,0.16);
+        }
+        .game-card.fish-card.is-active {
+            border-color: #6be7ff;
+            box-shadow: 0 0 0 1px rgba(107,231,255,0.65), 0 10px 28px rgba(60,200,255,0.18);
+        }
+        .game-art {
+            width: 58px; height: 58px; border-radius: 13px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 31px; position: relative; overflow: hidden;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.16);
+        }
+        .chicken-card .game-art {
+            background: radial-gradient(circle at 35% 28%, #ffe98a, #f5b942 58%, #b9770d 100%);
+            text-shadow: 0 2px 3px rgba(120,60,0,0.35);
+        }
+        .fish-card .game-art {
+            background: radial-gradient(circle at 35% 28%, #74f2ff, #1ba8cf 55%, #075a7a 100%);
+            text-shadow: 0 2px 3px rgba(0,40,60,0.35);
+        }
+        .game-art::after {
+            content: ""; position: absolute; inset: 0; pointer-events: none;
+            background: radial-gradient(circle at 20% 15%, rgba(255,255,255,0.5), transparent 46%);
+        }
+        .game-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+        .game-name { font-size: 16px; font-weight: 900; letter-spacing: -0.2px; }
+        .game-desc { font-size: 11.5px; line-height: 1.3; color: rgba(255,255,255,0.68); }
+        .game-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 3px; }
+        .game-tag {
+            font-size: 8.5px; font-weight: 800; letter-spacing: 0.3px;
+            padding: 2px 6px; border-radius: 99px;
+            background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.78);
+            border: 1px solid rgba(255,255,255,0.09);
+        }
+        .game-go {
+            width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; font-weight: 900;
+            background: rgba(255,255,255,0.11); border: 1px solid rgba(255,255,255,0.14);
+        }
+        .game-card.is-active .game-go { background: rgba(255,255,255,0.2); }
+        .game-active-badge {
+            position: absolute; top: 7px; right: 7px;
+            font-size: 8px; font-weight: 900; letter-spacing: 1px;
+            padding: 3px 7px; border-radius: 99px;
+            background: rgba(6, 12, 20, 0.55); color: #fff;
+            border: 1px solid rgba(255,255,255,0.22);
+            backdrop-filter: blur(4px);
+        }
+        .chicken-card .game-active-badge { color: #ffe08a; border-color: rgba(245,185,66,0.55); }
+        .fish-card .game-active-badge { color: #b9f6ff; border-color: rgba(120,235,255,0.55); }
+        .games-foot {
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            font-size: 10.5px; font-weight: 700; color: #8f98b8;
+        }
+        .games-foot b { color: #f5b942; }
+        @media (max-width: 430px) {
+            .games-btn { padding: 0 8px; }
+            .games-btn .games-btn-label { display: none; }
         }
 
         /* ИГРОВАЯ АРЕНА */
@@ -510,26 +612,6 @@
             40% { transform: scale(1.12); }
             100% { transform: scale(1); }
         }
-
-        /* АДМИН-СПИСОК И ПРОФИЛЬ ИГРОКА */
-        .admin-list {
-            max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
-        }
-        .admin-user-row {
-            display: flex; align-items: center; justify-content: space-between; gap: 8px;
-            background: #1c1f2b; padding: 9px 11px; border-radius: 10px;
-            cursor: pointer; border: 1px solid rgba(255,255,255,0.07);
-        }
-        .admin-user-row:active { background: #33384b; }
-        .admin-user-info { display: flex; flex-direction: column; min-width: 0; }
-        .admin-user-name { font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .admin-user-sub { font-size: 11px; color: var(--text-dim); }
-        .admin-user-bal { font-size: 13px; font-weight: 800; color: var(--gold); white-space: nowrap; }
-
-        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .stat-item { background: #1c1f2b; padding: 9px 10px; border-radius: 10px; }
-        .stat-label { font-size: 11px; color: var(--text-dim); }
-        .stat-val { font-size: 14px; font-weight: 800; margin-top: 2px; }
     </style>
 </head>
 <body>
@@ -540,6 +622,9 @@
                 <span>CHICKEN<br>ROAD</span>
             </div>
             <div class="header-right">
+                <button class="games-btn" id="gamesBtn" aria-label="Выбрать игру">
+                    <span class="games-btn-icon">🎮</span><span class="games-btn-label">Игры</span>
+                </button>
                 <button class="how-btn-hdr" id="howToBtnHdr">ⓘ How to play?</button>
                 <div class="balance-pill" id="topUpBtn">
                     <span id="balanceVal">0</span> ⭐
@@ -720,13 +805,49 @@
             <div class="menu-divider"></div>
 
             <button class="menu-link" id="howToBtn">📄 Game rules</button>
+            <button class="menu-link" id="menuGamesBtn">🎮 Выбрать игру</button>
             <button class="menu-link" id="provablyBtn">🛡️ Provably fair settings</button>
             <button class="menu-link" id="adminOpenBtn" style="display:none; color: var(--gold);">👑 Админка</button>
         </div>
     </div>
 
+    <div class="modal-bg" id="gamesModal">
+        <div class="modal-card games-card">
+            <div class="games-head">
+                <div>
+                    <div class="games-eyebrow">Telegram Mini Games</div>
+                    <div class="games-title">Выберите игру</div>
+                </div>
+                <button class="close-x" onclick="closeModals()">✕</button>
+            </div>
+            <div class="games-sub">Баланс ⭐, статистика и пополнение Stars общие для обеих игр.</div>
+            <div class="games-list">
+                <a class="game-card chicken-card is-active" href="index.html">
+                    <span class="game-active-badge">ВЫ ЗДЕСЬ</span>
+                    <div class="game-art">🐔</div>
+                    <div class="game-body">
+                        <div class="game-name">Chicken Road</div>
+                        <div class="game-desc">Перепрыгивай машины и забирай умноженную ставку.</div>
+                        <div class="game-tags"><span class="game-tag">Побег</span><span class="game-tag">Множители</span></div>
+                    </div>
+                    <div class="game-go">✓</div>
+                </a>
+                <a class="game-card fish-card" href="fish-boom.html">
+                    <div class="game-art">🐠</div>
+                    <div class="game-body">
+                        <div class="game-name">Fish Boom</div>
+                        <div class="game-desc">Подводный слот 4×5: крючок, рыба, TNT и фриспины.</div>
+                        <div class="game-tags"><span class="game-tag">Слот</span><span class="game-tag">Free Spins</span></div>
+                    </div>
+                    <div class="game-go">→</div>
+                </a>
+            </div>
+            <div class="games-foot">⭐ Один баланс на обе игры</div>
+        </div>
+    </div>
+
     <div class="modal-bg" id="adminModal">
-        <div class="modal-card" style="max-width: 400px;">
+        <div class="modal-card">
             <div class="modal-title">
                 <span>👑 Админ-панель</span>
                 <button class="close-x" onclick="closeModals()">✕</button>
@@ -734,54 +855,10 @@
             <div id="adminStatsBox" style="font-size:13px; color:#d8ddf0; background:#1c1f2b; padding:10px; border-radius:10px; line-height:1.6;">
                 Загрузка статистики...
             </div>
-            <input type="text" class="auto-select" id="admSearchUser" placeholder="Поиск по @username, имени или ID...">
-            <div class="admin-list" id="adminUsersList">
-                <div style="font-size:12px; color:var(--text-dim); text-align:center; padding:10px;">Загрузка игроков...</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal-bg" id="adminUserModal">
-        <div class="modal-card" style="max-width: 400px;">
-            <div class="modal-title">
-                <span id="admUserTitle">Игрок</span>
-                <button class="close-x" style="font-size:13px; font-weight:700;" onclick="backToAdminList()">← Назад</button>
-            </div>
-            <div style="font-size:12px; color:var(--text-dim);" id="admUserMeta">ID: —</div>
-
-            <div class="stat-grid">
-                <div class="stat-item">
-                    <div class="stat-label">Баланс сейчас</div>
-                    <div class="stat-val" style="color:var(--gold);" id="admU_balance">0 ⭐</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-label">Задонатил (Stars)</div>
-                    <div class="stat-val" style="color:#69b1ff;" id="admU_donated">0 ⭐</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-label">Выдано админом</div>
-                    <div class="stat-val" style="color:#b37feb;" id="admU_adminGiven">0 ⭐</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-label">Вывел</div>
-                    <div class="stat-val" id="admU_withdrawn">0 ⭐</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-label">Выиграл (профит)</div>
-                    <div class="stat-val" style="color:var(--green);" id="admU_won">0 ⭐</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-label">Проиграл</div>
-                    <div class="stat-val" style="color:var(--red);" id="admU_lost">0 ⭐</div>
-                </div>
-            </div>
-
-            <div style="font-size:12px; color:var(--text-dim);">Выдать или забрать звёзды:</div>
-            <input type="number" class="auto-select" id="admUserAmount" placeholder="Сумма ⭐ (например: 50)">
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                <button class="play-btn" style="height:44px; font-size:14px;" id="admUserAddBtn">+ Выдать</button>
-                <button class="play-btn" style="height:44px; font-size:14px; background:var(--red);" id="admUserSubBtn">− Забрать</button>
-            </div>
+            <div style="font-size:12px; color:var(--text-dim);">Выдать или списать звёзды (например: 50 или -50):</div>
+            <input type="text" class="auto-select" id="admTargetUser" placeholder="@username игрока">
+            <input type="number" class="auto-select" id="admGiveAmount" placeholder="Сумма ⭐ (например: 100)">
+            <button class="play-btn" style="height:46px; font-size:15px;" id="admGiveBtn">Выполнить</button>
         </div>
     </div>
 
@@ -912,6 +989,7 @@
         }
 
         function sfxLoss() {
+            // «Вум-вум» + петушиный крик + столб огня + шипение.
             noiseBurst(0.9, 0.14, 260, 0, 'bandpass', 2400, 0.7);
             [330, 294, 262, 196].forEach((f, i) => {
                 tone(f, 0.17, 'sawtooth', 0.07, i * 0.105);
@@ -1221,6 +1299,7 @@
                 if (data.lost) {
                     gameActive = false;
                     lane.classList.add('lost', 'has-fire');
+                    // Курица вбегает в огонь, под ней открывается люк — и она прыгает вниз.
                     chicken.classList.remove('running', 'diving');
                     void chicken.offsetWidth;
                     chicken.classList.add('diving');
@@ -1360,7 +1439,13 @@
             else av.textContent = (tgUser.first_name || 'W')[0].toUpperCase();
         }
 
+        function openGames() {
+            closeModals();
+            document.getElementById('gamesModal').classList.add('open');
+        }
         document.getElementById('menuBtn').onclick = () => document.getElementById('menuModal').classList.add('open');
+        document.getElementById('gamesBtn').onclick = openGames;
+        document.getElementById('menuGamesBtn').onclick = openGames;
         document.getElementById('howToBtnHdr').onclick = () => document.getElementById('howModal').classList.add('open');
         document.getElementById('howToBtn').onclick = () => { closeModals(); document.getElementById('howModal').classList.add('open'); };
         document.getElementById('provablyBtn').onclick = () => { closeModals(); showBanner('Все шаги считаются на сервере', 'win'); };
@@ -1395,132 +1480,44 @@
             setTimeout(() => { if (gameActive && autoRunning) makeStep(); }, 350);
         };
 
-        /* АДМИН-ПАНЕЛЬ: СПИСОК ИГРОКОВ И КАРТОЧКА ПРОФИЛЯ */
-        let adminUsersCache = [];
-        let selectedAdminUser = null;
-        const escHtml = (s) => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-        function renderAdminUsersList(filter = '') {
-            const listEl = document.getElementById('adminUsersList');
-            const q = filter.trim().toLowerCase().replace(/^@/, '');
-            const filtered = adminUsersCache.filter(u => {
-                if (!q) return true;
-                return String(u.tgId).includes(q)
-                    || (u.username || '').toLowerCase().includes(q)
-                    || (u.firstName || '').toLowerCase().includes(q);
-            });
-
-            if (!filtered.length) {
-                listEl.innerHTML = `<div style="font-size:12px; color:var(--text-dim); text-align:center; padding:12px;">Игроки не найдены</div>`;
-                return;
-            }
-
-            listEl.innerHTML = '';
-            filtered.forEach(u => {
-                const row = document.createElement('div');
-                row.className = 'admin-user-row';
-                const displayName = u.username ? `@${u.username}` : (u.firstName || `ID ${u.tgId}`);
-                row.innerHTML = `
-                    <div class="admin-user-info">
-                        <div class="admin-user-name">${escHtml(displayName)}</div>
-                        <div class="admin-user-sub">ID: ${escHtml(u.tgId)} • Донат: ${u.donated} ⭐</div>
-                    </div>
-                    <div class="admin-user-bal">${u.balance} ⭐</div>
-                `;
-                row.onclick = () => openAdminUserCard(u);
-                listEl.appendChild(row);
-            });
-        }
-
-        function openAdminUserCard(u) {
-            selectedAdminUser = u;
-            const title = u.username ? `@${u.username}` : (u.firstName || `ID ${u.tgId}`);
-            document.getElementById('admUserTitle').textContent = title;
-            document.getElementById('admUserMeta').textContent =
-                `Telegram ID: ${u.tgId}` + (u.lastSeen ? ` • Заходил: ${new Date(u.lastSeen).toLocaleString('ru-RU')}` : '');
-
-            document.getElementById('admU_balance').textContent = `${u.balance} ⭐`;
-            document.getElementById('admU_donated').textContent = `${u.donated} ⭐`;
-            document.getElementById('admU_adminGiven').textContent =
-                u.adminTaken > 0 ? `${u.adminGiven} ⭐ (−${u.adminTaken})` : `${u.adminGiven} ⭐`;
-            document.getElementById('admU_withdrawn').textContent = `${u.withdrawn} ⭐`;
-            document.getElementById('admU_won').textContent = `${u.totalWon} ⭐`;
-            document.getElementById('admU_lost').textContent = `${u.totalLost} ⭐`;
-            document.getElementById('admUserAmount').value = '';
-
-            document.getElementById('adminModal').classList.remove('open');
-            document.getElementById('adminUserModal').classList.add('open');
-        }
-
-        function backToAdminList() {
-            document.getElementById('adminUserModal').classList.remove('open');
+        document.getElementById('adminOpenBtn').onclick = async () => {
+            closeModals();
             document.getElementById('adminModal').classList.add('open');
-        }
-
-        async function loadAdminData() {
             const box = document.getElementById('adminStatsBox');
-            const listEl = document.getElementById('adminUsersList');
             box.textContent = 'Загрузка...';
-            listEl.innerHTML = `<div style="font-size:12px; color:var(--text-dim); text-align:center; padding:10px;">Загрузка игроков...</div>`;
-
-            const [st, us] = await Promise.all([
-                api('/api/admin/stats'),
-                api('/api/admin/users')
-            ]);
-
+            const st = await api('/api/admin/stats');
             if (st.ok) {
                 box.innerHTML = `👥 Игроков: <b>${st.usersCount}</b><br>💰 На балансах: <b>${st.totalBalance} ⭐</b><br>💳 Задоначено: <b>${st.totalDonated} ⭐</b>`;
             } else {
                 box.textContent = st.error || 'Ошибка доступа';
             }
+        };
 
-            if (us.ok) {
-                adminUsersCache = us.users || [];
-                renderAdminUsersList(document.getElementById('admSearchUser').value);
-            } else {
-                listEl.innerHTML = `<div style="font-size:12px; color:var(--red); text-align:center; padding:10px;">${escHtml(us.error || 'Ошибка загрузки')}</div>`;
-            }
-        }
-
-        async function adminChangeUserBalance(sign) {
-            if (!selectedAdminUser) return;
-            const raw = Math.abs(Number(document.getElementById('admUserAmount').value));
-            if (!raw || raw <= 0) {
-                showBanner('Введите сумму больше 0', 'lose');
-                return;
-            }
-            const res = await api('/api/admin/give', { tgId: selectedAdminUser.tgId, amount: sign * raw });
+        document.getElementById('admGiveBtn').onclick = async () => {
+            const username = document.getElementById('admTargetUser').value.trim();
+            const amount = Number(document.getElementById('admGiveAmount').value);
+            const res = await api('/api/admin/give', { username, amount });
             if (res.ok) {
-                selectedAdminUser.balance = res.newBalance;
-                selectedAdminUser.adminGiven = res.adminGiven;
-                selectedAdminUser.adminTaken = res.adminTaken;
-                openAdminUserCard(selectedAdminUser);
-                renderAdminUsersList(document.getElementById('admSearchUser').value);
-                showBanner(`Баланс: ${res.newBalance} ⭐`, 'win');
-                if (String(selectedAdminUser.tgId) === String(tg?.initDataUnsafe?.user?.id)) {
+                showBanner(`@${res.username}: баланс ${res.newBalance} ⭐`, 'win');
+                document.getElementById('admGiveAmount').value = '';
+                if (res.username === (tg?.initDataUnsafe?.user?.username || '').toLowerCase()) {
                     balance = res.newBalance;
                     balanceEl.textContent = balance;
                 }
             } else {
                 showBanner(res.error || 'Ошибка', 'lose');
             }
-        }
-
-        document.getElementById('admSearchUser').addEventListener('input', (e) => {
-            renderAdminUsersList(e.target.value);
-        });
-        document.getElementById('admUserAddBtn').onclick = () => adminChangeUserBalance(1);
-        document.getElementById('admUserSubBtn').onclick = () => adminChangeUserBalance(-1);
-
-        document.getElementById('adminOpenBtn').onclick = async () => {
-            closeModals();
-            document.getElementById('adminModal').classList.add('open');
-            await loadAdminData();
         };
 
         function closeModals() {
             document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open'));
         }
+        document.querySelectorAll('.modal-bg').forEach(m => {
+            m.addEventListener('click', (e) => { if (e.target === m) closeModals(); });
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Escape') closeModals();
+        });
 
         const fakeUsers = ['@denis_v', '@kate_m', '@serega77', '@max_pro', '@oleg_tg'];
         setInterval(() => {
