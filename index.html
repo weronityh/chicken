@@ -1000,15 +1000,15 @@
             position: absolute;
             top: 10px;
             left: 50%;
-            transform: translateX(-50%);
+            transform: translate(-50%, -12px) scale(0.95);
             z-index: 22;
             display: inline-flex;
             align-items: center;
             gap: 6px;
             padding: 6px 14px;
             border-radius: 99px;
-            background: rgba(20, 15, 34, 0.82);
-            border: 1px solid rgba(192, 132, 252, 0.28);
+            background: rgba(20, 15, 34, 0.88);
+            border: 1px solid rgba(192, 132, 252, 0.36);
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
             backdrop-filter: blur(8px);
             font-size: 12px;
@@ -1016,6 +1016,12 @@
             color: #e9e2ff;
             white-space: nowrap;
             pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.26s ease, transform 0.26s ease;
+        }
+        .live-win-pill.show {
+            opacity: 1;
+            transform: translate(-50%, 0) scale(1);
         }
     </style>
 </head>
@@ -1422,7 +1428,9 @@ let autoRunning = false, autoLeft = 0, autoTarget = 2, cfgAutoRounds = 25, cfgAu
 let playLockedUntil = 0;
 let allTimeWon = 0, allTimeLost = 0;
 let nextCashbackAt = 0, cashbackAmountAvail = 0;
-let realLiveWins = [], liveIdx = 0;
+let topWinsList = [];
+let liveQueue = [], liveInitialized = false, liveShowing = false, liveHideTimer = null;
+const seenLiveIds = new Set();
 let adminUsersCache = [], selectedAdminPlayer = null;
 
 function updateCashbackTimer() {
@@ -1587,26 +1595,64 @@ async function api(path, payload = {}) {
     });
     return res.json();
 }
-function renderLiveWin() {
+function liveEntryKey(it) {
+    return it.id ? String(it.id) : `${it.userId || it.username}_${it.ts || 0}_${it.win}`;
+}
+function processLiveQueue() {
+    if (liveShowing || !liveQueue.length) return;
     const el = document.getElementById('liveWinPill');
     if (!el) return;
-    if (!realLiveWins.length) {
-        if (!el.dataset.placeholder) {
-            el.dataset.placeholder = '1';
-            el.innerHTML = '<span>🐤</span><span style="color:var(--muted);">Пока нет выигрышей</span>';
+    const item = liveQueue.shift();
+    liveShowing = true;
+    el.innerHTML = `<span>🐤</span><span>${escapeHtml(item.username)}</span><span style="color:#3ee27a; font-weight:800;">+${formatStars(item.win)}</span><span>⭐</span>`;
+    el.classList.add('show');
+    clearTimeout(liveHideTimer);
+    liveHideTimer = setTimeout(() => {
+        el.classList.remove('show');
+        setTimeout(() => {
+            liveShowing = false;
+            processLiveQueue();
+        }, 280);
+    }, 4000);
+}
+function handleLiveWinsPayload(data) {
+    if (!data) return;
+    if (Array.isArray(data.topWins)) topWinsList = data.topWins;
+    const items = Array.isArray(data.liveWins) ? data.liveWins : (Array.isArray(data.items) ? data.items : []);
+    const serverNow = Number(data.serverNow) || Date.now();
+
+    if (!liveInitialized) {
+        liveInitialized = true;
+        for (const it of [...items].reverse()) {
+            const key = liveEntryKey(it);
+            seenLiveIds.add(key);
+            if (it.ts && (serverNow - Number(it.ts)) <= 5000) {
+                liveQueue.push(it);
+            }
         }
-        return;
+    } else {
+        for (const it of [...items].reverse()) {
+            const key = liveEntryKey(it);
+            if (!seenLiveIds.has(key)) {
+                seenLiveIds.add(key);
+                if (!it.ts || (serverNow - Number(it.ts)) <= 20000) {
+                    liveQueue.push(it);
+                }
+            }
+        }
     }
-    delete el.dataset.placeholder;
-    const item = realLiveWins[liveIdx % realLiveWins.length];
-    el.innerHTML = `<span>🐤</span><span>${item.username}</span><span style="color:#3ee27a; font-weight:800;">+${item.win}</span><span>⭐</span>`;
-    liveIdx++;
+    if (seenLiveIds.size > 200) {
+        const keep = items.map(liveEntryKey);
+        seenLiveIds.clear();
+        keep.forEach(k => seenLiveIds.add(k));
+    }
+    processLiveQueue();
 }
 async function fetchLiveWins() {
+    if (!tg?.initData) return;
     try {
         const d = await api('/api/live-wins');
-        const list = d.topWins || d.items;
-        if (d.ok && Array.isArray(list)) { realLiveWins = list; renderLiveWin(); }
+        if (d.ok) handleLiveWinsPayload(d);
     } catch (e) {}
 }
 async function authUser() {
@@ -1616,8 +1662,7 @@ async function authUser() {
         if (data.ok) {
             updateBalanceUI(data.balance);
             allTimeWon = data.totalWon || 0; allTimeLost = data.totalLost || 0;
-            const list = data.topWins || data.liveWins;
-            if (Array.isArray(list)) { realLiveWins = list; renderLiveWin(); }
+            handleLiveWinsPayload(data);
             nextCashbackAt = data.canCashback ? 0 : (data.nextCashbackAt || 0);
             cashbackAmountAvail = data.cashbackAmount || 0;
             updateCashbackTimer();
@@ -1804,14 +1849,7 @@ async function cashOut() {
         if (!data.ok) { showBanner(data.error || 'Ошибка', 'lose'); return; }
         allTimeWon = +(allTimeWon + (data.win || 0)).toFixed(2);
         updateBalanceUI(data.balance, true); gameActive = false; lastOutcome = 'won';
-        const list = data.topWins || data.liveWins;
-        if (Array.isArray(list)) {
-            realLiveWins = list;
-            liveIdx = 0;
-            renderLiveWin();
-        } else {
-            fetchLiveWins();
-        }
+        handleLiveWinsPayload(data);
         sfxWin(); haptic('medium'); setControlsDisabled(false); updateActionButtons();
         showWinPop(data.win || 0);
         respawnChicken(1150);
@@ -2037,7 +2075,7 @@ document.getElementById('howToBtn').onclick = () => { closeModals(); document.ge
 document.getElementById('navTopBtn').onclick = () => {
     closeModals();
     const box = document.getElementById('topListBox');
-    const topItems = buildDeduplicatedTop(realLiveWins);
+    const topItems = buildDeduplicatedTop(topWinsList);
     box.innerHTML = topItems.length
         ? topItems.map((it, idx) => `<div class="top-row"><span>${idx + 1}. ${escapeHtml(it.username)}</span><span style="color:#3ee27a;">+${formatStars(it.win)} ⭐</span></div>`).join('')
         : '<div class="top-row" style="justify-content:center; color:var(--muted);">Пока нет выигрышей</div>';
@@ -2084,9 +2122,7 @@ function closeModals() { chickenRoot.querySelectorAll('.modal-bg').forEach(m => 
 chickenRoot.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click', (e) => { if (e.target === m) closeModals(); }));
 document.addEventListener('keydown', (e) => { if (e.code === 'Escape') closeModals(); });
 
-setInterval(renderLiveWin, 3500);
-setInterval(fetchLiveWins, 3000);
-fetchLiveWins();
+setInterval(fetchLiveWins, 2000);
 
 renderRoad(); updateActionButtons(); syncQuickBetHighlight(); authUser();
 window.closeModals = closeModals; window.buyStars = buyStars; window.changeAutoRounds = changeAutoRounds;
