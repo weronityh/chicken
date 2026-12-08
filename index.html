@@ -1180,7 +1180,7 @@ chickenRoot.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click
 document.addEventListener('keydown', (e) => { if (e.code === 'Escape') closeModals(); });
 
 setInterval(renderLiveWin, 3500);
-setInterval(fetchLiveWins, 15000);
+setInterval(fetchLiveWins, 3000);
 fetchLiveWins();
 
 renderRoad(); updateActionButtons(); syncQuickBetHighlight(); authUser();
