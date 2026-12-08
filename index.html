@@ -1032,7 +1032,6 @@
         .stat-box small { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
         .stat-box b { font-size: 16px; color: #fff; }
 
-        /* Админ: список игроков и карточка игрока */
         .adm-users-list {
             display: flex; flex-direction: column; gap: 6px;
             max-height: 290px; overflow-y: auto; padding-right: 2px;
@@ -1252,14 +1251,14 @@
 
                 <div class="bet-input-row">
                     <button class="bet-edge-btn" id="minBetBtn">MIN</button>
-                    <input type="number" class="bet-val" id="betInput" value="5" min="1" inputmode="numeric">
+                    <input type="number" class="bet-val" id="betInput" value="10" min="10" max="250" inputmode="numeric">
                     <button class="bet-edge-btn" id="maxBetBtn">MAX</button>
                 </div>
                 <div class="quick-bets">
-                    <button class="q-bet" data-bet="2">2 <svg class="star" viewBox="0 0 24 24"><defs><linearGradient id="sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe773"/><stop offset="55%" stop-color="#ffc32b"/><stop offset="100%" stop-color="#e58808"/></linearGradient></defs><path fill="url(#sg1)" stroke="#ffef9e" stroke-width="0.6" stroke-linejoin="round" d="M12 2.4l2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 16.7 6.4 19.6l1.1-6.2L3 9l6.3-.9z"/></svg></button>
-                    <button class="q-bet active" data-bet="5">5 <svg class="star" viewBox="0 0 24 24"><defs><linearGradient id="sg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff099"/><stop offset="55%" stop-color="#ffc836"/><stop offset="100%" stop-color="#e58808"/></linearGradient></defs><path fill="url(#sg2)" stroke="#fff4b8" stroke-width="0.6" stroke-linejoin="round" d="M12 2.4l2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 16.7 6.4 19.6l1.1-6.2L3 9l6.3-.9z"/></svg></button>
-                    <button class="q-bet" data-bet="10">10 <svg class="star" viewBox="0 0 24 24"><defs><linearGradient id="sg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe773"/><stop offset="55%" stop-color="#ffc32b"/><stop offset="100%" stop-color="#e58808"/></linearGradient></defs><path fill="url(#sg3)" stroke="#ffef9e" stroke-width="0.6" stroke-linejoin="round" d="M12 2.4l2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 16.7 6.4 19.6l1.1-6.2L3 9l6.3-.9z"/></svg></button>
-                    <button class="q-bet" data-bet="25">25 <svg class="star" viewBox="0 0 24 24"><defs><linearGradient id="sg4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe773"/><stop offset="55%" stop-color="#ffc32b"/><stop offset="100%" stop-color="#e58808"/></linearGradient></defs><path fill="url(#sg4)" stroke="#ffef9e" stroke-width="0.6" stroke-linejoin="round" d="M12 2.4l2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 16.7 6.4 19.6l1.1-6.2L3 9l6.3-.9z"/></svg></button>
+                    <button class="q-bet active" data-bet="10">10 <svg class="star" viewBox="0 0 24 24"><defs><linearGradient id="sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe773"/><stop offset="55%" stop-color="#ffc32b"/><stop offset="100%" stop-color="#e58808"/></linearGradient></defs><path fill="url(#sg1)" stroke="#ffef9e" stroke-width="0.6" stroke-linejoin="round" d="M12 2.4l2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 16.7 6.4 19.6l1.1-6.2L3 9l6.3-.9z"/></svg></button>
+                    <button class="q-bet" data-bet="25">25 <svg class="star" viewBox="0 0 24 24"><defs><linearGradient id="sg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff099"/><stop offset="55%" stop-color="#ffc836"/><stop offset="100%" stop-color="#e58808"/></linearGradient></defs><path fill="url(#sg2)" stroke="#fff4b8" stroke-width="0.6" stroke-linejoin="round" d="M12 2.4l2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 16.7 6.4 19.6l1.1-6.2L3 9l6.3-.9z"/></svg></button>
+                    <button class="q-bet" data-bet="50">50 <svg class="star" viewBox="0 0 24 24"><defs><linearGradient id="sg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe773"/><stop offset="55%" stop-color="#ffc32b"/><stop offset="100%" stop-color="#e58808"/></linearGradient></defs><path fill="url(#sg3)" stroke="#ffef9e" stroke-width="0.6" stroke-linejoin="round" d="M12 2.4l2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 16.7 6.4 19.6l1.1-6.2L3 9l6.3-.9z"/></svg></button>
+                    <button class="q-bet" data-bet="100">100 <svg class="star" viewBox="0 0 24 24"><defs><linearGradient id="sg4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe773"/><stop offset="55%" stop-color="#ffc32b"/><stop offset="100%" stop-color="#e58808"/></linearGradient></defs><path fill="url(#sg4)" stroke="#ffef9e" stroke-width="0.6" stroke-linejoin="round" d="M12 2.4l2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 16.7 6.4 19.6l1.1-6.2L3 9l6.3-.9z"/></svg></button>
                 </div>
                 <div class="diff-box" id="diffBox">
                     <button class="diff-trigger" id="diffTrigger" type="button">
@@ -1347,17 +1346,21 @@
         <div class="home-indicator" aria-hidden="true"></div>
     </div>
 
-    <!-- Пополнение баланса -->
+    <!-- Пополнение баланса (от 5 до 2500 ⭐) -->
     <div class="modal-bg" id="depositModal">
         <div class="modal-card">
             <div class="modal-title"><span>⭐ Пополнить баланс</span><button class="close-x" onclick="closeModals()">✕</button></div>
             <div class="modal-balance">Текущий баланс: <b><span id="depositBalanceVal">0</span> ⭐</b></div>
-            <div style="font-size:12px; color:var(--muted);">Выберите сумму пополнения Stars ⭐:</div>
+            <div style="font-size:12px; color:var(--muted);">Введите сумму от 5 до 2500 ⭐:</div>
+            <div style="display:flex; gap:8px;">
+                <input type="number" class="auto-select" id="customDepositInput" value="50" min="5" max="2500" inputmode="numeric" placeholder="5 - 2500 ⭐">
+                <button class="pack-btn" style="white-space:nowrap; padding:0 16px;" onclick="buyStars(document.getElementById('customDepositInput').value)">Пополнить</button>
+            </div>
             <div class="pack-grid">
-                <button class="pack-btn" onclick="buyStars(1)">+ 1 ⭐ (тест)</button>
-                <button class="pack-btn" onclick="buyStars(10)">+ 10 ⭐</button>
+                <button class="pack-btn" onclick="buyStars(5)">+ 5 ⭐</button>
                 <button class="pack-btn" onclick="buyStars(50)">+ 50 ⭐</button>
-                <button class="pack-btn" onclick="buyStars(100)">+ 100 ⭐</button>
+                <button class="pack-btn" onclick="buyStars(250)">+ 250 ⭐</button>
+                <button class="pack-btn" onclick="buyStars(1000)">+ 1000 ⭐</button>
             </div>
         </div>
     </div>
@@ -1404,7 +1407,7 @@
                 </div>
                 <div style="background:#151126; padding:10px; border-radius:10px;">
                     <div style="font-size:11px; color:var(--muted);">Win</div>
-                    <div style="font-size:16px; font-weight:800; color:var(--green);" id="autoWinPreview">6.4 ⭐</div>
+                    <div style="font-size:16px; font-weight:800; color:var(--green);" id="autoWinPreview">12.8 ⭐</div>
                 </div>
             </div>
             <button class="play-btn" style="height:48px; font-size:16px;" id="startAutoBtn">START (25)</button>
@@ -1415,7 +1418,7 @@
         <div class="modal-card" style="max-width: 400px;">
             <div class="modal-title"><span>Правила игры</span><button class="close-x" onclick="closeModals()">✕</button></div>
             <div style="font-size:13px; color:#d8ddf0; line-height:1.55; display:flex; flex-direction:column; gap:8px;">
-                <div><b>1.</b> Укажите сумму вашей ставки в звёздах ⭐.</div>
+                <div><b>1.</b> Укажите сумму вашей ставки от <b>10</b> до <b>250 ⭐</b>.</div>
                 <div><b>2.</b> Выберите уровень сложности:<br>
                     • <b>Easy</b> — 12 полос<br>
                     • <b>Medium</b> — 12 полос<br>
@@ -1528,7 +1531,7 @@ const SOUND_FILES = {
 };
 
 let balance = 0, currentDiff = 'medium', gameActive = false, currentGameId = null;
-let currentStep = 0, currentBet = 5, isBusy = false, soundOn = true;
+let currentStep = 0, currentBet = 10, isBusy = false, soundOn = true;
 let autoRunning = false, autoLeft = 0, autoTarget = 2, cfgAutoRounds = 25, cfgAutoStep = 2, lastOutcome = null;
 let playLockedUntil = 0;
 let allTimeWon = 0, allTimeLost = 0;
@@ -1826,7 +1829,9 @@ function updateStatsModal() {
 async function startGame() {
     if (isBusy || gameActive) return;
     if (!tg?.initData) { showBanner('Откройте игру в Telegram', 'lose'); return; }
-    currentBet = Math.max(1, Math.floor(Number(betInput.value) || 1));
+    const rawBet = Math.floor(Number(betInput.value) || 0);
+    if (rawBet < 10 || rawBet > 250) { showBanner('Ставка от 10 до 250 ⭐', 'lose'); autoRunning = false; updateActionButtons(); return; }
+    currentBet = rawBet;
     if (currentBet > balance) { showBanner('Недостаточно ⭐', 'lose'); autoRunning = false; updateActionButtons(); return; }
     isBusy = true;
     try {
@@ -1901,7 +1906,7 @@ function scheduleAutoNext(delay = 900) {
 function updateAutoPreview() {
     const mults = DIFFICULTIES[currentDiff].mults;
     cfgAutoStep = Math.max(1, Math.min(mults.length, cfgAutoStep)); cfgAutoRounds = Math.max(1, cfgAutoRounds);
-    const coef = mults[cfgAutoStep - 1], bet = Math.max(1, Math.floor(Number(betInput.value) || 1));
+    const coef = mults[cfgAutoStep - 1], bet = Math.min(250, Math.max(10, Math.floor(Number(betInput.value) || 10)));
     document.getElementById('autoRoundsVal').textContent = cfgAutoRounds;
     document.getElementById('autoStepVal').textContent = cfgAutoStep;
     document.getElementById('autoCoefPreview').textContent = `x${coef.toFixed(2)}`;
@@ -1912,6 +1917,8 @@ function changeAutoRounds(d) { cfgAutoRounds += d; updateAutoPreview(); }
 function setAutoRounds(n) { cfgAutoRounds = n; updateAutoPreview(); }
 function changeAutoStep(d) { cfgAutoStep += d; updateAutoPreview(); }
 async function buyStars(amount) {
+    amount = Math.floor(Number(amount) || 0);
+    if (amount < 5 || amount > 2500) { showBanner('Пополнение от 5 до 2500 ⭐', 'lose'); return; }
     if (!tg?.initData) { showBanner('Откройте игру в Telegram', 'lose'); return; }
     closeModals();
     try {
@@ -2084,8 +2091,8 @@ chickenRoot.querySelectorAll('.controls-card .q-bet').forEach(b => {
     };
 });
 betInput.addEventListener('input', syncQuickBetHighlight);
-document.getElementById('minBetBtn').onclick = () => { if (!gameActive) { betInput.value = 1; syncQuickBetHighlight(); triggerBetBump(); } };
-document.getElementById('maxBetBtn').onclick = () => { if (!gameActive) { betInput.value = Math.max(1, Math.floor(balance)); syncQuickBetHighlight(); triggerBetBump(); } };
+document.getElementById('minBetBtn').onclick = () => { if (!gameActive) { betInput.value = 10; syncQuickBetHighlight(); triggerBetBump(); } };
+document.getElementById('maxBetBtn').onclick = () => { if (!gameActive) { betInput.value = Math.min(250, Math.max(10, Math.floor(balance))); syncQuickBetHighlight(); triggerBetBump(); } };
 
 document.getElementById('topUpBtn').onclick = () => {
     closeModals();
