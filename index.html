@@ -1365,7 +1365,7 @@
         </div>
     </div>
 
-    <!-- Бонусы: только кэшбэк -->
+    <!-- Бонусы: только кэшбэк с таймером -->
     <div class="modal-bg" id="topUpModal">
         <div class="modal-card">
             <div class="modal-title"><span>🎁 Бонусы</span><button class="close-x" onclick="closeModals()">✕</button></div>
@@ -1535,8 +1535,30 @@ let currentStep = 0, currentBet = 10, isBusy = false, soundOn = true;
 let autoRunning = false, autoLeft = 0, autoTarget = 2, cfgAutoRounds = 25, cfgAutoStep = 2, lastOutcome = null;
 let playLockedUntil = 0;
 let allTimeWon = 0, allTimeLost = 0;
+let nextCashbackAt = 0, cashbackAmountAvail = 0;
 let realLiveWins = [], liveIdx = 0;
 let adminUsersCache = [], selectedAdminPlayer = null;
+
+function updateCashbackTimer() {
+    const cbInfo = document.getElementById('cashbackInfo');
+    const cbBtn = document.getElementById('claimCashbackBtn');
+    if (!cbInfo || !cbBtn) return;
+    const diff = nextCashbackAt - Date.now();
+    if (diff > 0) {
+        const h = Math.floor(diff / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        const pad = n => String(n).padStart(2, '0');
+        cbInfo.textContent = `Забрать через: ${pad(h)}ч ${pad(m)}м ${pad(s)}с`;
+        cbBtn.disabled = true;
+        cbBtn.style.opacity = '0.5';
+    } else {
+        cbInfo.textContent = `Доступно: ${cashbackAmountAvail} ⭐`;
+        cbBtn.disabled = cashbackAmountAvail <= 0;
+        cbBtn.style.opacity = cashbackAmountAvail <= 0 ? '0.5' : '1';
+    }
+}
+setInterval(updateCashbackTimer, 1000);
 
 const roadTrack = document.getElementById('roadTrack');
 const roadViewport = document.getElementById('roadViewport');
@@ -1710,8 +1732,9 @@ async function authUser() {
             allTimeWon = data.totalWon || 0; allTimeLost = data.totalLost || 0;
             const list = data.topWins || data.liveWins;
             if (Array.isArray(list)) { realLiveWins = list; renderLiveWin(); }
-            const cbInfo = document.getElementById('cashbackInfo');
-            if (cbInfo) cbInfo.textContent = data.canCashback ? `Доступно: ${data.cashbackAmount || 0} ⭐` : 'Уже получено (раз в 24ч)';
+            nextCashbackAt = data.canCashback ? 0 : (data.nextCashbackAt || 0);
+            cashbackAmountAvail = data.cashbackAmount || 0;
+            updateCashbackTimer();
             if (data.isAdmin) document.getElementById('adminOpenBtn').style.display = 'flex';
         }
     } catch (e) { console.error(e); }
@@ -2118,13 +2141,21 @@ document.getElementById('navTopBtn').onclick = () => {
         : '<div class="top-row" style="justify-content:center; color:var(--muted);">Пока нет выигрышей</div>';
     document.getElementById('topModal').classList.add('open');
 };
-document.getElementById('navBonusBtn').onclick = () => { closeModals(); document.getElementById('topUpModal').classList.add('open'); };
+document.getElementById('navBonusBtn').onclick = () => { closeModals(); updateCashbackTimer(); document.getElementById('topUpModal').classList.add('open'); };
 document.getElementById('navStatsBtn').onclick = openStats;
 document.getElementById('soundSwitch').onclick = (e) => { soundOn = !soundOn; e.target.classList.toggle('on', soundOn); };
 document.getElementById('claimCashbackBtn').onclick = async () => {
     const res = await api('/api/bonus/cashback');
-    if (res.ok) { updateBalanceUI(res.balance, true); showBanner(`+${res.cashback} ⭐ кэшбэк!`, 'win'); authUser(); }
-    else showBanner(res.error || 'Пока недоступно', 'lose');
+    if (res.ok) {
+        updateBalanceUI(res.balance, true);
+        nextCashbackAt = res.nextCashbackAt || (Date.now() + 24 * 60 * 60 * 1000);
+        cashbackAmountAvail = 0;
+        updateCashbackTimer();
+        showBanner(`+${res.cashback} ⭐ кэшбэк!`, 'win');
+    } else {
+        if (res.nextCashbackAt) { nextCashbackAt = res.nextCashbackAt; updateCashbackTimer(); }
+        showBanner(res.error || 'Пока недоступно', 'lose');
+    }
 };
 document.getElementById('startAutoBtn').onclick = async () => {
     autoLeft = cfgAutoRounds; autoTarget = cfgAutoStep; autoRunning = true; closeModals();
