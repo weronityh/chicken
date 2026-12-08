@@ -452,7 +452,7 @@
             pointer-events: none;
         }
         .chicken-actor.running .chicken-body { animation: runScamper 0.11s infinite alternate ease-in-out; }
-        .chicken-actor.diving { z-index: 20; animation: chickenDive 0.7s 0.24s cubic-bezier(0.55, 0.05, 0.75, 0.4) forwards; }
+        .chicken-actor.diving { z-index: 20; animation: chickenDive 0.65s 0s cubic-bezier(0.55, 0.05, 0.75, 0.4) forwards; }
         @keyframes chickenDive {
             0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; filter: brightness(1); }
             18% { transform: translate(0, -7px) rotate(-4deg) scale(1.03); opacity: 1; filter: brightness(1.7); }
@@ -1804,8 +1804,20 @@ function respawnChicken(delay = 1400) {
         roadTrack.querySelectorAll('.lane.lost, .lane.has-fire').forEach(l => l.classList.remove('lost', 'has-fire'));
     }, delay);
 }
+function spawnDust(centerX) {
+    for (let i = 0; i < 4; i++) {
+        const d = document.createElement('span');
+        d.className = 'dust';
+        d.style.left = `${centerX - 18 + (Math.random() * 24 - 12)}px`;
+        d.style.bottom = `${6 + Math.random() * 10}px`;
+        d.style.setProperty('--dx', `${-16 - Math.random() * 22}px`);
+        roadTrack.appendChild(d);
+        setTimeout(() => d.remove(), 520);
+    }
+}
 function moveChickenToStep(step) {
     const c = placeChicken(step); chicken.classList.add('running');
+    spawnDust(c);
     clearTimeout(chicken._runTimer); chicken._runTimer = setTimeout(() => chicken.classList.remove('running'), 240);
     roadViewport.scrollTo({ left: Math.max(0, c - roadViewport.clientWidth / 2), behavior: 'smooth' });
 }
@@ -1870,6 +1882,7 @@ async function startGame() {
 async function makeStep() {
     if (!gameActive || isBusy) return;
     isBusy = true;
+    const stepStartedAt = Date.now();
     const optimisticStep = currentStep + 1;
     const lane = roadTrack.querySelector(`.lane[data-step="${optimisticStep}"]`);
     roadTrack.querySelectorAll('.lane').forEach(l => l.classList.remove('next-target'));
@@ -1886,7 +1899,9 @@ async function makeStep() {
             setTimeout(() => { if (!gameActive && !autoRunning) updateActionButtons(); }, 1520);
             respawnChicken(1900); scheduleAutoNext(2500);
         } else {
-            currentStep = data.step; lane.classList.add('passed');
+            currentStep = data.step;
+const greenDelay = Math.max(0, 300 - (Date.now() - stepStartedAt));
+setTimeout(() => lane.classList.add('passed'), greenDelay);
             if (currentStep >= DIFFICULTIES[currentDiff].mults.length) { isBusy = false; await cashOut(); return; }
             roadTrack.querySelector(`.lane[data-step="${currentStep + 1}"]`)?.classList.add('next-target');
             updateActionButtons();
