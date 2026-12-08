@@ -679,6 +679,19 @@
             80%, 100% { left: 130%; opacity: 0; }
         }
         #chickenScreen .play-btn:active { transform: scale(0.975); filter: brightness(1.05); }
+        #chickenScreen .play-btn.play-img-btn {
+            background: none; border: none; box-shadow: none;
+            padding: 0; overflow: hidden; text-shadow: none;
+            filter: none;
+        }
+        #chickenScreen .play-btn.play-img-btn::after { display: none; }
+        #chickenScreen .play-btn.play-img-btn:active { filter: brightness(1.04); }
+        .play-img {
+            display: block; width: 100%; height: 100%;
+            object-fit: cover; object-position: center;
+            border-radius: 22px; pointer-events: none;
+            filter: drop-shadow(0 10px 22px rgba(124, 58, 237, 0.45));
+        }
         .play-btn-tri {
             width: 0; height: 0; flex-shrink: 0;
             border-top: 10px solid transparent; border-bottom: 10px solid transparent;
@@ -775,6 +788,12 @@
             width: 100%; padding: 11px; border-radius: 11px; background: #120e20;
             border: 1px solid rgba(182, 138, 255, 0.2); color: #fff; font-size: 14px; outline: none;
         }
+        .modal-balance {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 11px 13px; border-radius: 12px; font-size: 13px; color: var(--muted);
+            background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .modal-balance b { color: #fff; font-size: 15px; }
         .menu-card { padding: 16px; gap: 10px; }
         .menu-user { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); }
         .menu-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--purple); color: #fff; font-weight: 900; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
@@ -866,43 +885,6 @@
 <!-- ================= CHICKEN ROAD ================= -->
 <div id="chickenScreen" class="game-screen">
     <div class="app">
-        <header class="header">
-            <div class="brand-card">
-                <button class="brand-side" id="closeBtn" aria-label="Закрыть">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-                </button>
-                <div class="brand-mid">
-                    <div class="brand-logo" aria-hidden="true">
-                        <img src="chicken.png" alt="">
-                    </div>
-                    <div class="brand-titles">
-                        <div class="brand-title">ChickenRoad</div>
-                        <div class="brand-sub">Мини-приложение</div>
-                    </div>
-                </div>
-                <div class="balance-chip" id="topUpBtn" title="Пополнить баланс">
-                    <span class="star-ico">⭐</span><span id="balanceVal">0</span>
-                </div>
-                <button class="brand-side dots" id="headerMenuBtn" aria-label="Меню">
-                    <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19" cy="12" r="2.1"/></svg>
-                </button>
-            </div>
-
-            <div class="live-row">
-                <div class="live-pill">
-                    <span class="online-dot"></span>
-                    <span class="live-label">Live wins: <b>1278</b></span>
-                    <span class="live-sep"></span>
-                    <div class="live-win-pill" id="liveWinPill">
-                        <span>🐤</span><span>@kate_m</span><span style="color:#3ee27a;font-weight:800;">+30.9</span><span>⭐</span>
-                    </div>
-                </div>
-                <button class="chart-btn" id="chartBtn" aria-label="Статистика">
-                    <svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="12" width="4" height="8" rx="1.5"/><rect x="10" y="7" width="4" height="13" rx="1.5"/><rect x="16" y="3" width="4" height="17" rx="1.5"/></svg>
-                </button>
-            </div>
-        </header>
-
         <main class="arena">
             <div class="arena-stars" aria-hidden="true">
                 <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span>
@@ -979,9 +961,8 @@
                     </span>
                     <span class="auto-btn-lbl">Авто</span>
                 </button>
-                <button class="play-btn" id="playBtn">
-                    <span class="play-btn-tri"></span>
-                    <span>Играть</span>
+                <button class="play-btn play-img-btn" id="playBtn">
+                    <img class="play-img" src="play.png" alt="Играть">
                 </button>
             </div>
         </section>
@@ -1019,6 +1000,7 @@
     <div class="modal-bg" id="topUpModal">
         <div class="modal-card">
             <div class="modal-title"><span>🎁 Бонусы и пополнение</span><button class="close-x" onclick="closeModals()">✕</button></div>
+            <div class="modal-balance">Баланс: <b><span id="balanceVal">0</span> ⭐</b></div>
             <div style="background:rgba(139,92,246,0.16); border:1px solid rgba(182,138,255,0.3); border-radius:12px; padding:12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
                 <div>
                     <div style="font-size:13px; font-weight:800; color:#fff;">🎁 Кэшбэк 10%</div>
@@ -1203,6 +1185,7 @@ async function api(path, payload = {}) {
 }
 function renderLiveWin() {
     const el = document.getElementById('liveWinPill');
+    if (!el) return;
     if (!realLiveWins.length) {
         if (!el.dataset.placeholder) {
             el.dataset.placeholder = '1';
@@ -1288,13 +1271,13 @@ function setControlsDisabled(d) {
 }
 function updateActionButtons() {
     if (!gameActive) {
-        let btnInner = '<span class="play-btn-tri"></span><span>Играть</span>', isReplay = false;
-        if (autoRunning) btnInner = '<span>Стоп</span>';
-        else if (lastOutcome === 'lost') { btnInner = '<span>ЕЩЁ РАЗ 🔥</span>'; isReplay = true; }
-        else if (lastOutcome === 'won') { btnInner = '<span>ЕЩЁ РАЗ ⭐</span>'; }
-        actionRow.innerHTML = `<button class="auto-btn ${autoRunning ? 'running' : ''}" id="autoBtn" title="Autoplay"><span class="auto-btn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 12a7.8 7.8 0 0 1 13.1-5.7M18.6 3.8v4h-4"/><path d="M19.8 12a7.8 7.8 0 0 1-13.1 5.7M5.4 20.2v-4h4"/></svg></span><span class="auto-btn-lbl">${autoRunning ? 'Стоп' : 'Авто'}</span></button><button class="play-btn ${isReplay ? 'replay' : ''}" id="playBtn">${btnInner}</button>`;
+        const playInner = autoRunning
+            ? '<span>Стоп</span>'
+            : '<img class="play-img" src="play.png" alt="Играть">';
+        const playClass = autoRunning ? 'play-btn' : 'play-btn play-img-btn';
+        actionRow.innerHTML = `<button class="auto-btn ${autoRunning ? 'running' : ''}" id="autoBtn" title="Autoplay"><span class="auto-btn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 12a7.8 7.8 0 0 1 13.1-5.7M18.6 3.8v4h-4"/><path d="M19.8 12a7.8 7.8 0 0 1-13.1 5.7M5.4 20.2v-4h4"/></svg></span><span class="auto-btn-lbl">${autoRunning ? 'Стоп' : 'Авто'}</span></button><button class="${playClass}" id="playBtn">${playInner}</button>`;
         document.getElementById('autoBtn').onclick = () => { if (autoRunning) { autoRunning = false; updateActionButtons(); return; } updateAutoPreview(); document.getElementById('autoModal').classList.add('open'); };
-        document.getElementById('playBtn').onclick = () => { if (autoRunning) { autoRunning = false; updateActionButtons(); return; } if (isReplay) sfxReplay(); startGame(); };
+        document.getElementById('playBtn').onclick = () => { if (autoRunning) { autoRunning = false; updateActionButtons(); return; } startGame(); };
     } else {
         const mults = DIFFICULTIES[currentDiff].mults;
         const winAmount = currentStep > 0 ? +(currentBet * mults[currentStep - 1]).toFixed(2) : 0;
@@ -1404,7 +1387,6 @@ async function buyStars(amount) {
 }
 
 function openStats() { closeModals(); updateStatsModal(); document.getElementById('statsModal').classList.add('open'); }
-document.getElementById('chartBtn').onclick = openStats;
 
 diffTrigger.addEventListener('click', () => { if (!gameActive) diffBox.classList.toggle('open'); });
 document.getElementById('diffTabs').addEventListener('click', (e) => {
@@ -1430,8 +1412,6 @@ if (tgUser) {
     else av.textContent = (tgUser.first_name || 'W')[0].toUpperCase();
 }
 document.getElementById('menuBtn').onclick = () => document.getElementById('menuModal').classList.add('open');
-document.getElementById('headerMenuBtn').onclick = () => document.getElementById('menuModal').classList.add('open');
-document.getElementById('closeBtn').onclick = () => { try { if (tg?.close) tg.close(); } catch (e) {} };
 document.getElementById('howToBtn').onclick = () => { closeModals(); document.getElementById('howModal').classList.add('open'); };
 document.getElementById('navTopBtn').onclick = () => {
     closeModals();
@@ -1446,7 +1426,6 @@ document.getElementById('navBonusBtn').onclick = () => { closeModals(); document
 document.getElementById('navStatsBtn').onclick = openStats;
 document.getElementById('soundSwitch').onclick = (e) => { soundOn = !soundOn; e.target.classList.toggle('on', soundOn); };
 document.getElementById('musicSwitch').onclick = (e) => { e.target.classList.toggle('on'); };
-document.getElementById('topUpBtn').onclick = () => document.getElementById('topUpModal').classList.add('open');
 document.getElementById('claimCashbackBtn').onclick = async () => {
     const res = await api('/api/bonus/cashback');
     if (res.ok) { balance = res.balance; balanceEl.textContent = balance; showBanner(`+${res.cashback} ⭐ кэшбэк!`, 'win'); authUser(); }
