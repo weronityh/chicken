@@ -600,96 +600,125 @@
         }
         .controls-card {
             position: relative; overflow: hidden;
-            padding: 13px 13px 14px; border-radius: 27px;
+            padding: 16px 16px 18px; border-radius: 24px;
             background:
                 radial-gradient(ellipse 65% 60% at 92% 104%, rgba(139, 92, 246, 0.28), transparent 60%),
-                linear-gradient(180deg, rgba(43, 35, 63, 0.98) 0%, rgba(29, 23, 45, 0.99) 55%, rgba(22, 17, 36, 1) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.075);
+                linear-gradient(180deg, rgba(30, 22, 52, 0.98) 0%, rgba(20, 15, 36, 0.99) 55%, rgba(14, 10, 26, 1) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.22);
             box-shadow:
-                0 18px 40px rgba(0, 0, 0, 0.5),
-                inset 0 1px 0 rgba(255, 255, 255, 0.1);
-            display: flex; flex-direction: column; gap: 9px;
+                0 20px 50px rgba(0, 0, 0, 0.55),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08),
+                inset 0 0 0 10px rgba(0, 0, 0, 0.22);
+            display: flex; flex-direction: column; gap: 12px;
         }
         .controls-card::before {
-            content: ''; position: absolute; left: 6%; right: 6%; top: 0; height: 40%;
-            background: radial-gradient(ellipse 70% 100% at 50% 0%, rgba(255,255,255,0.06), transparent 70%);
+            content: ''; position: absolute; left: 6%; right: 6%; top: 0; height: 38%;
+            background: radial-gradient(ellipse 70% 100% at 50% 0%, rgba(255,255,255,0.05), transparent 70%);
             pointer-events: none;
         }
         .controls-card::after {
-            content: ''; position: absolute; right: -18%; bottom: -35%; width: 70%; height: 90%;
+            content: ''; position: absolute; right: 2%; bottom: 2%; width: 55%; height: 55%;
             border-radius: 50%;
-            background: radial-gradient(ellipse at center, rgba(124, 58, 237, 0.16), transparent 65%);
+            background: radial-gradient(ellipse 65% 45% at 88% 96%, rgba(168, 85, 247, 0.65) 0%, rgba(126, 34, 206, 0.2) 45%, transparent 75%);
             pointer-events: none;
         }
 
         .bet-input-row {
-            position: relative; display: flex; align-items: center; gap: 8px;
+            display: flex; align-items: center; gap: 10px;
         }
         .bet-edge-btn {
-            min-width: 86px; height: 45px; padding: 0 14px; border-radius: 15px;
-            border: 1px solid rgba(255, 255, 255, 0.075);
-            background: linear-gradient(180deg, #322a4c 0%, #241e39 100%);
-            color: #d8d1ea; font-size: 14px; font-weight: 800; letter-spacing: 0.4px;
+            min-width: 92px; height: 48px; padding: 0 20px; border-radius: 22px;
+            border: none;
+            background: rgba(255, 255, 255, 0.05);
+            color: #e2e8f0; font-size: 15px; font-weight: 500; letter-spacing: 0.4px;
             cursor: pointer; flex-shrink: 0;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.11), 0 4px 10px rgba(0,0,0,0.25);
-            transition: transform 0.12s, filter 0.15s;
-        }
-        .bet-edge-btn:active { transform: scale(0.95); filter: brightness(1.1); }
-        .bet-val {
-            flex: 1; min-width: 0; text-align: center; font-size: 28px; font-weight: 800;
-            color: #fff; background: transparent; border: none; outline: none;
-            text-shadow: 0 2px 10px rgba(0,0,0,0.35);
-        }
-        .quick-bets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-        .q-bet {
-            position: relative; height: 44px; border-radius: 15px;
-            border: 1px solid rgba(255, 255, 255, 0.075);
-            background: linear-gradient(180deg, #332b4d 0%, #251f3b 100%);
-            color: #fff; font-size: 14px; font-weight: 800; cursor: pointer;
-            display: flex; align-items: center; justify-content: center; gap: 4px;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 3px 8px rgba(0,0,0,0.22);
-            transition: transform 0.12s, box-shadow 0.18s, border-color 0.18s;
-        }
-        .q-bet:active { transform: scale(0.95); }
-        .q-bet .star { color: #ffcf3f; text-shadow: 0 0 8px rgba(255, 190, 40, 0.45); }
-        .q-bet.active {
-            border: 1.5px solid #d6a5ff;
-            background:
-                radial-gradient(ellipse 80% 70% at 50% 0%, rgba(255,255,255,0.18), transparent 70%),
-                linear-gradient(180deg, #a855f7 0%, #7c3aed 60%, #5b21b6 100%);
             box-shadow:
-                0 0 18px rgba(168, 85, 247, 0.7),
-                0 0 34px rgba(168, 85, 247, 0.3),
-                inset 0 1px 2px rgba(255, 255, 255, 0.35);
+                inset 0 1px 0 rgba(255, 255, 255, 0.04),
+                0 2px 8px rgba(0, 0, 0, 0.25);
+            transition: transform 0.1s, background 0.15s, box-shadow 0.15s;
         }
-        .q-bet.active .star { color: #ffe066; }
+        .bet-edge-btn:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 2px 8px rgba(0,0,0,0.35); }
+        .bet-edge-btn:focus-visible { outline: 2px solid #a855f7; outline-offset: 2px; }
+        .bet-val {
+            flex: 1; min-width: 0; text-align: center; font-size: 28px; font-weight: 600;
+            color: #fff; background: transparent; border: none; outline: none;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+            letter-spacing: 0.5px;
+        }
+        .quick-bets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .q-bet {
+            position: relative; height: 50px; border-radius: 22px;
+            border: none;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff; font-size: 18px; font-weight: 600; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.04),
+                0 2px 8px rgba(0, 0, 0, 0.22);
+            transition: transform 0.1s, box-shadow 0.18s, background 0.18s;
+        }
+        .q-bet:active { transform: scale(0.94); }
+        .q-bet:focus-visible { outline: 2px solid #a855f7; outline-offset: 2px; }
+        .q-bet .star { width: 22px; height: 22px; flex-shrink: 0; color: #ffd04a; }
+        .q-bet.active {
+            border: 2px solid #e9d5ff;
+            background:
+                linear-gradient(180deg, rgba(168, 85, 247, 0.35) 0%, rgba(126, 34, 206, 0.6) 100%);
+            box-shadow:
+                0 0 0 2px rgba(168, 85, 247, 0.25),
+                0 0 24px rgba(168, 85, 247, 0.85),
+                0 0 40px rgba(168, 85, 247, 0.4),
+                inset 0 0 14px rgba(216, 180, 254, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15),
+                0 4px 16px rgba(0, 0, 0, 0.3);
+        }
+        .q-bet.active::before {
+            content: ''; position: absolute; left: 50%; top: -2px; width: 65%; height: 5px;
+            transform: translateX(-50%); border-radius: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+            pointer-events: none;
+        }
+        .q-bet.active::after {
+            content: ''; position: absolute; left: 50%; bottom: -2px; width: 65%; height: 5px;
+            transform: translateX(-50%); border-radius: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+            pointer-events: none;
+        }
+        .q-bet.active .star { color: #fff5c0; }
 
-        .diff-box { position: relative; display: flex; align-items: flex-start; }
+        .diff-box { position: relative; display: flex; align-items: stretch; }
         .diff-trigger {
-            display: flex; align-items: center; gap: 9px;
-            width: 68%; min-height: 51px; padding: 6px 12px 6px 9px;
-            border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.075);
-            background: linear-gradient(180deg, #332b4d 0%, #251f3b 100%);
+            display: flex; align-items: center; gap: 10px;
+            width: 48%; min-height: 56px; padding: 8px 14px 8px 10px;
+            border-radius: 22px; border: none;
+            background: rgba(255, 255, 255, 0.05);
             color: #fff; cursor: pointer; text-align: left;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 3px 8px rgba(0,0,0,0.22);
-            transition: filter 0.15s, transform 0.12s;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.04),
+                0 2px 8px rgba(0, 0, 0, 0.25);
+            transition: filter 0.15s, transform 0.12s, box-shadow 0.15s, background 0.15s;
         }
-        .diff-trigger:active { transform: scale(0.98); }
+        .diff-trigger:active { transform: scale(0.97); background: rgba(255, 255, 255, 0.08); }
+        .diff-trigger:focus-visible { outline: 2px solid #a855f7; outline-offset: 2px; }
         .diff-trigger:disabled { opacity: 0.5; cursor: not-allowed; }
-        .diff-coins { width: 30px; height: 32px; flex-shrink: 0; filter: drop-shadow(0 2px 4px rgba(255, 170, 30, 0.32)); }
-        .diff-trigger-text { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
-        .diff-trigger-lbl { font-size: 10px; color: #a99fc4; font-weight: 600; }
+        .diff-coins {
+            width: 38px; height: 40px; flex-shrink: 0;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 40'%3E%3Cdefs%3E%3CradialGradient id='c1' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23fffbd2'/%3E%3Cstop offset='25%25' stop-color='%23ffe066'/%3E%3Cstop offset='55%25' stop-color='%23ffc02e'/%3E%3Cstop offset='80%25' stop-color='%23e8960c'/%3E%3Cstop offset='100%25' stop-color='%23b66b00'/%3E%3C/radialGradient%3E%3CradialGradient id='c2' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23fff8c8'/%3E%3Cstop offset='25%25' stop-color='%23ffd850'/%3E%3Cstop offset='55%25' stop-color='%23ffb820'/%3E%3Cstop offset='80%25' stop-color='%23e0880c'/%3E%3Cstop offset='100%25' stop-color='%23a85800'/%3E%3C/radialGradient%3E%3CradialGradient id='c3' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23fff5b8'/%3E%3Cstop offset='25%25' stop-color='%23ffd040'/%3E%3Cstop offset='55%25' stop-color='%23ffb010'/%3E%3Cstop offset='80%25' stop-color='%23d88008'/%3E%3Cstop offset='100%25' stop-color='%23a05000'/%3E%3C/radialGradient%3E%3CradialGradient id='c4' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23fff2a8'/%3E%3Cstop offset='25%25' stop-color='%23ffc830'/%3E%3Cstop offset='55%25' stop-color='%23ffa800'/%3E%3Cstop offset='80%25' stop-color='%23d07808'/%3E%3Cstop offset='100%25' stop-color='%23984800'/%3E%3C/radialGradient%3E%3CradialGradient id='c5' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23fff098'/%3E%3Cstop offset='25%25' stop-color='%23ffc020'/%3E%3Cstop offset='55%25' stop-color='%23ffa000'/%3E%3Cstop offset='80%25' stop-color='%23c87008'/%3E%3Cstop offset='100%25' stop-color='%23904000'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='23' cy='34' rx='14' ry='4.5' fill='url(%23c5)'/%3E%3Cellipse cx='15' cy='30.5' rx='13.5' ry='4.5' fill='url(%23c4)'/%3E%3Cellipse cx='22' cy='27' rx='13' ry='4.5' fill='url(%23c3)'/%3E%3Cellipse cx='14' cy='23.5' rx='12.5' ry='4.5' fill='url(%23c2)'/%3E%3Cellipse cx='20' cy='19' rx='12' ry='4.5' fill='url(%23c1)' transform='rotate(-6 20 19)'/%3E%3Cpath d='M9 27 Q19 22 29 27' stroke='%23a86000' stroke-width='1.5' fill='none' opacity='0.4'/%3E%3Cpath d='M9 30.5 Q19 25.5 29 30.5' stroke='%23a86000' stroke-width='1.5' fill='none' opacity='0.3'/%3E%3Cpath d='M9 34 Q19 29 29 34' stroke='%23a86000' stroke-width='1.5' fill='none' opacity='0.3'/%3E%3Cellipse cx='20' cy='19' rx='12' ry='4.5' stroke='%23ffeb80' stroke-width='1' fill='none' opacity='0.6' transform='rotate(-6 20 19)'/%3E%3C/svg%3E");
+            background-size: cover; background-position: center; background-repeat: no-repeat;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+        }
+        .diff-trigger-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+        .diff-trigger-lbl { font-size: 9.5px; color: #b8aed8; font-weight: 500; letter-spacing: 0.2px; }
         .diff-trigger-val {
-            font-size: 15px; font-weight: 800; color: #fff;
-            display: flex; align-items: center; gap: 5px; margin-top: 2px;
+            font-size: 15.5px; font-weight: 600; color: #fff;
+            display: flex; align-items: center; gap: 12px; margin-top: 3px;
         }
-        .diff-trigger-val .chev { color: #b98cf1; font-size: 11px; transition: transform 0.2s; }
+        .diff-trigger-val .chev {
+            width: 14px; height: 14px; flex-shrink: 0;
+            color: #e8e2f5;
+            transition: transform 0.2s ease;
+        }
         .diff-box.open .diff-trigger-val .chev { transform: rotate(180deg); }
-        #chanceLabel {
-            position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
-            font-size: 9.5px; color: #8f86a8; font-weight: 600; text-align: right;
-            max-width: 29%; line-height: 1.2;
-        }
         .diff-tabs {
             display: none; position: absolute; z-index: 30;
             bottom: calc(100% + 6px); top: auto; left: 0; width: 100%;
@@ -1021,29 +1050,19 @@
                     <button class="bet-edge-btn" id="maxBetBtn">MAX</button>
                 </div>
                 <div class="quick-bets">
-                    <button class="q-bet" data-bet="2">2 <span class="star">⭐</span></button>
-                    <button class="q-bet active" data-bet="5">5 <span class="star">⭐</span></button>
-                    <button class="q-bet" data-bet="10">10 <span class="star">⭐</span></button>
-                    <button class="q-bet" data-bet="25">25 <span class="star">⭐</span></button>
+                    <button class="q-bet" data-bet="2">2 <svg class="star" viewBox="0 0 24 24" fill="#ffd04a"><path d="M12 2l2.4 7.4 8 1.2-5.8 5.6 1.4 8.1L12 18l-6.6 3.5 1.4-8.1L2 10.6l8-1.2z"/></svg></button>
+                    <button class="q-bet active" data-bet="5">5 <svg class="star" viewBox="0 0 24 24" fill="#ffd04a"><path d="M12 2l2.4 7.4 8 1.2-5.8 5.6 1.4 8.1L12 18l-6.6 3.5 1.4-8.1L2 10.6l8-1.2z"/></svg></button>
+                    <button class="q-bet" data-bet="10">10 <svg class="star" viewBox="0 0 24 24" fill="#ffd04a"><path d="M12 2l2.4 7.4 8 1.2-5.8 5.6 1.4 8.1L12 18l-6.6 3.5 1.4-8.1L2 10.6l8-1.2z"/></svg></button>
+                    <button class="q-bet" data-bet="25">25 <svg class="star" viewBox="0 0 24 24" fill="#ffd04a"><path d="M12 2l2.4 7.4 8 1.2-5.8 5.6 1.4 8.1L12 18l-6.6 3.5 1.4-8.1L2 10.6l8-1.2z"/></svg></button>
                 </div>
                 <div class="diff-box" id="diffBox">
                     <button class="diff-trigger" id="diffTrigger" type="button">
-                        <svg class="diff-coins" viewBox="0 0 40 42" aria-hidden="true">
-                            <ellipse cx="20" cy="34" rx="15" ry="6" fill="#8f5600"/>
-                            <ellipse cx="20" cy="32" rx="15" ry="6" fill="#e59a0c"/>
-                            <ellipse cx="20" cy="27" rx="15" ry="6" fill="#b56f00"/>
-                            <ellipse cx="20" cy="25" rx="15" ry="6" fill="#ffc02e"/>
-                            <ellipse cx="20" cy="19" rx="15" ry="6" fill="#8f5600"/>
-                            <ellipse cx="20" cy="17" rx="15" ry="6" fill="#ffd24a"/>
-                            <ellipse cx="20" cy="16.5" rx="10" ry="3.4" fill="none" stroke="#d38905" stroke-width="1.4"/>
-                            <text x="20" y="19.5" text-anchor="middle" font-size="7" font-weight="800" fill="#b87500">★</text>
-                        </svg>
+                        <span class="diff-coins" aria-hidden="true"></span>
                         <span class="diff-trigger-text">
                             <span class="diff-trigger-lbl">Сложность</span>
-                            <span class="diff-trigger-val"><span id="diffCurrentLabel">Medium</span><span class="chev">⌄</span></span>
+                            <span class="diff-trigger-val"><span id="diffCurrentLabel">Medium</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
                         </span>
                     </button>
-                    <span id="chanceLabel">Риск огня: 18%</span>
                     <div class="diff-tabs" id="diffTabs">
                         <button class="diff-btn" data-diff="easy">Easy</button>
                         <button class="diff-btn active" data-diff="medium">Medium</button>
@@ -1529,7 +1548,6 @@ document.getElementById('diffTabs').addEventListener('click', (e) => {
     if (!btn || gameActive) return;
     currentDiff = btn.dataset.diff;
     chickenRoot.querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('active', b === btn));
-    document.getElementById('chanceLabel').textContent = DIFFICULTIES[currentDiff].chanceText;
     document.getElementById('diffCurrentLabel').textContent = DIFFICULTIES[currentDiff].label;
     diffBox.classList.remove('open');
     renderRoad();
