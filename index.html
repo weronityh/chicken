@@ -41,119 +41,89 @@
             box-shadow: 0 0 90px rgba(90, 40, 170, 0.18);
         }
 
-        /* ================= HEADER ================= */
+        /* ================= TOP WALLET HEADER (1-в-1 как на фото) ================= */
         #chickenScreen .header {
             flex-shrink: 0; z-index: 40;
-            padding: calc(8px + env(safe-area-inset-top)) 12px 0;
-            display: flex; flex-direction: column; gap: 9px;
+            padding: calc(7px + env(safe-area-inset-top)) 10px 6px;
+            background: linear-gradient(180deg, rgba(12, 8, 22, 0.96) 0%, rgba(12, 8, 22, 0.7) 75%, transparent 100%);
         }
-        .brand-card {
-            position: relative; height: 72px; border-radius: 25px;
-            display: flex; align-items: center; gap: 5px; padding: 0 9px;
-            background: linear-gradient(180deg, rgba(42, 34, 62, 0.98) 0%, rgba(24, 19, 39, 0.98) 48%, rgba(17, 13, 29, 0.99) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.075);
+        .top-wallet-bar {
+            position: relative;
+            height: 62px;
+            border-radius: 26px;
+            padding: 0 10px 0 14px;
+            display: flex; align-items: center; gap: 12px;
+            background:
+                radial-gradient(ellipse 70% 90% at 12% 50%, rgba(168, 85, 247, 0.16), transparent 65%),
+                linear-gradient(180deg, rgba(35, 27, 54, 0.96) 0%, rgba(20, 15, 34, 0.98) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             box-shadow:
-                0 14px 34px rgba(0, 0, 0, 0.5),
-                0 2px 0 rgba(255, 255, 255, 0.035) inset,
-                inset 0 1px 0 rgba(255, 255, 255, 0.09);
+                0 10px 26px rgba(0, 0, 0, 0.55),
+                0 2px 18px rgba(147, 51, 234, 0.28),
+                inset 0 1px 0 rgba(255, 255, 255, 0.16);
             overflow: hidden;
         }
-        .brand-card::before {
-            content: ''; position: absolute; left: 8%; right: 8%; top: 0; height: 55%;
-            background: radial-gradient(ellipse 70% 100% at 50% 0%, rgba(255,255,255,0.09), transparent 70%);
+        .top-wallet-bar::after {
+            content: ''; position: absolute; left: 10%; right: 10%; bottom: 0; height: 2px;
+            border-radius: 99px;
+            background: linear-gradient(90deg, transparent, rgba(192, 132, 252, 0.72), transparent);
             pointer-events: none;
         }
-        .brand-side {
-            position: relative; width: 44px; height: 44px; flex-shrink: 0;
-            border-radius: 15px; border: 1px solid rgba(255, 255, 255, 0.07);
-            background: linear-gradient(180deg, #2d2544 0%, #201a34 100%);
-            color: #b47cff; cursor: pointer;
+        .wallet-ico {
+            width: 34px; height: 34px; flex-shrink: 0;
             display: flex; align-items: center; justify-content: center;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.11), 0 4px 12px rgba(0,0,0,0.3);
-            transition: transform 0.12s ease;
+            filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.7));
         }
-        .brand-side:active { transform: scale(0.92); }
-        .brand-side svg { width: 18px; height: 18px; filter: drop-shadow(0 0 6px rgba(168,85,247,0.55)); }
-        .brand-side.dots { color: #c7bce4; }
-        .brand-side.dots svg { filter: none; }
-
-        .brand-mid {
-            flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+        .wallet-ico svg { width: 32px; height: 32px; }
+        .wallet-sep {
+            width: 1px; height: 34px; flex-shrink: 0;
+            background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.15), transparent);
         }
-        .brand-logo {
-            position: relative; width: 42px; height: 42px; flex-shrink: 0; overflow: hidden;
-            border-radius: 13px;
-            background: radial-gradient(circle at 50% 45%, rgba(139, 92, 246, 0.22), rgba(139, 92, 246, 0.04) 70%);
-            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.35));
+        .wallet-bal-info {
+            flex: 1; min-width: 0;
+            display: flex; flex-direction: column; justify-content: center; gap: 1px;
         }
-        .brand-logo img {
-            position: absolute; width: 92px; height: 92px; max-width: none;
-            left: -34px; top: -9px; object-fit: contain;
+        .wallet-bal-lbl {
+            font-size: 11.5px; font-weight: 500; color: #b4a9d4; line-height: 1.1;
         }
-        .brand-titles { min-width: 0; line-height: 1.05; }
-        .brand-title {
-            font-size: 18px; font-weight: 800; letter-spacing: 0.2px;
+        .wallet-bal-val {
+            display: flex; align-items: center; gap: 5px;
+            font-size: 20px; font-weight: 800; color: #fff; line-height: 1.15;
             white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-            text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
         }
-        .brand-sub {
-            font-size: 10.5px; color: #a79dbf; font-weight: 600; margin-top: 4px;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        .wallet-bal-val .bal-star {
+            width: 19px; height: 19px; flex-shrink: 0;
+            filter: drop-shadow(0 0 6px rgba(255, 208, 74, 0.65));
         }
-        .balance-chip {
-            height: 34px; flex-shrink: 0; padding: 0 8px; border-radius: 11px;
-            display: flex; align-items: center; gap: 3px;
-            background: linear-gradient(180deg, #342a52, #221b37);
-            border: 1px solid rgba(184, 136, 255, 0.3);
-            font-size: 12.5px; font-weight: 800; color: #fff;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 0 14px rgba(139,92,246,0.18);
-            cursor: pointer; transition: transform 0.12s;
+        .top-wallet-bar.bump .wallet-bal-val {
+            animation: balanceBump 0.42s cubic-bezier(0.2, 1.4, 0.4, 1);
         }
-        .balance-chip:active { transform: scale(0.94); }
-        .balance-chip .star-ico { font-size: 12px; line-height: 1; }
-
-        .live-row { display: flex; align-items: stretch; gap: 8px; }
-        .live-pill {
-            flex: 1; min-width: 0; height: 44px; border-radius: 22px;
-            display: flex; align-items: center; gap: 7px; padding: 0 12px;
-            background: linear-gradient(180deg, rgba(37, 30, 55, 0.94), rgba(21, 17, 34, 0.94));
-            border: 1px solid rgba(255, 255, 255, 0.065);
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), 0 6px 18px rgba(0,0,0,0.28);
-            font-size: 11.5px; white-space: nowrap; overflow: hidden;
+        .topup-pill-btn {
+            position: relative; flex-shrink: 0;
+            height: 42px; padding: 0 16px; border-radius: 99px;
+            border: 1px solid rgba(233, 213, 255, 0.48);
+            background:
+                radial-gradient(ellipse 80% 55% at 50% 0%, rgba(255, 255, 255, 0.28), transparent 72%),
+                linear-gradient(180deg, #bc7cff 0%, #8b42f6 52%, #7129df 100%);
+            color: #fff; font-size: 14px; font-weight: 700; letter-spacing: 0.1px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+            box-shadow:
+                0 6px 20px rgba(139, 92, 246, 0.55),
+                inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
+                inset 0 -3px 8px rgba(60, 15, 130, 0.35);
+            overflow: hidden;
+            transition: transform 0.12s cubic-bezier(0.2, 1.4, 0.4, 1), filter 0.15s;
         }
-        .online-dot {
-            position: relative; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
-            background: #3ee27a; box-shadow: 0 0 10px rgba(62, 226, 122, 0.8);
+        .topup-pill-btn::after {
+            content: ''; position: absolute; top: -30%; bottom: -30%; left: -60%; width: 42%;
+            background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+            transform: skewX(-18deg);
+            animation: playSheen 5.5s ease-in-out infinite 1.8s;
+            pointer-events: none;
         }
-        .online-dot::after {
-            content: ''; position: absolute; inset: -4px; border-radius: 50%;
-            border: 1.5px solid rgba(62,226,122,0.55);
-            animation: dotPing 2s ease-out infinite;
-        }
-        @keyframes dotPing { 0% { transform: scale(0.55); opacity: 0.9; } 80%, 100% { transform: scale(1.5); opacity: 0; } }
-        .live-label { color: #b3aacb; font-weight: 600; flex-shrink: 0; }
-        .live-label b { color: var(--green); font-weight: 800; }
-        .live-sep { width: 1px; height: 16px; background: rgba(255,255,255,0.14); flex-shrink: 0; }
-        .live-win-pill {
-            display: flex; align-items: center; gap: 4px; min-width: 0;
-            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-            font-size: 11.5px; color: #e7e2f5; flex: 1;
-        }
-        .live-win-pill > span { flex-shrink: 0; }
-        .live-win-pill > span:nth-child(2) {
-            flex-shrink: 1; overflow: hidden; text-overflow: ellipsis;
-        }
-        .chart-btn {
-            width: 44px; flex-shrink: 0; border-radius: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            background: linear-gradient(180deg, #2e2546 0%, #1f1832 100%);
-            color: #b98cf1; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 6px 16px rgba(0,0,0,0.3);
-            transition: transform 0.12s;
-        }
-        .chart-btn svg { width: 20px; height: 20px; filter: drop-shadow(0 0 6px rgba(168,85,247,0.45)); }
-        .chart-btn:active { transform: scale(0.93); }
+        .topup-pill-btn:active { transform: scale(0.94); filter: brightness(1.06); }
+        .topup-pill-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
 
         /* ================= ARENA ================= */
         #chickenScreen .arena {
@@ -518,7 +488,7 @@
             border: 2px solid #ffe57a;
             box-shadow: inset 0 -3px 5px rgba(150, 80, 0, 0.5), inset 0 2px 3px rgba(255,255,255,0.7), 0 0 12px rgba(255, 190, 40, 0.55);
             transform-style: preserve-3d;
-            animation: coinSpin 4.6s linear infinite;
+            animation: coinSpin 2.4s ease-in-out infinite alternate;
         }
         .coin3d::before {
             content: ''; position: absolute; inset: 4px; border-radius: 50%;
@@ -536,7 +506,6 @@
             0% { transform: rotateY(-24deg) rotateZ(-5deg); }
             100% { transform: rotateY(24deg) rotateZ(5deg); }
         }
-        .coin3d { animation: coinSpin 2.4s ease-in-out infinite alternate; }
 
         .arena-mist {
             position: absolute; left: 0; right: 0; bottom: 0; height: 90px; pointer-events: none; z-index: 16;
@@ -591,7 +560,7 @@
         .win-pop-title { font-size: 10.5px; font-weight: 800; letter-spacing: 2.2px; color: #d8c9ff; }
         .win-pop-sum { font-size: 25px; font-weight: 900; color: #ffe066; text-shadow: 0 2px 14px rgba(255, 190, 40, 0.45); }
 
-        /* ================= CONTROLS ================= */
+        /* ================= CONTROLS (1-в-1 как на скриншоте) ================= */
         .controls-wrap {
             flex-shrink: 0; position: relative; z-index: 25;
             margin-top: -12px; padding: 0 10px 8px;
@@ -600,144 +569,264 @@
         }
         .controls-card {
             position: relative; overflow: hidden;
-            padding: 16px 16px 18px; border-radius: 24px;
+            padding: 18px 17px 17px;
+            border-radius: 26px;
             background:
-                radial-gradient(ellipse 65% 60% at 92% 104%, rgba(139, 92, 246, 0.28), transparent 60%),
-                linear-gradient(180deg, rgba(30, 22, 52, 0.98) 0%, rgba(20, 15, 36, 0.99) 55%, rgba(14, 10, 26, 1) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.22);
+                radial-gradient(ellipse 90% 55% at 50% 0%, rgba(155, 128, 220, 0.14), transparent 65%),
+                linear-gradient(180deg, rgba(35, 28, 54, 0.98) 0%, rgba(21, 16, 36, 0.99) 55%, rgba(15, 11, 26, 1) 100%);
+            border: 1.5px solid rgba(218, 204, 255, 0.24);
             box-shadow:
-                0 20px 50px rgba(0, 0, 0, 0.55),
-                inset 0 1px 0 rgba(255, 255, 255, 0.08),
-                inset 0 0 0 10px rgba(0, 0, 0, 0.22);
-            display: flex; flex-direction: column; gap: 12px;
+                0 20px 50px rgba(0, 0, 0, 0.62),
+                inset 0 1px 0 rgba(255, 255, 255, 0.22),
+                inset 0 0 0 9px rgba(9, 6, 18, 0.38);
+            display: flex; flex-direction: column; gap: 11px;
         }
         .controls-card::before {
-            content: ''; position: absolute; left: 6%; right: 6%; top: 0; height: 38%;
-            background: radial-gradient(ellipse 70% 100% at 50% 0%, rgba(255,255,255,0.05), transparent 70%);
-            pointer-events: none;
+            content: ''; position: absolute; inset: 9px;
+            border-radius: 19px;
+            border: 1px solid rgba(255, 255, 255, 0.055);
+            background: radial-gradient(ellipse 80% 35% at 50% 0%, rgba(255, 255, 255, 0.045), transparent 70%);
+            pointer-events: none; z-index: 0;
         }
-        .controls-card::after {
-            content: ''; position: absolute; right: 2%; bottom: 2%; width: 55%; height: 55%;
-            border-radius: 50%;
-            background: radial-gradient(ellipse 65% 45% at 88% 96%, rgba(168, 85, 247, 0.65) 0%, rgba(126, 34, 206, 0.2) 45%, transparent 75%);
-            pointer-events: none;
+        .controls-card > *:not(.controls-wave) {
+            position: relative; z-index: 2;
+        }
+
+        .controls-wave {
+            position: absolute; right: 0; bottom: 0;
+            width: 56%; height: 68%;
+            pointer-events: none; z-index: 1;
+            overflow: visible;
+        }
+        .controls-wave .wave-aura {
+            transform-origin: 90% 90%;
+            animation: waveAuraPulse 4.2s ease-in-out infinite;
+        }
+        .controls-wave .wave-spark {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: waveSparkle 2.8s ease-in-out infinite;
+        }
+        .controls-wave .wave-rim {
+            stroke-dasharray: 260;
+            stroke-dashoffset: 0;
+            animation: waveRimGlow 4.2s ease-in-out infinite;
+        }
+        @keyframes waveAuraPulse {
+            0%, 100% { opacity: 0.88; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.03); }
+        }
+        @keyframes waveSparkle {
+            0%, 100% { opacity: 0.55; transform: scale(0.75) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1.25) rotate(22deg); }
+        }
+        @keyframes waveRimGlow {
+            0%, 100% { opacity: 0.78; }
+            50% { opacity: 1; }
         }
 
         .bet-input-row {
             display: flex; align-items: center; gap: 10px;
+            padding: 4px;
+            border-radius: 17px;
+            background: linear-gradient(180deg, rgba(16, 12, 28, 0.68), rgba(23, 18, 39, 0.55));
+            border: 1px solid rgba(255, 255, 255, 0.055);
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.42);
         }
         .bet-edge-btn {
-            min-width: 92px; height: 48px; padding: 0 20px; border-radius: 22px;
-            border: none;
-            background: rgba(255, 255, 255, 0.05);
-            color: #e2e8f0; font-size: 15px; font-weight: 500; letter-spacing: 0.4px;
+            min-width: 78px; height: 39px; padding: 0 18px; border-radius: 13px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: linear-gradient(180deg, rgba(58, 49, 84, 0.72) 0%, rgba(41, 34, 62, 0.8) 100%);
+            color: #c2b8de; font-size: 14px; font-weight: 700; letter-spacing: 0.5px;
             cursor: pointer; flex-shrink: 0;
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.04),
-                0 2px 8px rgba(0, 0, 0, 0.25);
-            transition: transform 0.1s, background 0.15s, box-shadow 0.15s;
+                inset 0 1px 0 rgba(255, 255, 255, 0.11),
+                0 2px 6px rgba(0, 0, 0, 0.28);
+            transition: transform 0.12s cubic-bezier(0.2, 1.4, 0.4, 1), background 0.16s, color 0.16s, box-shadow 0.16s;
         }
-        .bet-edge-btn:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 2px 8px rgba(0,0,0,0.35); }
+        .bet-edge-btn:hover { color: #e9e2fb; background: linear-gradient(180deg, rgba(70, 58, 102, 0.8), rgba(48, 39, 74, 0.85)); }
+        .bet-edge-btn:active {
+            transform: scale(0.93);
+            color: #fff;
+            background: linear-gradient(180deg, rgba(84, 64, 130, 0.85), rgba(56, 42, 92, 0.9));
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35), 0 0 12px rgba(168, 85, 247, 0.35);
+        }
         .bet-edge-btn:focus-visible { outline: 2px solid #a855f7; outline-offset: 2px; }
         .bet-val {
-            flex: 1; min-width: 0; text-align: center; font-size: 28px; font-weight: 600;
+            flex: 1; min-width: 0; text-align: center; font-size: 27px; font-weight: 700;
             color: #fff; background: transparent; border: none; outline: none;
-            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
-            letter-spacing: 0.5px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+            letter-spacing: 0.3px;
+            transition: transform 0.16s ease;
         }
-        .quick-bets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .bet-val.bump { animation: betBump 0.26s cubic-bezier(0.2, 1.5, 0.4, 1); }
+        @keyframes betBump {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.14); color: #f3e8ff; text-shadow: 0 0 14px rgba(192, 132, 252, 0.75); }
+            100% { transform: scale(1); }
+        }
+
+        .quick-bets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
         .q-bet {
-            position: relative; height: 50px; border-radius: 22px;
-            border: none;
-            background: rgba(255, 255, 255, 0.05);
-            color: #fff; font-size: 18px; font-weight: 600; cursor: pointer;
-            display: flex; align-items: center; justify-content: center; gap: 6px;
+            position: relative; height: 48px; border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.075);
+            background: linear-gradient(180deg, rgba(48, 40, 70, 0.74) 0%, rgba(30, 24, 48, 0.88) 100%);
+            color: #fff; font-size: 18px; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 5px;
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.04),
-                0 2px 8px rgba(0, 0, 0, 0.22);
-            transition: transform 0.1s, box-shadow 0.18s, background 0.18s;
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                inset 0 -3px 8px rgba(0, 0, 0, 0.25),
+                0 4px 10px rgba(0, 0, 0, 0.28);
+            transition: transform 0.13s cubic-bezier(0.2, 1.4, 0.4, 1), box-shadow 0.2s, background 0.2s, border-color 0.2s;
         }
-        .q-bet:active { transform: scale(0.94); }
+        .q-bet:active { transform: scale(0.93); }
         .q-bet:focus-visible { outline: 2px solid #a855f7; outline-offset: 2px; }
-        .q-bet .star { width: 22px; height: 22px; flex-shrink: 0; color: #ffd04a; }
+        .q-bet .star {
+            width: 21px; height: 21px; flex-shrink: 0;
+            filter: drop-shadow(0 1px 3px rgba(245, 158, 11, 0.45));
+            transition: transform 0.22s ease, filter 0.22s ease;
+        }
+        .q-bet:active .star { transform: scale(1.18) rotate(-10deg); }
+
         .q-bet.active {
-            border: 2px solid #e9d5ff;
+            border: 1.5px solid #eccaff;
             background:
-                linear-gradient(180deg, rgba(168, 85, 247, 0.35) 0%, rgba(126, 34, 206, 0.6) 100%);
+                radial-gradient(ellipse 90% 60% at 50% 15%, rgba(216, 180, 254, 0.28), transparent 65%),
+                linear-gradient(180deg, rgba(162, 82, 246, 0.56) 0%, rgba(115, 34, 206, 0.82) 100%);
             box-shadow:
-                0 0 0 2px rgba(168, 85, 247, 0.25),
-                0 0 24px rgba(168, 85, 247, 0.85),
-                0 0 40px rgba(168, 85, 247, 0.4),
-                inset 0 0 14px rgba(216, 180, 254, 0.5),
-                inset 0 1px 0 rgba(255, 255, 255, 0.15),
-                0 4px 16px rgba(0, 0, 0, 0.3);
+                0 0 16px rgba(168, 85, 247, 0.8),
+                0 0 32px rgba(147, 51, 234, 0.45),
+                inset 0 0 14px rgba(224, 188, 255, 0.45),
+                inset 0 1px 0 rgba(255, 255, 255, 0.55),
+                0 4px 14px rgba(0, 0, 0, 0.35);
+            animation: activeBetPulse 2.6s ease-in-out infinite;
         }
         .q-bet.active::before {
-            content: ''; position: absolute; left: 50%; top: -2px; width: 65%; height: 5px;
-            transform: translateX(-50%); border-radius: 2px;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+            content: ''; position: absolute; left: 50%; top: -2px; width: 72%; height: 4px;
+            transform: translateX(-50%); border-radius: 99px;
+            background: radial-gradient(ellipse at center, #ffffff 0%, rgba(243, 212, 255, 0.9) 35%, transparent 75%);
+            filter: blur(0.4px);
             pointer-events: none;
+            animation: edgeSheenTop 3.2s ease-in-out infinite;
         }
         .q-bet.active::after {
-            content: ''; position: absolute; left: 50%; bottom: -2px; width: 65%; height: 5px;
-            transform: translateX(-50%); border-radius: 2px;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+            content: ''; position: absolute; left: 50%; bottom: -2px; width: 68%; height: 4px;
+            transform: translateX(-50%); border-radius: 99px;
+            background: radial-gradient(ellipse at center, #ffffff 0%, rgba(235, 195, 255, 0.85) 35%, transparent 75%);
+            filter: blur(0.4px);
             pointer-events: none;
+            animation: edgeSheenBottom 3.2s ease-in-out infinite;
         }
-        .q-bet.active .star { color: #fff5c0; }
+        .q-bet.active .star {
+            filter: drop-shadow(0 0 7px rgba(255, 224, 102, 0.75));
+            animation: activeStarGlow 2.4s ease-in-out infinite;
+        }
+        @keyframes activeBetPulse {
+            0%, 100% {
+                box-shadow:
+                    0 0 15px rgba(168, 85, 247, 0.78),
+                    0 0 30px rgba(147, 51, 234, 0.42),
+                    inset 0 0 13px rgba(224, 188, 255, 0.42),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+                    0 4px 14px rgba(0, 0, 0, 0.35);
+            }
+            50% {
+                box-shadow:
+                    0 0 21px rgba(192, 132, 252, 0.96),
+                    0 0 40px rgba(168, 85, 247, 0.58),
+                    inset 0 0 18px rgba(236, 210, 255, 0.58),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+                    0 4px 16px rgba(0, 0, 0, 0.4);
+            }
+        }
+        @keyframes edgeSheenTop {
+            0%, 100% { opacity: 0.85; transform: translateX(-54%) scaleX(0.95); }
+            50% { opacity: 1; transform: translateX(-46%) scaleX(1.06); }
+        }
+        @keyframes edgeSheenBottom {
+            0%, 100% { opacity: 0.75; transform: translateX(-46%) scaleX(0.94); }
+            50% { opacity: 1; transform: translateX(-54%) scaleX(1.06); }
+        }
+        @keyframes activeStarGlow {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.08) rotate(5deg); }
+        }
 
         .diff-box { position: relative; display: flex; align-items: stretch; }
         .diff-trigger {
-            display: flex; align-items: center; gap: 10px;
-            width: 48%; min-height: 56px; padding: 8px 14px 8px 10px;
-            border-radius: 22px; border: none;
-            background: rgba(255, 255, 255, 0.05);
+            display: flex; align-items: center; gap: 11px;
+            width: 48%; min-height: 54px; padding: 7px 14px 7px 11px;
+            border-radius: 17px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: linear-gradient(180deg, rgba(45, 37, 68, 0.76) 0%, rgba(28, 22, 46, 0.88) 100%);
             color: #fff; cursor: pointer; text-align: left;
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.04),
-                0 2px 8px rgba(0, 0, 0, 0.25);
-            transition: filter 0.15s, transform 0.12s, box-shadow 0.15s, background 0.15s;
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                inset 0 -3px 8px rgba(0, 0, 0, 0.26),
+                0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: transform 0.13s cubic-bezier(0.2, 1.4, 0.4, 1), border-color 0.2s, box-shadow 0.2s, background 0.2s;
         }
-        .diff-trigger:active { transform: scale(0.97); background: rgba(255, 255, 255, 0.08); }
+        .diff-trigger:active { transform: scale(0.96); }
+        .diff-box.open .diff-trigger {
+            border-color: rgba(192, 132, 252, 0.55);
+            box-shadow:
+                0 0 16px rgba(168, 85, 247, 0.35),
+                inset 0 1px 0 rgba(255, 255, 255, 0.16),
+                0 4px 14px rgba(0, 0, 0, 0.35);
+        }
+        .diff-trigger.pop .diff-coins { animation: coinBounce 0.38s cubic-bezier(0.2, 1.5, 0.4, 1); }
+        @keyframes coinBounce {
+            0% { transform: translateY(0) scale(1); }
+            45% { transform: translateY(-4px) scale(1.1); }
+            100% { transform: translateY(0) scale(1); }
+        }
         .diff-trigger:focus-visible { outline: 2px solid #a855f7; outline-offset: 2px; }
         .diff-trigger:disabled { opacity: 0.5; cursor: not-allowed; }
         .diff-coins {
             width: 38px; height: 40px; flex-shrink: 0;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 40'%3E%3Cdefs%3E%3CradialGradient id='c1' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23fffbd2'/%3E%3Cstop offset='25%25' stop-color='%23ffe066'/%3E%3Cstop offset='55%25' stop-color='%23ffc02e'/%3E%3Cstop offset='80%25' stop-color='%23e8960c'/%3E%3Cstop offset='100%25' stop-color='%23b66b00'/%3E%3C/radialGradient%3E%3CradialGradient id='c2' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23fff8c8'/%3E%3Cstop offset='25%25' stop-color='%23ffd850'/%3E%3Cstop offset='55%25' stop-color='%23ffb820'/%3E%3Cstop offset='80%25' stop-color='%23e0880c'/%3E%3Cstop offset='100%25' stop-color='%23a85800'/%3E%3C/radialGradient%3E%3CradialGradient id='c3' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23fff5b8'/%3E%3Cstop offset='25%25' stop-color='%23ffd040'/%3E%3Cstop offset='55%25' stop-color='%23ffb010'/%3E%3Cstop offset='80%25' stop-color='%23d88008'/%3E%3Cstop offset='100%25' stop-color='%23a05000'/%3E%3C/radialGradient%3E%3CradialGradient id='c4' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23fff2a8'/%3E%3Cstop offset='25%25' stop-color='%23ffc830'/%3E%3Cstop offset='55%25' stop-color='%23ffa800'/%3E%3Cstop offset='80%25' stop-color='%23d07808'/%3E%3Cstop offset='100%25' stop-color='%23984800'/%3E%3C/radialGradient%3E%3CradialGradient id='c5' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23fff098'/%3E%3Cstop offset='25%25' stop-color='%23ffc020'/%3E%3Cstop offset='55%25' stop-color='%23ffa000'/%3E%3Cstop offset='80%25' stop-color='%23c87008'/%3E%3Cstop offset='100%25' stop-color='%23904000'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='23' cy='34' rx='14' ry='4.5' fill='url(%23c5)'/%3E%3Cellipse cx='15' cy='30.5' rx='13.5' ry='4.5' fill='url(%23c4)'/%3E%3Cellipse cx='22' cy='27' rx='13' ry='4.5' fill='url(%23c3)'/%3E%3Cellipse cx='14' cy='23.5' rx='12.5' ry='4.5' fill='url(%23c2)'/%3E%3Cellipse cx='20' cy='19' rx='12' ry='4.5' fill='url(%23c1)' transform='rotate(-6 20 19)'/%3E%3Cpath d='M9 27 Q19 22 29 27' stroke='%23a86000' stroke-width='1.5' fill='none' opacity='0.4'/%3E%3Cpath d='M9 30.5 Q19 25.5 29 30.5' stroke='%23a86000' stroke-width='1.5' fill='none' opacity='0.3'/%3E%3Cpath d='M9 34 Q19 29 29 34' stroke='%23a86000' stroke-width='1.5' fill='none' opacity='0.3'/%3E%3Cellipse cx='20' cy='19' rx='12' ry='4.5' stroke='%23ffeb80' stroke-width='1' fill='none' opacity='0.6' transform='rotate(-6 20 19)'/%3E%3C/svg%3E");
-            background-size: cover; background-position: center; background-repeat: no-repeat;
-            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+            display: flex; align-items: center; justify-content: center;
+            filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.4));
+            transition: transform 0.2s ease;
         }
+        .diff-coins svg { width: 38px; height: 40px; display: block; }
         .diff-trigger-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
-        .diff-trigger-lbl { font-size: 9.5px; color: #b8aed8; font-weight: 500; letter-spacing: 0.2px; }
+        .diff-trigger-lbl { font-size: 11px; color: #b4a9d4; font-weight: 500; letter-spacing: 0.15px; }
         .diff-trigger-val {
-            font-size: 15.5px; font-weight: 600; color: #fff;
-            display: flex; align-items: center; gap: 12px; margin-top: 3px;
+            font-size: 15.5px; font-weight: 700; color: #fff;
+            display: flex; align-items: center; gap: 10px; margin-top: 2px;
         }
         .diff-trigger-val .chev {
             width: 14px; height: 14px; flex-shrink: 0;
-            color: #e8e2f5;
-            transition: transform 0.2s ease;
+            color: #b794ff;
+            transition: transform 0.22s cubic-bezier(0.2, 1.3, 0.4, 1), color 0.2s;
         }
-        .diff-box.open .diff-trigger-val .chev { transform: rotate(180deg); }
+        .diff-box.open .diff-trigger-val .chev { transform: rotate(180deg); color: #e2c8ff; }
+
         .diff-tabs {
             display: none; position: absolute; z-index: 30;
-            bottom: calc(100% + 6px); top: auto; left: 0; width: 100%;
-            grid-template-columns: repeat(4, 1fr); gap: 4px;
-            background: rgba(18, 14, 30, 0.98);
-            padding: 5px; border-radius: 14px;
-            border: 1px solid rgba(176, 138, 255, 0.25);
-            box-shadow: 0 14px 32px rgba(0,0,0,0.6);
-            animation: dropIn 0.18s ease;
+            bottom: calc(100% + 7px); top: auto; left: 0; width: 100%;
+            grid-template-columns: repeat(4, 1fr); gap: 5px;
+            background: rgba(20, 15, 34, 0.98);
+            padding: 6px; border-radius: 16px;
+            border: 1px solid rgba(192, 148, 255, 0.3);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), 0 0 24px rgba(139, 92, 246, 0.2);
+            animation: dropIn 0.2s cubic-bezier(0.2, 1.3, 0.4, 1);
         }
-        @keyframes dropIn { from { transform: translateY(6px); } to { transform: translateY(0); } }
+        @keyframes dropIn {
+            from { opacity: 0; transform: translateY(8px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
         .diff-box.open .diff-tabs { display: grid; }
         .diff-btn {
-            padding: 9px 2px; border-radius: 10px; border: none; background: transparent;
-            color: #b8bed4; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: 0.15s;
+            padding: 9px 2px; border-radius: 11px; border: 1px solid transparent; background: transparent;
+            color: #b8bed4; font-size: 11.5px; font-weight: 700; cursor: pointer;
+            transition: background 0.18s, color 0.18s, transform 0.12s, box-shadow 0.18s;
         }
+        .diff-btn:active { transform: scale(0.94); }
         .diff-btn.active {
-            background: linear-gradient(180deg, #a855f7, #6d28d9);
-            color: #fff; box-shadow: 0 0 12px rgba(139, 92, 246, 0.5);
+            background: linear-gradient(180deg, #b36ef9, #742be0);
+            border-color: rgba(233, 213, 255, 0.45);
+            color: #fff; box-shadow: 0 0 14px rgba(139, 92, 246, 0.55);
         }
         .diff-btn:disabled, .q-bet:disabled, .bet-edge-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
@@ -893,11 +982,11 @@
             animation: modalIn 0.22s cubic-bezier(0.2, 1.2, 0.4, 1);
         }
         @keyframes modalIn { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
-        .modal-title { font-size: 17px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+        .modal-title { font-size: 17px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
         .close-x {
             width: 30px; height: 30px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);
             background: rgba(255,255,255,0.05); color: #b9aed4; font-size: 15px; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
         .close-x:active { transform: scale(0.92); }
         .pack-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -943,6 +1032,50 @@
         .stat-box small { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
         .stat-box b { font-size: 16px; color: #fff; }
 
+        /* Админ: список игроков и карточка игрока */
+        .adm-users-list {
+            display: flex; flex-direction: column; gap: 6px;
+            max-height: 290px; overflow-y: auto; padding-right: 2px;
+        }
+        .adm-user-row {
+            width: 100%; border: 1px solid rgba(182, 138, 255, 0.16);
+            background: rgba(16, 12, 28, 0.82); border-radius: 13px;
+            padding: 9px 11px; color: #fff; cursor: pointer; text-align: left;
+            display: flex; align-items: center; gap: 10px;
+            transition: transform 0.12s, border-color 0.15s, background 0.15s;
+        }
+        .adm-user-row:active { transform: scale(0.98); background: rgba(45, 34, 74, 0.9); border-color: rgba(192, 132, 252, 0.5); }
+        .adm-u-ava {
+            width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+            background: linear-gradient(135deg, #a855f7, #6d28d9);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; font-weight: 800; color: #fff;
+        }
+        .adm-u-info { flex: 1; min-width: 0; }
+        .adm-u-name { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .adm-u-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .adm-u-bal { font-size: 13.5px; font-weight: 800; color: #ffd04a; flex-shrink: 0; }
+        .adm-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .adm-act-btn {
+            height: 44px; border-radius: 12px; border: 1px solid transparent;
+            font-size: 14px; font-weight: 800; color: #fff; cursor: pointer;
+            transition: transform 0.12s, filter 0.15s;
+        }
+        .adm-act-btn:active { transform: scale(0.96); }
+        .adm-act-btn.give {
+            background: linear-gradient(180deg, #3ee27a, #1ca652);
+            color: #03210e; border-color: rgba(167, 243, 208, 0.6);
+        }
+        .adm-act-btn.take {
+            background: linear-gradient(180deg, #ff6b6b, #dc2626);
+            border-color: rgba(254, 202, 202, 0.45);
+        }
+        .adm-back-btn {
+            background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+            color: #d8cfff; font-size: 12px; font-weight: 700; padding: 5px 10px;
+            border-radius: 9px; cursor: pointer;
+        }
+
         .confetti, .coin, .dust { position: absolute; pointer-events: none; z-index: 24; }
         .confetti { width: 10px; height: 14px; border-radius: 2px; top: -16px; animation: confettiFall 1.25s cubic-bezier(0.2, 0.6, 0.5, 1) forwards; }
         @keyframes confettiFall { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), 110vh) rotate(var(--rot)); opacity: 0.15; } }
@@ -955,41 +1088,36 @@
             background: linear-gradient(180deg, #ff9a4d, #ff4d4f);
             border-color: rgba(255, 170, 150, 0.55);
         }
-        .balance-chip.bump { animation: balanceBump 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
-        @keyframes balanceBump { 0% { transform: scale(1); } 40% { transform: scale(1.14); } 100% { transform: scale(1); } }
+        @keyframes balanceBump { 0% { transform: scale(1); } 40% { transform: scale(1.1); } 100% { transform: scale(1); } }
 
         @media (max-width: 739px) { .controls-card.is-playing .diff-box { display: none; } }
         @media (max-width: 360px) {
-            #chickenScreen .header { padding-left: 9px; padding-right: 9px; }
-            .brand-card { padding: 0 6px; gap: 3px; }
-            .brand-side { width: 40px; height: 40px; border-radius: 13px; }
-            .brand-logo { width: 36px; height: 36px; }
-            .brand-logo img { width: 80px; height: 80px; left: -30px; top: -8px; }
-            .brand-title { font-size: 16px; }
-            .brand-sub { font-size: 9.5px; }
-            .balance-chip { height: 30px; padding: 0 6px; font-size: 11.5px; }
-            .live-pill { padding: 0 9px; font-size: 10.5px; }
-            .live-win-pill { font-size: 10.5px; }
-            .bet-edge-btn { min-width: 70px; font-size: 12.5px; }
+            #chickenScreen .header { padding-left: 8px; padding-right: 8px; }
+            .top-wallet-bar { height: 56px; padding: 0 8px 0 11px; gap: 9px; }
+            .wallet-ico { width: 28px; height: 28px; }
+            .wallet-ico svg { width: 26px; height: 26px; }
+            .wallet-bal-val { font-size: 17px; }
+            .topup-pill-btn { height: 38px; padding: 0 12px; font-size: 13px; }
+            .bet-edge-btn { min-width: 66px; padding: 0 12px; font-size: 12.5px; }
             .bet-val { font-size: 24px; }
-            .controls-card { padding: 10px 9px 11px; }
+            .controls-card { padding: 14px 13px 13px; }
             .action-row, .auto-btn, #chickenScreen .play-btn, .cashout-btn { height: 58px; }
             #chickenScreen .play-btn { font-size: 20px; }
             .cr-bottom-nav { margin: 0 9px 4px; }
             .cr-nav-item { font-size: 9.5px; }
         }
         @media (max-height: 720px) {
-            #chickenScreen .header { padding-top: calc(5px + env(safe-area-inset-top)); gap: 7px; }
-            .brand-card { height: 64px; border-radius: 22px; }
-            .brand-title { font-size: 17px; }
-            .live-pill, .chart-btn { height: 40px; }
-            .chart-btn { border-radius: 14px; }
+            #chickenScreen .header { padding-top: calc(5px + env(safe-area-inset-top)); padding-bottom: 4px; }
+            .top-wallet-bar { height: 54px; border-radius: 22px; }
+            .topup-pill-btn { height: 36px; padding: 0 13px; font-size: 13px; }
+            .wallet-bal-val { font-size: 18px; }
             .controls-wrap { padding: 0 9px 6px; gap: 7px; margin-top: -10px; }
-            .controls-card { padding: 10px 11px 11px; gap: 7px; border-radius: 24px; }
-            .bet-edge-btn { height: 40px; min-width: 78px; }
-            .bet-val { font-size: 25px; }
-            .q-bet { height: 39px; }
-            .diff-trigger { min-height: 46px; }
+            .controls-card { padding: 13px 14px 13px; gap: 8px; border-radius: 24px; }
+            .controls-card::before { inset: 7px; border-radius: 18px; }
+            .bet-edge-btn { height: 36px; min-width: 72px; }
+            .bet-val { font-size: 24px; }
+            .q-bet { height: 41px; border-radius: 14px; }
+            .diff-trigger { min-height: 48px; border-radius: 15px; }
             .action-row, .auto-btn, #chickenScreen .play-btn, .cashout-btn { height: 56px; }
             .cr-bottom-nav { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); margin: 0 12px 4px; }
             .cr-nav-item { font-size: 10px; }
@@ -1001,13 +1129,57 @@
             .cr-bottom-nav { margin-bottom: 8px; }
             .diff-tabs { width: 70%; }
         }
-
     </style>
 </head>
 <body>
 <!-- ================= CHICKEN ROAD ================= -->
 <div id="chickenScreen" class="game-screen">
     <div class="app">
+        <header class="header">
+            <div class="top-wallet-bar" id="topWalletBar">
+                <div class="wallet-ico" aria-hidden="true">
+                    <svg viewBox="0 0 36 36">
+                        <defs>
+                            <linearGradient id="walBody" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#c084fc"/>
+                                <stop offset="55%" stop-color="#9333ea"/>
+                                <stop offset="100%" stop-color="#6d28d9"/>
+                            </linearGradient>
+                            <linearGradient id="walFlap" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#e9d5ff"/>
+                                <stop offset="100%" stop-color="#a855f7"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M7 9.5 C7 7 9.2 5.5 11.8 5.5 H24.5 C26.4 5.5 28 7 28 8.8 V11 H9.5 C8.1 11 7 10.3 7 9.5 Z" fill="url(#walFlap)"/>
+                        <rect x="5" y="9.5" width="25" height="20" rx="5.5" fill="url(#walBody)" stroke="#e9d5ff" stroke-opacity="0.45" stroke-width="1"/>
+                        <path d="M21 16 H31 C31.8 16 32.5 16.7 32.5 17.5 V22.5 C32.5 23.3 31.8 24 31 24 H21 C18.8 24 17 22.2 17 20 C17 17.8 18.8 16 21 16 Z" fill="#c084fc" stroke="#f3e8ff" stroke-opacity="0.55" stroke-width="0.9"/>
+                        <circle cx="21.5" cy="20" r="2" fill="#2e1065"/>
+                    </svg>
+                </div>
+                <div class="wallet-sep" aria-hidden="true"></div>
+                <div class="wallet-bal-info">
+                    <div class="wallet-bal-lbl">Баланс</div>
+                    <div class="wallet-bal-val">
+                        <span id="balanceVal">0</span>
+                        <svg class="bal-star" viewBox="0 0 24 24" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="balStarG" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#fff099"/>
+                                    <stop offset="55%" stop-color="#ffc836"/>
+                                    <stop offset="100%" stop-color="#e58808"/>
+                                </linearGradient>
+                            </defs>
+                            <path fill="url(#balStarG)" stroke="#fff4b8" stroke-width="0.6" stroke-linejoin="round" d="M12 2.4l2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 16.7 6.4 19.6l1.1-6.2L3 9l6.3-.9z"/>
+                        </svg>
+                    </div>
+                </div>
+                <button class="topup-pill-btn" id="topUpBtn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                    <span>Пополнить</span>
+                </button>
+            </div>
+        </header>
+
         <main class="arena">
             <div class="arena-stars" aria-hidden="true">
                 <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span>
@@ -1044,23 +1216,83 @@
 
         <section class="controls-wrap">
             <div class="controls-card">
+                <svg class="controls-wave" viewBox="0 0 260 140" preserveAspectRatio="none" aria-hidden="true">
+                    <defs>
+                        <radialGradient id="waveGlowGrad" cx="84%" cy="88%" r="72%">
+                            <stop offset="0%" stop-color="#a855f7" stop-opacity="0.72"/>
+                            <stop offset="48%" stop-color="#7c3aed" stop-opacity="0.34"/>
+                            <stop offset="100%" stop-color="#4c1d95" stop-opacity="0"/>
+                        </radialGradient>
+                        <linearGradient id="waveRibbonGrad" x1="15%" y1="100%" x2="95%" y2="25%">
+                            <stop offset="0%" stop-color="#6d28d9" stop-opacity="0"/>
+                            <stop offset="35%" stop-color="#8b5cf6" stop-opacity="0.32"/>
+                            <stop offset="78%" stop-color="#a855f7" stop-opacity="0.62"/>
+                            <stop offset="100%" stop-color="#c084fc" stop-opacity="0.8"/>
+                        </linearGradient>
+                        <linearGradient id="waveRimGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#c084fc" stop-opacity="0"/>
+                            <stop offset="35%" stop-color="#e9d5ff" stop-opacity="0.65"/>
+                            <stop offset="68%" stop-color="#ffffff" stop-opacity="0.9"/>
+                            <stop offset="100%" stop-color="#c084fc" stop-opacity="0.1"/>
+                        </linearGradient>
+                        <radialGradient id="waveSparkGrad" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+                            <stop offset="35%" stop-color="#e9d5ff" stop-opacity="0.8"/>
+                            <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <path class="wave-aura" d="M 35 140 C 125 138, 195 92, 260 22 L 260 140 Z" fill="url(#waveGlowGrad)"/>
+                    <path d="M 88 140 C 148 134, 212 96, 260 36 L 260 140 Z" fill="url(#waveRibbonGrad)"/>
+                    <path class="wave-rim" d="M 92 140 C 152 132, 212 95, 258 40" fill="none" stroke="url(#waveRimGrad)" stroke-width="1.8" stroke-linecap="round"/>
+                    <g class="wave-spark" transform="translate(174, 114)">
+                        <circle r="7" fill="url(#waveSparkGrad)"/>
+                        <path d="M 0 -5 L 1.1 -1.1 L 5 0 L 1.1 1.1 L 0 5 L -1.1 1.1 L -5 0 L -1.1 -1.1 Z" fill="#ffffff" opacity="0.92"/>
+                    </g>
+                </svg>
+
                 <div class="bet-input-row">
                     <button class="bet-edge-btn" id="minBetBtn">MIN</button>
                     <input type="number" class="bet-val" id="betInput" value="5" min="1" inputmode="numeric">
                     <button class="bet-edge-btn" id="maxBetBtn">MAX</button>
                 </div>
                 <div class="quick-bets">
-                    <button class="q-bet" data-bet="2">2 <svg class="star" viewBox="0 0 24 24" fill="#ffd04a"><path d="M12 2l2.4 7.4 8 1.2-5.8 5.6 1.4 8.1L12 18l-6.6 3.5 1.4-8.1L2 10.6l8-1.2z"/></svg></button>
-                    <button class="q-bet active" data-bet="5">5 <svg class="star" viewBox="0 0 24 24" fill="#ffd04a"><path d="M12 2l2.4 7.4 8 1.2-5.8 5.6 1.4 8.1L12 18l-6.6 3.5 1.4-8.1L2 10.6l8-1.2z"/></svg></button>
-                    <button class="q-bet" data-bet="10">10 <svg class="star" viewBox="0 0 24 24" fill="#ffd04a"><path d="M12 2l2.4 7.4 8 1.2-5.8 5.6 1.4 8.1L12 18l-6.6 3.5 1.4-8.1L2 10.6l8-1.2z"/></svg></button>
-                    <button class="q-bet" data-bet="25">25 <svg class="star" viewBox="0 0 24 24" fill="#ffd04a"><path d="M12 2l2.4 7.4 8 1.2-5.8 5.6 1.4 8.1L12 18l-6.6 3.5 1.4-8.1L2 10.6l8-1.2z"/></svg></button>
+                    <button class="q-bet" data-bet="2">2 <svg class="star" viewBox="0 0 24 24"><defs><linearGradient id="sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe773"/><stop offset="55%" stop-color="#ffc32b"/><stop offset="100%" stop-color="#e58808"/></linearGradient></defs><path fill="url(#sg1)" stroke="#ffef9e" stroke-width="0.6" stroke-linejoin="round" d="M12 2.4l2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 16.7 6.4 19.6l1.1-6.2L3 9l6.3-.9z"/></svg></button>
+                    <button class="q-bet active" data-bet="5">5 <svg class="star" viewBox="0 0 24 24"><defs><linearGradient id="sg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff099"/><stop offset="55%" stop-color="#ffc836"/><stop offset="100%" stop-color="#e58808"/></linearGradient></defs><path fill="url(#sg2)" stroke="#fff4b8" stroke-width="0.6" stroke-linejoin="round" d="M12 2.4l2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 16.7 6.4 19.6l1.1-6.2L3 9l6.3-.9z"/></svg></button>
+                    <button class="q-bet" data-bet="10">10 <svg class="star" viewBox="0 0 24 24"><defs><linearGradient id="sg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe773"/><stop offset="55%" stop-color="#ffc32b"/><stop offset="100%" stop-color="#e58808"/></linearGradient></defs><path fill="url(#sg3)" stroke="#ffef9e" stroke-width="0.6" stroke-linejoin="round" d="M12 2.4l2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 16.7 6.4 19.6l1.1-6.2L3 9l6.3-.9z"/></svg></button>
+                    <button class="q-bet" data-bet="25">25 <svg class="star" viewBox="0 0 24 24"><defs><linearGradient id="sg4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe773"/><stop offset="55%" stop-color="#ffc32b"/><stop offset="100%" stop-color="#e58808"/></linearGradient></defs><path fill="url(#sg4)" stroke="#ffef9e" stroke-width="0.6" stroke-linejoin="round" d="M12 2.4l2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 16.7 6.4 19.6l1.1-6.2L3 9l6.3-.9z"/></svg></button>
                 </div>
                 <div class="diff-box" id="diffBox">
                     <button class="diff-trigger" id="diffTrigger" type="button">
-                        <span class="diff-coins" aria-hidden="true"></span>
+                        <span class="diff-coins" aria-hidden="true">
+                            <svg viewBox="0 0 40 42">
+                                <defs>
+                                    <linearGradient id="coinTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#fff49c"/>
+                                        <stop offset="45%" stop-color="#ffc933"/>
+                                        <stop offset="100%" stop-color="#e58506"/>
+                                    </linearGradient>
+                                    <linearGradient id="coinSide" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#b85d00"/>
+                                        <stop offset="35%" stop-color="#f59e0b"/>
+                                        <stop offset="70%" stop-color="#ffd54f"/>
+                                        <stop offset="100%" stop-color="#9e4d00"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M8 31.5 v3.2 a12 4.6 0 0 0 24 0 v-3.2 z" fill="url(#coinSide)"/>
+                                <ellipse cx="20" cy="31.5" rx="12" ry="4.6" fill="url(#coinTop)" stroke="#ffe57f" stroke-width="0.8"/>
+                                <path d="M6 25.5 v3.2 a12 4.6 0 0 0 24 0 v-3.2 z" fill="url(#coinSide)"/>
+                                <ellipse cx="18" cy="25.5" rx="12" ry="4.6" fill="url(#coinTop)" stroke="#ffe57f" stroke-width="0.8"/>
+                                <path d="M9 19.5 v3.2 a12 4.6 0 0 0 24 0 v-3.2 z" fill="url(#coinSide)"/>
+                                <ellipse cx="21" cy="19.5" rx="12" ry="4.6" fill="url(#coinTop)" stroke="#ffe57f" stroke-width="0.8"/>
+                                <path d="M7 11.5 v3.4 a12.2 5.2 0 0 0 24.4 0 v-3.4 z" fill="url(#coinSide)"/>
+                                <ellipse cx="19.2" cy="11.5" rx="12.2" ry="5.2" fill="url(#coinTop)" stroke="#fff3a8" stroke-width="1"/>
+                                <ellipse cx="19.2" cy="11.5" rx="8.6" ry="3.2" fill="none" stroke="#c97204" stroke-width="0.8" opacity="0.55"/>
+                                <circle cx="15" cy="10.2" r="1.4" fill="#ffffff" opacity="0.75"/>
+                            </svg>
+                        </span>
                         <span class="diff-trigger-text">
                             <span class="diff-trigger-lbl">Сложность</span>
-                            <span class="diff-trigger-val"><span id="diffCurrentLabel">Medium</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+                            <span class="diff-trigger-val"><span id="diffCurrentLabel">Medium</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
                         </span>
                     </button>
                     <div class="diff-tabs" id="diffTabs">
@@ -1115,23 +1347,31 @@
         <div class="home-indicator" aria-hidden="true"></div>
     </div>
 
+    <!-- Отдельное окно пополнения по кнопке "+ Пополнить" -->
+    <div class="modal-bg" id="depositModal">
+        <div class="modal-card">
+            <div class="modal-title"><span>⭐ Пополнить баланс</span><button class="close-x" onclick="closeModals()">✕</button></div>
+            <div class="modal-balance">Текущий баланс: <b><span id="depositBalanceVal">0</span> ⭐</b></div>
+            <div style="font-size:12px; color:var(--muted);">Выберите сумму пополнения Stars ⭐:</div>
+            <div class="pack-grid">
+                <button class="pack-btn" onclick="buyStars(1)">+ 1 ⭐ (тест)</button>
+                <button class="pack-btn" onclick="buyStars(10)">+ 10 ⭐</button>
+                <button class="pack-btn" onclick="buyStars(50)">+ 50 ⭐</button>
+                <button class="pack-btn" onclick="buyStars(100)">+ 100 ⭐</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Бонусы: ТОЛЬКО кэшбэк -->
     <div class="modal-bg" id="topUpModal">
         <div class="modal-card">
-            <div class="modal-title"><span>🎁 Бонусы и пополнение</span><button class="close-x" onclick="closeModals()">✕</button></div>
-            <div class="modal-balance">Баланс: <b><span id="balanceVal">0</span> ⭐</b></div>
+            <div class="modal-title"><span>🎁 Бонусы</span><button class="close-x" onclick="closeModals()">✕</button></div>
             <div style="background:rgba(139,92,246,0.16); border:1px solid rgba(182,138,255,0.3); border-radius:12px; padding:12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
                 <div>
                     <div style="font-size:13px; font-weight:800; color:#fff;">🎁 Кэшбэк 10%</div>
                     <div style="font-size:11px; color:var(--muted);" id="cashbackInfo">Раз в 24 часа от проигрышей</div>
                 </div>
                 <button class="pack-btn" id="claimCashbackBtn" style="padding:8px 12px; font-size:12px; border-color:rgba(62,226,122,0.5);">Забрать</button>
-            </div>
-            <div style="font-size:12px; color:var(--muted);">Пополнить баланс Stars ⭐:</div>
-            <div class="pack-grid">
-                <button class="pack-btn" onclick="buyStars(1)">+ 1 ⭐ (тест)</button>
-                <button class="pack-btn" onclick="buyStars(10)">+ 10 ⭐</button>
-                <button class="pack-btn" onclick="buyStars(50)">+ 50 ⭐</button>
-                <button class="pack-btn" onclick="buyStars(100)">+ 100 ⭐</button>
             </div>
         </div>
     </div>
@@ -1191,13 +1431,14 @@
 
     <div class="modal-bg" id="topModal">
         <div class="modal-card">
-            <div class="modal-title"><span>🏆 Последние выигрыши</span><button class="close-x" onclick="closeModals()">✕</button></div>
+            <div class="modal-title"><span>🏆 Топ выигрышей</span><button class="close-x" onclick="closeModals()">✕</button></div>
             <div style="display:flex; flex-direction:column; gap:6px;" id="topListBox">
                 <div class="top-row" style="justify-content:center; color:var(--muted);">Пока нет выигрышей</div>
             </div>
         </div>
     </div>
 
+    <!-- Статистика: без кнопки "Правила игры" -->
     <div class="modal-bg" id="statsModal">
         <div class="modal-card">
             <div class="modal-title"><span>📊 Статистика за всё время</span><button class="close-x" onclick="closeModals()">✕</button></div>
@@ -1205,7 +1446,6 @@
                 <div class="stat-box"><small>Выиграно всего</small><b id="stTotalWon" style="color:#3ee27a;">0 ⭐</b></div>
                 <div class="stat-box"><small>Проиграно всего</small><b id="stTotalLost" style="color:#ff6b6b;">0 ⭐</b></div>
             </div>
-            <button class="pack-btn" style="border-color:rgba(182,138,255,0.35);" onclick="closeModals(); document.getElementById('howModal').classList.add('open');">📄 Правила игры</button>
         </div>
     </div>
 
@@ -1217,21 +1457,53 @@
                 <button class="close-x" onclick="closeModals()">✕</button>
             </div>
             <div class="menu-row"><span>🔊 Sound</span><button class="switch on" id="soundSwitch"></button></div>
-            <div class="menu-row"><span>🎵 Music</span><button class="switch" id="musicSwitch"></button></div>
+            <div class="menu-row"><span>🎵 Music</span><button class="switch on" id="musicSwitch"></button></div>
             <div class="menu-divider"></div>
             <button class="menu-link" id="howToBtn">📄 Game rules</button>
             <button class="menu-link" id="adminOpenBtn" style="display:none; color: var(--gold);">👑 Админка</button>
         </div>
     </div>
 
+    <!-- Админ: список всех игроков -->
     <div class="modal-bg" id="adminModal">
-        <div class="modal-card">
+        <div class="modal-card" style="max-width: 400px;">
             <div class="modal-title"><span>👑 Админ-панель</span><button class="close-x" onclick="closeModals()">✕</button></div>
             <div id="adminStatsBox" style="font-size:13px; color:#d8ddf0; background:#151126; padding:10px; border-radius:10px; line-height:1.6;">Загрузка статистики...</div>
-            <div style="font-size:12px; color:var(--muted);">Выдать или списать звёзды (например: 50 или -50):</div>
-            <input type="text" class="auto-select" id="admTargetUser" placeholder="@username игрока">
-            <input type="number" class="auto-select" id="admGiveAmount" placeholder="Сумма ⭐ (например: 100)">
-            <button class="play-btn" style="height:46px; font-size:15px;" id="admGiveBtn">Выполнить</button>
+            <input type="text" class="auto-select" id="admSearchInput" placeholder="Поиск игрока по имени или @username...">
+            <div style="font-size:12px; color:var(--muted);">Все игроки (нажмите на игрока):</div>
+            <div class="adm-users-list" id="adminUsersList">
+                <div class="top-row" style="justify-content:center; color:var(--muted);">Загрузка списка игроков...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Админ: карточка выбранного игрока -->
+    <div class="modal-bg" id="adminPlayerModal">
+        <div class="modal-card" style="max-width: 390px;">
+            <div class="modal-title">
+                <button class="adm-back-btn" id="admBackToListBtn" type="button">← Игроки</button>
+                <span id="admPlayerTitle" style="flex:1; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Игрок</span>
+                <button class="close-x" onclick="closeModals()">✕</button>
+            </div>
+            <div style="font-size:12px; color:var(--muted); text-align:center;" id="admPlayerSub">@username</div>
+            <div class="stats-grid">
+                <div class="stat-box"><small>Баланс сейчас</small><b id="admPBalance" style="color:#ffd04a;">0 ⭐</b></div>
+                <div class="stat-box"><small>Депнул своих ⭐</small><b id="admPDonated" style="color:#c084fc;">0 ⭐</b></div>
+                <div class="stat-box"><small>Выиграно всего</small><b id="admPWon" style="color:#3ee27a;">0 ⭐</b></div>
+                <div class="stat-box"><small>Проиграно всего</small><b id="admPLost" style="color:#ff6b6b;">0 ⭐</b></div>
+            </div>
+            <div style="font-size:12px; color:var(--muted);">Изменить баланс ⭐:</div>
+            <input type="number" class="auto-select" id="admPlayerAmount" placeholder="Введите сумму ⭐ (например: 50)" min="1" inputmode="numeric">
+            <div class="quick-bets">
+                <button class="q-bet adm-q" data-adm-amt="10">10</button>
+                <button class="q-bet adm-q" data-adm-amt="50">50</button>
+                <button class="q-bet adm-q" data-adm-amt="100">100</button>
+                <button class="q-bet adm-q" data-adm-amt="500">500</button>
+            </div>
+            <div class="adm-actions-row">
+                <button class="adm-act-btn give" id="admPlayerGiveBtn" type="button">+ Выдать ⭐</button>
+                <button class="adm-act-btn take" id="admPlayerTakeBtn" type="button">− Забрать ⭐</button>
+            </div>
         </div>
     </div>
 </div>
@@ -1251,17 +1523,65 @@ const DIFFICULTIES = {
     hardcore: { label: 'Hardcore', chanceText: 'Риск огня: 36%', mults: [1.44, 2.15, 3.25, 4.90, 7.50, 11.6, 18.2, 29.0] }
 };
 
+/* ================= МУЗЫКАЛЬНЫЙ ПЛЕЙЛИСТ (5 ТРЕКОВ ПО КРУГУ) =================
+   Положите 5 mp3-файлов рядом с index.html с именами music1.mp3 .. music5.mp3
+   (или замените пути ниже на прямые ссылки на ваши 5 песен). */
+const MUSIC_PLAYLIST = [
+    'music1.mp3',
+    'music2.mp3',
+    'music3.mp3',
+    'music4.mp3',
+    'music5.mp3'
+];
+let musicOn = true;
+let musicTrackIdx = 0;
+let musicFailCount = 0;
+const bgMusic = new Audio();
+bgMusic.volume = 0.38;
+bgMusic.preload = 'auto';
+
+function playCurrentTrack() {
+    if (!musicOn || !MUSIC_PLAYLIST.length) return;
+    const src = MUSIC_PLAYLIST[musicTrackIdx % MUSIC_PLAYLIST.length];
+    if (!bgMusic.src || !bgMusic.src.endsWith(src)) {
+        bgMusic.src = src;
+    }
+    bgMusic.play().catch(() => {});
+}
+bgMusic.addEventListener('ended', () => {
+    musicFailCount = 0;
+    musicTrackIdx = (musicTrackIdx + 1) % MUSIC_PLAYLIST.length;
+    playCurrentTrack();
+});
+bgMusic.addEventListener('error', () => {
+    musicFailCount++;
+    if (musicFailCount < MUSIC_PLAYLIST.length && musicOn) {
+        musicTrackIdx = (musicTrackIdx + 1) % MUSIC_PLAYLIST.length;
+        bgMusic.src = MUSIC_PLAYLIST[musicTrackIdx];
+        bgMusic.play().catch(() => {});
+    }
+});
+function unlockMusicOnce() {
+    if (musicOn && bgMusic.paused && musicFailCount < MUSIC_PLAYLIST.length) {
+        playCurrentTrack();
+    }
+}
+document.addEventListener('pointerdown', unlockMusicOnce, { once: true });
+
 let balance = 0, currentDiff = 'medium', gameActive = false, currentGameId = null;
 let currentStep = 0, currentBet = 5, isBusy = false, soundOn = true;
 let autoRunning = false, autoLeft = 0, autoTarget = 2, cfgAutoRounds = 25, cfgAutoStep = 2, lastOutcome = null;
 let playLockedUntil = 0;
 let allTimeWon = 0, allTimeLost = 0;
 let realLiveWins = [], liveIdx = 0;
+let adminUsersCache = [], selectedAdminPlayer = null;
 
 const roadTrack = document.getElementById('roadTrack');
 const roadViewport = document.getElementById('roadViewport');
 const chicken = document.getElementById('chicken');
 const balanceEl = document.getElementById('balanceVal');
+const depositBalanceEl = document.getElementById('depositBalanceVal');
+const topWalletBar = document.getElementById('topWalletBar');
 const betInput = document.getElementById('betInput');
 const actionRow = document.getElementById('actionRow');
 const resultBanner = document.getElementById('resultBanner');
@@ -1269,6 +1589,24 @@ const winPop = document.getElementById('winPop');
 const winPopSum = document.getElementById('winPopSum');
 const diffBox = document.getElementById('diffBox');
 const diffTrigger = document.getElementById('diffTrigger');
+
+function formatStars(n) {
+    const num = Number(n) || 0;
+    return Number.isInteger(num)
+        ? num.toLocaleString('ru-RU')
+        : (+num.toFixed(2)).toLocaleString('ru-RU');
+}
+function updateBalanceUI(newBal, animate = false) {
+    balance = Number(newBal) || 0;
+    const formatted = formatStars(balance);
+    if (balanceEl) balanceEl.textContent = formatted;
+    if (depositBalanceEl) depositBalanceEl.textContent = formatted;
+    if (animate && topWalletBar) {
+        topWalletBar.classList.remove('bump');
+        void topWalletBar.offsetWidth;
+        topWalletBar.classList.add('bump');
+    }
+}
 
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
 let audioCtx = null, masterGain = null;
@@ -1294,7 +1632,6 @@ function sfxStart() { [392, 523, 659].forEach((f, i) => tone(f, 0.1, 'triangle',
 function sfxStep(step) { const b = 460 + Math.min(step, 12) * 34; tone(b, 0.07, 'triangle', 0.055); tone(b * 1.5, 0.09, 'sine', 0.04, 0.05); }
 function sfxWin() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, 'triangle', 0.065, i * 0.085)); }
 function sfxLoss() { [330, 294, 262, 196].forEach((f, i) => tone(f, 0.17, 'sawtooth', 0.07, i * 0.105)); }
-function sfxReplay() { tone(523, 0.08, 'square', 0.05); tone(784, 0.1, 'square', 0.05, 0.07); }
 function haptic(type) { try { tg?.HapticFeedback?.impactOccurred?.(type); } catch (e) {} }
 
 async function api(path, payload = {}) {
@@ -1326,11 +1663,11 @@ async function fetchLiveWins() {
     } catch (e) {}
 }
 async function authUser() {
-    if (!tg?.initData) { balanceEl.textContent = '0'; return; }
+    if (!tg?.initData) { updateBalanceUI(0); return; }
     try {
         const data = await api('/api/auth');
         if (data.ok) {
-            balance = data.balance; balanceEl.textContent = balance;
+            updateBalanceUI(data.balance);
             allTimeWon = data.totalWon || 0; allTimeLost = data.totalLost || 0;
             if (Array.isArray(data.liveWins)) { realLiveWins = data.liveWins; renderLiveWin(); }
             const cbInfo = document.getElementById('cashbackInfo');
@@ -1338,6 +1675,12 @@ async function authUser() {
             if (data.isAdmin) document.getElementById('adminOpenBtn').style.display = 'flex';
         }
     } catch (e) { console.error(e); }
+}
+
+function triggerBetBump() {
+    betInput.classList.remove('bump');
+    void betInput.offsetWidth;
+    betInput.classList.add('bump');
 }
 
 function syncQuickBetHighlight() {
@@ -1407,7 +1750,7 @@ function setControlsDisabled(d) {
     betInput.disabled = d; diffTrigger.disabled = d;
     if (d) diffBox.classList.remove('open');
     chickenRoot.querySelector('.controls-card')?.classList.toggle('is-playing', d);
-    chickenRoot.querySelectorAll('.diff-btn, .q-bet, .bet-edge-btn').forEach(b => b.disabled = d);
+    chickenRoot.querySelectorAll('.diff-btn, .controls-card .q-bet, .controls-card .bet-edge-btn').forEach(b => b.disabled = d);
 }
 function updateActionButtons() {
     if (!gameActive) {
@@ -1452,7 +1795,7 @@ async function startGame() {
     try {
         const data = await api('/api/game/start', { bet: currentBet, difficulty: currentDiff });
         if (!data.ok) { showBanner(data.error || 'Ошибка старта', 'lose'); autoRunning = false; updateActionButtons(); return; }
-        balance = data.balance; balanceEl.textContent = balance; currentGameId = data.gameId;
+        updateBalanceUI(data.balance); currentGameId = data.gameId;
         gameActive = true; currentStep = 0; lastOutcome = null;
         renderRoad(); setControlsDisabled(true);
         roadTrack.querySelector('.lane[data-step="1"]')?.classList.add('next-target');
@@ -1493,7 +1836,7 @@ async function cashOut() {
         const data = await api('/api/game/cashout', { gameId: currentGameId });
         if (!data.ok) { showBanner(data.error || 'Ошибка', 'lose'); return; }
         allTimeWon = +(allTimeWon + (data.win || 0)).toFixed(2);
-        balance = data.balance; balanceEl.textContent = balance; gameActive = false; lastOutcome = 'won';
+        updateBalanceUI(data.balance, true); gameActive = false; lastOutcome = 'won';
         if (Array.isArray(data.liveWins)) {
             realLiveWins = data.liveWins;
             liveIdx = 0;
@@ -1542,6 +1885,128 @@ async function buyStars(amount) {
 
 function openStats() { closeModals(); updateStatsModal(); document.getElementById('statsModal').classList.add('open'); }
 
+/* Дедупликация Топа: только 1 самая крупная победа на каждого игрока */
+function buildDeduplicatedTop(list) {
+    const byPlayer = new Map();
+    for (const it of (list || [])) {
+        if (!it) continue;
+        const winVal = Number(it.win) || 0;
+        const key = it.userId != null
+            ? `id:${it.userId}`
+            : `u:${String(it.username || 'Игрок').trim().toLowerCase()}`;
+        const prev = byPlayer.get(key);
+        if (!prev || winVal > (Number(prev.win) || 0)) {
+            byPlayer.set(key, { ...it, win: winVal });
+        }
+    }
+    return Array.from(byPlayer.values())
+        .sort((a, b) => b.win - a.win)
+        .slice(0, 15);
+}
+
+/* Админка: рендер списка игроков и карточка игрока */
+function escapeHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+}
+function renderAdminUsersList() {
+    const box = document.getElementById('adminUsersList');
+    const q = (document.getElementById('admSearchInput').value || '').trim().toLowerCase();
+    const filtered = adminUsersCache.filter(u => {
+        if (!q) return true;
+        const name = `${u.firstName || ''} ${u.username || ''} ${u.id || ''}`.toLowerCase();
+        return name.includes(q);
+    });
+    if (!filtered.length) {
+        box.innerHTML = `<div class="top-row" style="justify-content:center; color:var(--muted);">${adminUsersCache.length ? 'Игроки не найдены' : 'Список игроков пуст'}</div>`;
+        return;
+    }
+    box.innerHTML = '';
+    filtered.forEach(u => {
+        const displayName = u.username ? `@${u.username}` : (u.firstName || `ID ${u.id}`);
+        const initial = (u.firstName || u.username || 'U')[0].toUpperCase();
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'adm-user-row';
+        row.innerHTML = `
+            <span class="adm-u-ava">${escapeHtml(initial)}</span>
+            <span class="adm-u-info">
+                <div class="adm-u-name">${escapeHtml(displayName)}</div>
+                <div class="adm-u-sub">Деп: ${formatStars(u.totalDonated || 0)} ⭐ • Выигр: ${formatStars(u.totalWon || 0)} ⭐ • Проигр: ${formatStars(u.totalLost || 0)} ⭐</div>
+            </span>
+            <span class="adm-u-bal">${formatStars(u.balance || 0)} ⭐</span>
+        `;
+        row.onclick = () => openAdminPlayerCard(u);
+        box.appendChild(row);
+    });
+}
+function openAdminPlayerCard(u) {
+    selectedAdminPlayer = u;
+    const title = u.firstName || (u.username ? `@${u.username}` : `Игрок ${u.id}`);
+    document.getElementById('admPlayerTitle').textContent = title;
+    document.getElementById('admPlayerSub').textContent = u.username ? `@${u.username} • ID ${u.id}` : `ID ${u.id}`;
+    document.getElementById('admPBalance').textContent = `${formatStars(u.balance || 0)} ⭐`;
+    document.getElementById('admPDonated').textContent = `${formatStars(u.totalDonated || 0)} ⭐`;
+    document.getElementById('admPWon').textContent = `${formatStars(u.totalWon || 0)} ⭐`;
+    document.getElementById('admPLost').textContent = `${formatStars(u.totalLost || 0)} ⭐`;
+    document.getElementById('admPlayerAmount').value = '';
+    closeModals();
+    document.getElementById('adminPlayerModal').classList.add('open');
+}
+async function loadAdminPanelData() {
+    const statsBox = document.getElementById('adminStatsBox');
+    const usersBox = document.getElementById('adminUsersList');
+    statsBox.textContent = 'Загрузка...';
+    usersBox.innerHTML = '<div class="top-row" style="justify-content:center; color:var(--muted);">Загрузка списка игроков...</div>';
+    try {
+        const [st, us] = await Promise.all([
+            api('/api/admin/stats'),
+            api('/api/admin/users').catch(() => ({ ok: false }))
+        ]);
+        statsBox.innerHTML = st.ok
+            ? `👥 Игроков: <b>${st.usersCount}</b><br>💰 На балансах: <b>${formatStars(st.totalBalance)} ⭐</b><br>💳 Задоначено: <b>${formatStars(st.totalDonated)} ⭐</b>`
+            : (st.error || 'Ошибка доступа');
+        if (us.ok && Array.isArray(us.users)) {
+            adminUsersCache = us.users;
+            renderAdminUsersList();
+        } else {
+            usersBox.innerHTML = '<div class="top-row" style="justify-content:center; text-align:center; color:var(--muted);">Добавьте эндпоинт /api/admin/users на сервер (Worker)</div>';
+        }
+    } catch (e) {
+        statsBox.textContent = 'Ошибка загрузки';
+        usersBox.innerHTML = '<div class="top-row" style="justify-content:center; color:var(--muted);">Ошибка сети</div>';
+    }
+}
+async function adminChangePlayerBalance(sign) {
+    if (!selectedAdminPlayer) return;
+    const raw = Math.abs(Number(document.getElementById('admPlayerAmount').value) || 0);
+    if (!raw) { showBanner('Введите сумму ⭐', 'lose'); return; }
+    const amount = sign * raw;
+    try {
+        const res = await api('/api/admin/give', {
+            userId: selectedAdminPlayer.id,
+            username: selectedAdminPlayer.username || '',
+            amount
+        });
+        if (res.ok) {
+            selectedAdminPlayer.balance = res.newBalance;
+            const cached = adminUsersCache.find(x => String(x.id) === String(selectedAdminPlayer.id) || (selectedAdminPlayer.username && x.username === selectedAdminPlayer.username));
+            if (cached) cached.balance = res.newBalance;
+            document.getElementById('admPBalance').textContent = `${formatStars(res.newBalance)} ⭐`;
+            document.getElementById('admPlayerAmount').value = '';
+            showBanner(`Баланс обновлён: ${formatStars(res.newBalance)} ⭐`, 'win');
+            const myUn = (tg?.initDataUnsafe?.user?.username || '').toLowerCase();
+            const myId = tg?.initDataUnsafe?.user?.id;
+            if ((myId && String(selectedAdminPlayer.id) === String(myId)) || (myUn && res.username === myUn)) {
+                updateBalanceUI(res.newBalance, true);
+            }
+        } else {
+            showBanner(res.error || 'Ошибка', 'lose');
+        }
+    } catch (e) {
+        showBanner('Ошибка сети', 'lose');
+    }
+}
+
 diffTrigger.addEventListener('click', () => { if (!gameActive) diffBox.classList.toggle('open'); });
 document.getElementById('diffTabs').addEventListener('click', (e) => {
     const btn = e.target.closest('.diff-btn');
@@ -1550,12 +2015,29 @@ document.getElementById('diffTabs').addEventListener('click', (e) => {
     chickenRoot.querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('active', b === btn));
     document.getElementById('diffCurrentLabel').textContent = DIFFICULTIES[currentDiff].label;
     diffBox.classList.remove('open');
+    diffTrigger.classList.remove('pop');
+    void diffTrigger.offsetWidth;
+    diffTrigger.classList.add('pop');
     renderRoad();
 });
-chickenRoot.querySelectorAll('.q-bet').forEach(b => { if (b.dataset.bet) b.onclick = () => { if (!gameActive) { betInput.value = b.dataset.bet; syncQuickBetHighlight(); } }; });
+chickenRoot.querySelectorAll('.controls-card .q-bet').forEach(b => {
+    if (b.dataset.bet) b.onclick = () => {
+        if (!gameActive) {
+            betInput.value = b.dataset.bet;
+            syncQuickBetHighlight();
+            triggerBetBump();
+        }
+    };
+});
 betInput.addEventListener('input', syncQuickBetHighlight);
-document.getElementById('minBetBtn').onclick = () => { if (!gameActive) { betInput.value = 1; syncQuickBetHighlight(); } };
-document.getElementById('maxBetBtn').onclick = () => { if (!gameActive) { betInput.value = Math.max(1, Math.floor(balance)); syncQuickBetHighlight(); } };
+document.getElementById('minBetBtn').onclick = () => { if (!gameActive) { betInput.value = 1; syncQuickBetHighlight(); triggerBetBump(); } };
+document.getElementById('maxBetBtn').onclick = () => { if (!gameActive) { betInput.value = Math.max(1, Math.floor(balance)); syncQuickBetHighlight(); triggerBetBump(); } };
+
+document.getElementById('topUpBtn').onclick = () => {
+    closeModals();
+    if (depositBalanceEl) depositBalanceEl.textContent = formatStars(balance);
+    document.getElementById('depositModal').classList.add('open');
+};
 
 const tgUser = tg?.initDataUnsafe?.user;
 if (tgUser) {
@@ -1569,19 +2051,28 @@ document.getElementById('howToBtn').onclick = () => { closeModals(); document.ge
 document.getElementById('navTopBtn').onclick = () => {
     closeModals();
     const box = document.getElementById('topListBox');
-    box.innerHTML = realLiveWins.length
-        ? realLiveWins.slice(0, 10).map((it, idx) => `<div class="top-row"><span>${idx + 1}. ${it.username}</span><span style="color:#3ee27a;">+${itemWin(it)} ⭐</span></div>`).join('')
+    const topItems = buildDeduplicatedTop(realLiveWins);
+    box.innerHTML = topItems.length
+        ? topItems.map((it, idx) => `<div class="top-row"><span>${idx + 1}. ${escapeHtml(it.username)}</span><span style="color:#3ee27a;">+${formatStars(it.win)} ⭐</span></div>`).join('')
         : '<div class="top-row" style="justify-content:center; color:var(--muted);">Пока нет выигрышей</div>';
     document.getElementById('topModal').classList.add('open');
 };
-function itemWin(it) { return it.win; }
 document.getElementById('navBonusBtn').onclick = () => { closeModals(); document.getElementById('topUpModal').classList.add('open'); };
 document.getElementById('navStatsBtn').onclick = openStats;
 document.getElementById('soundSwitch').onclick = (e) => { soundOn = !soundOn; e.target.classList.toggle('on', soundOn); };
-document.getElementById('musicSwitch').onclick = (e) => { e.target.classList.toggle('on'); };
+document.getElementById('musicSwitch').onclick = (e) => {
+    musicOn = !musicOn;
+    e.target.classList.toggle('on', musicOn);
+    if (musicOn) {
+        musicFailCount = 0;
+        playCurrentTrack();
+    } else {
+        bgMusic.pause();
+    }
+};
 document.getElementById('claimCashbackBtn').onclick = async () => {
     const res = await api('/api/bonus/cashback');
-    if (res.ok) { balance = res.balance; balanceEl.textContent = balance; showBanner(`+${res.cashback} ⭐ кэшбэк!`, 'win'); authUser(); }
+    if (res.ok) { updateBalanceUI(res.balance, true); showBanner(`+${res.cashback} ⭐ кэшбэк!`, 'win'); authUser(); }
     else showBanner(res.error || 'Пока недоступно', 'lose');
 };
 document.getElementById('startAutoBtn').onclick = async () => {
@@ -1589,20 +2080,22 @@ document.getElementById('startAutoBtn').onclick = async () => {
     await startGame(); setTimeout(() => { if (gameActive && autoRunning) makeStep(); }, 350);
 };
 document.getElementById('adminOpenBtn').onclick = async () => {
-    closeModals(); document.getElementById('adminModal').classList.add('open');
-    const box = document.getElementById('adminStatsBox'); box.textContent = 'Загрузка...';
-    const st = await api('/api/admin/stats');
-    box.innerHTML = st.ok ? `👥 Игроков: <b>${st.usersCount}</b><br>💰 На балансах: <b>${st.totalBalance} ⭐</b><br>💳 Задоначено: <b>${st.totalDonated} ⭐</b>` : (st.error || 'Ошибка доступа');
+    closeModals();
+    document.getElementById('adminModal').classList.add('open');
+    await loadAdminPanelData();
 };
-document.getElementById('admGiveBtn').onclick = async () => {
-    const username = document.getElementById('admTargetUser').value.trim(), amount = Number(document.getElementById('admGiveAmount').value);
-    const res = await api('/api/admin/give', { username, amount });
-    if (res.ok) {
-        showBanner(`@${res.username}: баланс ${res.newBalance} ⭐`, 'win');
-        document.getElementById('admGiveAmount').value = '';
-        if (res.username === (tg?.initDataUnsafe?.user?.username || '').toLowerCase()) { balance = res.newBalance; balanceEl.textContent = balance; }
-    } else showBanner(res.error || 'Ошибка', 'lose');
+document.getElementById('admSearchInput').addEventListener('input', renderAdminUsersList);
+document.getElementById('admBackToListBtn').onclick = () => {
+    closeModals();
+    renderAdminUsersList();
+    document.getElementById('adminModal').classList.add('open');
 };
+chickenRoot.querySelectorAll('.adm-q').forEach(btn => {
+    btn.onclick = () => { document.getElementById('admPlayerAmount').value = btn.dataset.admAmt; };
+});
+document.getElementById('admPlayerGiveBtn').onclick = () => adminChangePlayerBalance(1);
+document.getElementById('admPlayerTakeBtn').onclick = () => adminChangePlayerBalance(-1);
+
 function closeModals() { chickenRoot.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open')); diffBox.classList.remove('open'); }
 chickenRoot.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click', (e) => { if (e.target === m) closeModals(); }));
 document.addEventListener('keydown', (e) => { if (e.code === 'Escape') closeModals(); });
