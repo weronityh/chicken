@@ -351,63 +351,117 @@
         .lane.has-fire .manhole { z-index: 19; }
 
         .flames {
-            position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
-            width: 100%; height: 104%; display: none; pointer-events: none;
+            position: absolute; bottom: -1%; left: 50%; transform: translateX(-50%);
+            width: 112%; height: 102%; display: none; pointer-events: none;
             z-index: 18; transform-origin: 50% 100%;
+            mix-blend-mode: screen;
         }
         .lane.has-fire .flames {
             display: block;
-            animation: fireBurst 1.9s cubic-bezier(0.22, 0.8, 0.3, 1) forwards;
+            animation: fireBurst 1.7s cubic-bezier(0.22, 0.8, 0.3, 1) forwards;
         }
         @keyframes fireBurst {
-            0% { opacity: 0; transform: translateX(-50%) scaleY(0.06) scaleX(0.7); }
-            7% { opacity: 1; transform: translateX(-50%) scaleY(1.08) scaleX(1.06); }
-            16% { transform: translateX(-50%) scaleY(0.98) scaleX(1); }
-            24% { transform: translateX(-50%) scaleY(1.03); }
-            72% { opacity: 1; transform: translateX(-50%) scaleY(1); }
-            100% { opacity: 0; transform: translateX(-50%) scaleY(0.6) scaleX(0.8); }
+            0% { opacity: 0; transform: translateX(-50%) scaleY(0.04) scaleX(0.55); }
+            8% { opacity: 1; transform: translateX(-50%) scaleY(1.12) scaleX(1.1); }
+            18% { transform: translateX(-50%) scaleY(0.97) scaleX(1); }
+            28% { transform: translateX(-50%) scaleY(1.04); }
+            74% { opacity: 1; transform: translateX(-50%) scaleY(1); }
+            100% { opacity: 0; transform: translateX(-50%) scaleY(0.55) scaleX(0.85); }
         }
         .fire-glow {
-            position: absolute; left: 50%; bottom: -4%; width: 210%; height: 118%;
+            position: absolute; left: 50%; bottom: -4%; width: 220%; height: 130%;
             transform: translateX(-50%);
-            background: radial-gradient(ellipse 42% 54% at 50% 100%,
-                rgba(255, 232, 130, 0.6) 0%, rgba(255, 150, 20, 0.36) 34%,
-                rgba(255, 70, 0, 0.16) 62%, rgba(255, 40, 0, 0) 82%);
-            filter: blur(4px); animation: fireGlow 0.34s ease-in-out infinite alternate;
+            background: radial-gradient(ellipse 40% 56% at 50% 100%,
+                rgba(255, 240, 170, 0.85) 0%, rgba(255, 158, 30, 0.5) 30%,
+                rgba(255, 74, 0, 0.22) 58%, rgba(255, 40, 0, 0) 80%);
+            filter: blur(6px); animation: fireGlow 0.3s ease-in-out infinite alternate;
         }
         @keyframes fireGlow {
-            0% { opacity: 0.7; transform: translateX(-50%) scale(0.94); }
-            100% { opacity: 1; transform: translateX(-50%) scale(1.05); }
+            0% { opacity: 0.65; transform: translateX(-50%) scale(0.92); }
+            100% { opacity: 1; transform: translateX(-50%) scale(1.08); }
         }
-        .fire-img {
-            position: absolute; left: 50%; bottom: -7%; width: 190%; height: auto;
-            transform: translateX(-50%); transform-origin: 50% 100%;
-            pointer-events: none; user-select: none;
-            filter: drop-shadow(0 0 14px rgba(255, 130, 20, 0.55));
-            animation: fireFlick 0.19s infinite alternate ease-in-out;
+        .fire-flash {
+            position: absolute; left: 50%; bottom: 0; width: 220%; height: 86%;
+            transform: translateX(-50%) scale(0.2); opacity: 0;
+            background: radial-gradient(ellipse 38% 48% at 50% 100%,
+                rgba(255, 252, 220, 1) 0%, rgba(255, 196, 60, 0.8) 34%, rgba(255, 90, 0, 0.3) 62%, transparent 82%);
+            mix-blend-mode: screen;
         }
-        @keyframes fireFlick {
-            0% { transform: translateX(-50%) scaleY(0.97) rotate(-0.7deg); opacity: 0.95; }
-            100% { transform: translateX(-50%) scaleY(1.04) rotate(0.7deg); opacity: 1; }
+        .lane.has-fire .fire-flash { animation: fireFlash 0.55s ease-out forwards; }
+        @keyframes fireFlash {
+            0% { opacity: 0; transform: translateX(-50%) scale(0.25); }
+            14% { opacity: 1; transform: translateX(-50%) scale(1.18); }
+            100% { opacity: 0; transform: translateX(-50%) scale(1.4); }
         }
-        .fire-img.back {
-            width: 250%; opacity: 0.55; bottom: -8%;
-            animation-delay: -0.09s; animation-duration: 0.27s;
+        .fire-flame {
+            position: absolute; bottom: -2%; left: 50%; height: 60%;
+            width: auto; max-width: none; transform: translateX(-50%);
+            transform-origin: 50% 100%; pointer-events: none; user-select: none;
+            animation: flameDance var(--dur, 0.3s) ease-in-out infinite alternate;
+            animation-delay: var(--dly, 0s);
+            will-change: transform;
         }
-        .meat-fly {
-            position: absolute; left: 50%; bottom: 6%; width: 58%; height: auto;
-            transform: translate(-50%, 26px) scale(0.3) rotate(-18deg);
-            opacity: 0; pointer-events: none; z-index: 20;
-            filter: drop-shadow(0 8px 12px rgba(0,0,0,0.5));
+        .fire-flame.f8 {
+            left: 50%; bottom: -4%; height: 24%; opacity: 0.78;
+            --sx: 3.4; --tilt: 0deg; --dur: 0.4s; --dly: -0.06s;
+            filter: hue-rotate(-26deg) saturate(1.7) brightness(0.88) blur(2px);
         }
-        .lane.lost .meat-fly {
-            animation: meatPop 1.5s 0.55s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+        .fire-flame.f1 {
+            left: 28%; height: 40%; opacity: 0.66;
+            --sx: 1.65; --tilt: -8deg; --dur: 0.44s; --dly: -0.18s;
+            filter: hue-rotate(-26deg) saturate(1.55) brightness(0.82) blur(1.4px);
         }
-        @keyframes meatPop {
-            0% { opacity: 0; transform: translate(-50%, 26px) scale(0.25) rotate(-30deg); }
-            38% { opacity: 1; transform: translate(-50%, -74px) scale(1.06) rotate(10deg); }
-            62% { opacity: 1; transform: translate(-50%, -92px) scale(1) rotate(-4deg); }
-            100% { opacity: 0; transform: translate(-50%, -156px) scale(0.72) rotate(16deg); }
+        .fire-flame.f2 {
+            left: 72%; height: 43%; opacity: 0.66;
+            --sx: 1.75; --tilt: 9deg; --dur: 0.41s; --dly: -0.29s;
+            filter: hue-rotate(-22deg) saturate(1.5) brightness(0.84) blur(1.4px);
+        }
+        .fire-flame.f6 {
+            left: 22%; height: 34%; opacity: 0.5;
+            --sx: 1.5; --tilt: -12deg; --dur: 0.5s; --dly: -0.37s;
+            filter: hue-rotate(-30deg) saturate(1.6) brightness(0.7) blur(2px);
+        }
+        .fire-flame.f7 {
+            left: 78%; height: 36%; opacity: 0.5;
+            --sx: 1.55; --tilt: 13deg; --dur: 0.47s; --dly: -0.11s;
+            filter: hue-rotate(-28deg) saturate(1.6) brightness(0.72) blur(2px);
+        }
+        .fire-flame.f3 {
+            left: 39%; height: 60%; opacity: 0.88;
+            --sx: 2.05; --tilt: -3deg; --dur: 0.33s; --dly: -0.07s;
+            filter: hue-rotate(-14deg) saturate(1.38) brightness(0.96) blur(0.6px);
+        }
+        .fire-flame.f4 {
+            left: 61%; height: 65%; opacity: 0.86;
+            --sx: 2.15; --tilt: 4deg; --dur: 0.29s; --dly: -0.21s;
+            filter: hue-rotate(-9deg) saturate(1.32) brightness(1) blur(0.5px);
+        }
+        .fire-flame.f5 {
+            left: 50%; height: 50%; opacity: 1;
+            --sx: 1.9; --tilt: 1deg; --dur: 0.25s; --dly: -0.12s;
+            filter: saturate(1.12) brightness(1.26) blur(0.5px);
+        }
+        @keyframes flameDance {
+            0% { transform: translateX(-53%) scaleX(var(--sx, 2)) scaleY(0.89) rotate(calc(-2.4deg + var(--tilt, 0deg))); }
+            55% { transform: translateX(-50%) scaleX(calc(var(--sx, 2) - 0.14)) scaleY(1.03) rotate(calc(0.6deg + var(--tilt, 0deg))); }
+            100% { transform: translateX(-47%) scaleX(calc(var(--sx, 2) + 0.12)) scaleY(0.96) rotate(calc(2.6deg + var(--tilt, 0deg))); }
+        }
+        .ember {
+            position: absolute; bottom: 10%; left: 50%; width: 3px; height: 3px;
+            border-radius: 50%; background: #ffd27a; opacity: 0;
+            box-shadow: 0 0 7px 2px rgba(255, 146, 24, 0.8);
+            animation: emberRise 1.2s ease-out infinite;
+        }
+        .ember.e1 { --ex: -46px; animation-delay: 0.05s; }
+        .ember.e2 { --ex: 34px; animation-delay: 0.35s; animation-duration: 1.35s; }
+        .ember.e3 { --ex: -14px; animation-delay: 0.6s; animation-duration: 1.1s; }
+        .ember.e4 { --ex: 52px; animation-delay: 0.15s; animation-duration: 1.45s; }
+        .ember.e5 { --ex: -30px; animation-delay: 0.8s; animation-duration: 1.25s; }
+        @keyframes emberRise {
+            0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+            18% { opacity: 1; }
+            70% { opacity: 0.85; }
+            100% { opacity: 0; transform: translate(var(--ex, 18px), -170px) scale(1.15); }
         }
 
         /* ================= CHICKEN ================= */
@@ -428,13 +482,17 @@
             pointer-events: none;
         }
         .chicken-actor.running .chicken-body { animation: runScamper 0.11s infinite alternate ease-in-out; }
-        .chicken-actor.diving { animation: chickenDive 0.75s 0.14s cubic-bezier(0.5, 0.05, 0.6, 0.95) forwards; }
+        .chicken-actor.diving { z-index: 20; animation: chickenDive 0.7s 0.24s cubic-bezier(0.55, 0.05, 0.75, 0.4) forwards; }
         @keyframes chickenDive {
-            0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
-            20% { transform: translate(0, -46px) rotate(-12deg) scale(1.03); opacity: 1; }
-            42% { transform: translate(3px, -2px) rotate(10deg) scale(0.94); opacity: 1; }
-            68% { transform: translate(6px, 16px) rotate(40deg) scale(0.58); opacity: 0.95; }
-            100% { transform: translate(9px, 32px) rotate(88deg) scale(0.08); opacity: 0; }
+            0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; filter: brightness(1); }
+            18% { transform: translate(0, -7px) rotate(-4deg) scale(1.03); opacity: 1; filter: brightness(1.7); }
+            100% { transform: translate(0, 130%) rotate(24deg) scale(0.32); opacity: 0; filter: brightness(0.8); }
+        }
+        .chicken-actor.spawning { animation: chickenSpawn 0.5s cubic-bezier(0.2, 1.35, 0.4, 1); }
+        @keyframes chickenSpawn {
+            0% { transform: scale(0.25) translateY(16px); opacity: 0; }
+            58% { transform: scale(1.09) translateY(-5px); opacity: 1; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
         }
         @keyframes idleBob {
             0%, 100% { transform: translateY(0) scaleY(1); }
@@ -505,6 +563,33 @@
             background: linear-gradient(180deg, rgba(255,90,80,0.97), rgba(200,40,40,0.97));
             color: #fff; box-shadow: 0 12px 36px rgba(0,0,0,0.5), 0 0 34px rgba(255,60,50,0.4);
         }
+
+        .win-pop {
+            position: absolute; left: 50%; top: 40%;
+            transform: translate(-50%, -50%) scale(0.6);
+            z-index: 36; display: flex; flex-direction: column; align-items: center; gap: 1px;
+            min-width: 168px; padding: 13px 30px 15px; border-radius: 22px;
+            opacity: 0; pointer-events: none;
+            background:
+                radial-gradient(ellipse 80% 70% at 50% 0%, rgba(255, 220, 140, 0.2), transparent 72%),
+                linear-gradient(180deg, rgba(64, 48, 96, 0.98) 0%, rgba(34, 24, 56, 0.99) 100%);
+            border: 1px solid rgba(255, 220, 130, 0.5);
+            box-shadow:
+                0 18px 44px rgba(0, 0, 0, 0.55),
+                0 0 40px rgba(255, 190, 60, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        .win-pop.show { animation: winPopShow 1.15s cubic-bezier(0.2, 1.2, 0.4, 1) forwards; }
+        @keyframes winPopShow {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.55); }
+            16% { opacity: 1; transform: translate(-50%, -50%) scale(1.07); }
+            27% { transform: translate(-50%, -50%) scale(1); }
+            78% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -58%) scale(0.94); }
+        }
+        .win-pop-ico { font-size: 26px; line-height: 1; filter: drop-shadow(0 4px 10px rgba(255, 190, 40, 0.55)); }
+        .win-pop-title { font-size: 10.5px; font-weight: 800; letter-spacing: 2.2px; color: #d8c9ff; }
+        .win-pop-sum { font-size: 25px; font-weight: 900; color: #ffe066; text-shadow: 0 2px 14px rgba(255, 190, 40, 0.45); }
 
         /* ================= CONTROLS ================= */
         .controls-wrap {
@@ -912,6 +997,11 @@
             </div>
             <div class="arena-mist" aria-hidden="true"></div>
             <div class="result-banner" id="resultBanner"></div>
+            <div class="win-pop" id="winPop" aria-hidden="true">
+                <div class="win-pop-ico">⭐</div>
+                <div class="win-pop-title">ЗАБРАНО</div>
+                <div class="win-pop-sum" id="winPopSum">+0 ⭐</div>
+            </div>
         </main>
 
         <section class="controls-wrap">
@@ -1146,6 +1236,8 @@ const balanceEl = document.getElementById('balanceVal');
 const betInput = document.getElementById('betInput');
 const actionRow = document.getElementById('actionRow');
 const resultBanner = document.getElementById('resultBanner');
+const winPop = document.getElementById('winPop');
+const winPopSum = document.getElementById('winPopSum');
 const diffBox = document.getElementById('diffBox');
 const diffTrigger = document.getElementById('diffTrigger');
 
@@ -1239,9 +1331,17 @@ function renderRoad() {
             </div>
             <div class="flames">
                 <div class="fire-glow"></div>
-                <img class="fire-img back" src="fire.png" alt="" draggable="false">
-                <img class="fire-img" src="fire.png" alt="" draggable="false">
-                <img class="meat-fly" src="meat.png" alt="" draggable="false">
+                <div class="fire-flash"></div>
+                <img class="fire-flame f8" src="fire.png" alt="" draggable="false">
+                <img class="fire-flame f1" src="fire.png" alt="" draggable="false">
+                <img class="fire-flame f2" src="fire.png" alt="" draggable="false">
+                <img class="fire-flame f6" src="fire.png" alt="" draggable="false">
+                <img class="fire-flame f7" src="fire.png" alt="" draggable="false">
+                <img class="fire-flame f3" src="fire.png" alt="" draggable="false">
+                <img class="fire-flame f4" src="fire.png" alt="" draggable="false">
+                <img class="fire-flame f5" src="fire.png" alt="" draggable="false">
+                <span class="ember e1"></span><span class="ember e2"></span><span class="ember e3"></span>
+                <span class="ember e4"></span><span class="ember e5"></span>
             </div>`;
         roadTrack.appendChild(lane);
     });
@@ -1254,9 +1354,20 @@ function laneCenterX(step) {
 }
 function placeChicken(step) { const c = laneCenterX(step) + (step <= 0 ? 18 : 0); chicken.style.left = (c - chicken.offsetWidth / 2) + 'px'; return c; }
 function resetChicken() {
-    chicken.classList.remove('running', 'diving'); chicken.style.transition = 'none';
+    clearTimeout(chicken._returnTimer); clearTimeout(chicken._spawnTimer);
+    chicken.classList.remove('running', 'diving', 'spawning'); chicken.style.transition = 'none';
     placeChicken(0); void chicken.offsetWidth; chicken.style.transition = '';
     roadViewport.scrollTo({ left: 0, behavior: 'smooth' });
+}
+function respawnChicken(delay = 1400) {
+    clearTimeout(chicken._returnTimer);
+    chicken._returnTimer = setTimeout(() => {
+        resetChicken();
+        chicken.classList.add('spawning');
+        clearTimeout(chicken._spawnTimer);
+        chicken._spawnTimer = setTimeout(() => chicken.classList.remove('spawning'), 520);
+        roadTrack.querySelectorAll('.lane.lost, .lane.has-fire').forEach(l => l.classList.remove('lost', 'has-fire'));
+    }, delay);
 }
 function moveChickenToStep(step) {
     const c = placeChicken(step); chicken.classList.add('running');
@@ -1289,6 +1400,13 @@ function updateActionButtons() {
 function showBanner(text, type, ms = 1600) {
     resultBanner.textContent = text; resultBanner.className = `result-banner show ${type}`;
     clearTimeout(showBanner._timer); showBanner._timer = setTimeout(() => resultBanner.classList.remove('show'), ms);
+}
+function showWinPop(amount) {
+    const val = Math.max(0, +amount || 0);
+    winPopSum.textContent = `+${val.toFixed(2)} ⭐`;
+    winPop.classList.remove('show');
+    void winPop.offsetWidth;
+    winPop.classList.add('show');
 }
 function updateStatsModal() {
     document.getElementById('stTotalWon').textContent = `${+allTimeWon.toFixed(2)} ⭐`;
@@ -1325,7 +1443,8 @@ async function makeStep() {
             gameActive = false; lane.classList.add('lost', 'has-fire');
             chicken.classList.remove('running', 'diving'); void chicken.offsetWidth; chicken.classList.add('diving');
             allTimeLost = +(allTimeLost + currentBet).toFixed(2);
-            lastOutcome = 'lost'; sfxLoss(); haptic('heavy'); setControlsDisabled(false); updateActionButtons(); scheduleAutoNext(2000);
+            lastOutcome = 'lost'; sfxLoss(); haptic('heavy'); setControlsDisabled(false); updateActionButtons();
+            respawnChicken(1750); scheduleAutoNext(2400);
         } else {
             currentStep = data.step; lane.classList.add('passed');
             if (currentStep >= DIFFICULTIES[currentDiff].mults.length) { isBusy = false; await cashOut(); return; }
@@ -1350,7 +1469,10 @@ async function cashOut() {
         } else {
             fetchLiveWins();
         }
-        sfxWin(); haptic('medium'); setControlsDisabled(false); updateActionButtons(); scheduleAutoNext();
+        sfxWin(); haptic('medium'); setControlsDisabled(false); updateActionButtons();
+        showWinPop(data.win || 0);
+        respawnChicken(1150);
+        scheduleAutoNext(1700);
     } catch (e) { showBanner('Ошибка сети', 'lose'); } finally { isBusy = false; }
 }
 function scheduleAutoNext(delay = 900) {
