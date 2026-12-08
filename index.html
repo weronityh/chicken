@@ -776,6 +776,15 @@
             object-fit: cover; object-position: center;
             border-radius: 22px; pointer-events: none;
             filter: drop-shadow(0 10px 22px rgba(124, 58, 237, 0.45));
+            transition: filter 0.25s ease, opacity 0.25s ease;
+        }
+        #chickenScreen .play-btn.play-img-btn.locked {
+            pointer-events: none; cursor: not-allowed;
+            box-shadow: none;
+        }
+        #chickenScreen .play-btn.play-img-btn.locked .play-img {
+            filter: grayscale(1) brightness(0.55) contrast(0.9);
+            opacity: 0.55;
         }
         .play-btn-tri {
             width: 0; height: 0; flex-shrink: 0;
@@ -1226,6 +1235,7 @@ const DIFFICULTIES = {
 let balance = 0, currentDiff = 'medium', gameActive = false, currentGameId = null;
 let currentStep = 0, currentBet = 5, isBusy = false, soundOn = true;
 let autoRunning = false, autoLeft = 0, autoTarget = 2, cfgAutoRounds = 25, cfgAutoStep = 2, lastOutcome = null;
+let playLockedUntil = 0;
 let allTimeWon = 0, allTimeLost = 0;
 let realLiveWins = [], liveIdx = 0;
 
@@ -1382,13 +1392,14 @@ function setControlsDisabled(d) {
 }
 function updateActionButtons() {
     if (!gameActive) {
+        const locked = !autoRunning && Date.now() < playLockedUntil;
         const playInner = autoRunning
             ? '<span>Стоп</span>'
             : '<img class="play-img" src="play.png" alt="Играть">';
-        const playClass = autoRunning ? 'play-btn' : 'play-btn play-img-btn';
-        actionRow.innerHTML = `<button class="auto-btn ${autoRunning ? 'running' : ''}" id="autoBtn" title="Autoplay"><span class="auto-btn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 12a7.8 7.8 0 0 1 13.1-5.7M18.6 3.8v4h-4"/><path d="M19.8 12a7.8 7.8 0 0 1-13.1 5.7M5.4 20.2v-4h4"/></svg></span><span class="auto-btn-lbl">${autoRunning ? 'Стоп' : 'Авто'}</span></button><button class="${playClass}" id="playBtn">${playInner}</button>`;
+        const playClass = autoRunning ? 'play-btn' : `play-btn play-img-btn${locked ? ' locked' : ''}`;
+        actionRow.innerHTML = `<button class="auto-btn ${autoRunning ? 'running' : ''}" id="autoBtn" title="Autoplay"><span class="auto-btn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 12a7.8 7.8 0 0 1 13.1-5.7M18.6 3.8v4h-4"/><path d="M19.8 12a7.8 7.8 0 0 1-13.1 5.7M5.4 20.2v-4h4"/></svg></span><span class="auto-btn-lbl">${autoRunning ? 'Стоп' : 'Авто'}</span></button><button class="${playClass}" id="playBtn"${locked ? ' aria-disabled="true"' : ''}>${playInner}</button>`;
         document.getElementById('autoBtn').onclick = () => { if (autoRunning) { autoRunning = false; updateActionButtons(); return; } updateAutoPreview(); document.getElementById('autoModal').classList.add('open'); };
-        document.getElementById('playBtn').onclick = () => { if (autoRunning) { autoRunning = false; updateActionButtons(); return; } startGame(); };
+        document.getElementById('playBtn').onclick = () => { if (autoRunning) { autoRunning = false; updateActionButtons(); return; } if (Date.now() < playLockedUntil) return; startGame(); };
     } else {
         const mults = DIFFICULTIES[currentDiff].mults;
         const winAmount = currentStep > 0 ? +(currentBet * mults[currentStep - 1]).toFixed(2) : 0;
@@ -1443,8 +1454,10 @@ async function makeStep() {
             gameActive = false; lane.classList.add('lost', 'has-fire');
             chicken.classList.remove('running', 'diving'); void chicken.offsetWidth; chicken.classList.add('diving');
             allTimeLost = +(allTimeLost + currentBet).toFixed(2);
-            lastOutcome = 'lost'; sfxLoss(); haptic('heavy'); setControlsDisabled(false); updateActionButtons();
-            respawnChicken(1750); scheduleAutoNext(2400);
+            lastOutcome = 'lost'; sfxLoss(); haptic('heavy'); setControlsDisabled(false);
+            playLockedUntil = Date.now() + 1500; updateActionButtons();
+            setTimeout(() => { if (!gameActive && !autoRunning) updateActionButtons(); }, 1520);
+            respawnChicken(1900); scheduleAutoNext(2500);
         } else {
             currentStep = data.step; lane.classList.add('passed');
             if (currentStep >= DIFFICULTIES[currentDiff].mults.length) { isBusy = false; await cashOut(); return; }
