@@ -1924,19 +1924,37 @@ async function buyStars(amount) {
 function openStats() { closeModals(); updateStatsModal(); document.getElementById('statsModal').classList.add('open'); }
 
 function buildDeduplicatedTop(list) {
-    const byPlayer = new Map();
+    const normName = (n) => String(n || '').replace(/^@+/, '').trim().toLowerCase();
+    const merged = [];
     for (const it of (list || [])) {
         if (!it) continue;
         const winVal = Number(it.win) || 0;
-        const key = it.userId != null
-            ? `id:${it.userId}`
-            : `u:${String(it.username || 'Игрок').trim().toLowerCase()}`;
-        const prev = byPlayer.get(key);
-        if (!prev || winVal > (Number(prev.win) || 0)) {
-            byPlayer.set(key, { ...it, win: winVal });
+        const uid = it.userId != null && it.userId !== '' ? String(it.userId) : '';
+        const uname = normName(it.username);
+
+        const idx = merged.findIndex(prev => {
+            if (uid && prev._uid) return uid === prev._uid;
+            if (uname && prev._uname && uname !== 'игрок') return uname === prev._uname;
+            return false;
+        });
+
+        if (idx === -1) {
+            merged.push({ ...it, win: winVal, _uid: uid, _uname: uname });
+        } else {
+            const prev = merged[idx];
+            const best = winVal >= prev.win ? it : prev;
+            merged[idx] = {
+                ...best,
+                userId: uid || prev.userId || prev._uid || undefined,
+                username: best.username || prev.username || it.username,
+                win: Math.max(prev.win, winVal),
+                _uid: uid || prev._uid,
+                _uname: uname || prev._uname
+            };
         }
     }
-    return Array.from(byPlayer.values())
+    return merged
+        .map(({ _uid, _uname, ...rest }) => rest)
         .sort((a, b) => b.win - a.win)
         .slice(0, 15);
 }
