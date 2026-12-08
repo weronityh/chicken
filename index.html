@@ -41,7 +41,7 @@
             box-shadow: 0 0 90px rgba(90, 40, 170, 0.18);
         }
 
-        /* ================= TOP WALLET HEADER (1-в-1 как на фото) ================= */
+        /* ================= TOP WALLET HEADER ================= */
         #chickenScreen .header {
             flex-shrink: 0; z-index: 40;
             padding: calc(7px + env(safe-area-inset-top)) 10px 6px;
@@ -560,7 +560,7 @@
         .win-pop-title { font-size: 10.5px; font-weight: 800; letter-spacing: 2.2px; color: #d8c9ff; }
         .win-pop-sum { font-size: 25px; font-weight: 900; color: #ffe066; text-shadow: 0 2px 14px rgba(255, 190, 40, 0.45); }
 
-        /* ================= CONTROLS (1-в-1 как на скриншоте) ================= */
+        /* ================= CONTROLS ================= */
         .controls-wrap {
             flex-shrink: 0; position: relative; z-index: 25;
             margin-top: -12px; padding: 0 10px 8px;
@@ -1347,7 +1347,7 @@
         <div class="home-indicator" aria-hidden="true"></div>
     </div>
 
-    <!-- Отдельное окно пополнения по кнопке "+ Пополнить" -->
+    <!-- Пополнение баланса -->
     <div class="modal-bg" id="depositModal">
         <div class="modal-card">
             <div class="modal-title"><span>⭐ Пополнить баланс</span><button class="close-x" onclick="closeModals()">✕</button></div>
@@ -1362,7 +1362,7 @@
         </div>
     </div>
 
-    <!-- Бонусы: ТОЛЬКО кэшбэк -->
+    <!-- Бонусы: только кэшбэк -->
     <div class="modal-bg" id="topUpModal">
         <div class="modal-card">
             <div class="modal-title"><span>🎁 Бонусы</span><button class="close-x" onclick="closeModals()">✕</button></div>
@@ -1438,7 +1438,6 @@
         </div>
     </div>
 
-    <!-- Статистика: без кнопки "Правила игры" -->
     <div class="modal-bg" id="statsModal">
         <div class="modal-card">
             <div class="modal-title"><span>📊 Статистика за всё время</span><button class="close-x" onclick="closeModals()">✕</button></div>
@@ -1457,7 +1456,6 @@
                 <button class="close-x" onclick="closeModals()">✕</button>
             </div>
             <div class="menu-row"><span>🔊 Sound</span><button class="switch on" id="soundSwitch"></button></div>
-            <div class="menu-row"><span>🎵 Music</span><button class="switch on" id="musicSwitch"></button></div>
             <div class="menu-divider"></div>
             <button class="menu-link" id="howToBtn">📄 Game rules</button>
             <button class="menu-link" id="adminOpenBtn" style="display:none; color: var(--gold);">👑 Админка</button>
@@ -1523,50 +1521,11 @@ const DIFFICULTIES = {
     hardcore: { label: 'Hardcore', chanceText: 'Риск огня: 36%', mults: [1.44, 2.15, 3.25, 4.90, 7.50, 11.6, 18.2, 29.0] }
 };
 
-/* ================= МУЗЫКАЛЬНЫЙ ПЛЕЙЛИСТ (5 ТРЕКОВ ПО КРУГУ) =================
-   Положите 5 mp3-файлов рядом с index.html с именами music1.mp3 .. music5.mp3
-   (или замените пути ниже на прямые ссылки на ваши 5 песен). */
-const MUSIC_PLAYLIST = [
-    'music1.mp3',
-    'music2.mp3',
-    'music3.mp3',
-    'music4.mp3',
-    'music5.mp3'
-];
-let musicOn = true;
-let musicTrackIdx = 0;
-let musicFailCount = 0;
-const bgMusic = new Audio();
-bgMusic.volume = 0.38;
-bgMusic.preload = 'auto';
-
-function playCurrentTrack() {
-    if (!musicOn || !MUSIC_PLAYLIST.length) return;
-    const src = MUSIC_PLAYLIST[musicTrackIdx % MUSIC_PLAYLIST.length];
-    if (!bgMusic.src || !bgMusic.src.endsWith(src)) {
-        bgMusic.src = src;
-    }
-    bgMusic.play().catch(() => {});
-}
-bgMusic.addEventListener('ended', () => {
-    musicFailCount = 0;
-    musicTrackIdx = (musicTrackIdx + 1) % MUSIC_PLAYLIST.length;
-    playCurrentTrack();
-});
-bgMusic.addEventListener('error', () => {
-    musicFailCount++;
-    if (musicFailCount < MUSIC_PLAYLIST.length && musicOn) {
-        musicTrackIdx = (musicTrackIdx + 1) % MUSIC_PLAYLIST.length;
-        bgMusic.src = MUSIC_PLAYLIST[musicTrackIdx];
-        bgMusic.play().catch(() => {});
-    }
-});
-function unlockMusicOnce() {
-    if (musicOn && bgMusic.paused && musicFailCount < MUSIC_PLAYLIST.length) {
-        playCurrentTrack();
-    }
-}
-document.addEventListener('pointerdown', unlockMusicOnce, { once: true });
+const SOUND_FILES = {
+    step: 'step.mp3',   // звук при нажатии на кнопку GO
+    death: 'death.mp3', // звук, когда курица умирает
+    win: 'win.mp3'      // звук выигрыша (кнопка ЗАБРАТЬ)
+};
 
 let balance = 0, currentDiff = 'medium', gameActive = false, currentGameId = null;
 let currentStep = 0, currentBet = 5, isBusy = false, soundOn = true;
@@ -1610,6 +1569,11 @@ function updateBalanceUI(newBal, animate = false) {
 
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
 let audioCtx = null, masterGain = null;
+const customAudioBuffers = {};
+const customBufferLoading = {};
+const customHtmlAudio = {};
+const customHtmlLoading = {};
+
 function ensureAudio() {
     if (!soundOn || !AudioCtx) return null;
     try {
@@ -1618,6 +1582,63 @@ function ensureAudio() {
         return audioCtx;
     } catch (e) { return null; }
 }
+function preloadCustomSound(key) {
+    const src = SOUND_FILES[key];
+    if (!src) return;
+
+    if (!customHtmlLoading[key]) {
+        customHtmlLoading[key] = true;
+        const a = new Audio();
+        a.preload = 'auto';
+        a.src = src;
+        a.addEventListener('error', () => { customHtmlAudio[key] = null; });
+        a.addEventListener('canplaythrough', () => { customHtmlAudio[key] = a; }, { once: true });
+    }
+
+    const ctx = ensureAudio();
+    if (ctx && !customAudioBuffers[key] && !customBufferLoading[key]) {
+        customBufferLoading[key] = true;
+        fetch(src)
+            .then(r => (r.ok ? r.arrayBuffer() : Promise.reject()))
+            .then(buf => ctx.decodeAudioData(buf))
+            .then(decoded => { customAudioBuffers[key] = decoded; })
+            .catch(() => { customBufferLoading[key] = false; });
+    }
+}
+function playCustomSound(key, fallbackFn, vol = 0.9) {
+    if (!soundOn) return;
+    const ctx = ensureAudio();
+    if (ctx && customAudioBuffers[key]) {
+        try {
+            const srcNode = ctx.createBufferSource();
+            srcNode.buffer = customAudioBuffers[key];
+            const g = ctx.createGain();
+            g.gain.value = vol;
+            srcNode.connect(g);
+            g.connect(masterGain || ctx.destination);
+            srcNode.start(0);
+            return;
+        } catch (e) {}
+    }
+    const htmlAudio = customHtmlAudio[key];
+    if (htmlAudio) {
+        try {
+            htmlAudio.volume = Math.min(1, Math.max(0, vol));
+            htmlAudio.currentTime = 0;
+            htmlAudio.play().catch(() => fallbackFn?.());
+            return;
+        } catch (e) {}
+    }
+    preloadCustomSound(key);
+    fallbackFn?.();
+}
+document.addEventListener('pointerdown', () => {
+    ensureAudio();
+    preloadCustomSound('step');
+    preloadCustomSound('death');
+    preloadCustomSound('win');
+}, { once: true });
+
 function tone(freq, dur = 0.1, type = 'triangle', vol = 0.06, delay = 0, slideTo = null) {
     const ctx = ensureAudio(); if (!ctx) return;
     try {
@@ -1629,9 +1650,23 @@ function tone(freq, dur = 0.1, type = 'triangle', vol = 0.06, delay = 0, slideTo
     } catch (e) {}
 }
 function sfxStart() { [392, 523, 659].forEach((f, i) => tone(f, 0.1, 'triangle', 0.055, i * 0.075)); }
-function sfxStep(step) { const b = 460 + Math.min(step, 12) * 34; tone(b, 0.07, 'triangle', 0.055); tone(b * 1.5, 0.09, 'sine', 0.04, 0.05); }
-function sfxWin() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, 'triangle', 0.065, i * 0.085)); }
-function sfxLoss() { [330, 294, 262, 196].forEach((f, i) => tone(f, 0.17, 'sawtooth', 0.07, i * 0.105)); }
+function sfxStep(step) {
+    playCustomSound('step', () => {
+        const b = 460 + Math.min(step, 12) * 34;
+        tone(b, 0.07, 'triangle', 0.055);
+        tone(b * 1.5, 0.09, 'sine', 0.04, 0.05);
+    }, 0.9);
+}
+function sfxWin() {
+    playCustomSound('win', () => {
+        [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, 'triangle', 0.065, i * 0.085));
+    }, 0.9);
+}
+function sfxLoss() {
+    playCustomSound('death', () => {
+        [330, 294, 262, 196].forEach((f, i) => tone(f, 0.17, 'sawtooth', 0.07, i * 0.105));
+    }, 0.95);
+}
 function haptic(type) { try { tg?.HapticFeedback?.impactOccurred?.(type); } catch (e) {} }
 
 async function api(path, payload = {}) {
@@ -1659,7 +1694,8 @@ function renderLiveWin() {
 async function fetchLiveWins() {
     try {
         const d = await api('/api/live-wins');
-        if (d.ok && Array.isArray(d.items)) { realLiveWins = d.items; renderLiveWin(); }
+        const list = d.topWins || d.items;
+        if (d.ok && Array.isArray(list)) { realLiveWins = list; renderLiveWin(); }
     } catch (e) {}
 }
 async function authUser() {
@@ -1669,7 +1705,8 @@ async function authUser() {
         if (data.ok) {
             updateBalanceUI(data.balance);
             allTimeWon = data.totalWon || 0; allTimeLost = data.totalLost || 0;
-            if (Array.isArray(data.liveWins)) { realLiveWins = data.liveWins; renderLiveWin(); }
+            const list = data.topWins || data.liveWins;
+            if (Array.isArray(list)) { realLiveWins = list; renderLiveWin(); }
             const cbInfo = document.getElementById('cashbackInfo');
             if (cbInfo) cbInfo.textContent = data.canCashback ? `Доступно: ${data.cashbackAmount || 0} ⭐` : 'Уже получено (раз в 24ч)';
             if (data.isAdmin) document.getElementById('adminOpenBtn').style.display = 'flex';
@@ -1837,8 +1874,9 @@ async function cashOut() {
         if (!data.ok) { showBanner(data.error || 'Ошибка', 'lose'); return; }
         allTimeWon = +(allTimeWon + (data.win || 0)).toFixed(2);
         updateBalanceUI(data.balance, true); gameActive = false; lastOutcome = 'won';
-        if (Array.isArray(data.liveWins)) {
-            realLiveWins = data.liveWins;
+        const list = data.topWins || data.liveWins;
+        if (Array.isArray(list)) {
+            realLiveWins = list;
             liveIdx = 0;
             renderLiveWin();
         } else {
@@ -1885,7 +1923,6 @@ async function buyStars(amount) {
 
 function openStats() { closeModals(); updateStatsModal(); document.getElementById('statsModal').classList.add('open'); }
 
-/* Дедупликация Топа: только 1 самая крупная победа на каждого игрока */
 function buildDeduplicatedTop(list) {
     const byPlayer = new Map();
     for (const it of (list || [])) {
@@ -1904,7 +1941,6 @@ function buildDeduplicatedTop(list) {
         .slice(0, 15);
 }
 
-/* Админка: рендер списка игроков и карточка игрока */
 function escapeHtml(str) {
     return String(str ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
 }
@@ -2060,16 +2096,6 @@ document.getElementById('navTopBtn').onclick = () => {
 document.getElementById('navBonusBtn').onclick = () => { closeModals(); document.getElementById('topUpModal').classList.add('open'); };
 document.getElementById('navStatsBtn').onclick = openStats;
 document.getElementById('soundSwitch').onclick = (e) => { soundOn = !soundOn; e.target.classList.toggle('on', soundOn); };
-document.getElementById('musicSwitch').onclick = (e) => {
-    musicOn = !musicOn;
-    e.target.classList.toggle('on', musicOn);
-    if (musicOn) {
-        musicFailCount = 0;
-        playCurrentTrack();
-    } else {
-        bgMusic.pause();
-    }
-};
 document.getElementById('claimCashbackBtn').onclick = async () => {
     const res = await api('/api/bonus/cashback');
     if (res.ok) { updateBalanceUI(res.balance, true); showBanner(`+${res.cashback} ⭐ кэшбэк!`, 'win'); authUser(); }
