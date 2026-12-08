@@ -1075,7 +1075,8 @@ async function cashOut() {
         if (!data.ok) { showBanner(data.error || 'Ошибка', 'lose'); return; }
         allTimeWon = +(allTimeWon + (data.win || 0)).toFixed(2);
         balance = data.balance; balanceEl.textContent = balance; gameActive = false; lastOutcome = 'won';
-        sfxWin(); haptic('medium'); setControlsDisabled(false); updateActionButtons(); fetchLiveWins(); scheduleAutoNext();
+        sfxWin(); haptic('medium'); setControlsDisabled(false); updateActionButtons(); fetchLiveWins(); if (Array.isArray(data.liveWins)) { realLiveWins = data.liveWins; liveIdx = 0; renderLiveWin(); }
+sfxWin(); haptic('medium'); setControlsDisabled(false); updateActionButtons(); scheduleAutoNext();();
     } catch (e) { showBanner('Ошибка сети', 'lose'); } finally { isBusy = false; }
 }
 function scheduleAutoNext(delay = 900) {
