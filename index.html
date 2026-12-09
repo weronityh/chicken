@@ -214,22 +214,39 @@
             perspective: 620px;
             white-space: nowrap;
         }
-        /* 3D-переворот плитки (GPU: только transform) */
+        /* мягкая пульсирующая подсветка следующей плитки (только transform/opacity) */
+        .mult-pill::before {
+            content: ''; position: absolute; inset: -8px; border-radius: 30px;
+            background: radial-gradient(ellipse 62% 62% at 50% 50%,
+                rgba(255, 214, 90, 0.42) 0%, rgba(192, 132, 252, 0.22) 52%, transparent 74%);
+            border: 2px solid rgba(255, 214, 90, 0.55);
+            box-shadow: 0 0 22px rgba(255, 196, 60, 0.45), inset 0 0 16px rgba(255, 196, 60, 0.22);
+            opacity: 0; transform: scale(0.92);
+            pointer-events: none; z-index: 0;
+            will-change: transform, opacity;
+        }
+        .lane.next-target .mult-pill::before { animation: nextTileGlow 1.35s ease-in-out infinite; }
+        @keyframes nextTileGlow {
+            0%, 100% { opacity: 0.35; transform: scale(0.95); }
+            50% { opacity: 1; transform: scale(1.06); }
+        }
+        /* 3D-переворот плитки: 0 -> 90 -> 0, финальное состояние всегда ровное */
         .mult-flip {
             position: absolute; inset: 0; border-radius: 25px;
-            transform-style: preserve-3d;
-            -webkit-transform-style: preserve-3d;
             transform: rotateY(0deg);
-            transition: transform 0.3s cubic-bezier(0.4, 0.05, 0.2, 1);
+            transform-origin: 50% 50%;
             will-change: transform;
+            z-index: 1;
         }
-        .lane.passed .mult-flip { transform: rotateY(180deg); }
+        .lane.passed .mult-flip { animation: tileFlip 0.42s cubic-bezier(0.45, 0.05, 0.25, 1) both; }
+        @keyframes tileFlip {
+            0% { transform: rotateY(0deg); }
+            50% { transform: rotateY(90deg); }
+            100% { transform: rotateY(0deg); }
+        }
         .pill-face {
             position: absolute; inset: 0; border-radius: 25px;
             display: flex; align-items: center; justify-content: center;
-            overflow: hidden;
-            backface-visibility: hidden;
-            -webkit-backface-visibility: hidden;
             background:
                 radial-gradient(ellipse 80% 55% at 50% 6%, rgba(198, 154, 255, 0.3), transparent 68%),
                 linear-gradient(180deg, #4a356f 0%, #2c2049 55%, #1d1530 100%);
@@ -248,13 +265,21 @@
             content: ''; position: absolute; inset: 4px; border-radius: 20px;
             border: 1.5px solid rgba(255, 255, 255, 0.09); pointer-events: none;
         }
-        .pill-face.back {
-            transform: rotateY(180deg);
+        /* зелёный слой проявляется в момент, когда плитка стоит ребром (90deg) */
+        .pill-face-tint {
+            position: absolute; inset: -2px; border-radius: 25px;
             background:
                 radial-gradient(ellipse 80% 55% at 50% 6%, rgba(190, 255, 210, 0.35), transparent 68%),
                 linear-gradient(180deg, #2f9a5c 0%, #1f7444 55%, #114a2a 100%);
-            border-color: #7cf5aa;
+            border: 2px solid #7cf5aa;
             box-shadow: inset 0 2px 0 rgba(255,255,255,0.24), 0 0 18px rgba(62, 226, 122, 0.48);
+            opacity: 0; pointer-events: none; z-index: 1;
+            will-change: opacity;
+        }
+        .lane.passed .pill-face-tint { animation: tileGreen 0.42s linear both; }
+        @keyframes tileGreen {
+            0%, 49.9% { opacity: 0; }
+            50%, 100% { opacity: 1; }
         }
         .mult-val {
             position: relative; z-index: 2;
@@ -387,6 +412,22 @@
             width: 100%; height: 100%;
             animation: idleBob 2.2s ease-in-out infinite;
             will-change: transform;
+            position: relative; z-index: 1;
+        }
+        /* золотое свечение адреналина на высоких иксах (только transform/opacity) */
+        .chicken-actor::before {
+            content: ''; position: absolute; left: 50%; bottom: 4%;
+            width: 142%; height: 126%; border-radius: 50%;
+            background: radial-gradient(circle at 50% 56%,
+                rgba(255, 224, 110, 0.6) 0%, rgba(255, 184, 42, 0.32) 40%, transparent 72%);
+            opacity: 0; transform: translateX(-50%) scale(0.86);
+            pointer-events: none; z-index: 0;
+            will-change: transform, opacity;
+        }
+        .chicken-actor.adrenaline::before { animation: chickenAdrenaline 1.6s ease-in-out infinite; }
+        @keyframes chickenAdrenaline {
+            0%, 100% { opacity: 0.35; transform: translateX(-50%) scale(0.9); }
+            50% { opacity: 0.9; transform: translateX(-50%) scale(1.07); }
         }
         .chicken-img {
             width: 100%; height: 100%; display: block; object-fit: contain;
@@ -739,6 +780,17 @@
             box-shadow: 0 8px 18px rgba(245, 185, 66, 0.38), inset 0 1px 0 rgba(255,255,255,0.5);
         }
         .cashout-btn:active { transform: scale(0.975); }
+        /* пульс кнопки «Забрать» на иксах от x3 (только transform) */
+        .cashout-btn.hot {
+            animation: cashoutPulse 1.5s ease-in-out infinite;
+            transform-origin: 50% 50%;
+            will-change: transform;
+        }
+        .cashout-btn.hot:active { animation: none; transform: scale(0.975); }
+        @keyframes cashoutPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
 
         /* ================= BOTTOM NAV ================= */
         .cr-bottom-nav {
@@ -1100,6 +1152,13 @@
             .road-viewport.shake, .confetti { animation: none; }
             .confetti-layer { display: none; }
             .mult-flip { transition: none; }
+            .lane.passed .mult-flip { animation: none; }
+            .lane.passed .pill-face-tint { animation: none; opacity: 1; }
+            .lane.next-target .mult-pill::before,
+            .chicken-actor.adrenaline::before,
+            .cashout-btn.hot { animation: none; }
+            .lane.next-target .mult-pill::before { opacity: 0.8; transform: scale(1); }
+            .chicken-actor.adrenaline::before { opacity: 0.7; transform: translateX(-50%) scale(1); }
         }
     </style>
 </head>
@@ -1807,8 +1866,10 @@ function renderRoad() {
             <div class="road-brick rb-3"></div>
             <div class="mult-pill">
                 <div class="mult-flip">
-                    <div class="pill-face front"><span class="mult-val">${m.toFixed(2)}x</span></div>
-                    <div class="pill-face back"><span class="mult-val">${m.toFixed(2)}x</span></div>
+                    <div class="pill-face front">
+                        <span class="pill-face-tint"></span>
+                        <span class="mult-val">${m.toFixed(2)}x</span>
+                    </div>
                 </div>
             </div>
             <div class="manhole">
@@ -1857,7 +1918,7 @@ function smoothScrollX(target, dur = 360) {
 }
 function resetChicken() {
     clearTimeout(chicken._returnTimer); clearTimeout(chicken._spawnTimer);
-    chicken.classList.remove('running', 'diving', 'spawning'); chicken.style.transition = 'none';
+    chicken.classList.remove('running', 'diving', 'spawning', 'adrenaline'); chicken.style.transition = 'none';
     placeChicken(0); void chicken.offsetWidth; chicken.style.transition = '';
     smoothScrollX(0, 450);
 }
@@ -1896,6 +1957,11 @@ function setControlsDisabled(d) {
     chickenRoot.querySelector('.controls-card')?.classList.toggle('is-playing', d);
     chickenRoot.querySelectorAll('.diff-btn, .controls-card .q-bet, .controls-card .bet-edge-btn').forEach(b => b.disabled = d);
 }
+function syncAdrenaline() {
+    const mults = DIFFICULTIES[currentDiff].mults;
+    const mult = gameActive && currentStep > 0 ? mults[currentStep - 1] : 0;
+    chicken.classList.toggle('adrenaline', mult >= 3);
+}
 function updateActionButtons() {
     if (!gameActive) {
         const locked = !autoRunning && Date.now() < playLockedUntil;
@@ -1908,11 +1974,14 @@ function updateActionButtons() {
         document.getElementById('playBtn').onclick = () => { if (autoRunning) { autoRunning = false; updateActionButtons(); return; } if (Date.now() < playLockedUntil) return; startGame(); };
     } else {
         const mults = DIFFICULTIES[currentDiff].mults;
-        const winAmount = currentStep > 0 ? +(currentBet * mults[currentStep - 1]).toFixed(2) : 0;
-        actionRow.innerHTML = `<button class="cashout-btn" id="cashoutBtn" ${currentStep === 0 ? 'disabled style="opacity:0.5"' : ''}><div style="font-size:11px; opacity:0.85;">ЗАБРАТЬ</div><div style="font-size:16px;">${winAmount} ⭐</div></button><button class="play-btn" id="stepBtn"><span class="play-btn-tri"></span><span>GO</span></button>`;
+        const currentMult = currentStep > 0 ? mults[currentStep - 1] : 0;
+        const winAmount = currentStep > 0 ? +(currentBet * currentMult).toFixed(2) : 0;
+        const hot = currentMult >= 3;
+        actionRow.innerHTML = `<button class="cashout-btn${hot ? ' hot' : ''}" id="cashoutBtn" ${currentStep === 0 ? 'disabled style="opacity:0.5"' : ''}><div style="font-size:11px; opacity:0.85;">ЗАБРАТЬ</div><div style="font-size:16px;">${winAmount} ⭐</div></button><button class="play-btn" id="stepBtn"><span class="play-btn-tri"></span><span>GO</span></button>`;
         document.getElementById('cashoutBtn').onclick = cashOut;
         document.getElementById('stepBtn').onclick = makeStep;
     }
+    syncAdrenaline();
 }
 function showBanner(text, type, ms = 1600) {
     resultBanner.textContent = text; resultBanner.className = `result-banner show ${type}`;
@@ -2024,6 +2093,7 @@ async function cashOut() {
         if (!data.ok) { showBanner(data.error || 'Ошибка', 'lose'); return; }
         allTimeWon = +(allTimeWon + (data.win || 0)).toFixed(2);
         updateBalanceUI(data.balance, true); gameActive = false; lastOutcome = 'won';
+        roadTrack.querySelectorAll('.lane').forEach(l => l.classList.remove('next-target'));
         handleLiveWinsPayload(data);
         sfxWin(); hapticNotify('success'); setControlsDisabled(false); updateActionButtons();
         winFx(data.win || 0);
