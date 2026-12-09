@@ -1948,11 +1948,12 @@ async function copyReferralLink() {
     }
 }
 function shareReferral() {
-    const link = getReferralLink();
-    const text = '🐔 Заходи в Chicken Road — играем и зарабатываем звёзды вместе!';
-    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
-    if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl);
-    else window.open(shareUrl, '_blank', 'noopener');
+    const webApp = window.Telegram?.WebApp;
+    if (webApp?.switchInlineQuery) {
+        webApp.switchInlineQuery('invite', ['users', 'groups', 'channels']);
+        return;
+    }
+    showBanner('Откройте игру в Telegram', 'lose');
 }
 async function authUser() {
     if (!tg?.initData) { updateBalanceUI(0); return; }
