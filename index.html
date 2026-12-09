@@ -211,6 +211,25 @@
             position: absolute; top: 33%; left: 50%; transform: translate(-50%, -50%);
             width: clamp(104px, 29vw, 132px); height: clamp(66px, 18.5vw, 80px);
             border-radius: 25px; z-index: 14;
+            perspective: 620px;
+            white-space: nowrap;
+        }
+        /* 3D-переворот плитки (GPU: только transform) */
+        .mult-flip {
+            position: absolute; inset: 0; border-radius: 25px;
+            transform-style: preserve-3d;
+            -webkit-transform-style: preserve-3d;
+            transform: rotateY(0deg);
+            transition: transform 0.3s cubic-bezier(0.4, 0.05, 0.2, 1);
+            will-change: transform;
+        }
+        .lane.passed .mult-flip { transform: rotateY(180deg); }
+        .pill-face {
+            position: absolute; inset: 0; border-radius: 25px;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
             background:
                 radial-gradient(ellipse 80% 55% at 50% 6%, rgba(198, 154, 255, 0.3), transparent 68%),
                 linear-gradient(180deg, #4a356f 0%, #2c2049 55%, #1d1530 100%);
@@ -218,40 +237,38 @@
             box-shadow:
                 inset 0 2px 0 rgba(255, 255, 255, 0.18),
                 0 8px 18px rgba(0, 0, 0, 0.45);
-            display: flex; align-items: center; justify-content: center;
-            white-space: nowrap; overflow: hidden;
-            transition: background 0.2s ease, border-color 0.2s ease;
         }
-        .mult-pill::before {
+        .pill-face::before {
             content: ''; position: absolute; left: 5px; right: 5px; top: 4px; height: 42%;
             border-radius: 18px;
             background: linear-gradient(180deg, rgba(255,255,255,0.17), rgba(255,255,255,0));
             pointer-events: none;
         }
-        .mult-pill::after {
+        .pill-face::after {
             content: ''; position: absolute; inset: 4px; border-radius: 20px;
             border: 1.5px solid rgba(255, 255, 255, 0.09); pointer-events: none;
         }
-        .mult-val {
-            position: relative; z-index: 2;
-            font-size: clamp(21px, 6vw, 27px); font-weight: 800; letter-spacing: 0.2px;
-            color: #f7f4ff;
-        }
-        .lane.passed .mult-pill {
+        .pill-face.back {
+            transform: rotateY(180deg);
             background:
                 radial-gradient(ellipse 80% 55% at 50% 6%, rgba(190, 255, 210, 0.35), transparent 68%),
                 linear-gradient(180deg, #2f9a5c 0%, #1f7444 55%, #114a2a 100%);
             border-color: #7cf5aa;
             box-shadow: inset 0 2px 0 rgba(255,255,255,0.24), 0 0 18px rgba(62, 226, 122, 0.48);
         }
-        .lane.lost .mult-pill {
+        .mult-val {
+            position: relative; z-index: 2;
+            font-size: clamp(21px, 6vw, 27px); font-weight: 800; letter-spacing: 0.2px;
+            color: #f7f4ff;
+        }
+        .lane.lost .pill-face.front {
             background:
                 radial-gradient(ellipse 80% 55% at 50% 6%, rgba(255, 190, 190, 0.35), transparent 68%),
                 linear-gradient(180deg, #b83a42 0%, #8c222b 55%, #5a1018 100%);
             border-color: #ffa39c;
             box-shadow: inset 0 2px 0 rgba(255,255,255,0.22), 0 0 18px rgba(255, 70, 55, 0.5);
         }
-        .lane.next-target .mult-pill::after {
+        .lane.next-target .pill-face::after {
             border-color: rgba(224, 186, 255, 0.72);
             animation: targetPulse 1.4s ease-in-out infinite;
         }
@@ -1082,6 +1099,7 @@
         @media (prefers-reduced-motion: reduce) {
             .road-viewport.shake, .confetti { animation: none; }
             .confetti-layer { display: none; }
+            .mult-flip { transition: none; }
         }
     </style>
 </head>
@@ -1787,7 +1805,12 @@ function renderRoad() {
             <div class="road-brick rb-1"></div>
             <div class="road-brick rb-2"></div>
             <div class="road-brick rb-3"></div>
-            <div class="mult-pill"><span class="mult-val">${m.toFixed(2)}x</span></div>
+            <div class="mult-pill">
+                <div class="mult-flip">
+                    <div class="pill-face front"><span class="mult-val">${m.toFixed(2)}x</span></div>
+                    <div class="pill-face back"><span class="mult-val">${m.toFixed(2)}x</span></div>
+                </div>
+            </div>
             <div class="manhole">
                 <div class="grate-bar"></div><div class="grate-bar"></div><div class="grate-bar"></div><div class="grate-bar"></div><div class="grate-bar"></div>
             </div>
