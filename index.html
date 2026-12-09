@@ -368,11 +368,13 @@
         }
         .lane.has-fire .flames {
             display: block;
-            animation: fireBurst 1.6s cubic-bezier(0.22, 0.8, 0.3, 1) forwards;
+            height: 138%;
+            animation: fireBurst 1.5s cubic-bezier(0.22, 0.8, 0.3, 1) forwards;
         }
         @keyframes fireBurst {
-            0% { opacity: 0; transform: translateX(-50%) scaleY(0.08) scaleX(0.6); }
-            10% { opacity: 1; transform: translateX(-50%) scaleY(1.08) scaleX(1.06); }
+            0% { opacity: 0; transform: translateX(-50%) scaleY(0.05) scaleX(0.55); }
+            8% { opacity: 1; transform: translateX(-50%) scaleY(1.22) scaleX(0.94); }
+            18% { opacity: 1; transform: translateX(-50%) scaleY(1.04) scaleX(1.08); }
             72% { opacity: 1; transform: translateX(-50%) scaleY(1); }
             100% { opacity: 0; transform: translateX(-50%) scaleY(0.55) scaleX(0.85); }
         }
@@ -389,11 +391,27 @@
             background: radial-gradient(ellipse 38% 48% at 50% 100%,
                 rgba(255, 252, 220, 0.95) 0%, rgba(255, 196, 60, 0.7) 36%, transparent 80%);
         }
-        .lane.has-fire .fire-flash { animation: fireFlash 0.48s ease-out forwards; }
+        .lane.has-fire .fire-flash { animation: fireFlash 0.42s ease-out forwards; }
+        /* яркое ядро: столб, выстреливающий за ~120ms */
+        .fire-core {
+            position: absolute; left: 50%; bottom: 0; width: 44%; height: 100%;
+            transform: translateX(-50%) scaleY(0); opacity: 0; transform-origin: 50% 100%;
+            background: linear-gradient(0deg, rgba(255,255,235,0.98) 0%, rgba(255,214,90,0.92) 22%,
+                rgba(255,128,24,0.62) 58%, rgba(255,60,0,0) 100%);
+            border-radius: 50% 50% 18% 18% / 70% 70% 12% 12%;
+            will-change: transform, opacity;
+        }
+        .lane.has-fire .fire-core { animation: fireCore 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
+        @keyframes fireCore {
+            0% { opacity: 0; transform: translateX(-50%) scaleY(0) scaleX(0.7); }
+            15% { opacity: 1; transform: translateX(-50%) scaleY(1.18) scaleX(1); }
+            45% { opacity: 0.85; transform: translateX(-50%) scaleY(1.02) scaleX(0.9); }
+            100% { opacity: 0; transform: translateX(-50%) scaleY(0.7) scaleX(0.6); }
+        }
         @keyframes fireFlash {
             0% { opacity: 0; transform: translateX(-50%) scale(0.25); }
-            18% { opacity: 1; transform: translateX(-50%) scale(1.12); }
-            100% { opacity: 0; transform: translateX(-50%) scale(1.3); }
+            28% { opacity: 1; transform: translateX(-50%) scale(1.3); }
+            100% { opacity: 0; transform: translateX(-50%) scale(1.55); }
         }
         .fire-flame {
             position: absolute; bottom: -2%; left: 50%; height: 60%;
@@ -461,11 +479,62 @@
         }
         .chicken-actor.running .chicken-body { animation: runScamper 0.11s infinite alternate ease-in-out; }
         .chicken-actor.diving { z-index: 20; }
-        .chicken-actor.diving .chicken-body { animation: chickenDive 0.65s 0s cubic-bezier(0.55, 0.05, 0.75, 0.4) forwards; }
+        /* испуг: резкий подскок ~18px -> зависание в жаре -> падение в люк */
+        .chicken-actor.diving .chicken-body { animation: chickenDive 0.95s linear forwards; }
         @keyframes chickenDive {
-            0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
-            18% { transform: translate(0, -7px) rotate(-4deg) scale(1.03); opacity: 1; }
+            0%   { transform: translate(0, 0) rotate(0deg) scale(1, 1); opacity: 1; animation-timing-function: ease-out; }
+            6%   { transform: translate(0, 2px) rotate(0deg) scale(1.08, 0.92); opacity: 1; animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1); }
+            20%  { transform: translate(0, -18px) rotate(-4deg) scale(0.94, 1.08); opacity: 1; animation-timing-function: ease-in-out; }
+            32%  { transform: translate(-2px, -16px) rotate(4deg) scale(1, 1); opacity: 1; animation-timing-function: ease-in-out; }
+            42%  { transform: translate(2px, -15px) rotate(-3deg) scale(1, 1); opacity: 1; animation-timing-function: cubic-bezier(0.55, 0.05, 0.75, 0.4); }
             100% { transform: translate(0, 130%) rotate(24deg) scale(0.32); opacity: 0; }
+        }
+        /* перегрев: копия курицы со статичным красно-оранжевым фильтром, анимируется только opacity */
+        .chicken-heat {
+            position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+            object-fit: contain; pointer-events: none; opacity: 0;
+            filter: sepia(1) saturate(7) hue-rotate(-18deg) brightness(1.12) drop-shadow(0 0 7px rgba(255, 140, 30, 0.9));
+            will-change: opacity;
+        }
+        .chicken-actor.diving .chicken-heat { animation: chickenHeat 0.95s ease-out forwards; }
+        @keyframes chickenHeat {
+            0% { opacity: 0; }
+            10% { opacity: 0.8; }
+            45% { opacity: 0.6; }
+            100% { opacity: 0; }
+        }
+        .chicken-actor.diving::before {
+            background: radial-gradient(circle at 50% 56%, rgba(255, 170, 50, 0.7) 0%, rgba(255, 90, 20, 0.34) 42%, transparent 72%);
+            animation: chickenHeatGlow 0.95s ease-out forwards;
+        }
+        @keyframes chickenHeatGlow {
+            0% { opacity: 0; transform: translateX(-50%) scale(0.8); }
+            12% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+            100% { opacity: 0; transform: translateX(-50%) scale(1.25); }
+        }
+
+        /* перья и дымок при попадании в ловушку (только transform/opacity) */
+        .trap-fx-layer { position: absolute; inset: 0; z-index: 38; pointer-events: none; overflow: hidden; }
+        .trap-fx-layer > i { position: absolute; display: block; opacity: 0; will-change: transform, opacity; }
+        .feather {
+            width: 6px; height: 13px; border-radius: 80% 20% 80% 20%;
+            animation: featherFly 1.05s cubic-bezier(0.2, 0.7, 0.35, 1) forwards;
+        }
+        @keyframes featherFly {
+            0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg) scale(0.6); }
+            10% { opacity: 1; }
+            45% { opacity: 1; transform: translate3d(calc(var(--dx) * 0.7), var(--dy), 0) rotate(calc(var(--rot) * 0.5)) scale(1); }
+            100% { opacity: 0; transform: translate3d(var(--dx), calc(var(--dy) + 55px), 0) rotate(var(--rot)) scale(0.9); }
+        }
+        .smoke {
+            width: 30px; height: 30px; border-radius: 50%; margin: -15px 0 0 -15px;
+            background: radial-gradient(circle, rgba(200, 195, 210, 0.75) 0%, rgba(120, 112, 135, 0.4) 55%, transparent 72%);
+            animation: smokePuff 1.1s ease-out forwards;
+        }
+        @keyframes smokePuff {
+            0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.4); }
+            18% { opacity: 0.6; }
+            100% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) scale(2.1); }
         }
         .chicken-actor.spawning .chicken-body { animation: chickenSpawn 0.46s cubic-bezier(0.2, 1.35, 0.4, 1); }
         @keyframes chickenSpawn {
@@ -1225,7 +1294,7 @@
         }
         @media (prefers-reduced-motion: reduce) {
             .road-viewport.shake, .confetti { animation: none; }
-            .confetti-layer { display: none; }
+            .confetti-layer, .trap-fx-layer { display: none; }
             .mult-flip { transition: none; }
             .lane.passed .mult-flip { animation: none; }
             .lane.passed .pill-face-tint { animation: none; opacity: 1; }
@@ -1338,6 +1407,7 @@
                     <div class="chicken-actor" id="chicken">
                         <div class="chicken-body">
                             <img class="chicken-img" src="chicken.png" alt="chicken">
+                            <img class="chicken-heat" src="chicken.png" alt="" draggable="false">
                         </div>
                     </div>
                 </div>
@@ -2079,6 +2149,7 @@ function renderRoad() {
             <div class="flames">
                 <div class="fire-glow"></div>
                 <div class="fire-flash"></div>
+                <div class="fire-core"></div>
                 <img class="fire-flame f1" src="fire.png" alt="" draggable="false">
                 <img class="fire-flame f2" src="fire.png" alt="" draggable="false">
                 <img class="fire-flame f3" src="fire.png" alt="" draggable="false">
@@ -2221,6 +2292,43 @@ function winFx(amount) {
         setTimeout(() => layer.remove(), 1100);
     } catch (e) {}
 }
+function loseFx(lane) {
+    if (reduceMotion) return;
+    try {
+        const arena = chickenRoot.querySelector('.arena');
+        const a = arena.getBoundingClientRect(), c = chicken.getBoundingClientRect(), l = lane.getBoundingClientRect();
+        const x = l.left + l.width / 2 - a.left;      // центр ловушки (курица ещё может бежать к ней)
+        const y = c.top - a.top + c.height * 0.5;
+        const layer = document.createElement('div');
+        layer.className = 'trap-fx-layer';
+        const rnd = (min, max) => min + Math.random() * (max - min);
+        const featherColors = ['#ffffff', '#fff6e6', '#f4ead8', '#e9c9a0', '#cfa070']; // белые -> слегка подпалённые
+        const nF = 8 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < nF; i++) {
+            const f = document.createElement('i');
+            f.className = 'feather';
+            f.style.left = `${x + rnd(-14, 14)}px`; f.style.top = `${y + rnd(-14, 10)}px`;
+            f.style.background = featherColors[i % featherColors.length];
+            f.style.setProperty('--dx', `${rnd(-90, 90)}px`);
+            f.style.setProperty('--dy', `${-rnd(40, 105)}px`);
+            f.style.setProperty('--rot', `${rnd(-420, 420)}deg`);
+            f.style.animationDelay = `${60 + Math.random() * 90}ms`;
+            layer.appendChild(f);
+        }
+        const nS = 3 + Math.floor(Math.random() * 2);
+        for (let i = 0; i < nS; i++) {
+            const s = document.createElement('i');
+            s.className = 'smoke';
+            s.style.left = `${x + rnd(-18, 18)}px`; s.style.top = `${y + rnd(-8, 14)}px`;
+            s.style.setProperty('--dx', `${rnd(-55, 55)}px`);
+            s.style.setProperty('--dy', `${-rnd(60, 120)}px`);
+            s.style.animationDelay = `${80 + i * 50}ms`;
+            layer.appendChild(s);
+        }
+        arena.appendChild(layer);
+        setTimeout(() => layer.remove(), 1500);
+    } catch (e) {}
+}
 function shakeField() {
     roadViewport.classList.remove('shake'); void roadViewport.offsetWidth;
     roadViewport.classList.add('shake');
@@ -2271,7 +2379,7 @@ async function makeStep() {
             gameActive = false; lane.classList.add('lost', 'has-fire');
             chicken.classList.remove('running', 'diving'); void chicken.offsetWidth; chicken.classList.add('diving');
             allTimeLost = +(allTimeLost + currentBet).toFixed(2);
-            lastOutcome = 'lost'; sfxLoss(); hapticNotify('error'); shakeField(); setControlsDisabled(false);
+            lastOutcome = 'lost'; sfxLoss(); hapticNotify('error'); shakeField(); loseFx(lane); setControlsDisabled(false);
             playLockedUntil = Date.now() + 1500; updateActionButtons();
             setTimeout(() => { if (!gameActive && !autoRunning) updateActionButtons(); }, 1520);
             respawnChicken(1900); scheduleAutoNext(2500);
