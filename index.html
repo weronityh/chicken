@@ -360,7 +360,7 @@
             border-color: rgba(255, 95, 50, 0.8);
             background: radial-gradient(ellipse at 50% 100%, #04050a 22%, #130b14 70%, #201016 100%);
         }
-        .lane.has-fire .manhole { z-index: 19; }
+        .lane.has-fire .manhole { z-index: 25; }
 
         .flames {
             position: absolute; bottom: -1%; left: 50%; transform: translateX(-50%);
@@ -1880,6 +1880,35 @@ let liveQueue = [], liveInitialized = false, liveShowing = false, liveHideTimer 
 const seenLiveIds = new Set();
 let adminUsersCache = [], selectedAdminPlayer = null;
 
+const FIRE_FRAMES = [
+    'fire_1.9ad83785.png', 'fire_2.c0e631ce.png', 'fire_3.142913d2.png', 'fire_4.e9c50911.png',
+    'fire_5.d0eac6b8.png', 'fire_6.104b3fcc.png', 'fire_7.2c90f2bb.png', 'fire_8.977c6e23.png',
+    'fire_9.5f880ccc.png', 'fire_10.89544218.png', 'fire_11.130ecd66.png', 'fire_12.7b2bd152.png',
+    'fire_13.7e92dc18.png', 'fire_14.0f23fa2b.png', 'fire_15.c5014278.png', 'fire_16.9b4be762.png',
+    'fire_17.ed8f51ce.png', 'fire_18.e0afef05.png', 'fire_19.6ea0025f.png', 'fire_20.8a3b0bf6.png',
+    'fire_21.035bcec7.png'
+];
+
+function preloadFireFrames() {
+    FIRE_FRAMES.forEach(src => { const img = new Image(); img.src = src; });
+}
+
+function playFireFrames(lane) {
+    const img = lane.querySelector('.fire-frames');
+    if (!img) return;
+    let frame = 0;
+    const fps = 28;
+    const interval = 1000 / fps;
+    function nextFrame() {
+        if (frame >= FIRE_FRAMES.length) { img.style.display = 'none'; return; }
+        img.src = FIRE_FRAMES[frame];
+        frame++;
+        requestAnimationFrame(() => setTimeout(nextFrame, interval));
+    }
+    img.style.display = 'block';
+    nextFrame();
+}
+
 function updateCashbackTimer() {
     const cbInfo = document.getElementById('cashbackInfo');
     const cbBtn = document.getElementById('claimCashbackBtn');
@@ -2256,36 +2285,7 @@ function renderRoad() {
                 <div class="fire-glow-inner"></div>
                 <div class="fire-flash"></div>
                 <div class="fire-core"></div>
-                <svg class="fire-flame f1" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M50 2C58 32 90 58 90 98C90 135 68 155 50 155C32 155 10 135 10 98C10 72 28 55 36 38C41 48 44 52 47 49C45 34 47 18 50 2Z" fill="url(#flame1Outer)" stroke="#b3120a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-                    <path transform="translate(50 155) scale(0.68 0.72) translate(-50 -155)" d="M50 2C58 32 90 58 90 98C90 135 68 155 50 155C32 155 10 135 10 98C10 72 28 55 36 38C41 48 44 52 47 49C45 34 47 18 50 2Z" fill="url(#flame1Mid)"/>
-                    <path transform="translate(50 155) scale(0.36 0.52) translate(-50 -155)" d="M50 2C58 32 90 58 90 98C90 135 68 155 50 155C32 155 10 135 10 98C10 72 28 55 36 38C41 48 44 52 47 49C45 34 47 18 50 2Z" fill="url(#flame1Core)"/>
-                </svg>
-                <svg class="fire-flame f2" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M50 3C56 35 88 62 88 102C88 140 70 158 50 158C30 158 12 140 12 102C12 75 30 58 38 40C43 50 46 54 48 51C46 37 48 20 50 3Z" fill="url(#flame2Outer)" stroke="#b3120a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-                    <path transform="translate(50 158) scale(0.66 0.74) translate(-50 -158)" d="M50 3C56 35 88 62 88 102C88 140 70 158 50 158C30 158 12 140 12 102C12 75 30 58 38 40C43 50 46 54 48 51C46 37 48 20 50 3Z" fill="url(#flame2Mid)"/>
-                    <path transform="translate(50 158) scale(0.34 0.5) translate(-50 -158)" d="M50 3C56 35 88 62 88 102C88 140 70 158 50 158C30 158 12 140 12 102C12 75 30 58 38 40C43 50 46 54 48 51C46 37 48 20 50 3Z" fill="url(#flame2Core)"/>
-                </svg>
-                <svg class="fire-flame f3" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M50 4C59 38 94 65 94 108C94 142 72 158 50 158C28 158 6 142 6 108C6 80 24 62 32 42C38 52 42 57 45 54C43 38 45 22 50 4Z" fill="url(#flame3Outer)" stroke="#b3120a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-                    <path transform="translate(50 158) scale(0.64 0.7) translate(-50 -158)" d="M50 4C59 38 94 65 94 108C94 142 72 158 50 158C28 158 6 142 6 108C6 80 24 62 32 42C38 52 42 57 45 54C43 38 45 22 50 4Z" fill="url(#flame3Mid)"/>
-                    <path transform="translate(50 158) scale(0.32 0.48) translate(-50 -158)" d="M50 4C59 38 94 65 94 108C94 142 72 158 50 158C28 158 6 142 6 108C6 80 24 62 32 42C38 52 42 57 45 54C43 38 45 22 50 4Z" fill="url(#flame3Core)"/>
-                </svg>
-                <svg class="fire-flame f4" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M50 3C57 36 92 60 92 104C92 138 70 156 50 156C30 156 8 138 8 104C8 78 26 58 34 40C39 50 43 55 46 52C44 36 46 19 50 3Z" fill="url(#flame4Outer)" stroke="#b3120a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-                    <path transform="translate(50 156) scale(0.67 0.73) translate(-50 -156)" d="M50 3C57 36 92 60 92 104C92 138 70 156 50 156C30 156 8 138 8 104C8 78 26 58 34 40C39 50 43 55 46 52C44 36 46 19 50 3Z" fill="url(#flame4Mid)"/>
-                    <path transform="translate(50 156) scale(0.35 0.5) translate(-50 -156)" d="M50 3C57 36 92 60 92 104C92 138 70 156 50 156C30 156 8 138 8 104C8 78 26 58 34 40C39 50 43 55 46 52C44 36 46 19 50 3Z" fill="url(#flame4Core)"/>
-                </svg>
-                <svg class="fire-flame f5" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M50 1C60 30 96 55 96 100C96 136 72 154 50 154C28 154 4 136 4 100C4 70 22 48 32 32C38 42 42 48 46 45C44 28 46 14 50 1Z" fill="url(#flame5Outer)" stroke="#b3120a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-                    <path transform="translate(50 154) scale(0.65 0.7) translate(-50 -154)" d="M50 1C60 30 96 55 96 100C96 136 72 154 50 154C28 154 4 136 4 100C4 70 22 48 32 32C38 42 42 48 46 45C44 28 46 14 50 1Z" fill="url(#flame5Mid)"/>
-                    <path transform="translate(50 154) scale(0.33 0.46) translate(-50 -154)" d="M50 1C60 30 96 55 96 100C96 136 72 154 50 154C28 154 4 136 4 100C4 70 22 48 32 32C38 42 42 48 46 45C44 28 46 14 50 1Z" fill="url(#flame5Core)"/>
-                </svg>
-                <svg class="fire-flame f6" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M50 5C55 32 85 55 85 95C85 130 65 150 50 150C35 150 15 130 15 95C15 68 33 50 39 36C42 44 44 48 46 46C45 32 46 18 50 5Z" fill="url(#flame6Outer)" stroke="#b3120a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-                    <path transform="translate(50 150) scale(0.7 0.75) translate(-50 -150)" d="M50 5C55 32 85 55 85 95C85 130 65 150 50 150C35 150 15 130 15 95C15 68 33 50 39 36C42 44 44 48 46 46C45 32 46 18 50 5Z" fill="url(#flame6Mid)"/>
-                    <path transform="translate(50 150) scale(0.38 0.55) translate(-50 -150)" d="M50 5C55 32 85 55 85 95C85 130 65 150 50 150C35 150 15 130 15 95C15 68 33 50 39 36C42 44 44 48 46 46C45 32 46 18 50 5Z" fill="url(#flame6Core)"/>
-                </svg>
+                <img class="fire-frames" src="fire_1.9ad83785.png" alt="" aria-hidden="true" style="position:absolute;left:50%;bottom:0;transform:translateX(-50%) scale(1.15);width:160%;height:auto;max-width:none;pointer-events:none;display:block;">
                 <span class="ember e1"></span><span class="ember e2"></span><span class="ember e3"></span><span class="ember e4"></span><span class="ember e5"></span>
             </div>`;
         roadTrack.appendChild(lane);
@@ -2508,6 +2508,7 @@ async function makeStep() {
         if (!data.ok) { showBanner(data.error || 'Ошибка', 'lose'); return; }
         if (data.lost) {
             gameActive = false; lane.classList.add('lost', 'has-fire');
+            playFireFrames(lane);
             chicken.classList.remove('running', 'diving'); void chicken.offsetWidth; chicken.classList.add('diving');
             allTimeLost = +(allTimeLost + currentBet).toFixed(2);
             lastOutcome = 'lost'; sfxLoss(); hapticNotify('error'); shakeField(); loseFx(lane); setControlsDisabled(false);
@@ -2861,7 +2862,7 @@ document.addEventListener('keydown', (e) => { if (e.code === 'Escape') closeModa
 
 setInterval(fetchLiveWins, 2000);
 
-renderRoad(); updateActionButtons(); syncQuickBetHighlight(); authUser();
+renderRoad(); updateActionButtons(); syncQuickBetHighlight(); authUser(); preloadFireFrames();
 window.closeModals = closeModals; window.buyStars = buyStars; window.changeAutoRounds = changeAutoRounds;
 window.setAutoRounds = setAutoRounds; window.changeAutoStep = changeAutoStep; window.chickenAuth = authUser;
 window.copyReferralLink = copyReferralLink; window.shareReferral = shareReferral;
