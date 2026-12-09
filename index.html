@@ -2003,7 +2003,7 @@ async function cashOut() {
         updateBalanceUI(data.balance, true); gameActive = false; lastOutcome = 'won';
         handleLiveWinsPayload(data);
         sfxWin(); hapticNotify('success'); setControlsDisabled(false); updateActionButtons();
-        showWinPop(data.win || 0); winFx(data.win || 0);
+        winFx(data.win || 0);
         respawnChicken(1150);
         scheduleAutoNext(1700);
     } catch (e) { showBanner('Ошибка сети', 'lose'); } finally { isBusy = false; }
