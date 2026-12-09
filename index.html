@@ -856,6 +856,55 @@
             font-weight: 800; font-size: 14px; cursor: pointer;
         }
         .pack-btn:active { background: var(--gold); color: #000; }
+        /* ===== referral card ===== */
+        .ref-card {
+            display: flex; flex-direction: column; gap: 10px;
+            padding: 13px; border-radius: 14px;
+            background:
+                radial-gradient(ellipse 80% 70% at 50% 0%, rgba(62, 226, 122, 0.14), transparent 70%),
+                linear-gradient(180deg, rgba(35, 52, 49, 0.72), rgba(24, 30, 37, 0.9));
+            border: 1px solid rgba(62, 226, 122, 0.3);
+        }
+        .ref-card-title { font-size: 13px; font-weight: 800; color: #fff; line-height: 1.4; }
+        .ref-card-sub { margin-top: 3px; font-size: 11px; color: var(--muted); line-height: 1.4; }
+        .ref-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .ref-stat {
+            padding: 9px 10px; border-radius: 10px;
+            background: rgba(255, 255, 255, 0.045);
+            border: 1px solid rgba(255, 255, 255, 0.075);
+        }
+        .ref-stat small { display: block; margin-bottom: 2px; font-size: 10.5px; color: var(--muted); }
+        .ref-stat b { font-size: 15px; color: #fff; }
+        .ref-stat b.ref-green { color: var(--green); }
+        .ref-link {
+            padding: 8px 10px; border-radius: 9px;
+            background: rgba(5, 3, 12, 0.42);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            color: #cfc8e8; font-size: 10.5px; line-height: 1.3;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            user-select: all; -webkit-user-select: all;
+        }
+        .ref-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .ref-btn {
+            min-height: 38px; padding: 8px 9px; border-radius: 10px;
+            border: 1px solid rgba(182, 138, 255, 0.35);
+            background: linear-gradient(180deg, #352c52, #292140);
+            color: #fff; font-size: 11.5px; font-weight: 800; cursor: pointer;
+            line-height: 1.25;
+        }
+        .ref-btn:active { transform: scale(0.97); }
+        .ref-btn.primary {
+            border-color: rgba(62, 226, 122, 0.45);
+            background: linear-gradient(180deg, #2f9a5c, #1f7444);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+        }
+        .ref-copy-status {
+            min-height: 13px; margin-top: -2px;
+            font-size: 11px; font-weight: 800; text-align: center;
+            color: var(--green); opacity: 0; transition: opacity 0.18s ease;
+        }
+        .ref-copy-status.show { opacity: 1; }
+        .ref-copy-status.error { color: #ff8b84; }
         .auto-select {
             width: 100%; padding: 11px; border-radius: 11px; background: #120e20;
             border: 1px solid rgba(182, 138, 255, 0.2); color: #fff; font-size: 14px; outline: none;
@@ -1407,6 +1456,22 @@
                 </div>
                 <button class="pack-btn" id="claimCashbackBtn" style="padding:8px 12px; font-size:12px; border-color:rgba(62,226,122,0.5);">Забрать</button>
             </div>
+            <div class="ref-card">
+                <div>
+                    <div class="ref-card-title">👥 Пригласи друга — получай 5% с его пополнений ⭐</div>
+                    <div class="ref-card-sub">Делитесь ссылкой и получайте бонусы за каждого приглашённого друга.</div>
+                </div>
+                <div class="ref-stats">
+                    <div class="ref-stat"><small>Друзей:</small><b id="refCount">0</b></div>
+                    <div class="ref-stat"><small>Заработано:</small><b class="ref-green" id="refEarned">0 ⭐</b></div>
+                </div>
+                <div class="ref-link" id="refLinkText">https://t.me/ChickenRoadStar_bot</div>
+                <div class="ref-actions">
+                    <button class="ref-btn" id="copyRefBtn" type="button" onclick="copyReferralLink()">Скопировать ссылку</button>
+                    <button class="ref-btn primary" id="shareRefBtn" type="button" onclick="shareReferral()">Пригласить друга</button>
+                </div>
+                <div class="ref-copy-status" id="refCopyStatus" aria-live="polite"></div>
+            </div>
         </div>
     </div>
 
@@ -1565,6 +1630,7 @@ let autoRunning = false, autoLeft = 0, autoTarget = 2, cfgAutoRounds = 25, cfgAu
 let playLockedUntil = 0;
 let allTimeWon = 0, allTimeLost = 0;
 let nextCashbackAt = 0, cashbackAmountAvail = 0;
+let refCount = 0, refEarned = 0;
 let topWinsList = [];
 let liveQueue = [], liveInitialized = false, liveShowing = false, liveHideTimer = null;
 const seenLiveIds = new Set();
@@ -1828,13 +1894,77 @@ async function fetchLiveWins() {
         if (d.ok) handleLiveWinsPayload(d);
     } catch (e) {}
 }
+function getReferralLink() {
+    const userId = tg?.initDataUnsafe?.user?.id;
+    return userId
+        ? `https://t.me/ChickenRoadStar_bot?startapp=ref_${userId}`
+        : 'https://t.me/ChickenRoadStar_bot';
+}
+function updateReferralCard() {
+    const countEl = document.getElementById('refCount');
+    const earnedEl = document.getElementById('refEarned');
+    const linkEl = document.getElementById('refLinkText');
+    if (countEl) countEl.textContent = String(refCount);
+    if (earnedEl) earnedEl.textContent = `${formatStars(refEarned)} ⭐`;
+    if (linkEl) linkEl.textContent = getReferralLink();
+}
+async function copyReferralLink() {
+    const link = getReferralLink();
+    let copied = false;
+    try {
+        if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(link);
+            copied = true;
+        }
+    } catch (e) {}
+    if (!copied) {
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = link;
+            ta.setAttribute('readonly', '');
+            ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, ta.value.length);
+            copied = document.execCommand('copy');
+            ta.remove();
+        } catch (e) {}
+    }
+    showBanner(copied ? 'Скопировано!' : 'Не удалось скопировать', copied ? 'win' : 'lose');
+    const status = document.getElementById('refCopyStatus');
+    if (status) {
+        status.textContent = copied ? 'Скопировано!' : 'Не удалось скопировать';
+        status.classList.toggle('error', !copied);
+        status.classList.add('show');
+        clearTimeout(status._statusTimer);
+        status._statusTimer = setTimeout(() => status.classList.remove('show'), 1600);
+    }
+    const btn = document.getElementById('copyRefBtn');
+    if (copied && btn) {
+        const original = btn.textContent;
+        btn.textContent = 'Скопировано!';
+        clearTimeout(btn._copyTimer);
+        btn._copyTimer = setTimeout(() => { btn.textContent = original; }, 1400);
+    }
+}
+function shareReferral() {
+    const link = getReferralLink();
+    const text = '🐔 Заходи в Chicken Road — играем и зарабатываем звёзды вместе!';
+    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
+    if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl);
+    else window.open(shareUrl, '_blank', 'noopener');
+}
 async function authUser() {
     if (!tg?.initData) { updateBalanceUI(0); return; }
     try {
-        const data = await api('/api/auth');
+        const startParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param || '';
+        const data = await api('/api/auth', startParam ? { refBy: startParam } : {});
         if (data.ok) {
             updateBalanceUI(data.balance);
             allTimeWon = data.totalWon || 0; allTimeLost = data.totalLost || 0;
+            refCount = Number(data.refCount) || 0;
+            refEarned = Number(data.refEarned) || 0;
+            updateReferralCard();
             handleLiveWinsPayload(data);
             nextCashbackAt = data.canCashback ? 0 : (data.nextCashbackAt || 0);
             cashbackAmountAvail = data.cashbackAmount || 0;
@@ -2315,6 +2445,7 @@ if (tgUser) {
     if (tgUser.photo_url) av.innerHTML = `<img src="${tgUser.photo_url}" alt="">`;
     else av.textContent = (tgUser.first_name || 'W')[0].toUpperCase();
 }
+updateReferralCard();
 document.getElementById('menuBtn').onclick = () => document.getElementById('menuModal').classList.add('open');
 document.getElementById('howToBtn').onclick = () => { closeModals(); document.getElementById('howModal').classList.add('open'); };
 document.getElementById('navTopBtn').onclick = () => {
@@ -2326,7 +2457,7 @@ document.getElementById('navTopBtn').onclick = () => {
         : '<div class="top-row" style="justify-content:center; color:var(--muted);">Пока нет выигрышей</div>';
     document.getElementById('topModal').classList.add('open');
 };
-document.getElementById('navBonusBtn').onclick = () => { closeModals(); updateCashbackTimer(); document.getElementById('topUpModal').classList.add('open'); };
+document.getElementById('navBonusBtn').onclick = () => { closeModals(); updateCashbackTimer(); updateReferralCard(); document.getElementById('topUpModal').classList.add('open'); };
 document.getElementById('navStatsBtn').onclick = openStats;
 document.getElementById('soundSwitch').onclick = (e) => { soundOn = !soundOn; e.target.classList.toggle('on', soundOn); };
 document.getElementById('claimCashbackBtn').onclick = async () => {
@@ -2372,6 +2503,7 @@ setInterval(fetchLiveWins, 2000);
 renderRoad(); updateActionButtons(); syncQuickBetHighlight(); authUser();
 window.closeModals = closeModals; window.buyStars = buyStars; window.changeAutoRounds = changeAutoRounds;
 window.setAutoRounds = setAutoRounds; window.changeAutoStep = changeAutoStep; window.chickenAuth = authUser;
+window.copyReferralLink = copyReferralLink; window.shareReferral = shareReferral;
 })();
 </script>
 </body>
