@@ -1023,6 +1023,66 @@
             opacity: 1;
             transform: translate(-50%, 0) scale(1);
         }
+        /* ================= MOBILE POLISH (GPU-only: transform/opacity) ================= */
+        button, a, input, select, label, [role="button"], [onclick],
+        .q-bet, .diff-btn, .pack-btn, .bet-edge-btn, .topup-pill-btn, .adm-q, .modal-bg {
+            touch-action: manipulation;
+        }
+        .chicken-actor { transition: transform 0.3s cubic-bezier(0.3, 0.85, 0.3, 1); }
+        .chicken-body { transform-origin: 50% 100%; }
+        /* прыжок: присед -> растяжение в полёте -> мягкое приземление */
+        .chicken-actor.running .chicken-body { animation: chickenJump 0.36s cubic-bezier(0.3, 0.7, 0.4, 1) 1; }
+        @keyframes chickenJump {
+            0%   { transform: translateY(0) scale(1, 1); }
+            14%  { transform: translateY(2px) scale(1.14, 0.84); }
+            40%  { transform: translateY(-26px) scale(0.92, 1.12); }
+            62%  { transform: translateY(-20px) scale(0.97, 1.04); }
+            84%  { transform: translateY(0) scale(1.12, 0.88); }
+            100% { transform: translateY(0) scale(1, 1); }
+        }
+        /* тряска поля при проигрыше */
+        .road-viewport.shake { animation: shake 0.28s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+        @keyframes shake {
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            15% { transform: translate3d(-7px, 2px, 0); }
+            30% { transform: translate3d(6px, -2px, 0); }
+            45% { transform: translate3d(-5px, 1px, 0); }
+            60% { transform: translate3d(4px, -1px, 0); }
+            80% { transform: translate3d(-2px, 0, 0); }
+        }
+        /* плавное появление ловушки */
+        .lane.lost::after { animation: trapFade 0.3s ease-out both; }
+        .lane.lost .manhole { animation: trapFade 0.3s ease-out both; }
+        @keyframes trapFade { from { opacity: 0.2; } to { opacity: 1; } }
+        /* всплывающая сумма выигрыша */
+        .float-win {
+            position: absolute; left: 0; top: 0; z-index: 40; pointer-events: none;
+            font-size: 24px; font-weight: 900; color: var(--gold); white-space: nowrap;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6), 0 0 14px rgba(255, 200, 61, 0.45);
+            will-change: transform, opacity;
+            animation: floatWin 1s ease-out forwards;
+        }
+        @keyframes floatWin {
+            0%   { opacity: 0; transform: translate3d(-50%, 6px, 0) scale(0.7); }
+            15%  { opacity: 1; transform: translate3d(-50%, -8px, 0) scale(1.12); }
+            100% { opacity: 0; transform: translate3d(-50%, -88px, 0) scale(1); }
+        }
+        /* лёгкое конфетти (18 частиц) */
+        .confetti-layer { position: absolute; inset: 0; z-index: 39; pointer-events: none; overflow: hidden; }
+        .confetti {
+            position: absolute; width: 7px; height: 11px; border-radius: 2px; opacity: 0;
+            will-change: transform, opacity;
+            animation: confettiFly 0.95s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+        }
+        @keyframes confettiFly {
+            0%   { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+            40%  { opacity: 1; transform: translate3d(calc(var(--dx) * 0.7), var(--dy), 0) rotate(calc(var(--rot) * 0.5)); }
+            100% { opacity: 0; transform: translate3d(var(--dx), calc(var(--dy) * 0.2 + 80px), 0) rotate(var(--rot)); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .road-viewport.shake, .confetti { animation: none; }
+            .confetti-layer { display: none; }
+        }
     </style>
 </head>
 <body>
@@ -1474,16 +1534,36 @@ function formatStars(n) {
         ? num.toLocaleString('ru-RU')
         : (+num.toFixed(2)).toLocaleString('ru-RU');
 }
+let shownBalance = 0, _countRaf = 0;
+const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+function setBalanceText(v) {
+    const f = formatStars(v);
+    if (balanceEl) balanceEl.textContent = f;
+    if (depositBalanceEl) depositBalanceEl.textContent = f;
+}
 function updateBalanceUI(newBal, animate = false) {
+    const prev = shownBalance;
     balance = Number(newBal) || 0;
-    const formatted = formatStars(balance);
-    if (balanceEl) balanceEl.textContent = formatted;
-    if (depositBalanceEl) depositBalanceEl.textContent = formatted;
+    cancelAnimationFrame(_countRaf);
     if (animate && topWalletBar) {
         topWalletBar.classList.remove('bump');
         void topWalletBar.offsetWidth;
         topWalletBar.classList.add('bump');
     }
+    if (animate && !reduceMotion && balance !== prev) {
+        const t0 = performance.now(), dur = 400, target = balance;
+        const intOnly = Number.isInteger(target) && Number.isInteger(prev);
+        const tick = (now) => {
+            const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+            if (k < 1) {
+                const v = prev + (target - prev) * e;
+                shownBalance = intOnly ? Math.round(v) : +v.toFixed(2);
+                setBalanceText(shownBalance);
+                _countRaf = requestAnimationFrame(tick);
+            } else { shownBalance = target; setBalanceText(target); }
+        };
+        _countRaf = requestAnimationFrame(tick);
+    } else { shownBalance = balance; setBalanceText(balance); }
 }
 
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1586,7 +1666,23 @@ function sfxLoss() {
         [330, 294, 262, 196].forEach((f, i) => tone(f, 0.17, 'sawtooth', 0.07, i * 0.105));
     }, 0.95);
 }
-function haptic(type) { try { tg?.HapticFeedback?.impactOccurred?.(type); } catch (e) {} }
+// Безопасная обёртка над Telegram HapticFeedback (не падает вне Telegram / на старых клиентах)
+let _lastHaptic = 0;
+function haptic(style = 'light') {
+    try {
+        const now = Date.now();
+        if (now - _lastHaptic < 40) return;
+        _lastHaptic = now;
+        window.Telegram?.WebApp?.HapticFeedback?.impactOccurred?.(style);
+    } catch (e) {}
+}
+function hapticNotify(type) {
+    try { window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred?.(type); } catch (e) {}
+}
+document.addEventListener('pointerdown', (e) => {
+    const btn = e.target.closest?.('button, [role="button"], .q-bet, .diff-btn, .pack-btn, .bet-edge-btn, .adm-q');
+    if (btn && !btn.disabled) haptic('light');
+}, { passive: true });
 
 async function api(path, payload = {}) {
     const res = await fetch(`${API_URL}${path}`, {
@@ -1720,11 +1816,27 @@ function placeChicken(step) {
     chicken.style.transform = `translate3d(${x}px, 0, 0)`;
     return c;
 }
+let _scrollRaf = 0;
+function smoothScrollX(target, dur = 360) {
+    cancelAnimationFrame(_scrollRaf);
+    const max = Math.max(0, roadViewport.scrollWidth - roadViewport.clientWidth);
+    target = Math.max(0, Math.min(max, target));
+    const start = roadViewport.scrollLeft, delta = target - start;
+    if (Math.abs(delta) < 1) return;
+    if (reduceMotion) { roadViewport.scrollLeft = target; return; }
+    const t0 = performance.now();
+    const tick = (now) => {
+        const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        roadViewport.scrollLeft = start + delta * e;
+        if (k < 1) _scrollRaf = requestAnimationFrame(tick);
+    };
+    _scrollRaf = requestAnimationFrame(tick);
+}
 function resetChicken() {
     clearTimeout(chicken._returnTimer); clearTimeout(chicken._spawnTimer);
     chicken.classList.remove('running', 'diving', 'spawning'); chicken.style.transition = 'none';
     placeChicken(0); void chicken.offsetWidth; chicken.style.transition = '';
-    roadViewport.scrollTo({ left: 0, behavior: 'smooth' });
+    smoothScrollX(0, 450);
 }
 function respawnChicken(delay = 1400) {
     clearTimeout(chicken._returnTimer);
@@ -1748,10 +1860,12 @@ function spawnDust(centerX) {
     }
 }
 function moveChickenToStep(step) {
-    const c = placeChicken(step); chicken.classList.add('running');
+    const c = placeChicken(step);
+    chicken.classList.remove('running'); void chicken.offsetWidth; chicken.classList.add('running');
     spawnDust(c);
-    clearTimeout(chicken._runTimer); chicken._runTimer = setTimeout(() => chicken.classList.remove('running'), 220);
-    roadViewport.scrollTo({ left: Math.max(0, c - roadViewport.clientWidth / 2), behavior: 'smooth' });
+    clearTimeout(chicken._runTimer); chicken._runTimer = setTimeout(() => chicken.classList.remove('running'), 380);
+    // курица ~на 38% ширины экрана: активная клетка и следующие 1–2 всегда на виду
+    smoothScrollX(c - roadViewport.clientWidth * 0.38, 360);
 }
 function setControlsDisabled(d) {
     betInput.disabled = d; diffTrigger.disabled = d;
@@ -1780,6 +1894,44 @@ function updateActionButtons() {
 function showBanner(text, type, ms = 1600) {
     resultBanner.textContent = text; resultBanner.className = `result-banner show ${type}`;
     clearTimeout(showBanner._timer); showBanner._timer = setTimeout(() => resultBanner.classList.remove('show'), ms);
+}
+function chickenAnchor() {
+    const arena = chickenRoot.querySelector('.arena');
+    const a = arena.getBoundingClientRect(), c = chicken.getBoundingClientRect();
+    return { arena, x: c.left - a.left + c.width / 2, y: c.top - a.top + c.height * 0.2 };
+}
+function winFx(amount) {
+    try {
+        const { arena, x, y } = chickenAnchor();
+        const t = document.createElement('div');
+        t.className = 'float-win';
+        t.textContent = `+${formatStars(+amount || 0)} ⭐`;
+        t.style.left = `${x}px`; t.style.top = `${y}px`;
+        arena.appendChild(t);
+        setTimeout(() => t.remove(), 1050);
+        if (reduceMotion) return;
+        const layer = document.createElement('div');
+        layer.className = 'confetti-layer';
+        const colors = ['#ffc83d', '#3ee27a', '#c084fc', '#ff6fa8', '#ffffff'];
+        for (let i = 0; i < 18; i++) {
+            const p = document.createElement('i');
+            p.className = 'confetti';
+            p.style.left = `${x}px`; p.style.top = `${y}px`;
+            p.style.background = colors[i % colors.length];
+            p.style.setProperty('--dx', `${(Math.random() * 2 - 1) * 120}px`);
+            p.style.setProperty('--dy', `${-50 - Math.random() * 90}px`);
+            p.style.setProperty('--rot', `${(Math.random() * 2 - 1) * 540}deg`);
+            p.style.animationDelay = `${Math.random() * 60}ms`;
+            layer.appendChild(p);
+        }
+        arena.appendChild(layer);
+        setTimeout(() => layer.remove(), 1100);
+    } catch (e) {}
+}
+function shakeField() {
+    roadViewport.classList.remove('shake'); void roadViewport.offsetWidth;
+    roadViewport.classList.add('shake');
+    clearTimeout(shakeField._t); shakeField._t = setTimeout(() => roadViewport.classList.remove('shake'), 300);
 }
 function showWinPop(amount) {
     const val = Math.max(0, +amount || 0);
@@ -1818,7 +1970,7 @@ async function makeStep() {
     const optimisticStep = currentStep + 1;
     const lane = roadTrack.querySelector(`.lane[data-step="${optimisticStep}"]`);
     roadTrack.querySelectorAll('.lane').forEach(l => l.classList.remove('next-target'));
-    moveChickenToStep(optimisticStep); sfxStep(optimisticStep); haptic('light');
+    moveChickenToStep(optimisticStep); sfxStep(optimisticStep);
     try {
         const data = await api('/api/game/step', { gameId: currentGameId });
         if (!data.ok) { showBanner(data.error || 'Ошибка', 'lose'); return; }
@@ -1826,12 +1978,12 @@ async function makeStep() {
             gameActive = false; lane.classList.add('lost', 'has-fire');
             chicken.classList.remove('running', 'diving'); void chicken.offsetWidth; chicken.classList.add('diving');
             allTimeLost = +(allTimeLost + currentBet).toFixed(2);
-            lastOutcome = 'lost'; sfxLoss(); haptic('heavy'); setControlsDisabled(false);
+            lastOutcome = 'lost'; sfxLoss(); hapticNotify('error'); shakeField(); setControlsDisabled(false);
             playLockedUntil = Date.now() + 1500; updateActionButtons();
             setTimeout(() => { if (!gameActive && !autoRunning) updateActionButtons(); }, 1520);
             respawnChicken(1900); scheduleAutoNext(2500);
         } else {
-            currentStep = data.step;
+            currentStep = data.step; haptic('light');
             const greenDelay = Math.max(0, 300 - (Date.now() - stepStartedAt));
             setTimeout(() => lane.classList.add('passed'), greenDelay);
             if (currentStep >= DIFFICULTIES[currentDiff].mults.length) { isBusy = false; await cashOut(); return; }
@@ -1850,8 +2002,8 @@ async function cashOut() {
         allTimeWon = +(allTimeWon + (data.win || 0)).toFixed(2);
         updateBalanceUI(data.balance, true); gameActive = false; lastOutcome = 'won';
         handleLiveWinsPayload(data);
-        sfxWin(); haptic('medium'); setControlsDisabled(false); updateActionButtons();
-        showWinPop(data.win || 0);
+        sfxWin(); hapticNotify('success'); setControlsDisabled(false); updateActionButtons();
+        showWinPop(data.win || 0); winFx(data.win || 0);
         respawnChicken(1150);
         scheduleAutoNext(1700);
     } catch (e) { showBanner('Ошибка сети', 'lose'); } finally { isBusy = false; }
