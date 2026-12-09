@@ -333,8 +333,9 @@
             border: 3px solid rgba(172, 120, 255, 0.55); border-bottom: none;
             box-shadow: inset 0 12px 22px rgba(0, 0, 0, 0.9);
             display: flex; justify-content: space-evenly; align-items: flex-end;
-            padding: 10px 16px 0; z-index: 3; overflow: hidden;
+            padding: 10px 16px 0; z-index: 3;
         }
+        .lane.has-fire .manhole { overflow: visible; }
         .manhole::before {
             content: ''; position: absolute; left: 6%; right: 6%; top: 2px; height: 34%;
             border-radius: 50%;
@@ -363,12 +364,12 @@
 
         .flames {
             position: absolute; bottom: -1%; left: 50%; transform: translateX(-50%);
-            width: 112%; height: 102%; display: none; pointer-events: none;
+            width: 140%; height: 150%; display: none; pointer-events: none;
             z-index: 18; transform-origin: 50% 100%;
         }
         .lane.has-fire .flames {
             display: block;
-            height: 138%;
+            height: 180%;
             animation: fireBurst 1.5s cubic-bezier(0.22, 0.8, 0.3, 1) forwards;
         }
         @keyframes fireBurst {
@@ -378,12 +379,32 @@
             72% { opacity: 1; transform: translateX(-50%) scaleY(1); }
             100% { opacity: 0; transform: translateX(-50%) scaleY(0.55) scaleX(0.85); }
         }
-        .fire-glow {
-            position: absolute; left: 50%; bottom: -4%; width: 200%; height: 120%;
+        .fire-glow-outer {
+            position: absolute; left: 50%; bottom: -8%; width: 280%; height: 160%;
             transform: translateX(-50%);
-            background: radial-gradient(ellipse 40% 56% at 50% 100%,
-                rgba(255, 240, 170, 0.78) 0%, rgba(255, 158, 30, 0.45) 32%,
-                rgba(255, 74, 0, 0.18) 60%, rgba(255, 40, 0, 0) 80%);
+            background: radial-gradient(ellipse 55% 65% at 50% 100%,
+                rgba(255, 255, 220, 0.35) 0%, rgba(255, 200, 60, 0.22) 28%,
+                rgba(255, 100, 20, 0.1) 55%, rgba(255, 40, 0, 0) 82%);
+            filter: blur(2px);
+            animation: glowPulse 2.4s ease-in-out infinite;
+        }
+        .fire-glow-soft {
+            position: absolute; left: 50%; bottom: -4%; width: 220%; height: 140%;
+            transform: translateX(-50%);
+            background: url(#fireGlowSoft);
+            filter: blur(4px);
+            animation: glowPulse 1.8s ease-in-out infinite reverse;
+        }
+        .fire-glow-inner {
+            position: absolute; left: 50%; bottom: -2%; width: 180%; height: 120%;
+            transform: translateX(-50%);
+            background: url(#fireGlowOuter);
+            filter: blur(1px);
+            animation: glowPulse 2.1s ease-in-out infinite;
+        }
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0.6; transform: translateX(-50%) scale(0.95); }
+            50% { opacity: 1; transform: translateX(-50%) scale(1.05); }
         }
         .fire-flash {
             position: absolute; left: 50%; bottom: 0; width: 190%; height: 80%;
@@ -392,7 +413,6 @@
                 rgba(255, 252, 220, 0.95) 0%, rgba(255, 196, 60, 0.7) 36%, transparent 80%);
         }
         .lane.has-fire .fire-flash { animation: fireFlash 0.42s ease-out forwards; }
-        /* яркое ядро: столб, выстреливающий за ~120ms */
         .fire-core {
             position: absolute; left: 50%; bottom: 0; width: 44%; height: 100%;
             transform: translateX(-50%) scaleY(0); opacity: 0; transform-origin: 50% 100%;
@@ -414,21 +434,25 @@
             100% { opacity: 0; transform: translateX(-50%) scale(1.55); }
         }
         .fire-flame {
-            position: absolute; bottom: -2%; left: 50%; height: 60%;
+            position: absolute; bottom: -3%; left: 50%; height: 60%;
             width: auto; aspect-ratio: 0.44; max-width: none; overflow: visible;
             transform: translateX(-50%);
             transform-origin: 50% 100%; pointer-events: none; user-select: none;
+            will-change: transform, opacity;
             animation: flameDance var(--dur, 0.3s) ease-in-out infinite alternate;
-            will-change: transform;
         }
-        .fire-flame.f1 { left: 26%; height: 46%; opacity: 0.9; --sx: 0.86; --tilt: -10deg; --dur: 0.4s; }
-        .fire-flame.f2 { left: 74%; height: 48%; opacity: 0.9; --sx: 0.9; --tilt: 11deg; --dur: 0.36s; }
-        .fire-flame.f3 { left: 40%; height: 70%; opacity: 0.96; --sx: 1; --tilt: -4deg; --dur: 0.31s; }
-        .fire-flame.f4 { left: 60%; height: 74%; opacity: 0.96; --sx: 1.04; --tilt: 5deg; --dur: 0.28s; }
-        .fire-flame.f5 { left: 50%; height: 88%; opacity: 1; --sx: 1.12; --tilt: 1deg; --dur: 0.25s; }
+        .fire-flame.f1 { left: 18%; height: 42%; opacity: 0.92; --sx: 0.82; --tilt: -12deg; --dur: 0.42s; --sy: 0.88; --skew: -3deg; }
+        .fire-flame.f2 { left: 82%; height: 45%; opacity: 0.92; --sx: 0.88; --tilt: 13deg; --dur: 0.38s; --sy: 0.92; --skew: 4deg; }
+        .fire-flame.f3 { left: 35%; height: 68%; opacity: 0.96; --sx: 0.96; --tilt: -5deg; --dur: 0.33s; --sy: 0.96; --skew: -2deg; }
+        .fire-flame.f4 { left: 65%; height: 72%; opacity: 0.96; --sx: 1.02; --tilt: 6deg; --dur: 0.3s; --sy: 1.02; --skew: 3deg; }
+        .fire-flame.f5 { left: 50%; height: 85%; opacity: 1; --sx: 1.1; --tilt: 0deg; --dur: 0.26s; --sy: 1.08; --skew: 0deg; }
+        .fire-flame.f6 { left: 50%; height: 55%; opacity: 0.85; --sx: 0.75; --tilt: 2deg; --dur: 0.45s; --sy: 0.82; --skew: 1deg; }
         @keyframes flameDance {
-            0% { transform: translateX(-53%) scaleX(var(--sx, 1)) scaleY(0.88) rotate(calc(-2deg + var(--tilt, 0deg))); }
-            100% { transform: translateX(-47%) scaleX(calc(var(--sx, 1) + 0.08)) scaleY(1.04) rotate(calc(2deg + var(--tilt, 0deg))); }
+            0% { transform: translateX(calc(-50% - 3%)) scaleX(var(--sx, 1)) scaleY(var(--sy, 0.9)) skewX(var(--skew, 0deg)) rotate(calc(-2.5deg + var(--tilt, 0deg))); }
+            25% { transform: translateX(calc(-50% + 1%)) scaleX(calc(var(--sx, 1) + 0.06)) scaleY(calc(var(--sy, 1) + 0.04)) skewX(calc(var(--skew, 0deg) + 1deg)) rotate(calc(0.5deg + var(--tilt, 0deg))); }
+            50% { transform: translateX(calc(-50% + 2%)) scaleX(calc(var(--sx, 1) + 0.08)) scaleY(calc(var(--sy, 1) + 0.06)) skewX(calc(var(--skew, 0deg) - 1deg)) rotate(calc(2deg + var(--tilt, 0deg))); }
+            75% { transform: translateX(calc(-50% - 1%)) scaleX(calc(var(--sx, 1) + 0.04)) scaleY(calc(var(--sy, 1) + 0.02)) skewX(calc(var(--skew, 0deg) + 0.5deg)) rotate(calc(1deg + var(--tilt, 0deg))); }
+            100% { transform: translateX(calc(-50% - 3%)) scaleX(calc(var(--sx, 1) + 0.08)) scaleY(calc(var(--sy, 1) + 0.06)) skewX(calc(var(--skew, 0deg) - 1deg)) rotate(calc(-2.5deg + var(--tilt, 0deg))); }
         }
         .ember {
             position: absolute; bottom: 10%; left: 50%; width: 3px; height: 3px;
@@ -1350,6 +1374,68 @@
         <linearGradient id="cfCore" x1="0" y1="1" x2="0" y2="0">
             <stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#fffbd0"/><stop offset="1" stop-color="#ffe98a"/>
         </linearGradient>
+        <linearGradient id="flame1Outer" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffcc33"/><stop offset="0.25" stop-color="#ff8800"/><stop offset="0.6" stop-color="#ff3300"/><stop offset="1" stop-color="#cc1100"/>
+        </linearGradient>
+        <linearGradient id="flame1Mid" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#fff5aa"/><stop offset="0.4" stop-color="#ffdd44"/><stop offset="0.75" stop-color="#ff8822"/><stop offset="1" stop-color="#ff4400"/>
+        </linearGradient>
+        <linearGradient id="flame1Core" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#ffffcc"/><stop offset="1" stop-color="#fff088"/>
+        </linearGradient>
+        <linearGradient id="flame2Outer" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffbb22"/><stop offset="0.3" stop-color="#ff7700"/><stop offset="0.65" stop-color="#ee2200"/><stop offset="1" stop-color="#aa1100"/>
+        </linearGradient>
+        <linearGradient id="flame2Mid" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#fff399"/><stop offset="0.45" stop-color="#ffcc33"/><stop offset="0.8" stop-color="#ff7711"/><stop offset="1" stop-color="#dd3300"/>
+        </linearGradient>
+        <linearGradient id="flame2Core" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#fffebb"/><stop offset="1" stop-color="#ffee77"/>
+        </linearGradient>
+        <linearGradient id="flame3Outer" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffaa11"/><stop offset="0.28" stop-color="#ff6600"/><stop offset="0.62" stop-color="#dd1100"/><stop offset="1" stop-color="#990000"/>
+        </linearGradient>
+        <linearGradient id="flame3Mid" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#fff088"/><stop offset="0.4" stop-color="#ffbb22"/><stop offset="0.78" stop-color="#ff6611"/><stop offset="1" stop-color="#cc2200"/>
+        </linearGradient>
+        <linearGradient id="flame3Core" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#fffddd"/><stop offset="1" stop-color="#fff8aa"/>
+        </linearGradient>
+        <linearGradient id="flame4Outer" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ff9900"/><stop offset="0.32" stop-color="#ff5500"/><stop offset="0.68" stop-color="#cc0000"/><stop offset="1" stop-color="#880000"/>
+        </linearGradient>
+        <linearGradient id="flame4Mid" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffeebb"/><stop offset="0.42" stop-color="#ffaa11"/><stop offset="0.82" stop-color="#ff5511"/><stop offset="1" stop-color="#bb1100"/>
+        </linearGradient>
+        <linearGradient id="flame4Core" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#fffccc"/><stop offset="1" stop-color="#fff599"/>
+        </linearGradient>
+        <linearGradient id="flame5Outer" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffcc44"/><stop offset="0.3" stop-color="#ff9900"/><stop offset="0.65" stop-color="#ff2200"/><stop offset="1" stop-color="#bb0000"/>
+        </linearGradient>
+        <linearGradient id="flame5Mid" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffffbb"/><stop offset="0.38" stop-color="#ffdd55"/><stop offset="0.75" stop-color="#ff8833"/><stop offset="1" stop-color="#ff3300"/>
+        </linearGradient>
+        <linearGradient id="flame5Core" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#ffffdd"/><stop offset="1" stop-color="#fffccc"/>
+        </linearGradient>
+        <linearGradient id="flame6Outer" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffdd55"/><stop offset="0.35" stop-color="#ff8800"/><stop offset="0.7" stop-color="#ee1100"/><stop offset="1" stop-color="#aa0000"/>
+        </linearGradient>
+        <linearGradient id="flame6Mid" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffffcc"/><stop offset="0.4" stop-color="#ffee66"/><stop offset="0.8" stop-color="#ff9944"/><stop offset="1" stop-color="#ff4411"/>
+        </linearGradient>
+        <linearGradient id="flame6Core" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#ffffee"/><stop offset="1" stop-color="#fffddd"/>
+        </linearGradient>
+        <radialGradient id="fireGlowSoft" cx="50%" cy="100%" r="50%" fx="50%" fy="100%">
+            <stop offset="0" stop-color="rgba(255,240,170,0.6)"/><stop offset="0.3" stop-color="rgba(255,180,50,0.35)"/>
+            <stop offset="0.6" stop-color="rgba(255,100,20,0.15)"/><stop offset="1" stop-color="rgba(255,40,0,0)"/>
+        </radialGradient>
+        <radialGradient id="fireGlowOuter" cx="50%" cy="100%" r="50%" fx="50%" fy="100%">
+            <stop offset="0" stop-color="rgba(255,255,220,0.4)"/><stop offset="0.4" stop-color="rgba(255,200,60,0.2)"/>
+            <stop offset="0.75" stop-color="rgba(255,80,10,0.08)"/><stop offset="1" stop-color="rgba(255,20,0,0)"/>
+        </radialGradient>
     </defs>
 </svg>
 
@@ -2165,33 +2251,40 @@ function renderRoad() {
                 <div class="grate-bar"></div><div class="grate-bar"></div><div class="grate-bar"></div><div class="grate-bar"></div><div class="grate-bar"></div>
             </div>
             <div class="flames">
-                <div class="fire-glow"></div>
+                <div class="fire-glow-outer"></div>
+                <div class="fire-glow-soft"></div>
+                <div class="fire-glow-inner"></div>
                 <div class="fire-flash"></div>
                 <div class="fire-core"></div>
                 <svg class="fire-flame f1" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfOuter)" stroke="#b3120a" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-                    <path transform="translate(50 157) scale(0.66 0.74) translate(-50 -157)" d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfMid)"/>
-                    <path transform="translate(50 157) scale(0.34 0.5) translate(-50 -157)" d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfCore)"/>
+                    <path d="M50 2C58 32 90 58 90 98C90 135 68 155 50 155C32 155 10 135 10 98C10 72 28 55 36 38C41 48 44 52 47 49C45 34 47 18 50 2Z" fill="url(#flame1Outer)" stroke="#b3120a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                    <path transform="translate(50 155) scale(0.68 0.72) translate(-50 -155)" d="M50 2C58 32 90 58 90 98C90 135 68 155 50 155C32 155 10 135 10 98C10 72 28 55 36 38C41 48 44 52 47 49C45 34 47 18 50 2Z" fill="url(#flame1Mid)"/>
+                    <path transform="translate(50 155) scale(0.36 0.52) translate(-50 -155)" d="M50 2C58 32 90 58 90 98C90 135 68 155 50 155C32 155 10 135 10 98C10 72 28 55 36 38C41 48 44 52 47 49C45 34 47 18 50 2Z" fill="url(#flame1Core)"/>
                 </svg>
                 <svg class="fire-flame f2" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfOuter)" stroke="#b3120a" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-                    <path transform="translate(50 157) scale(0.66 0.74) translate(-50 -157)" d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfMid)"/>
-                    <path transform="translate(50 157) scale(0.34 0.5) translate(-50 -157)" d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfCore)"/>
+                    <path d="M50 3C56 35 88 62 88 102C88 140 70 158 50 158C30 158 12 140 12 102C12 75 30 58 38 40C43 50 46 54 48 51C46 37 48 20 50 3Z" fill="url(#flame2Outer)" stroke="#b3120a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                    <path transform="translate(50 158) scale(0.66 0.74) translate(-50 -158)" d="M50 3C56 35 88 62 88 102C88 140 70 158 50 158C30 158 12 140 12 102C12 75 30 58 38 40C43 50 46 54 48 51C46 37 48 20 50 3Z" fill="url(#flame2Mid)"/>
+                    <path transform="translate(50 158) scale(0.34 0.5) translate(-50 -158)" d="M50 3C56 35 88 62 88 102C88 140 70 158 50 158C30 158 12 140 12 102C12 75 30 58 38 40C43 50 46 54 48 51C46 37 48 20 50 3Z" fill="url(#flame2Core)"/>
                 </svg>
                 <svg class="fire-flame f3" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfOuter)" stroke="#b3120a" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-                    <path transform="translate(50 157) scale(0.66 0.74) translate(-50 -157)" d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfMid)"/>
-                    <path transform="translate(50 157) scale(0.34 0.5) translate(-50 -157)" d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfCore)"/>
+                    <path d="M50 4C59 38 94 65 94 108C94 142 72 158 50 158C28 158 6 142 6 108C6 80 24 62 32 42C38 52 42 57 45 54C43 38 45 22 50 4Z" fill="url(#flame3Outer)" stroke="#b3120a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                    <path transform="translate(50 158) scale(0.64 0.7) translate(-50 -158)" d="M50 4C59 38 94 65 94 108C94 142 72 158 50 158C28 158 6 142 6 108C6 80 24 62 32 42C38 52 42 57 45 54C43 38 45 22 50 4Z" fill="url(#flame3Mid)"/>
+                    <path transform="translate(50 158) scale(0.32 0.48) translate(-50 -158)" d="M50 4C59 38 94 65 94 108C94 142 72 158 50 158C28 158 6 142 6 108C6 80 24 62 32 42C38 52 42 57 45 54C43 38 45 22 50 4Z" fill="url(#flame3Core)"/>
                 </svg>
                 <svg class="fire-flame f4" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfOuter)" stroke="#b3120a" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-                    <path transform="translate(50 157) scale(0.66 0.74) translate(-50 -157)" d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfMid)"/>
-                    <path transform="translate(50 157) scale(0.34 0.5) translate(-50 -157)" d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfCore)"/>
+                    <path d="M50 3C57 36 92 60 92 104C92 138 70 156 50 156C30 156 8 138 8 104C8 78 26 58 34 40C39 50 43 55 46 52C44 36 46 19 50 3Z" fill="url(#flame4Outer)" stroke="#b3120a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                    <path transform="translate(50 156) scale(0.67 0.73) translate(-50 -156)" d="M50 3C57 36 92 60 92 104C92 138 70 156 50 156C30 156 8 138 8 104C8 78 26 58 34 40C39 50 43 55 46 52C44 36 46 19 50 3Z" fill="url(#flame4Mid)"/>
+                    <path transform="translate(50 156) scale(0.35 0.5) translate(-50 -156)" d="M50 3C57 36 92 60 92 104C92 138 70 156 50 156C30 156 8 138 8 104C8 78 26 58 34 40C39 50 43 55 46 52C44 36 46 19 50 3Z" fill="url(#flame4Core)"/>
                 </svg>
                 <svg class="fire-flame f5" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfOuter)" stroke="#b3120a" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-                    <path transform="translate(50 157) scale(0.66 0.74) translate(-50 -157)" d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfMid)"/>
-                    <path transform="translate(50 157) scale(0.34 0.5) translate(-50 -157)" d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfCore)"/>
+                    <path d="M50 1C60 30 96 55 96 100C96 136 72 154 50 154C28 154 4 136 4 100C4 70 22 48 32 32C38 42 42 48 46 45C44 28 46 14 50 1Z" fill="url(#flame5Outer)" stroke="#b3120a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                    <path transform="translate(50 154) scale(0.65 0.7) translate(-50 -154)" d="M50 1C60 30 96 55 96 100C96 136 72 154 50 154C28 154 4 136 4 100C4 70 22 48 32 32C38 42 42 48 46 45C44 28 46 14 50 1Z" fill="url(#flame5Mid)"/>
+                    <path transform="translate(50 154) scale(0.33 0.46) translate(-50 -154)" d="M50 1C60 30 96 55 96 100C96 136 72 154 50 154C28 154 4 136 4 100C4 70 22 48 32 32C38 42 42 48 46 45C44 28 46 14 50 1Z" fill="url(#flame5Core)"/>
+                </svg>
+                <svg class="fire-flame f6" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M50 5C55 32 85 55 85 95C85 130 65 150 50 150C35 150 15 130 15 95C15 68 33 50 39 36C42 44 44 48 46 46C45 32 46 18 50 5Z" fill="url(#flame6Outer)" stroke="#b3120a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                    <path transform="translate(50 150) scale(0.7 0.75) translate(-50 -150)" d="M50 5C55 32 85 55 85 95C85 130 65 150 50 150C35 150 15 130 15 95C15 68 33 50 39 36C42 44 44 48 46 46C45 32 46 18 50 5Z" fill="url(#flame6Mid)"/>
+                    <path transform="translate(50 150) scale(0.38 0.55) translate(-50 -150)" d="M50 5C55 32 85 55 85 95C85 130 65 150 50 150C35 150 15 130 15 95C15 68 33 50 39 36C42 44 44 48 46 46C45 32 46 18 50 5Z" fill="url(#flame6Core)"/>
                 </svg>
                 <span class="ember e1"></span><span class="ember e2"></span><span class="ember e3"></span><span class="ember e4"></span><span class="ember e5"></span>
             </div>`;
