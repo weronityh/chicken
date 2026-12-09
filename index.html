@@ -415,19 +415,20 @@
         }
         .fire-flame {
             position: absolute; bottom: -2%; left: 50%; height: 60%;
-            width: auto; max-width: none; transform: translateX(-50%);
+            width: auto; aspect-ratio: 0.44; max-width: none; overflow: visible;
+            transform: translateX(-50%);
             transform-origin: 50% 100%; pointer-events: none; user-select: none;
             animation: flameDance var(--dur, 0.3s) ease-in-out infinite alternate;
             will-change: transform;
         }
-        .fire-flame.f1 { left: 30%; height: 42%; opacity: 0.75; --sx: 1.65; --tilt: -8deg; --dur: 0.4s; }
-        .fire-flame.f2 { left: 70%; height: 44%; opacity: 0.75; --sx: 1.75; --tilt: 9deg; --dur: 0.36s; }
-        .fire-flame.f3 { left: 42%; height: 60%; opacity: 0.92; --sx: 2.05; --tilt: -3deg; --dur: 0.31s; }
-        .fire-flame.f4 { left: 58%; height: 64%; opacity: 0.92; --sx: 2.1; --tilt: 4deg; --dur: 0.28s; }
-        .fire-flame.f5 { left: 50%; height: 52%; opacity: 1; --sx: 1.9; --tilt: 1deg; --dur: 0.25s; }
+        .fire-flame.f1 { left: 26%; height: 46%; opacity: 0.9; --sx: 0.86; --tilt: -10deg; --dur: 0.4s; }
+        .fire-flame.f2 { left: 74%; height: 48%; opacity: 0.9; --sx: 0.9; --tilt: 11deg; --dur: 0.36s; }
+        .fire-flame.f3 { left: 40%; height: 70%; opacity: 0.96; --sx: 1; --tilt: -4deg; --dur: 0.31s; }
+        .fire-flame.f4 { left: 60%; height: 74%; opacity: 0.96; --sx: 1.04; --tilt: 5deg; --dur: 0.28s; }
+        .fire-flame.f5 { left: 50%; height: 88%; opacity: 1; --sx: 1.12; --tilt: 1deg; --dur: 0.25s; }
         @keyframes flameDance {
-            0% { transform: translateX(-53%) scaleX(var(--sx, 2)) scaleY(0.9) rotate(calc(-2deg + var(--tilt, 0deg))); }
-            100% { transform: translateX(-47%) scaleX(calc(var(--sx, 2) + 0.1)) scaleY(0.98) rotate(calc(2deg + var(--tilt, 0deg))); }
+            0% { transform: translateX(-53%) scaleX(var(--sx, 1)) scaleY(0.88) rotate(calc(-2deg + var(--tilt, 0deg))); }
+            100% { transform: translateX(-47%) scaleX(calc(var(--sx, 1) + 0.08)) scaleY(1.04) rotate(calc(2deg + var(--tilt, 0deg))); }
         }
         .ember {
             position: absolute; bottom: 10%; left: 50%; width: 3px; height: 3px;
@@ -437,6 +438,8 @@
         .ember.e1 { --ex: -42px; animation-delay: 0.05s; }
         .ember.e2 { --ex: 32px; animation-delay: 0.3s; }
         .ember.e3 { --ex: -12px; animation-delay: 0.55s; }
+        .ember.e4 { --ex: 52px; animation-delay: 0.18s; width: 4px; height: 4px; background: #fff1a8; }
+        .ember.e5 { --ex: -30px; animation-delay: 0.42s; width: 2px; height: 2px; }
         @keyframes emberRise {
             0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
             20% { opacity: 1; }
@@ -1335,6 +1338,21 @@
 <body>
 <!-- ================= CHICKEN ROAD ================= -->
 <div id="chickenScreen" class="game-screen">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+        <linearGradient id="cfOuter" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffb21a"/><stop offset="0.38" stop-color="#ff6a00"/>
+            <stop offset="0.78" stop-color="#f02a12"/><stop offset="1" stop-color="#c8140e"/>
+        </linearGradient>
+        <linearGradient id="cfMid" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#fff07a"/><stop offset="0.5" stop-color="#ffc21f"/><stop offset="1" stop-color="#ff8a12"/>
+        </linearGradient>
+        <linearGradient id="cfCore" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#fffbd0"/><stop offset="1" stop-color="#ffe98a"/>
+        </linearGradient>
+    </defs>
+</svg>
+
     <div class="app">
         <header class="header">
             <div class="top-wallet-bar" id="topWalletBar">
@@ -2150,12 +2168,32 @@ function renderRoad() {
                 <div class="fire-glow"></div>
                 <div class="fire-flash"></div>
                 <div class="fire-core"></div>
-                <img class="fire-flame f1" src="fire.png" alt="" draggable="false">
-                <img class="fire-flame f2" src="fire.png" alt="" draggable="false">
-                <img class="fire-flame f3" src="fire.png" alt="" draggable="false">
-                <img class="fire-flame f4" src="fire.png" alt="" draggable="false">
-                <img class="fire-flame f5" src="fire.png" alt="" draggable="false">
-                <span class="ember e1"></span><span class="ember e2"></span><span class="ember e3"></span>
+                <svg class="fire-flame f1" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfOuter)" stroke="#b3120a" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                    <path transform="translate(50 157) scale(0.66 0.74) translate(-50 -157)" d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfMid)"/>
+                    <path transform="translate(50 157) scale(0.34 0.5) translate(-50 -157)" d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfCore)"/>
+                </svg>
+                <svg class="fire-flame f2" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfOuter)" stroke="#b3120a" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                    <path transform="translate(50 157) scale(0.66 0.74) translate(-50 -157)" d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfMid)"/>
+                    <path transform="translate(50 157) scale(0.34 0.5) translate(-50 -157)" d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfCore)"/>
+                </svg>
+                <svg class="fire-flame f3" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfOuter)" stroke="#b3120a" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                    <path transform="translate(50 157) scale(0.66 0.74) translate(-50 -157)" d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfMid)"/>
+                    <path transform="translate(50 157) scale(0.34 0.5) translate(-50 -157)" d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfCore)"/>
+                </svg>
+                <svg class="fire-flame f4" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfOuter)" stroke="#b3120a" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                    <path transform="translate(50 157) scale(0.66 0.74) translate(-50 -157)" d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfMid)"/>
+                    <path transform="translate(50 157) scale(0.34 0.5) translate(-50 -157)" d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfCore)"/>
+                </svg>
+                <svg class="fire-flame f5" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfOuter)" stroke="#b3120a" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                    <path transform="translate(50 157) scale(0.66 0.74) translate(-50 -157)" d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfMid)"/>
+                    <path transform="translate(50 157) scale(0.34 0.5) translate(-50 -157)" d="M50 3C57 38 93 60 93 106C93 138 73 157 50 157C27 157 7 138 7 106C7 82 25 68 31 44C36 57 41 62 46 59C43 38 45 18 50 3Z" fill="url(#cfCore)"/>
+                </svg>
+                <span class="ember e1"></span><span class="ember e2"></span><span class="ember e3"></span><span class="ember e4"></span><span class="ember e5"></span>
             </div>`;
         roadTrack.appendChild(lane);
     });
