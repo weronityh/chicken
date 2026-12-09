@@ -114,6 +114,32 @@
         .topup-pill-btn:active { transform: scale(0.94); }
         .topup-pill-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
 
+
+        .withdraw-pill-btn {
+            flex-shrink: 0; height: 42px; padding: 0 13px; border-radius: 99px;
+            border: 1px solid rgba(255, 208, 74, 0.5);
+            background: linear-gradient(180deg, rgba(255, 208, 74, 0.2), rgba(255, 160, 40, 0.1));
+            color: #ffd04a; font-size: 14px; font-weight: 700;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;
+            transition: transform 0.1s ease;
+        }
+        .withdraw-pill-btn:active { transform: scale(0.94); }
+        .withdraw-pill-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+        @media (max-width: 380px) { .withdraw-pill-btn { height: 38px; padding: 0 10px; font-size: 13px; } }
+        .withdraw-hint { font-size: 12px; color: var(--muted); }
+        .withdraw-input-row { display: flex; gap: 8px; }
+        .withdraw-input-row .auto-select { flex: 1; min-width: 0; }
+        .withdraw-error { font-size: 12px; color: #ff8b84; min-height: 15px; }
+        .withdraw-submit {
+            width: 100%; height: 46px; border-radius: 13px; border: none; cursor: pointer;
+            font-size: 15px; font-weight: 800; color: #1a1200;
+            background: linear-gradient(180deg, #ffe27a, #ffc836 55%, #e58808);
+            box-shadow: 0 4px 14px rgba(255, 184, 46, 0.35), inset 0 1.5px 0 rgba(255,255,255,0.5);
+            transition: transform 0.1s ease, opacity 0.15s;
+        }
+        .withdraw-submit:active { transform: scale(0.97); }
+        .withdraw-submit:disabled { opacity: 0.55; cursor: default; }
+
         /* ================= ARENA ================= */
         #chickenScreen .arena {
             flex: 1; min-height: 0; position: relative; overflow: hidden;
@@ -1257,6 +1283,10 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
                     <span>Пополнить</span>
                 </button>
+                <button class="withdraw-pill-btn" id="withdrawBtn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+                    <span>Вывести</span>
+                </button>
             </div>
         </header>
 
@@ -1443,6 +1473,20 @@
                 <button class="pack-btn" onclick="buyStars(250)">+ 250 ⭐</button>
                 <button class="pack-btn" onclick="buyStars(1000)">+ 1000 ⭐</button>
             </div>
+        </div>
+    </div>
+
+    <div class="modal-bg" id="withdrawModal">
+        <div class="modal-card">
+            <div class="modal-title"><span>⭐ Вывод звёзд</span><button class="close-x" onclick="closeModals()">✕</button></div>
+            <div class="modal-balance">Доступно: <b><span id="withdrawBalanceVal">0</span> ⭐</b></div>
+            <div class="withdraw-hint">Минимальный вывод — 250 ⭐</div>
+            <div class="withdraw-input-row">
+                <input type="number" class="auto-select" id="withdrawInput" min="250" step="1" inputmode="numeric" placeholder="Сумма, от 250 ⭐">
+                <button class="pack-btn" type="button" id="withdrawMaxBtn" style="white-space:nowrap; padding:0 16px;">Макс</button>
+            </div>
+            <div class="withdraw-error" id="withdrawError" aria-live="polite"></div>
+            <button class="withdraw-submit" id="withdrawSubmitBtn" type="button">Вывести звёзды</button>
         </div>
     </div>
 
@@ -2438,6 +2482,57 @@ document.getElementById('topUpBtn').onclick = () => {
     if (depositBalanceEl) depositBalanceEl.textContent = formatStars(balance);
     document.getElementById('depositModal').classList.add('open');
 };
+
+
+/* ===== Вывод звёзд ===== */
+const WITHDRAW_MIN = 250;
+const withdrawInput = document.getElementById('withdrawInput');
+const withdrawErrorEl = document.getElementById('withdrawError');
+const withdrawSubmitBtn = document.getElementById('withdrawSubmitBtn');
+let withdrawBusy = false;
+function setWithdrawError(t) { withdrawErrorEl.textContent = t || ''; }
+document.getElementById('withdrawBtn').onclick = () => {
+    closeModals();
+    document.getElementById('withdrawBalanceVal').textContent = formatStars(balance);
+    withdrawInput.max = Math.floor(balance);
+    withdrawInput.value = '';
+    setWithdrawError('');
+    document.getElementById('withdrawModal').classList.add('open');
+};
+document.getElementById('withdrawMaxBtn').onclick = () => {
+    withdrawInput.value = Math.floor(balance);
+    setWithdrawError('');
+};
+withdrawInput.addEventListener('input', () => setWithdrawError(''));
+async function submitWithdraw() {
+    if (withdrawBusy) return;
+    const amount = Math.floor(Number(withdrawInput.value) || 0);
+    if (amount < WITHDRAW_MIN) { setWithdrawError(`Минимальный вывод — ${WITHDRAW_MIN} ⭐`); hapticNotify('error'); return; }
+    if (amount > Math.floor(balance)) { setWithdrawError('Недостаточно ⭐ на балансе'); hapticNotify('error'); return; }
+    if (!tg?.initData) { setWithdrawError('Откройте игру в Telegram'); return; }
+    withdrawBusy = true; withdrawSubmitBtn.disabled = true;
+    const prevLabel = withdrawSubmitBtn.textContent;
+    withdrawSubmitBtn.textContent = 'Отправка...';
+    try {
+        const data = await api('/api/withdraw', { amount });
+        if (data && data.ok) {
+            if (data.balance !== undefined) updateBalanceUI(data.balance, true);
+            closeModals();
+            hapticNotify('success');
+            showBanner('Заявка на вывод отправлена!', 'win', 2600);
+        } else {
+            setWithdrawError((data && data.error) || 'Не удалось отправить заявку');
+            hapticNotify('error');
+        }
+    } catch (e) {
+        setWithdrawError('Ошибка соединения, попробуйте ещё раз');
+        hapticNotify('error');
+    } finally {
+        withdrawBusy = false; withdrawSubmitBtn.disabled = false; withdrawSubmitBtn.textContent = prevLabel;
+    }
+}
+withdrawSubmitBtn.onclick = submitWithdraw;
+withdrawInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitWithdraw(); });
 
 const tgUser = tg?.initDataUnsafe?.user;
 if (tgUser) {
