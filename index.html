@@ -1330,96 +1330,18 @@
             .home-indicator { margin-bottom: 4px; }
         }
 
-        /* ================= PC / DESKTOP INTERFACE ================= */
         @media (min-width: 740px) {
-            body {
-                background: radial-gradient(ellipse 80% 60% at 50% 0%, #1a1033 0%, #08060f 75%);
-            }
-            .app {
-                max-width: 1120px;
-                border-left: 1px solid rgba(192, 132, 252, 0.14);
-                border-right: 1px solid rgba(192, 132, 252, 0.14);
-                box-shadow: 0 0 80px rgba(124, 58, 237, 0.18);
-            }
-            #chickenScreen .header {
-                max-width: 740px;
-                width: 100%;
-                margin: 0 auto;
-                padding: 14px 16px 8px;
-            }
-            .top-wallet-bar {
-                height: 66px;
-                border-radius: 28px;
-            }
-
-            /* Широкая арена и пропорции курицы на ПК */
-            .road-track {
-                --lane-w: 168px;
-                --start-w: 196px;
-                --chicken-w: 178px;
-            }
-            .chicken-actor {
-                transition: transform 0.24s cubic-bezier(0.34, 1.05, 0.4, 1);
-                filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.55));
-            }
-            .chicken-actor.running .chicken-body {
-                animation: runScamper 0.12s infinite alternate ease-in-out;
-            }
-
-            /* Панель управления и навигация по центру */
-            .controls-wrap {
-                padding: 0 16px 12px;
-            }
-            .controls-card,
-            .action-row,
-            .cr-bottom-nav {
-                max-width: 740px;
-                width: 100%;
-                margin-left: auto;
-                margin-right: auto;
-            }
-            .cr-bottom-nav {
-                margin-bottom: 10px;
-                padding: 10px 8px;
-            }
-            .diff-tabs {
-                width: 70%;
-            }
-            .home-indicator {
-                display: none;
-            }
-
-            /* Плавные hover-эффекты для мыши на ПК */
-            .topup-pill-btn,
-            .q-bet,
-            .bet-edge-btn,
-            .diff-trigger,
-            .auto-btn,
-            #chickenScreen .play-btn,
-            .cashout-btn,
-            .cr-nav-item {
-                transition: transform 0.14s ease, filter 0.14s ease, border-color 0.14s ease, color 0.14s ease;
-            }
-            .topup-pill-btn:hover,
-            .cashout-btn:hover {
-                filter: brightness(1.08);
-                transform: translateY(-1px);
-            }
-            .q-bet:hover:not(:disabled),
-            .bet-edge-btn:hover:not(:disabled),
-            .diff-trigger:hover:not(:disabled),
-            .auto-btn:hover {
-                border-color: rgba(192, 132, 252, 0.45);
-                filter: brightness(1.1);
-            }
-            #chickenScreen .play-btn:hover:not(.locked) {
-                filter: brightness(1.07);
-                transform: translateY(-1px);
-            }
-            .cr-nav-item:hover {
-                color: #ffffff;
-            }
-        }
+    body {
+        background: radial-gradient(ellipse 80% 60% at 50% 0%, #1a1033 0%, #08060f 75%);
+    }
+    .app {
+        max-width: 500px;
+        border-left: 1px solid rgba(192, 132, 252, 0.16);
+        border-right: 1px solid rgba(192, 132, 252, 0.16);
+        box-shadow: 0 0 60px rgba(124, 58, 237, 0.22);
+    }
+    .home-indicator { display: none; }
+}
         /* ================= LIVE WIN PILL ================= */
         .live-win-pill {
             position: absolute;
