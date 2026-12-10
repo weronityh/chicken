@@ -1331,14 +1331,67 @@
         }
 
         @media (min-width: 740px) {
-    body {
-        background: radial-gradient(ellipse 80% 60% at 50% 0%, #1a1033 0%, #08060f 75%);
-    }
     .app {
-        max-width: 500px;
-        border-left: 1px solid rgba(192, 132, 252, 0.16);
-        border-right: 1px solid rgba(192, 132, 252, 0.16);
-        box-shadow: 0 0 60px rgba(124, 58, 237, 0.22);
+        max-width: 100%;
+        border: none;
+        box-shadow: none;
+    }
+    #chickenScreen .header,
+    .cr-bottom-nav {
+        max-width: 1200px;
+        width: 100%;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    .road-track {
+        --lane-w: 168px;
+        --start-w: 196px;
+        --chicken-w: 178px;
+    }
+    .controls-wrap {
+        flex-direction: row;
+        align-items: stretch;
+        max-width: 1200px;
+        width: 100%;
+        margin: -12px auto 0;
+        padding: 0 16px 12px;
+        gap: 12px;
+    }
+    .controls-card {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        grid-template-rows: auto auto;
+        align-items: center;
+        gap: 8px 16px;
+        padding: 14px 18px;
+    }
+    .bet-input-row { grid-column: 1; grid-row: 1; }
+    .quick-bets { grid-column: 1; grid-row: 2; }
+    .diff-box {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        align-items: center;
+    }
+    .diff-trigger { display: none; }
+    .diff-tabs {
+        display: grid !important;
+        position: static;
+        width: 100%;
+        background: rgba(16, 12, 28, 0.65);
+        box-shadow: none;
+    }
+    .action-row {
+        width: 300px;
+        height: auto;
+        flex-shrink: 0;
+        align-items: stretch;
+    }
+    .auto-btn,
+    #chickenScreen .play-btn,
+    .cashout-btn {
+        height: auto;
+        min-height: 64px;
     }
     .home-indicator { display: none; }
 }
