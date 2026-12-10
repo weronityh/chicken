@@ -518,6 +518,11 @@
             width: 88% !important;
             height: 100% !important;
         }
+        @media (max-width: 739px) {
+            .lane.has-fire .flames {
+                width: 140% !important;
+            }
+        }
         @keyframes fireBurst {
             0% { opacity: 0; transform: translateX(-50%) scaleY(0.05) scaleX(0.5); }
             8% { opacity: 1; transform: translateX(-50%) scaleY(1.12) scaleX(0.95); }
@@ -1755,6 +1760,11 @@
             object-fit: contain !important;
             object-position: bottom center !important;
             display: block !important;
+        }
+        @media (max-width: 739px) {
+            .lane.has-fire .flames {
+                width: 140% !important;
+            }
         }
         /* На узких экранах делаем свечение мощнее,
            чтобы оно заполняло арену так же, как на ПК */
