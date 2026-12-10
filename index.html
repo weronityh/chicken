@@ -1709,7 +1709,9 @@
     bottom: 0 !important;
     transform: translateX(-50%) !important;
     width: 100% !important;
-    height: 100% !important;
+    /* Огонь масштабируем по ширине полосы, а не вписываем в узкий contain:
+       на телефоне кадр больше не сжимается по ширине и не выглядит мелким. */
+    height: auto !important;
     max-width: none !important;
     max-height: none !important;
     object-fit: contain !important;
@@ -1719,6 +1721,29 @@
     width: 155% !important;
     height: 180% !important;
 }
+        /* На узких экранах делаем пламя шире и свечение мощнее,
+           чтобы оно заполняло арену так же, как на ПК */
+        @media (max-width: 739px) {
+            .lane.has-fire .flames {
+                width: 168% !important;
+            }
+            .lane.has-fire .fire-glow-outer {
+                width: 320%;
+                height: 185%;
+            }
+            .lane.has-fire .fire-glow-soft {
+                width: 265%;
+                height: 165%;
+            }
+            .lane.has-fire .fire-glow-inner {
+                width: 215%;
+                height: 145%;
+            }
+            .lane.has-fire .fire-flash {
+                width: 230%;
+                height: 95%;
+            }
+        }
     </style>
 </head>
 <body>
