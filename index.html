@@ -203,6 +203,82 @@
             pointer-events: none;
         }
 
+        /* ================= FINISH ZONE / GOLDEN EGG ================= */
+        .finish-zone {
+            width: clamp(150px, 40vw, 190px); flex-shrink: 0; position: relative;
+            display: flex; align-items: flex-end; justify-content: center;
+            border-left: 2px dashed rgba(255, 214, 90, 0.24);
+            background:
+                radial-gradient(ellipse 85% 50% at 50% 100%, rgba(255, 190, 40, 0.16), transparent 72%),
+                linear-gradient(90deg, rgba(48, 35, 16, 0.18), rgba(36, 26, 58, 0.55));
+            overflow: hidden;
+        }
+        .finish-zone::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(ellipse 58% 44% at 50% 56%, rgba(255, 218, 96, 0.22), transparent 72%);
+            pointer-events: none;
+        }
+        .finish-pedestal {
+            position: absolute; bottom: 0; left: 50%; width: 84%; height: 19%;
+            transform: translateX(-50%);
+            border-radius: 20px 20px 0 0;
+            background:
+                linear-gradient(180deg, rgba(255, 236, 168, 0.26) 0%, rgba(120, 82, 28, 0.5) 14%, rgba(52, 38, 24, 0.9) 58%, rgba(20, 15, 24, 0.96) 100%);
+            border: 1px solid rgba(255, 214, 110, 0.34); border-bottom: none;
+            box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.16), 0 0 26px rgba(255, 186, 40, 0.18);
+            z-index: 1;
+        }
+        .finish-egg-wrap {
+            position: absolute; bottom: 15%; left: 50%; width: 50%; max-width: 96px;
+            transform: translateX(-50%);
+            animation: eggFloat 3s ease-in-out infinite;
+            will-change: transform;
+            z-index: 2;
+        }
+        .finish-glow {
+            position: absolute; left: 50%; top: 50%; width: 190%; height: 190%;
+            transform: translate(-50%, -50%) scale(0.9);
+            border-radius: 50%;
+            background: radial-gradient(circle,
+                rgba(255, 230, 120, 0.55) 0%,
+                rgba(255, 184, 36, 0.24) 38%,
+                rgba(255, 150, 20, 0.08) 58%,
+                transparent 72%);
+            opacity: 0.55; pointer-events: none; z-index: 0;
+            animation: eggGlow 3s ease-in-out infinite;
+            will-change: transform, opacity;
+        }
+        .golden-egg { position: relative; z-index: 1; display: block; width: 100%; height: auto; overflow: visible; }
+        .finish-label {
+            position: absolute; bottom: 4%; left: 50%; transform: translateX(-50%);
+            font-size: 9px; font-weight: 900; letter-spacing: 2.2px;
+            color: rgba(255, 232, 156, 0.82); text-shadow: 0 1px 5px rgba(0,0,0,0.7);
+            pointer-events: none; z-index: 3; white-space: nowrap;
+        }
+        .egg-spark {
+            position: absolute; width: 5px; height: 5px; border-radius: 50%;
+            background: #fff3b0; box-shadow: 0 0 8px 2px rgba(255, 214, 70, 0.75);
+            opacity: 0; pointer-events: none; z-index: 4; will-change: transform, opacity;
+            animation: eggSpark 2.6s ease-in-out infinite;
+        }
+        .egg-spark.s1 { left: 26%; top: 34%; animation-delay: 0.1s; }
+        .egg-spark.s2 { right: 24%; top: 24%; animation-delay: 0.9s; }
+        .egg-spark.s3 { left: 31%; bottom: 27%; animation-delay: 1.7s; }
+        @keyframes eggFloat {
+            0%, 100% { transform: translate(-50%, 0); }
+            50% { transform: translate(-50%, -10px); }
+        }
+        @keyframes eggGlow {
+            0%, 100% { opacity: 0.4; transform: translate(-50%, -50%) scale(0.88); }
+            50% { opacity: 0.8; transform: translate(-50%, -50%) scale(1.1); }
+        }
+        @keyframes eggSpark {
+            0%, 12% { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.4); }
+            35% { opacity: 1; transform: translate3d(0, -4px, 0) scale(1); }
+            70% { opacity: 0.6; transform: translate3d(0, -13px, 0) scale(0.7); }
+            100% { opacity: 0; transform: translate3d(0, -20px, 0) scale(0.3); }
+        }
+
         .lane {
             width: var(--lane-w); flex-shrink: 0; position: relative;
             border-right: 2px dashed rgba(196, 172, 255, 0.26);
@@ -224,6 +300,7 @@
         }
         .lane.passed::after { background: rgba(62, 226, 122, 0.08); }
         .lane.lost::after { background: rgba(255, 90, 60, 0.15); }
+        .lane.next-target { cursor: pointer; touch-action: manipulation; }
 
         .road-brick {
             position: absolute; pointer-events: none; z-index: 2; border-radius: 6px;
@@ -324,6 +401,54 @@
             animation: targetPulse 1.4s ease-in-out infinite;
         }
         @keyframes targetPulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+        /* пройденная плитка: зелёно-золотое свечение и мини-галочка */
+        .lane.passed .mult-pill::before {
+            background: radial-gradient(ellipse 62% 62% at 50% 50%,
+                rgba(62, 226, 122, 0.5) 0%, rgba(255, 214, 90, 0.24) 50%, transparent 74%);
+            border-color: rgba(124, 245, 170, 0.62);
+            box-shadow: 0 0 20px rgba(62, 226, 122, 0.45), inset 0 0 16px rgba(255, 214, 90, 0.18);
+            animation: passedGlow 0.5s ease-out both;
+        }
+        @keyframes passedGlow {
+            0% { opacity: 0.95; transform: scale(0.94); }
+            100% { opacity: 0.45; transform: scale(1.02); }
+        }
+        .lane.passed .mult-pill::after {
+            content: '✓'; position: absolute; top: -7px; right: -7px;
+            width: 22px; height: 22px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(180deg, #ffe066, #f0a51c);
+            border: 2px solid #fff3b0; color: #2a1a00;
+            font-size: 12px; font-weight: 900; line-height: 1;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+            opacity: 0; transform: scale(0.4) rotate(-25deg);
+            pointer-events: none; z-index: 4;
+            animation: passBadge 0.38s cubic-bezier(0.2, 1.4, 0.4, 1) 0.12s forwards;
+        }
+        @keyframes passBadge {
+            to { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+        /* пробегающий блик по жетону следующей полосы */
+        .mult-shine-clip {
+            position: absolute; inset: 0; border-radius: inherit;
+            overflow: hidden; pointer-events: none; z-index: 3;
+        }
+        .mult-shine {
+            position: absolute; top: -35%; left: -70%; width: 46%; height: 170%;
+            background: linear-gradient(90deg,
+                transparent 0%, rgba(255, 255, 255, 0.05) 26%,
+                rgba(255, 255, 255, 0.62) 50%, rgba(255, 255, 255, 0.05) 74%, transparent 100%);
+            transform: translate3d(0, 0, 0) rotate(18deg);
+            opacity: 0; pointer-events: none;
+            will-change: transform, opacity;
+        }
+        .lane.next-target .mult-shine { animation: tokenShine 2.1s ease-in-out infinite; }
+        @keyframes tokenShine {
+            0%, 18% { opacity: 0; transform: translate3d(0, 0, 0) rotate(18deg); }
+            28% { opacity: 0.85; }
+            62% { opacity: 0.85; }
+            78%, 100% { opacity: 0; transform: translate3d(380%, 0, 0) rotate(18deg); }
+        }
 
         .manhole {
             position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
@@ -496,6 +621,62 @@
             animation: idleBob 2.2s ease-in-out infinite;
             will-change: transform;
             position: relative; z-index: 1;
+        }
+        /* динамическая тень под курицей (только transform/opacity) */
+        .chicken-shadow {
+            position: absolute; left: 50%; bottom: 0;
+            width: 66%; height: 15%; border-radius: 50%;
+            transform: translateX(-50%) scale(1);
+            background: radial-gradient(ellipse at 50% 50%,
+                rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0.3) 52%, transparent 76%);
+            opacity: 0.55; pointer-events: none; z-index: 0;
+            will-change: transform, opacity;
+            animation: chickenShadowIdle 2.2s ease-in-out infinite;
+        }
+        .chicken-actor.running .chicken-shadow { animation: chickenShadowJump 0.36s cubic-bezier(0.3, 0.7, 0.4, 1) 1; }
+        .chicken-actor.diving .chicken-shadow { animation: chickenShadowDive 0.95s ease-in forwards; }
+        .chicken-actor.spawning .chicken-shadow { animation: chickenShadowSpawn 0.46s cubic-bezier(0.2, 1.35, 0.4, 1); }
+        .chicken-actor.celebrating .chicken-shadow { animation: chickenShadowCelebrate 0.64s cubic-bezier(0.2, 1.1, 0.3, 1) 1; }
+        @keyframes chickenShadowIdle {
+            0%, 100% { opacity: 0.55; transform: translateX(-50%) scale(1); }
+            50% { opacity: 0.45; transform: translateX(-50%) scale(0.94); }
+        }
+        @keyframes chickenShadowJump {
+            0% { opacity: 0.55; transform: translateX(-50%) scale(1); }
+            14% { opacity: 0.68; transform: translateX(-50%) scale(1.12); }
+            40% { opacity: 0.18; transform: translateX(-50%) scale(0.55); }
+            62% { opacity: 0.2; transform: translateX(-50%) scale(0.62); }
+            84% { opacity: 0.6; transform: translateX(-50%) scale(1.1); }
+            100% { opacity: 0.55; transform: translateX(-50%) scale(1); }
+        }
+        @keyframes chickenShadowDive {
+            0% { opacity: 0.55; transform: translateX(-50%) scale(1); }
+            20% { opacity: 0.5; transform: translateX(-50%) scale(0.9); }
+            100% { opacity: 0; transform: translateX(-50%) scale(0.25); }
+        }
+        @keyframes chickenShadowSpawn {
+            0% { opacity: 0; transform: translateX(-50%) scale(0.3); }
+            58% { opacity: 0.6; transform: translateX(-50%) scale(1.08); }
+            100% { opacity: 0.55; transform: translateX(-50%) scale(1); }
+        }
+        @keyframes chickenShadowCelebrate {
+            0%, 100% { opacity: 0.55; transform: translateX(-50%) scale(1); }
+            22% { opacity: 0.18; transform: translateX(-50%) scale(0.55); }
+            46% { opacity: 0.68; transform: translateX(-50%) scale(1.12); }
+            64% { opacity: 0.28; transform: translateX(-50%) scale(0.68); }
+            82% { opacity: 0.65; transform: translateX(-50%) scale(1.08); }
+        }
+        /* радостный подскок после кэшаута */
+        .chicken-actor.celebrating .chicken-body {
+            animation: chickenCelebrate 0.64s cubic-bezier(0.2, 1.1, 0.3, 1) 1;
+        }
+        @keyframes chickenCelebrate {
+            0% { transform: translateY(0) scale(1, 1); }
+            22% { transform: translateY(-28px) scale(0.96, 1.08); }
+            46% { transform: translateY(0) scale(1.12, 0.9); }
+            64% { transform: translateY(-14px) scale(0.98, 1.04); }
+            82% { transform: translateY(0) scale(1.06, 0.95); }
+            100% { transform: translateY(0) scale(1, 1); }
         }
         /* золотое свечение адреналина на высоких иксах (только transform/opacity) */
         .chicken-actor::before {
@@ -884,6 +1065,7 @@
             transition: transform 0.1s;
         }
         #chickenScreen .play-btn:active { transform: scale(0.975); }
+        .go-mult { font-size: 0.76em; font-weight: 700; opacity: 0.9; letter-spacing: 0.2px; }
         #chickenScreen .play-btn.play-img-btn {
             background: none; border: none; box-shadow: none;
             padding: 0; overflow: hidden;
@@ -906,12 +1088,33 @@
             border-left: 17px solid #ffffff;
         }
         .cashout-btn {
+            position: relative; overflow: hidden;
             flex: 1; height: 64px; border-radius: 22px;
             border: 1px solid rgba(255, 232, 140, 0.55);
             background: linear-gradient(180deg, #ffe066, #f5a623);
             color: #241400; font-weight: 900; cursor: pointer;
             display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
             box-shadow: 0 8px 18px rgba(245, 185, 66, 0.38), inset 0 1px 0 rgba(255,255,255,0.5);
+        }
+        .cashout-btn > div { position: relative; z-index: 1; }
+        /* пробегающий блик на активной кнопке «Забрать» */
+        .cashout-btn::after {
+            content: ''; position: absolute; top: -40%; left: -58%;
+            width: 36%; height: 180%;
+            background: linear-gradient(90deg,
+                transparent 0%, rgba(255, 255, 255, 0.12) 28%,
+                rgba(255, 255, 255, 0.62) 50%, rgba(255, 255, 255, 0.12) 72%, transparent 100%);
+            transform: translate3d(0, 0, 0) rotate(18deg);
+            opacity: 0; pointer-events: none; z-index: 0;
+            animation: cashoutShine 2.7s ease-in-out infinite;
+            will-change: transform, opacity;
+        }
+        .cashout-btn:disabled::after { animation: none; opacity: 0; }
+        @keyframes cashoutShine {
+            0%, 55% { opacity: 0; transform: translate3d(0, 0, 0) rotate(18deg); }
+            65% { opacity: 0.7; }
+            82% { opacity: 0.7; }
+            96%, 100% { opacity: 0; transform: translate3d(430%, 0, 0) rotate(18deg); }
         }
         .cashout-btn:active { transform: scale(0.975); }
         /* пульс кнопки «Забрать» на иксах от x3 (только transform) */
@@ -1342,6 +1545,19 @@
             .cashout-btn.hot { animation: none; }
             .lane.next-target .mult-pill::before { opacity: 0.8; transform: scale(1); }
             .chicken-actor.adrenaline::before { opacity: 0.7; transform: translateX(-50%) scale(1); }
+            .chicken-shadow,
+            .chicken-actor.running .chicken-shadow,
+            .chicken-actor.diving .chicken-shadow,
+            .chicken-actor.spawning .chicken-shadow,
+            .chicken-actor.celebrating .chicken-shadow,
+            .chicken-actor.celebrating .chicken-body,
+            .finish-egg-wrap, .finish-glow, .egg-spark,
+            .lane.next-target .mult-shine,
+            .cashout-btn::after,
+            .lane.passed .mult-pill::after { animation: none; }
+            .lane.passed .mult-pill::before { opacity: 0.45; transform: scale(1.02); }
+            .lane.passed .mult-pill::after { opacity: 1; transform: scale(1) rotate(0deg); }
+            .mult-shine, .cashout-btn::after { display: none; }
         }
         /* Компактная шапка на мобильных, чтобы баланс не обрезался */
         @media (max-width: 430px) {
@@ -1480,7 +1696,7 @@
             border-radius: 50%;
         }
         .mult-pill::before { border-radius: 50%; }
-        .mult-flip, .pill-face, .pill-face-tint { border-radius: 50%; }
+        .mult-flip, .pill-face, .pill-face-tint, .mult-shine-clip { border-radius: 50%; }
         .pill-face::before {
             left: 10%; right: 10%; top: 6%; height: 38%;
             border-radius: 50%;
@@ -1658,6 +1874,7 @@
                         </div>
                     </div>
                     <div class="chicken-actor" id="chicken">
+                        <div class="chicken-shadow" aria-hidden="true"></div>
                         <div class="chicken-body">
                             <img class="chicken-img" src="chicken.png" alt="chicken">
                             <img class="chicken-heat" src="chicken.png" alt="" draggable="false">
@@ -2468,7 +2685,7 @@ function syncQuickBetHighlight() {
 }
 
 function renderRoad() {
-    roadTrack.querySelectorAll('.lane').forEach(el => el.remove());
+    roadTrack.querySelectorAll('.lane, .finish-zone').forEach(el => el.remove());
     DIFFICULTIES[currentDiff].mults.forEach((m, idx) => {
         const lane = document.createElement('div');
         lane.className = 'lane'; lane.dataset.step = idx + 1;
@@ -2480,6 +2697,7 @@ function renderRoad() {
                 <div class="mult-flip">
                     <div class="pill-face front">
                         <span class="pill-face-tint"></span>
+                        <span class="mult-shine-clip"><span class="mult-shine"></span></span>
                         <span class="mult-val">${m.toFixed(2)}x</span>
                     </div>
                 </div>
@@ -2498,8 +2716,46 @@ function renderRoad() {
             </div>`;
         roadTrack.appendChild(lane);
     });
+    const finish = document.createElement('div');
+    finish.className = 'finish-zone';
+    finish.setAttribute('aria-label', 'Финиш');
+    finish.innerHTML = `
+        <div class="finish-pedestal"></div>
+        <div class="finish-egg-wrap">
+            <div class="finish-glow"></div>
+            <svg class="golden-egg" viewBox="0 0 120 150" role="img" aria-label="Золотое яйцо">
+                <defs>
+                    <radialGradient id="eggGoldGrad" cx="38%" cy="28%" r="78%">
+                        <stop offset="0%" stop-color="#fffbe0"/>
+                        <stop offset="30%" stop-color="#ffe680"/>
+                        <stop offset="62%" stop-color="#f5b51e"/>
+                        <stop offset="100%" stop-color="#9b5a00"/>
+                    </radialGradient>
+                    <linearGradient id="eggRim" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#fff6c4" stop-opacity="0.9"/>
+                        <stop offset="100%" stop-color="#b86f00" stop-opacity="0.2"/>
+                    </linearGradient>
+                </defs>
+                <path d="M60 14 C82 14 101 46 101 83 C101 118 82 140 60 140 C38 140 19 118 19 83 C19 46 38 14 60 14Z" fill="url(#eggGoldGrad)" stroke="url(#eggRim)" stroke-width="2.5"/>
+                <ellipse cx="43" cy="47" rx="13" ry="20" fill="#ffffff" opacity="0.55" transform="rotate(-20 43 47)"/>
+                <path d="M31 96 C39 112 81 112 89 96" fill="none" stroke="#a85f00" stroke-opacity="0.22" stroke-width="2"/>
+                <circle cx="60" cy="84" r="15" fill="none" stroke="#fff3b0" stroke-opacity="0.55" stroke-width="2.5"/>
+                <path d="M53 84 l5 5 10 -11" fill="none" stroke="#fff8d6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+            </svg>
+        </div>
+        <span class="egg-spark s1"></span>
+        <span class="egg-spark s2"></span>
+        <span class="egg-spark s3"></span>
+        <div class="finish-label">ФИНИШ</div>`;
+    roadTrack.appendChild(finish);
     resetChicken();
 }
+/* Tap-to-Step: тап по подсвеченной следующей полосе = шаг */
+roadTrack.addEventListener('click', (e) => {
+    const lane = e.target.closest?.('.lane.next-target');
+    if (!lane || !gameActive || isBusy || autoRunning) return;
+    makeStep();
+});
 function laneCenterX(step) {
     if (step <= 0) { const z = roadTrack.querySelector('.start-zone'); return z ? z.offsetLeft + z.offsetWidth / 2 : 0; }
     const l = roadTrack.querySelector(`.lane[data-step="${step}"]`);
@@ -2528,8 +2784,8 @@ function smoothScrollX(target, dur = 360) {
     _scrollRaf = requestAnimationFrame(tick);
 }
 function resetChicken() {
-    clearTimeout(chicken._returnTimer); clearTimeout(chicken._spawnTimer);
-    chicken.classList.remove('running', 'diving', 'spawning', 'adrenaline'); chicken.style.transition = 'none';
+    clearTimeout(chicken._returnTimer); clearTimeout(chicken._spawnTimer); clearTimeout(chicken._celebrateTimer);
+    chicken.classList.remove('running', 'diving', 'spawning', 'adrenaline', 'celebrating'); chicken.style.transition = 'none';
     placeChicken(0); void chicken.offsetWidth; chicken.style.transition = '';
     smoothScrollX(0, 450);
 }
@@ -2586,9 +2842,10 @@ function updateActionButtons() {
     } else {
         const mults = DIFFICULTIES[currentDiff].mults;
         const currentMult = currentStep > 0 ? mults[currentStep - 1] : 0;
+        const nextMult = mults[Math.min(currentStep, mults.length - 1)];
         const winAmount = currentStep > 0 ? +(currentBet * currentMult).toFixed(2) : 0;
         const hot = currentMult >= 3;
-        actionRow.innerHTML = `<button class="cashout-btn${hot ? ' hot' : ''}" id="cashoutBtn" ${currentStep === 0 ? 'disabled style="opacity:0.5"' : ''}><div style="font-size:11px; opacity:0.85;">ЗАБРАТЬ</div><div style="font-size:16px;">${winAmount} ⭐</div></button><button class="play-btn" id="stepBtn"><span class="play-btn-tri"></span><span>GO</span></button>`;
+        actionRow.innerHTML = `<button class="cashout-btn${hot ? ' hot' : ''}" id="cashoutBtn" ${currentStep === 0 ? 'disabled style="opacity:0.5"' : ''}><div style="font-size:11px; opacity:0.85;">ЗАБРАТЬ</div><div style="font-size:16px;">${winAmount} ⭐</div></button><button class="play-btn" id="stepBtn"><span class="play-btn-tri"></span><span>GO • <span class="go-mult">${nextMult.toFixed(2)}x</span></span></button>`;
         document.getElementById('cashoutBtn').onclick = cashOut;
         document.getElementById('stepBtn').onclick = makeStep;
     }
@@ -2746,6 +3003,11 @@ async function cashOut() {
         handleLiveWinsPayload(data);
         sfxWin(); hapticNotify('success'); setControlsDisabled(false); updateActionButtons();
         winFx(data.win || 0);
+        chicken.classList.remove('running', 'diving', 'celebrating');
+        void chicken.offsetWidth;
+        chicken.classList.add('celebrating');
+        clearTimeout(chicken._celebrateTimer);
+        chicken._celebrateTimer = setTimeout(() => chicken.classList.remove('celebrating'), 700);
         respawnChicken(1150);
         scheduleAutoNext(1700);
     } catch (e) { showBanner('Ошибка сети', 'lose'); } finally { isBusy = false; }
