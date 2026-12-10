@@ -2375,14 +2375,23 @@ const FIRE_FRAMES = [
 ];
 
 const fireFrameCache = [];
+let fireFramesReady = false;
 
 function preloadFireFrames() {
-    FIRE_FRAMES.forEach((src, i) => {
-        const img = new Image();
-        img.src = src;
-        img.decode?.().catch(() => {});
-        fireFrameCache[i] = img;
+    const promises = FIRE_FRAMES.map((src, i) => {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.src = src;
+            img.onload = () => {
+                img.decode?.().catch(() => {}).finally(() => {
+                    fireFrameCache[i] = img;
+                    resolve();
+                });
+            };
+            img.onerror = () => resolve(); // не блокируем, если кадр не загрузился
+        });
     });
+    return Promise.all(promises).then(() => { fireFramesReady = true; });
 }
 
 function playFireFrames(lane) {
@@ -2400,18 +2409,15 @@ function playFireFrames(lane) {
 
     img.style.display = 'block';
 
-    // Берём заранее задекодированные кадры из кэша
-    const startFrame = fireFrameCache[0];
-    if (startFrame && startFrame.complete) {
-        img.src = startFrame.src;
-    } else {
-        img.src = FIRE_FRAMES[0];
-    }
-
-    // Ждём декод первого кадра, потом запускаем интервал
-    img.decode?.().catch(() => {}).then(() => {
+    const startAnimation = () => {
         if (!img.isConnected) return;
         let frame = 0;
+        const setFrame = (f) => {
+            const cached = fireFrameCache[f];
+            img.src = (cached && cached.complete) ? cached.src : FIRE_FRAMES[f];
+        };
+        setFrame(0);
+
         img._fireTimer = setInterval(() => {
             if (!img.isConnected) {
                 clearInterval(img._fireTimer);
@@ -2425,10 +2431,16 @@ function playFireFrames(lane) {
                 img.style.display = 'none';
                 return;
             }
-            const cached = fireFrameCache[frame];
-            img.src = cached && cached.complete ? cached.src : FIRE_FRAMES[frame];
+            setFrame(frame);
         }, 55);
-    });
+    };
+
+    // Если кадры ещё не готовы — ждём
+    if (!fireFramesReady) {
+        preloadFireFrames().then(startAnimation);
+    } else {
+        startAnimation();
+    }
 }
 
 function updateCashbackTimer() {
