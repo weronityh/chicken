@@ -2376,13 +2376,29 @@ function playFireFrames(lane) {
     const img = lane.querySelector('.fire-frames');
     if (!img) return;
     clearInterval(img._fireTimer);
-    let frame = 0;
-    img.src = FIRE_FRAMES[0];
+    img._fireTimer = null;
+
+    /* Перезапускаем CSS-анимацию .flames с нуля: после forwards-анимации
+       прошлого раунда она остаётся в конечном состоянии (маленькой и прозрачной),
+       и без принудительного reflow новый огонь может не запуститься. */
+    const flames = lane.querySelector('.flames');
+    if (flames) {
+        flames.style.animation = 'none';
+        void flames.offsetWidth;
+        flames.style.animation = '';
+    }
+
+    /* Всегда стартуем с 1-го кадра и в полном размере. */
     img.style.display = 'block';
+    img.src = FIRE_FRAMES[0];
+    void img.offsetWidth;
+
+    let frame = 0;
     img._fireTimer = setInterval(() => {
         frame++;
         if (frame >= FIRE_FRAMES.length) {
             clearInterval(img._fireTimer);
+            img._fireTimer = null;
             img.style.display = 'none';
             return;
         }
@@ -2840,6 +2856,15 @@ function respawnChicken(delay = 1400) {
         chicken._spawnTimer = setTimeout(() => chicken.classList.remove('spawning'), 480);
         roadTrack.querySelectorAll('.lane.passed, .lane.lost, .lane.has-fire, .lane.next-target')
     .forEach(l => l.classList.remove('passed', 'lost', 'has-fire', 'next-target'));
+        /* Полностью гасим огонь, останавливаем таймер и возвращаем 1-й кадр,
+           чтобы в следующем раунде пламя стартовало с начала и в полном размере. */
+        roadTrack.querySelectorAll('.fire-frames').forEach(img => {
+            clearInterval(img._fireTimer);
+            img._fireTimer = null;
+            img.style.display = 'none';
+            img.src = FIRE_FRAMES[0];
+        });
+        roadTrack.querySelectorAll('.flames').forEach(f => { f.style.animation = ''; });
     }, delay);
 }
 function spawnDust(centerX) {
