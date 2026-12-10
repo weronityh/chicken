@@ -2768,7 +2768,8 @@ function respawnChicken(delay = 1400) {
         chicken.classList.add('spawning');
         clearTimeout(chicken._spawnTimer);
         chicken._spawnTimer = setTimeout(() => chicken.classList.remove('spawning'), 480);
-        roadTrack.querySelectorAll('.lane.lost, .lane.has-fire').forEach(l => l.classList.remove('lost', 'has-fire'));
+        roadTrack.querySelectorAll('.lane.passed, .lane.lost, .lane.has-fire, .lane.next-target')
+    .forEach(l => l.classList.remove('passed', 'lost', 'has-fire', 'next-target'));
     }, delay);
 }
 function spawnDust(centerX) {
