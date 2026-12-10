@@ -1348,6 +1348,20 @@
         --start-w: 196px;
         --chicken-w: 178px;
     }
+    /* Более чёткий пунктир, аккуратная арка и без монеток как в оригинале */
+    .lane,
+    .start-zone {
+        border-right-width: 3px;
+        border-right-color: rgba(220, 228, 255, 0.42);
+    }
+    .start-zone::before {
+        height: 52%;
+        width: 66%;
+    }
+    .start-zone .coin-fx {
+        display: none;
+    }
+    /* Широкая нижняя панель */
     .controls-wrap {
         flex-direction: row;
         align-items: stretch;
@@ -1368,10 +1382,21 @@
     }
     .bet-input-row { grid-column: 1; grid-row: 1; }
     .quick-bets { grid-column: 1; grid-row: 2; }
+    /* Блок сложности с заголовком сверху */
     .diff-box {
         grid-column: 2;
         grid-row: 1 / span 2;
-        align-items: center;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: center;
+    }
+    .diff-box::before {
+        content: 'Сложность';
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        color: #b4a9d4;
+        margin-bottom: 8px;
     }
     .diff-trigger { display: none; }
     .diff-tabs {
@@ -1381,8 +1406,9 @@
         background: rgba(16, 12, 28, 0.65);
         box-shadow: none;
     }
+    /* Шире блок кнопок справа, чтобы «Играть» не обрезалось */
     .action-row {
-        width: 300px;
+        width: 360px;
         height: auto;
         flex-shrink: 0;
         align-items: stretch;
@@ -1392,6 +1418,9 @@
     .cashout-btn {
         height: auto;
         min-height: 64px;
+    }
+    .play-img {
+        object-fit: fill;
     }
     .home-indicator { display: none; }
 }
