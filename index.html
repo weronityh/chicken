@@ -1367,7 +1367,7 @@
         align-items: stretch;
         max-width: 1200px;
         width: 100%;
-        margin: -12px auto 0;
+        margin: 8px auto 0;
         padding: 0 16px 12px;
         gap: 12px;
     }
@@ -1408,20 +1408,19 @@
     }
     /* Шире блок кнопок справа, чтобы «Играть» не обрезалось */
     .action-row {
-        width: 360px;
-        height: auto;
-        flex-shrink: 0;
-        align-items: stretch;
-    }
-    .auto-btn,
-    #chickenScreen .play-btn,
-    .cashout-btn {
-        height: auto;
-        min-height: 64px;
-    }
-    .play-img {
-        object-fit: fill;
-    }
+    width: 340px;
+    height: 64px;
+    flex-shrink: 0;
+    align-self: center;
+}
+.auto-btn,
+#chickenScreen .play-btn,
+.cashout-btn {
+    height: 64px;
+}
+.play-img {
+    object-fit: cover;
+}
     .home-indicator { display: none; }
 }
         /* ================= LIVE WIN PILL ================= */
