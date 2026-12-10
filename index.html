@@ -2054,17 +2054,19 @@ function preloadFireFrames() {
 function playFireFrames(lane) {
     const img = lane.querySelector('.fire-frames');
     if (!img) return;
+    clearInterval(img._fireTimer);
     let frame = 0;
-    const fps = 28;
-    const interval = 1000 / fps;
-    function nextFrame() {
-        if (frame >= FIRE_FRAMES.length) { img.style.display = 'none'; return; }
-        img.src = FIRE_FRAMES[frame];
-        frame++;
-        requestAnimationFrame(() => setTimeout(nextFrame, interval));
-    }
+    img.src = FIRE_FRAMES[0];
     img.style.display = 'block';
-    nextFrame();
+    img._fireTimer = setInterval(() => {
+        frame++;
+        if (frame >= FIRE_FRAMES.length) {
+            clearInterval(img._fireTimer);
+            img.style.display = 'none';
+            return;
+        }
+        img.src = FIRE_FRAMES[frame];
+    }, 55);
 }
 
 function updateCashbackTimer() {
