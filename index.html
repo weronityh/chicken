@@ -6,7 +6,7 @@
     <title>CHICKEN ROAD ⭐</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
@@ -39,7 +39,7 @@
         .app {
             height: 100%; width: 100%; max-width: 480px; margin: 0 auto;
             display: flex; flex-direction: column;
-            background: radial-gradient(ellipse 120% 60% at 50% -10%, #1c1334 0%, #0d0a18 48%, #08060f 100%);
+            background: radial-gradient(ellipse 120% 60% at 50% -10%, #16202e 0%, #0b0f17 48%, #070a10 100%);
             position: relative;
         }
 
@@ -148,10 +148,10 @@
             flex: 1; min-height: 0; position: relative; overflow: hidden;
             contain: layout style paint;
             background:
-                radial-gradient(ellipse 80% 38% at 50% 108%, rgba(147, 70, 255, 0.42) 0%, transparent 72%),
-                radial-gradient(ellipse 55% 34% at 4% 52%, rgba(104, 60, 190, 0.25) 0%, transparent 72%),
-                radial-gradient(ellipse 55% 34% at 96% 52%, rgba(104, 60, 190, 0.25) 0%, transparent 72%),
-                linear-gradient(180deg, #0c0817 0%, #130c24 42%, #1b1030 72%, #221236 100%);
+                radial-gradient(ellipse 80% 38% at 50% 108%, rgba(58, 82, 116, 0.5) 0%, transparent 72%),
+                radial-gradient(ellipse 55% 34% at 4% 52%, rgba(44, 62, 92, 0.34) 0%, transparent 72%),
+                radial-gradient(ellipse 55% 34% at 96% 52%, rgba(44, 62, 92, 0.34) 0%, transparent 72%),
+                linear-gradient(180deg, #090c13 0%, #0f141e 42%, #151c29 72%, #1a2333 100%);
         }
         .arena-stars { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
         .spark {
@@ -169,10 +169,10 @@
             position: absolute; width: 190px; height: 190px; pointer-events: none; z-index: 4;
             opacity: 0.78;
             background:
-                radial-gradient(circle at 30% 72%, rgba(116, 74, 190, 0.62) 0 24%, transparent 44%),
-                radial-gradient(circle at 68% 76%, rgba(92, 56, 156, 0.58) 0 27%, transparent 48%),
-                radial-gradient(circle at 50% 52%, rgba(126, 80, 202, 0.44) 0 24%, transparent 45%),
-                radial-gradient(circle at 24% 88%, rgba(76, 46, 128, 0.62) 0 26%, transparent 46%);
+                radial-gradient(circle at 30% 72%, rgba(72, 96, 132, 0.5) 0 24%, transparent 44%),
+                radial-gradient(circle at 68% 76%, rgba(58, 78, 110, 0.46) 0 27%, transparent 48%),
+                radial-gradient(circle at 50% 52%, rgba(82, 108, 146, 0.36) 0 24%, transparent 45%),
+                radial-gradient(circle at 24% 88%, rgba(48, 66, 96, 0.5) 0 26%, transparent 46%);
         }
         .cloud-l { left: -54px; bottom: 17%; }
         .cloud-r { right: -54px; bottom: 20%; transform: scaleX(-1); }
@@ -307,6 +307,7 @@
         .lane.passed::after { background: rgba(62, 226, 122, 0.05); }
         .lane.lost::after { background: rgba(255, 90, 60, 0.12); }
         .lane.next-target { cursor: pointer; touch-action: manipulation; }
+        .lane.next-target:active::after { background: rgba(170, 200, 255, 0.14); }
 
         .road-brick {
             position: absolute; pointer-events: none; z-index: 2; border-radius: 7px;
@@ -339,20 +340,22 @@
             0%, 100% { opacity: 0.35; transform: scale(0.95); }
             50% { opacity: 1; transform: scale(1.06); }
         }
-        /* 3D-переворот плитки: 0 -> 90 -> 0, финальное состояние всегда ровное */
+        /* 3D-переворот жетона: синяя лицевая сторона уходит, с 90° открывается
+           зелёная (успех) или красная (ловушка) обратная сторона. */
         .mult-flip {
             position: absolute; inset: 0; border-radius: 50%;
             transform: rotateY(0deg);
             transform-origin: 50% 50%;
+            transform-style: preserve-3d;
             will-change: transform;
             z-index: 1;
         }
-        .lane.passed .mult-flip { animation: tileFlip 0.42s cubic-bezier(0.45, 0.05, 0.25, 1) both; }
-        .lane.lost .mult-flip { animation: tileFlip 0.42s cubic-bezier(0.45, 0.05, 0.25, 1) both; }
+        .lane.passed .mult-flip { animation: tileFlip 0.5s cubic-bezier(0.45, 0.05, 0.2, 1) both; }
+        .lane.lost .mult-flip { animation: tileFlip 0.5s cubic-bezier(0.45, 0.05, 0.2, 1) both; }
         @keyframes tileFlip {
             0% { transform: rotateY(0deg); }
-            50% { transform: rotateY(90deg); }
-            100% { transform: rotateY(0deg); }
+            55% { transform: rotateY(96deg); }
+            100% { transform: rotateY(180deg); }
         }
         /* Жетон-спрайт: обычный синий / пройденный зелёный / ловушка красный */
         .pill-face {
@@ -363,12 +366,16 @@
             background-size: 468.83% 364.08%;
             background-position: 42.06% 69.03%;
             border: none; box-shadow: none;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
         }
-        .lane.passed .pill-face.front {
+        /* обратная сторона: зелёный жетон, у ловушки — красный */
+        .pill-face.back {
+            transform: rotateY(180deg);
             background-size: 471.18% 364.96%;
             background-position: 99.95% 38.29%;
         }
-        .lane.lost .pill-face.front {
+        .lane.lost .pill-face.back {
             background-size: 470% 364.08%;
             background-position: 99.93% 76.29%;
         }
@@ -392,6 +399,18 @@
         @keyframes passedGlow {
             0% { opacity: 0.95; transform: scale(0.94); }
             100% { opacity: 0.4; transform: scale(1.02); }
+        }
+        /* ловушка: красно-оранжевое свечение вокруг красного жетона */
+        .lane.lost .mult-pill::before {
+            background: radial-gradient(ellipse 62% 62% at 50% 50%,
+                rgba(255, 90, 50, 0.45) 0%, rgba(255, 140, 60, 0.16) 54%, transparent 74%);
+            border-color: rgba(255, 140, 90, 0.6);
+            box-shadow: 0 0 18px rgba(255, 80, 40, 0.42);
+            animation: lostGlow 0.5s ease-out both;
+        }
+        @keyframes lostGlow {
+            0% { opacity: 0.95; transform: scale(0.94); }
+            100% { opacity: 0.45; transform: scale(1.02); }
         }
         /* пробегающий блик по жетону следующей полосы */
         .mult-shine-clip {
@@ -490,23 +509,20 @@
             position: absolute; left: 50%; bottom: -8%; width: 280%; height: 160%;
             transform: translateX(-50%);
             background: radial-gradient(ellipse 55% 65% at 50% 100%,
-                rgba(255, 255, 220, 0.35) 0%, rgba(255, 200, 60, 0.22) 28%,
-                rgba(255, 100, 20, 0.1) 55%, rgba(255, 40, 0, 0) 82%);
-            filter: blur(2px);
+                rgba(255, 255, 220, 0.38) 0%, rgba(255, 200, 60, 0.24) 28%,
+                rgba(255, 100, 20, 0.11) 55%, rgba(255, 40, 0, 0) 82%);
             animation: glowPulse 2.4s ease-in-out infinite;
         }
         .fire-glow-soft {
             position: absolute; left: 50%; bottom: -4%; width: 220%; height: 140%;
             transform: translateX(-50%);
             background: url(#fireGlowSoft);
-            filter: blur(4px);
             animation: glowPulse 1.8s ease-in-out infinite reverse;
         }
         .fire-glow-inner {
             position: absolute; left: 50%; bottom: -2%; width: 180%; height: 120%;
             transform: translateX(-50%);
             background: url(#fireGlowOuter);
-            filter: blur(1px);
             animation: glowPulse 2.1s ease-in-out infinite;
         }
         @keyframes glowPulse {
@@ -737,8 +753,8 @@
             50% { transform: translateY(-4px); }
         }
         @keyframes runScamper {
-            0% { transform: translateY(0) rotate(-6deg); }
-            100% { transform: translateY(-9px) rotate(5deg); }
+            0% { transform: translateY(0) rotate(-7deg) scale(1.02, 0.97); }
+            100% { transform: translateY(-12px) rotate(6deg) scale(0.98, 1.03); }
         }
 
         /* coins */
@@ -771,10 +787,10 @@
         .arena-mist {
             position: absolute; left: 0; right: 0; bottom: 0; height: 90px; pointer-events: none; z-index: 16;
             background:
-                radial-gradient(ellipse 34% 92% at 8% 100%, rgba(178, 134, 255, 0.3), transparent 72%),
-                radial-gradient(ellipse 34% 92% at 46% 100%, rgba(139, 92, 246, 0.22), transparent 72%),
-                radial-gradient(ellipse 34% 92% at 88% 100%, rgba(178, 134, 255, 0.3), transparent 72%),
-                linear-gradient(180deg, transparent 0%, rgba(16, 11, 28, 0.82) 100%);
+                radial-gradient(ellipse 34% 92% at 8% 100%, rgba(110, 140, 180, 0.26), transparent 72%),
+                radial-gradient(ellipse 34% 92% at 46% 100%, rgba(78, 102, 136, 0.22), transparent 72%),
+                radial-gradient(ellipse 34% 92% at 88% 100%, rgba(110, 140, 180, 0.26), transparent 72%),
+                linear-gradient(180deg, transparent 0%, rgba(12, 16, 24, 0.82) 100%);
         }
 
         .result-banner {
@@ -1030,6 +1046,7 @@
                 radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255, 255, 255, 0.32), transparent 72%),
                 linear-gradient(180deg, #b579ff 0%, #8b46f6 46%, #6d28d9 100%);
             color: #fff; font-size: 22px; font-weight: 800; letter-spacing: 0.3px;
+            font-family: 'Luckiest Guy', 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px;
             box-shadow: 0 8px 20px rgba(124, 58, 237, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.38);
             transition: transform 0.1s;
@@ -1355,8 +1372,8 @@
         border-right-color: rgba(220, 228, 255, 0.42);
     }
     .start-zone::before {
-        height: 52%;
-        width: 66%;
+        height: 76%;
+        width: 70%;
     }
     .start-zone .coin-fx {
         display: none;
@@ -1456,7 +1473,7 @@
         .q-bet, .diff-btn, .pack-btn, .bet-edge-btn, .topup-pill-btn, .adm-q, .modal-bg {
             touch-action: manipulation;
         }
-        .chicken-actor { transition: transform 0.3s cubic-bezier(0.3, 0.85, 0.3, 1); }
+        .chicken-actor { transition: transform 0.32s cubic-bezier(0.25, 0.9, 0.3, 1); }
         .chicken-body { transform-origin: 50% 100%; }
         /* прыжок: присед -> растяжение в полёте -> мягкое приземление */
         .chicken-actor.running .chicken-body { animation: chickenJump 0.36s cubic-bezier(0.3, 0.7, 0.4, 1) 1; }
@@ -1512,7 +1529,7 @@
             .confetti-layer, .trap-fx-layer { display: none; }
             .mult-flip { transition: none; }
             .lane.passed .mult-flip,
-            .lane.lost .mult-flip { animation: none; }
+            .lane.lost .mult-flip { animation: none; transform: rotateY(180deg); }
             .lane.next-target .mult-pill::before,
             .chicken-actor.adrenaline::before,
             .cashout-btn.hot { animation: none; }
@@ -1528,6 +1545,7 @@
             .lane.next-target .mult-shine,
             .cashout-btn::after { animation: none; }
             .lane.passed .mult-pill::before { opacity: 0.4; transform: scale(1.02); }
+            .lane.lost .mult-pill::before { opacity: 0.45; transform: scale(1.02); }
             .mult-shine, .cashout-btn::after { display: none; }
         }
         /* Компактная шапка на мобильных, чтобы баланс не обрезался */
@@ -1711,7 +1729,7 @@
     width: 100% !important;
     /* Огонь масштабируем по ширине полосы, а не вписываем в узкий contain:
        на телефоне кадр больше не сжимается по ширине и не выглядит мелким. */
-    height: 100% !important;
+    height: auto !important;
     max-width: none !important;
     max-height: none !important;
     object-fit: contain !important;
@@ -2721,6 +2739,9 @@ function renderRoad() {
                         <span class="mult-shine-clip"><span class="mult-shine"></span></span>
                         <span class="mult-val">${m.toFixed(2)}x</span>
                     </div>
+                    <div class="pill-face back">
+                        <span class="mult-val">${m.toFixed(2)}x</span>
+                    </div>
                 </div>
             </div>
             <div class="manhole">
@@ -2787,7 +2808,7 @@ function smoothScrollX(target, dur = 360) {
     _scrollRaf = requestAnimationFrame(tick);
 }
 function resetChicken() {
-    clearTimeout(chicken._returnTimer); clearTimeout(chicken._spawnTimer); clearTimeout(chicken._celebrateTimer);
+    clearTimeout(chicken._returnTimer); clearTimeout(chicken._spawnTimer); clearTimeout(chicken._celebrateTimer); clearTimeout(chicken._diveTimer);
     chicken.classList.remove('running', 'diving', 'spawning', 'adrenaline', 'celebrating'); chicken.style.transition = 'none';
     placeChicken(0); void chicken.offsetWidth; chicken.style.transition = '';
     smoothScrollX(0, 450);
@@ -2820,7 +2841,7 @@ function moveChickenToStep(step) {
     spawnDust(c);
     clearTimeout(chicken._runTimer); chicken._runTimer = setTimeout(() => chicken.classList.remove('running'), 380);
     // курица ~на 38% ширины экрана: активная клетка и следующие 1–2 всегда на виду
-    smoothScrollX(c - roadViewport.clientWidth * 0.38, 360);
+    smoothScrollX(c - roadViewport.clientWidth * 0.38, 400);
 }
 function setControlsDisabled(d) {
     betInput.disabled = d; diffTrigger.disabled = d;
@@ -2976,17 +2997,25 @@ async function makeStep() {
         const data = await api('/api/game/step', { gameId: currentGameId });
         if (!data.ok) { showBanner(data.error || 'Ошибка', 'lose'); return; }
         if (data.lost) {
-            gameActive = false; lane.classList.add('lost', 'has-fire');
-            playFireFrames(lane);
-            chicken.classList.remove('running', 'diving'); void chicken.offsetWidth; chicken.classList.add('diving');
+            gameActive = false; setControlsDisabled(false);
             allTimeLost = +(allTimeLost + currentBet).toFixed(2);
-            lastOutcome = 'lost'; sfxLoss(); hapticNotify('error'); shakeField(); loseFx(lane); setControlsDisabled(false);
+            lastOutcome = 'lost'; sfxLoss(); hapticNotify('error');
             playLockedUntil = Date.now() + 1500; updateActionButtons();
+            /* Огонь, красный жетон и нырок включаем в момент приземления,
+               чтобы курица не «проваливалась» раньше, чем долетела до люка. */
+            const landIn = Math.max(0, 300 - (Date.now() - stepStartedAt));
+            clearTimeout(chicken._diveTimer);
+            chicken._diveTimer = setTimeout(() => {
+                lane.classList.add('lost', 'has-fire');
+                playFireFrames(lane);
+                chicken.classList.remove('running', 'diving'); void chicken.offsetWidth; chicken.classList.add('diving');
+                shakeField(); loseFx(lane);
+            }, landIn);
             setTimeout(() => { if (!gameActive && !autoRunning) updateActionButtons(); }, 1520);
             respawnChicken(1900); scheduleAutoNext(2500);
         } else {
             currentStep = data.step; haptic('light');
-            const greenDelay = Math.max(0, 300 - (Date.now() - stepStartedAt));
+            const greenDelay = Math.max(0, 340 - (Date.now() - stepStartedAt));
             setTimeout(() => lane.classList.add('passed'), greenDelay);
             if (currentStep >= DIFFICULTIES[currentDiff].mults.length) { isBusy = false; await cashOut(); return; }
             roadTrack.querySelector(`.lane[data-step="${currentStep + 1}"]`)?.classList.add('next-target');
