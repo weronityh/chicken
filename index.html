@@ -2377,11 +2377,11 @@ const FIRE_FRAMES = [
 const fireFrameCache = [];
 
 function preloadFireFrames() {
-    FIRE_FRAMES.forEach(src => {
+    FIRE_FRAMES.forEach((src, i) => {
         const img = new Image();
         img.src = src;
         img.decode?.().catch(() => {});
-        fireFrameCache.push(img);
+        fireFrameCache[i] = img;
     });
 }
 
@@ -2391,9 +2391,6 @@ function playFireFrames(lane) {
     clearInterval(img._fireTimer);
     img._fireTimer = null;
 
-    /* Перезапускаем CSS-анимацию .flames с нуля: после forwards-анимации
-       прошлого раунда она остаётся в конечном состоянии (маленькой и прозрачной),
-       и без принудительного reflow новый огонь может не запуститься. */
     const flames = lane.querySelector('.flames');
     if (flames) {
         flames.style.animation = 'none';
@@ -2401,27 +2398,37 @@ function playFireFrames(lane) {
         flames.style.animation = '';
     }
 
-    /* Всегда стартуем с 1-го кадра и в полном размере. */
     img.style.display = 'block';
-    img.src = FIRE_FRAMES[0];
-    void img.offsetWidth;
 
-    let frame = 0;
-    img._fireTimer = setInterval(() => {
-        if (!img.isConnected) {
-            clearInterval(img._fireTimer);
-            img._fireTimer = null;
-            return;
-        }
-        frame++;
-        if (frame >= FIRE_FRAMES.length) {
-            clearInterval(img._fireTimer);
-            img._fireTimer = null;
-            img.style.display = 'none';
-            return;
-        }
-        img.src = FIRE_FRAMES[frame];
-    }, 55);
+    // Берём заранее задекодированные кадры из кэша
+    const startFrame = fireFrameCache[0];
+    if (startFrame && startFrame.complete) {
+        img.src = startFrame.src;
+    } else {
+        img.src = FIRE_FRAMES[0];
+    }
+
+    // Ждём декод первого кадра, потом запускаем интервал
+    img.decode?.().catch(() => {}).then(() => {
+        if (!img.isConnected) return;
+        let frame = 0;
+        img._fireTimer = setInterval(() => {
+            if (!img.isConnected) {
+                clearInterval(img._fireTimer);
+                img._fireTimer = null;
+                return;
+            }
+            frame++;
+            if (frame >= FIRE_FRAMES.length) {
+                clearInterval(img._fireTimer);
+                img._fireTimer = null;
+                img.style.display = 'none';
+                return;
+            }
+            const cached = fireFrameCache[frame];
+            img.src = cached && cached.complete ? cached.src : FIRE_FRAMES[frame];
+        }, 55);
+    });
 }
 
 function updateCashbackTimer() {
