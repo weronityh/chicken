@@ -195,7 +195,7 @@
 
         .start-zone {
             width: var(--start-w); flex-shrink: 0; position: relative;
-            border-right: none;
+            border-right: 4px dashed rgba(215, 224, 248, 0.45);
             background: linear-gradient(180deg, #2d3146 0%, #282c3f 55%, #24283a 100%);
             overflow: visible;
             box-shadow: inset -10px 0 18px -12px rgba(0, 0, 0, 0.55);
@@ -212,7 +212,6 @@
         .finish-zone {
             width: clamp(150px, 40vw, 190px); flex-shrink: 0; position: relative;
             display: flex; align-items: flex-end; justify-content: center;
-            border-left: 4px dashed rgba(215, 224, 248, 0.45);
             background:
                 radial-gradient(ellipse 85% 50% at 50% 100%, rgba(255, 196, 64, 0.14), transparent 72%),
                 linear-gradient(180deg, #343852 0%, #2f3348 55%, #2b2f45 100%);
@@ -520,6 +519,56 @@
         }
         .lane.has-fire { z-index: 25; overflow: visible; }
 
+        /* ===== Плита под курицей: продавливается при приземлении ===== */
+        .pit-plate {
+            position: absolute; left: 50%; bottom: 4px; width: min(74%, 128px); height: 22px;
+            transform: translateX(-50%) translateY(0) scaleY(1);
+            transform-origin: 50% 100%;
+            border-radius: 50% / 62%;
+            background:
+                radial-gradient(ellipse 72% 120% at 50% 0%,
+                    #a8b4d8 0%, #7d88ad 30%, #596380 62%, #3c4460 86%, #2c3248 100%);
+            border: 1px solid rgba(196, 210, 244, 0.42);
+            box-shadow:
+                inset 0 2px 0 rgba(255, 255, 255, 0.3),
+                inset 0 -5px 8px rgba(0, 0, 0, 0.45),
+                0 4px 10px rgba(0, 0, 0, 0.38);
+            pointer-events: none; z-index: 5;
+            will-change: transform;
+            transition: transform 0.18s cubic-bezier(0.25, 0.8, 0.3, 1), box-shadow 0.2s ease, filter 0.2s ease;
+        }
+        .pit-plate::before {
+            content: ''; position: absolute; left: 19%; right: 19%; top: 42%; height: 3px;
+            border-radius: 2px;
+            background: repeating-linear-gradient(90deg, rgba(22, 26, 40, 0.72) 0 2px, transparent 2px 9px);
+            opacity: 0.55;
+        }
+        .pit-plate::after {
+            content: ''; position: absolute; left: 12%; right: 12%; top: 2px; height: 4px;
+            border-radius: 50%;
+            background: linear-gradient(90deg, transparent, rgba(226, 236, 255, 0.55), transparent);
+        }
+        .lane.plate-press .pit-plate {
+            transform: translateX(-50%) translateY(7px) scaleY(0.84);
+            box-shadow:
+                inset 0 4px 9px rgba(0, 0, 0, 0.62),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.3),
+                0 1px 3px rgba(0, 0, 0, 0.3);
+            filter: brightness(0.82);
+        }
+        .lane.plate-sink .pit-plate {
+            transform: translateX(-50%) translateY(20px) scaleY(0.55);
+            opacity: 0.32; filter: brightness(0.5);
+            transition-duration: 0.28s;
+        }
+        .lane.passed .pit-plate {
+            border-color: rgba(124, 245, 170, 0.42);
+            box-shadow:
+                inset 0 2px 0 rgba(255, 255, 255, 0.26),
+                inset 0 -5px 8px rgba(0, 0, 0, 0.45),
+                0 0 14px rgba(62, 226, 122, 0.22);
+        }
+
         .flames {
             position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
             width: 88%; height: 180%; display: none; pointer-events: none;
@@ -657,7 +706,7 @@
             animation: chickenShadowIdle 2.2s ease-in-out infinite;
         }
         .chicken-actor.running .chicken-shadow { animation: chickenShadowJump 0.36s cubic-bezier(0.3, 0.7, 0.4, 1) 1; }
-        .chicken-actor.diving .chicken-shadow { animation: chickenShadowDive 0.95s ease-in forwards; }
+        .chicken-actor.diving .chicken-shadow { animation: chickenShadowDive 1.05s ease-in forwards; }
         .chicken-actor.spawning .chicken-shadow { animation: chickenShadowSpawn 0.46s cubic-bezier(0.2, 1.35, 0.4, 1); }
         .chicken-actor.celebrating .chicken-shadow { animation: chickenShadowCelebrate 0.64s cubic-bezier(0.2, 1.1, 0.3, 1) 1; }
         @keyframes chickenShadowIdle {
@@ -721,16 +770,24 @@
             pointer-events: none;
         }
         .chicken-actor.running .chicken-body { animation: runScamper 0.11s infinite alternate ease-in-out; }
-        .chicken-actor.diving { z-index: 20; }
+        /* приземление на плиту: короткое продавливание + пружинка */
+        .chicken-actor.landing .chicken-body { animation: chickenLanding 0.32s cubic-bezier(0.2, 0.85, 0.3, 1) 1; }
+        @keyframes chickenLanding {
+            0%   { transform: translateY(-9px) scale(0.98, 1.04); }
+            34%  { transform: translateY(4px) scale(1.07, 0.92); }
+            62%  { transform: translateY(-2px) scale(0.99, 1.01); }
+            100% { transform: translateY(0) scale(1, 1); }
+        }
+        .chicken-actor.diving { z-index: 42; }
         /* испуг: резкий подскок ~18px -> зависание в жаре -> падение в люк */
-        .chicken-actor.diving .chicken-body { animation: chickenDive 0.95s linear forwards; }
+        .chicken-actor.diving .chicken-body { animation: chickenDive 1.05s linear forwards; }
         @keyframes chickenDive {
             0%   { transform: translate(0, 0) rotate(0deg) scale(1, 1); opacity: 1; animation-timing-function: ease-out; }
-            6%   { transform: translate(0, 2px) rotate(0deg) scale(1.08, 0.92); opacity: 1; animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1); }
-            20%  { transform: translate(0, -18px) rotate(-4deg) scale(0.94, 1.08); opacity: 1; animation-timing-function: ease-in-out; }
-            32%  { transform: translate(-2px, -16px) rotate(4deg) scale(1, 1); opacity: 1; animation-timing-function: ease-in-out; }
-            42%  { transform: translate(2px, -15px) rotate(-3deg) scale(1, 1); opacity: 1; animation-timing-function: cubic-bezier(0.55, 0.05, 0.75, 0.4); }
-            100% { transform: translate(0, 130%) rotate(24deg) scale(0.32); opacity: 0; }
+            7%   { transform: translate(0, 3px) rotate(0deg) scale(1.1, 0.9); opacity: 1; animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1); }
+            22%  { transform: translate(0, -34px) rotate(-5deg) scale(0.92, 1.1); opacity: 1; animation-timing-function: ease-in-out; }
+            36%  { transform: translate(-2px, -30px) rotate(5deg) scale(1, 1); opacity: 1; animation-timing-function: ease-in-out; }
+            48%  { transform: translate(2px, -24px) rotate(-4deg) scale(1, 1); opacity: 1; animation-timing-function: cubic-bezier(0.55, 0.05, 0.75, 0.4); }
+            100% { transform: translate(0, 155%) rotate(26deg) scale(0.3); opacity: 0; }
         }
         /* перегрев: копия курицы со статичным красно-оранжевым фильтром, анимируется только opacity */
         .chicken-heat {
@@ -739,20 +796,22 @@
             filter: sepia(1) saturate(7) hue-rotate(-18deg) brightness(1.12) drop-shadow(0 0 7px rgba(255, 140, 30, 0.9));
             will-change: opacity;
         }
-        .chicken-actor.diving .chicken-heat { animation: chickenHeat 0.95s ease-out forwards; }
+        .chicken-actor.diving .chicken-heat { animation: chickenHeat 1.05s ease-out forwards; }
         @keyframes chickenHeat {
             0% { opacity: 0; }
-            10% { opacity: 0.8; }
-            45% { opacity: 0.6; }
+            8% { opacity: 0.55; }
+            18% { opacity: 0.95; }
+            52% { opacity: 0.75; }
             100% { opacity: 0; }
         }
         .chicken-actor.diving::before {
             background: radial-gradient(circle at 50% 56%, rgba(255, 170, 50, 0.7) 0%, rgba(255, 90, 20, 0.34) 42%, transparent 72%);
-            animation: chickenHeatGlow 0.95s ease-out forwards;
+            animation: chickenHeatGlow 1.05s ease-out forwards;
         }
         @keyframes chickenHeatGlow {
             0% { opacity: 0; transform: translateX(-50%) scale(0.8); }
             12% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+            58% { opacity: 0.7; transform: translateX(-50%) scale(1.2); }
             100% { opacity: 0; transform: translateX(-50%) scale(1.25); }
         }
 
@@ -3454,6 +3513,7 @@ function renderRoad() {
             <div class="manhole">
                 <div class="grate-bar"></div><div class="grate-bar"></div><div class="grate-bar"></div><div class="grate-bar"></div><div class="grate-bar"></div>
             </div>
+            <div class="pit-plate" aria-hidden="true"></div>
             <div class="flames">
                 <img class="fire-frames" src="fire_1.9ad83785.png" alt="" aria-hidden="true" style="position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:100%;height:100%;object-fit:contain;object-position:bottom center;max-width:none;pointer-events:none;display:none;">
             </div>`;
@@ -3509,8 +3569,9 @@ function smoothScrollX(target, dur = 360) {
     _scrollRaf = requestAnimationFrame(tick);
 }
 function resetChicken() {
-    clearTimeout(chicken._returnTimer); clearTimeout(chicken._spawnTimer); clearTimeout(chicken._celebrateTimer); clearTimeout(chicken._diveTimer);
-    chicken.classList.remove('running', 'diving', 'spawning', 'adrenaline', 'celebrating'); chicken.style.transition = 'none';
+    clearTimeout(chicken._returnTimer); clearTimeout(chicken._spawnTimer); clearTimeout(chicken._celebrateTimer);
+    clearTimeout(chicken._diveTimer); clearTimeout(chicken._landTimer); clearTimeout(chicken._jumpTimer);
+    chicken.classList.remove('running', 'diving', 'spawning', 'adrenaline', 'celebrating', 'landing'); chicken.style.transition = 'none';
     placeChicken(0); void chicken.offsetWidth; chicken.style.transition = '';
     smoothScrollX(0, 450);
 }
@@ -3521,6 +3582,10 @@ function respawnChicken(delay = 1400) {
         chicken.classList.add('spawning');
         clearTimeout(chicken._spawnTimer);
         chicken._spawnTimer = setTimeout(() => chicken.classList.remove('spawning'), 480);
+        roadTrack.querySelectorAll('.lane').forEach(l => {
+            clearTimeout(l._landTimer); clearTimeout(l._plateTimer);
+            l.classList.remove('plate-press', 'plate-sink');
+        });
         roadTrack.querySelectorAll('.lane.passed, .lane.lost, .lane.has-fire, .lane.next-target')
     .forEach(l => l.classList.remove('passed', 'lost', 'has-fire', 'next-target'));
         /* Полностью гасим огонь, останавливаем таймер и возвращаем 1-й кадр,
@@ -3545,11 +3610,39 @@ function spawnDust(centerX) {
         setTimeout(() => d.remove(), 500);
     }
 }
+function chickenLanding() {
+    clearTimeout(chicken._landTimer);
+    chicken.classList.remove('running', 'landing'); void chicken.offsetWidth;
+    chicken.classList.add('landing');
+    chicken._landTimer = setTimeout(() => chicken.classList.remove('landing'), 340);
+}
+function pressPlate(lane, deep = false) {
+    if (!lane) return;
+    clearTimeout(lane._plateTimer);
+    lane.classList.remove('plate-press', 'plate-sink');
+    void lane.offsetWidth;
+    lane.classList.add('plate-press');
+    if (deep) {
+        lane.classList.add('plate-sink');
+    } else {
+        lane._plateTimer = setTimeout(() => lane.classList.remove('plate-press'), 240);
+    }
+}
 function moveChickenToStep(step) {
     const c = placeChicken(step);
-    chicken.classList.remove('running'); void chicken.offsetWidth; chicken.classList.add('running');
+    chicken.classList.remove('running', 'landing'); void chicken.offsetWidth; chicken.classList.add('running');
     spawnDust(c);
     clearTimeout(chicken._runTimer); chicken._runTimer = setTimeout(() => chicken.classList.remove('running'), 380);
+    // Приземление: курица встаёт на плиту, плита коротко продавливается.
+    const lane = roadTrack.querySelector(`.lane[data-step="${step}"]`);
+    if (lane) {
+        clearTimeout(lane._landTimer);
+        lane._landTimer = setTimeout(() => {
+            if (!lane.isConnected) return;
+            chickenLanding();
+            pressPlate(lane, false);
+        }, 250);
+    }
     // курица ~на 38% ширины экрана: активная клетка и следующие 1–2 всегда на виду
     smoothScrollX(c - roadViewport.clientWidth * 0.38, 400);
 }
@@ -3633,8 +3726,8 @@ function loseFx(lane) {
         const layer = document.createElement('div');
         layer.className = 'trap-fx-layer';
         const rnd = (min, max) => min + Math.random() * (max - min);
-        const featherColors = ['#ffffff', '#fff6e6', '#f4ead8', '#e9c9a0', '#cfa070']; // белые -> слегка подпалённые
-        const nF = 8 + Math.floor(Math.random() * 3);
+        const featherColors = ['#ffffff', '#fffefb', '#faf7f0', '#ffffff', '#efe9db']; // белые перья
+        const nF = 11 + Math.floor(Math.random() * 4);
         for (let i = 0; i < nF; i++) {
             const f = document.createElement('i');
             f.className = 'feather';
@@ -3711,15 +3804,24 @@ async function makeStep() {
             allTimeLost = +(allTimeLost + currentBet).toFixed(2);
             lastOutcome = 'lost'; sfxLoss(); hapticNotify('error');
             playLockedUntil = Date.now() + 1500; updateActionButtons();
-            /* Огонь, красный жетон и нырок включаем в момент приземления,
-               чтобы курица не «проваливалась» раньше, чем долетела до люка. */
+            /* Сначала плита продавливается и из ямы вспыхивает огонь (21 кадр).
+               Только потом курица подпрыгивает, краснеет и падает вниз. */
             const landIn = Math.max(0, 300 - (Date.now() - stepStartedAt));
             clearTimeout(chicken._diveTimer);
+            clearTimeout(lane._landTimer);
             chicken._diveTimer = setTimeout(() => {
                 lane.classList.add('lost', 'has-fire');
+                pressPlate(lane, true);
                 playFireFrames(lane);
-                chicken.classList.remove('running', 'diving'); void chicken.offsetWidth; chicken.classList.add('diving');
-                shakeField(); loseFx(lane);
+                shakeField();
+                clearTimeout(chicken._jumpTimer);
+                chicken._jumpTimer = setTimeout(() => {
+                    if (!lane.isConnected) return;
+                    chicken.classList.remove('running', 'landing', 'diving');
+                    void chicken.offsetWidth;
+                    chicken.classList.add('diving');
+                    loseFx(lane);
+                }, 260);
             }, landIn);
             setTimeout(() => { if (!gameActive && !autoRunning) updateActionButtons(); }, 1520);
             respawnChicken(1900); scheduleAutoNext(2500);
@@ -3746,7 +3848,7 @@ async function cashOut() {
         handleLiveWinsPayload(data);
         sfxWin(); hapticNotify('success'); setControlsDisabled(false); updateActionButtons();
         winFx(data.win || 0);
-        chicken.classList.remove('running', 'diving', 'celebrating');
+        chicken.classList.remove('running', 'diving', 'landing', 'celebrating');
         void chicken.offsetWidth;
         chicken.classList.add('celebrating');
         clearTimeout(chicken._celebrateTimer);
