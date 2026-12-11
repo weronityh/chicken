@@ -1512,7 +1512,7 @@
         .q-bet, .diff-btn, .pack-btn, .bet-edge-btn, .topup-pill-btn, .adm-q, .modal-bg {
             touch-action: manipulation;
         }
-        .chicken-actor { transition: transform 0.32s cubic-bezier(0.25, 0.9, 0.3, 1); }
+        .chicken-actor { transition: transform 0.32s linear; }
         .chicken-body { transform-origin: 50% 100%; }
         /* переступание: быстрая шагающая анимация */
         .chicken-actor.running .chicken-body { animation: chickenWalk 0.11s infinite alternate ease-in-out; }
@@ -2415,7 +2415,7 @@
         .chicken-actor {
             bottom: calc(var(--floor-h) - 8px);
             clip-path: inset(-400px -400px -400px -400px);
-            transition: transform 0.32s cubic-bezier(0.25, 0.9, 0.3, 1), clip-path 0.18s ease;
+            transition: transform 0.32s linear, clip-path 0.18s ease;
         }
         .chicken-actor.at-start {
             clip-path: inset(-400px -400px -400px
@@ -3789,9 +3789,9 @@ function moveChickenToStep(step) {
             chicken.classList.remove('running');
             clearInterval(chickenImg._walkTimer);
             chickenImg.src = 'chicken.png';
-        }, 380);
+        }, 310);
     } else {
-        clearTimeout(chicken._runTimer); chicken._runTimer = setTimeout(() => chicken.classList.remove('running'), 380);
+        clearTimeout(chicken._runTimer); chicken._runTimer = setTimeout(() => chicken.classList.remove('running'), 310);
     }
     
     // Приземление: курица встаёт на плиту.
