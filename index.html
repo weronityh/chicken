@@ -495,12 +495,36 @@
         .lane.passed .manhole {
             transform: translateX(-50%) translateY(5px);
         }
+        /* плита проседает под курицей после приземления */
+        .lane.plate-sink .manhole {
+            transform: translateX(-50%) translateY(5px);
+            transition: transform 0.22s cubic-bezier(0.25, 0.8, 0.3, 1);
+        }
         /* плита проваливается и исчезает при проигрыше */
         .lane.lost .manhole {
-            transform: translateX(-50%) translateY(28px);
+            transform: translateX(-50%) translateY(32px);
             opacity: 0;
             border-color: rgba(255, 110, 70, 0.65);
             background: #1c2030;
+        }
+        /* Открытая яма после падения плиты: тёмный провал с огненным свечением */
+        .lane.pit-open::before {
+            content: ''; position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
+            width: 78%; height: clamp(64px, 16vw, 82px);
+            border-radius: 999px 999px 0 0;
+            background: radial-gradient(ellipse 60% 80% at 50% 100%,
+                #0d0f1a 0%, #0a0c16 40%, #06070d 100%);
+            box-shadow:
+                inset 0 -20px 40px rgba(0, 0, 0, 0.9),
+                0 0 30px rgba(255, 100, 20, 0.4),
+                inset 0 0 60px rgba(255, 80, 10, 0.15);
+            border: 3px solid #4a5270; border-bottom: none;
+            z-index: 2; pointer-events: none;
+            animation: pitOpen 0.3s ease-out both;
+        }
+        @keyframes pitOpen {
+            from { opacity: 0; transform: translateX(-50%) scaleY(0.3); }
+            to { opacity: 1; transform: translateX(-50%) scaleY(1); }
         }
         .lane.has-fire .manhole {
             z-index: 17;
@@ -628,7 +652,7 @@
 
         /* ================= CHICKEN (GPU transform) ================= */
         .chicken-actor {
-            position: absolute; bottom: 22px; left: 0;
+            position: absolute; bottom: 10px; left: 0;
             width: var(--chicken-w); height: calc(var(--chicken-w) * 1.02);
             z-index: 30; pointer-events: none;
             transition: transform 0.21s cubic-bezier(0.34, 0.9, 0.3, 1);
@@ -726,6 +750,12 @@
             100% { transform: translateY(0) scale(1, 1); }
         }
         .chicken-actor.diving { z-index: 42; }
+        /* горение: курица поджигается сразу при появлении огня */
+        .chicken-actor.burning .chicken-heat { animation: chickenHeat 1.05s ease-out forwards; }
+        .chicken-actor.burning::before {
+            background: radial-gradient(circle at 50% 56%, rgba(255, 170, 50, 0.7) 0%, rgba(255, 90, 20, 0.34) 42%, transparent 72%);
+            animation: chickenHeatGlow 1.05s ease-out forwards;
+        }
         /* испуг: резкий подскок ~18px -> зависание в жаре -> падение в люк */
         .chicken-actor.diving .chicken-body { animation: chickenDive 1.05s linear forwards; }
         @keyframes chickenDive {
@@ -3513,7 +3543,8 @@ function smoothScrollX(target, dur = 360) {
 function resetChicken() {
     clearTimeout(chicken._returnTimer); clearTimeout(chicken._spawnTimer); clearTimeout(chicken._celebrateTimer);
     clearTimeout(chicken._diveTimer); clearTimeout(chicken._landTimer); clearTimeout(chicken._jumpTimer);
-    chicken.classList.remove('running', 'diving', 'spawning', 'adrenaline', 'celebrating', 'landing'); chicken.style.transition = 'none';
+    clearTimeout(chicken._sinkTimer); clearTimeout(chicken._sinkEndTimer);
+    chicken.classList.remove('running', 'diving', 'spawning', 'adrenaline', 'celebrating', 'landing', 'burning'); chicken.style.transition = 'none';
     placeChicken(0); void chicken.offsetWidth; chicken.style.transition = '';
     smoothScrollX(0, 450);
 }
@@ -3527,8 +3558,8 @@ function respawnChicken(delay = 1400) {
         roadTrack.querySelectorAll('.lane').forEach(l => {
             clearTimeout(l._landTimer);
         });
-        roadTrack.querySelectorAll('.lane.passed, .lane.lost, .lane.has-fire, .lane.next-target')
-    .forEach(l => l.classList.remove('passed', 'lost', 'has-fire', 'next-target'));
+        roadTrack.querySelectorAll('.lane.passed, .lane.lost, .lane.has-fire, .lane.next-target, .lane.plate-sink, .lane.pit-open')
+    .forEach(l => l.classList.remove('passed', 'lost', 'has-fire', 'next-target', 'plate-sink', 'pit-open'));
         /* Полностью гасим огонь, останавливаем таймер и возвращаем 1-й кадр,
            чтобы в следующем раунде пламя стартовало с начала и в полном размере. */
         roadTrack.querySelectorAll('.fire-frames').forEach(img => {
@@ -3558,6 +3589,8 @@ function chickenLanding() {
     chicken._landTimer = setTimeout(() => chicken.classList.remove('landing'), 340);
 }
 function moveChickenToStep(step) {
+    clearTimeout(chicken._sinkTimer);
+    clearTimeout(chicken._sinkEndTimer);
     const lane = roadTrack.querySelector(`.lane[data-step="${step}"]`);
     const yOffset = (lane && lane.classList.contains('passed')) ? 5 : 0;
     const c = placeChicken(step, yOffset);
@@ -3733,23 +3766,31 @@ async function makeStep() {
             allTimeLost = +(allTimeLost + currentBet).toFixed(2);
             lastOutcome = 'lost'; sfxLoss(); hapticNotify('error');
             playLockedUntil = Date.now() + 1500; updateActionButtons();
-            /* Сначала плита продавливается и из ямы вспыхивает огонь (21 кадр).
-               Только потом курица подпрыгивает, краснеет и падает вниз. */
+            /* Проигрыш: 
+               1. Курица прыгает на плиту
+               2. Плита проваливается (translateY(32px); opacity: 0), открывается тёмная яма
+               3. Запускается огонь (playFireFrames — 21 кадр)
+               4. Через ~200мс: курица поджигается (.chicken-heat), перья (loseFx), падает (.diving) */
             const landIn = Math.max(0, 300 - (Date.now() - stepStartedAt));
             clearTimeout(chicken._diveTimer);
             clearTimeout(lane._landTimer);
+            clearTimeout(chicken._sinkTimer);
+            clearTimeout(chicken._sinkEndTimer);
             chicken._diveTimer = setTimeout(() => {
-                lane.classList.add('lost', 'has-fire');
+                // 1. Плита проваливается, открывается яма
+                lane.classList.add('lost', 'pit-open', 'has-fire');
+                // 2. Запускаем огонь
                 playFireFrames(lane);
                 shakeField();
+                // 3. Через 200мс: курица поджигается, перья, падает
                 clearTimeout(chicken._jumpTimer);
                 chicken._jumpTimer = setTimeout(() => {
                     if (!lane.isConnected) return;
-                    chicken.classList.remove('running', 'landing', 'diving');
+                    chicken.classList.remove('running', 'landing');
                     void chicken.offsetWidth;
-                    chicken.classList.add('diving');
+                    chicken.classList.add('diving', 'burning');
                     loseFx(lane);
-                }, 260);
+                }, 200);
             }, landIn);
             setTimeout(() => { if (!gameActive && !autoRunning) updateActionButtons(); }, 1520);
             respawnChicken(1900); scheduleAutoNext(2500);
@@ -3757,6 +3798,19 @@ async function makeStep() {
             currentStep = data.step; haptic('light');
             const greenDelay = Math.max(0, 340 - (Date.now() - stepStartedAt));
             setTimeout(() => lane.classList.add('passed'), greenDelay);
+            // После приземления: плита проседает и курица опускается вместе с ней
+            clearTimeout(chicken._sinkTimer);
+            clearTimeout(chicken._sinkEndTimer);
+            chicken._sinkTimer = setTimeout(() => {
+                if (!lane.isConnected) return;
+                lane.classList.add('plate-sink');
+                // Курица опускается на 5px вместе с плитой
+                const c = laneCenterX(currentStep) + (currentStep <= 0 ? 18 : 0);
+                const x = c - chicken.offsetWidth / 2;
+                chicken.style.transition = 'transform 0.22s cubic-bezier(0.25, 0.8, 0.3, 1)';
+                chicken.style.transform = `translate3d(${x}px, 5px, 0)`;
+                chicken._sinkEndTimer = setTimeout(() => { chicken.style.transition = ''; }, 250);
+            }, greenDelay + 250);
             roadTrack.querySelectorAll('.lane').forEach(l => l.classList.remove('current'));
             lane.classList.add('current');
             if (currentStep >= DIFFICULTIES[currentDiff].mults.length) { isBusy = false; await cashOut(); return; }
