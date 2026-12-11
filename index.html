@@ -2788,7 +2788,7 @@
 
                 <div class="bet-input-row">
                     <button class="bet-edge-btn" id="minBetBtn">MIN</button>
-                    <input type="number" class="bet-val" id="betInput" value="10" min="10" max="250" inputmode="numeric">
+                    <input type="number" class="bet-val" id="betInput" value="10" min="10" max="150" inputmode="numeric">
                     <button class="bet-edge-btn" id="maxBetBtn">MAX</button>
                 </div>
                 <div class="quick-bets">
@@ -2906,6 +2906,11 @@
                 </span>
             </div>
 
+            <div id="firstDepBanner" style="display:none; background:linear-gradient(90deg,rgba(255,200,61,0.18),rgba(245,158,11,0.14)); border:1px solid rgba(255,208,74,0.4); border-radius:12px; padding:12px 14px; margin-bottom:8px;">
+                <div style="font-size:13px; font-weight:800; color:#ffd04a; margin-bottom:6px;">Бонус на первый депозит: +25% ⭐ к сумме пополнения</div>
+                <div id="firstDepPreview" style="display:none; font-size:12px; color:#e9e2ff; background:rgba(10,7,18,0.6); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px 10px;"></div>
+            </div>
+
             <div class="fin-field-wrap">
                 <input type="number" class="fin-input" id="customDepositInput" value="50" min="5" max="2500" inputmode="numeric" placeholder="Сумма от 5 до 2500">
                 <button class="fin-inline-btn" type="button" onclick="buyStars(document.getElementById('customDepositInput').value)">Оплатить</button>
@@ -2961,6 +2966,12 @@
     <div class="modal-bg" id="topUpModal">
         <div class="modal-card">
             <div class="modal-title"><span>🎁 Бонусы</span><button class="close-x" onclick="closeModals()">✕</button></div>
+            <div id="bonusFirstDepCard" style="display:none; background:linear-gradient(90deg,rgba(255,200,61,0.18),rgba(245,158,11,0.14)); border:1px solid rgba(255,208,74,0.4); border-radius:12px; padding:14px; margin-bottom:10px;">
+                <div style="font-size:14px; font-weight:800; color:#ffd04a; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                    <span>⚡ +25% к первому депозиту</span>
+                    <button class="fin-inline-btn" type="button" onclick="closeModals(); document.getElementById('depositModal').classList.add('open'); document.getElementById('depositBalanceVal').textContent = formatStars(balance);">Пополнить</button>
+                </div>
+            </div>
             <div style="background:rgba(139,92,246,0.16); border:1px solid rgba(182,138,255,0.3); border-radius:12px; padding:12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
                 <div>
                     <div style="font-size:13px; font-weight:800; color:#fff;">🎁 Кэшбэк 10%</div>
@@ -3026,7 +3037,7 @@
         <div class="modal-card" style="max-width: 400px;">
             <div class="modal-title"><span>Правила игры</span><button class="close-x" onclick="closeModals()">✕</button></div>
             <div style="font-size:13px; color:#d8ddf0; line-height:1.55; display:flex; flex-direction:column; gap:8px;">
-                <div><b>1.</b> Укажите сумму вашей ставки от <b>10</b> до <b>250 ⭐</b>.</div>
+                <div><b>1.</b> Укажите сумму вашей ставки от <b>10</b> до <b>150 ⭐</b>.</div>
                 <div><b>2.</b> Выберите уровень сложности:<br>
                     • <b>Easy</b> — 12 полос<br>
                     • <b>Medium</b> — 12 полос<br>
@@ -3113,6 +3124,34 @@
             </div>
         </div>
     </div>
+
+    <div class="modal-bg" id="firstDepPromoModal">
+        <div class="modal-card fin-card">
+            <div class="fin-head">
+                <div class="fin-title-wrap" style="display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%;">
+                    <span class="cri-badge" style="font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#62eb99; background:rgba(62,226,122,.075); border:1px solid rgba(62,226,122,.2); border-radius:99px; padding:4px 10px; display:inline-flex; align-items:center; gap:6px;">
+                        <span style="width:6px; height:6px; border-radius:50%; background:#3ee27a; box-shadow:0 0 8px rgba(62,226,122,.8); flex-shrink:0;"></span>
+                        ПЕРВЫЙ ДЕПОЗИТ
+                    </span>
+                    <button class="close-x" onclick="closeModals()">✕</button>
+                </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px; text-align:center; padding:4px 4px 8px;">
+                <h2 style="font-size:20px; font-weight:900; color:#fff; letter-spacing:-0.02em; line-height:1.2; margin:0;">
+                    Бонус <span style="color:#ffd04a;">+25%</span> к пополнению
+                </h2>
+                <p style="font-size:13px; color:var(--muted); margin:0;">Начисляется автоматически на первый депозит от 5 ⭐</p>
+            </div>
+            <div class="fin-bal-box" style="background:rgba(10,7,18,0.55); border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:14px 16px; display:flex; flex-direction:column; gap:8px; align-items:center; text-align:center;">
+                <div style="font-size:12.5px; color:#a79dc4; font-weight:500;">Пример расчёта</div>
+                <div style="font-size:16px; font-weight:800; color:#fff; line-height:1.4;">
+                    Пополнение <span style="color:#ffd04a;">100 ⭐</span> → На баланс <span style="color:#3ee27a;">125 ⭐</span>
+                </div>
+            </div>
+            <button class="topup-pill-btn" style="width:100%; margin-top:4px; justify-content:center;" type="button" onclick="closeModals(); firstDepositPromoToDeposit();">Перейти к пополнению</button>
+            <button style="background:none; border:none; color:var(--muted); font-size:13px; font-weight:600; padding:8px 0; margin-top:4px; cursor:pointer;" type="button" onclick="closeModals();">Закрыть</button>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -3144,7 +3183,8 @@ let allTimeWon = 0, allTimeLost = 0;
 let nextCashbackAt = 0, cashbackAmountAvail = 0;
 let refCount = 0, refEarned = 0;
 let topWinsList = [];
-    let myWithdraws = [];
+let myWithdraws = [];
+let firstDepositBonusAvailable = false, userWagered = 0, userRequiredWager = 0;
 function renderWithdrawHistory() {
     const box = document.getElementById('withdrawHistory');
     if (!box) return;
@@ -3259,6 +3299,32 @@ function updateCashbackTimer() {
     }
 }
 setInterval(updateCashbackTimer, 1000);
+
+function updateFirstDepositUI() {
+    const banner = document.getElementById('firstDepBanner');
+    const preview = document.getElementById('firstDepPreview');
+    const card = document.getElementById('bonusFirstDepCard');
+    const input = document.getElementById('customDepositInput');
+    
+    if (banner) banner.style.display = firstDepositBonusAvailable ? 'block' : 'none';
+    if (card) card.style.display = firstDepositBonusAvailable ? 'block' : 'none';
+    
+    if (preview && input && firstDepositBonusAvailable) {
+        input.addEventListener('input', function onInput() {
+            const amount = Math.floor(Number(input.value) || 0);
+            if (amount >= 5 && amount <= 2500) {
+                const bonus = Math.floor(amount * 0.25);
+                const total = amount + bonus;
+                preview.textContent = `Оплата ${amount} ⭐ → получите ${total} ⭐ (+${bonus} ⭐ бонус)`;
+                preview.style.display = 'block';
+            } else {
+                preview.style.display = 'none';
+            }
+        }, { once: false });
+    } else if (preview) {
+        preview.style.display = 'none';
+    }
+}
 
 const roadTrack = document.getElementById('roadTrack');
 const roadViewport = document.getElementById('roadViewport');
@@ -3575,8 +3641,45 @@ async function authUser() {
             cashbackAmountAvail = data.cashbackAmount || 0;
             updateCashbackTimer();
             if (data.isAdmin) document.getElementById('adminOpenBtn').style.display = 'flex';
+            firstDepositBonusAvailable = !!data.firstDepositBonusAvailable;
+            userWagered = Number(data.totalWagered) || 0;
+            userRequiredWager = Number(data.requiredWager) || 0;
+            updateFirstDepositUI();
+            if (firstDepositBonusAvailable) {
+                showFirstDepositPromo();
+            }
         }
     } catch (e) { console.error(e); }
+}
+
+function showFirstDepositPromo() {
+    if (sessionStorage.getItem('depPromoShown')) return;
+    const intro = document.getElementById('crIntro');
+    const openPromo = () => {
+        sessionStorage.setItem('depPromoShown', 'true');
+        const promo = document.getElementById('firstDepPromoModal');
+        if (promo) promo.classList.add('open');
+    };
+    if (intro && intro.isConnected && !intro.classList.contains('is-out')) {
+        const checkIntro = setInterval(() => {
+            if (!intro.isConnected || intro.classList.contains('is-out')) {
+                clearInterval(checkIntro);
+                setTimeout(openPromo, 300);
+            }
+        }, 100);
+    } else {
+        openPromo();
+    }
+}
+
+function firstDepositPromoToDeposit() {
+    closeModals();
+    const depositModal = document.getElementById('depositModal');
+    if (depositModal) {
+        depositModal.classList.add('open');
+        const depositBalanceEl = document.getElementById('depositBalanceVal');
+        if (depositBalanceEl) depositBalanceEl.textContent = formatStars(balance);
+    }
 }
 
 function triggerBetBump() {
@@ -3869,7 +3972,7 @@ async function startGame() {
     if (isBusy || gameActive) return;
     if (!tg?.initData) { showBanner('Откройте игру в Telegram', 'lose'); return; }
     const rawBet = Math.floor(Number(betInput.value) || 0);
-    if (rawBet < 10 || rawBet > 250) { showBanner('Ставка от 10 до 250 ⭐', 'lose'); autoRunning = false; updateActionButtons(); return; }
+    if (rawBet < 10 || rawBet > 150) { showBanner('Ставка от 10 до 150 ⭐', 'lose'); autoRunning = false; updateActionButtons(); return; }
     currentBet = rawBet;
     if (currentBet > balance) { showBanner('Недостаточно ⭐', 'lose'); autoRunning = false; updateActionButtons(); return; }
     isBusy = true;
@@ -3987,7 +4090,7 @@ function scheduleAutoNext(delay = 900) {
 function updateAutoPreview() {
     const mults = DIFFICULTIES[currentDiff].mults;
     cfgAutoStep = Math.max(1, Math.min(mults.length, cfgAutoStep)); cfgAutoRounds = Math.max(1, cfgAutoRounds);
-    const coef = mults[cfgAutoStep - 1], bet = Math.min(250, Math.max(10, Math.floor(Number(betInput.value) || 10)));
+    const coef = mults[cfgAutoStep - 1], bet = Math.min(150, Math.max(10, Math.floor(Number(betInput.value) || 10)));
     document.getElementById('autoRoundsVal').textContent = cfgAutoRounds;
     document.getElementById('autoStepVal').textContent = cfgAutoStep;
     document.getElementById('autoCoefPreview').textContent = `x${coef.toFixed(2)}`;
@@ -4005,7 +4108,20 @@ async function buyStars(amount) {
     try {
         const data = await api('/api/create-invoice', { amount });
         if (!data.ok || !data.invoiceUrl) { showBanner(data.error || 'Ошибка инвойса', 'lose'); return; }
-        tg.openInvoice(data.invoiceUrl, async (status) => { if (status === 'paid') { await authUser(); showBanner(`+${amount} ⭐ зачислено!`, 'win'); } });
+        const hadFirstDepBonus = firstDepositBonusAvailable;
+        tg.openInvoice(data.invoiceUrl, async (status) => { 
+            if (status === 'paid') { 
+                if (hadFirstDepBonus) {
+                    const bonus = Math.floor(amount * 0.25);
+                    const total = amount + bonus;
+                    showBanner(`+${total} ⭐ (+${bonus} ⭐ бонус!)`, 'win');
+                } else {
+                    showBanner(`+${amount} ⭐ зачислено!`, 'win');
+                }
+                await authUser();
+                setTimeout(authUser, 1500);
+            } 
+        });
     } catch (e) { showBanner('Ошибка оплаты', 'lose'); }
 }
 
@@ -4173,7 +4289,7 @@ chickenRoot.querySelectorAll('.controls-card .q-bet').forEach(b => {
 });
 betInput.addEventListener('input', syncQuickBetHighlight);
 document.getElementById('minBetBtn').onclick = () => { if (!gameActive) { betInput.value = 10; syncQuickBetHighlight(); triggerBetBump(); } };
-document.getElementById('maxBetBtn').onclick = () => { if (!gameActive) { betInput.value = Math.min(250, Math.max(10, Math.floor(balance))); syncQuickBetHighlight(); triggerBetBump(); } };
+document.getElementById('maxBetBtn').onclick = () => { if (!gameActive) { betInput.value = Math.min(150, Math.max(10, Math.floor(balance))); syncQuickBetHighlight(); triggerBetBump(); } };
 
 document.getElementById('topUpBtn').onclick = () => {
     closeModals();
