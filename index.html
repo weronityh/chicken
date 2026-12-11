@@ -186,33 +186,30 @@
         .road-viewport::-webkit-scrollbar { display: none; }
         .road-track {
             display: flex; height: 100%; min-width: max-content; position: relative;
-            --lane-w: clamp(118px, 33vw, 166px);
-            --start-w: clamp(126px, 34vw, 176px);
+            --lane-w: clamp(142px, 37vw, 172px);
+            --start-w: clamp(146px, 38vw, 180px);
             --chicken-w: clamp(158px, 44vw, 192px);
-            border-bottom: 12px solid #1e2233;
+            border-bottom: 10px solid #3c415e;
             background: #2b2f45;
         }
 
         .start-zone {
             width: var(--start-w); flex-shrink: 0; position: relative;
-            border-right: none;
-            background: linear-gradient(180deg, #2d3146 0%, #282c3f 55%, #24283a 100%);
+            border-right: 3px dashed rgba(210, 218, 240, 0.35);
+            background: linear-gradient(180deg, #343852 0%, #2f3348 55%, #2b2f45 100%);
             overflow: visible;
-            box-shadow: inset -10px 0 18px -12px rgba(0, 0, 0, 0.55);
         }
         .start-zone::after {
             content: ''; position: absolute; bottom: 0; left: -20%; width: 140%; height: 130px;
             background: radial-gradient(ellipse 50% 100% at 50% 100%, rgba(74, 86, 122, 0.35), transparent 70%);
             pointer-events: none;
-            display: none;
         }
-        .start-zone .coin-fx { display: none; }
 
         /* ================= FINISH ZONE / GOLDEN EGG ================= */
         .finish-zone {
             width: clamp(150px, 40vw, 190px); flex-shrink: 0; position: relative;
             display: flex; align-items: flex-end; justify-content: center;
-            border-left: 4px dashed rgba(215, 224, 248, 0.45);
+            border-left: 3px dashed rgba(210, 218, 240, 0.35);
             background:
                 radial-gradient(ellipse 85% 50% at 50% 100%, rgba(255, 196, 64, 0.14), transparent 72%),
                 linear-gradient(180deg, #343852 0%, #2f3348 55%, #2b2f45 100%);
@@ -293,20 +290,21 @@
 
         .lane {
             width: var(--lane-w); flex-shrink: 0; position: relative;
-            border-right: 4px dashed rgba(215, 224, 248, 0.45);
+            border-right: 3px dashed rgba(210, 218, 240, 0.35);
             background: linear-gradient(180deg, #343852 0%, #2f3348 55%, #2b2f45 100%);
             contain: layout style;
+        }
+        .lane::before {
+            content: ''; position: absolute; top: 11%; left: 50%; transform: translateX(-50%);
+            width: 44px; height: 7px; border-radius: 4px;
+            background: rgba(210, 218, 240, 0.16);
+            opacity: 0.9;
         }
         .lane::after {
             content: ''; position: absolute; inset: 0; background: transparent;
             transition: background 0.2s ease; pointer-events: none; z-index: 1;
         }
-        .lane.passed::after {
-            background:
-                radial-gradient(ellipse 88% 58% at 50% 100%,
-                    rgba(255, 178, 64, 0.34) 0%, rgba(255, 158, 44, 0.16) 44%, transparent 76%),
-                linear-gradient(0deg, rgba(255, 168, 58, 0.2) 0%, rgba(255, 184, 74, 0.07) 42%, transparent 72%);
-        }
+        .lane.passed::after { background: rgba(62, 226, 122, 0.05); }
         .lane.lost::after { background: rgba(255, 90, 60, 0.12); }
         .lane.next-target { cursor: pointer; touch-action: manipulation; }
         .lane.next-target:active::after { background: rgba(170, 200, 255, 0.14); }
@@ -320,7 +318,7 @@
         .rb-3 { bottom: 34%; left: 16%; width: 24px; height: 10px; opacity: 0.6; }
 
         .mult-pill {
-            position: absolute; top: 37%; left: 50%; transform: translate(-50%, -50%);
+            position: absolute; top: 33%; left: 50%; transform: translate(-50%, -50%);
             width: clamp(82px, 23vw, 98px); height: clamp(82px, 23vw, 98px);
             border-radius: 50%; z-index: 14;
             perspective: 620px;
@@ -475,16 +473,6 @@
             border-radius: 50%;
             background: radial-gradient(ellipse at 50% 0%, rgba(150, 168, 210, 0.18), transparent 70%);
             pointer-events: none;
-        }
-        .manhole::after {
-            content: ''; position: absolute; left: -9%; right: -9%; bottom: -1px; height: 13px;
-            border-radius: 11px 11px 3px 3px;
-            background: linear-gradient(180deg, #626b90 0%, #50597c 52%, #3c4361 100%);
-            border: 1px solid rgba(168, 182, 224, 0.36);
-            box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.18),
-                0 3px 6px rgba(0, 0, 0, 0.34);
-            pointer-events: none; z-index: 4;
         }
         .grate-bar {
             position: relative; width: 4px; height: 84%; border-radius: 3px;
@@ -1405,8 +1393,8 @@
     /* Более чёткий пунктир, аккуратная арка и без монеток как в оригинале */
     .lane,
     .start-zone {
-        border-right-width: 4px;
-        border-right-color: rgba(215, 224, 248, 0.45);
+        border-right-width: 3px;
+        border-right-color: rgba(220, 228, 255, 0.42);
     }
     .start-zone::before {
         height: 76%;
@@ -1706,18 +1694,18 @@
             border: 1px solid rgba(255, 255, 255, 0.05);
         }
         /* ================= ARCH, TOKENS & GRATE GLOW ================= */
-        /* 1. Стартовая арка: вытянутая тёмная дверь без лишнего свечения */
+        /* 1. Стартовая арка: выше, с тёмно-серым контуром */
         .start-zone::before {
-            content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
-            width: 60%; height: 82%;
+            content: ''; position: absolute; bottom: 0; left: 54%; transform: translateX(-50%);
+            width: 64%; height: 80%;
             border-radius: 999px 999px 0 0;
-            background: linear-gradient(180deg, #191d29 0%, #121520 64%, #0d1018 100%);
-            border: 3px solid #343b52;
+            background: linear-gradient(180deg, #202433 0%, #191d2a 70%, #14171f 100%);
+            border: 3px solid #3a4058;
             border-bottom: none;
-            box-shadow: inset 0 14px 28px rgba(0, 0, 0, 0.62);
+            box-shadow: inset 0 12px 24px rgba(0, 0, 0, 0.75);
             pointer-events: none; z-index: 1;
         }
-        .start-zone .coin-fx { display: none; }
+        .start-zone .coin-fx { z-index: 2; }
 
         /* 2. Круглые жетоны-спрайты */
         .mult-pill {
@@ -1729,8 +1717,24 @@
         .mult-flip, .pill-face, .mult-shine-clip { border-radius: 50%; }
         .mult-val { font-size: clamp(17px, 4.8vw, 22px); }
 
-        /* 3. Люки: тёмные прутья + выступающий порожек (без огонька) */
+        /* 3. Тёплый огонёк внутри закрытых люков */
+        .manhole::after {
+            content: ''; position: absolute; left: 18%; right: 18%; bottom: 0; height: 42%;
+            border-radius: 50% 50% 0 0;
+            background: radial-gradient(ellipse at 50% 100%,
+                rgba(255, 168, 60, 0.38) 0%,
+                rgba(220, 90, 24, 0.2) 55%,
+                transparent 85%);
+            pointer-events: none; z-index: 0;
+            animation: grateFlicker 1.8s ease-in-out infinite alternate;
+        }
+        .lane.lost .manhole::after,
+        .lane.passed .manhole::after { display: none; }
         .grate-bar { z-index: 1; }
+        @keyframes grateFlicker {
+            0%   { opacity: 0.35; transform: scaleY(0.9); }
+            100% { opacity: 0.7;  transform: scaleY(1.08); }
+        }
         .lane.has-fire {
     z-index: 35 !important;
     overflow: visible !important;
