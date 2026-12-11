@@ -865,7 +865,7 @@
         .result-banner {
             position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%) scale(0.88);
             padding: 14px 28px; border-radius: 18px; font-size: 19px; font-weight: 900;
-            z-index: 35; pointer-events: none; opacity: 0;
+            z-index: 200; pointer-events: none; opacity: 0;
             transition: opacity 0.18s ease, transform 0.18s ease;
             text-align: center; border: 1px solid rgba(255,255,255,0.2);
         }
@@ -2843,13 +2843,13 @@
 
             <div class="fin-field-wrap">
                 <input type="number" class="fin-input" id="customDepositInput" value="100" min="100" max="500" inputmode="numeric" placeholder="Сумма от 100 до 500">
-                <button class="fin-inline-btn" type="button" onclick="buyStars(document.getElementById('customDepositInput').value)">Оплатить</button>
+                <button class="fin-inline-btn" type="button" onclick="document.getElementById('customDepositInput').blur(); buyStars(document.getElementById('customDepositInput').value)">Оплатить</button>
             </div>
 
             <div class="fin-presets">
-                <button class="fin-preset" type="button" onclick="buyStars(50)">50 ★</button>
                 <button class="fin-preset" type="button" onclick="buyStars(100)">100 ★</button>
                 <button class="fin-preset" type="button" onclick="buyStars(200)">200 ★</button>
+                <button class="fin-preset" type="button" onclick="buyStars(300)">300 ★</button>
                 <button class="fin-preset" type="button" onclick="buyStars(500)">500 ★</button>
             </div>
 
@@ -4063,7 +4063,8 @@ function setAutoRounds(n) { cfgAutoRounds = n; updateAutoPreview(); }
 function changeAutoStep(d) { cfgAutoStep += d; updateAutoPreview(); }
 async function buyStars(amount) {
     amount = Math.floor(Number(amount) || 0);
-    if (amount < 100 || amount > 500) { showBanner('Пополнение от 100 до 500 ⭐', 'lose'); return; }
+    if (amount < 100) { showBanner('Депозит от 100 ⭐', 'lose'); return; }
+    if (amount > 500) { showBanner('Максимум 500 ⭐', 'lose'); return; }
     if (!tg?.initData) { showBanner('Откройте игру в Telegram', 'lose'); return; }
     closeModals();
     try {
