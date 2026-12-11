@@ -3129,7 +3129,7 @@
         <div style="max-width:370px; width:100%; position:relative; border-radius:22px; overflow:hidden;">
             <img src="perviydep.jpg" style="width:100%; display:block;" alt="">
             <button type="button" onclick="closeModals()" style="position:absolute; top:2%; right:2%; width:13%; height:13%; background:transparent; border:none; cursor:pointer; z-index:10;" aria-label="Закрыть"></button>
-            <button type="button" onclick="closeModals(); firstDepositPromoToDeposit();" style="position:absolute; left:4%; right:4%; bottom:13%; height:15%; border-radius:99px; background:transparent; border:none; cursor:pointer; z-index:10;" aria-label="Перейти к пополнению"></button>
+            <button id="promoGoDepositBtn" type="button" style="position:absolute; left:4%; right:4%; bottom:13%; height:15%; border-radius:99px; background:transparent; border:none; cursor:pointer; z-index:5;" aria-label="Перейти к пополнению"></button>
             <button type="button" onclick="closeModals()" style="position:absolute; left:30%; right:30%; bottom:2%; height:9%; background:transparent; border:none; cursor:pointer; z-index:10;" aria-label="Закрыть"></button>
         </div>
     </div>
@@ -4277,6 +4277,14 @@ document.getElementById('topUpBtn').onclick = () => {
     if (depositBalanceEl) depositBalanceEl.textContent = formatStars(balance);
     document.getElementById('depositModal').classList.add('open');
 };
+
+document.getElementById('promoGoDepositBtn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeModals();
+    if (depositBalanceEl) depositBalanceEl.textContent = formatStars(balance);
+    if (typeof updateFirstDepositUI === 'function') updateFirstDepositUI();
+    document.getElementById('depositModal')?.classList.add('open');
+});
 
 
 /* ===== Вывод звёзд ===== */
