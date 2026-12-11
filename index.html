@@ -742,7 +742,7 @@
             width: 100%; height: 100%;
             background-image: url('chicken_idle.25cea8f2.png');
             background-repeat: no-repeat;
-            background-size: 400% 400%;
+            background-size: 800% 800%;
             background-position: 0% 0%;
         }
         .chicken-actor.running .chicken-img { display: none; }
@@ -3761,7 +3761,7 @@ function moveChickenToStep(step) {
     if (walkSprite) {
         walkSprite.style.backgroundPosition = '0% 0%';
         let frame = 0;
-        const cols = 4, rows = 4;
+        const cols = 8, rows = 8;
         const xStep = 100 / (cols - 1); // 33.333%
         const yStep = 100 / (rows - 1); // 33.333%
         clearInterval(walkSprite._frameTimer);
