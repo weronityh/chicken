@@ -1894,7 +1894,7 @@
             color: #c8bde0; letter-spacing: -0.015em;
         }
         .cr-intro.cri-notified .cri-title { animation: criTitleDim .55s ease forwards; }
-        @keyframes criTitleDim { to { opacity: .24; filter: blur(1.4px); } }
+        @keyframes criTitleDim { to { opacity: .32; filter: blur(1.2px); } }
         .cri-gold-text {
             background: linear-gradient(100deg, #ffe9a8 0%, #ffd166 46%, #f0a72e 100%);
             -webkit-background-clip: text; background-clip: text;
@@ -2048,7 +2048,7 @@
         .cri-wd-slot { position: relative; flex-shrink: 0; display: flex; }
         .cri-wd {
             position: relative; display: inline-flex; align-items: center; justify-content: center;
-            height: 34px; padding: 0 13px; border-radius: 11px; overflow: hidden;
+            height: 34px; min-width: 132px; padding: 0 13px; border-radius: 11px; overflow: hidden;
             border: 1px solid rgba(255,240,190,.7);
             background: linear-gradient(180deg, #ffe9a8 0%, #ffd166 46%, #f0a72e 100%);
             color: #3d2600; font-family: inherit; font-size: 12px; font-weight: 800;
@@ -2086,8 +2086,9 @@
         .cri-tap.go { opacity: 1; }
         .cri-tap-core, .cri-tap-ring { position: absolute; left: 0; top: 0; border-radius: 50%; transform: translate(-50%,-50%); }
         .cri-tap-core {
-            width: 15px; height: 15px; background: rgba(255,255,255,.95);
-            box-shadow: 0 4px 12px rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.08);
+            width: 12px; height: 12px; background: rgba(255,255,255,.42);
+            border: 1px solid rgba(255,255,255,.9);
+            box-shadow: 0 4px 12px rgba(0,0,0,.3);
             opacity: 0;
         }
         .cri-tap.go .cri-tap-core { animation: criTapCore .62s cubic-bezier(.2,.7,.3,1) forwards; }
@@ -2232,7 +2233,7 @@
             .cri-skip { padding: 0 10px; font-size: 10.5px; }
             .cri-badge { padding: 0 9px; font-size: 9px; letter-spacing: .13em; }
             .cri-wd-hint { font-size: 9px; gap: 5px; }
-            .cri-wd { height: 31px; padding: 0 10px; font-size: 11px; border-radius: 10px; }
+            .cri-wd { height: 31px; min-width: 112px; padding: 0 10px; font-size: 11px; border-radius: 10px; }
             .cri-wd .cri-star { width: 12px; height: 12px; }
             .cri-toast { padding: 10px 11px; gap: 9px; border-radius: 15px; }
             .cri-toast-ava { width: 36px; height: 36px; border-radius: 10px; }
