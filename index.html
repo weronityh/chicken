@@ -737,7 +737,17 @@
             object-position: bottom center;
             pointer-events: none;
         }
-        .chicken-actor.running .chicken-body { animation: runScamper 0.11s infinite alternate ease-in-out; }
+        .chicken-walk-sprite {
+            display: none;
+            width: 100%; height: 100%;
+            background-image: url('chicken_idle.25cea8f2.png');
+            background-repeat: no-repeat;
+            background-size: 400% 400%;
+            background-position: 0% 0%;
+        }
+        .chicken-actor.running .chicken-img { display: none; }
+        .chicken-actor.running .chicken-walk-sprite { display: block; }
+        .chicken-actor.running .chicken-body { animation: none; }
         /* приземление на плиту: короткое продавливание + пружинка */
         .chicken-actor.landing .chicken-body { animation: chickenLanding 0.32s cubic-bezier(0.2, 0.85, 0.3, 1) 1; }
         @keyframes chickenLanding {
@@ -2702,6 +2712,7 @@
                         <div class="chicken-body">
                             <img class="chicken-img" src="chicken.png" alt="chicken">
                             <img class="chicken-heat" src="chicken.png" alt="" draggable="false">
+                            <div class="chicken-walk-sprite"></div>
                         </div>
                     </div>
                 </div>
@@ -3744,7 +3755,32 @@ function moveChickenToStep(step) {
     const c = placeChicken(step, yOffset);
     chicken.classList.remove('running', 'landing'); void chicken.offsetWidth; chicken.classList.add('running');
     spawnDust(c);
-    clearTimeout(chicken._runTimer); chicken._runTimer = setTimeout(() => chicken.classList.remove('running'), 380);
+    
+    // Sprite walking animation
+    const walkSprite = chicken.querySelector('.chicken-walk-sprite');
+    if (walkSprite) {
+        walkSprite.style.backgroundPosition = '0% 0%';
+        let frame = 0;
+        const cols = 4, rows = 4;
+        const xStep = 100 / (cols - 1); // 33.333%
+        const yStep = 100 / (rows - 1); // 33.333%
+        clearInterval(walkSprite._frameTimer);
+        walkSprite._frameTimer = setInterval(() => {
+            frame++;
+            if (frame >= cols * rows) frame = 0;
+            const col = frame % cols;
+            const row = Math.floor(frame / cols);
+            walkSprite.style.backgroundPosition = `${col * xStep}% ${row * yStep}%`;
+        }, 22);
+        clearTimeout(chicken._runTimer);
+        chicken._runTimer = setTimeout(() => {
+            chicken.classList.remove('running');
+            clearInterval(walkSprite._frameTimer);
+        }, 380);
+    } else {
+        clearTimeout(chicken._runTimer); chicken._runTimer = setTimeout(() => chicken.classList.remove('running'), 380);
+    }
+    
     // Приземление: курица встаёт на плиту.
     if (lane) {
         clearTimeout(lane._landTimer);
@@ -4532,6 +4568,9 @@ document.addEventListener('keydown', (e) => { if (e.code === 'Escape') closeModa
 })();
 
 setInterval(fetchLiveWins, 2000);
+
+// Предзагрузка спрайта ходьбы курицы
+new Image().src = 'chicken_idle.25cea8f2.png';
 
 renderRoad(); updateActionButtons(); syncQuickBetHighlight(); authUser(); preloadFireFrames();
 window.closeModals = closeModals; window.buyStars = buyStars; window.changeAutoRounds = changeAutoRounds;
