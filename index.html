@@ -189,8 +189,13 @@
             --lane-w: clamp(118px, 33vw, 166px);
             --start-w: clamp(126px, 34vw, 176px);
             --chicken-w: clamp(158px, 44vw, 192px);
-            border-bottom: 12px solid #1e2233;
             background: #2b2f45;
+            padding-bottom: 22px;
+        }
+        .road-track::after {
+            content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 22px;
+            background: linear-gradient(180deg, #1b1e2e 0%, #1b1e2e 3px, #34394f 3px, #34394f 19px, #181b29 19px, #181b29 22px);
+            pointer-events: none; z-index: 1;
         }
 
         .start-zone {
@@ -453,7 +458,7 @@
         }
 
         .manhole {
-            position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
             width: 78%; height: clamp(64px, 16vw, 82px);
             border-radius: 999px 999px 0 0;
             background: #1c2030;
@@ -512,7 +517,7 @@
         .lane.has-fire { z-index: 25; overflow: visible; }
 
         .flames {
-            position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
+            position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
             width: 88%; height: 180%; display: none; pointer-events: none;
             z-index: 26; transform-origin: 50% 100%;
         }
@@ -623,7 +628,7 @@
 
         /* ================= CHICKEN (GPU transform) ================= */
         .chicken-actor {
-            position: absolute; bottom: -6px; left: 0;
+            position: absolute; bottom: 22px; left: 0;
             width: var(--chicken-w); height: calc(var(--chicken-w) * 1.02);
             z-index: 30; pointer-events: none;
             transition: transform 0.21s cubic-bezier(0.34, 0.9, 0.3, 1);
