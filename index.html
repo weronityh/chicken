@@ -2326,6 +2326,138 @@
             .cr-intro *, .cri-particle { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
             .cri-reveal, .cri-trust-item, .cri-chicken, .cri-wd, .cri-toast, .cri-withdraw-wrap { transition-duration: .18s !important; }
         }
+
+        /* =====================================================================
+           ПОЛЕ 1в1 КАК НА ЭТАЛОНЕ (v137)
+           Все размеры считаются от ширины полосы: --u = 1% ширины полосы.
+           Подкрутить масштаб всего поля = поменять только --lane-w ниже.
+           ===================================================================== */
+        .road-track {
+            --lane-w: clamp(118px, 36.7vw, 176px);
+            --u: calc(var(--lane-w) / 100);
+            --start-w: calc(var(--u) * 101.5);
+            --chicken-w: calc(var(--u) * 72.5);
+            --floor-h: calc(var(--u) * 19);
+            --arch-w: calc(var(--u) * 60);
+            --arch-ring: calc(var(--u) * 2.6);
+            --arch-band: calc(var(--u) * 2.8);
+            background: #3f4468;
+            padding-bottom: var(--floor-h);
+        }
+
+        /* ---- пол: тёмная линия сверху и снизу, плитки чередуются по полосам ---- */
+        .road-track::after {
+            height: var(--floor-h);
+            background:
+                linear-gradient(180deg, #1b1e2f 0, #1b1e2f calc(var(--u) * 2.4), transparent calc(var(--u) * 2.4)),
+                linear-gradient(0deg, #171a29 0, #171a29 calc(var(--u) * 1.6), transparent calc(var(--u) * 1.6)),
+                linear-gradient(90deg, #383c59 0, #383c59 var(--start-w), transparent var(--start-w)),
+                repeating-linear-gradient(90deg, #2e3248 0, #2e3248 var(--lane-w), #383c59 var(--lane-w), #383c59 calc(var(--lane-w) * 2));
+            background-position: 0 0, 0 0, 0 0, var(--start-w) 0;
+        }
+
+        /* ---- старт: тёмнее полос, без шва-тени ---- */
+        .start-zone {
+            background: #2d314d;
+            box-shadow: none;
+        }
+        /* кирпич в старте (уходит за верхний край) */
+        .start-zone::after {
+            content: ''; display: block; position: absolute; pointer-events: none; z-index: 0;
+            left: 52%; top: calc(var(--u) * -7); bottom: auto; transform: none;
+            width: calc(var(--u) * 32); height: calc(var(--u) * 19.5);
+            border-radius: calc(var(--u) * 5);
+            background: rgba(12, 14, 40, 0.2);
+        }
+        /* арка: двойная обводка, чёрная внутри */
+        .start-zone::before {
+            box-sizing: border-box;
+            width: var(--arch-w); height: 80%;
+            border-radius: 999px 999px 0 0;
+            background: linear-gradient(180deg, #181925 0%, #131420 100%);
+            border: var(--arch-ring) solid #31365a; border-bottom: none;
+            box-shadow: inset 0 0 0 var(--arch-band) #232742;
+        }
+
+        /* ---- полосы ---- */
+        .lane {
+            border-right: none;
+            background:
+                repeating-linear-gradient(180deg,
+                    #a9aed8 0, #a9aed8 calc(var(--u) * 11.4),
+                    transparent calc(var(--u) * 11.4), transparent calc(var(--u) * 22.7))
+                    right 0 top calc(var(--u) * 5.6) / calc(var(--u) * 2.6) 100% no-repeat,
+                linear-gradient(180deg, #40456a 0%, #3e4367 100%);
+        }
+        /* кирпичи: на нечётных полосах снизу-слева, на чётных сверху-слева */
+        .lane .road-brick {
+            display: none; opacity: 1;
+            width: calc(var(--u) * 32); height: calc(var(--u) * 19.5);
+            border-radius: calc(var(--u) * 5);
+            background: rgba(12, 14, 40, 0.17);
+        }
+        .lane:nth-child(odd) .rb-3 { display: block; left: 14%; right: auto; top: auto; bottom: 26.4%; }
+        .lane:nth-child(even) .rb-1 { display: block; left: 14%; right: auto; top: 4.4%; bottom: auto; }
+
+        /* ---- жетоны: приглушённые, текст лавандовый с синей тенью ---- */
+        .mult-pill {
+            top: 37.5%;
+            width: calc(var(--u) * 72.7); height: calc(var(--u) * 72.7);
+            box-shadow: 0 0 0 calc(var(--u) * 3.6) rgba(18, 22, 52, 0.22);
+        }
+        .pill-face.front { filter: saturate(0.95) brightness(0.9); }
+        .pill-face.front::before {
+            content: ''; position: absolute; inset: 0; border-radius: 50%;
+            background: rgba(14, 20, 66, 0.22); z-index: 1; pointer-events: none;
+        }
+        .mult-val { font-size: calc(var(--u) * 16.6); }
+        .pill-face.front .mult-val {
+            color: #c9cde8;
+            text-shadow: calc(var(--u) * 1.1) calc(var(--u) * 1.1) 0 #4b53a4;
+        }
+
+        /* ---- решётка: двойная арка, палки разной высоты, широкая плита ---- */
+        .manhole {
+            bottom: 0;
+            width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
+            border: calc(var(--u) * 3) solid #343a66; border-bottom: none;
+            border-radius: 999px 999px 0 0;
+            background: #1b1e33;
+            box-shadow: inset 0 0 0 calc(var(--u) * 1.2) #272c4f;
+            padding: 0 0 calc(var(--u) * 4.9);
+            justify-content: center; align-items: flex-end;
+            gap: calc(var(--u) * 1.8);
+        }
+        .manhole::after {
+            width: calc(var(--u) * 70.7); height: calc(var(--u) * 4.9);
+            border-radius: calc(var(--u) * 2.5) calc(var(--u) * 2.5) 0 0;
+            background: #5a6299;
+            box-shadow: inset 0 calc(var(--u) * 0.8) 0 rgba(255, 255, 255, 0.07);
+        }
+        .grate-bar {
+            width: calc(var(--u) * 4.7); flex: 0 0 auto;
+            border-radius: 999px 999px 0 0;
+            background: #12142a;
+        }
+        .grate-bar:nth-child(1), .grate-bar:nth-child(7) { height: calc(var(--u) * 20.2); }
+        .grate-bar:nth-child(2), .grate-bar:nth-child(6) { height: calc(var(--u) * 26.7); }
+        .grate-bar:nth-child(3), .grate-bar:nth-child(5) { height: calc(var(--u) * 31.9); }
+        .grate-bar:nth-child(4) { height: calc(var(--u) * 33.7); }
+        .lane.pit-open::before {
+            bottom: 0;
+            width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
+        }
+
+        /* ---- курица: меньше, стоит на полу; на старте левый край режется аркой ---- */
+        .chicken-actor {
+            bottom: calc(var(--floor-h) - 2px);
+            clip-path: inset(-400px -400px -400px -400px);
+            transition: transform 0.32s cubic-bezier(0.25, 0.9, 0.3, 1), clip-path 0.18s ease;
+        }
+        .chicken-actor.at-start {
+            clip-path: inset(-400px -400px -400px
+                calc((var(--chicken-w) - var(--arch-w) + 2 * (var(--arch-ring) + var(--arch-band))) / 2));
+        }
     </style>
 </head>
 <body>
@@ -2601,7 +2733,7 @@
                             <div class="coin-orbit o3"><span class="coin3d"><i>★</i></span></div>
                         </div>
                     </div>
-                    <div class="chicken-actor" id="chicken">
+                    <div class="chicken-actor at-start" id="chicken">
                         <div class="chicken-shadow" aria-hidden="true"></div>
                         <div class="chicken-body">
                             <img class="chicken-img" src="chicken.png" alt="chicken">
@@ -3521,6 +3653,7 @@ function laneCenterX(step) {
 function placeChicken(step, yOffset = 0) {
     const c = laneCenterX(step);
     const x = c - chicken.offsetWidth / 2;
+    chicken.classList.toggle('at-start', step <= 0);
     chicken.style.transform = `translate3d(${x}px, ${yOffset}px, 0)`;
     return c;
 }
