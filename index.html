@@ -2912,15 +2912,15 @@
             </div>
 
             <div class="fin-field-wrap">
-                <input type="number" class="fin-input" id="customDepositInput" value="50" min="5" max="2500" inputmode="numeric" placeholder="Сумма от 5 до 2500">
+                <input type="number" class="fin-input" id="customDepositInput" value="100" min="100" max="500" inputmode="numeric" placeholder="Сумма от 100 до 500">
                 <button class="fin-inline-btn" type="button" onclick="buyStars(document.getElementById('customDepositInput').value)">Оплатить</button>
             </div>
 
             <div class="fin-presets">
-                <button class="fin-preset" type="button" onclick="buyStars(5)">5 ★</button>
                 <button class="fin-preset" type="button" onclick="buyStars(50)">50 ★</button>
-                <button class="fin-preset" type="button" onclick="buyStars(250)">250 ★</button>
-                <button class="fin-preset" type="button" onclick="buyStars(1000)">1000 ★</button>
+                <button class="fin-preset" type="button" onclick="buyStars(100)">100 ★</button>
+                <button class="fin-preset" type="button" onclick="buyStars(200)">200 ★</button>
+                <button class="fin-preset" type="button" onclick="buyStars(500)">500 ★</button>
             </div>
 
             <div class="fin-note">Комиссия 0%. Звёзды зачисляются на игровой баланс сразу после подтверждения оплаты.</div>
@@ -3126,30 +3126,11 @@
     </div>
 
     <div class="modal-bg" id="firstDepPromoModal">
-        <div class="modal-card fin-card">
-            <div class="fin-head">
-                <div class="fin-title-wrap" style="display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%;">
-                    <span class="cri-badge" style="font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#62eb99; background:rgba(62,226,122,.075); border:1px solid rgba(62,226,122,.2); border-radius:99px; padding:4px 10px; display:inline-flex; align-items:center; gap:6px;">
-                        <span style="width:6px; height:6px; border-radius:50%; background:#3ee27a; box-shadow:0 0 8px rgba(62,226,122,.8); flex-shrink:0;"></span>
-                        ПЕРВЫЙ ДЕПОЗИТ
-                    </span>
-                    <button class="close-x" onclick="closeModals()">✕</button>
-                </div>
-            </div>
-            <div style="display:flex; flex-direction:column; gap:6px; text-align:center; padding:4px 4px 8px;">
-                <h2 style="font-size:20px; font-weight:900; color:#fff; letter-spacing:-0.02em; line-height:1.2; margin:0;">
-                    Бонус <span style="color:#ffd04a;">+25%</span> к пополнению
-                </h2>
-                <p style="font-size:13px; color:var(--muted); margin:0;">Начисляется автоматически на первый депозит от 5 ⭐</p>
-            </div>
-            <div class="fin-bal-box" style="background:rgba(10,7,18,0.55); border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:14px 16px; display:flex; flex-direction:column; gap:8px; align-items:center; text-align:center;">
-                <div style="font-size:12.5px; color:#a79dc4; font-weight:500;">Пример расчёта</div>
-                <div style="font-size:16px; font-weight:800; color:#fff; line-height:1.4;">
-                    Пополнение <span style="color:#ffd04a;">100 ⭐</span> → На баланс <span style="color:#3ee27a;">125 ⭐</span>
-                </div>
-            </div>
-            <button class="topup-pill-btn" style="width:100%; margin-top:4px; justify-content:center;" type="button" onclick="closeModals(); firstDepositPromoToDeposit();">Перейти к пополнению</button>
-            <button style="background:none; border:none; color:var(--muted); font-size:13px; font-weight:600; padding:8px 0; margin-top:4px; cursor:pointer;" type="button" onclick="closeModals();">Закрыть</button>
+        <div style="max-width:370px; width:100%; position:relative; border-radius:22px; overflow:hidden;">
+            <img src="perviydep.jpg" style="width:100%; display:block;" alt="">
+            <button type="button" onclick="closeModals()" style="position:absolute; top:2%; right:2%; width:13%; height:13%; background:transparent; border:none; cursor:pointer; z-index:10;" aria-label="Закрыть"></button>
+            <button type="button" onclick="closeModals(); firstDepositPromoToDeposit();" style="position:absolute; left:4%; right:4%; bottom:13%; height:15%; border-radius:99px; background:transparent; border:none; cursor:pointer; z-index:10;" aria-label="Перейти к пополнению"></button>
+            <button type="button" onclick="closeModals()" style="position:absolute; left:30%; right:30%; bottom:2%; height:9%; background:transparent; border:none; cursor:pointer; z-index:10;" aria-label="Закрыть"></button>
         </div>
     </div>
 </div>
@@ -4102,7 +4083,7 @@ function setAutoRounds(n) { cfgAutoRounds = n; updateAutoPreview(); }
 function changeAutoStep(d) { cfgAutoStep += d; updateAutoPreview(); }
 async function buyStars(amount) {
     amount = Math.floor(Number(amount) || 0);
-    if (amount < 5 || amount > 2500) { showBanner('Пополнение от 5 до 2500 ⭐', 'lose'); return; }
+    if (amount < 100 || amount > 500) { showBanner('Пополнение от 100 до 500 ⭐', 'lose'); return; }
     if (!tg?.initData) { showBanner('Откройте игру в Telegram', 'lose'); return; }
     closeModals();
     try {
