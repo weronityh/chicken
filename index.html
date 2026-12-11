@@ -1515,7 +1515,7 @@
         .chicken-actor { transition: transform 0.32s linear; }
         .chicken-body { transform-origin: 50% 100%; }
         /* переступание: быстрая шагающая анимация */
-        .chicken-actor.running .chicken-body { animation: chickenWalk 0.11s infinite alternate ease-in-out; }
+        .chicken-actor.running .chicken-body { animation: none; }
         @keyframes chickenWalk {
             0%   { transform: translateY(0) rotate(-6deg) scale(1.02, 0.98); }
             100% { transform: translateY(-4px) rotate(6deg) scale(0.98, 1.02); }
@@ -3794,14 +3794,6 @@ function moveChickenToStep(step) {
         clearTimeout(chicken._runTimer); chicken._runTimer = setTimeout(() => chicken.classList.remove('running'), 310);
     }
     
-    // Приземление: курица встаёт на плиту.
-    if (lane) {
-        clearTimeout(lane._landTimer);
-        lane._landTimer = setTimeout(() => {
-            if (!lane.isConnected) return;
-            chickenLanding();
-        }, 250);
-    }
     // курица ~на 38% ширины экрана: активная клетка и следующие 1–2 всегда на виду
     smoothScrollX(c - roadViewport.clientWidth * 0.38, 400);
 }
