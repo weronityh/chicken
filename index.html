@@ -46,7 +46,7 @@
         /* ================= TOP WALLET HEADER ================= */
         #chickenScreen .header {
             flex-shrink: 0; z-index: 40;
-            padding: calc(7px + env(safe-area-inset-top)) 10px 6px;
+            padding: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px) + 6px) 10px 6px;
             background: linear-gradient(180deg, rgba(12, 8, 22, 0.96) 0%, rgba(12, 8, 22, 0.7) 75%, transparent 100%);
         }
         .top-wallet-bar {
@@ -1206,11 +1206,11 @@
         #chickenScreen .modal-bg.open { display: flex; }
         #chickenScreen .modal-card {
             width: 100%; max-width: 370px; max-height: 86vh; overflow-y: auto;
-            background: linear-gradient(180deg, #2a2342 0%, #1a152d 100%);
-            border: 1px solid rgba(182, 138, 255, 0.22);
+            background: #141417 !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
             border-radius: 22px; padding: 18px;
             display: flex; flex-direction: column; gap: 12px;
-            box-shadow: 0 18px 44px rgba(0,0,0,0.65);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85) !important;
         }
         .modal-title { font-size: 17px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
         .close-x {
@@ -1229,14 +1229,14 @@
         /* ===== referral card ===== */
         .ref-card {
             display: flex; flex-direction: column; gap: 10px;
-            padding: 13px; border-radius: 14px;
-            background:
-                radial-gradient(ellipse 80% 70% at 50% 0%, rgba(62, 226, 122, 0.14), transparent 70%),
-                linear-gradient(180deg, rgba(35, 52, 49, 0.72), rgba(24, 30, 37, 0.9));
-            border: 1px solid rgba(62, 226, 122, 0.3);
+            padding: 16px; border-radius: 14px;
+            background: #1c1c21;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+        .ref-card-header {
+            display: flex; align-items: center; gap: 12px;
         }
         .ref-card-title { font-size: 13px; font-weight: 800; color: #fff; line-height: 1.4; }
-        .ref-card-sub { margin-top: 3px; font-size: 11px; color: var(--muted); line-height: 1.4; }
         .ref-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .ref-stat {
             padding: 9px 10px; border-radius: 10px;
@@ -1248,7 +1248,7 @@
         .ref-stat b.ref-green { color: var(--green); }
         .ref-link {
             padding: 8px 10px; border-radius: 9px;
-            background: rgba(5, 3, 12, 0.42);
+            background: #0e0e12;
             border: 1px solid rgba(255, 255, 255, 0.07);
             color: #cfc8e8; font-size: 10.5px; line-height: 1.3;
             white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -1257,14 +1257,15 @@
         .ref-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .ref-btn {
             min-height: 38px; padding: 8px 9px; border-radius: 10px;
-            border: 1px solid rgba(182, 138, 255, 0.35);
-            background: linear-gradient(180deg, #352c52, #292140);
-            color: #fff; font-size: 11.5px; font-weight: 800; cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.04);
+            color: #e9e2ff; font-size: 11.5px; font-weight: 800; cursor: pointer;
             line-height: 1.25;
+            transition: border-color 0.12s, background 0.12s, transform 0.1s;
         }
         .ref-btn:active { transform: scale(0.97); }
         .ref-btn.primary {
-            border-color: rgba(62, 226, 122, 0.45);
+            border-color: rgba(62, 226, 122, 0.5);
             background: linear-gradient(180deg, #2f9a5c, #1f7444);
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
         }
@@ -1622,19 +1623,19 @@
         .fin-card {
             padding: 20px 18px 18px !important;
             gap: 14px !important;
-            background:
-                radial-gradient(ellipse 90% 45% at 50% 0%, rgba(168, 85, 247, 0.16), transparent 70%),
-                linear-gradient(180deg, #241d3a 0%, #151024 100%) !important;
-            border: 1px solid rgba(255, 255, 255, 0.12) !important;
-            box-shadow: 0 24px 56px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+            background: #141417 !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            border-radius: 22px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85) !important;
         }
         #depositModal .modal-card.fin-card,
-        #withdrawModal .modal-card.fin-card {
+        #withdrawModal .modal-card.fin-card,
+        #cashierModal .modal-card.fin-card {
             padding: 22px 20px !important;
-            background: #16161a !important;
-            border: 1px solid rgba(255, 255, 255, 0.09) !important;
+            background: #141417 !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
             border-radius: 22px;
-            box-shadow: 0 24px 56px rgba(0, 0, 0, 0.75) !important;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85) !important;
         }
         .fin-head {
             display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -1737,14 +1738,17 @@
         }
         .cashier-tab:active { transform: scale(0.98); }
         .cashier-tab-content { animation: fadeIn 0.15s ease; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
         .bonus-card {
-            display: flex; align-items: flex-start; gap: 12px;
+            display: flex; flex-direction: column; gap: 10px;
             padding: 16px; border-radius: 14px;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: #1c1c21;
+            border: 1px solid rgba(255, 255, 255, 0.07);
             margin-bottom: 10px;
+        }
+        .bonus-card-header {
+            display: flex; align-items: center; gap: 12px;
         }
         .bonus-card-icon {
             font-size: 22px; flex-shrink: 0; width: 44px; height: 44px;
@@ -1752,11 +1756,10 @@
             border-radius: 12px;
             background: rgba(255, 255, 255, 0.05);
         }
-        .bonus-card-content { flex: 1; min-width: 0; }
-        .bonus-card-title { font-size: 14px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+        .bonus-card-title { font-size: 14px; font-weight: 800; color: #fff; }
         .bonus-card-desc { font-size: 12px; color: #9a91b5; line-height: 1.4; }
         .bonus-card .fin-inline-btn,
-        .bonus-card .pack-btn { flex-shrink: 0; margin-left: auto; }
+        .bonus-card .pack-btn { width: 100%; }
 
         /* ================= ARCH, TOKENS & GRATE GLOW ================= */
         /* 1. Стартовая арка: вытянутая тёмная дверь без лишнего свечения */
@@ -2811,33 +2814,37 @@
             </div>
 
             <div class="bonus-card" id="bonusFirstDepCard" style="display:none;">
-                <div class="bonus-card-icon">⚡</div>
-                <div class="bonus-card-content">
+                <div class="bonus-card-header">
+                    <div class="bonus-card-icon">⚡</div>
                     <div class="bonus-card-title">+25% к первому депозиту</div>
-                    <div class="bonus-card-desc">При первом пополнении баланса получите дополнительные 25% звезд сверх суммы депозита. Автоматически применяется к первой покупке.</div>
                 </div>
+                <div class="bonus-card-desc">При первом пополнении баланса получите дополнительные 25% звезд сверх суммы депозита. Автоматически применяется к первой покупке.</div>
                 <button class="fin-inline-btn" type="button" onclick="closeModals(); openCashierTab('deposit')">Получить бонус</button>
             </div>
 
             <div class="bonus-card">
-                <div class="bonus-card-icon">🎁</div>
-                <div class="bonus-card-content">
+                <div class="bonus-card-header">
+                    <div class="bonus-card-icon">🎁</div>
                     <div class="bonus-card-title">Кэшбэк 10%</div>
-                    <div class="bonus-card-desc">Раз в 24 часа возвращаем 10% от ваших проигрышей. Сумма начисляется автоматически — просто заходите в игру и забирайте.</div>
                 </div>
-                <button class="pack-btn" id="claimCashbackBtn" style="padding:10px 16px;">Забрать кэшбэк</button>
+                <div class="bonus-card-desc">Раз в 24 часа возвращаем 10% от ваших проигрышей. Сумма начисляется автоматически — просто заходите в игру и забирайте.</div>
+                <button class="pack-btn" id="claimCashbackBtn">Забрать кэшбэк</button>
             </div>
 
             <div class="bonus-card">
-                <div class="bonus-card-icon">👥</div>
-                <div class="bonus-card-content">
+                <div class="bonus-card-header">
+                    <div class="bonus-card-icon">👥</div>
                     <div class="bonus-card-title">Реферальная программа 5%</div>
-                    <div class="bonus-card-desc">Приглашайте друзей по вашей ссылке и получайте 5% от каждого их пополнения навсегда. Заработок неограничен.</div>
                 </div>
+                <div class="bonus-card-desc">Приглашайте друзей по вашей ссылке и получайте 5% от каждого их пополнения навсегда. Заработок неограничен.</div>
                 <button class="fin-inline-btn" type="button" onclick="shareReferral()">Пригласить друга</button>
             </div>
 
-            <div class="ref-card">
+            <div class="bonus-card ref-card">
+                <div class="bonus-card-header">
+                    <div class="bonus-card-icon">🔗</div>
+                    <div class="bonus-card-title">Ваша реферальная ссылка</div>
+                </div>
                 <div class="ref-stats">
                     <div class="ref-stat"><small>Друзей:</small><b id="refCount">0</b></div>
                     <div class="ref-stat"><small>Заработано:</small><b class="ref-green" id="refEarned">0 ⭐</b></div>
