@@ -3803,6 +3803,7 @@ function moveChickenToStep(step) {
     const chickenImg = chicken.querySelector('.chicken-img');
     if (chickenImg && walkFrames.length === 6) {
         chickenImg.style.opacity = '0';
+        walkFrames[0].style.opacity = '1';
         let frame = 0;
         const startTime = performance.now();
         const frameDuration = 55;
