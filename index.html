@@ -655,7 +655,7 @@
             position: absolute; bottom: 20px; left: 0;
             width: var(--chicken-w); height: calc(var(--chicken-w) * 1.02);
             z-index: 30; pointer-events: none;
-            transition: transform 0.21s cubic-bezier(0.34, 0.9, 0.3, 1);
+            transition: transform 0.33s cubic-bezier(0.34, 0.9, 0.3, 1);
             will-change: transform;
             display: flex; align-items: flex-end; justify-content: center;
         }
@@ -1512,10 +1512,10 @@
         .q-bet, .diff-btn, .pack-btn, .bet-edge-btn, .topup-pill-btn, .adm-q, .modal-bg {
             touch-action: manipulation;
         }
-        .chicken-actor { transition: transform 0.32s linear; }
+        .chicken-actor { transition: transform 0.33s cubic-bezier(0.34, 0.9, 0.3, 1); }
         .chicken-body { transform-origin: 50% 100%; }
         /* переступание: быстрая шагающая анимация */
-        .chicken-actor.running .chicken-body { animation: none; }
+        .chicken-actor.running .chicken-body { animation: chickenWalk 0.11s infinite alternate ease-in-out; }
         @keyframes chickenWalk {
             0%   { transform: translateY(0) rotate(-6deg) scale(1.02, 0.98); }
             100% { transform: translateY(-4px) rotate(6deg) scale(0.98, 1.02); }
@@ -3763,13 +3763,14 @@ function chickenLanding() {
 function moveChickenToStep(step) {
     clearTimeout(chicken._sinkTimer);
     clearTimeout(chicken._sinkEndTimer);
+    if (chicken.classList.contains('running')) return;
     const lane = roadTrack.querySelector(`.lane[data-step="${step}"]`);
     const yOffset = (lane && lane.classList.contains('passed')) ? 5 : 0;
     const c = placeChicken(step, yOffset);
-    chicken.classList.remove('running', 'landing'); void chicken.offsetWidth; chicken.classList.add('running');
+    chicken.classList.remove('landing'); void chicken.offsetWidth; chicken.classList.add('running');
     spawnDust(c);
     
-    // Walking animation with individual frames
+    // Walking animation with individual frames (6 frames @ 55ms = 330ms, matching CSS transition)
     const chickenImg = chicken.querySelector('.chicken-img');
     if (chickenImg) {
         chickenImg.style.display = 'block';
@@ -3783,17 +3784,25 @@ function moveChickenToStep(step) {
             const cached = walkFrameCache[frame];
             chickenImg.src = (cached && cached.complete) ? cached.src : WALK_FRAMES[frame];
             frame = (frame + 1) % WALK_FRAMES.length;
-        }, 60);
+        }, 55);
         clearTimeout(chicken._runTimer);
         chicken._runTimer = setTimeout(() => {
             chicken.classList.remove('running');
             clearInterval(chickenImg._walkTimer);
             chickenImg.src = 'chicken.png';
-        }, 310);
+        }, 330);
     } else {
-        clearTimeout(chicken._runTimer); chicken._runTimer = setTimeout(() => chicken.classList.remove('running'), 310);
+        clearTimeout(chicken._runTimer); chicken._runTimer = setTimeout(() => chicken.classList.remove('running'), 330);
     }
     
+    // Приземление: курица встаёт на плиту.
+    if (lane) {
+        clearTimeout(lane._landTimer);
+        lane._landTimer = setTimeout(() => {
+            if (!lane.isConnected) return;
+            chickenLanding();
+        }, 250);
+    }
     // курица ~на 38% ширины экрана: активная клетка и следующие 1–2 всегда на виду
     smoothScrollX(c - roadViewport.clientWidth * 0.38, 400);
 }
