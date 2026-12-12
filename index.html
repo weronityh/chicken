@@ -1719,12 +1719,45 @@
             display: flex; flex-direction: column; gap: 6px;
         }
 
-        .fin-note {
-            font-size: 11.5px; color: #8f86ab; line-height: 1.4;
-            padding: 9px 11px; border-radius: 11px;
+        .cashier-tabs {
+            display: flex; gap: 6px; margin-bottom: 8px;
+        }
+        .cashier-tab {
+            flex: 1; height: 40px; border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.04);
+            color: #9a91b5; font-size: 13.5px; font-weight: 700;
+            cursor: pointer; transition: all 0.15s ease;
+        }
+        .cashier-tab.active,
+        .cashier-tab:hover {
+            border-color: rgba(255, 200, 61, 0.5);
+            background: linear-gradient(180deg, rgba(255, 200, 61, 0.15), rgba(255, 184, 46, 0.08));
+            color: #ffc836;
+        }
+        .cashier-tab:active { transform: scale(0.98); }
+        .cashier-tab-content { animation: fadeIn 0.15s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+        .bonus-card {
+            display: flex; align-items: flex-start; gap: 12px;
+            padding: 16px; border-radius: 14px;
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 10px;
         }
+        .bonus-card-icon {
+            font-size: 22px; flex-shrink: 0; width: 44px; height: 44px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .bonus-card-content { flex: 1; min-width: 0; }
+        .bonus-card-title { font-size: 14px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+        .bonus-card-desc { font-size: 12px; color: #9a91b5; line-height: 1.4; }
+        .bonus-card .fin-inline-btn,
+        .bonus-card .pack-btn { flex-shrink: 0; margin-left: auto; }
+
         /* ================= ARCH, TOKENS & GRATE GLOW ================= */
         /* 1. Стартовая арка: вытянутая тёмная дверь без лишнего свечения */
         .start-zone::before {
@@ -2308,10 +2341,6 @@
             .cri-main { max-width: 470px; gap: 28px; }
             .cri-card { padding: 17px 18px 13px; }
         }
-        @media (prefers-reduced-motion: reduce) {
-            .cr-intro *, .cri-particle { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
-            .cri-reveal, .cri-trust-item, .cri-chicken, .cri-wd, .cri-toast, .cri-withdraw-wrap { transition-duration: .18s !important; }
-        }
 
         /* =====================================================================
            ПОЛЕ 1в1 КАК НА ЭТАЛОНЕ (v137)
@@ -2447,130 +2476,6 @@
     </style>
 </head>
 <body>
-<!-- ================= PREMIUM INTRO ================= -->
-<div id="crIntro" class="cr-intro" aria-label="Chicken Road">
-    <div class="cri-glow cri-glow-a" aria-hidden="true"></div>
-    <div class="cri-glow cri-glow-b" aria-hidden="true"></div>
-    <div class="cri-beam" aria-hidden="true"></div>
-
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-        <defs>
-            <linearGradient id="criStarGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#fff2b8"/>
-                <stop offset="50%" stop-color="#ffd166"/>
-                <stop offset="100%" stop-color="#e58808"/>
-            </linearGradient>
-            <symbol id="criStarSym" viewBox="0 0 24 24">
-                <path fill="url(#criStarGrad)" stroke="#fff4c2" stroke-width="0.5" stroke-linejoin="round" d="M12 2.4l2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 16.7 6.4 19.6l1.1-6.2L3 9l6.3-.9z"/>
-            </symbol>
-        </defs>
-    </svg>
-
-    <header class="cri-top">
-        <div class="cri-badge cri-reveal" style="--d:.06s">
-            <span class="cri-badge-dot"></span>
-            <span>CHICKEN ROAD</span>
-            <span class="cri-sep">•</span>
-            <svg class="cri-star" viewBox="0 0 24 24" aria-hidden="true"><use href="#criStarSym"/></svg>
-            <span>STARS</span>
-        </div>
-        <button class="cri-skip" id="criSkip" type="button">Пропустить</button>
-    </header>
-
-    <div class="cri-toast" id="criToast" role="status" aria-live="polite">
-        <span class="cri-toast-sheen" aria-hidden="true"></span>
-        <div class="cri-toast-ava">
-            <img src="chicken.png" alt="">
-            <span class="cri-toast-check" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#04250f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg>
-            </span>
-        </div>
-        <div class="cri-toast-body">
-            <div class="cri-toast-head"><span class="cri-toast-app">Chicken Road</span><span class="cri-toast-time">сейчас</span></div>
-            <div class="cri-toast-title">Вывод исполнен</div>
-            <div class="cri-toast-text">Вам начислено <b>1 000 ⭐</b> на баланс</div>
-        </div>
-    </div>
-
-    <div class="cri-main">
-        <h1 class="cri-title">
-            <span class="cri-t-line cri-reveal" style="--d:.12s">Умножай звёзды.</span>
-            <span class="cri-t-line cri-t-line2 cri-reveal" style="--d:.2s">Выводи <span class="cri-gold-text">в любой момент</span>.</span>
-        </h1>
-
-        <div class="cri-card cri-reveal" id="criCard" style="--d:.3s">
-            <span class="cri-card-flash" aria-hidden="true"></span>
-            <div class="cri-card-head">
-                <div>
-                    <span class="cri-bal-lbl">Баланс</span>
-                    <div class="cri-bal-num">
-                        <span id="criBalance">100</span>
-                        <svg class="cri-star" viewBox="0 0 24 24" aria-hidden="true"><use href="#criStarSym"/></svg>
-                    </div>
-                </div>
-                <div class="cri-mult-chip"><span class="cri-mult-dot"></span><span id="criMult">x1.00</span></div>
-            </div>
-
-            <div class="cri-road" id="criRoad">
-                <div class="cri-road-line"><div class="cri-road-fill" id="criRoadFill"></div></div>
-                <span class="cri-start-dot" aria-hidden="true"></span>
-                <div class="cri-step" style="left:24%" data-mult="1.47"><span class="cri-step-node"></span><span class="cri-step-val">x1.47</span></div>
-                <div class="cri-step" style="left:45%" data-mult="3.32"><span class="cri-step-node"></span><span class="cri-step-val">x3.32</span></div>
-                <div class="cri-step" style="left:66%" data-mult="8.20"><span class="cri-step-node"></span><span class="cri-step-val">x8.20</span></div>
-                <div class="cri-step" style="left:87%" data-mult="10.0"><span class="cri-step-node"></span><span class="cri-step-val">x10.0</span></div>
-                <div class="cri-chicken" id="criChicken">
-                    <div class="cri-chicken-halo" aria-hidden="true"></div>
-                    <div class="cri-chicken-body"><img src="chicken.png" alt="" draggable="false"></div>
-                </div>
-            </div>
-
-            <div class="cri-withdraw-wrap" id="criWithdrawWrap">
-                <span class="cri-wd-hint"><span class="cri-wd-dot"></span>Доступно в любой момент</span>
-                <span class="cri-wd-slot">
-                    <button class="cri-wd" id="criWithdrawBtn" type="button" tabindex="-1" aria-label="Вывести 1 000 звёзд">
-                        <span class="cri-wd-inner">
-                            <span>Вывести</span>
-                            <span class="cri-wd-amount">1 000</span>
-                            <svg class="cri-star" viewBox="0 0 24 24" aria-hidden="true"><use href="#criStarSym"/></svg>
-                        </span>
-                        <span class="cri-wd-spinner" aria-hidden="true"></span>
-                        <span class="cri-wd-done" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg>
-                            Зачислено
-                        </span>
-                        <span class="cri-wd-ripple" aria-hidden="true"></span>
-                    </button>
-                    <span class="cri-tap" id="criTap" aria-hidden="true"><span class="cri-tap-ring"></span><span class="cri-tap-core"></span></span>
-                </span>
-                <div class="cri-particles" id="criParticles" aria-hidden="true"></div>
-            </div>
-        </div>
-
-        <div class="cri-trust" aria-label="Преимущества">
-            <div class="cri-trust-item" id="criTrust1">
-                <span class="cri-trust-ico">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 5 13.4h5.2L10 21.5l8.2-11.2h-5.4z"/></svg>
-                </span>
-                <span>Вывод звёзд на баланс — за секунды</span>
-            </div>
-            <div class="cri-trust-item" id="criTrust2">
-                <span class="cri-trust-ico">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3.1 1.8"/></svg>
-                </span>
-                <span>Кэшбэк 10% каждые 24 часа</span>
-            </div>
-            <div class="cri-trust-item" id="criTrust3">
-                <span class="cri-trust-ico">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5h10v4.2a5 5 0 0 1-10 0z"/><path d="M7 5.6H4.4v1.2A3.2 3.2 0 0 0 7.6 10M17 5.6h2.6v1.2A3.2 3.2 0 0 1 16.4 10"/><path d="M12 13.7v3.1M8.6 20h6.8M10 16.8h4"/></svg>
-                </span>
-                <span id="criRecordText">Рекорд сезона</span>
-            </div>
-        </div>
-    </div>
-
-    <div class="cri-progress" id="criProgress" aria-hidden="true"><div class="cri-progress-bar"></div></div>
-    <div class="cri-veil" aria-hidden="true"></div>
-</div>
 <!-- ================= CHICKEN ROAD ================= -->
 <div id="chickenScreen" class="game-screen">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -2689,14 +2594,6 @@
                         </svg>
                     </div>
                 </div>
-                <button class="topup-pill-btn" id="topUpBtn" type="button">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-                    <span>Пополнить</span>
-                </button>
-                <button class="withdraw-pill-btn" id="withdrawBtn" type="button">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
-                    <span>Вывести</span>
-                </button>
             </div>
         </header>
 
@@ -2812,29 +2709,28 @@
             </div>
         </section>
 
-        <nav class="cr-bottom-nav" aria-label="Навигация">
-            <button class="cr-nav-item" id="navTopBtn" type="button">
+<nav class="cr-bottom-nav" aria-label="Навигация">
+            <button class="cr-nav-item" id="navCashierBtn" type="button">
                 <span class="cr-nav-ico">
-                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 5 13.4h5.2L10 21.5l8.2-11.2h-5.4z"/></svg>
                 </span>
-                <span>Топ</span>
+                <span>Касса</span>
             </button>
             <button class="cr-nav-item" id="navBonusBtn" type="button">
                 <span class="cr-nav-ico">
-                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-2.18c.11-.31.18-.65.18-1 0-1.66-1.34-3-3-3-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/></svg>
-                    <span class="cr-nav-dot"></span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6h-2.18c.11-.31.18-.65.18-1 0-1.66-1.34-3-3-3-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/></svg>
                 </span>
                 <span>Бонусы</span>
             </button>
-            <button class="cr-nav-item" id="navStatsBtn" type="button">
+            <button class="cr-nav-item" id="navSupportBtn" type="button">
                 <span class="cr-nav-ico">
-                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 9.2h3V19H5V9.2zM10.6 5h2.8v14h-2.8V5zm5.6 8H19v6h-2.8v-6z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                 </span>
-                <span>Статистика</span>
+                <span>Поддержка</span>
             </button>
             <button class="cr-nav-item" id="menuBtn" type="button">
                 <span class="cr-nav-ico">
-                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.31-.07.63-.07.94s.02.63.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                 </span>
                 <span>Настройки</span>
             </button>
@@ -2842,92 +2738,106 @@
         <div class="home-indicator" aria-hidden="true"></div>
     </div>
 
-    <div class="modal-bg" id="depositModal">
+    <div class="modal-bg" id="cashierModal">
         <div class="modal-card fin-card">
             <div class="fin-head">
                 <div class="fin-title-wrap">
-                    <div class="fin-title">Пополнение</div>
+                    <div class="fin-title">Касса</div>
                 </div>
                 <button class="close-x" onclick="closeModals()">✕</button>
             </div>
 
-            <div class="fin-bal-box">
-                <span class="fin-bal-lbl">Текущий баланс</span>
-                <span class="fin-bal-val">
-                    <span id="depositBalanceVal">0</span>
-                    <svg viewBox="0 0 24 24"><path fill="#ffc836" d="M12 2.4l2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 16.7 6.4 19.6l1.1-6.2L3 9l6.3-.9z"/></svg>
-                </span>
+            <div class="cashier-tabs" role="tablist">
+                <button class="cashier-tab active" role="tab" data-tab="deposit" onclick="switchCashierTab('deposit')">Пополнить ⭐</button>
+                <button class="cashier-tab" role="tab" data-tab="withdraw" onclick="switchCashierTab('withdraw')">Вывести ⭐</button>
             </div>
 
-            <div id="firstDepBanner" style="display:none; background:linear-gradient(90deg,rgba(255,200,61,0.18),rgba(245,158,11,0.14)); border:1px solid rgba(255,208,74,0.4); border-radius:12px; padding:12px 14px; margin-bottom:8px;">
-                <div style="font-size:13px; font-weight:800; color:#ffd04a; margin-bottom:6px;">Бонус на первый депозит: +25% ⭐ к сумме пополнения</div>
-                <div id="firstDepPreview" style="display:none; font-size:12px; color:#e9e2ff; background:rgba(10,7,18,0.6); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px 10px;"></div>
-            </div>
-
-            <div class="fin-field-wrap">
-                <input type="number" class="fin-input" id="customDepositInput" value="100" min="100" max="500" inputmode="numeric" placeholder="Сумма от 100 до 500">
-                <button class="fin-inline-btn" type="button" onclick="document.getElementById('customDepositInput').blur(); buyStars(document.getElementById('customDepositInput').value)">Оплатить</button>
-            </div>
-
-            <div class="fin-presets">
-                <button class="fin-preset" type="button" onclick="buyStars(100)">100 ★</button>
-                <button class="fin-preset" type="button" onclick="buyStars(200)">200 ★</button>
-                <button class="fin-preset" type="button" onclick="buyStars(300)">300 ★</button>
-                <button class="fin-preset" type="button" onclick="buyStars(500)">500 ★</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal-bg" id="withdrawModal">
-        <div class="modal-card fin-card">
-            <div class="fin-head">
-                <div class="fin-title-wrap">
-                    <div class="fin-title">Вывод</div>
+            <div class="cashier-tab-content" id="cashierDepositTab" role="tabpanel">
+                <div class="fin-bal-box">
+                    <span class="fin-bal-lbl">Текущий баланс</span>
+                    <span class="fin-bal-val">
+                        <span id="depositBalanceVal">0</span>
+                        <svg viewBox="0 0 24 24"><path fill="#ffc836" d="M12 2.4l2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 16.7 6.4 19.6l1.1-6.2L3 9l6.3-.9z"/></svg>
+                    </span>
                 </div>
-                <button class="close-x" onclick="closeModals()">✕</button>
+
+                <div id="firstDepBanner" style="display:none; background:linear-gradient(90deg,rgba(255,200,61,0.18),rgba(245,158,11,0.14)); border:1px solid rgba(255,208,74,0.4); border-radius:12px; padding:12px 14px; margin-bottom:8px;">
+                    <div style="font-size:13px; font-weight:800; color:#ffd04a; margin-bottom:6px;">Бонус на первый депозит: +25% ⭐ к сумме пополнения</div>
+                    <div id="firstDepPreview" style="display:none; font-size:12px; color:#e9e2ff; background:rgba(10,7,18,0.6); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px 10px;"></div>
+                </div>
+
+                <div class="fin-field-wrap">
+                    <input type="number" class="fin-input" id="customDepositInput" value="100" min="100" max="500" inputmode="numeric" placeholder="Сумма от 100 до 500">
+                    <button class="fin-inline-btn" type="button" onclick="document.getElementById('customDepositInput').blur(); buyStars(document.getElementById('customDepositInput').value)">Оплатить</button>
+                </div>
+
+                <div class="fin-presets">
+                    <button class="fin-preset" type="button" onclick="buyStars(100)">100 ★</button>
+                    <button class="fin-preset" type="button" onclick="buyStars(200)">200 ★</button>
+                    <button class="fin-preset" type="button" onclick="buyStars(300)">300 ★</button>
+                    <button class="fin-preset" type="button" onclick="buyStars(500)">500 ★</button>
+                </div>
             </div>
 
-            <div class="fin-bal-box">
-                <span class="fin-bal-lbl">Доступно к выводу</span>
-                <span class="fin-bal-val">
-                    <span id="withdrawBalanceVal">0</span>
-                    <svg viewBox="0 0 24 24"><path fill="#ffc836" d="M12 2.4l2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 16.7 6.4 19.6l1.1-6.2L3 9l6.3-.9z"/></svg>
-                </span>
+            <div class="cashier-tab-content" id="cashierWithdrawTab" role="tabpanel" style="display:none;">
+                <div class="fin-bal-box">
+                    <span class="fin-bal-lbl">Доступно к выводу</span>
+                    <span class="fin-bal-val">
+                        <span id="withdrawBalanceVal">0</span>
+                        <svg viewBox="0 0 24 24"><path fill="#ffc836" d="M12 2.4l2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 16.7 6.4 19.6l1.1-6.2L3 9l6.3-.9z"/></svg>
+                    </span>
+                </div>
+
+                <div class="fin-field-wrap">
+                    <input type="number" class="fin-input" id="withdrawInput" min="250" step="1" inputmode="numeric" placeholder="Сумма, от 250">
+                    <button class="fin-inline-btn ghost" id="withdrawMaxBtn" type="button">Макс</button>
+                </div>
+
+                <div class="withdraw-error" id="withdrawError" aria-live="polite"></div>
+                <button class="withdraw-submit" id="withdrawSubmitBtn" type="button">Создать заявку</button>
+
+                <div id="withdrawHistory" style="display:flex; flex-direction:column; gap:6px; max-height:140px; overflow-y:auto;"></div>
             </div>
-
-            <div class="fin-field-wrap">
-                <input type="number" class="fin-input" id="withdrawInput" min="250" step="1" inputmode="numeric" placeholder="Сумма, от 250">
-                <button class="fin-inline-btn ghost" id="withdrawMaxBtn" type="button">Макс</button>
-            </div>
-
-            <div class="withdraw-error" id="withdrawError" aria-live="polite"></div>
-            <button class="withdraw-submit" id="withdrawSubmitBtn" type="button">Создать заявку</button>
-
-            <div id="withdrawHistory" style="display:flex; flex-direction:column; gap:6px;"></div>
         </div>
     </div>
 
     <div class="modal-bg" id="topUpModal">
-        <div class="modal-card">
-            <div class="modal-title"><span>🎁 Бонусы</span><button class="close-x" onclick="closeModals()">✕</button></div>
-            <div id="bonusFirstDepCard" style="display:none; background:linear-gradient(90deg,rgba(255,200,61,0.18),rgba(245,158,11,0.14)); border:1px solid rgba(255,208,74,0.4); border-radius:12px; padding:14px; margin-bottom:10px;">
-                <div style="font-size:14px; font-weight:800; color:#ffd04a; display:flex; align-items:center; justify-content:space-between; gap:10px;">
-                    <span>⚡ +25% к первому депозиту</span>
-                    <button class="fin-inline-btn" type="button" onclick="closeModals(); document.getElementById('depositModal').classList.add('open'); document.getElementById('depositBalanceVal').textContent = formatStars(balance);">Пополнить</button>
+        <div class="modal-card fin-card">
+            <div class="fin-head">
+                <div class="fin-title-wrap">
+                    <div class="fin-title">Бонусы</div>
                 </div>
+                <button class="close-x" onclick="closeModals()">✕</button>
             </div>
-            <div style="background:rgba(139,92,246,0.16); border:1px solid rgba(182,138,255,0.3); border-radius:12px; padding:12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
-                <div>
-                    <div style="font-size:13px; font-weight:800; color:#fff;">🎁 Кэшбэк 10%</div>
-                    <div style="font-size:11px; color:var(--muted);" id="cashbackInfo">Раз в 24 часа от проигрышей</div>
+
+            <div class="bonus-card" id="bonusFirstDepCard" style="display:none;">
+                <div class="bonus-card-icon">⚡</div>
+                <div class="bonus-card-content">
+                    <div class="bonus-card-title">+25% к первому депозиту</div>
+                    <div class="bonus-card-desc">При первом пополнении баланса получите дополнительные 25% звезд сверх суммы депозита. Автоматически применяется к первой покупке.</div>
                 </div>
-                <button class="pack-btn" id="claimCashbackBtn" style="padding:8px 12px; font-size:12px; border-color:rgba(62,226,122,0.5);">Забрать</button>
+                <button class="fin-inline-btn" type="button" onclick="closeModals(); openCashierTab('deposit')">Получить бонус</button>
             </div>
+
+            <div class="bonus-card">
+                <div class="bonus-card-icon">🎁</div>
+                <div class="bonus-card-content">
+                    <div class="bonus-card-title">Кэшбэк 10%</div>
+                    <div class="bonus-card-desc">Раз в 24 часа возвращаем 10% от ваших проигрышей. Сумма начисляется автоматически — просто заходите в игру и забирайте.</div>
+                </div>
+                <button class="pack-btn" id="claimCashbackBtn" style="padding:10px 16px;">Забрать кэшбэк</button>
+            </div>
+
+            <div class="bonus-card">
+                <div class="bonus-card-icon">👥</div>
+                <div class="bonus-card-content">
+                    <div class="bonus-card-title">Реферальная программа 5%</div>
+                    <div class="bonus-card-desc">Приглашайте друзей по вашей ссылке и получайте 5% от каждого их пополнения навсегда. Заработок неограничен.</div>
+                </div>
+                <button class="fin-inline-btn" type="button" onclick="shareReferral()">Пригласить друга</button>
+            </div>
+
             <div class="ref-card">
-                <div>
-                    <div class="ref-card-title">👥 Пригласи друга — получай 5% с его пополнений ⭐</div>
-                    <div class="ref-card-sub">Делитесь ссылкой и получайте бонусы за каждого приглашённого друга.</div>
-                </div>
                 <div class="ref-stats">
                     <div class="ref-stat"><small>Друзей:</small><b id="refCount">0</b></div>
                     <div class="ref-stat"><small>Заработано:</small><b class="ref-green" id="refEarned">0 ⭐</b></div>
@@ -2935,7 +2845,7 @@
                 <div class="ref-link" id="refLinkText">https://t.me/ChickenRoadStar_bot</div>
                 <div class="ref-actions">
                     <button class="ref-btn" id="copyRefBtn" type="button" onclick="copyReferralLink()">Скопировать ссылку</button>
-                    <button class="ref-btn primary" id="shareRefBtn" type="button" onclick="shareReferral()">Пригласить друга</button>
+                    <button class="ref-btn primary" id="shareRefBtn" type="button" onclick="shareReferral()">Поделиться</button>
                 </div>
                 <div class="ref-copy-status" id="refCopyStatus" aria-live="polite"></div>
             </div>
@@ -3085,7 +2995,7 @@
 const chickenRoot = document.getElementById('chickenScreen');
 const API_URL = 'https://chicken-api.reghot21.workers.dev';
 const tg = window.Telegram?.WebApp;
-if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor?.('#0d0a18'); tg.setBackgroundColor?.('#0d0a18'); }
+if (tg) { tg.ready(); tg.expand(); tg.requestFullscreen?.(); tg.disableVerticalSwipes?.(); tg.setHeaderColor?.('#0d0a18'); tg.setBackgroundColor?.('#0d0a18'); }
 
 const DIFFICULTIES = {
     easy:     { label: 'Easy',     chanceText: 'Риск огня: 11%', mults: [1.03, 1.08, 1.14, 1.21, 1.29, 1.38, 1.49, 1.62, 1.77, 1.95, 2.16, 2.40] },
@@ -4296,18 +4206,12 @@ betInput.addEventListener('input', syncQuickBetHighlight);
 document.getElementById('minBetBtn').onclick = () => { if (!gameActive) { betInput.value = 10; syncQuickBetHighlight(); triggerBetBump(); } };
 document.getElementById('maxBetBtn').onclick = () => { if (!gameActive) { betInput.value = Math.min(150, Math.max(10, Math.floor(balance))); syncQuickBetHighlight(); triggerBetBump(); } };
 
-document.getElementById('topUpBtn').onclick = () => {
-    closeModals();
-    if (depositBalanceEl) depositBalanceEl.textContent = formatStars(balance);
-    document.getElementById('depositModal').classList.add('open');
-};
-
 document.getElementById('promoGoDepositBtn')?.addEventListener('click', (e) => {
     e.stopPropagation();
     closeModals();
     if (depositBalanceEl) depositBalanceEl.textContent = formatStars(balance);
     if (typeof updateFirstDepositUI === 'function') updateFirstDepositUI();
-    document.getElementById('depositModal')?.classList.add('open');
+    openCashierTab('deposit');
 });
 
 
@@ -4318,14 +4222,6 @@ const withdrawErrorEl = document.getElementById('withdrawError');
 const withdrawSubmitBtn = document.getElementById('withdrawSubmitBtn');
 let withdrawBusy = false;
 function setWithdrawError(t) { withdrawErrorEl.textContent = t || ''; }
-document.getElementById('withdrawBtn').onclick = () => {
-    closeModals();
-    document.getElementById('withdrawBalanceVal').textContent = formatStars(balance);
-    withdrawInput.max = Math.floor(balance);
-    withdrawInput.value = '';
-    setWithdrawError('');
-    document.getElementById('withdrawModal').classList.add('open');
-};
 document.getElementById('withdrawMaxBtn').onclick = () => {
     withdrawInput.value = Math.floor(balance);
     setWithdrawError('');
@@ -4372,17 +4268,31 @@ if (tgUser) {
 updateReferralCard();
 document.getElementById('menuBtn').onclick = () => document.getElementById('menuModal').classList.add('open');
 document.getElementById('howToBtn').onclick = () => { closeModals(); document.getElementById('howModal').classList.add('open'); };
-document.getElementById('navTopBtn').onclick = () => {
+
+function openCashierTab(tab) {
     closeModals();
-    const box = document.getElementById('topListBox');
-    const topItems = buildDeduplicatedTop(topWinsList);
-    box.innerHTML = topItems.length
-        ? topItems.map((it, idx) => `<div class="top-row"><span>${idx + 1}. ${escapeHtml(it.username)}</span><span style="color:#3ee27a;">+${formatStars(it.win)} ⭐</span></div>`).join('')
-        : '<div class="top-row" style="justify-content:center; color:var(--muted);">Пока нет выигрышей</div>';
-    document.getElementById('topModal').classList.add('open');
-};
+    document.getElementById('cashierModal').classList.add('open');
+    switchCashierTab(tab);
+}
+function switchCashierTab(tab) {
+    document.querySelectorAll('.cashier-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.getElementById('cashierDepositTab').style.display = tab === 'deposit' ? 'block' : 'none';
+    document.getElementById('cashierWithdrawTab').style.display = tab === 'withdraw' ? 'block' : 'none';
+    if (tab === 'deposit') {
+        document.getElementById('depositBalanceVal').textContent = formatStars(balance);
+    } else {
+        document.getElementById('withdrawBalanceVal').textContent = formatStars(balance);
+        document.getElementById('withdrawInput').value = '';
+        document.getElementById('withdrawError').textContent = '';
+    }
+}
+
+document.getElementById('navCashierBtn').onclick = () => openCashierTab('deposit');
 document.getElementById('navBonusBtn').onclick = () => { closeModals(); updateCashbackTimer(); updateReferralCard(); document.getElementById('topUpModal').classList.add('open'); };
-document.getElementById('navStatsBtn').onclick = openStats;
+document.getElementById('navSupportBtn').onclick = () => {
+    if (tg?.openTelegramLink) tg.openTelegramLink('https://t.me/seregablatnou');
+    else window.open('https://t.me/seregablatnou', '_blank');
+};
 document.getElementById('soundSwitch').onclick = (e) => { soundOn = !soundOn; e.target.classList.toggle('on', soundOn); };
 document.getElementById('claimCashbackBtn').onclick = async () => {
     const res = await api('/api/bonus/cashback');
@@ -4421,208 +4331,6 @@ document.getElementById('admPlayerTakeBtn').onclick = () => adminChangePlayerBal
 function closeModals() { chickenRoot.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open')); diffBox.classList.remove('open'); }
 chickenRoot.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click', (e) => { if (e.target === m) closeModals(); }));
 document.addEventListener('keydown', (e) => { if (e.code === 'Escape') closeModals(); });
-
-/* ================= PREMIUM INTRO TIMELINE ================= */
-(function runIntro() {
-    const intro = document.getElementById('crIntro');
-    if (!intro) return;
-    const steps = Array.from(intro.querySelectorAll('.cri-step'));
-    const chicken = document.getElementById('criChicken');
-    const chickenBody = chicken ? chicken.querySelector('.cri-chicken-body') : null;
-    const road = document.getElementById('criRoad');
-    const balanceNum = document.getElementById('criBalance');
-    const multEl = document.getElementById('criMult');
-    const fillEl = document.getElementById('criRoadFill');
-    const card = document.getElementById('criCard');
-    const withdrawWrap = document.getElementById('criWithdrawWrap');
-    const withdrawBtn = document.getElementById('criWithdrawBtn');
-    const tapFx = document.getElementById('criTap');
-    const toast = document.getElementById('criToast');
-    const particles = document.getElementById('criParticles');
-    const trust1 = document.getElementById('criTrust1');
-    const trust2 = document.getElementById('criTrust2');
-    const trust3 = document.getElementById('criTrust3');
-    const recordText = document.getElementById('criRecordText');
-    const progress = document.getElementById('criProgress');
-    const skipBtn = document.getElementById('criSkip');
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
-    const timers = [];
-    let finished = false;
-    let recordTimer = 0;
-    let balanceRaf = 0;
-    let currentBalance = 100;
-    let withdrawState = 'idle';
-    let recordShown = false;
-    let recordPrepared = false;
-    let recordWindowOpen = false;
-    let balanceToken = 0;
-
-    const later = (ms, fn) => { timers.push(setTimeout(() => { if (!finished) fn(); }, ms)); };
-
-    function fmtBalance(v) {
-        const n = Math.round(v);
-        return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-    }
-    function countBalance(to, dur) {
-        cancelAnimationFrame(balanceRaf);
-        const token = ++balanceToken;
-        const from = currentBalance, t0 = performance.now();
-        const ease = (x) => 1 - Math.pow(1 - x, 3);
-        const tick = (now) => {
-            if (finished || token !== balanceToken) return;
-            const p = Math.min(1, (now - t0) / dur);
-            const v = from + (to - from) * ease(p);
-            currentBalance = v;
-            balanceNum.textContent = fmtBalance(p >= 1 ? to : v);
-            if (p < 1) balanceRaf = requestAnimationFrame(tick);
-        };
-        balanceRaf = requestAnimationFrame(tick);
-        // Страховка на случай throttling rAF в фоновой вкладке.
-        setTimeout(() => {
-            if (finished || token !== balanceToken) return;
-            currentBalance = to;
-            balanceNum.textContent = fmtBalance(to);
-        }, dur + 90);
-    }
-    function placeStart() {
-        if (!chicken || !road) return;
-        const dot = intro.querySelector('.cri-start-dot');
-        if (!dot) return;
-        const rr = road.getBoundingClientRect();
-        const dr = dot.getBoundingClientRect();
-        const center = dr.left - rr.left + dr.width / 2;
-        chicken.style.transition = 'none';
-        chicken.style.transform = `translate3d(${Math.max(0, center - chicken.offsetWidth / 2)}px,0,0)`;
-        requestAnimationFrame(() => { chicken.style.transition = ''; });
-    }
-    function jumpTo(index) {
-        const step = steps[index];
-        if (!step || !chicken || !road) return;
-        const rr = road.getBoundingClientRect();
-        const node = step.querySelector('.cri-step-node');
-        const nr = node.getBoundingClientRect();
-        const center = nr.left - rr.left + nr.width / 2;
-        chicken.style.transform = `translate3d(${Math.max(0, center - chicken.offsetWidth / 2)}px,0,0)`;
-        if (chickenBody && !reduce) {
-            chickenBody.animate([
-                { transform: 'translate3d(0,0,0) scale(1,1)' },
-                { transform: 'translate3d(0,-24px,0) scale(1.04,.97)', offset: .38 },
-                { transform: 'translate3d(0,-26px,0) scale(1.02,1)', offset: .5 },
-                { transform: 'translate3d(0,0,0) scale(1.08,.9)', offset: .8 },
-                { transform: 'translate3d(0,0,0) scale(1,1)' }
-            ], { duration: 520, easing: 'cubic-bezier(.3,1.2,.5,1)' });
-        }
-        step.classList.add('on');
-        if (multEl) multEl.textContent = 'x' + step.dataset.mult;
-        if (fillEl) fillEl.style.transform = 'scaleX(' + ((index + 1) / steps.length).toFixed(4) + ')';
-    }
-    function spawnParticles() {
-        if (!particles || reduce) return;
-        particles.innerHTML = '';
-        const spots = [[-66, -30], [-36, -50], [0, -58], [38, -48], [68, -26]];
-        spots.forEach((spot, i) => {
-            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-            svg.setAttribute('viewBox', '0 0 24 24');
-            svg.setAttribute('class', 'cri-particle');
-            svg.style.setProperty('--dx', spot[0] + 'px');
-            svg.style.setProperty('--dy', spot[1] + 'px');
-            svg.style.setProperty('--pd', (i * 34) + 'ms');
-            const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-            use.setAttribute('href', '#criStarSym');
-            svg.appendChild(use);
-            particles.appendChild(svg);
-            requestAnimationFrame(() => svg.classList.add('go'));
-        });
-    }
-    function flashCard() {
-        if (!card) return;
-        card.classList.remove('flash');
-        void card.offsetWidth;
-        card.classList.add('flash');
-    }
-    function startWithdraw() {
-        if (finished || withdrawState !== 'idle') return;
-        withdrawState = 'tapping';
-        if (withdrawBtn) withdrawBtn.classList.add('tap');
-        if (tapFx) tapFx.classList.add('go');
-        if (typeof haptic === 'function') haptic('light');
-        later(320, () => {
-            if (withdrawBtn) {
-                withdrawBtn.classList.remove('tap');
-                withdrawBtn.classList.add('loading');
-            }
-            if (typeof haptic === 'function') haptic('light');
-        });
-        later(760, completeWithdraw);
-    }
-    function completeWithdraw() {
-        if (finished || withdrawState === 'done') return;
-        withdrawState = 'done';
-        if (withdrawBtn) {
-            withdrawBtn.classList.remove('loading', 'tap');
-            withdrawBtn.classList.add('done');
-        }
-        if (tapFx) tapFx.classList.remove('go');
-        flashCard();
-        spawnParticles();
-        if (toast) toast.classList.add('show');
-        intro.classList.add('cri-notified');
-        if (typeof hapticNotify === 'function') hapticNotify('success');
-    }
-    function tryShowRecord() {
-        if (finished || recordShown || !trust3 || !recordText) return;
-        if (!recordPrepared) {
-            const list = typeof buildDeduplicatedTop === 'function' ? buildDeduplicatedTop(topWinsList) : topWinsList;
-            const first = Array.isArray(list) && list[0];
-            if (!first || !(Number(first.win) > 0)) return;
-            const name = String(first.username || '').replace(/^@+/, '').trim();
-            const safe = typeof escapeHtml === 'function' ? escapeHtml(name) : name;
-            const hasName = name && name.toLowerCase() !== 'игрок';
-            recordText.innerHTML = (hasName
-                ? 'Рекорд: <span class="cri-trusted-name">' + safe + '</span> — '
-                : 'Рекорд сезона — ') + '<b>+' + formatStars(first.win) + ' ⭐</b>';
-            recordPrepared = true;
-        }
-        if (recordWindowOpen) {
-            trust3.classList.add('show');
-            recordShown = true;
-        }
-    }
-    function finishIntro(manual) {
-        if (finished) return;
-        finished = true;
-        timers.forEach(clearTimeout);
-        timers.length = 0;
-        clearInterval(recordTimer);
-        cancelAnimationFrame(balanceRaf);
-        if (manual && progress) progress.classList.add('run');
-        intro.classList.add('is-out');
-        setTimeout(() => { if (intro.isConnected) intro.remove(); }, manual ? 320 : 520);
-    }
-
-    requestAnimationFrame(() => {
-        intro.classList.add('cri-ready');
-        placeStart();
-    });
-
-    later(650,  () => { if (balanceNum) balanceNum.textContent = '100'; });
-    later(900,  () => { jumpTo(0); countBalance(147, 420); });
-    later(1420, () => { jumpTo(1); countBalance(332, 430); });
-    later(1940, () => { jumpTo(2); countBalance(820, 440); });
-    later(2460, () => { jumpTo(3); countBalance(1000, 460); flashCard(); });
-    later(2060, () => { trust1?.classList.add('show'); });
-    later(2980, () => { withdrawWrap?.classList.add('show'); });
-    later(3520, () => { startWithdraw(); });
-    later(4700, () => { trust2?.classList.add('show'); });
-    later(5100, () => { recordWindowOpen = true; tryShowRecord(); });
-    later(5980, () => { progress?.classList.add('run'); });
-    later(6720, () => { finishIntro(false); });
-
-    recordTimer = setInterval(tryShowRecord, 260);
-    skipBtn?.addEventListener('click', () => finishIntro(true), { passive: true });
-    withdrawBtn?.addEventListener('click', (e) => { e.preventDefault(); startWithdraw(); });
-})();
 
 setInterval(fetchLiveWins, 2000);
 
