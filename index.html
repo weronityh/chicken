@@ -3156,6 +3156,8 @@
                         <div id="firstDepPreview" style="display:none;"></div>
                     </div>
 
+                    <div id="depositPromoBanner" style="display:none; background:#1a1f2c; border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:10px 12px; font-size:12px; color:#8b95a7;"></div>
+
                     <div class="fin-field-wrap">
                         <input type="number" class="fin-input" id="customDepositInput" value="100" min="100" max="500" inputmode="numeric" placeholder="Сумма от 100 до 500">
                         <button class="fin-inline-btn" id="depositSubmitBtn" type="button" onclick="document.getElementById('customDepositInput').blur(); buyStars(document.getElementById('customDepositInput').value)">Оплатить</button>
@@ -3187,6 +3189,8 @@
                             <div id="withdrawWagerFill" style="height:100%; width:0%; background:#8b46f6; border-radius:99px; transition:width 0.25s ease;"></div>
                         </div>
                     </div>
+
+                    <div id="withdrawDonationHint" style="display:none; background:#1a1f2c; border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:10px 12px; font-size:12px; color:#8b95a7;"></div>
 
                     <div class="fin-field-wrap">
                         <input type="number" class="fin-input" id="withdrawInput" min="250" step="1" inputmode="numeric" placeholder="Сумма, от 250">
@@ -3233,7 +3237,33 @@
                     <div class="bonus-card-title">Кэшбэк 10%</div>
                 </div>
                 <div class="bonus-card-desc">Раз в 24 часа возвращаем 10% от ваших проигрышей. Сумма начисляется автоматически — просто заходите в игру и забирайте.</div>
+                <div id="cashbackInfo" style="font-size:12px; color:#ffd04a; font-weight:700;"></div>
                 <button class="pack-btn" id="claimCashbackBtn">Забрать кэшбэк</button>
+            </div>
+
+            <div class="bonus-card">
+                <div class="bonus-card-header">
+                    <div class="bonus-card-icon">🎟️</div>
+                    <div class="bonus-card-title">Промокод</div>
+                </div>
+                <div class="bonus-card-desc">Введите промокод, чтобы получить звёзды или бонус к следующему пополнению.</div>
+                <div class="fin-field-wrap">
+                    <input id="promoCodeInput" class="fin-input" placeholder="Введите промокод" style="text-transform:uppercase;" autocomplete="off">
+                    <button class="fin-inline-btn" id="promoRedeemBtn" type="button">Активировать</button>
+                </div>
+            </div>
+
+            <div class="bonus-card">
+                <div class="bonus-card-header">
+                    <div class="bonus-card-icon">🎯</div>
+                    <div class="bonus-card-title" id="dailyQuestTitle">Ежедневный квест (+15 ⭐)</div>
+                </div>
+                <div class="bonus-card-desc" id="dailyQuestDesc">Сделайте ставок на 200 ⭐ за сегодня</div>
+                <div style="background:#0d1017; border-radius:99px; overflow:hidden; height:6px;">
+                    <div id="dailyQuestFill" style="height:100%; width:0%; background:#8b46f6; border-radius:99px; transition:width 0.25s ease;"></div>
+                </div>
+                <div id="dailyQuestProgressText" style="font-size:12px; color:#8b95a7; font-weight:700;">0 / 200 ★</div>
+                <button class="pack-btn" id="claimDailyQuestBtn" type="button">Забрать +15 ⭐</button>
             </div>
 
             <div class="bonus-card">
@@ -3368,11 +3398,53 @@
     <div class="modal-bg" id="adminModal">
         <div class="modal-card" style="max-width: 400px;">
             <div class="modal-title"><span>👑 Админ-панель</span><button class="close-x" onclick="closeModals()">✕</button></div>
-            <div id="adminStatsBox" style="font-size:13px; color:#d8ddf0; background:#151126; padding:10px; border-radius:10px; line-height:1.6;">Загрузка статистики...</div>
-            <input type="text" class="auto-select" id="admSearchInput" placeholder="Поиск игрока по имени или @username...">
-            <div style="font-size:12px; color:var(--muted);">Все игроки (нажмите на игрока):</div>
-            <div class="adm-users-list" id="adminUsersList">
-                <div class="top-row" style="justify-content:center; color:var(--muted);">Загрузка списка игроков...</div>
+            <div class="cashier-tabs" style="grid-template-columns:1fr 1fr; padding:0; background:transparent; border:none; margin:0;">
+                <button class="cashier-tab active" id="adminTabPlayersBtn" type="button">Игроки</button>
+                <button class="cashier-tab" id="adminTabPromosBtn" type="button">Промокоды</button>
+            </div>
+
+            <div id="adminPlayersTab" style="display:flex; flex-direction:column; gap:12px;">
+                <div id="adminStatsBox" style="font-size:13px; color:#d8ddf0; background:#151126; padding:10px; border-radius:10px; line-height:1.6;">Загрузка статистики...</div>
+                <input type="text" class="auto-select" id="admSearchInput" placeholder="Поиск игрока по имени или @username...">
+                <div style="font-size:12px; color:var(--muted);">Все игроки (нажмите на игрока):</div>
+                <div class="adm-users-list" id="adminUsersList">
+                    <div class="top-row" style="justify-content:center; color:var(--muted);">Загрузка списка игроков...</div>
+                </div>
+            </div>
+
+            <div id="adminPromosTab" style="display:none; flex-direction:column; gap:10px;">
+                <div class="bonus-card" style="background:#1a1f2c; border:1px solid rgba(255,255,255,0.06); margin:0;">
+                    <div class="bonus-card-title">Создать промокод</div>
+                    <div class="fin-field-wrap">
+                        <input id="admPromoCode" class="fin-input" placeholder="Код, например BONUS50" style="text-transform:uppercase;" autocomplete="off">
+                    </div>
+                    <select id="admPromoType" class="auto-select">
+                        <option value="stars">Звёзды на баланс (⭐)</option>
+                        <option value="deposit_pct">% к следующему депозиту</option>
+                    </select>
+                    <div class="fin-field-wrap">
+                        <input id="admPromoValue" class="fin-input" type="number" min="1" placeholder="Значение: кол-во ⭐ или %">
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <div>
+                            <div style="font-size:11px; color:#8b95a7; margin-bottom:4px;">Макс. активаций</div>
+                            <div class="fin-field-wrap">
+                                <input id="admPromoMaxUses" class="fin-input" type="number" min="1" value="50">
+                            </div>
+                        </div>
+                        <div>
+                            <div style="font-size:11px; color:#8b95a7; margin-bottom:4px;">Вейджер</div>
+                            <div class="fin-field-wrap">
+                                <input id="admPromoWager" class="fin-input" type="number" min="0" step="0.1" value="6">
+                            </div>
+                        </div>
+                    </div>
+                    <button class="adm-act-btn give" id="adminCreatePromoBtn" type="button">Создать промокод</button>
+                </div>
+                <div style="font-size:12px; color:var(--muted);">Созданные промокоды:</div>
+                <div class="adm-users-list" id="adminPromosList">
+                    <div class="top-row" style="justify-content:center; color:var(--muted);">Загрузка промокодов...</div>
+                </div>
             </div>
         </div>
     </div>
@@ -3447,6 +3519,9 @@ let refCount = 0, refEarned = 0;
 let topWinsList = [];
 let myWithdraws = [];
 let firstDepositBonusAvailable = false, userWagered = 0, userRequiredWager = 0;
+let userTotalDonated = 0, minDonatedToWithdraw = 0, pendingDepositPromoPct = 0, pendingDepositPromoCode = '';
+let dailyWagered = 0, dailyQuestTarget = 200, dailyQuestReward = 15, dailyQuestClaimed = false;
+let isAdminUser = false, adminPromosCache = [], adminPromoTab = 'players';
 function renderWithdrawHistory() {
     const box = document.getElementById('withdrawHistory');
     if (!box) return;
@@ -3591,29 +3666,73 @@ function updateCashbackTimer() {
 }
 setInterval(updateCashbackTimer, 1000);
 
+function getDepositBonusPct() {
+    return Math.max(firstDepositBonusAvailable ? 25 : 0, Number(pendingDepositPromoPct) || 0);
+}
+
+function updateFirstDepositPreview() {
+    const preview = document.getElementById('firstDepPreview');
+    const input = document.getElementById('customDepositInput');
+    if (!preview) return;
+    const pct = getDepositBonusPct();
+    if (!input || pct <= 0) {
+        preview.style.display = 'none';
+        return;
+    }
+    const amount = Math.floor(Number(input.value) || 0);
+    if (amount >= 100 && amount <= 500) {
+        const bonus = Math.floor(amount * pct / 100);
+        const total = amount + bonus;
+        preview.textContent = `Оплата ${amount} ⭐ → получите ${total} ⭐ (+${bonus} ⭐ бонус ${pct}%)`;
+        preview.style.display = 'block';
+    } else {
+        preview.style.display = 'none';
+    }
+}
+
 function updateFirstDepositUI() {
     const banner = document.getElementById('firstDepBanner');
-    const preview = document.getElementById('firstDepPreview');
     const card = document.getElementById('bonusFirstDepCard');
-    const input = document.getElementById('customDepositInput');
-    
+    const promoBanner = document.getElementById('depositPromoBanner');
+
     if (banner) banner.style.display = firstDepositBonusAvailable ? 'block' : 'none';
     if (card) card.style.display = firstDepositBonusAvailable ? 'block' : 'none';
-    
-    if (preview && input && firstDepositBonusAvailable) {
-        input.addEventListener('input', function onInput() {
-            const amount = Math.floor(Number(input.value) || 0);
-            if (amount >= 5 && amount <= 2500) {
-                const bonus = Math.floor(amount * 0.25);
-                const total = amount + bonus;
-                preview.textContent = `Оплата ${amount} ⭐ → получите ${total} ⭐ (+${bonus} ⭐ бонус)`;
-                preview.style.display = 'block';
-            } else {
-                preview.style.display = 'none';
-            }
-        }, { once: false });
-    } else if (preview) {
-        preview.style.display = 'none';
+
+    if (promoBanner) {
+        if (pendingDepositPromoPct > 0) {
+            promoBanner.innerHTML = `Промокод <b style="color:#fff;">${escapeHtml(pendingDepositPromoCode)}</b>: <b style="color:#3ee27a;">+${pendingDepositPromoPct}%</b> к этому пополнению`;
+            promoBanner.style.display = 'block';
+        } else {
+            promoBanner.style.display = 'none';
+            promoBanner.innerHTML = '';
+        }
+    }
+    updateFirstDepositPreview();
+}
+
+function updateDailyQuestUI() {
+    const title = document.getElementById('dailyQuestTitle');
+    const desc = document.getElementById('dailyQuestDesc');
+    const fill = document.getElementById('dailyQuestFill');
+    const progressText = document.getElementById('dailyQuestProgressText');
+    const btn = document.getElementById('claimDailyQuestBtn');
+    if (title) title.textContent = `Ежедневный квест (+${formatStars(dailyQuestReward)} ⭐)`;
+    if (desc) desc.textContent = `Сделайте ставок на ${formatStars(dailyQuestTarget)} ⭐ за сегодня`;
+    if (progressText) progressText.textContent = `${formatStars(dailyWagered)} / ${formatStars(dailyQuestTarget)} ★`;
+    if (fill) fill.style.width = `${Math.max(0, Math.min(100, dailyQuestTarget > 0 ? (dailyWagered / dailyQuestTarget) * 100 : 0)).toFixed(1)}%`;
+    if (!btn) return;
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    if (dailyQuestClaimed) {
+        btn.disabled = true;
+        btn.style.opacity = '0.5';
+        btn.textContent = 'Получено сегодня';
+    } else if (dailyWagered < dailyQuestTarget) {
+        btn.disabled = true;
+        btn.style.opacity = '0.5';
+        btn.textContent = `Осталось ${formatStars(dailyQuestTarget - dailyWagered)} ⭐`;
+    } else {
+        btn.textContent = `Забрать +${formatStars(dailyQuestReward)} ⭐`;
     }
 }
 
@@ -3805,7 +3924,12 @@ function processLiveQueue() {
     if (!el) return;
     const item = liveQueue.shift();
     liveShowing = true;
-    el.innerHTML = `<span>🐤</span><span>${escapeHtml(item.username)}</span><span style="color:#3ee27a; font-weight:800;">+${formatStars(item.win)}</span><span>⭐</span>`;
+    const liveName = escapeHtml(item.username);
+    if (item.bet !== undefined && item.bet !== null && item.mult !== undefined && item.mult !== null) {
+        el.innerHTML = `<span>🐤</span><span>${liveName}</span><span style="color:#8b95a7;"> • </span><span>${formatStars(item.bet)}→</span><span style="color:#3ee27a; font-weight:800;">+${formatStars(item.win)} ⭐</span><span style="color:#8b95a7; font-size:11px;">(x${Number(item.mult).toFixed(2)})</span>`;
+    } else {
+        el.innerHTML = `<span>🐤</span><span>${liveName}</span><span style="color:#3ee27a; font-weight:800;">+${formatStars(item.win)}</span><span>⭐</span>`;
+    }
     el.classList.add('show');
     clearTimeout(liveHideTimer);
     liveHideTimer = setTimeout(() => {
@@ -3933,12 +4057,22 @@ async function authUser() {
             nextCashbackAt = data.canCashback ? 0 : (data.nextCashbackAt || 0);
             cashbackAmountAvail = data.cashbackAmount || 0;
             updateCashbackTimer();
-            if (data.isAdmin) document.getElementById('adminOpenBtn').style.display = 'flex';
+            isAdminUser = !!data.isAdmin;
+            if (isAdminUser) document.getElementById('adminOpenBtn').style.display = 'flex';
             firstDepositBonusAvailable = !!data.firstDepositBonusAvailable;
             userWagered = Number(data.totalWagered) || 0;
             userRequiredWager = Number(data.requiredWager) || 0;
+            userTotalDonated = Number(data.totalDonated) || 0;
+            minDonatedToWithdraw = Number(data.minDonatedToWithdraw) || 0;
+            pendingDepositPromoPct = Number(data.pendingDepositPromoPct) || 0;
+            pendingDepositPromoCode = String(data.pendingDepositPromoCode || '');
+            dailyWagered = Number(data.dailyWagered) || 0;
+            dailyQuestTarget = Number(data.dailyQuestTarget) || 200;
+            dailyQuestReward = Number(data.dailyQuestReward) || 15;
+            dailyQuestClaimed = !!data.dailyQuestClaimed;
             updateFirstDepositUI();
             updateWithdrawWagerBox();
+            updateDailyQuestUI();
             if (firstDepositBonusAvailable) {
                 showFirstDepositPromo();
             }
@@ -4328,6 +4462,10 @@ async function startGame() {
         const data = await api('/api/game/start', { bet: currentBet, difficulty: currentDiff });
         if (!data.ok) { showBanner(data.error || 'Ошибка старта', 'lose'); autoRunning = false; updateActionButtons(); return; }
         updateBalanceUI(data.balance); currentGameId = data.gameId;
+        userWagered = Number(data.totalWagered ?? userWagered);
+        dailyWagered = Number(data.dailyWagered ?? dailyWagered);
+        updateDailyQuestUI();
+        updateWithdrawWagerBox();
         gameActive = true; currentStep = 0; lastOutcome = null;
         renderRoad(); setControlsDisabled(true);
         roadTrack.querySelector('.lane[data-step="1"]')?.classList.add('next-target');
@@ -4348,6 +4486,8 @@ async function makeStep() {
         if (data.lost) {
             gameActive = false; setControlsDisabled(false);
             allTimeLost = +(allTimeLost + currentBet).toFixed(2);
+            if (balance < 10) userRequiredWager = Math.min(userRequiredWager, userWagered);
+            updateWithdrawWagerBox();
             lastOutcome = 'lost'; sfxLoss(); hapticNotify('error');
             playLockedUntil = Date.now() + 1500; updateActionButtons();
             /* Проигрыш: 
@@ -4460,12 +4600,13 @@ async function buyStars(amount) {
         const data = await api('/api/create-invoice', { amount });
         if (!data.ok || !data.invoiceUrl) { showBanner(data.error || 'Ошибка инвойса', 'lose'); return; }
         const hadFirstDepBonus = firstDepositBonusAvailable;
+        const bonusPct = getDepositBonusPct();
         tg.openInvoice(data.invoiceUrl, async (status) => { 
             if (status === 'paid') { 
-                if (hadFirstDepBonus) {
-                    const bonus = Math.floor(amount * 0.25);
+                if (bonusPct > 0) {
+                    const bonus = Math.floor(amount * bonusPct / 100);
                     const total = amount + bonus;
-                    showBanner(`+${total} ⭐ (+${bonus} ⭐ бонус!)`, 'win');
+                    showBanner(`+${total} ⭐ (+${bonus} ⭐ бонус ${bonusPct}%)`, 'win');
                 } else {
                     showBanner(`+${amount} ⭐ зачислено!`, 'win');
                 }
@@ -4571,8 +4712,10 @@ async function loadAdminPanelData() {
             api('/api/admin/stats'),
             api('/api/admin/users').catch(() => ({ ok: false }))
         ]);
+        const netProfit = Number(st.netProfit) || 0;
+        const netColor = netProfit >= 0 ? '#3ee27a' : '#f87171';
         statsBox.innerHTML = st.ok
-            ? `👥 Игроков: <b>${st.usersCount}</b><br>💰 На балансах: <b>${formatStars(st.totalBalance)} ⭐</b><br>💳 Задоначено: <b>${formatStars(st.totalDonated)} ⭐</b>`
+            ? `👥 Игроков: <b>${st.usersCount}</b><br>💰 На балансах: <b>${formatStars(st.totalBalance)} ⭐</b><br>💳 Задоначено: <b>${formatStars(st.totalDonated)} ⭐</b><br>📤 Выведено: <b>${formatStars(st.totalWithdrawn || 0)} ⭐</b><br>📈 Чистый профит: <b style="color:${netColor};">${netProfit >= 0 ? '+' : ''}${formatStars(netProfit)} ⭐</b>`
             : (st.error || 'Ошибка доступа');
         if (us.ok && Array.isArray(us.users)) {
             adminUsersCache = us.users;
@@ -4585,6 +4728,117 @@ async function loadAdminPanelData() {
         usersBox.innerHTML = '<div class="top-row" style="justify-content:center; color:var(--muted);">Ошибка сети</div>';
     }
 }
+function switchAdminTab(tab) {
+    adminPromoTab = tab === 'promos' ? 'promos' : 'players';
+    const playersBtn = document.getElementById('adminTabPlayersBtn');
+    const promosBtn = document.getElementById('adminTabPromosBtn');
+    const playersTab = document.getElementById('adminPlayersTab');
+    const promosTab = document.getElementById('adminPromosTab');
+    if (playersBtn) playersBtn.classList.toggle('active', adminPromoTab === 'players');
+    if (promosBtn) promosBtn.classList.toggle('active', adminPromoTab === 'promos');
+    if (playersTab) playersTab.style.display = adminPromoTab === 'players' ? 'flex' : 'none';
+    if (promosTab) promosTab.style.display = adminPromoTab === 'promos' ? 'flex' : 'none';
+    if (adminPromoTab === 'promos' && isAdminUser) loadAdminPromos();
+}
+
+function renderAdminPromosList() {
+    const box = document.getElementById('adminPromosList');
+    if (!box) return;
+    if (!adminPromosCache.length) {
+        box.innerHTML = '<div class="top-row" style="justify-content:center; color:var(--muted);">Промокодов пока нет</div>';
+        return;
+    }
+    box.innerHTML = '';
+    adminPromosCache.forEach(p => {
+        const row = document.createElement('div');
+        row.className = 'adm-user-row';
+        const typeLabel = p.type === 'deposit_pct'
+            ? `+${formatStars(Number(p.value) || 0)}% к депо`
+            : `+${formatStars(Number(p.value) || 0)} ⭐`;
+        row.innerHTML = `
+            <span class="adm-u-info">
+                <div class="adm-u-name">${escapeHtml(p.code)}</div>
+                <div class="adm-u-sub">${typeLabel} • Использовано: ${formatStars(Number(p.usedCount) || 0)} / ${formatStars(Number(p.maxUses) || 0)} • Вейджер x${Number(p.wagerMult) || 0}</div>
+            </span>
+            <button type="button" class="fin-inline-btn ghost" style="height:32px; padding:0 10px; font-size:11px;">${p.active ? 'Откл' : 'Вкл'}</button>
+        `;
+        row.querySelector('button').onclick = async (e) => {
+            e.stopPropagation();
+            await toggleAdminPromo(p);
+        };
+        box.appendChild(row);
+    });
+}
+
+async function loadAdminPromos() {
+    const box = document.getElementById('adminPromosList');
+    if (!box || !isAdminUser || adminPromoTab !== 'promos') return;
+    box.innerHTML = '<div class="top-row" style="justify-content:center; color:var(--muted);">Загрузка промокодов...</div>';
+    try {
+        const res = await api('/api/admin/promos');
+        if (!res.ok) {
+            box.innerHTML = `<div class="top-row" style="justify-content:center; text-align:center; color:var(--muted);">${escapeHtml(res.error || 'Ошибка загрузки')}</div>`;
+            return;
+        }
+        adminPromosCache = Array.isArray(res.promos) ? res.promos : (Array.isArray(res.items) ? res.items : (Array.isArray(res) ? res : []));
+        renderAdminPromosList();
+    } catch (e) {
+        box.innerHTML = '<div class="top-row" style="justify-content:center; color:var(--muted);">Ошибка сети</div>';
+    }
+}
+
+async function createAdminPromo() {
+    if (!isAdminUser) { showBanner('Доступ запрещён', 'lose'); return; }
+    const codeInput = document.getElementById('admPromoCode');
+    const valueInput = document.getElementById('admPromoValue');
+    const maxUsesInput = document.getElementById('admPromoMaxUses');
+    const wagerInput = document.getElementById('admPromoWager');
+    const code = String(codeInput?.value || '').trim().toUpperCase();
+    const type = document.getElementById('admPromoType')?.value === 'deposit_pct' ? 'deposit_pct' : 'stars';
+    const value = Number(valueInput?.value) || 0;
+    const maxUses = Math.max(1, Math.floor(Number(maxUsesInput?.value) || 50));
+    const wagerMult = Math.max(0, Number(wagerInput?.value) || 0);
+    if (!code || value <= 0) { showBanner('Укажите код и значение', 'lose'); return; }
+    const btn = document.getElementById('adminCreatePromoBtn');
+    if (btn) btn.disabled = true;
+    try {
+        const res = await api('/api/admin/promo', { code, type, value, maxUses, wagerMult, active: true });
+        if (res.ok) {
+            showBanner('Промокод создан', 'win');
+            if (codeInput) codeInput.value = '';
+            if (valueInput) valueInput.value = '';
+            await loadAdminPromos();
+        } else {
+            showBanner(res.error || 'Ошибка создания', 'lose');
+        }
+    } catch (e) {
+        showBanner('Ошибка сети', 'lose');
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
+async function toggleAdminPromo(p) {
+    try {
+        const res = await api('/api/admin/promo', {
+            code: p.code,
+            type: p.type,
+            value: Number(p.value) || 0,
+            maxUses: Number(p.maxUses) || 0,
+            wagerMult: Number(p.wagerMult) || 0,
+            active: !p.active
+        });
+        if (res.ok) {
+            showBanner(p.active ? 'Промокод отключён' : 'Промокод включён', 'win');
+            await loadAdminPromos();
+        } else {
+            showBanner(res.error || 'Ошибка', 'lose');
+        }
+    } catch (e) {
+        showBanner('Ошибка сети', 'lose');
+    }
+}
+
 async function adminChangePlayerBalance(sign) {
     if (!selectedAdminPlayer) return;
     const raw = Math.abs(Number(document.getElementById('admPlayerAmount').value) || 0);
@@ -4718,10 +4972,14 @@ document.getElementById('menuTopBtn').onclick = () => {
         box.innerHTML = '<div class="top-row" style="justify-content:center; color:var(--muted);">Пока нет выигрышей</div>';
     } else {
         top.forEach((it, i) => {
-            const name = it.username ? `@${it.username}` : (it.firstName || `Игрок ${it.userId || ''}`);
+            const rawName = it.username ? String(it.username) : (it.firstName || `Игрок ${it.userId || ''}`);
+            const name = it.username ? (rawName.startsWith('@') ? rawName : `@${rawName}`) : rawName;
+            const multText = (it.mult !== undefined && it.mult !== null)
+                ? ` <span style="font-size:10px; color:#8b95a7;">(x${Number(it.mult).toFixed(2)})</span>`
+                : '';
             const row = document.createElement('div');
             row.className = 'top-row';
-            row.innerHTML = `<span>${i + 1}. ${escapeHtml(name)}</span><span style="color:#ffd04a;">${formatStars(it.win)} ⭐</span>`;
+            row.innerHTML = `<span>${i + 1}. ${escapeHtml(name)}</span><span style="color:#ffd04a;">${formatStars(it.win)} ⭐${multText}</span>`;
             box.appendChild(row);
         });
     }
@@ -4734,6 +4992,16 @@ function openCashierTab(tab) {
     switchCashierTab(tab);
 }
 function updateWithdrawWagerBox() {
+    const hint = document.getElementById('withdrawDonationHint');
+    if (hint) {
+        if (minDonatedToWithdraw > 0 && userTotalDonated < minDonatedToWithdraw) {
+            hint.innerHTML = `Для вывода нужно пополнение от <b style="color:#fff;">${formatStars(minDonatedToWithdraw)} ⭐</b> <span style="color:#8b95a7;">(сейчас внесено ${formatStars(userTotalDonated)} ⭐)</span>`;
+            hint.style.display = 'block';
+        } else {
+            hint.style.display = 'none';
+            hint.innerHTML = '';
+        }
+    }
     const box = document.getElementById('withdrawWagerBox');
     if (!box) return;
     if (userRequiredWager > 0 && userWagered < userRequiredWager) {
@@ -4757,6 +5025,7 @@ function switchCashierTab(tab) {
         const needBanner = document.getElementById('depositNeedBanner');
         if (needBanner) needBanner.style.display = 'none';
         document.getElementById('depositBalanceVal').textContent = formatStars(balance);
+        updateFirstDepositUI();
     } else if (tab === 'withdraw') {
         document.getElementById('withdrawBalanceVal').textContent = formatStars(balance);
         document.getElementById('withdrawInput').value = '';
@@ -4779,6 +5048,8 @@ document.getElementById('claimCashbackBtn').onclick = async () => {
     const res = await api('/api/bonus/cashback');
     if (res.ok) {
         updateBalanceUI(res.balance, true);
+        userRequiredWager = Number(res.requiredWager ?? userRequiredWager);
+        updateWithdrawWagerBox();
         nextCashbackAt = res.nextCashbackAt || (Date.now() + 24 * 60 * 60 * 1000);
         cashbackAmountAvail = 0;
         updateCashbackTimer();
@@ -4788,15 +5059,91 @@ document.getElementById('claimCashbackBtn').onclick = async () => {
         showBanner(res.error || 'Пока недоступно', 'lose');
     }
 };
+const promoCodeInput = document.getElementById('promoCodeInput');
+if (promoCodeInput) {
+    promoCodeInput.addEventListener('input', () => {
+        const pos = promoCodeInput.selectionStart;
+        promoCodeInput.value = promoCodeInput.value.toUpperCase();
+        try { promoCodeInput.setSelectionRange(pos, pos); } catch (e) {}
+    });
+    promoCodeInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.getElementById('promoRedeemBtn')?.click();
+    });
+}
+document.getElementById('promoRedeemBtn').onclick = async () => {
+    const input = document.getElementById('promoCodeInput');
+    const code = String(input?.value || '').trim().toUpperCase();
+    if (!code) { showBanner('Введите промокод', 'lose'); return; }
+    try {
+        const res = await api('/api/promo/redeem', { code });
+        if (!res.ok) { showBanner(res.error || 'Промокод не активирован', 'lose'); return; }
+        if (res.type === 'stars') {
+            updateBalanceUI(res.balance, true);
+            userRequiredWager = Number(res.requiredWager ?? userRequiredWager);
+            updateWithdrawWagerBox();
+            showBanner(`+${formatStars(res.amount)} ⭐ (вейджер x${res.wagerMult})`, 'win', 2600);
+        } else if (res.type === 'deposit_pct') {
+            pendingDepositPromoPct = Number(res.pct) || 0;
+            pendingDepositPromoCode = String(res.code || code);
+            updateFirstDepositUI();
+            showBanner(`Активирован +${res.pct}% к следующему депозиту!`, 'win', 2600);
+        } else {
+            showBanner('Промокод активирован!', 'win');
+        }
+        if (input) input.value = '';
+    } catch (e) {
+        showBanner('Ошибка сети', 'lose');
+    }
+};
+
+document.getElementById('claimDailyQuestBtn').onclick = async () => {
+    if (dailyQuestClaimed) return;
+    if (dailyWagered < dailyQuestTarget) { updateDailyQuestUI(); return; }
+    const btn = document.getElementById('claimDailyQuestBtn');
+    if (btn) btn.disabled = true;
+    try {
+        const res = await api('/api/bonus/daily-quest');
+        if (res.ok) {
+            if (res.balance !== undefined) updateBalanceUI(res.balance, true);
+            userRequiredWager = Number(res.requiredWager ?? userRequiredWager);
+            dailyQuestClaimed = true;
+            updateDailyQuestUI();
+            updateWithdrawWagerBox();
+            showBanner(`+${formatStars(res.reward ?? dailyQuestReward)} ⭐ за квест!`, 'win', 2600);
+        } else {
+            showBanner(res.error || 'Квест пока не выполнен', 'lose');
+            updateDailyQuestUI();
+        }
+    } catch (e) {
+        showBanner('Ошибка сети', 'lose');
+        updateDailyQuestUI();
+    }
+};
+
 document.getElementById('startAutoBtn').onclick = async () => {
     autoLeft = cfgAutoRounds; autoTarget = cfgAutoStep; autoRunning = true; closeModals();
     await startGame(); setTimeout(() => { if (gameActive && autoRunning) makeStep(); }, 350);
 };
 document.getElementById('adminOpenBtn').onclick = async () => {
     closeModals();
+    switchAdminTab('players');
     document.getElementById('adminModal').classList.add('open');
     await loadAdminPanelData();
 };
+document.getElementById('adminTabPlayersBtn').onclick = () => switchAdminTab('players');
+document.getElementById('adminTabPromosBtn').onclick = () => switchAdminTab('promos');
+document.getElementById('adminCreatePromoBtn').onclick = createAdminPromo;
+document.getElementById('admPromoType').addEventListener('change', (e) => {
+    const wager = document.getElementById('admPromoWager');
+    if (wager) wager.value = e.target.value === 'deposit_pct' ? '4' : '6';
+});
+const admPromoCodeInput = document.getElementById('admPromoCode');
+admPromoCodeInput.addEventListener('input', () => {
+    const pos = admPromoCodeInput.selectionStart;
+    admPromoCodeInput.value = admPromoCodeInput.value.toUpperCase();
+    try { admPromoCodeInput.setSelectionRange(pos, pos); } catch (e) {}
+});
+document.getElementById('customDepositInput')?.addEventListener('input', updateFirstDepositPreview);
 document.getElementById('admSearchInput').addEventListener('input', renderAdminUsersList);
 document.getElementById('admBackToListBtn').onclick = () => {
     closeModals();
@@ -4815,7 +5162,7 @@ document.addEventListener('keydown', (e) => { if (e.code === 'Escape') closeModa
 
 setInterval(fetchLiveWins, 2000);
 
-renderRoad(); updateActionButtons(); syncQuickBetHighlight(); authUser(); preloadFireFrames(); preloadWalkFrames();
+renderRoad(); updateActionButtons(); syncQuickBetHighlight(); updateDailyQuestUI(); authUser(); preloadFireFrames(); preloadWalkFrames();
 window.closeModals = closeModals; window.buyStars = buyStars; window.changeAutoRounds = changeAutoRounds;
 window.setAutoRounds = setAutoRounds; window.changeAutoStep = changeAutoStep; window.chickenAuth = authUser;
 window.copyReferralLink = copyReferralLink; window.shareReferral = shareReferral;
