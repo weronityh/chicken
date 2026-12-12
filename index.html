@@ -2480,6 +2480,366 @@
             clip-path: inset(-400px -400px -400px
                 calc((var(--chicken-w) - var(--arch-w) + 2 * (var(--arch-ring) + var(--arch-band))) / 2));
         }
+        /* ============================================================
+           CRYPTO DARK UI OVERRIDES — header / cashier / nav / menu
+           ============================================================ */
+        :root {
+            --cr-bg: #0d1017;
+            --cr-panel: #131722;
+            --cr-card: #1a1f2c;
+            --cr-hair: rgba(255, 255, 255, 0.06);
+            --cr-accent: #2563eb;
+            --cr-accent-soft: rgba(37, 99, 235, 0.14);
+            --cr-muted: #7d8798;
+        }
+
+        /* ---------- Header ---------- */
+        #chickenScreen .header {
+            padding:
+                calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px) + 8px)
+                12px 8px;
+            background: linear-gradient(180deg, #0d1017 0%, #0d1017 76%, rgba(13, 16, 23, 0) 100%);
+        }
+        .top-wallet-bar {
+            height: 56px;
+            border-radius: 16px;
+            padding: 0 8px 0 10px;
+            gap: 8px;
+            background: #131722;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+            contain: layout style;
+        }
+        .top-wallet-bar::after { display: none; }
+        .hdr-brand {
+            display: flex; align-items: center; gap: 7px;
+            flex-shrink: 0; min-width: 0;
+        }
+        .hdr-brand-mark {
+            width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px; line-height: 1;
+            background: linear-gradient(135deg, #2563eb, #1e3a8a);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        .hdr-brand-name {
+            font-size: 13px; font-weight: 800; letter-spacing: -0.2px;
+            color: #fff; white-space: nowrap;
+        }
+        .hdr-balance {
+            flex: 1 1 auto; min-width: 0; max-width: 220px;
+            height: 34px; padding: 0 11px; margin: 0 auto;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 999px;
+            background: #0d1017;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            color: #fff; cursor: pointer;
+            transition: border-color 0.15s ease, transform 0.1s ease;
+        }
+        .hdr-balance:active { transform: scale(0.97); border-color: rgba(37, 99, 235, 0.5); }
+        .wallet-bal-val {
+            display: flex; align-items: center; gap: 5px;
+            font-size: 15px; font-weight: 800; color: #fff; line-height: 1;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .wallet-bal-val .bal-star { width: 14px; height: 14px; flex-shrink: 0; }
+        .top-wallet-bar.bump .wallet-bal-val { animation: balanceBump 0.35s ease-out; }
+        .hdr-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+        .topup-pill-btn {
+            height: 34px; padding: 0 11px; border-radius: 10px;
+            border: 1px solid rgba(96, 165, 250, 0.5);
+            background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+            color: #fff; font-size: 12.5px; font-weight: 800; letter-spacing: 0.1px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            transition: transform 0.1s ease, filter 0.12s ease;
+        }
+        .topup-pill-btn:active { transform: scale(0.95); filter: brightness(1.06); }
+        .hdr-avatar {
+            width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+            padding: 0; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+            background: #1a1f2c;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #e5e7eb; font-size: 14px; font-weight: 800;
+            cursor: pointer; transition: transform 0.1s ease, border-color 0.15s ease;
+        }
+        .hdr-avatar:active { transform: scale(0.94); }
+        .hdr-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* ---------- Bottom navigation ---------- */
+        .cr-bottom-nav {
+            position: relative; z-index: 30; flex-shrink: 0;
+            margin: 0; width: 100%; max-width: none;
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            border-radius: 0;
+            background: #11141c;
+            border: none; border-top: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.32);
+            padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+            gap: 2px;
+        }
+        .cr-nav-item {
+            color: #6b7280; padding: 4px 2px;
+            font-size: 10px; font-weight: 700; gap: 3px;
+        }
+        .cr-nav-item:not(:last-child)::after { display: none; }
+        .cr-nav-ico { width: 24px; height: 24px; color: #8b95a7; transition: color 0.15s ease; }
+        .cr-nav-ico svg { width: 22px; height: 22px; }
+        .cr-nav-item.active { color: #60a5fa; }
+        .cr-nav-item.active .cr-nav-ico { color: #3b82f6; }
+        .cr-nav-item:active { transform: scale(0.94); color: #93c5fd; }
+        .home-indicator {
+            background: rgba(255, 255, 255, 0.22);
+            width: 120px; height: 4px; margin: 0 auto 6px;
+        }
+
+        /* ---------- Shared modal polish ---------- */
+        #chickenScreen .modal-bg { background: rgba(5, 8, 13, 0.78); }
+        #chickenScreen .modal-card {
+            background: #131722 !important;
+            border: 1px solid rgba(255, 255, 255, 0.06) !important;
+            border-radius: 20px;
+        }
+        .close-x {
+            border-radius: 50%;
+            border-color: rgba(255, 255, 255, 0.07);
+            background: #1a1f2c;
+            color: #8b95a7;
+        }
+
+        /* ---------- Cashier bottom sheet ---------- */
+        #cashierModal.modal-bg {
+            align-items: flex-end; justify-content: center;
+            padding: 0;
+            background: rgba(5, 8, 13, 0.72);
+            backdrop-filter: blur(4px);
+        }
+        #cashierModal .modal-card.cashier-sheet {
+            width: 100%; max-width: 100%;
+            max-height: 92vh; overflow: hidden;
+            padding: 10px 0 0 !important;
+            gap: 0 !important;
+            border-radius: 22px 22px 0 0;
+            background: #131722 !important;
+            border: none !important;
+            border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+            box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.6) !important;
+            display: flex; flex-direction: column;
+        }
+        .sheet-grab {
+            width: 42px; height: 4px; border-radius: 99px;
+            background: rgba(255, 255, 255, 0.18);
+            margin: 0 auto 8px; flex-shrink: 0;
+        }
+        .cashier-sheet .fin-head { padding: 0 18px 10px; flex-shrink: 0; }
+        .cashier-sheet .fin-title { font-size: 18px; }
+        .cashier-body {
+            flex: 1; min-height: 0; overflow-y: auto;
+            padding: 2px 18px 14px;
+            overscroll-behavior: contain;
+        }
+        .cashier-body .cashier-tab-content { gap: 10px; }
+        .cashier-sheet .fin-bal-box {
+            background: #1a1f2c;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+        }
+        .cashier-sheet .fin-bal-lbl { color: #8b95a7; }
+        .cashier-sheet .fin-field-wrap {
+            background: #0d1017;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 13px;
+        }
+        .cashier-sheet .fin-field-wrap:focus-within { border-color: rgba(37, 99, 235, 0.6); }
+        #cashierModal .fin-inline-btn {
+            background: linear-gradient(180deg, #3b82f6, #2563eb);
+            color: #fff;
+            border-radius: 9px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        }
+        #cashierModal .fin-inline-btn.ghost {
+            background: #1a1f2c;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #cbd5e1;
+            box-shadow: none;
+        }
+        #cashierModal .fin-preset {
+            background: #1a1f2c;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: #e5e7eb;
+        }
+        #cashierModal .fin-preset:active {
+            background: var(--cr-accent-soft);
+            border-color: rgba(37, 99, 235, 0.4);
+        }
+        #cashierModal .withdraw-error { color: #f87171; }
+        #cashierModal .withdraw-submit {
+            background: linear-gradient(180deg, #3b82f6, #2563eb);
+            color: #fff;
+            border-radius: 13px;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        }
+        #firstDepBanner {
+            background: linear-gradient(120deg, rgba(37, 99, 235, 0.18), rgba(19, 23, 34, 0.75)) !important;
+            border: 1px solid rgba(37, 99, 235, 0.35) !important;
+            border-radius: 14px !important;
+            padding: 12px 14px !important;
+            margin-bottom: 0 !important;
+        }
+        .firstdep-title {
+            font-size: 13px; font-weight: 800; color: #93c5fd; margin-bottom: 6px;
+        }
+        #firstDepPreview {
+            font-size: 12px; color: #dbeafe !important;
+            background: rgba(13, 16, 23, 0.7) !important;
+            border: 1px solid rgba(255, 255, 255, 0.07) !important;
+            border-radius: 9px !important;
+            padding: 8px 10px !important;
+        }
+        .cashier-history-title {
+            font-size: 13px; font-weight: 800; color: #e5e7eb;
+            padding: 2px 0 2px;
+        }
+        #withdrawHistory {
+            display: flex; flex-direction: column; gap: 8px;
+            max-height: none; overflow-y: visible;
+        }
+        #withdrawHistory .top-row {
+            background: #1a1f2c;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+        }
+        .cashier-tabs {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin: 0;
+            padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+            background: #0d1017;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            flex-shrink: 0;
+            order: 99;
+        }
+        .cashier-tab {
+            height: 44px; border-radius: 12px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #7d8798; font-size: 13px; font-weight: 700;
+            cursor: pointer; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+        .cashier-tab.active {
+            background: rgba(37, 99, 235, 0.14);
+            border-color: rgba(37, 99, 235, 0.4);
+            color: #60a5fa;
+        }
+        .cashier-tab:hover:not(.active) { background: #1a1f2c; color: #cbd5e1; }
+
+        /* ---------- Bonuses ---------- */
+        #topUpModal .modal-card.fin-card {
+            background: #131722 !important;
+            border-radius: 20px;
+        }
+        #topUpModal .bonus-card,
+        #topUpModal .ref-card {
+            background: #1a1f2c;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+        }
+        #topUpModal .fin-inline-btn,
+        #topUpModal .pack-btn,
+        #topUpModal .ref-btn.primary {
+            background: linear-gradient(180deg, #3b82f6, #2563eb);
+            border-color: rgba(96, 165, 250, 0.45);
+            color: #fff;
+        }
+        #topUpModal .ref-btn {
+            background: #131722;
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        /* ---------- Menu ---------- */
+        #menuModal .modal-card.menu-card {
+            max-width: 390px;
+            padding: 10px 16px calc(18px + env(safe-area-inset-bottom)) !important;
+            gap: 10px;
+            background: #131722 !important;
+            border-radius: 20px;
+        }
+        .menu-profile {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px; margin-top: 2px;
+            border-radius: 16px;
+            background: #1a1f2c;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .menu-avatar {
+            width: 46px; height: 46px; border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #1e40af);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            font-size: 18px;
+        }
+        .menu-profile-info { flex: 1; min-width: 0; }
+        .menu-name { font-size: 15px; font-weight: 800; }
+        .menu-profile-sub { font-size: 11px; color: #7d8798; margin-top: 2px; }
+        .menu-profile-bal {
+            flex-shrink: 0; padding: 6px 10px; border-radius: 999px;
+            background: #0d1017; border: 1px solid rgba(255, 255, 255, 0.07);
+            color: #fbbf24; font-size: 12.5px; font-weight: 800;
+            white-space: nowrap;
+        }
+        .menu-row {
+            background: #1a1f2c;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 12px 14px;
+            color: #e5e7eb;
+        }
+        .switch { background: #2a3140; }
+        .switch.on { background: #2563eb; }
+        .menu-divider { display: none; }
+        .menu-link {
+            background: #1a1f2c;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 13px 14px;
+            color: #e5e7eb;
+            font-size: 13.5px;
+        }
+        .menu-link:active { background: #222838; }
+        .support-card {
+            display: flex; flex-direction: column; gap: 6px;
+            margin-top: 2px; padding: 14px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.16), #1a1f2c 72%);
+            border: 1px solid rgba(37, 99, 235, 0.3);
+        }
+        .support-title { font-size: 14px; font-weight: 800; color: #fff; }
+        .support-desc { font-size: 11.5px; line-height: 1.45; color: #8b95a7; }
+        .support-cta {
+            margin-top: 4px;
+            height: 44px; border-radius: 12px; border: 1px solid rgba(96, 165, 250, 0.5);
+            background: linear-gradient(180deg, #3b82f6, #2563eb);
+            color: #fff; font-size: 13.5px; font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            transition: transform 0.1s ease, filter 0.12s ease;
+        }
+        .support-cta:active { transform: scale(0.97); filter: brightness(1.06); }
+
+        @media (max-width: 400px) {
+            .hdr-brand-name { font-size: 11.5px; }
+            .hdr-brand-mark { width: 26px; height: 26px; font-size: 14px; }
+            .topup-pill-btn { padding: 0 9px; font-size: 11.5px; }
+            .hdr-avatar { width: 32px; height: 32px; }
+            .hdr-balance { padding: 0 8px; }
+            .wallet-bal-val { font-size: 13.5px; }
+            #chickenScreen .header { padding-left: 8px; padding-right: 8px; }
+        }
+        @media (max-width: 350px) {
+            .hdr-brand-name { display: none; }
+        }
     </style>
 </head>
 <body>
@@ -2565,29 +2925,12 @@
     <div class="app">
         <header class="header">
             <div class="top-wallet-bar" id="topWalletBar">
-                <div class="wallet-ico" aria-hidden="true">
-                    <svg viewBox="0 0 36 36">
-                        <defs>
-                            <linearGradient id="walBody" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#c084fc"/>
-                                <stop offset="55%" stop-color="#9333ea"/>
-                                <stop offset="100%" stop-color="#6d28d9"/>
-                            </linearGradient>
-                            <linearGradient id="walFlap" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#e9d5ff"/>
-                                <stop offset="100%" stop-color="#a855f7"/>
-                            </linearGradient>
-                        </defs>
-                        <path d="M7 9.5 C7 7 9.2 5.5 11.8 5.5 H24.5 C26.4 5.5 28 7 28 8.8 V11 H9.5 C8.1 11 7 10.3 7 9.5 Z" fill="url(#walFlap)"/>
-                        <rect x="5" y="9.5" width="25" height="20" rx="5.5" fill="url(#walBody)" stroke="#e9d5ff" stroke-opacity="0.45" stroke-width="1"/>
-                        <path d="M21 16 H31 C31.8 16 32.5 16.7 32.5 17.5 V22.5 C32.5 23.3 31.8 24 31 24 H21 C18.8 24 17 22.2 17 20 C17 17.8 18.8 16 21 16 Z" fill="#c084fc" stroke="#f3e8ff" stroke-opacity="0.55" stroke-width="0.9"/>
-                        <circle cx="21.5" cy="20" r="2" fill="#2e1065"/>
-                    </svg>
+                <div class="hdr-brand">
+                    <span class="hdr-brand-mark" aria-hidden="true">🐔</span>
+                    <span class="hdr-brand-name">Chicken Road</span>
                 </div>
-                <div class="wallet-sep" aria-hidden="true"></div>
-                <div class="wallet-bal-info">
-                    <div class="wallet-bal-lbl">Баланс</div>
-                    <div class="wallet-bal-val">
+                <button class="hdr-balance" type="button" onclick="openCashierTab('deposit')" aria-label="Баланс">
+                    <span class="wallet-bal-val">
                         <span id="balanceVal">0</span>
                         <svg class="bal-star" viewBox="0 0 24 24" aria-hidden="true">
                             <defs>
@@ -2599,7 +2942,11 @@
                             </defs>
                             <path fill="url(#balStarG)" stroke="#fff4b8" stroke-width="0.6" stroke-linejoin="round" d="M12 2.4l2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 16.7 6.4 19.6l1.1-6.2L3 9l6.3-.9z"/>
                         </svg>
-                    </div>
+                    </span>
+                </button>
+                <div class="hdr-actions">
+                    <button class="topup-pill-btn" type="button" onclick="openCashierTab('deposit')">Пополнить</button>
+                    <button class="hdr-avatar" id="headerAvatar" type="button" onclick="document.getElementById('menuModal').classList.add('open')" aria-label="Профиль игрока">W</button>
                 </div>
             </div>
         </header>
@@ -2719,91 +3066,98 @@
 <nav class="cr-bottom-nav" aria-label="Навигация">
             <button class="cr-nav-item" id="navCashierBtn" type="button">
                 <span class="cr-nav-ico">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 5 13.4h5.2L10 21.5l8.2-11.2h-5.4z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="14" rx="3.5"/><path d="M2.5 10h19"/><path d="M16.5 14.5h2"/></svg>
                 </span>
                 <span>Касса</span>
             </button>
+            <button class="cr-nav-item active" id="navGameBtn" type="button">
+                <span class="cr-nav-ico">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.6l5.2 3.4L10 15.4z"/></svg>
+                </span>
+                <span>Игра</span>
+            </button>
             <button class="cr-nav-item" id="navBonusBtn" type="button">
                 <span class="cr-nav-ico">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6h-2.18c.11-.31.18-.65.18-1 0-1.66-1.34-3-3-3-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5v-7"/><path d="M2.5 7.5h19v4h-19z"/><path d="M12 7.5V21"/><path d="M12 7.5H8.2a2.7 2.7 0 1 1 0-5.4c2.9 0 3.8 5.4 3.8 5.4z"/><path d="M12 7.5h3.8a2.7 2.7 0 1 0 0-5.4C12.9 2.1 12 7.5 12 7.5z"/></svg>
                 </span>
                 <span>Бонусы</span>
             </button>
-            <button class="cr-nav-item" id="navSupportBtn" type="button">
-                <span class="cr-nav-ico">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                </span>
-                <span>Поддержка</span>
-            </button>
             <button class="cr-nav-item" id="menuBtn" type="button">
                 <span class="cr-nav-ico">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
                 </span>
-                <span>Настройки</span>
+                <span>Меню</span>
             </button>
         </nav>
         <div class="home-indicator" aria-hidden="true"></div>
     </div>
 
     <div class="modal-bg" id="cashierModal">
-        <div class="modal-card fin-card">
+        <div class="modal-card fin-card cashier-sheet">
+            <div class="sheet-grab" aria-hidden="true"></div>
             <div class="fin-head">
                 <div class="fin-title-wrap">
-                    <div class="fin-title">Касса</div>
+                    <div class="fin-title">Кошелёк</div>
                 </div>
                 <button class="close-x" onclick="closeModals()">✕</button>
             </div>
 
+            <div class="cashier-body">
+                <div class="cashier-tab-content" id="cashierDepositTab" role="tabpanel">
+                    <div class="fin-bal-box">
+                        <span class="fin-bal-lbl">Текущий баланс</span>
+                        <span class="fin-bal-val">
+                            <span id="depositBalanceVal">0</span>
+                            <svg viewBox="0 0 24 24"><path fill="#ffc836" d="M12 2.4l2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 16.7 6.4 19.6l1.1-6.2L3 9l6.3-.9z"/></svg>
+                        </span>
+                    </div>
+
+                    <div id="firstDepBanner" style="display:none;">
+                        <div class="firstdep-title">Бонус на первый депозит: +25% ⭐</div>
+                        <div id="firstDepPreview" style="display:none;"></div>
+                    </div>
+
+                    <div class="fin-field-wrap">
+                        <input type="number" class="fin-input" id="customDepositInput" value="100" min="100" max="500" inputmode="numeric" placeholder="Сумма от 100 до 500">
+                        <button class="fin-inline-btn" id="depositSubmitBtn" type="button" onclick="document.getElementById('customDepositInput').blur(); buyStars(document.getElementById('customDepositInput').value)">Оплатить</button>
+                    </div>
+
+                    <div class="fin-presets">
+                        <button class="fin-preset" type="button" onclick="buyStars(100)">100 ★</button>
+                        <button class="fin-preset" type="button" onclick="buyStars(200)">200 ★</button>
+                        <button class="fin-preset" type="button" onclick="buyStars(300)">300 ★</button>
+                        <button class="fin-preset" type="button" onclick="buyStars(500)">500 ★</button>
+                    </div>
+                </div>
+
+                <div class="cashier-tab-content" id="cashierWithdrawTab" role="tabpanel" style="display:none;">
+                    <div class="fin-bal-box">
+                        <span class="fin-bal-lbl">Доступно к выводу</span>
+                        <span class="fin-bal-val">
+                            <span id="withdrawBalanceVal">0</span>
+                            <svg viewBox="0 0 24 24"><path fill="#ffc836" d="M12 2.4l2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 16.7 6.4 19.6l1.1-6.2L3 9l6.3-.9z"/></svg>
+                        </span>
+                    </div>
+
+                    <div class="fin-field-wrap">
+                        <input type="number" class="fin-input" id="withdrawInput" min="250" step="1" inputmode="numeric" placeholder="Сумма, от 250">
+                        <button class="fin-inline-btn ghost" id="withdrawMaxBtn" type="button">Макс</button>
+                    </div>
+
+                    <div class="withdraw-error" id="withdrawError" aria-live="polite"></div>
+                    <button class="withdraw-submit" id="withdrawSubmitBtn" type="button">Создать заявку</button>
+                </div>
+
+                <div class="cashier-tab-content" id="cashierHistoryTab" role="tabpanel" style="display:none;">
+                    <div class="cashier-history-title">История выводов</div>
+                    <div id="withdrawHistory"></div>
+                </div>
+            </div>
+
             <div class="cashier-tabs" role="tablist">
-                <button class="cashier-tab active" role="tab" data-tab="deposit" onclick="switchCashierTab('deposit')">Пополнить ⭐</button>
-                <button class="cashier-tab" role="tab" data-tab="withdraw" onclick="switchCashierTab('withdraw')">Вывести ⭐</button>
-            </div>
-
-            <div class="cashier-tab-content" id="cashierDepositTab" role="tabpanel">
-                <div class="fin-bal-box">
-                    <span class="fin-bal-lbl">Текущий баланс</span>
-                    <span class="fin-bal-val">
-                        <span id="depositBalanceVal">0</span>
-                        <svg viewBox="0 0 24 24"><path fill="#ffc836" d="M12 2.4l2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 16.7 6.4 19.6l1.1-6.2L3 9l6.3-.9z"/></svg>
-                    </span>
-                </div>
-
-                <div id="firstDepBanner" style="display:none; background:linear-gradient(90deg,rgba(255,200,61,0.18),rgba(245,158,11,0.14)); border:1px solid rgba(255,208,74,0.4); border-radius:12px; padding:12px 14px; margin-bottom:8px;">
-                    <div style="font-size:13px; font-weight:800; color:#ffd04a; margin-bottom:6px;">Бонус на первый депозит: +25% ⭐ к сумме пополнения</div>
-                    <div id="firstDepPreview" style="display:none; font-size:12px; color:#e9e2ff; background:rgba(10,7,18,0.6); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px 10px;"></div>
-                </div>
-
-                <div class="fin-field-wrap">
-                    <input type="number" class="fin-input" id="customDepositInput" value="100" min="100" max="500" inputmode="numeric" placeholder="Сумма от 100 до 500">
-                    <button class="fin-inline-btn" type="button" onclick="document.getElementById('customDepositInput').blur(); buyStars(document.getElementById('customDepositInput').value)">Оплатить</button>
-                </div>
-
-                <div class="fin-presets">
-                    <button class="fin-preset" type="button" onclick="buyStars(100)">100 ★</button>
-                    <button class="fin-preset" type="button" onclick="buyStars(200)">200 ★</button>
-                    <button class="fin-preset" type="button" onclick="buyStars(300)">300 ★</button>
-                    <button class="fin-preset" type="button" onclick="buyStars(500)">500 ★</button>
-                </div>
-            </div>
-
-            <div class="cashier-tab-content" id="cashierWithdrawTab" role="tabpanel" style="display:none;">
-                <div class="fin-bal-box">
-                    <span class="fin-bal-lbl">Доступно к выводу</span>
-                    <span class="fin-bal-val">
-                        <span id="withdrawBalanceVal">0</span>
-                        <svg viewBox="0 0 24 24"><path fill="#ffc836" d="M12 2.4l2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 16.7 6.4 19.6l1.1-6.2L3 9l6.3-.9z"/></svg>
-                    </span>
-                </div>
-
-                <div class="fin-field-wrap">
-                    <input type="number" class="fin-input" id="withdrawInput" min="250" step="1" inputmode="numeric" placeholder="Сумма, от 250">
-                    <button class="fin-inline-btn ghost" id="withdrawMaxBtn" type="button">Макс</button>
-                </div>
-
-                <div class="withdraw-error" id="withdrawError" aria-live="polite"></div>
-                <button class="withdraw-submit" id="withdrawSubmitBtn" type="button">Создать заявку</button>
-
-                <div id="withdrawHistory" style="display:flex; flex-direction:column; gap:6px; max-height:140px; overflow-y:auto;"></div>
+                <button class="cashier-tab active" role="tab" data-tab="deposit" onclick="switchCashierTab('deposit')">Депозит</button>
+                <button class="cashier-tab" role="tab" data-tab="withdraw" onclick="switchCashierTab('withdraw')">Вывод</button>
+                <button class="cashier-tab" role="tab" data-tab="history" onclick="switchCashierTab('history')">История</button>
             </div>
         </div>
     </div>
@@ -2935,15 +3289,29 @@
 
     <div class="modal-bg" id="menuModal">
         <div class="modal-card menu-card">
-            <div class="menu-user">
-                <div class="menu-avatar" id="menuAvatar">W</div>
-                <div class="menu-name" id="menuUserName">Игрок</div>
+            <div class="fin-head">
+                <div class="fin-title-wrap"><div class="fin-title">Меню</div></div>
                 <button class="close-x" onclick="closeModals()">✕</button>
             </div>
-            <div class="menu-row"><span>🔊 Sound</span><button class="switch on" id="soundSwitch"></button></div>
-            <div class="menu-divider"></div>
-            <button class="menu-link" id="howToBtn">📄 Game rules</button>
-            <button class="menu-link" id="adminOpenBtn" style="display:none; color: var(--gold);">👑 Админка</button>
+
+            <div class="menu-profile">
+                <div class="menu-avatar" id="menuAvatar">W</div>
+                <div class="menu-profile-info">
+                    <div class="menu-name" id="menuUserName">Игрок</div>
+                    <div class="menu-profile-sub">Chicken Road</div>
+                </div>
+                <div class="menu-profile-bal"><span id="menuProfileBalance">0</span> ★</div>
+            </div>
+
+            <div class="menu-row"><span>🔊 Звук</span><button class="switch on" id="soundSwitch" aria-label="Звук"></button></div>
+            <button class="menu-link" id="howToBtn">📄 Правила игры</button>
+            <button class="menu-link" id="adminOpenBtn" style="display:none; color: #60a5fa;">👑 Админка</button>
+
+            <div class="support-card">
+                <div class="support-title">Поддержка 24/7</div>
+                <div class="support-desc">Возникли вопросы по депозиту, выводу или бонусам? Мы на связи круглосуточно.</div>
+                <button class="support-cta" id="navSupportBtn" type="button">Обратиться в поддержку</button>
+            </div>
         </div>
     </div>
 
@@ -3033,8 +3401,7 @@ function renderWithdrawHistory() {
     const box = document.getElementById('withdrawHistory');
     if (!box) return;
     if (!myWithdraws.length) { box.innerHTML = ''; return; }
-    box.innerHTML = `<div style="font-size:11.5px; color:var(--muted); margin-top:4px;">Мои заявки:</div>` +
-        myWithdraws.map(w => {
+    box.innerHTML = myWithdraws.map(w => {
             const st = w.status === 'done'
                 ? '<span style="color:#3ee27a;">✅ Выплачено</span>'
                 : '<span style="color:#ffd04a;">На рассмотрении</span>';
@@ -3226,6 +3593,8 @@ function setBalanceText(v) {
     const f = formatStars(v);
     if (balanceEl) balanceEl.textContent = f;
     if (depositBalanceEl) depositBalanceEl.textContent = f;
+    const menuBalEl = document.getElementById('menuProfileBalance');
+    if (menuBalEl) menuBalEl.textContent = f;
 }
 function updateBalanceUI(newBal, animate = false) {
     const prev = shownBalance;
@@ -4273,6 +4642,11 @@ if (tgUser) {
     const av = document.getElementById('menuAvatar');
     if (tgUser.photo_url) av.innerHTML = `<img src="${tgUser.photo_url}" alt="">`;
     else av.textContent = (tgUser.first_name || 'W')[0].toUpperCase();
+    const headerAv = document.getElementById('headerAvatar');
+    if (headerAv) {
+        if (tgUser.photo_url) headerAv.innerHTML = `<img src="${tgUser.photo_url}" alt="">`;
+        else headerAv.textContent = (tgUser.first_name || 'W')[0].toUpperCase();
+    }
 }
 updateReferralCard();
 document.getElementById('menuBtn').onclick = () => document.getElementById('menuModal').classList.add('open');
@@ -4284,19 +4658,25 @@ function openCashierTab(tab) {
     switchCashierTab(tab);
 }
 function switchCashierTab(tab) {
+    if (tab !== 'deposit' && tab !== 'withdraw' && tab !== 'history') tab = 'deposit';
     document.querySelectorAll('.cashier-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     document.getElementById('cashierDepositTab').style.display = tab === 'deposit' ? 'flex' : 'none';
     document.getElementById('cashierWithdrawTab').style.display = tab === 'withdraw' ? 'flex' : 'none';
+    const historyTab = document.getElementById('cashierHistoryTab');
+    if (historyTab) historyTab.style.display = tab === 'history' ? 'flex' : 'none';
     if (tab === 'deposit') {
         document.getElementById('depositBalanceVal').textContent = formatStars(balance);
-    } else {
+    } else if (tab === 'withdraw') {
         document.getElementById('withdrawBalanceVal').textContent = formatStars(balance);
         document.getElementById('withdrawInput').value = '';
         document.getElementById('withdrawError').textContent = '';
+    } else if (tab === 'history') {
+        renderWithdrawHistory();
     }
 }
 
 document.getElementById('navCashierBtn').onclick = () => openCashierTab('deposit');
+document.getElementById('navGameBtn').onclick = () => closeModals();
 document.getElementById('navBonusBtn').onclick = () => { closeModals(); updateCashbackTimer(); updateReferralCard(); document.getElementById('topUpModal').classList.add('open'); };
 document.getElementById('navSupportBtn').onclick = () => {
     if (tg?.openTelegramLink) tg.openTelegramLink('https://t.me/seregablatnou');
