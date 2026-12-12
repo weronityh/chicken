@@ -181,7 +181,6 @@
         .road-viewport {
             position: relative; z-index: 5; flex: 1; width: 100%; height: 100%;
             overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
-            -webkit-overflow-scrolling: touch;
         }
         .road-viewport::-webkit-scrollbar { display: none; }
         .road-track {
@@ -737,6 +736,13 @@
             object-position: bottom center;
             pointer-events: none;
         }
+        .chicken-actor.running .chicken-img { opacity: 0; }
+        .chicken-walk-frame {
+            position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+            object-fit: contain; object-position: bottom center;
+            pointer-events: none; opacity: 0;
+        }
+        .chicken-actor.running .chicken-walk-frame { opacity: 0; }
         /* приземление на плиту: короткое продавливание + пружинка */
         .chicken-actor.landing .chicken-body { animation: chickenLanding 0.32s cubic-bezier(0.2, 0.85, 0.3, 1) 1; }
         @keyframes chickenLanding {
@@ -2414,8 +2420,8 @@
         /* ---- курица: меньше, стоит на полу; на старте левый край режется аркой ---- */
         .chicken-actor {
             bottom: calc(var(--floor-h) - 8px);
-            clip-path: inset(-400px -400px -400px -400px);
-            transition: transform 0.32s linear, clip-path 0.18s ease;
+            clip-path: none;
+            transition: transform 0.32s linear;
         }
         .chicken-actor.at-start {
             clip-path: inset(-400px -400px -400px
@@ -2699,7 +2705,13 @@
                     <div class="chicken-actor at-start" id="chicken">
                         <div class="chicken-shadow" aria-hidden="true"></div>
                         <div class="chicken-body">
-                            <img class="chicken-img" src="chicken.png" alt="chicken">
+                            <img class="chicken-img" src="chicken.png" alt="chicken" decoding="sync">
+                            <img class="chicken-walk-frame" src="chicken_walk_1.png" alt="" draggable="false" decoding="sync" aria-hidden="true">
+                            <img class="chicken-walk-frame" src="chicken_walk_2.png" alt="" draggable="false" decoding="sync" aria-hidden="true">
+                            <img class="chicken-walk-frame" src="chicken_walk_3.png" alt="" draggable="false" decoding="sync" aria-hidden="true">
+                            <img class="chicken-walk-frame" src="chicken_walk_4.png" alt="" draggable="false" decoding="sync" aria-hidden="true">
+                            <img class="chicken-walk-frame" src="chicken_walk_5.png" alt="" draggable="false" decoding="sync" aria-hidden="true">
+                            <img class="chicken-walk-frame" src="chicken_walk_6.png" alt="" draggable="false" decoding="sync" aria-hidden="true">
                             <img class="chicken-heat" src="chicken.png" alt="" draggable="false">
                         </div>
                     </div>
@@ -3162,6 +3174,11 @@ function preloadWalkFrames() {
             };
             img.onerror = () => resolve();
         });
+    });
+    // Also decode the DOM walk frames
+    document.querySelectorAll('.chicken-walk-frame').forEach((img, i) => {
+        if (img.complete) img.decode?.().catch(() => {});
+        else img.onload = () => img.decode?.().catch(() => {});
     });
     return Promise.all(promises).then(() => { walkFramesReady = true; });
 }
@@ -3713,6 +3730,7 @@ function smoothScrollX(target, dur = 360) {
     _scrollRaf = requestAnimationFrame(tick);
 }
 function resetChicken() {
+    stopWalkAnim();
     clearTimeout(chicken._returnTimer); clearTimeout(chicken._spawnTimer); clearTimeout(chicken._celebrateTimer);
     clearTimeout(chicken._diveTimer); clearTimeout(chicken._landTimer); clearTimeout(chicken._jumpTimer);
     clearTimeout(chicken._sinkTimer); clearTimeout(chicken._sinkEndTimer);
@@ -3760,39 +3778,58 @@ function chickenLanding() {
     chicken.classList.add('landing');
     chicken._landTimer = setTimeout(() => chicken.classList.remove('landing'), 340);
 }
+function stopWalkAnim() {
+    cancelAnimationFrame(chicken._walkRaf);
+    clearTimeout(chicken._runTimer);
+    chicken.classList.remove('running');
+    const walkFrames = chicken.querySelectorAll('.chicken-walk-frame');
+    walkFrames.forEach(f => { f.style.opacity = '0'; });
+    const chickenImg = chicken.querySelector('.chicken-img');
+    if (chickenImg) chickenImg.style.opacity = '1';
+}
 function moveChickenToStep(step) {
     clearTimeout(chicken._sinkTimer);
     clearTimeout(chicken._sinkEndTimer);
-    if (chicken.classList.contains('running')) return;
+    stopWalkAnim();
+    chicken.style.transition = '';
     const lane = roadTrack.querySelector(`.lane[data-step="${step}"]`);
     const yOffset = (lane && lane.classList.contains('passed')) ? 5 : 0;
     const c = placeChicken(step, yOffset);
     chicken.classList.remove('landing'); void chicken.offsetWidth; chicken.classList.add('running');
     spawnDust(c);
     
-    // Walking animation with individual frames (6 frames @ 55ms = 330ms, matching CSS transition)
+    // Walking animation with individual frames using requestAnimationFrame (6 frames @ 55ms = 330ms)
+    const walkFrames = chicken.querySelectorAll('.chicken-walk-frame');
     const chickenImg = chicken.querySelector('.chicken-img');
-    if (chickenImg) {
-        chickenImg.style.display = 'block';
+    if (chickenImg && walkFrames.length === 6) {
+        chickenImg.style.opacity = '0';
         let frame = 0;
-        clearInterval(chickenImg._walkTimer);
-        chickenImg._walkTimer = setInterval(() => {
-            if (!chickenImg.isConnected || !chicken.classList.contains('running')) {
-                clearInterval(chickenImg._walkTimer);
-                return;
+        const startTime = performance.now();
+        const frameDuration = 55;
+        
+        function animateWalk(now) {
+            if (!chicken.classList.contains('running')) return;
+            const elapsed = now - startTime;
+            const targetFrame = Math.floor(elapsed / frameDuration) % 6;
+            if (targetFrame !== frame) {
+                walkFrames.forEach((f, i) => { f.style.opacity = i === targetFrame ? '1' : '0'; });
+                frame = targetFrame;
             }
-            const cached = walkFrameCache[frame];
-            chickenImg.src = (cached && cached.complete) ? cached.src : WALK_FRAMES[frame];
-            frame = (frame + 1) % WALK_FRAMES.length;
-        }, 55);
-        clearTimeout(chicken._runTimer);
+            if (elapsed < 330) {
+                chicken._walkRaf = requestAnimationFrame(animateWalk);
+            } else {
+                stopWalkAnim();
+            }
+        }
+        chicken._walkRaf = requestAnimationFrame(animateWalk);
+        
         chicken._runTimer = setTimeout(() => {
-            chicken.classList.remove('running');
-            clearInterval(chickenImg._walkTimer);
-            chickenImg.src = 'chicken.png';
+            stopWalkAnim();
         }, 330);
     } else {
-        clearTimeout(chicken._runTimer); chicken._runTimer = setTimeout(() => chicken.classList.remove('running'), 330);
+        chicken._runTimer = setTimeout(() => {
+            stopWalkAnim();
+        }, 330);
     }
     
     // Приземление: курица встаёт на плиту.
@@ -3984,6 +4021,7 @@ async function makeStep() {
                 clearTimeout(chicken._jumpTimer);
                 chicken._jumpTimer = setTimeout(() => {
                     if (!lane.isConnected) return;
+                    stopWalkAnim();
                     chicken.classList.remove('running', 'landing');
                     void chicken.offsetWidth;
                     chicken.classList.add('diving', 'burning');
@@ -4030,6 +4068,7 @@ async function cashOut() {
         handleLiveWinsPayload(data);
         sfxWin(); hapticNotify('success'); setControlsDisabled(false); updateActionButtons();
         winFx(data.win || 0);
+        stopWalkAnim();
         chicken.classList.remove('running', 'diving', 'landing', 'celebrating');
         void chicken.offsetWidth;
         chicken.classList.add('celebrating');
