@@ -3149,6 +3149,8 @@
                         </span>
                     </div>
 
+                    <div id="depositNeedBanner" style="display:none; background:#1a1f2c; border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:10px 12px; font-size:12px; color:#8b95a7;"></div>
+
                     <div id="firstDepBanner" style="display:none;">
                         <div class="firstdep-title">Бонус на первый депозит: +25% ⭐</div>
                         <div id="firstDepPreview" style="display:none;"></div>
@@ -3174,6 +3176,16 @@
                             <span id="withdrawBalanceVal">0</span>
                             <svg viewBox="0 0 24 24"><path fill="#ffc836" d="M12 2.4l2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 16.7 6.4 19.6l1.1-6.2L3 9l6.3-.9z"/></svg>
                         </span>
+                    </div>
+
+                    <div id="withdrawWagerBox" style="display:none; background:#1a1f2c; border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:10px 12px;">
+                        <div style="display:flex; justify-content:space-between; font-size:12px; color:#8b95a7;">
+                            <span>Отыгрыш</span>
+                            <b id="withdrawWagerText" style="color:#fff;">0 / 0 ★</b>
+                        </div>
+                        <div style="height:4px; margin-top:7px; background:#0d1017; border-radius:99px; overflow:hidden;">
+                            <div id="withdrawWagerFill" style="height:100%; width:0%; background:#8b46f6; border-radius:99px; transition:width 0.25s ease;"></div>
+                        </div>
                     </div>
 
                     <div class="fin-field-wrap">
@@ -3342,6 +3354,7 @@
 
             <div class="menu-row"><span>🔊 Звук</span><button class="switch on" id="soundSwitch" aria-label="Звук"></button></div>
             <button class="menu-link" id="howToBtn">📄 Правила игры</button>
+            <button class="menu-link" id="menuTopBtn">🏆 Топ выигрышей</button>
             <button class="menu-link" id="adminOpenBtn" style="display:none; color: #c084fc;">👑 Админка</button>
 
             <div class="support-card">
@@ -3925,6 +3938,7 @@ async function authUser() {
             userWagered = Number(data.totalWagered) || 0;
             userRequiredWager = Number(data.requiredWager) || 0;
             updateFirstDepositUI();
+            updateWithdrawWagerBox();
             if (firstDepositBonusAvailable) {
                 showFirstDepositPromo();
             }
@@ -3932,11 +3946,12 @@ async function authUser() {
     } catch (e) { console.error(e); }
 }
 
+let firstDepPromoOpened = false;
 function showFirstDepositPromo() {
-    if (sessionStorage.getItem('depPromoShown')) return;
+    if (firstDepPromoOpened) return;
     const intro = document.getElementById('crIntro');
     const openPromo = () => {
-        sessionStorage.setItem('depPromoShown', 'true');
+        firstDepPromoOpened = true;
         const promo = document.getElementById('firstDepPromoModal');
         if (promo) promo.classList.add('open');
     };
@@ -3954,12 +3969,7 @@ function showFirstDepositPromo() {
 
 function firstDepositPromoToDeposit() {
     closeModals();
-    const depositModal = document.getElementById('depositModal');
-    if (depositModal) {
-        depositModal.classList.add('open');
-        const depositBalanceEl = document.getElementById('depositBalanceVal');
-        if (depositBalanceEl) depositBalanceEl.textContent = formatStars(balance);
-    }
+    openCashierTab('deposit');
 }
 
 function triggerBetBump() {
@@ -4301,7 +4311,18 @@ async function startGame() {
     const rawBet = Math.floor(Number(betInput.value) || 0);
     if (rawBet < 10 || rawBet > 150) { showBanner('Ставка от 10 до 150 ⭐', 'lose'); autoRunning = false; updateActionButtons(); return; }
     currentBet = rawBet;
-    if (currentBet > balance) { showBanner('Недостаточно ⭐', 'lose'); autoRunning = false; updateActionButtons(); return; }
+    if (currentBet > balance) {
+        autoRunning = false; updateActionButtons();
+        openCashierTab('deposit');
+        const needBanner = document.getElementById('depositNeedBanner');
+        if (needBanner) {
+            needBanner.textContent = firstDepositBonusAvailable
+                ? 'Пополните баланс для игры (+25% к первому депозиту)'
+                : 'Пополните баланс, чтобы продолжить игру';
+            needBanner.style.display = 'block';
+        }
+        return;
+    }
     isBusy = true;
     try {
         const data = await api('/api/game/start', { bet: currentBet, difficulty: currentDiff });
@@ -4688,11 +4709,42 @@ if (tgUser) {
 updateReferralCard();
 document.getElementById('menuBtn').onclick = () => document.getElementById('menuModal').classList.add('open');
 document.getElementById('howToBtn').onclick = () => { closeModals(); document.getElementById('howModal').classList.add('open'); };
+document.getElementById('menuTopBtn').onclick = () => {
+    closeModals();
+    const box = document.getElementById('topListBox');
+    const top = buildDeduplicatedTop(topWinsList);
+    box.innerHTML = '';
+    if (!top.length) {
+        box.innerHTML = '<div class="top-row" style="justify-content:center; color:var(--muted);">Пока нет выигрышей</div>';
+    } else {
+        top.forEach((it, i) => {
+            const name = it.username ? `@${it.username}` : (it.firstName || `Игрок ${it.userId || ''}`);
+            const row = document.createElement('div');
+            row.className = 'top-row';
+            row.innerHTML = `<span>${i + 1}. ${escapeHtml(name)}</span><span style="color:#ffd04a;">${formatStars(it.win)} ⭐</span>`;
+            box.appendChild(row);
+        });
+    }
+    document.getElementById('topModal').classList.add('open');
+};
 
 function openCashierTab(tab) {
     closeModals();
     document.getElementById('cashierModal').classList.add('open');
     switchCashierTab(tab);
+}
+function updateWithdrawWagerBox() {
+    const box = document.getElementById('withdrawWagerBox');
+    if (!box) return;
+    if (userRequiredWager > 0 && userWagered < userRequiredWager) {
+        box.style.display = 'block';
+        const txt = document.getElementById('withdrawWagerText');
+        if (txt) txt.textContent = `${formatStars(userWagered)} / ${formatStars(userRequiredWager)} ★`;
+        const fill = document.getElementById('withdrawWagerFill');
+        if (fill) fill.style.width = `${Math.max(0, Math.min(100, (userWagered / userRequiredWager) * 100)).toFixed(1)}%`;
+    } else {
+        box.style.display = 'none';
+    }
 }
 function switchCashierTab(tab) {
     if (tab !== 'deposit' && tab !== 'withdraw' && tab !== 'history') tab = 'deposit';
@@ -4702,11 +4754,14 @@ function switchCashierTab(tab) {
     const historyTab = document.getElementById('cashierHistoryTab');
     if (historyTab) historyTab.style.display = tab === 'history' ? 'flex' : 'none';
     if (tab === 'deposit') {
+        const needBanner = document.getElementById('depositNeedBanner');
+        if (needBanner) needBanner.style.display = 'none';
         document.getElementById('depositBalanceVal').textContent = formatStars(balance);
     } else if (tab === 'withdraw') {
         document.getElementById('withdrawBalanceVal').textContent = formatStars(balance);
         document.getElementById('withdrawInput').value = '';
         document.getElementById('withdrawError').textContent = '';
+        updateWithdrawWagerBox();
     } else if (tab === 'history') {
         renderWithdrawHistory();
     }
