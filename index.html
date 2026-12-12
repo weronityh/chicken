@@ -3117,6 +3117,7 @@
             <button class="cr-nav-item" id="navBonusBtn" type="button">
                 <span class="cr-nav-ico">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5v-7"/><path d="M2.5 7.5h19v4h-19z"/><path d="M12 7.5V21"/><path d="M12 7.5H8.2a2.7 2.7 0 1 1 0-5.4c2.9 0 3.8 5.4 3.8 5.4z"/><path d="M12 7.5h3.8a2.7 2.7 0 1 0 0-5.4C12.9 2.1 12 7.5 12 7.5z"/></svg>
+                    <span class="cr-nav-dot" id="bonusNavDot" style="display:none;"></span>
                 </span>
                 <span>Бонусы</span>
             </button>
@@ -3233,61 +3234,99 @@
                 <button class="fin-inline-btn" type="button" onclick="closeModals(); openCashierTab('deposit')">+25% к депозиту</button>
             </div>
 
-            <div class="bonus-card">
-                <div class="bonus-card-header">
-                    <div class="bonus-card-icon">🎁</div>
-                    <div class="bonus-card-title">Кэшбэк 10%</div>
-                </div>
-                <div class="bonus-card-desc">Раз в 24 часа возвращаем 10% от ваших проигрышей. Сумма начисляется автоматически — просто заходите в игру и забирайте.</div>
-                <div id="cashbackInfo" style="font-size:12px; color:#ffd04a; font-weight:700;"></div>
-                <button class="pack-btn" id="claimCashbackBtn">Забрать кэшбэк</button>
+            <div class="menu-link" id="hubCashbackBtn" style="border-radius:14px; background:#1a1f2c; border:1px solid rgba(255,255,255,0.06);">
+                <span style="font-size:20px; flex-shrink:0;">🎁</span>
+                <span style="flex:1; font-size:14px; font-weight:700; color:#fff;">Кэшбэк 10%</span>
+                <span id="hubCashbackStatus" style="font-size:12px; font-weight:700; color:#8b95a7; white-space:nowrap;">0 ⭐</span>
             </div>
 
-            <div class="bonus-card">
-                <div class="bonus-card-header">
-                    <div class="bonus-card-icon">🎟️</div>
-                    <div class="bonus-card-title">Промокод</div>
-                </div>
-                <div class="bonus-card-desc">Введите промокод, чтобы получить звёзды или бонус к следующему пополнению.</div>
-                <div class="fin-field-wrap">
-                    <input id="promoCodeInput" class="fin-input" placeholder="Введите промокод" style="text-transform:uppercase;" autocomplete="off">
-                    <button class="fin-inline-btn" id="promoRedeemBtn" type="button">Активировать</button>
-                </div>
+            <div class="menu-link" id="hubQuestBtn" style="border-radius:14px; background:#1a1f2c; border:1px solid rgba(255,255,255,0.06);">
+                <span style="font-size:20px; flex-shrink:0;">🎯</span>
+                <span style="flex:1; font-size:14px; font-weight:700; color:#fff;">Ежедневный квест</span>
+                <span id="hubQuestStatus" style="font-size:12px; font-weight:700; color:#8b95a7; white-space:nowrap;">0 / 200 ⭐</span>
             </div>
 
-            <div class="bonus-card">
-                <div class="bonus-card-header">
-                    <div class="bonus-card-icon">🎯</div>
-                    <div class="bonus-card-title" id="dailyQuestTitle">Ежедневный квест (+15 ⭐)</div>
-                </div>
-                <div class="bonus-card-desc" id="dailyQuestDesc">Сделайте ставок на 200 ⭐ за сегодня</div>
-                <div style="background:#0d1017; border-radius:99px; overflow:hidden; height:6px;">
-                    <div id="dailyQuestFill" style="height:100%; width:0%; background:#8b46f6; border-radius:99px; transition:width 0.25s ease;"></div>
-                </div>
-                <div id="dailyQuestProgressText" style="font-size:12px; color:#8b95a7; font-weight:700;">0 / 200 ★</div>
-                <button class="pack-btn" id="claimDailyQuestBtn" type="button">Забрать +15 ⭐</button>
+            <div class="menu-link" id="hubPromoBtn" style="border-radius:14px; background:#1a1f2c; border:1px solid rgba(255,255,255,0.06);">
+                <span style="font-size:20px; flex-shrink:0;">🎟️</span>
+                <span style="flex:1; font-size:14px; font-weight:700; color:#fff;">Промокод</span>
+                <span id="hubPromoStatus" style="font-size:12px; font-weight:700; color:#8b95a7; white-space:nowrap;">Ввести код</span>
             </div>
 
-            <div class="bonus-card">
-                <div class="bonus-card-header">
-                    <div class="bonus-card-icon">👥</div>
-                    <div class="bonus-card-title">Реферальная программа 5%</div>
-                </div>
-                <div class="bonus-card-desc">Приглашайте друзей по вашей ссылке и получайте 5% от каждого их пополнения навсегда. Заработок неограничен.</div>
-                <button class="fin-inline-btn" type="button" onclick="shareReferral()">Пригласить друга</button>
+            <div class="menu-link" id="hubRefBtn" style="border-radius:14px; background:#1a1f2c; border:1px solid rgba(255,255,255,0.06);">
+                <span style="font-size:20px; flex-shrink:0;">👥</span>
+                <span style="flex:1; font-size:14px; font-weight:700; color:#fff;">Друзья (5%)</span>
+                <span id="hubRefStatus" style="font-size:12px; font-weight:700; color:#8b95a7; white-space:nowrap;">0 • 0 ⭐</span>
             </div>
+        </div>
+    </div>
 
-            <div class="bonus-card ref-card">
-                <div class="bonus-card-header">
-                    <div class="bonus-card-icon">🔗</div>
-                    <div class="bonus-card-title">Ваша реферальная ссылка</div>
+    <div class="modal-bg" id="bonusCashbackModal">
+        <div class="modal-card fin-card" style="max-width:390px;">
+            <div class="modal-title">
+                <button class="adm-back-btn" type="button" onclick="closeBonusModals(); openBonusesHub()">← Бонусы</button>
+                <span class="fin-title">Кэшбэк 10%</span>
+                <button class="close-x" onclick="closeModals()">✕</button>
+            </div>
+            <div style="font-size:12px; color:#8b95a7; line-height:1.5; margin-bottom:10px;">Возвращаем 10% от чистого минуса раз в 24 часа. Для вывода кэшбэк нужно отыграть (вейджер x2).</div>
+            <div id="cashbackInfo" style="font-size:16px; color:#ffd04a; font-weight:800; margin-bottom:10px;"></div>
+            <button class="pack-btn" id="claimCashbackBtn" type="button">Забрать кэшбэк</button>
+        </div>
+    </div>
+
+    <div class="modal-bg" id="bonusQuestModal">
+        <div class="modal-card fin-card" style="max-width:390px;">
+            <div class="modal-title">
+                <button class="adm-back-btn" type="button" onclick="closeBonusModals(); openBonusesHub()">← Бонусы</button>
+                <span class="fin-title">Ежедневный квест</span>
+                <button class="close-x" onclick="closeModals()">✕</button>
+            </div>
+            <div style="font-size:12px; color:#8b95a7; line-height:1.5; margin-bottom:10px;">Сделайте любых ставок суммарно на 200 ⭐ за день (UTC) и заберите +15 ⭐. Вейджер на награду x3.</div>
+            <div style="background:#0d1017; border-radius:99px; overflow:hidden; height:8px; margin-bottom:6px;">
+                <div id="dailyQuestFill" style="height:100%; width:0%; background:#8b46f6; border-radius:99px; transition:width 0.25s ease;"></div>
+            </div>
+            <div id="dailyQuestProgressText" style="font-size:12px; color:#8b95a7; font-weight:700; margin-bottom:10px;">0 / 200 ★</div>
+            <button class="pack-btn" id="claimDailyQuestBtn" type="button">Забрать +15 ⭐</button>
+        </div>
+    </div>
+
+    <div class="modal-bg" id="bonusPromoModal">
+        <div class="modal-card fin-card" style="max-width:390px;">
+            <div class="modal-title">
+                <button class="adm-back-btn" type="button" onclick="closeBonusModals(); openBonusesHub()">← Бонусы</button>
+                <span class="fin-title">Промокод</span>
+                <button class="close-x" onclick="closeModals()">✕</button>
+            </div>
+            <div id="bonusPromoActiveBanner" style="display:none; background:#1a1f2c; border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:10px 12px; font-size:12px; color:#8b95a7; margin-bottom:10px;"></div>
+            <div class="fin-field-wrap">
+                <input id="promoCodeInput" class="fin-input" placeholder="Введите промокод" style="text-transform:uppercase;" autocomplete="off">
+                <button class="fin-inline-btn" id="promoRedeemBtn" type="button" style="width:auto; margin-top:0; margin-right:4px;">Активировать</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-bg" id="bonusRefModal">
+        <div class="modal-card fin-card" style="max-width:390px;">
+            <div class="modal-title">
+                <button class="adm-back-btn" type="button" onclick="closeBonusModals(); openBonusesHub()">← Бонусы</button>
+                <span class="fin-title">Друзья (5%)</span>
+                <button class="close-x" onclick="closeModals()">✕</button>
+            </div>
+            <div class="bonus-card" style="background:#1a1f2c; border:1px solid rgba(255,255,255,0.06); margin:0;">
+                <div style="font-size:12px; color:#8b95a7; line-height:1.5; margin-bottom:12px;">Приглашайте друзей и получайте 5% от каждого их пополнения навсегда. Заработок неограничен.</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+                    <div style="background:#0d1017; border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:10px;">
+                        <div style="font-size:10.5px; color:#8b95a7;">Друзей</div>
+                        <div style="font-size:16px; font-weight:800; color:#fff;"><b id="refCount">0</b></div>
+                    </div>
+                    <div style="background:#0d1017; border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:10px;">
+                        <div style="font-size:10.5px; color:#8b95a7;">Заработано</div>
+                        <div style="font-size:16px; font-weight:800; color:#3ee27a;"><b id="refEarned">0 ⭐</b></div>
+                    </div>
                 </div>
-                <div class="ref-stats">
-                    <div class="ref-stat"><small>Друзей:</small><b id="refCount">0</b></div>
-                    <div class="ref-stat"><small>Заработано:</small><b class="ref-green" id="refEarned">0 ⭐</b></div>
+                <div class="fin-field-wrap" style="margin-bottom:10px;">
+                    <input id="refLinkText" class="fin-input" readonly style="cursor:default;" value="https://t.me/ChickenRoadStar_bot">
                 </div>
-                <div class="ref-link" id="refLinkText">https://t.me/ChickenRoadStar_bot</div>
-                <div class="ref-actions">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
                     <button class="ref-btn" id="copyRefBtn" type="button" onclick="copyReferralLink()">Скопировать ссылку</button>
                     <button class="ref-btn primary" id="shareRefBtn" type="button" onclick="shareReferral()">Поделиться</button>
                 </div>
@@ -3650,8 +3689,11 @@ function playFireFrames(lane) {
 function updateCashbackTimer() {
     const cbInfo = document.getElementById('cashbackInfo');
     const cbBtn = document.getElementById('claimCashbackBtn');
+    const hubStatus = document.getElementById('hubCashbackStatus');
+    const bonusDot = document.getElementById('bonusNavDot');
     if (!cbInfo || !cbBtn) return;
     const diff = nextCashbackAt - Date.now();
+    const canClaim = diff <= 0 && cashbackAmountAvail > 0;
     if (diff > 0) {
         const h = Math.floor(diff / 3600000);
         const m = Math.floor((diff % 3600000) / 60000);
@@ -3660,10 +3702,25 @@ function updateCashbackTimer() {
         cbInfo.textContent = `Забрать через: ${pad(h)}ч ${pad(m)}м ${pad(s)}с`;
         cbBtn.disabled = true;
         cbBtn.style.opacity = '0.5';
+        if (hubStatus) hubStatus.textContent = `через ${pad(h)}ч ${pad(m)}м`;
+        if (hubStatus) hubStatus.style.color = '#8b95a7';
     } else {
         cbInfo.textContent = `Доступно: ${cashbackAmountAvail} ⭐`;
         cbBtn.disabled = cashbackAmountAvail <= 0;
         cbBtn.style.opacity = cashbackAmountAvail <= 0 ? '0.5' : '1';
+        if (hubStatus) {
+            if (cashbackAmountAvail > 0) {
+                hubStatus.textContent = `+${formatStars(cashbackAmountAvail)} ⭐`;
+                hubStatus.style.color = '#3ee27a';
+            } else {
+                hubStatus.textContent = '0 ⭐';
+                hubStatus.style.color = '#8b95a7';
+            }
+        }
+    }
+    if (bonusDot) {
+        const questReady = dailyWagered >= dailyQuestTarget && !dailyQuestClaimed;
+        bonusDot.style.display = (canClaim || questReady) ? 'block' : 'none';
     }
 }
 setInterval(updateCashbackTimer, 1000);
@@ -3696,6 +3753,8 @@ function updateFirstDepositUI() {
     const banner = document.getElementById('firstDepBanner');
     const card = document.getElementById('bonusFirstDepCard');
     const promoBanner = document.getElementById('depositPromoBanner');
+    const hubPromoStatus = document.getElementById('hubPromoStatus');
+    const bonusPromoActiveBanner = document.getElementById('bonusPromoActiveBanner');
 
     if (banner) banner.style.display = firstDepositBonusAvailable ? 'block' : 'none';
     if (card) card.style.display = firstDepositBonusAvailable ? 'block' : 'none';
@@ -3709,6 +3768,26 @@ function updateFirstDepositUI() {
             promoBanner.innerHTML = '';
         }
     }
+
+    if (hubPromoStatus) {
+        if (pendingDepositPromoPct > 0) {
+            hubPromoStatus.textContent = `+${pendingDepositPromoPct}% к депозиту`;
+            hubPromoStatus.style.color = '#3ee27a';
+        } else {
+            hubPromoStatus.textContent = 'Ввести код';
+            hubPromoStatus.style.color = '#8b95a7';
+        }
+    }
+
+    if (bonusPromoActiveBanner) {
+        if (pendingDepositPromoPct > 0) {
+            bonusPromoActiveBanner.innerHTML = `Активен промокод <b style="color:#fff;">${escapeHtml(pendingDepositPromoCode)}</b>: <b style="color:#3ee27a;">+${pendingDepositPromoPct}%</b> к следующему пополнению <button class="fin-inline-btn" style="width:auto; margin-top:0; margin-left:8px; padding:0 10px; font-size:11px;" onclick="closeBonusModals(); openCashierTab('deposit')">Пополнить →</button>`;
+            bonusPromoActiveBanner.style.display = 'block';
+        } else {
+            bonusPromoActiveBanner.style.display = 'none';
+            bonusPromoActiveBanner.innerHTML = '';
+        }
+    }
     updateFirstDepositPreview();
 }
 
@@ -3718,6 +3797,9 @@ function updateDailyQuestUI() {
     const fill = document.getElementById('dailyQuestFill');
     const progressText = document.getElementById('dailyQuestProgressText');
     const btn = document.getElementById('claimDailyQuestBtn');
+    const hubStatus = document.getElementById('hubQuestStatus');
+    const bonusDot = document.getElementById('bonusNavDot');
+    const ready = dailyWagered >= dailyQuestTarget && !dailyQuestClaimed;
     if (title) title.textContent = `Ежедневный квест (+${formatStars(dailyQuestReward)} ⭐)`;
     if (desc) desc.textContent = `Сделайте ставок на ${formatStars(dailyQuestTarget)} ⭐ за сегодня`;
     if (progressText) progressText.textContent = `${formatStars(dailyWagered)} / ${formatStars(dailyQuestTarget)} ★`;
@@ -3735,6 +3817,22 @@ function updateDailyQuestUI() {
         btn.textContent = `Осталось ${formatStars(dailyQuestTarget - dailyWagered)} ⭐`;
     } else {
         btn.textContent = `Забрать +${formatStars(dailyQuestReward)} ⭐`;
+    }
+    if (hubStatus) {
+        if (dailyQuestClaimed) {
+            hubStatus.textContent = 'Получено';
+            hubStatus.style.color = '#8b95a7';
+        } else if (ready) {
+            hubStatus.textContent = `Забрать +${formatStars(dailyQuestReward)} ⭐`;
+            hubStatus.style.color = '#3ee27a';
+        } else {
+            hubStatus.textContent = `${formatStars(dailyWagered)} / ${formatStars(dailyQuestTarget)} ⭐`;
+            hubStatus.style.color = '#8b95a7';
+        }
+    }
+    if (bonusDot) {
+        const cashbackReady = nextCashbackAt <= Date.now() && cashbackAmountAvail > 0;
+        bonusDot.style.display = (ready || cashbackReady) ? 'block' : 'none';
     }
 }
 
@@ -3992,9 +4090,11 @@ function updateReferralCard() {
     const countEl = document.getElementById('refCount');
     const earnedEl = document.getElementById('refEarned');
     const linkEl = document.getElementById('refLinkText');
+    const hubRefStatus = document.getElementById('hubRefStatus');
     if (countEl) countEl.textContent = String(refCount);
     if (earnedEl) earnedEl.textContent = `${formatStars(refEarned)} ⭐`;
     if (linkEl) linkEl.textContent = getReferralLink();
+    if (hubRefStatus) hubRefStatus.textContent = `${refCount} • ${formatStars(refEarned)} ⭐`;
 }
 async function copyReferralLink() {
     const link = getReferralLink();
@@ -5040,7 +5140,7 @@ function switchCashierTab(tab) {
 
 document.getElementById('navCashierBtn').onclick = () => openCashierTab('deposit');
 document.getElementById('navGameBtn').onclick = () => closeModals();
-document.getElementById('navBonusBtn').onclick = () => { closeModals(); updateCashbackTimer(); updateReferralCard(); document.getElementById('topUpModal').classList.add('open'); };
+document.getElementById('navBonusBtn').onclick = () => { closeModals(); openBonusesHub(); };
 document.getElementById('navSupportBtn').onclick = () => {
     if (tg?.openTelegramLink) tg.openTelegramLink('https://t.me/seregablatnou');
     else window.open('https://t.me/seregablatnou', '_blank');
@@ -5061,17 +5161,6 @@ document.getElementById('claimCashbackBtn').onclick = async () => {
         showBanner(res.error || 'Пока недоступно', 'lose');
     }
 };
-const promoCodeInput = document.getElementById('promoCodeInput');
-if (promoCodeInput) {
-    promoCodeInput.addEventListener('input', () => {
-        const pos = promoCodeInput.selectionStart;
-        promoCodeInput.value = promoCodeInput.value.toUpperCase();
-        try { promoCodeInput.setSelectionRange(pos, pos); } catch (e) {}
-    });
-    promoCodeInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') document.getElementById('promoRedeemBtn')?.click();
-    });
-}
 document.getElementById('promoRedeemBtn').onclick = async () => {
     const input = document.getElementById('promoCodeInput');
     const code = String(input?.value || '').trim().toUpperCase();
@@ -5157,6 +5246,56 @@ chickenRoot.querySelectorAll('.adm-q').forEach(btn => {
 });
 document.getElementById('admPlayerGiveBtn').onclick = () => adminChangePlayerBalance(1);
 document.getElementById('admPlayerTakeBtn').onclick = () => adminChangePlayerBalance(-1);
+
+function closeBonusModals() {
+    document.getElementById('bonusCashbackModal')?.classList.remove('open');
+    document.getElementById('bonusQuestModal')?.classList.remove('open');
+    document.getElementById('bonusPromoModal')?.classList.remove('open');
+    document.getElementById('bonusRefModal')?.classList.remove('open');
+}
+
+function openBonusesHub() {
+    closeBonusModals();
+    updateCashbackTimer();
+    updateDailyQuestUI();
+    updateFirstDepositUI();
+    updateReferralCard();
+    document.getElementById('topUpModal').classList.add('open');
+}
+
+document.getElementById('hubCashbackBtn')?.addEventListener('click', () => {
+    closeBonusModals();
+    updateCashbackTimer();
+    document.getElementById('bonusCashbackModal').classList.add('open');
+});
+document.getElementById('hubQuestBtn')?.addEventListener('click', () => {
+    closeBonusModals();
+    updateDailyQuestUI();
+    document.getElementById('bonusQuestModal').classList.add('open');
+});
+document.getElementById('hubPromoBtn')?.addEventListener('click', () => {
+    closeBonusModals();
+    updateFirstDepositUI();
+    document.getElementById('bonusPromoModal').classList.add('open');
+});
+document.getElementById('hubRefBtn')?.addEventListener('click', () => {
+    closeBonusModals();
+    updateReferralCard();
+    document.getElementById('bonusRefModal').classList.add('open');
+});
+
+// Promo code input in bonusPromoModal
+const promoCodeInput2 = document.getElementById('promoCodeInput');
+if (promoCodeInput2) {
+    promoCodeInput2.addEventListener('input', () => {
+        const pos = promoCodeInput2.selectionStart;
+        promoCodeInput2.value = promoCodeInput2.value.toUpperCase();
+        try { promoCodeInput2.setSelectionRange(pos, pos); } catch (e) {}
+    });
+    promoCodeInput2.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.getElementById('promoRedeemBtn')?.click();
+    });
+}
 
 function closeModals() { chickenRoot.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open')); diffBox.classList.remove('open'); }
 chickenRoot.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click', (e) => { if (e.target === m) closeModals(); }));
