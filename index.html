@@ -2497,14 +2497,14 @@
         #chickenScreen .header {
             padding:
                 calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px) + 8px)
-                12px 8px;
+                8px 8px;
             background: linear-gradient(180deg, #0d1017 0%, #0d1017 76%, rgba(13, 16, 23, 0) 100%);
         }
         .top-wallet-bar {
             height: 56px;
             border-radius: 16px;
-            padding: 0 8px 0 10px;
-            gap: 8px;
+            padding: 0 8px;
+            gap: 6px;
             background: #131722;
             border: 1px solid rgba(255, 255, 255, 0.06);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
@@ -2514,7 +2514,7 @@
         .top-wallet-bar::after { display: none; }
         .hdr-brand {
             display: flex; align-items: center; gap: 7px;
-            flex-shrink: 0; min-width: 0;
+            flex: 1 1 auto; min-width: 0;
         }
         .brand-logo {
             width: 82px; height: 82px; object-fit: contain; flex-shrink: 0;
@@ -2534,15 +2534,14 @@
             color: #fff; white-space: nowrap;
         }
         .hdr-brand-img {
-            height: 46px;
-            width: auto;
+            flex: 1 1 auto;
+            min-width: 0;
+            width: 100%;
+            height: 44px;
             object-fit: contain;
             margin-left: -4px;
-            margin-right: 14px;
+            margin-right: 0;
             display: block;
-            flex-shrink: 0;
-            transform: scaleX(1.18);
-            transform-origin: left center;
             filter:
                 drop-shadow(0.75px 0 0 #8e38eb)
                 drop-shadow(-0.75px 0 0 #8e38eb)
@@ -2554,31 +2553,32 @@
         @media (min-width: 740px) {
             .hdr-brand-img {
                 height: 54px;
-                margin-right: 24px;
-                transform: scaleX(1.24);
+                margin-right: 0;
             }
         }
         .hdr-balance {
-            flex: 1 1 auto; min-width: 0; max-width: 220px;
-            height: 34px; padding: 0 11px; margin: 0 auto;
+            flex: 0 0 auto; min-width: 0; max-width: none;
+            height: 34px; padding: 0 9px; margin: 0 0 0 auto;
             display: flex; align-items: center; justify-content: center;
             border-radius: 999px;
             background: #0d1017;
             border: 1px solid rgba(255, 255, 255, 0.07);
             color: #fff; cursor: pointer;
+            overflow: visible;
+            white-space: nowrap;
             transition: border-color 0.15s ease, transform 0.1s ease;
         }
         .hdr-balance:active { transform: scale(0.97); border-color: rgba(192, 132, 252, 0.55); }
         .wallet-bal-val {
             display: flex; align-items: center; gap: 5px;
             font-size: 15px; font-weight: 800; color: #fff; line-height: 1;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            white-space: nowrap; overflow: visible;
         }
         .wallet-bal-val .bal-star { width: 14px; height: 14px; flex-shrink: 0; }
         .top-wallet-bar.bump .wallet-bal-val { animation: balanceBump 0.35s ease-out; }
         .hdr-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
         .topup-pill-btn {
-            height: 34px; padding: 0 11px; border-radius: 10px;
+            height: 34px; padding: 0 8px; border-radius: 10px;
             border: 1px solid rgba(226, 186, 255, 0.45) !important;
             background: radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255, 255, 255, 0.25), transparent 72%), linear-gradient(180deg, #b579ff 0%, #8b46f6 46%, #6d28d9 100%) !important;
             color: #fff !important; font-size: 12.5px; font-weight: 800; letter-spacing: 0.1px;
@@ -2865,12 +2865,11 @@
         @media (max-width: 400px) {
             .hdr-brand-name { font-size: 11.5px; }
             .hdr-brand-img {
-                height: 38px;
-                margin-right: 6px;
-                transform: scaleX(1.1);
+                height: 44px;
+                margin-right: 0;
             }
             .hdr-brand-mark { width: 26px; height: 26px; font-size: 14px; }
-            .topup-pill-btn { padding: 0 9px; font-size: 11.5px; }
+            .topup-pill-btn { padding: 0 8px; font-size: 11.5px; }
             .hdr-avatar { width: 32px; height: 32px; }
             .hdr-balance { padding: 0 8px; }
             .wallet-bal-val { font-size: 13.5px; }
