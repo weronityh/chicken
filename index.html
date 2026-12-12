@@ -2534,9 +2534,10 @@
             color: #fff; white-space: nowrap;
         }
         .hdr-brand-img {
-            height: 26px;
+            height: 38px;
             width: auto;
             object-fit: contain;
+            margin-left: -4px;
             display: block;
             flex-shrink: 0;
         }
@@ -2846,7 +2847,7 @@
 
         @media (max-width: 400px) {
             .hdr-brand-name { font-size: 11.5px; }
-            .hdr-brand-img { height: 21px; }
+            .hdr-brand-img { height: 32px; }
             .hdr-brand-mark { width: 26px; height: 26px; font-size: 14px; }
             .topup-pill-btn { padding: 0 9px; font-size: 11.5px; }
             .hdr-avatar { width: 32px; height: 32px; }
@@ -2963,7 +2964,6 @@
                 </button>
                 <div class="hdr-actions">
                     <button class="topup-pill-btn" type="button" onclick="openCashierTab('deposit')">Пополнить</button>
-                    <button class="hdr-avatar" id="headerAvatar" type="button" onclick="document.getElementById('menuModal').classList.add('open')" aria-label="Профиль игрока">W</button>
                 </div>
             </div>
         </header>
