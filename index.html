@@ -2534,12 +2534,29 @@
             color: #fff; white-space: nowrap;
         }
         .hdr-brand-img {
-            height: 38px;
+            height: 46px;
             width: auto;
             object-fit: contain;
             margin-left: -4px;
+            margin-right: 14px;
             display: block;
             flex-shrink: 0;
+            transform: scaleX(1.18);
+            transform-origin: left center;
+            filter:
+                drop-shadow(0.75px 0 0 #8e38eb)
+                drop-shadow(-0.75px 0 0 #8e38eb)
+                drop-shadow(0 0.75px 0 #8e38eb)
+                drop-shadow(0 -0.75px 0 #8e38eb)
+                drop-shadow(0 2px 8px rgba(168, 85, 247, 0.45))
+                contrast(1.12) saturate(1.18);
+        }
+        @media (min-width: 740px) {
+            .hdr-brand-img {
+                height: 54px;
+                margin-right: 24px;
+                transform: scaleX(1.24);
+            }
         }
         .hdr-balance {
             flex: 1 1 auto; min-width: 0; max-width: 220px;
@@ -2847,7 +2864,11 @@
 
         @media (max-width: 400px) {
             .hdr-brand-name { font-size: 11.5px; }
-            .hdr-brand-img { height: 32px; }
+            .hdr-brand-img {
+                height: 38px;
+                margin-right: 6px;
+                transform: scaleX(1.1);
+            }
             .hdr-brand-mark { width: 26px; height: 26px; font-size: 14px; }
             .topup-pill-btn { padding: 0 9px; font-size: 11.5px; }
             .hdr-avatar { width: 32px; height: 32px; }
