@@ -918,11 +918,11 @@
         }
         .controls-card {
             position: relative; overflow: hidden;
-            padding: 16px 15px 15px;
+            padding: 11px 13px 10px;
             border-radius: 26px;
             border: none;
             background: url('stavkanew.jpeg') center / 112% 124% no-repeat;
-            display: flex; flex-direction: column; gap: 11px;
+            display: flex; flex-direction: column; gap: 7px;
             contain: layout style;
         }
         .controls-card > * {
@@ -938,7 +938,7 @@
             box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.42);
         }
         .bet-edge-btn {
-            min-width: 78px; height: 39px; padding: 0 18px; border-radius: 13px;
+            min-width: 78px; height: 34px; padding: 0 18px; border-radius: 13px;
             border: 1px solid rgba(255, 255, 255, 0.06);
             background: linear-gradient(180deg, rgba(58, 49, 84, 0.72) 0%, rgba(41, 34, 62, 0.8) 100%);
             color: #c2b8de; font-size: 14px; font-weight: 700; letter-spacing: 0.5px;
@@ -949,7 +949,7 @@
         .bet-edge-btn:active { transform: scale(0.93); color: #fff; }
         .bet-edge-btn:focus-visible { outline: 2px solid #a855f7; outline-offset: 2px; }
         .bet-val {
-            flex: 1; min-width: 0; text-align: center; font-size: 27px; font-weight: 700;
+            flex: 1; min-width: 0; text-align: center; font-size: 23px; font-weight: 700;
             color: #fff; background: transparent; border: none; outline: none;
             letter-spacing: 0.3px;
         }
@@ -962,10 +962,10 @@
 
         .quick-bets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
         .q-bet {
-            position: relative; height: 48px; border-radius: 16px;
+            position: relative; height: 40px; border-radius: 14px;
             border: 1px solid rgba(255, 255, 255, 0.075);
             background: linear-gradient(180deg, rgba(48, 40, 70, 0.74) 0%, rgba(30, 24, 48, 0.88) 100%);
-            color: #fff; font-size: 18px; font-weight: 700; cursor: pointer;
+            color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
             display: flex; align-items: center; justify-content: center; gap: 5px;
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 3px 8px rgba(0, 0, 0, 0.25);
             transition: transform 0.1s ease;
@@ -1000,7 +1000,7 @@
         .diff-box { position: relative; display: flex; align-items: stretch; }
         .diff-trigger {
             display: flex; align-items: center; gap: 11px;
-            width: 48%; min-height: 54px; padding: 7px 14px 7px 11px;
+            width: 48%; min-height: 44px; padding: 5px 12px 5px 10px;
             border-radius: 17px;
             border: 1px solid rgba(255, 255, 255, 0.08);
             background: linear-gradient(180deg, rgba(45, 37, 68, 0.76) 0%, rgba(28, 22, 46, 0.88) 100%);
@@ -1063,9 +1063,9 @@
         }
         .diff-btn:disabled, .q-bet:disabled, .bet-edge-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-        .action-row { display: flex; gap: 9px; height: 64px; }
+        .action-row { display: flex; gap: 9px; height: 54px; }
         .auto-btn {
-            width: 86px; height: 64px; border-radius: 20px; flex-shrink: 0;
+            width: 86px; height: 54px; border-radius: 20px; flex-shrink: 0;
             border: 1px solid rgba(255, 255, 255, 0.08);
             background: linear-gradient(180deg, #2f2749 0%, #211a35 100%);
             color: #cfc5ea; cursor: pointer;
@@ -1086,7 +1086,7 @@
         @keyframes spinIcon { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
         #chickenScreen .play-btn {
-            position: relative; flex: 1; height: 64px; border-radius: 22px; overflow: hidden;
+            position: relative; flex: 1; height: 54px; border-radius: 22px; overflow: hidden;
             border: 1px solid rgba(226, 186, 255, 0.5);
             background:
                 radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255, 255, 255, 0.32), transparent 72%),
@@ -1122,7 +1122,7 @@
         }
         .cashout-btn {
             position: relative; overflow: hidden;
-            flex: 1; height: 64px; border-radius: 22px;
+            flex: 1; height: 54px; border-radius: 22px;
             border: 1px solid rgba(255, 232, 140, 0.55);
             background: linear-gradient(180deg, #ffe066, #f5a623);
             color: #241400; font-weight: 900; cursor: pointer;
@@ -1369,9 +1369,9 @@
             .wallet-bal-val { font-size: 17px; }
             .topup-pill-btn { height: 38px; padding: 0 12px; font-size: 13px; }
             .bet-edge-btn { min-width: 66px; padding: 0 12px; font-size: 12.5px; }
-            .bet-val { font-size: 24px; }
-            .controls-card { padding: 14px 13px 13px; }
-            .action-row, .auto-btn, #chickenScreen .play-btn, .cashout-btn { height: 58px; }
+            .bet-val { font-size: 23px; }
+            .controls-card { padding: 12px 12px 11px; }
+            .action-row, .auto-btn, #chickenScreen .play-btn, .cashout-btn { height: 54px; }
             #chickenScreen .play-btn { font-size: 20px; }
             .cr-bottom-nav { margin: 0 9px 4px; }
             .cr-nav-item { font-size: 9.5px; }
@@ -1382,13 +1382,13 @@
             .topup-pill-btn { height: 36px; padding: 0 13px; font-size: 13px; }
             .wallet-bal-val { font-size: 18px; }
             .controls-wrap { padding: 0 9px 6px; gap: 7px; margin-top: 4px; }
-            .controls-card { padding: 13px 14px 13px; gap: 8px; border-radius: 24px; }
+            .controls-card { padding: 10px 12px 9px; gap: 6px; border-radius: 24px; }
             .controls-card::before { inset: 7px; border-radius: 18px; }
-            .bet-edge-btn { height: 36px; min-width: 72px; }
-            .bet-val { font-size: 24px; }
-            .q-bet { height: 41px; border-radius: 14px; }
-            .diff-trigger { min-height: 48px; border-radius: 15px; }
-            .action-row, .auto-btn, #chickenScreen .play-btn, .cashout-btn { height: 56px; }
+            .bet-edge-btn { height: 32px; min-width: 68px; }
+            .bet-val { font-size: 22px; }
+            .q-bet { height: 38px; border-radius: 13px; }
+            .diff-trigger { min-height: 42px; border-radius: 14px; }
+            .action-row, .auto-btn, #chickenScreen .play-btn, .cashout-btn { height: 50px; }
             .cr-bottom-nav { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); margin: 0 12px 4px; }
             .cr-nav-item { font-size: 10px; }
             .home-indicator { margin-bottom: 4px; }
