@@ -2516,11 +2516,6 @@
             display: flex; align-items: center; gap: 7px;
             flex: 1 1 auto; min-width: 0;
         }
-        .brand-logo {
-            width: 82px; height: 82px; object-fit: contain; flex-shrink: 0;
-            margin: -18px 4px -18px -6px;
-            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
-        }
         .hdr-brand-mark {
             width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
             display: flex; align-items: center; justify-content: center;
@@ -2534,11 +2529,12 @@
             color: #fff; white-space: nowrap;
         }
         .hdr-brand-img {
-            flex: 1 1 auto;
+            flex: 1;
             min-width: 0;
             width: 100%;
             height: 44px;
             object-fit: contain;
+            object-position: left center;
             margin-left: -4px;
             margin-right: 0;
             display: block;
@@ -2876,7 +2872,7 @@
             #chickenScreen .header { padding-left: 8px; padding-right: 8px; }
         }
         @media (max-width: 350px) {
-            .hdr-brand-name, .hdr-brand-img { display: none; }
+            .hdr-brand-name { display: none; }
         }
     </style>
 </head>
@@ -2964,7 +2960,6 @@
         <header class="header">
             <div class="top-wallet-bar" id="topWalletBar">
                 <div class="hdr-brand">
-                    <img class="brand-logo" src="chickenplay.png" alt="ChickPlay">
                     <img class="hdr-brand-img" src="chickplay.png" alt="ChickPlay">
                 </div>
                 <button class="hdr-balance" type="button" onclick="openCashierTab('deposit')" aria-label="Баланс">
