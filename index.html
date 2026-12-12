@@ -4287,8 +4287,8 @@ function openCashierTab(tab) {
 }
 function switchCashierTab(tab) {
     document.querySelectorAll('.cashier-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-    document.getElementById('cashierDepositTab').style.display = tab === 'deposit' ? 'block' : 'none';
-    document.getElementById('cashierWithdrawTab').style.display = tab === 'withdraw' ? 'block' : 'none';
+    document.getElementById('cashierDepositTab').style.display = tab === 'deposit' ? 'flex' : 'none';
+    document.getElementById('cashierWithdrawTab').style.display = tab === 'withdraw' ? 'flex' : 'none';
     if (tab === 'deposit') {
         document.getElementById('depositBalanceVal').textContent = formatStars(balance);
     } else {
@@ -4349,6 +4349,7 @@ renderRoad(); updateActionButtons(); syncQuickBetHighlight(); authUser(); preloa
 window.closeModals = closeModals; window.buyStars = buyStars; window.changeAutoRounds = changeAutoRounds;
 window.setAutoRounds = setAutoRounds; window.changeAutoStep = changeAutoStep; window.chickenAuth = authUser;
 window.copyReferralLink = copyReferralLink; window.shareReferral = shareReferral;
+    window.switchCashierTab = switchCashierTab; window.openCashierTab = openCashierTab;
 })();
 </script>
 </body>
