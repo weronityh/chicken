@@ -1725,19 +1725,23 @@
         }
         .cashier-tab {
             flex: 1; height: 40px; border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            background: rgba(255, 255, 255, 0.04);
-            color: #9a91b5; font-size: 13.5px; font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: #1c1c21;
+            color: #8e8e98; font-size: 13.5px; font-weight: 700;
             cursor: pointer; transition: all 0.15s ease;
         }
-        .cashier-tab.active,
-        .cashier-tab:hover {
-            border-color: rgba(255, 200, 61, 0.5);
-            background: linear-gradient(180deg, rgba(255, 200, 61, 0.15), rgba(255, 184, 46, 0.08));
-            color: #ffc836;
+        .cashier-tab.active {
+            border-color: #ffc83d;
+            background: rgba(255, 200, 61, 0.12);
+            color: #ffd04a;
+        }
+        .cashier-tab:hover:not(.active) {
+            border-color: rgba(255, 255, 255, 0.12);
+            background: #24242a;
+            color: #b0b0ba;
         }
         .cashier-tab:active { transform: scale(0.98); }
-        .cashier-tab-content { animation: fadeIn 0.15s ease; }
+        .cashier-tab-content { display: flex; flex-direction: column; gap: 12px; animation: fadeIn 0.15s ease; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
         .bonus-card {
