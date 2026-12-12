@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>CHICKEN ROAD ⭐</title>
+    <title>ChickPlay ⭐</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
@@ -2488,8 +2488,8 @@
             --cr-panel: #131722;
             --cr-card: #1a1f2c;
             --cr-hair: rgba(255, 255, 255, 0.06);
-            --cr-accent: #2563eb;
-            --cr-accent-soft: rgba(37, 99, 235, 0.14);
+            --cr-accent: #8b46f6;
+            --cr-accent-soft: rgba(168, 85, 247, 0.16);
             --cr-muted: #7d8798;
         }
 
@@ -2508,7 +2508,7 @@
             background: #131722;
             border: 1px solid rgba(255, 255, 255, 0.06);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-            overflow: hidden;
+            overflow: visible;
             contain: layout style;
         }
         .top-wallet-bar::after { display: none; }
@@ -2516,11 +2516,16 @@
             display: flex; align-items: center; gap: 7px;
             flex-shrink: 0; min-width: 0;
         }
+        .brand-logo {
+            width: 48px; height: 48px; object-fit: contain; flex-shrink: 0;
+            margin: -8px 4px -8px -4px;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+        }
         .hdr-brand-mark {
             width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
             display: flex; align-items: center; justify-content: center;
             font-size: 15px; line-height: 1;
-            background: linear-gradient(135deg, #2563eb, #1e3a8a);
+            background: linear-gradient(135deg, #a855f7, #6d28d9);
             border: 1px solid rgba(255, 255, 255, 0.12);
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
         }
@@ -2538,7 +2543,7 @@
             color: #fff; cursor: pointer;
             transition: border-color 0.15s ease, transform 0.1s ease;
         }
-        .hdr-balance:active { transform: scale(0.97); border-color: rgba(37, 99, 235, 0.5); }
+        .hdr-balance:active { transform: scale(0.97); border-color: rgba(192, 132, 252, 0.55); }
         .wallet-bal-val {
             display: flex; align-items: center; gap: 5px;
             font-size: 15px; font-weight: 800; color: #fff; line-height: 1;
@@ -2549,11 +2554,11 @@
         .hdr-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
         .topup-pill-btn {
             height: 34px; padding: 0 11px; border-radius: 10px;
-            border: 1px solid rgba(96, 165, 250, 0.5);
-            background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
-            color: #fff; font-size: 12.5px; font-weight: 800; letter-spacing: 0.1px;
+            border: 1px solid rgba(226, 186, 255, 0.45) !important;
+            background: radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255, 255, 255, 0.25), transparent 72%), linear-gradient(180deg, #b579ff 0%, #8b46f6 46%, #6d28d9 100%) !important;
+            color: #fff !important; font-size: 12.5px; font-weight: 800; letter-spacing: 0.1px;
             cursor: pointer; display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
             transition: transform 0.1s ease, filter 0.12s ease;
         }
         .topup-pill-btn:active { transform: scale(0.95); filter: brightness(1.06); }
@@ -2588,9 +2593,9 @@
         .cr-nav-item:not(:last-child)::after { display: none; }
         .cr-nav-ico { width: 24px; height: 24px; color: #8b95a7; transition: color 0.15s ease; }
         .cr-nav-ico svg { width: 22px; height: 22px; }
-        .cr-nav-item.active { color: #60a5fa; }
-        .cr-nav-item.active .cr-nav-ico { color: #3b82f6; }
-        .cr-nav-item:active { transform: scale(0.94); color: #93c5fd; }
+        .cr-nav-item.active { color: #c084fc; }
+        .cr-nav-item.active .cr-nav-ico { color: #c084fc; }
+        .cr-nav-item:active { transform: scale(0.94); color: #e9d5ff; }
         .home-indicator {
             background: rgba(255, 255, 255, 0.22);
             width: 120px; height: 4px; margin: 0 auto 6px;
@@ -2653,12 +2658,13 @@
             border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 13px;
         }
-        .cashier-sheet .fin-field-wrap:focus-within { border-color: rgba(37, 99, 235, 0.6); }
-        #cashierModal .fin-inline-btn {
-            background: linear-gradient(180deg, #3b82f6, #2563eb);
-            color: #fff;
+        .cashier-sheet .fin-field-wrap:focus-within { border-color: rgba(168, 85, 247, 0.6); }
+        #cashierModal .fin-inline-btn:not(.ghost) {
+            background: radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255, 255, 255, 0.25), transparent 72%), linear-gradient(180deg, #b579ff 0%, #8b46f6 46%, #6d28d9 100%) !important;
+            border: 1px solid rgba(226, 186, 255, 0.45) !important;
+            color: #fff !important;
             border-radius: 9px;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
         }
         #cashierModal .fin-inline-btn.ghost {
             background: #1a1f2c;
@@ -2673,27 +2679,28 @@
         }
         #cashierModal .fin-preset:active {
             background: var(--cr-accent-soft);
-            border-color: rgba(37, 99, 235, 0.4);
+            border-color: rgba(192, 132, 252, 0.45);
         }
         #cashierModal .withdraw-error { color: #f87171; }
         #cashierModal .withdraw-submit {
-            background: linear-gradient(180deg, #3b82f6, #2563eb);
-            color: #fff;
+            background: radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255, 255, 255, 0.25), transparent 72%), linear-gradient(180deg, #b579ff 0%, #8b46f6 46%, #6d28d9 100%) !important;
+            border: 1px solid rgba(226, 186, 255, 0.45) !important;
+            color: #fff !important;
             border-radius: 13px;
-            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
         }
         #firstDepBanner {
-            background: linear-gradient(120deg, rgba(37, 99, 235, 0.18), rgba(19, 23, 34, 0.75)) !important;
-            border: 1px solid rgba(37, 99, 235, 0.35) !important;
+            background: linear-gradient(120deg, rgba(168, 85, 247, 0.18), rgba(19, 23, 34, 0.75)) !important;
+            border: 1px solid rgba(192, 132, 252, 0.35) !important;
             border-radius: 14px !important;
             padding: 12px 14px !important;
             margin-bottom: 0 !important;
         }
         .firstdep-title {
-            font-size: 13px; font-weight: 800; color: #93c5fd; margin-bottom: 6px;
+            font-size: 13px; font-weight: 800; color: #c084fc; margin-bottom: 6px;
         }
         #firstDepPreview {
-            font-size: 12px; color: #dbeafe !important;
+            font-size: 12px; color: #e9d5ff !important;
             background: rgba(13, 16, 23, 0.7) !important;
             border: 1px solid rgba(255, 255, 255, 0.07) !important;
             border-radius: 9px !important;
@@ -2730,9 +2737,9 @@
             cursor: pointer; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
         }
         .cashier-tab.active {
-            background: rgba(37, 99, 235, 0.14);
-            border-color: rgba(37, 99, 235, 0.4);
-            color: #60a5fa;
+            background: rgba(168, 85, 247, 0.16);
+            border-color: rgba(192, 132, 252, 0.6);
+            color: #e9d5ff;
         }
         .cashier-tab:hover:not(.active) { background: #1a1f2c; color: #cbd5e1; }
 
@@ -2750,9 +2757,10 @@
         #topUpModal .fin-inline-btn,
         #topUpModal .pack-btn,
         #topUpModal .ref-btn.primary {
-            background: linear-gradient(180deg, #3b82f6, #2563eb);
-            border-color: rgba(96, 165, 250, 0.45);
-            color: #fff;
+            background: radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255, 255, 255, 0.25), transparent 72%), linear-gradient(180deg, #b579ff 0%, #8b46f6 46%, #6d28d9 100%) !important;
+            border: 1px solid rgba(226, 186, 255, 0.45) !important;
+            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+            color: #fff !important;
         }
         #topUpModal .ref-btn {
             background: #131722;
@@ -2776,7 +2784,7 @@
         }
         .menu-avatar {
             width: 46px; height: 46px; border-radius: 50%;
-            background: linear-gradient(135deg, #3b82f6, #1e40af);
+            background: linear-gradient(135deg, #a855f7, #6d28d9);
             border: 1px solid rgba(255, 255, 255, 0.14);
             font-size: 18px;
         }
@@ -2797,7 +2805,7 @@
             color: #e5e7eb;
         }
         .switch { background: #2a3140; }
-        .switch.on { background: #2563eb; }
+        .switch.on { background: #8b46f6; }
         .menu-divider { display: none; }
         .menu-link {
             background: #1a1f2c;
@@ -2812,18 +2820,19 @@
             display: flex; flex-direction: column; gap: 6px;
             margin-top: 2px; padding: 14px;
             border-radius: 16px;
-            background: linear-gradient(135deg, rgba(37, 99, 235, 0.16), #1a1f2c 72%);
-            border: 1px solid rgba(37, 99, 235, 0.3);
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.16), #1a1f2c 72%);
+            border: 1px solid rgba(192, 132, 252, 0.3);
         }
         .support-title { font-size: 14px; font-weight: 800; color: #fff; }
         .support-desc { font-size: 11.5px; line-height: 1.45; color: #8b95a7; }
         .support-cta {
             margin-top: 4px;
-            height: 44px; border-radius: 12px; border: 1px solid rgba(96, 165, 250, 0.5);
-            background: linear-gradient(180deg, #3b82f6, #2563eb);
-            color: #fff; font-size: 13.5px; font-weight: 800;
+            height: 44px; border-radius: 12px;
+            background: radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255, 255, 255, 0.25), transparent 72%), linear-gradient(180deg, #b579ff 0%, #8b46f6 46%, #6d28d9 100%) !important;
+            border: 1px solid rgba(226, 186, 255, 0.45) !important;
+            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+            color: #fff !important; font-size: 13.5px; font-weight: 800;
             cursor: pointer;
-            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.18);
             transition: transform 0.1s ease, filter 0.12s ease;
         }
         .support-cta:active { transform: scale(0.97); filter: brightness(1.06); }
@@ -2926,8 +2935,8 @@
         <header class="header">
             <div class="top-wallet-bar" id="topWalletBar">
                 <div class="hdr-brand">
-                    <span class="hdr-brand-mark" aria-hidden="true">🐔</span>
-                    <span class="hdr-brand-name">Chicken Road</span>
+                    <img class="brand-logo" src="0x0(1).png" alt="ChickPlay">
+                    <span class="hdr-brand-name">ChickPlay</span>
                 </div>
                 <button class="hdr-balance" type="button" onclick="openCashierTab('deposit')" aria-label="Баланс">
                     <span class="wallet-bal-val">
@@ -3298,14 +3307,14 @@
                 <div class="menu-avatar" id="menuAvatar">W</div>
                 <div class="menu-profile-info">
                     <div class="menu-name" id="menuUserName">Игрок</div>
-                    <div class="menu-profile-sub">Chicken Road</div>
+                    <div class="menu-profile-sub">ChickPlay</div>
                 </div>
                 <div class="menu-profile-bal"><span id="menuProfileBalance">0</span> ★</div>
             </div>
 
             <div class="menu-row"><span>🔊 Звук</span><button class="switch on" id="soundSwitch" aria-label="Звук"></button></div>
             <button class="menu-link" id="howToBtn">📄 Правила игры</button>
-            <button class="menu-link" id="adminOpenBtn" style="display:none; color: #60a5fa;">👑 Админка</button>
+            <button class="menu-link" id="adminOpenBtn" style="display:none; color: #c084fc;">👑 Админка</button>
 
             <div class="support-card">
                 <div class="support-title">Поддержка 24/7</div>
