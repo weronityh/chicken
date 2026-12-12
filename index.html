@@ -2533,6 +2533,13 @@
             font-size: 13px; font-weight: 800; letter-spacing: -0.2px;
             color: #fff; white-space: nowrap;
         }
+        .hdr-brand-img {
+            height: 26px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+            flex-shrink: 0;
+        }
         .hdr-balance {
             flex: 1 1 auto; min-width: 0; max-width: 220px;
             height: 34px; padding: 0 11px; margin: 0 auto;
@@ -2839,6 +2846,7 @@
 
         @media (max-width: 400px) {
             .hdr-brand-name { font-size: 11.5px; }
+            .hdr-brand-img { height: 21px; }
             .hdr-brand-mark { width: 26px; height: 26px; font-size: 14px; }
             .topup-pill-btn { padding: 0 9px; font-size: 11.5px; }
             .hdr-avatar { width: 32px; height: 32px; }
@@ -2847,7 +2855,7 @@
             #chickenScreen .header { padding-left: 8px; padding-right: 8px; }
         }
         @media (max-width: 350px) {
-            .hdr-brand-name { display: none; }
+            .hdr-brand-name, .hdr-brand-img { display: none; }
         }
     </style>
 </head>
@@ -2936,7 +2944,7 @@
             <div class="top-wallet-bar" id="topWalletBar">
                 <div class="hdr-brand">
                     <img class="brand-logo" src="chickenplay.png" alt="ChickPlay">
-                    <span class="hdr-brand-name">ChickPlay</span>
+                    <img class="hdr-brand-img" src="chickplay.png" alt="ChickPlay">
                 </div>
                 <button class="hdr-balance" type="button" onclick="openCashierTab('deposit')" aria-label="Баланс">
                     <span class="wallet-bal-val">
