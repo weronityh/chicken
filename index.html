@@ -2967,328 +2967,116 @@
         /* ---------- Menu (Profile) ---------- */
         #menuModal {
             padding: 0;
-            background: #0B0E14;
+            background: #06050a;
         }
-        #menuModal .modal-card.profile-card {
+        #menuModal .modal-card.menu-card.profile-card {
             width: 100%;
             max-width: 480px;
             height: 100%;
             max-height: 100%;
             border-radius: 0 !important;
             border: none !important;
-            background: #0B0E14 !important;
-            padding: calc(var(--tg-safe-area-inset-top, 10px) + 8px) 16px calc(16px + env(safe-area-inset-bottom)) !important;
-            gap: 0 !important;
+            background: #06050a !important;
+            padding: calc(var(--tg-safe-area-inset-top, 12px) + 18px) 16px 145px !important;
+            gap: 16px !important;
             overflow-y: auto;
-            display: flex;
-            flex-direction: column;
         }
-
-        /* Top Row */
-        .profile-top-row {
-            display: flex; justify-content: flex-end; align-items: center; gap: 8px;
-            padding: 0 0 8px;
-            flex-shrink: 0;
-        }
-        .profile-settings-btn {
-            width: 34px; height: 34px; flex-shrink: 0;
-            display: flex; align-items: center; justify-content: center;
-            border-radius: 50%;
-            background: #1A1F29;
-            border: none;
-            color: #9CA3AF;
-            cursor: pointer;
-            transition: background 0.15s, color 0.15s, transform 0.1s;
-        }
-        .profile-settings-btn:active { transform: scale(0.95); background: #242B3A; color: #FFFFFF; }
-        .profile-settings-btn svg { width: 18px; height: 18px; }
-        .profile-top-spacer { flex: 1; }
-        .profile-balance-capsule {
-            height: 34px; padding: 0 12px; flex-shrink: 0;
-            display: flex; align-items: center; gap: 6px;
-            border-radius: 99px;
-            background: #131720;
-            border: 1px solid rgba(255,255,255,0.08);
-            color: #FFFFFF; font-size: 13px; font-weight: 700;
-            cursor: pointer;
-            transition: border-color 0.15s, transform 0.1s;
-        }
-        .profile-balance-capsule:active { transform: scale(0.97); border-color: rgba(255,255,255,0.15); }
-        .profile-topup-pill {
-            height: 34px; padding: 0 14px; flex-shrink: 0;
-            display: flex; align-items: center; gap: 6px;
-            border-radius: 99px;
-            background: #2563EB;
-            border: none;
-            color: #FFFFFF; font-size: 13px; font-weight: 700;
-            cursor: pointer;
-            transition: transform 0.1s, filter 0.12s;
-        }
-        .profile-topup-pill:active { transform: scale(0.96); filter: brightness(1.06); }
-
-        /* User Block */
-        .profile-user-block {
-            text-align: center; margin-top: 8px;
-        }
+        .profile-header { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
         .profile-avatar {
             width: 94px; height: 94px; border-radius: 50%;
-            margin: 0 auto;
+            background: linear-gradient(135deg, #a855f7, #6d28d9);
+            border: none;
             display: flex; align-items: center; justify-content: center;
-            font-size: 36px; font-weight: 800; color: #FFFFFF;
-            background: #FBBF24;
+            font-size: 32px; font-weight: 800; color: #fff;
             overflow: hidden;
         }
         .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
-        #menuFirstName { margin-top: 12px; font-size: 22px; font-weight: 800; color: #FFFFFF; text-align: center; }
-        #menuUserName { margin-top: 2px; font-size: 14px; color: #8B94A5; text-align: center; }
+        #menuFirstName { font-size: 22px; font-weight: 800; color: #fff; letter-spacing: -0.3px; }
+        #menuUserName { font-size: 14px; font-weight: 500; color: #7d8798; margin-top: -6px; }
 
-        /* Stats Grid 2x2 */
         .profile-stats-grid {
-            max-width: 290px; margin: 16px auto 4px;
-            display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; text-align: center;
+            max-width: 280px;
+            margin: 4px auto 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px 20px;
+            text-align: center;
         }
-        .profile-stat-cell { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-        .profile-stat-main {
-            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        .profile-stat {
+            background: transparent !important;
+            border: none !important;
+            padding: 0 !important;
         }
-        .profile-stat-value { font-size: 17px; font-weight: 800; color: #FFFFFF; font-variant-numeric: tabular-nums; }
-        .profile-stat-label { font-size: 12px; color: #7D8798; }
+        .profile-stat-label { font-size: 12px; font-weight: 500; color: #7d8798; margin-top: 4px; text-transform: none; letter-spacing: 0; }
+        .profile-stat-value { font-size: 16px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; display: flex; align-items: center; justify-content: center; gap: 4px; }
 
-        /* Profile Cards */
-        .profile-card-item {
-            background: #131720;
-            border: 1px solid rgba(255,255,255,0.07);
-            border-radius: 20px;
-            padding: 18px;
-            position: relative;
-            overflow: hidden;
-            margin-top: 16px;
+        .ref-program-card { position: relative; flex-direction: column; align-items: stretch; gap: 12px; padding: 18px; background: radial-gradient(circle at 100% 0%, rgba(168, 85, 247, 0.22), transparent 55%), #131722; border: 1px solid rgba(255,255,255,0.06); border-radius: 20px; flex-shrink: 0; }
+        .ref-program-card .bonus-glass-info { text-align: left; }
+        .ref-program-minis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+        .ref-mini { padding: 12px; border-radius: 14px; background: #0d1017; text-align: center; }
+        .ref-mini-label { font-size: 11.5px; font-weight: 600; color: #8b95a7; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
+        .ref-mini-value { font-size: 18px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; display: flex; align-items: center; justify-content: center; gap: 4px; }
+        .ref-program-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+        .ref-btn { height: 40px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; transition: transform 0.1s ease; }
+        .ref-btn:active { transform: scale(0.97); }
+        .ref-btn.primary {
+            background: radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255, 255, 255, 0.25), transparent 72%), linear-gradient(180deg, #b579ff 0%, #8b46f6 46%, #6d28d9 100%);
+            border: 1px solid rgba(226, 186, 255, 0.45); color: #fff;
+            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        }
+        .ref-btn:not(.primary) { background: #1a1f2c; border: 1px solid rgba(255, 255, 255, 0.08); color: #e9e2ff; }
+        .ref-img-placeholder {
+            position: absolute; top: 14px; right: 14px;
+            width: 44px; height: 44px; border-radius: 12px;
+            background: #000000;
+            pointer-events: none;
+        }
+
+        .profile-section { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+        .profile-row,
+        .profile-section .menu-link {
             flex-shrink: 0;
-        }
-        .profile-banner-slot {
-            position: absolute; pointer-events: none; z-index: 1;
-        }
-        .cashback-slot { right: 50px; top: 12px; width: 58px; height: 58px; }
-        .ref-slot { right: 12px; bottom: 12px; width: 78px; height: 78px; }
-        .profile-info-btn {
-            position: absolute; right: 12px; top: 12px; z-index: 3;
-            width: 28px; height: 28px; border-radius: 50%;
-            background: rgba(255,255,255,0.08);
-            border: none;
-            color: #9CA3AF;
-            cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            transition: background 0.15s, color 0.15s, transform 0.1s;
-        }
-        .profile-info-btn:active { transform: scale(0.95); background: rgba(255,255,255,0.15); color: #FFFFFF; }
-
-        .cashback-card {
-            background:
-                radial-gradient(circle at 100% 0%, rgba(37, 99, 235, 0.22), transparent 55%),
-                #131720;
-        }
-        .referral-card {
-            background:
-                radial-gradient(circle at 100% 25%, rgba(37, 99, 235, 0.22), transparent 58%),
-                #131720;
-        }
-        .stats-card { background: #131720; }
-
-        .profile-card-content { position: relative; z-index: 2; }
-        .profile-card-title {
-            display: flex; align-items: center; gap: 8px;
-            font-size: 18px; font-weight: 800; color: #FFFFFF;
-        }
-        .profile-card-desc { font-size: 14px; color: #E5E7EB; line-height: 1.4; }
-
-        .profile-card-inner-box {
-            background: rgba(255,255,255,0.04);
-            border: 1px solid rgba(255,255,255,0.05);
-            border-radius: 14px;
-            padding: 14px;
-        }
-
-        .profile-card-action-btn {
-            width: 100%; height: 44px; border-radius: 99px;
-            font-size: 13.5px; font-weight: 700;
-            cursor: pointer;
-            transition: transform 0.1s, filter 0.12s, background 0.15s, border-color 0.15s, color 0.15s;
-        }
-        .profile-card-action-btn:active { transform: scale(0.975); }
-        .profile-card-action-btn.active {
-            background: #2563EB;
-            border: none;
-            color: #FFFFFF;
-            box-shadow:
-                0 4px 14px rgba(37,99,235,0.4),
-                inset 0 1px 0 rgba(255,255,255,0.25);
-        }
-        .profile-card-action-btn.inactive {
-            background: #1D222E;
-            border: 1px solid rgba(255,255,255,0.05);
-            color: #A1A7B3;
-        }
-
-        /* Referral Card Minis */
-        .profile-card-minis {
-            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-        }
-        .profile-card-mini {
-            background: rgba(255,255,255,0.04);
+            background: #131722;
             border: 1px solid rgba(255,255,255,0.06);
-            border-radius: 14px;
-            padding: 12px 14px;
-            text-align: left;
+            border-radius: 16px;
         }
-
-        /* Referral Card Actions */
-        .profile-card-actions {
-            display: flex; gap: 8px; flex-wrap: wrap;
-            max-width: calc(100% - 84px);
-            position: relative; z-index: 2;
+        .profile-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px;
+            color: #e5e7eb;
         }
-        .profile-card-btn {
-            height: 38px; border-radius: 99px;
-            font-size: 13px; font-weight: 700;
-            cursor: pointer;
-            transition: transform 0.1s, background 0.15s, border-color 0.15s, color 0.15s;
+        .switch { background: #2a3140; }
+        .switch.on { background: #8b46f6; }
+        .menu-link {
+            background: #131722;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 13px 14px;
+            color: #e5e7eb;
+            font-size: 13.5px;
+            font-weight: 600;
         }
-        .profile-card-btn:active { transform: scale(0.97); }
-        .profile-card-btn.share {
-            padding: 0 16px;
-            background: rgba(37, 99, 235, 0.18);
-            color: #60A5FA;
-            border: 1px solid rgba(59, 130, 246, 0.35);
-        }
-        .profile-card-btn.copy {
-            padding: 0 14px;
-            background: #1D222E;
-            color: #D1D5DB;
-            border: 1px solid rgba(255,255,255,0.08);
-        }
-
-        /* Stats Card Tabs */
-        .profile-stats-tabs {
-            display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-        }
-        .profile-stat-tab {
-            height: 38px; border-radius: 99px;
-            font-size: 13.5px; font-weight: 700;
-            border: none; cursor: pointer;
-            transition: background 0.15s, color 0.15s, transform 0.1s;
-        }
-        .profile-stat-tab:active { transform: scale(0.97); }
-        .profile-stat-tab.active {
-            background: #2563EB;
-            color: #FFFFFF;
-        }
-        .profile-stat-tab:not(.active) {
-            background: #1D222E;
-            color: #9CA3AF;
-        }
-        .profile-stats-content { margin-top: 14px; }
-        .profile-stats-panel { display: flex; flex-direction: column; gap: 10px; }
-        .profile-stats-list { display: flex; flex-direction: column; gap: 8px; }
-        .profile-stats-empty {
-            display: flex; flex-direction: column; align-items: center; gap: 12px;
-            padding: 20px 12px; text-align: center;
-        }
-        .profile-stats-link {
-            background: none; border: none;
-            color: #3B82F6; font-size: 13px; font-weight: 700;
-            cursor: pointer;
-            padding: 8px 16px; border-radius: 99px;
-            transition: background 0.15s;
-        }
-        .profile-stats-link:active { background: rgba(59,130,246,0.15); }
-
-        /* Footer */
-        .profile-footer {
-            display: flex; justify-content: center; gap: 16px;
-            margin-top: 14px; padding-bottom: 4px;
-            flex-wrap: wrap;
-        }
-        .profile-footer-link {
-            background: none; border: none;
-            font-size: 13px; color: #6B7280; font-weight: 600;
-            cursor: pointer; padding: 6px 4px;
-            transition: color 0.15s;
-        }
-        .profile-footer-link:active { color: #9CA3AF; }
-
-        /* Settings Panel */
-        .settings-panel {
-            position: fixed; top: 0; right: 0; bottom: 0; z-index: 200;
-            width: 280px; max-width: 85vw;
-            background: #0B0E14;
-            border-left: 1px solid rgba(255,255,255,0.08);
-            box-shadow: -24px 0 60px rgba(0,0,0,0.6);
-            transform: translateX(100%);
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-            display: flex; flex-direction: column;
-            overflow-y: auto;
-        }
-        .settings-panel.open { transform: translateX(0); }
-        .settings-panel-header {
-            display: flex; align-items: center; justify-content: space-between;
-            padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
-            border-bottom: 1px solid rgba(255,255,255,0.06);
+        .menu-link:active { background: #222838; }
+        .support-card {
             flex-shrink: 0;
+            display: flex; flex-direction: column; gap: 6px;
+            margin-top: 2px; padding: 14px;
+            border-radius: 16px;
+            background: #131722;
+            border: 1px solid rgba(255,255,255,0.06);
         }
-        .settings-panel-title { font-size: 17px; font-weight: 800; color: #FFFFFF; }
-        .settings-panel-close {
-            width: 36px; height: 36px; border-radius: 12px;
-            background: #12161F; border: 1px solid rgba(255,255,255,0.08);
-            color: #9CA3AF; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            transition: background 0.15s, color 0.15s, transform 0.1s;
+        .support-title { font-size: 14px; font-weight: 800; color: #fff; }
+        .support-desc { font-size: 11.5px; line-height: 1.45; color: #8b95a7; }
+        .support-cta {
+            margin-top: 4px;
+            height: 44px; border-radius: 12px;
+            background: radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255, 255, 255, 0.25), transparent 72%), linear-gradient(180deg, #b579ff 0%, #8b46f6 46%, #6d28d9 100%) !important;
+            border: 1px solid rgba(226, 186, 255, 0.45) !important;
+            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+            color: #fff !important; font-size: 13.5px; font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.1s ease, filter 0.12s ease;
         }
-        .settings-panel-close:active { transform: scale(0.95); background: #1A202C; color: #FFFFFF; }
-        .settings-panel-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
-        .settings-item { display: flex; flex-direction: column; gap: 8px; }
-        .settings-item-label { font-size: 13px; font-weight: 700; color: #E5E7EB; }
-        .settings-item-desc { font-size: 12px; color: #7D8798; }
-        .settings-switch-row { display: flex; align-items: center; justify-content: space-between; }
-        .settings-switch {
-            position: relative; width: 48px; height: 26px; border-radius: 99px;
-            background: #2A3140; border: 1px solid rgba(255,255,255,0.06);
-            cursor: pointer; transition: background 0.18s, border-color 0.18s;
-        }
-        .settings-switch::after {
-            content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px;
-            border-radius: 50%; background: #9CA3AF;
-            transition: transform 0.18s, background 0.18s;
-        }
-        .settings-switch.on { background: #2563EB; border-color: rgba(59,130,246,0.5); }
-        .settings-switch.on::after { transform: translateX(22px); background: #FFFFFF; }
-        .settings-link-btn {
-            display: flex; align-items: center; gap: 10px;
-            padding: 12px 14px; border-radius: 14px;
-            background: #12161F; border: 1px solid rgba(255,255,255,0.06);
-            color: #E5E7EB; font-size: 13.5px; font-weight: 600;
-            cursor: pointer; transition: background 0.15s, border-color 0.15s;
-        }
-        .settings-link-btn:active { background: #1A202C; border-color: rgba(255,255,255,0.12); }
-        .settings-link-btn.admin { color: #60A5FA; }
-        .settings-divider { height: 1px; background: rgba(255,255,255,0.05); margin: 4px 0; }
-        .settings-panel-overlay {
-            position: fixed; inset: 0; z-index: 199;
-            background: rgba(0,0,0,0.5); opacity: 0; pointer-events: none;
-            transition: opacity 0.25s;
-        }
-        .settings-panel-overlay.open { opacity: 1; pointer-events: auto; }
-
-        /* Switch (global) */
-        .switch {
-            position: relative; width: 44px; height: 24px; border-radius: 99px;
-            background: #2A3140; cursor: pointer; transition: 0.2s; border: none;
-        }
-        .switch::after {
-            content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
-            border-radius: 50%; background: #fff; transition: 0.2s;
-        }
-        .switch.on { background: #2563EB; }
-        .switch.on::after { transform: translateX(20px); }
+        .support-cta:active { transform: scale(0.97); filter: brightness(1.06); }
 
         @media (max-width: 400px) {
             .hdr-brand-name { font-size: 11.5px; }
@@ -4382,7 +4170,7 @@
             </div>
             <div style="font-size:12px; color:#8b95a7; line-height:1.5; margin-bottom:10px;">Возвращаем 10% от чистого минуса раз в 24 часа. Для вывода кэшбэк нужно отыграть (вейджер x2).</div>
             <div id="cashbackInfo" style="font-size:16px; color:#ffd04a; font-weight:800; margin-bottom:10px;"></div>
-            <button class="pack-btn" id="claimCashbackBtnOld" type="button">Забрать кэшбэк</button>
+            <button class="pack-btn" id="claimCashbackBtn" type="button">Забрать кэшбэк</button>
         </div>
     </div>
 
@@ -4440,8 +4228,8 @@
                     <input id="refLinkText" class="fin-input" readonly style="cursor:default;" value="https://t.me/ChickenRoadStar_bot">
                 </div>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-                    <button class="ref-btn" id="copyRefBtnHub" type="button" onclick="copyReferralLink()">Скопировать ссылку</button>
-                    <button class="ref-btn primary" id="shareRefBtnHub" type="button" onclick="shareReferral()">Поделиться</button>
+                    <button class="ref-btn" id="copyRefBtn" type="button" onclick="copyReferralLink()">Скопировать ссылку</button>
+                    <button class="ref-btn primary" id="shareRefBtn" type="button" onclick="shareReferral()">Поделиться</button>
                 </div>
                 <div class="ref-copy-status" id="refCopyStatus" aria-live="polite"></div>
             </div>
@@ -4521,199 +4309,70 @@
     </div>
 
     <div class="modal-bg" id="menuModal">
-        <div class="modal-card profile-card">
-            <!-- Top Row: Settings | Balance Capsule | Top-up Pill -->
-            <div class="profile-top-row">
-                <button class="profile-settings-btn" type="button" onclick="openSettingsPanel()" aria-label="Настройки">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-                </button>
-                <div class="profile-top-spacer"></div>
-                <button class="profile-balance-capsule" type="button" onclick="openCashierTab('deposit')" aria-label="Баланс">
-                    <img class="inline-star" src="goldstar.png" alt="⭐" style="width:16px;height:16px;">
-                    <span id="menuProfileBalance">0</span>
-                    <span style="font-size:12px; color:#8B94A5;">Stars</span>
-                </button>
-                <button class="profile-topup-pill" type="button" onclick="openCashierTab('deposit')" aria-label="Пополнить">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M12 5v14M5 12h14"/></svg>
-                    <span>Пополнить</span>
-                </button>
-            </div>
+        <div class="modal-card menu-card profile-card">
 
-            <!-- User Block -->
-            <div class="profile-user-block">
+            <div class="profile-header">
                 <div class="profile-avatar" id="menuAvatar"></div>
                 <div id="menuFirstName">Игрок</div>
                 <div id="menuUserName">@username</div>
             </div>
 
-            <!-- Stats Grid 2x2 -->
             <div class="profile-stats-grid">
-                <div class="profile-stat-cell">
-                    <div class="profile-stat-main">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;color:#8B94A5;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                        <span id="profileRefCount" class="profile-stat-value">0</span>
-                    </div>
+                <div class="profile-stat">
+                    <div class="profile-stat-value" id="profileRefCount">0</div>
                     <div class="profile-stat-label">Рефералов</div>
                 </div>
-                <div class="profile-stat-cell">
-                    <div class="profile-stat-main">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;color:#8B94A5;"><path d="M20 12.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5v-7"/><path d="M2.5 7.5h19v4h-19z"/><path d="M12 7.5V21"/></svg>
-                        <span id="profileAllTimeWon" class="profile-stat-value">0 <img class="inline-star" src="goldstar.png" alt="⭐" style="width:14px;height:14px;"></span>
-                    </div>
+                <div class="profile-stat">
+                    <div class="profile-stat-value" id="profileBalance">0 <img class="inline-star" src="goldstar.png" alt="⭐"></div>
+                    <div class="profile-stat-label">Баланс</div>
+                </div>
+                <div class="profile-stat">
+                    <div class="profile-stat-value" id="profileAllTimeWon">0 <img class="inline-star" src="goldstar.png" alt="⭐"></div>
                     <div class="profile-stat-label">Выиграно</div>
                 </div>
-                <div class="profile-stat-cell">
-                    <div class="profile-stat-main">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;color:#8B94A5;"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 6v6l4 2"/></svg>
-                        <span id="profileBalance" class="profile-stat-value">0 <img class="inline-star" src="goldstar.png" alt="⭐" style="width:14px;height:14px;"></span>
-                    </div>
-                    <div class="profile-stat-label">Баланс ⭐</div>
-                </div>
-                <div class="profile-stat-cell">
-                    <div class="profile-stat-main">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;color:#8B94A5;"><path d="M20 12.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5v-7"/><path d="M2.5 7.5h19v4h-19z"/><path d="M12 7.5V21"/><path d="M12 7.5H8.2a2.7 2.7 0 1 1 0-5.4c2.9 0 3.8 5.4 3.8 5.4z"/><path d="M12 7.5h3.8a2.7 2.7 0 1 0 0-5.4C12.9 2.1 12 7.5 12 7.5z"/></svg>
-                        <span id="profileAllTimeLost" class="profile-stat-value">0 <img class="inline-star" src="goldstar.png" alt="⭐" style="width:14px;height:14px;"></span>
-                    </div>
+                <div class="profile-stat">
+                    <div class="profile-stat-value" id="profileAllTimeLost">0 <img class="inline-star" src="goldstar.png" alt="⭐"></div>
                     <div class="profile-stat-label">Проиграно</div>
                 </div>
             </div>
 
-            <!-- Cashback Card -->
-            <div class="profile-card-item cashback-card" id="cashbackCard">
-                <div class="profile-banner-slot cashback-slot" aria-hidden="true"></div>
-                <button class="profile-info-btn" type="button" onclick="openCashbackInfo()" aria-label="Правила кэшбэка">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                </button>
-                <div class="profile-card-content">
-                    <div class="profile-card-title">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;color:#8B94A5;"><path d="M20 12.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5v-7"/><path d="M2.5 7.5h19v4h-19z"/><path d="M12 7.5V21"/></svg>
-                        <span>Кэшбэк 10%</span>
-                    </div>
-                    <div class="profile-card-desc" style="margin-top:12px; font-size:14px; color:#E5E7EB;">Возврат 10% от чистого минуса</div>
-                    <div class="profile-card-desc" style="margin-top:5px; font-size:12px; color:#7D8798; line-height:1.4;">Возврат доступен раз в 24 часа на основной баланс</div>
-                    <div class="profile-card-inner-box" style="margin-top:14px;">
-                        <div style="font-size:18px; font-weight:800; color:#FFFFFF; display:flex; align-items:center; justify-content:center; gap:6px;">
-                            <span id="cashbackAmount">0</span>
-                            <img class="inline-star" src="goldstar.png" alt="⭐" style="width:18px;height:18px;">
-                        </div>
-                        <div style="margin-top:4px; font-size:12px; color:#7D8798; text-align:center;">Сумма вашего кэшбэка</div>
-                    </div>
-                    <button class="profile-card-action-btn" id="claimCashbackBtn" type="button">Забрать кэшбэк</button>
+            <div class="ref-program-card">
+                <div class="bonus-glass-info" style="text-align: left;">
+                    <div class="bonus-glass-title">Реферальная программа</div>
+                    <div class="bonus-glass-desc">5% от пополнений друзей</div>
                 </div>
-            </div>
-
-            <!-- Referral Card -->
-            <div class="profile-card-item referral-card" id="referralCard">
-                <div class="profile-banner-slot ref-slot" aria-hidden="true"></div>
-                <div class="profile-card-content">
-                    <div class="profile-card-title">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;color:#8B94A5;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                        <span>Реферальная программа</span>
+                <div class="ref-program-minis">
+                    <div class="ref-mini">
+                        <div class="ref-mini-value" id="refCountValue">0</div>
+                        <div class="ref-mini-label">Рефералов</div>
                     </div>
-                    <div class="profile-card-desc" style="margin-top:12px; font-size:14px; color:#9CA3AF;">5% от пополнений друзей</div>
-                    <div class="profile-card-minis" style="margin-top:12px;">
-                        <div class="profile-card-mini">
-                            <div style="font-size:18px; font-weight:800; color:#FFFFFF;" id="refCountValue">0</div>
-                            <div style="font-size:12px; color:#7D8798; margin-top:3px;">Рефералов</div>
-                        </div>
-                        <div class="profile-card-mini">
-                            <div style="font-size:18px; font-weight:800; color:#FFFFFF; display:flex; align-items:center; justify-content:center; gap:4px;">
-                                <span id="refEarnedValue">0</span>
-                                <img class="inline-star" src="goldstar.png" alt="⭐" style="width:16px;height:16px;">
-                            </div>
-                            <div style="font-size:12px; color:#7D8798; margin-top:3px;">Stars заработано</div>
-                        </div>
-                    </div>
-                    <div class="profile-card-actions" style="margin-top:14px;">
-                        <button class="profile-card-btn share" id="shareRefBtn" type="button" onclick="shareReferral()">Поделиться →</button>
-                        <button class="profile-card-btn copy" id="copyRefBtn" type="button" onclick="copyReferralLink()">Скопировать</button>
+                    <div class="ref-mini">
+                        <div class="ref-mini-value" id="refEarnedValue">0 <img class="inline-star" src="goldstar.png" alt="⭐"></div>
+                        <div class="ref-mini-label">Заработано</div>
                     </div>
                 </div>
-            </div>
-
-            <!-- Detailed Stats Card -->
-            <div class="profile-card-item stats-card" id="statsCard">
-                <div class="profile-card-content">
-                    <div class="profile-card-title">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;color:#8B94A5;"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
-                        <span>Подробная статистика</span>
-                    </div>
-                    <div class="profile-stats-tabs" style="margin-top:14px;">
-                        <button class="profile-stat-tab active" data-tab="balance" onclick="switchStatsTab('balance')">Баланс</button>
-                        <button class="profile-stat-tab" data-tab="games" onclick="switchStatsTab('games')">Игры</button>
-                    </div>
-                    <div class="profile-stats-content">
-                        <div class="profile-stats-panel" id="statsPanelBalance">
-                            <div id="statsWithdrawList" class="profile-stats-list"></div>
-                            <div id="statsEmptyState" class="profile-stats-empty" style="display:none;">
-                                <span style="font-size:13px; color:#7D8798;">Нет операций</span>
-                                <button class="profile-stats-link" type="button" onclick="closeModals(); openCashierTab('deposit')">Пополнить</button>
-                            </div>
-                        </div>
-                        <div class="profile-stats-panel" id="statsPanelGames" style="display:none;">
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; text-align:center;">
-                                <div>
-                                    <div style="font-size:18px; font-weight:800; color:#FFFFFF;" id="statsAllTimeWon">0 <img class="inline-star" src="goldstar.png" alt="⭐" style="width:16px;height:16px;"></div>
-                                    <div style="font-size:12px; color:#7D8798; margin-top:3px;">Выиграно всего</div>
-                                </div>
-                                <div>
-                                    <div style="font-size:18px; font-weight:800; color:#FFFFFF;" id="statsAllTimeLost">0 <img class="inline-star" src="goldstar.png" alt="⭐" style="width:16px;height:16px;"></div>
-                                    <div style="font-size:12px; color:#7D8798; margin-top:3px;">Проиграно всего</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div class="ref-program-actions">
+                    <button class="ref-btn" id="copyRefBtn" type="button" onclick="copyReferralLink()">Скопировать</button>
+                    <button class="ref-btn primary" id="shareRefBtn" type="button" onclick="shareReferral()">Поделиться</button>
                 </div>
+                <div class="ref-img-placeholder" aria-hidden="true"></div>
             </div>
 
-            <!-- Footer Links -->
-            <div class="profile-footer">
-                <button class="profile-footer-link" id="howToBtn" type="button" onclick="closeModals(); document.getElementById('howModal').classList.add('open');">Правила платформы</button>
-                <button class="profile-footer-link" id="navSupportBtn" type="button" onclick="if (tg?.openTelegramLink) tg.openTelegramLink('https://t.me/seregablatnou'); else window.open('https://t.me/seregablatnou', '_blank');">Поддержка</button>
-                <button class="profile-footer-link" id="adminOpenBtn" type="button" style="display:none;" onclick="closeModals(); document.getElementById('adminModal').classList.add('open');">Админка</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Settings Panel -->
-    <div class="settings-panel-overlay" id="settingsPanelOverlay" onclick="closeSettingsPanel()"></div>
-    <div class="settings-panel" id="settingsPanel">
-        <div class="settings-panel-header">
-            <span class="settings-panel-title">Настройки</span>
-            <button class="settings-panel-close" type="button" onclick="closeSettingsPanel()" aria-label="Закрыть">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;"><path d="M18 6L6 18M6 6l12 12"/></svg>
-            </button>
-        </div>
-        <div class="settings-panel-body">
-            <div class="settings-item">
-                <div class="settings-item-label">Звук</div>
-                <div class="settings-item-desc">Звуки шагов, выигрыша и проигрыша</div>
-                <div class="settings-switch-row">
-                    <span style="font-size:13.5px; font-weight:600; color:#E5E7EB;">Вкл / Выкл</span>
-                    <button class="settings-switch" id="soundSwitch" aria-label="Звук"></button>
+            <div class="profile-section">
+                <div class="profile-row">
+                    <span>🔊 Звук</span>
+                    <button class="switch on" id="soundSwitch" aria-label="Звук"></button>
                 </div>
+                <button class="menu-link" id="howToBtn">📄 Правила игры</button>
+                <button class="menu-link" id="menuTopBtn">🏆 Топ выигрышей</button>
+                <button class="menu-link" id="adminOpenBtn" style="display:none; color: #c084fc;">👑 Админка</button>
             </div>
-            <div class="settings-divider"></div>
-            <button class="settings-link-btn" id="howToBtnSettings" type="button" onclick="closeSettingsPanel(); document.getElementById('howModal').classList.add('open');">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                <span>Правила игры</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;color:#8B94A5;margin-left:auto;"><path d="M9 18l6-6-6-6"/></svg>
-            </button>
-            <button class="settings-link-btn" id="menuTopBtn" type="button" onclick="closeSettingsPanel(); closeModals(); document.getElementById('topModal').classList.add('open');">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
-                <span>Топ выигрышей</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;color:#8B94A5;margin-left:auto;"><path d="M9 18l6-6-6-6"/></svg>
-            </button>
-            <button class="settings-link-btn" id="navSupportBtnSettings" type="button" onclick="closeSettingsPanel(); if (tg?.openTelegramLink) tg.openTelegramLink('https://t.me/seregablatnou'); else window.open('https://t.me/seregablatnou', '_blank');">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                <span>Поддержка</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;color:#8B94A5;margin-left:auto;"><path d="M9 18l6-6-6-6"/></svg>
-            </button>
-            <button class="settings-link-btn admin" id="adminOpenBtnSettings" type="button" style="display:none;" onclick="closeSettingsPanel(); closeModals(); document.getElementById('adminModal').classList.add('open');">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-                <span>Админка</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;color:#8B94A5;margin-left:auto;"><path d="M9 18l6-6-6-6"/></svg>
-            </button>
+
+            <div class="support-card">
+                <div class="support-title">Поддержка 24/7</div>
+                <div class="support-desc">Возникли вопросы по депозиту, выводу или бонусам? Мы на связи круглосуточно.</div>
+                <button class="support-cta" id="navSupportBtn" type="button">Обратиться в поддержку</button>
+            </div>
         </div>
     </div>
 
@@ -5026,8 +4685,6 @@ function updateCashbackTimer() {
     const cbBtn = document.getElementById('claimCashbackBtn');
     const hubStatus = document.getElementById('hubCashbackStatus');
     const bonusDot = document.getElementById('bonusNavDot');
-    const profileCashbackAmount = document.getElementById('cashbackAmount');
-    const profileClaimBtn = document.getElementById('claimCashbackBtn');
     if (!cbInfo || !cbBtn) return;
     const diff = nextCashbackAt - Date.now();
     const canClaim = diff <= 0 && cashbackAmountAvail > 0;
@@ -5041,14 +4698,6 @@ function updateCashbackTimer() {
         cbBtn.style.opacity = '0.5';
         if (hubStatus) hubStatus.textContent = `через ${pad(h)}ч ${pad(m)}м`;
         if (hubStatus) hubStatus.style.color = '#8b95a7';
-        // Update profile card
-        if (profileCashbackAmount) profileCashbackAmount.textContent = formatStars(cashbackAmountAvail);
-        if (profileClaimBtn) {
-            profileClaimBtn.classList.remove('active');
-            profileClaimBtn.classList.add('inactive');
-            profileClaimBtn.textContent = h > 0 ? `Доступно через ${h}ч ${m}м` : `Доступно через ${m}м`;
-            profileClaimBtn.onclick = null;
-        }
     } else {
         cbInfo.innerHTML = `Доступно: ${cashbackAmountAvail} <img class="inline-star" src="goldstar.png" alt="⭐">`;
         cbBtn.disabled = cashbackAmountAvail <= 0;
@@ -5061,28 +4710,6 @@ function updateCashbackTimer() {
                 hubStatus.innerHTML = `0 <img class="inline-star" src="goldstar.png" alt="⭐">`;
                 hubStatus.style.color = '#8b95a7';
             }
-        }
-        // Update profile card
-        if (profileCashbackAmount) profileCashbackAmount.textContent = formatStars(cashbackAmountAvail);
-        if (profileClaimBtn) {
-            if (cashbackAmountAvail > 0) {
-                profileClaimBtn.classList.remove('inactive');
-                profileClaimBtn.classList.add('active');
-                profileClaimBtn.textContent = 'Забрать кэшбэк';
-                profileClaimBtn.onclick = claimCashback;
-            } else {
-                profileClaimBtn.classList.remove('active');
-                profileClaimBtn.classList.add('inactive');
-                profileClaimBtn.textContent = 'Кэшбэк недоступен';
-                profileClaimBtn.onclick = null;
-            }
-        }
-    }
-    if (bonusDot) {
-        const questReady = dailyWagered >= dailyQuestTarget && !dailyQuestClaimed;
-        bonusDot.style.display = (canClaim || questReady) ? 'block' : 'none';
-    }
-}
         }
     }
     if (bonusDot) {
@@ -5585,16 +5212,12 @@ function updateProfileStats() {
     const lostEl = document.getElementById('profileAllTimeLost');
     const refCountValueEl = document.getElementById('refCountValue');
     const refEarnedValueEl = document.getElementById('refEarnedValue');
-    const statsWonEl = document.getElementById('statsAllTimeWon');
-    const statsLostEl = document.getElementById('statsAllTimeLost');
     if (refCountEl) refCountEl.textContent = String(refCount);
-    if (balanceEl) balanceEl.innerHTML = `${formatStars(balance)} <img class="inline-star" src="goldstar.png" alt="⭐" style="width:14px;height:14px;">`;
-    if (wonEl) wonEl.innerHTML = `${formatStars(allTimeWon)} <img class="inline-star" src="goldstar.png" alt="⭐" style="width:14px;height:14px;">`;
-    if (lostEl) lostEl.innerHTML = `${formatStars(allTimeLost)} <img class="inline-star" src="goldstar.png" alt="⭐" style="width:14px;height:14px;">`;
+    if (balanceEl) balanceEl.innerHTML = `${formatStars(balance)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
+    if (wonEl) wonEl.innerHTML = `${formatStars(allTimeWon)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
+    if (lostEl) lostEl.innerHTML = `${formatStars(allTimeLost)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
     if (refCountValueEl) refCountValueEl.textContent = String(refCount);
-    if (refEarnedValueEl) refEarnedValueEl.innerHTML = `${formatStars(refEarned)} <img class="inline-star" src="goldstar.png" alt="⭐" style="width:16px;height:16px;">`;
-    if (statsWonEl) statsWonEl.innerHTML = `${formatStars(allTimeWon)} <img class="inline-star" src="goldstar.png" alt="⭐" style="width:16px;height:16px;">`;
-    if (statsLostEl) statsLostEl.innerHTML = `${formatStars(allTimeLost)} <img class="inline-star" src="goldstar.png" alt="⭐" style="width:16px;height:16px;">`;
+    if (refEarnedValueEl) refEarnedValueEl.innerHTML = `${formatStars(refEarned)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
 }
 async function copyReferralLink() {
     const link = getReferralLink();
@@ -5661,10 +5284,7 @@ async function authUser() {
             cashbackAmountAvail = data.cashbackAmount || 0;
             updateCashbackTimer();
             isAdminUser = !!data.isAdmin;
-            if (isAdminUser) { 
-                document.getElementById('adminOpenBtn').style.display = 'flex'; 
-                document.getElementById('adminOpenBtnSettings').style.display = 'flex'; 
-            }
+            if (isAdminUser) document.getElementById('adminOpenBtn').style.display = 'flex';
             firstDepositBonusAvailable = !!data.firstDepositBonusAvailable;
             userWagered = Number(data.totalWagered) || 0;
             userRequiredWager = Number(data.requiredWager) || 0;
@@ -6668,114 +6288,6 @@ function switchCashierTab(tab) {
     } else if (tab === 'history') {
         renderWithdrawHistory();
     }
-    }
-}
-
-/* ============================================================
-   PROFILE MODAL: Settings Panel, Stats Tabs, Cashback
-   ============================================================ */
-
-// Settings Panel
-function openSettingsPanel() {
-    closeModals();
-    const panel = document.getElementById('settingsPanel');
-    const overlay = document.getElementById('settingsPanelOverlay');
-    if (panel) { panel.classList.add('open'); }
-    if (overlay) { overlay.classList.add('open'); }
-}
-function closeSettingsPanel() {
-    const panel = document.getElementById('settingsPanel');
-    const overlay = document.getElementById('settingsPanelOverlay');
-    if (panel) { panel.classList.remove('open'); }
-    if (overlay) { overlay.classList.remove('open'); }
-}
-
-function openCashbackInfo() {
-    closeModals();
-    updateCashbackTimer();
-    document.getElementById('bonusCashbackModal').classList.add('open');
-}
-
-// Stats Tabs
-function switchStatsTab(tab) {
-    document.querySelectorAll('.profile-stat-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-    document.getElementById('statsPanelBalance').style.display = tab === 'balance' ? 'flex' : 'none';
-    document.getElementById('statsPanelGames').style.display = tab === 'games' ? 'flex' : 'none';
-    if (tab === 'balance') renderStatsWithdrawList();
-}
-
-// Render withdrawals in stats panel
-function renderStatsWithdrawList() {
-    const box = document.getElementById('statsWithdrawList');
-    const empty = document.getElementById('statsEmptyState');
-    if (!box) return;
-    if (!myWithdraws.length) {
-        box.innerHTML = '';
-        if (empty) empty.style.display = 'flex';
-        return;
-    }
-    if (empty) empty.style.display = 'none';
-    box.innerHTML = myWithdraws.map(w => {
-        const statusClass = w.status === 'done' ? 'done' : 'pending';
-        const statusText = w.status === 'done' ? '✅ Выплачено' : 'На рассмотрении';
-        return `<div class="profile-stat-row" style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:#12161F; border:1px solid rgba(255,255,255,0.06); border-radius:14px;">
-            <div style="display:flex; flex-direction:column; gap:2px; min-width:0;">
-                <span style="font-size:13px; font-weight:700; color:#FFFFFF;">Вывод средств</span>
-                <span style="font-size:11px; font-weight:600; color:${statusClass === 'done' ? '#22C55E' : '#F59E0B'};">${statusText}</span>
-            </div>
-            <span style="font-size:13px; font-weight:800; color:#FFFFFF; margin-left:12px;">${formatStars(w.amount)} <img class="inline-star" src="goldstar.png" alt="⭐" style="width:14px;height:14px;"></span>
-        </div>`;
-    }).join('');
-}
-
-// Cashback button state
-function updateCashbackBtn() {
-    const btn = document.getElementById('claimCashbackBtn');
-    const amountEl = document.getElementById('cashbackAmount');
-    if (!btn) return;
-    const amount = Number(cashbackAmountAvail) || 0;
-    const now = Date.now();
-    const canClaim = amount > 0 && now >= nextCashbackAt;
-    if (amountEl) amountEl.textContent = formatStars(amount);
-    if (canClaim) {
-        btn.classList.remove('inactive');
-        btn.classList.add('active');
-        btn.textContent = 'Забрать кэшбэк';
-        btn.onclick = claimCashback;
-    } else {
-        btn.classList.remove('active');
-        btn.classList.add('inactive');
-        const remaining = Math.max(0, nextCashbackAt - now);
-        const hours = Math.floor(remaining / 3600000);
-        const mins = Math.floor((remaining % 3600000) / 60000);
-        btn.textContent = hours > 0 ? `Доступно через ${hours}ч ${mins}м` : `Доступно через ${mins}м`;
-        btn.onclick = null;
-    }
-}
-
-async function claimCashback() {
-    if (!tg?.initData) { showBanner('Откройте игру в Telegram', 'lose'); return; }
-    const btn = document.getElementById('claimCashbackBtn');
-    if (!btn) return;
-    btn.disabled = true; btn.textContent = 'Запрос...';
-    try {
-        const data = await api('/api/bonus/cashback');
-        if (data && data.ok) {
-            if (data.balance !== undefined) updateBalanceUI(data.balance, true);
-            if (data.cashbackAmount !== undefined) cashbackAmountAvail = Number(data.cashbackAmount) || 0;
-            if (data.nextCashbackAt !== undefined) nextCashbackAt = Number(data.nextCashbackAt) || 0;
-            showBanner(`Кэшбэк ${formatStars(data.claimedAmount || 0)} ⭐ получен!`, 'win');
-            updateCashbackBtn();
-            updateProfileStats();
-        } else {
-            showBanner(data?.error || 'Не удалось забрать кэшбэк', 'lose');
-        }
-    } catch (e) {
-        showBanner('Ошибка соединения', 'lose');
-    } finally {
-        btn.disabled = false;
-        updateCashbackBtn();
-    }
 }
 
 /* ============================================================
@@ -7755,8 +7267,11 @@ if (window.visualViewport) {
 document.getElementById('navCashierBtn').onclick = () => { setActiveNav('navCashierBtn'); openCashierTab('deposit'); };
 document.getElementById('navGameBtn').onclick = () => { setActiveNav('navGameBtn'); closeModals(); goLobby(); };
 document.getElementById('navBonusBtn').onclick = () => { openBonusesHub(); };
-document.getElementById('soundSwitch')?.onclick = (e) => { soundOn = !soundOn; document.querySelectorAll('.switch, .settings-switch').forEach(s => s.classList.toggle('on', soundOn)); };
-document.querySelectorAll('.switch, .settings-switch').forEach(s => s.classList.toggle('on', soundOn));
+document.getElementById('navSupportBtn').onclick = () => {
+    if (tg?.openTelegramLink) tg.openTelegramLink('https://t.me/seregablatnou');
+    else window.open('https://t.me/seregablatnou', '_blank');
+};
+document.getElementById('soundSwitch').onclick = (e) => { soundOn = !soundOn; e.target.classList.toggle('on', soundOn); };
 document.getElementById('claimCashbackBtn').onclick = async () => {
     const res = await api('/api/bonus/cashback');
     if (res.ok) {
