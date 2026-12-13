@@ -1232,6 +1232,7 @@
             box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.85) !important;
         }
         .modal-title { font-size: 17px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 16px 10px; }
+        .fin-card .modal-title { padding: 0 0 6px; }
         .close-x {
             width: 32px; height: 32px; border-radius: 50%; border: none;
             background: rgba(255, 255, 255, 0.08); color: #8B94A5; font-size: 18px; cursor: pointer;
@@ -4437,7 +4438,7 @@
     </div>
 
     <div class="modal-bg" id="bonusCashbackModal">
-        <div class="modal-card fin-card" style="max-width:390px;">
+        <div class="modal-card fin-card">
             <div class="modal-title">
                 <button class="adm-back-btn" type="button" onclick="closeBonusModals(); openBonusesHub()">← Бонусы</button>
                 <span class="fin-title">Кэшбэк 10%</span>
@@ -4450,7 +4451,7 @@
     </div>
 
     <div class="modal-bg" id="bonusQuestModal">
-        <div class="modal-card fin-card" style="max-width:390px;">
+        <div class="modal-card fin-card">
             <div class="modal-title">
                 <button class="adm-back-btn" type="button" onclick="closeBonusModals(); openBonusesHub()">← Бонусы</button>
                 <span class="fin-title">Ежедневный квест</span>
@@ -4466,7 +4467,7 @@
     </div>
 
     <div class="modal-bg" id="bonusPromoModal">
-        <div class="modal-card fin-card" style="max-width:390px;">
+        <div class="modal-card fin-card">
             <div class="modal-title">
                 <button class="adm-back-btn" type="button" onclick="closeBonusModals(); openBonusesHub()">← Бонусы</button>
                 <span class="fin-title">Промокод</span>
@@ -4481,7 +4482,7 @@
     </div>
 
     <div class="modal-bg" id="bonusRefModal">
-        <div class="modal-card fin-card" style="max-width:390px;">
+        <div class="modal-card fin-card">
             <div class="modal-title">
                 <button class="adm-back-btn" type="button" onclick="closeBonusModals(); openBonusesHub()">← Бонусы</button>
                 <span class="fin-title">Друзья (5%)</span>
@@ -4512,7 +4513,7 @@
     </div>
 
     <div class="modal-bg" id="autoModal">
-        <div class="modal-card" style="max-width: 390px;">
+        <div class="modal-card">
             <div class="modal-title"><span>Autoplay</span><button class="close-x" onclick="closeModals()">✕</button></div>
             <div style="font-size:12px; color:var(--muted);">Количество раундов:</div>
             <div class="bet-input-row">
@@ -4547,7 +4548,7 @@
     </div>
 
     <div class="modal-bg" id="howModal">
-        <div class="modal-card" style="max-width: 400px;">
+        <div class="modal-card">
             <div class="modal-title"><span>Правила игры</span><button class="close-x" onclick="closeModals()">✕</button></div>
             <div style="font-size:13px; color:#d8ddf0; line-height:1.55; display:flex; flex-direction:column; gap:8px;">
                 <div><b>1.</b> Укажите сумму вашей ставки от <b>10</b> до <b>150 <img class="inline-star" src="goldstar.png" alt="⭐"></b>.</div>
@@ -4594,7 +4595,6 @@
                 <button class="profile-balance-capsule" type="button" onclick="openCashierTab('deposit')" aria-label="Баланс">
                     <img class="inline-star" src="goldstar.png" alt="⭐" style="width:16px;height:16px;">
                     <span id="menuProfileBalance">0</span>
-                    <span style="font-size:12px; color:#8B94A5;">Stars</span>
                 </button>
                 <button class="profile-topup-pill" type="button" onclick="openCashierTab('deposit')" aria-label="Пополнить">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M12 5v14M5 12h14"/></svg>
@@ -4786,7 +4786,7 @@
     </div>
 
     <div class="modal-bg" id="adminModal">
-        <div class="modal-card" style="max-width: 400px;">
+        <div class="modal-card">
             <div class="modal-title"><span>👑 Админ-панель</span><button class="close-x" onclick="closeModals()">✕</button></div>
             <div class="cashier-tabs" style="grid-template-columns:1fr 1fr; padding:0; background:transparent; border:none; margin:0; order: 0;">
                 <button class="cashier-tab active" id="adminTabPlayersBtn" type="button">Игроки</button>
@@ -4840,7 +4840,7 @@
     </div>
 
     <div class="modal-bg" id="adminPlayerModal">
-        <div class="modal-card" style="max-width: 390px;">
+        <div class="modal-card">
             <div class="modal-title">
                 <button class="adm-back-btn" id="admBackToListBtn" type="button">← Игроки</button>
                 <span id="admPlayerTitle" style="flex:1; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Игрок</span>
@@ -7847,22 +7847,6 @@ document.getElementById('navBonusBtn').onclick = () => { openBonusesHub(); };
 const soundSwitchEl = document.getElementById('soundSwitch');
 if (soundSwitchEl) soundSwitchEl.onclick = () => { soundOn = !soundOn; document.querySelectorAll('.switch, .settings-switch').forEach(s => s.classList.toggle('on', soundOn)); };
 document.querySelectorAll('.switch, .settings-switch').forEach(s => s.classList.toggle('on', soundOn));
-document.getElementById('claimCashbackBtn').onclick = async () => {
-    const res = await api('/api/bonus/cashback');
-    if (res.ok) {
-        updateBalanceUI(res.balance, true);
-        userRequiredWager = Number(res.requiredWager ?? userRequiredWager);
-        if (res.bonusTargetBalance !== undefined) bonusTargetBalance = Number(res.bonusTargetBalance) || 0;
-        updateWithdrawWagerBox();
-        nextCashbackAt = res.nextCashbackAt || (Date.now() + 24 * 60 * 60 * 1000);
-        cashbackAmountAvail = 0;
-        updateCashbackTimer();
-        showBanner(`+${res.cashback} ⭐ кэшбэк!`, 'win');
-    } else {
-        if (res.nextCashbackAt) { nextCashbackAt = res.nextCashbackAt; updateCashbackTimer(); }
-        showBanner(res.error || 'Пока недоступно', 'lose');
-    }
-};
 document.getElementById('promoRedeemBtn').onclick = async () => {
     const input = document.getElementById('promoCodeInput');
     const code = String(input?.value || '').trim().toUpperCase();
@@ -7918,12 +7902,6 @@ document.getElementById('claimDailyQuestBtn').onclick = async () => {
 document.getElementById('startAutoBtn').onclick = async () => {
     autoLeft = cfgAutoRounds; autoTarget = cfgAutoStep; autoRunning = true; closeModals();
     await startGame(); setTimeout(() => { if (gameActive && autoRunning) makeStep(); }, 350);
-};
-document.getElementById('adminOpenBtn').onclick = async () => {
-    closeModals();
-    switchAdminTab('players');
-    document.getElementById('adminModal').classList.add('open');
-    await loadAdminPanelData();
 };
 document.getElementById('adminTabPlayersBtn').onclick = () => switchAdminTab('players');
 document.getElementById('adminTabPromosBtn').onclick = () => switchAdminTab('promos');
