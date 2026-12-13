@@ -2633,10 +2633,11 @@
             filter: drop-shadow(0 0 12px rgba(168, 85, 247, 0.6));
         }
         .cr-nav-item.active::after {
-            content: ''; position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%);
+            content: ''; position: absolute; bottom: -1px; left: 50%; transform: translateX(-50%);
             width: 4px; height: 4px; border-radius: 50%;
             background: #A855F7;
             box-shadow: 0 0 8px rgba(168, 85, 247, 0.6);
+            display: block;
         }
         .cr-nav-item:active { transform: scale(0.94); color: #e9d5ff; }
         .home-indicator {
@@ -2999,14 +3000,7 @@
             position: absolute; z-index: 2; right: 14px; bottom: 14px;
             width: 90px; height: 90px; border-radius: 16px;
             background: #000000;
-            display: flex; align-items: center; justify-content: center;
-        }
-        .lobby-hero-image::after {
-            content: '<!-- TODO: вставить картинку монеты/звезды -->';
-            position: absolute; inset: 8px;
-            font-size: 8px; color: #333; text-align: center;
-            display: flex; align-items: center; justify-content: center;
-            white-space: pre-wrap;
+            display: flex; align-items: center; justify_content: center;
         }
 
         .lobby-mini-row {
@@ -3107,14 +3101,7 @@
         .lobby-game-art-inner {
             position: absolute; inset: 0; width: 100%; height: 100%;
             background: #000000;
-            display: flex; align-items: center; justify-content: center;
-        }
-        .lobby-game-art-inner::after {
-            content: '<!-- TODO: вставить картинку игры -->';
-            position: absolute; inset: 12px;
-            font-size: 8px; color: #333; text-align: center;
-            display: flex; align-items: center; justify-content: center;
-            white-space: pre-wrap;
+            display: flex; align-items: center; justify_content: center;
         }
         .lobby-game-chicken .lobby-game-art img,
         .lobby-game-rocket .lobby-game-art svg {
@@ -3517,7 +3504,7 @@
                     <div class="lobby-hero-title" id="lobbyHeroTitle"><span class="gold-gradient">БОНУС +25%</span><span class="second-line">к первому депозиту ⭐</span></div>
                     <div class="lobby-hero-sub" id="lobbyHeroSub">Пополни от 100 ⭐ и забери больше шансов на занос</div>
                 </div>
-                <button class="lobby-hero-btn" id="lobbyHeroBtn" type="button">Пополнить →</button>
+                <button class="lobby-hero-btn" id="lobbyHeroBtn" type="button" data-action="deposit">Пополнить →</button>
                 <div class="lobby-hero-image" aria-label="Бонус иконка"><!-- TODO: вставить картинку монеты/звезды --></div>
             </div>
 
@@ -4599,12 +4586,12 @@ function updateLobbyUI() {
     const progress = document.getElementById('lobbyHeroProgress');
     const fill = document.getElementById('lobbyHeroProgressFill');
     const btn = document.getElementById('lobbyHeroBtn');
-    if (!title || !sub || !progress || !fill || !btn) return;
+    if (!title || !sub || !btn) return;
 
     if (firstDepositBonusAvailable) {
         title.innerHTML = '<span class="gold-gradient">БОНУС +25%</span><span class="second-line">к первому депозиту ⭐</span>';
         sub.textContent = 'Пополни от 100 ⭐ и забери больше шансов на занос';
-        progress.style.display = 'none';
+        if (progress && fill) progress.style.display = 'none';
         btn.textContent = 'Пополнить →';
         btn.dataset.action = 'deposit';
     } else {
@@ -4614,8 +4601,10 @@ function updateLobbyUI() {
         sub.textContent = dailyQuestClaimed
             ? 'Награда за сегодня уже получена. Возвращайся завтра!'
             : 'Делай ставки и забирай бонусные звёзды каждый день';
-        progress.style.display = 'block';
-        fill.style.width = `${Math.max(0, Math.min(100, (done / target) * 100)).toFixed(1)}%`;
+        if (progress && fill) {
+            progress.style.display = 'block';
+            fill.style.width = `${Math.max(0, Math.min(100, (done / target) * 100)).toFixed(1)}%`;
+        }
         btn.textContent = dailyQuestClaimed ? 'Открыть →' : 'Открыть →';
         btn.dataset.action = 'quest';
     }
