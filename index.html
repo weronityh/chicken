@@ -1174,7 +1174,7 @@
 
         /* ================= BOTTOM NAV ================= */
         .cr-bottom-nav {
-            position: relative; z-index: 26; flex-shrink: 0;
+            position: relative; z-index: 110; flex-shrink: 0;
             margin: 0 14px 6px;
             display: grid; grid-template-columns: repeat(4, 1fr);
             border-radius: 22px;
@@ -1190,11 +1190,12 @@
             font-size: 10.5px; font-weight: 600;
             transition: color 0.12s, transform 0.1s;
         }
-        .cr-nav-ico { color: #b98cf1; position: relative; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
-        .cr-nav-item:not(:last-child)::after {
-            content: ''; position: absolute; right: 0; top: 14%; bottom: 14%;
-            width: 1px; background: rgba(255,255,255,0.07);
+        .cr-nav-item::after { display: none !important; }
+        .cr-nav-item.active {
+            color: #a855f7;
         }
+        .cr-nav-item.active .cr-nav-ico { color: #a855f7; }
+        .cr-nav-ico { color: #b98cf1; position: relative; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
         .cr-nav-item:active { transform: scale(0.94); color: #fff; }
         .cr-nav-ico svg { width: 21px; height: 21px; }
         .cr-nav-dot {
@@ -2843,16 +2844,25 @@
         .bonus-glass-btn:active { transform: scale(0.97); filter: brightness(1.06); }
 
         /* ---------- Menu (Profile) ---------- */
+        #menuModal {
+            padding: 0;
+            background: #06050a;
+        }
         #menuModal .modal-card.menu-card.profile-card {
-            max-width: 390px;
-            padding: 16px !important;
-            gap: 16px;
-            background: #131722 !important;
-            border-radius: 20px;
+            width: 100%;
+            max-width: 480px;
+            height: 100%;
+            max-height: 100%;
+            border-radius: 0 !important;
+            border: none !important;
+            background: #06050a !important;
+            padding: calc(var(--tg-safe-area-inset-top, 12px) + 18px) 16px 115px !important;
+            gap: 16px !important;
+            overflow-y: auto;
         }
         .profile-header { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
         .profile-avatar {
-            width: 76px; height: 76px; border-radius: 50%;
+            width: 84px; height: 84px; border-radius: 50%;
             background: linear-gradient(135deg, #a855f7, #6d28d9);
             border: 2px solid rgba(255, 255, 255, 0.14);
             display: flex; align-items: center; justify-content: center;
@@ -2863,23 +2873,27 @@
         .profile-name { font-size: 20px; font-weight: 800; color: #fff; letter-spacing: -0.3px; }
 
         .profile-stats-grid {
-            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-        }
-        .profile-stat {
-            padding: 12px; border-radius: 14px;
-            background: rgba(22, 18, 36, 0.9);
-            border: 1px solid rgba(168, 85, 247, 0.18);
+            max-width: 280px;
+            margin: 4px auto 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px 20px;
             text-align: center;
         }
-        .profile-stat-label { font-size: 11px; font-weight: 600; color: #8b95a7; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
-        .profile-stat-value { font-size: 20px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+        .profile-stat {
+            background: transparent !important;
+            border: none !important;
+            padding: 0 !important;
+        }
+        .profile-stat-label { font-size: 12px; font-weight: 500; color: #7d8798; margin-top: 4px; text-transform: none; letter-spacing: 0; }
+        .profile-stat-value { font-size: 16px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; display: flex; align-items: center; justify-content: center; gap: 4px; }
 
-        .ref-program-card { position: relative; flex-direction: column; align-items: stretch; gap: 12px; padding: 16px; }
+        .ref-program-card { position: relative; flex-direction: column; align-items: stretch; gap: 12px; padding: 18px; background: #131722; border: 1px solid rgba(255,255,255,0.06); border-radius: 20px; flex-shrink: 0; }
         .ref-program-card .bonus-glass-info { text-align: left; }
         .ref-program-minis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
-        .ref-mini { padding: 10px; border-radius: 10px; background: rgba(10, 7, 20, 0.6); border: 1px solid rgba(255, 255, 255, 0.06); text-align: center; }
-        .ref-mini-label { font-size: 10.5px; font-weight: 600; color: #8b95a7; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
-        .ref-mini-value { font-size: 18px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+        .ref-mini { padding: 12px; border-radius: 14px; background: #0d1017; text-align: center; }
+        .ref-mini-label { font-size: 11.5px; font-weight: 600; color: #8b95a7; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
+        .ref-mini-value { font-size: 18px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; display: flex; align-items: center; justify-content: center; gap: 4px; }
         .ref-program-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
         .ref-btn { height: 40px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; transition: transform 0.1s ease; }
         .ref-btn:active { transform: scale(0.97); }
@@ -2890,20 +2904,30 @@
         }
         .ref-btn:not(.primary) { background: #1a1f2c; border: 1px solid rgba(255, 255, 255, 0.08); color: #e9e2ff; }
         .ref-img-placeholder {
-            position: absolute; right: 12px; bottom: 12px;
+            position: absolute; right: 10px; bottom: 10px;
             width: 64px; height: 64px; border-radius: 12px;
             background: #000000;
             pointer-events: none;
         }
 
         .profile-section { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
-        .profile-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #1a1f2c; border: 1px solid rgba(255, 255, 255, 0.06); color: #e5e7eb; }
+        .profile-row,
+        .profile-section .menu-link {
+            flex-shrink: 0;
+            background: #131722;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+        }
+        .profile-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px;
+            color: #e5e7eb;
+        }
         .switch { background: #2a3140; }
         .switch.on { background: #8b46f6; }
         .menu-link {
-            background: #1a1f2c;
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 14px;
+            background: #131722;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
             padding: 13px 14px;
             color: #e5e7eb;
             font-size: 13.5px;
@@ -2911,11 +2935,12 @@
         }
         .menu-link:active { background: #222838; }
         .support-card {
+            flex-shrink: 0;
             display: flex; flex-direction: column; gap: 6px;
             margin-top: 2px; padding: 14px;
             border-radius: 16px;
-            background: linear-gradient(135deg, rgba(168, 85, 247, 0.16), #1a1f2c 72%);
-            border: 1px solid rgba(192, 132, 252, 0.3);
+            background: #131722;
+            border: 1px solid rgba(255,255,255,0.06);
         }
         .support-title { font-size: 14px; font-weight: 800; color: #fff; }
         .support-desc { font-size: 11.5px; line-height: 1.45; color: #8b95a7; }
@@ -4113,10 +4138,6 @@
 
     <div class="modal-bg" id="menuModal">
         <div class="modal-card menu-card profile-card">
-            <div class="fin-head">
-                <div class="fin-title-wrap"><div class="fin-title">Профиль</div></div>
-                <button class="close-x" onclick="closeModals()">✕</button>
-            </div>
 
             <div class="profile-header">
                 <div class="profile-avatar" id="menuAvatar"></div>
@@ -4125,39 +4146,36 @@
 
             <div class="profile-stats-grid">
                 <div class="profile-stat">
-                    <div class="profile-stat-label">Рефералов</div>
                     <div class="profile-stat-value" id="profileRefCount">0</div>
+                    <div class="profile-stat-label">Рефералов</div>
                 </div>
                 <div class="profile-stat">
-                    <div class="profile-stat-label">Баланс <img class="inline-star" src="goldstar.png" alt="⭐"></div>
-                    <div class="profile-stat-value" id="profileBalance">0</div>
+                    <div class="profile-stat-value" id="profileBalance">0 <img class="inline-star" src="goldstar.png" alt="⭐"></div>
+                    <div class="profile-stat-label">Баланс</div>
                 </div>
                 <div class="profile-stat">
-                    <div class="profile-stat-label">Выиграно <img class="inline-star" src="goldstar.png" alt="⭐"></div>
-                    <div class="profile-stat-value" id="profileAllTimeWon">0</div>
+                    <div class="profile-stat-value" id="profileAllTimeWon">0 <img class="inline-star" src="goldstar.png" alt="⭐"></div>
+                    <div class="profile-stat-label">Выиграно</div>
                 </div>
                 <div class="profile-stat">
-                    <div class="profile-stat-label">Проиграно <img class="inline-star" src="goldstar.png" alt="⭐"></div>
-                    <div class="profile-stat-value" id="profileAllTimeLost">0</div>
+                    <div class="profile-stat-value" id="profileAllTimeLost">0 <img class="inline-star" src="goldstar.png" alt="⭐"></div>
+                    <div class="profile-stat-label">Проиграно</div>
                 </div>
             </div>
 
-            <div class="bonus-glass-card ref-program-card">
-                <div class="bonus-glass-ico ref">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                </div>
-                <div class="bonus-glass-info">
+            <div class="ref-program-card">
+                <div class="bonus-glass-info" style="text-align: left;">
                     <div class="bonus-glass-title">Реферальная программа</div>
                     <div class="bonus-glass-desc">5% от пополнений друзей</div>
                 </div>
                 <div class="ref-program-minis">
                     <div class="ref-mini">
-                        <div class="ref-mini-label">Рефералов</div>
                         <div class="ref-mini-value" id="refCountValue">0</div>
+                        <div class="ref-mini-label">Рефералов</div>
                     </div>
                     <div class="ref-mini">
-                        <div class="ref-mini-label">Заработано <img class="inline-star" src="goldstar.png" alt="⭐"></div>
-                        <div class="ref-mini-value" id="refEarnedValue">0</div>
+                        <div class="ref-mini-value" id="refEarnedValue">0 <img class="inline-star" src="goldstar.png" alt="⭐"></div>
+                        <div class="ref-mini-label">Заработано</div>
                     </div>
                 </div>
                 <div class="ref-program-actions">
@@ -4786,6 +4804,7 @@ function updateBalanceUI(newBal, animate = false) {
         };
         _countRaf = requestAnimationFrame(tick);
     } else { shownBalance = balance; setBalanceText(balance); }
+    updateProfileStats();
 }
 
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -5001,6 +5020,20 @@ function updateReferralCard() {
     }
     if (hubRefStatus) hubRefStatus.innerHTML = `${refCount} • ${formatStars(refEarned)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
 }
+function updateProfileStats() {
+    const refCountEl = document.getElementById('profileRefCount');
+    const balanceEl = document.getElementById('profileBalance');
+    const wonEl = document.getElementById('profileAllTimeWon');
+    const lostEl = document.getElementById('profileAllTimeLost');
+    const refCountValueEl = document.getElementById('refCountValue');
+    const refEarnedValueEl = document.getElementById('refEarnedValue');
+    if (refCountEl) refCountEl.textContent = String(refCount);
+    if (balanceEl) balanceEl.innerHTML = `${formatStars(balance)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
+    if (wonEl) wonEl.innerHTML = `${formatStars(allTimeWon)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
+    if (lostEl) lostEl.innerHTML = `${formatStars(allTimeLost)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
+    if (refCountValueEl) refCountValueEl.textContent = String(refCount);
+    if (refEarnedValueEl) refEarnedValueEl.innerHTML = `${formatStars(refEarned)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
+}
 async function copyReferralLink() {
     const link = getReferralLink();
     let copied = false;
@@ -5060,6 +5093,7 @@ async function authUser() {
             if (Array.isArray(data.withdraws)) { myWithdraws = data.withdraws; renderWithdrawHistory(); }
             refEarned = Number(data.refEarned) || 0;
             updateReferralCard();
+            updateProfileStats();
             handleLiveWinsPayload(data);
             nextCashbackAt = data.canCashback ? 0 : (data.nextCashbackAt || 0);
             cashbackAmountAvail = data.cashbackAmount || 0;
@@ -5497,6 +5531,7 @@ async function makeStep() {
         if (data.lost) {
             gameActive = false; setControlsDisabled(false);
             allTimeLost = +(allTimeLost + currentBet).toFixed(2);
+            updateProfileStats();
             if (balance < 10) userRequiredWager = Math.min(userRequiredWager, userWagered);
             updateWithdrawWagerBox();
             lastOutcome = 'lost'; sfxLoss(); hapticNotify('error');
@@ -5563,6 +5598,7 @@ async function cashOut() {
         const data = await api('/api/game/cashout', { gameId: currentGameId });
         if (!data.ok) { showBanner(data.error || 'Ошибка', 'lose'); return; }
         allTimeWon = +(allTimeWon + (data.win || 0)).toFixed(2);
+        updateProfileStats();
         updateBalanceUI(data.balance, true); gameActive = false; lastOutcome = 'won';
         roadTrack.querySelectorAll('.lane').forEach(l => l.classList.remove('next-target'));
         handleLiveWinsPayload(data);
@@ -5973,7 +6009,7 @@ if (tgUser) {
     }
 }
 updateReferralCard();
-document.getElementById('menuBtn').onclick = () => document.getElementById('menuModal').classList.add('open');
+document.getElementById('menuBtn').onclick = () => { setActiveNav('menuBtn'); document.getElementById('menuModal').classList.add('open'); };
 document.getElementById('howToBtn').onclick = () => { closeModals(); document.getElementById('howModal').classList.add('open'); };
 document.getElementById('menuTopBtn').onclick = () => {
     closeModals();
@@ -7030,9 +7066,9 @@ if (window.visualViewport) {
     });
 }
 
-document.getElementById('navCashierBtn').onclick = () => openCashierTab('deposit');
-document.getElementById('navGameBtn').onclick = () => { closeModals(); goLobby(); };
-document.getElementById('navBonusBtn').onclick = () => { closeModals(); openBonusesHub(); };
+document.getElementById('navCashierBtn').onclick = () => { setActiveNav('navCashierBtn'); openCashierTab('deposit'); };
+document.getElementById('navGameBtn').onclick = () => { setActiveNav('navGameBtn'); closeModals(); goLobby(); };
+document.getElementById('navBonusBtn').onclick = () => { setActiveNav('navBonusBtn'); closeModals(); openBonusesHub(); };
 document.getElementById('navSupportBtn').onclick = () => {
     if (tg?.openTelegramLink) tg.openTelegramLink('https://t.me/seregablatnou');
     else window.open('https://t.me/seregablatnou', '_blank');
@@ -7192,7 +7228,18 @@ if (promoCodeInput2) {
     });
 }
 
-function closeModals() { chickenRoot.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open')); diffBox.classList.remove('open'); }
+// Bottom nav active state management
+function setActiveNav(id) {
+    document.querySelectorAll('.cr-nav-item').forEach(el => el.classList.remove('active'));
+    const target = document.getElementById(id);
+    if (target) target.classList.add('active');
+}
+
+function closeModals() { 
+    chickenRoot.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open')); 
+    diffBox.classList.remove('open'); 
+    if (currentView === 'lobby') setActiveNav('navGameBtn');
+}
 chickenRoot.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click', (e) => { if (e.target === m) closeModals(); }));
 document.addEventListener('keydown', (e) => { if (e.code === 'Escape') closeModals(); });
 
