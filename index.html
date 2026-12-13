@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>ChickPlay <img class="inline-star" src="goldstar.png" alt="⭐"></title>
+    <title>ChickPlay ⭐</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
@@ -2619,7 +2619,7 @@
 
         /* ---------- Bottom navigation ---------- */
         .cr-bottom-nav {
-            position: fixed; z-index: 30; flex-shrink: 0;
+            position: fixed; z-index: 110; flex-shrink: 0;
             left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
             width: auto; max-width: 456px; margin: 0 auto;
             display: grid; grid-template-columns: repeat(4, 1fr);
@@ -3673,10 +3673,10 @@
                     <button class="bet-edge-btn" id="maxBetBtn">MAX</button>
                 </div>
                 <div class="quick-bets">
-                    <button class="q-bet active" data-bet="10">10 <img class="inline-star" src="blackstar.png" alt="⭐"></button>
-                    <button class="q-bet" data-bet="25">25 <img class="inline-star" src="blackstar.png" alt="⭐"></button>
-                    <button class="q-bet" data-bet="50">50 <img class="inline-star" src="blackstar.png" alt="⭐"></button>
-                    <button class="q-bet" data-bet="100">100 <img class="inline-star" src="blackstar.png" alt="⭐"></button>
+                    <button class="q-bet active" data-bet="10">10 <img class="inline-star" src="goldstar.png" alt="⭐"></button>
+                    <button class="q-bet" data-bet="25">25 <img class="inline-star" src="goldstar.png" alt="⭐"></button>
+                    <button class="q-bet" data-bet="50">50 <img class="inline-star" src="goldstar.png" alt="⭐"></button>
+                    <button class="q-bet" data-bet="100">100 <img class="inline-star" src="goldstar.png" alt="⭐"></button>
                 </div>
                 <div class="diff-box" id="diffBox">
                     <button class="diff-trigger" id="diffTrigger" type="button">
@@ -4227,11 +4227,11 @@
                         <input id="admPromoCode" class="fin-input" placeholder="Код, например BONUS50" style="text-transform:uppercase;" autocomplete="off">
                     </div>
                     <select id="admPromoType" class="auto-select">
-                        <option value="stars">Звёзды на баланс (<img class="inline-star" src="goldstar.png" alt="⭐">)</option>
+                        <option value="stars">Звёзды на баланс (⭐)</option>
                         <option value="deposit_pct">% к следующему депозиту</option>
                     </select>
                     <div class="fin-field-wrap">
-                        <input id="admPromoValue" class="fin-input" type="number" min="1" placeholder="Значение: кол-во <img class="inline-star" src="goldstar.png" alt="⭐"> или %">
+                        <input id="admPromoValue" class="fin-input" type="number" min="1" placeholder="Значение: кол-во ⭐ или %">
                     </div>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
                         <div>
@@ -4272,7 +4272,7 @@
                 <div class="stat-box"><small>Проиграно всего</small><b id="admPLost" style="color:#ff6b6b;">0 <img class="inline-star" src="goldstar.png" alt="⭐"></b></div>
             </div>
             <div style="font-size:12px; color:var(--muted);">Изменить баланс <img class="inline-star" src="goldstar.png" alt="⭐">:</div>
-            <input type="number" class="auto-select" id="admPlayerAmount" placeholder="Введите сумму <img class="inline-star" src="goldstar.png" alt="⭐"> (например: 50)" min="1" inputmode="numeric">
+            <input type="number" class="auto-select" id="admPlayerAmount" placeholder="Введите сумму ⭐ (например: 50)" min="1" inputmode="numeric">
             <div class="quick-bets">
                 <button class="q-bet adm-q" data-adm-amt="10">10</button>
                 <button class="q-bet adm-q" data-adm-amt="50">50</button>
@@ -4554,7 +4554,7 @@ function updateFirstDepositPreview() {
     if (amount >= 100 && amount <= 500) {
         const bonus = Math.floor(amount * pct / 100);
         const total = amount + bonus;
-        preview.textContent = `Оплата ${amount} <img class="inline-star" src="goldstar.png" alt="⭐"> → получите ${total} <img class="inline-star" src="goldstar.png" alt="⭐"> (+${bonus} <img class="inline-star" src="goldstar.png" alt="⭐"> бонус ${pct}%)`;
+        preview.textContent = `Оплата ${amount} ⭐ → получите ${total} ⭐ (+${bonus} ⭐ бонус ${pct}%)`;
         preview.style.display = 'block';
     } else {
         preview.style.display = 'none';
@@ -4694,7 +4694,7 @@ function renderLobbyWins() {
         const bet = Number(it.bet);
         const mult = Number(it.mult);
         const bits = [];
-        if (Number.isFinite(bet) && bet > 0) bits.push(`Ставка ${formatStars(bet)} <img class="inline-star" src="goldstar.png" alt="⭐">`);
+        if (Number.isFinite(bet) && bet > 0) bits.push(`Ставка ${formatStars(bet)} ⭐`);
         if (Number.isFinite(mult) && mult > 0) bits.push(`x${mult.toFixed(2)}`);
         if (!bits.length) bits.push(it.game === 'rocket' ? 'Ракетка' : 'Дорога');
         const isHighMult = Number.isFinite(mult) && mult >= 10;
@@ -5639,8 +5639,8 @@ function setAutoRounds(n) { cfgAutoRounds = n; updateAutoPreview(); }
 function changeAutoStep(d) { cfgAutoStep += d; updateAutoPreview(); }
 async function buyStars(amount) {
     amount = Math.floor(Number(amount) || 0);
-    if (amount < 100) { showBanner('Депозит от 100 <img class="inline-star" src="goldstar.png" alt="⭐">', 'lose'); return; }
-    if (amount > 500) { showBanner('Максимум 500 <img class="inline-star" src="goldstar.png" alt="⭐">', 'lose'); return; }
+    if (amount < 100) { showBanner('Депозит от 100 ⭐', 'lose'); return; }
+    if (amount > 500) { showBanner('Максимум 500 ⭐', 'lose'); return; }
     if (!tg?.initData) { showBanner('Откройте игру в Telegram', 'lose'); return; }
     closeModals();
     try {
@@ -5653,9 +5653,9 @@ async function buyStars(amount) {
                 if (bonusPct > 0) {
                     const bonus = Math.floor(amount * bonusPct / 100);
                     const total = amount + bonus;
-                    showBanner(`+${total} <img class="inline-star" src="goldstar.png" alt="⭐"> (+${bonus} <img class="inline-star" src="goldstar.png" alt="⭐"> бонус ${bonusPct}%)`, 'win');
+                    showBanner(`+${total} ⭐ (+${bonus} ⭐ бонус ${bonusPct}%)`, 'win');
                 } else {
-                    showBanner(`+${amount} <img class="inline-star" src="goldstar.png" alt="⭐"> зачислено!`, 'win');
+                    showBanner(`+${amount} ⭐ зачислено!`, 'win');
                 }
                 await authUser();
                 setTimeout(authUser, 1500);
@@ -5889,7 +5889,7 @@ async function toggleAdminPromo(p) {
 async function adminChangePlayerBalance(sign) {
     if (!selectedAdminPlayer) return;
     const raw = Math.abs(Number(document.getElementById('admPlayerAmount').value) || 0);
-    if (!raw) { showBanner('Введите сумму <img class="inline-star" src="goldstar.png" alt="⭐">', 'lose'); return; }
+    if (!raw) { showBanner('Введите сумму ⭐', 'lose'); return; }
     const amount = sign * raw;
     try {
         const res = await api('/api/admin/give', {
@@ -5903,7 +5903,7 @@ async function adminChangePlayerBalance(sign) {
             if (cached) cached.balance = res.newBalance;
             document.getElementById('admPBalance').innerHTML = `${formatStars(res.newBalance)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
             document.getElementById('admPlayerAmount').value = '';
-            showBanner(`Баланс обновлён: ${formatStars(res.newBalance)} <img class="inline-star" src="goldstar.png" alt="⭐">`, 'win');
+            showBanner(`Баланс обновлён: ${formatStars(res.newBalance)} ⭐`, 'win');
             const myUn = (tg?.initDataUnsafe?.user?.username || '').toLowerCase();
             const myId = tg?.initDataUnsafe?.user?.id;
             if ((myId && String(selectedAdminPlayer.id) === String(myId)) || (myUn && res.username === myUn)) {
@@ -5967,7 +5967,7 @@ withdrawInput.addEventListener('input', () => setWithdrawError(''));
 async function submitWithdraw() {
     if (withdrawBusy) return;
     const amount = Math.floor(Number(withdrawInput.value) || 0);
-    if (amount < WITHDRAW_MIN) { setWithdrawError(`Минимальный вывод — ${WITHDRAW_MIN} <img class="inline-star" src="goldstar.png" alt="⭐">`); hapticNotify('error'); return; }
+    if (amount < WITHDRAW_MIN) { setWithdrawError(`Минимальный вывод — ${WITHDRAW_MIN} ⭐`); hapticNotify('error'); return; }
     if (amount > Math.floor(balance)) { setWithdrawError('Недостаточно ⭐ на балансе'); hapticNotify('error'); return; }
     if (!tg?.initData) { setWithdrawError('Откройте игру в Telegram'); return; }
     withdrawBusy = true; withdrawSubmitBtn.disabled = true;
@@ -6314,7 +6314,7 @@ function syncRocketBetUI(forceValue) {
         rocketActionBtn.textContent = 'Краш • ждём новый раунд';
         rocketActionBtn.disabled = true;
     } else if (betPlaced) {
-        rocketActionBtn.textContent = `Ставка принята (${formatStars(activeBetAmount)} <img class="inline-star" src="goldstar.png" alt="⭐">)`;
+        rocketActionBtn.textContent = `Ставка принята (${formatStars(activeBetAmount)} ⭐)`;
         rocketActionBtn.disabled = true;
     } else {
         rocketActionBtn.innerHTML = `<img class="inline-star" src="goldstar.png" alt="⭐"> Сделать ставку`;
@@ -6359,7 +6359,7 @@ function renderRocketParticipants() {
             name,
             initial: (raw.replace(/^@+/, '') || 'И')[0].toUpperCase(),
             sub,
-            amount: won ? `✓ +${formatStars(win)} <img class="inline-star" src="goldstar.png" alt="⭐">` : `${formatStars(bet)} <img class="inline-star" src="goldstar.png" alt="⭐">`,
+            amount: won ? `✓ +${formatStars(win)} ⭐` : `${formatStars(bet)} ⭐`,
             amountWin: won
         });
     });
@@ -6375,7 +6375,7 @@ function renderRocketParticipants() {
             name: myName,
             initial: (myName.replace(/^@+/, '') || 'В')[0].toUpperCase(),
             sub: won ? 'Забрал' : (status === 'active' ? 'В игре' : 'Ставка'),
-            amount: won ? `✓ +${formatStars(win)} <img class="inline-star" src="goldstar.png" alt="⭐">` : `${formatStars(bet)} <img class="inline-star" src="goldstar.png" alt="⭐">`,
+            amount: won ? `✓ +${formatStars(win)} ⭐` : `${formatStars(bet)} ⭐`,
             amountWin: won
         });
     }
