@@ -4218,16 +4218,23 @@ let rocketCashing = false;
 let rocketFlying = false;
 let rocketCashedOut = false;
 let rocketCashoutMult = 0;
+let rocketCashoutWin = 0;
 let rocketRoundId = null;
 let rocketStartedAt = 0;
 let rocketMultiplier = 1;
 let rocketCrashTarget = 0;
-let rocketGrowthK = 0;
+let rocketGrowthK = 0.00008;
 let rocketServerMult = 0;
 let rocketServerOffset = 0;
 let rocketPollTimer = null;
+let rocketPollBusy = false;
 let rocketRaf = 0;
 let rocketCrashTimer = null;
+let rocketPhase = 'waiting';
+let rocketBetEndAt = 0;
+let rocketTimeLeftMs = 0;
+let rocketMyBet = null;
+let rocketBets = [];
 let rocketHistoryValues = [1.78, 22.92, 6.79, 5.38, 1.20, 22.07];
 let rocketStars = [];
 let rocketCanvasW = 0, rocketCanvasH = 0, rocketDpr = 1;
@@ -5955,6 +5962,7 @@ function showView(view) {
 
     closeModals();
     currentView = view;
+    if (view !== 'rocket' && !rocketBetActive) stopRocketPolling();
     if (appEl) appEl.dataset.view = view;
     if (lobbyViewEl) lobbyViewEl.style.display = view === 'lobby' ? 'block' : 'none';
     if (chickenViewEl) chickenViewEl.style.display = view === 'chicken' ? 'flex' : 'none';
@@ -5986,6 +5994,7 @@ function showView(view) {
     } else if (view === 'rocket') {
         stopRocketCanvasLoop();
         resizeRocketCanvas();
+        startRocketPolling();
         requestAnimationFrame(() => {
             resizeRocketCanvas();
             renderRocketHistory();
@@ -6088,7 +6097,7 @@ function addRocketCrashToHistory(value) {
 
 function updateRocketMultUI() {
     if (!rocketMultEl) return;
-    rocketMultEl.classList.toggle('crashed', !rocketFlying && rocketBetActive === false && rocketCrashTarget > 0);
+    rocketMultEl.classList.toggle('crashed', rocketPhase === 'crashed');
     rocketMultEl.innerHTML = `${rocketMultiplier.toFixed(2)}<span>x</span>`;
     const waitChip = rocketHistoryEl && rocketHistoryEl.querySelector('.rocket-hist-chip.waiting');
     if (waitChip && rocketFlying) waitChip.textContent = `🕒 ${rocketMultiplier.toFixed(2)}x`;
@@ -6105,15 +6114,18 @@ function syncRocketBetUI(forceValue) {
         rocketBetInput.value = String(Math.floor(rocketBetAmount));
     }
     if (rocketBetUsdEl) rocketBetUsdEl.textContent = `≈ $${(rocketBetAmount * 0.015).toFixed(2)}`;
-    const locked = rocketBetActive || rocketStarting || (rocketFlying && !rocketCashedOut);
+    const myBetStatus = String((rocketMyBet && rocketMyBet.status) || '').toLowerCase();
+    const betPlaced = rocketBetActive || myBetStatus === 'active' || myBetStatus === 'won';
+    const locked = betPlaced || rocketStarting || rocketCashing || rocketPhase !== 'waiting';
     if (rocketBetInput) rocketBetInput.disabled = locked;
     document.querySelectorAll('.rocket-chip').forEach(btn => { btn.disabled = locked; });
-    if (rocketAutoToggle) rocketAutoToggle.disabled = locked;
-    if (rocketAutoInput) rocketAutoInput.disabled = locked;
+    if (rocketAutoToggle) rocketAutoToggle.disabled = betPlaced || rocketStarting || rocketCashing;
+    if (rocketAutoInput) rocketAutoInput.disabled = betPlaced || rocketStarting || rocketCashing;
 
     if (!rocketActionBtn) return;
     rocketActionBtn.classList.remove('is-cashout', 'is-gold');
     rocketActionBtn.disabled = false;
+    const activeBetAmount = Number(rocketMyBet && (rocketMyBet.bet ?? rocketMyBet.amount)) || rocketBetAmount;
     if (rocketStarting) {
         rocketActionBtn.textContent = 'Загрузка…';
         rocketActionBtn.disabled = true;
@@ -6121,23 +6133,37 @@ function syncRocketBetUI(forceValue) {
         rocketActionBtn.textContent = 'Забираем…';
         rocketActionBtn.classList.add('is-cashout');
         rocketActionBtn.disabled = true;
-    } else if (rocketFlying && rocketBetActive && !rocketCashedOut) {
-        const win = rocketBetAmount * rocketMultiplier;
-        rocketActionBtn.textContent = `Забрать +${win.toFixed(2)} ★`;
-        rocketActionBtn.classList.add('is-cashout');
-        if (rocketMultiplier >= 3) rocketActionBtn.classList.add('is-gold');
-    } else if (rocketFlying && rocketCashedOut) {
-        rocketActionBtn.textContent = `Забрано +${(rocketBetAmount * rocketCashoutMult).toFixed(2)} ★`;
-        rocketActionBtn.classList.add('is-cashout');
+    } else if (rocketPhase === 'flying') {
+        if (rocketBetActive && !rocketCashedOut) {
+            const win = rocketBetAmount * rocketMultiplier;
+            rocketActionBtn.textContent = `Забрать +${win.toFixed(2)} ★`;
+            rocketActionBtn.classList.add('is-cashout');
+            if (rocketMultiplier >= 3) rocketActionBtn.classList.add('is-gold');
+        } else if (rocketCashedOut) {
+            const win = rocketCashoutWin > 0 ? rocketCashoutWin : rocketBetAmount * rocketCashoutMult;
+            rocketActionBtn.textContent = `Забрано +${win.toFixed(2)} ★`;
+            rocketActionBtn.classList.add('is-cashout');
+            rocketActionBtn.disabled = true;
+        } else {
+            rocketActionBtn.textContent = 'Раунд идёт • наблюдаем';
+            rocketActionBtn.disabled = true;
+        }
+    } else if (rocketPhase === 'crashed') {
+        rocketActionBtn.textContent = 'Краш • ждём новый раунд';
+        rocketActionBtn.disabled = true;
+    } else if (betPlaced) {
+        rocketActionBtn.textContent = `Ставка принята (${formatStars(activeBetAmount)} ⭐)`;
         rocketActionBtn.disabled = true;
     } else {
         rocketActionBtn.textContent = '★ Сделать ставку';
     }
     if (rocketParticipantsStateEl) {
-        rocketParticipantsStateEl.classList.toggle('live', rocketFlying);
-        rocketParticipantsStateEl.innerHTML = rocketFlying
-            ? '<i></i> В игре'
-            : `<i></i> ${rocketCashedOut ? 'Вы забрали' : 'Ожидание'}`;
+        const live = rocketPhase === 'flying';
+        rocketParticipantsStateEl.classList.toggle('live', live);
+        let stateText = 'Ожидание';
+        if (rocketPhase === 'flying') stateText = rocketCashedOut ? 'Вы забрали' : 'В игре';
+        else if (rocketPhase === 'crashed') stateText = 'Краш';
+        rocketParticipantsStateEl.innerHTML = `<i></i> ${stateText}`;
     }
 }
 
@@ -6147,49 +6173,56 @@ function rocketStatusText(text) {
 
 function renderRocketParticipants() {
     if (!rocketParticipantsEl) return;
-    const me = tg?.initDataUnsafe?.user;
-    const myId = me?.id ? String(me.id) : '';
     const rows = [];
-    const myName = me?.username ? `@${me.username}` : (me?.first_name || 'Вы');
-    if (rocketFlying || rocketBetActive || rocketCashedOut) {
-        let sub = `Ставка ${formatStars(rocketBetAmount)} ⭐`;
-        let amount = `${formatStars(rocketBetAmount)} ⭐`;
-        let amountWin = false;
-        if (rocketCashedOut) {
-            sub = `Вывел на x${rocketCashoutMult.toFixed(2)}`;
-            amount = `+${formatStars(rocketBetAmount * rocketCashoutMult)} ⭐`;
-            amountWin = true;
-        } else if (rocketFlying) {
-            sub = `В игре • ${rocketMultiplier.toFixed(2)}x`;
-            amount = `${formatStars(rocketBetAmount * rocketMultiplier)} ⭐`;
-        }
-        rows.push({ name: myName, initial: (myName.replace(/^@+/, '') || 'В')[0].toUpperCase(), sub, amount, amountWin });
-    }
     const seen = new Set();
-    recentWinsList.forEach(it => {
-        if (rows.length >= 6) return;
-        if (myId && it.userId && String(it.userId) === myId) return;
-        const raw = String(it.username || it.firstName || (it.userId ? `Игрок ${it.userId}` : 'Игрок'));
-        const key = (it.userId || raw) + '_' + (it.win || '');
+    const bets = Array.isArray(rocketBets) ? rocketBets : [];
+
+    bets.forEach(b => {
+        if (!b || typeof b !== 'object') return;
+        const raw = String(b.username || b.name || b.firstName || b.userName || (b.userId ? `Игрок ${b.userId}` : b.id ? `Игрок ${b.id}` : 'Игрок'));
+        const name = b.username && !raw.startsWith('@') ? `@${raw}` : raw;
+        const key = String(b.userId || b.id || raw);
         if (seen.has(key)) return;
         seen.add(key);
-        const bits = [];
-        if (Number(it.bet) > 0) bits.push(`Ставка ${formatStars(it.bet)} ⭐`);
-        if (Number(it.mult) > 0) bits.push(`x${Number(it.mult).toFixed(2)}`);
+        const status = String(b.status || '').toLowerCase();
+        const bet = Number(b.bet ?? b.amount ?? b.stake) || 0;
+        const win = Number(b.win ?? b.payout) || 0;
+        const mult = Number(b.mult ?? b.multiplier ?? b.x) || 0;
+        const won = status === 'won';
+        let sub = 'Ставка';
+        if (won) sub = mult > 0 ? `Вывел на x${mult.toFixed(2)}` : 'Забрал';
+        else if (status === 'active') sub = 'В игре';
+        else if (status === 'lost') sub = 'Краш';
         rows.push({
-            name: raw.startsWith('@') ? raw : (it.username ? `@${raw}` : raw),
+            name,
             initial: (raw.replace(/^@+/, '') || 'И')[0].toUpperCase(),
-            sub: bits.join(' • ') || 'Занос',
-            amount: `+${formatStars(it.win)} ⭐`,
-            amountWin: true
+            sub,
+            amount: won ? `✓ +${formatStars(win)} ⭐` : `${formatStars(bet)} ⭐`,
+            amountWin: won
         });
     });
+
+    if (!rows.length && rocketMyBet && typeof rocketMyBet === 'object') {
+        const me = tg?.initDataUnsafe?.user;
+        const myName = me?.username ? `@${me.username}` : (me?.first_name || 'Вы');
+        const status = String(rocketMyBet.status || '').toLowerCase();
+        const bet = Number(rocketMyBet.bet ?? rocketMyBet.amount) || rocketBetAmount;
+        const win = Number(rocketMyBet.win ?? rocketMyBet.payout) || rocketCashoutWin || 0;
+        const won = status === 'won';
+        rows.push({
+            name: myName,
+            initial: (myName.replace(/^@+/, '') || 'В')[0].toUpperCase(),
+            sub: won ? 'Забрал' : (status === 'active' ? 'В игре' : 'Ставка'),
+            amount: won ? `✓ +${formatStars(win)} ⭐` : `${formatStars(bet)} ⭐`,
+            amountWin: won
+        });
+    }
 
     if (!rows.length) {
         rocketParticipantsEl.innerHTML = '<div class="rocket-part-empty">Пока никого нет. Сделайте первую ставку 🚀</div>';
         return;
     }
-    rocketParticipantsEl.innerHTML = rows.map(r => `<div class="rocket-part-row">
+    rocketParticipantsEl.innerHTML = rows.slice(0, 10).map(r => `<div class="rocket-part-row">
         <span class="rocket-part-ava">${escapeHtml(r.initial)}</span>
         <span class="rocket-part-info">
             <span class="rocket-part-name">${escapeHtml(r.name)}</span>
@@ -6461,7 +6494,7 @@ function drawRocketScene(now) {
     const cp1x = startX + w * 0.21, cp1y = startY - h * 0.1;
     const cp2x = endX - w * 0.2, cp2y = endY + h * 0.2;
 
-    if (active || rocketCashedOut) {
+    if (active || rocketCashedOut || rocketPhase === 'crashed') {
         ctx.save();
         const trail = ctx.createLinearGradient(startX, startY, endX, endY);
         trail.addColorStop(0, 'rgba(139, 70, 246, 0.05)');
@@ -6485,8 +6518,8 @@ function drawRocketScene(now) {
     }
 
     const angle = Math.atan2(endY - cp2y, endX - cp2x);
-    if (!rocketFlying && rocketCrashTarget > 0 && !rocketBetActive && rocketCashedOut === false && rocketStartedAt) {
-        // crashed — plane is gone, only the curve remains
+    if (rocketPhase === 'crashed') {
+        // ракета взорвалась — остаётся только траектория
     } else {
         drawRocketPlane(ctx, endX, endY, angle);
     }
@@ -6502,37 +6535,40 @@ function stopRocketCanvasLoop() {
 }
 function rocketDrawFrame(now) {
     if (currentView !== 'rocket') { rocketRaf = 0; return; }
+    if (rocketFlying) updateRocketTick();
     drawRocketScene(now);
     rocketRaf = requestAnimationFrame(rocketDrawFrame);
 }
 
 function updateRocketTick() {
-    if (!rocketFlying) return;
+    if (!rocketFlying || rocketPhase !== 'flying') return;
     const elapsedMs = Math.max(0, (Date.now() + rocketServerOffset) - rocketStartedAt);
     let mult = Math.exp((rocketGrowthK || 0.00008) * elapsedMs);
+    if (!Number.isFinite(mult) || mult < 1) mult = 1;
     if (rocketServerMult > mult) mult = rocketServerMult;
-    if (rocketCrashTarget > 0 && mult >= rocketCrashTarget) {
-        mult = rocketCrashTarget;
-        rocketMultiplier = mult;
-        updateRocketMultUI();
-        syncRocketBetUI();
-        crashRocket(mult);
-        return;
-    }
     rocketMultiplier = mult;
     updateRocketMultUI();
     syncRocketBetUI();
-    if (rocketFlying && rocketBetActive && !rocketCashedOut && rocketAutoEnabled && rocketAutoCashout > 1) {
+    if (rocketBetActive && !rocketCashedOut && rocketAutoEnabled && rocketAutoCashout > 1) {
         if (rocketMultiplier >= rocketAutoCashout) {
             cashoutRocket(true);
         }
     }
 }
 
+// Фоновая страховка: автовывод и множитель продолжают работать, даже если игрок ушёл с экрана Ракетки.
 setInterval(() => {
-    if (currentView !== 'rocket') return;
-    if (rocketFlying) updateRocketTick();
-}, 80);
+    if (currentView === 'rocket') return;
+    if (rocketFlying && rocketBetActive) updateRocketTick();
+}, 100);
+
+// Плавный обратный отсчёт фазы ставок.
+setInterval(() => {
+    if (rocketPhase !== 'waiting' || currentView !== 'rocket') return;
+    let left = rocketTimeLeftMs;
+    if (rocketBetEndAt > 0) left = Math.max(0, rocketBetEndAt - (Date.now() + rocketServerOffset));
+    rocketStatusText(`Ставки: ${Math.ceil(left / 1000)}с`);
+}, 200);
 
 function rocketResolveRoundId(data) {
     if (!data || typeof data !== 'object') return null;
@@ -6544,8 +6580,12 @@ function rocketResolveRoundId(data) {
 }
 
 function startRocketPolling() {
-    stopRocketPolling();
-    rocketPollTimer = setInterval(pollRocketStatus, 550);
+    if (!rocketPollTimer) {
+        rocketPollTimer = setInterval(() => {
+            if (currentView === 'rocket' || rocketBetActive) pollRocketStatus();
+            else stopRocketPolling();
+        }, 600);
+    }
     pollRocketStatus();
 }
 function stopRocketPolling() {
@@ -6554,48 +6594,126 @@ function stopRocketPolling() {
 }
 
 async function pollRocketStatus() {
-    if (!rocketFlying && !rocketBetActive) { stopRocketPolling(); return; }
+    if (rocketPollBusy) return;
+    if (currentView !== 'rocket' && !rocketBetActive) { stopRocketPolling(); return; }
+    rocketPollBusy = true;
     try {
-        const data = await api('/api/rocket/status', {
-            gameId: rocketRoundId,
-            roundId: rocketRoundId,
-            bet: rocketBetAmount,
-            autoCashout: rocketAutoEnabled ? rocketAutoCashout : 0
-        });
+        const statusPayload = {};
+        if (rocketRoundId !== null && rocketRoundId !== undefined) statusPayload.roundId = rocketRoundId;
+        const data = await api('/api/rocket/status', statusPayload);
         if (!data) return;
-        if (data.ok === false) {
-            const err = String(data.error || '').toLowerCase();
-            if (/некоррект|crash|bust|finish|end|нет актив|not found|no active|заверш/.test(err)) {
-                crashRocket(rocketCrashTarget > 1 ? rocketCrashTarget : rocketMultiplier);
-            }
-            return;
-        }
-        const r = data.round && typeof data.round === 'object' ? { ...data, ...data.round } : data;
+        if (data.ok === false) return;
         syncRocketServerTime(data);
-        normalizeRocketHistory(data);
-        setRocketGrowthFrom(data);
-        const target = rocketNumber(data, ['crashAt', 'crashMult', 'crashPoint', 'crash']);
-        if (target > 1) rocketCrashTarget = target;
-        if (data.gameId && data.gameId !== rocketRoundId) rocketRoundId = rocketResolveRoundId(data);
-        const serverMult = rocketNumber(data, ['mult', 'multiplier', 'currentMult', 'rocketX', 'x']);
-        if (serverMult > 1 && serverMult > rocketServerMult) rocketServerMult = serverMult;
-        if (data.balance !== undefined) updateBalanceUI(data.balance, false);
 
+        const phaseRaw = String(data.phase || (data.crashed ? 'crashed' : 'waiting')).toLowerCase();
+        const phase = phaseRaw === 'flying' || phaseRaw === 'crashed' ? phaseRaw : 'waiting';
+        const prevPhase = rocketPhase;
+        const incomingRound = data.roundId ?? data.round_id ?? data.gameId;
+        const newRound = incomingRound !== undefined && incomingRound !== null && String(incomingRound) !== String(rocketRoundId);
+        const roundRestart = phase === 'waiting' && prevPhase !== 'waiting';
+
+        if (newRound || roundRestart) {
+            rocketRoundId = incomingRound !== undefined && incomingRound !== null ? incomingRound : rocketRoundId;
+            rocketCashedOut = false;
+            rocketCashoutMult = 0;
+            rocketCashoutWin = 0;
+            rocketBetActive = false;
+            rocketMyBet = null;
+            rocketMultiplier = 1;
+            rocketServerMult = 0;
+            rocketCrashTarget = 0;
+            rocketStartedAt = 0;
+            rocketCrashBadge?.classList.remove('show');
+        } else if (incomingRound !== undefined && incomingRound !== null) {
+            rocketRoundId = incomingRound;
+        }
+
+        if (Array.isArray(data.history)) {
+            rocketHistoryValues = data.history.map(h => {
+                if (h && typeof h === 'object') return Number(h.crashPoint ?? h.mult ?? h.multiplier ?? h.value ?? h.x);
+                return Number(h);
+            }).filter(v => Number.isFinite(v) && v > 0).slice(0, 14);
+        }
+        rocketBets = Array.isArray(data.bets) ? data.bets : [];
+
+        rocketMyBet = data.myBet && typeof data.myBet === 'object' ? data.myBet : null;
+        const myStatus = String((rocketMyBet && rocketMyBet.status) || '').toLowerCase();
+        if (rocketMyBet) {
+            const myBetAmount = Number(rocketMyBet.bet ?? rocketMyBet.amount);
+            if (Number.isFinite(myBetAmount) && myBetAmount > 0) rocketBetAmount = myBetAmount;
+            if (myStatus === 'active') {
+                rocketBetActive = true;
+            } else if (myStatus === 'won') {
+                rocketBetActive = false;
+                rocketCashedOut = true;
+                rocketCashoutMult = Number(rocketMyBet.mult ?? rocketMyBet.multiplier) || rocketCashoutMult || 1;
+                rocketCashoutWin = Number(rocketMyBet.win ?? rocketMyBet.payout) || rocketCashoutWin || (rocketBetAmount * rocketCashoutMult);
+            } else if (myStatus === 'lost' || myStatus === 'crashed') {
+                rocketBetActive = false;
+            }
+        }
+
+        rocketGrowthK = Number(data.k) || rocketGrowthK || 0.00008;
+        const timeLeft = Number(data.timeLeftMs);
+        if (Number.isFinite(timeLeft) && timeLeft >= 0 && phase === 'waiting') {
+            rocketTimeLeftMs = timeLeft;
+            rocketBetEndAt = Date.now() + rocketServerOffset + timeLeft;
+        } else if (phase === 'waiting') {
+            let betEndAt = Number(data.betEndAt) || 0;
+            if (betEndAt > 0 && betEndAt < 100000000000) betEndAt *= 1000;
+            rocketBetEndAt = betEndAt;
+            rocketTimeLeftMs = betEndAt > 0 ? Math.max(0, betEndAt - (Date.now() + rocketServerOffset)) : 0;
+        }
+
+        rocketPhase = phase;
+        if (phase === 'waiting') {
+            rocketFlying = false;
+            rocketMultiplier = 1;
+            rocketServerMult = 0;
+            rocketStartedAt = 0;
+            rocketCrashTarget = 0;
+            rocketCrashBadge?.classList.remove('show');
+            rocketStatusText(`Ставки: ${Math.ceil(Math.max(0, rocketTimeLeftMs) / 1000)}с`);
+        } else if (phase === 'flying') {
+            rocketFlying = true;
+            rocketStartedAt = Number(data.flyStartAt) || rocketStartedAt || Date.now();
+            const serverMult = Number(data.serverMult ?? data.mult ?? data.multiplier) || 0;
+            if (serverMult > rocketServerMult) rocketServerMult = serverMult;
+            rocketCrashBadge?.classList.remove('show');
+            updateRocketTick();
+            const shownWin = rocketCashoutWin > 0 ? rocketCashoutWin : rocketBetAmount * rocketCashoutMult;
+            rocketStatusText(rocketCashedOut ? `Вы забрали +${formatStars(shownWin)} ⭐` : 'Игра идёт • забери вовремя');
+            if (currentView === 'rocket') startRocketCanvasLoop();
+        } else {
+            rocketFlying = false;
+            const crashPoint = Number(data.crashPoint ?? data.serverMult ?? data.crashMult) || rocketMultiplier || 1;
+            if (prevPhase !== 'crashed') {
+                crashRocket(crashPoint);
+            } else {
+                rocketMultiplier = crashPoint;
+            }
+        }
+
+        if (data.balance !== undefined) updateBalanceUI(data.balance, false);
         if (data.autoTriggered && rocketBetActive && !rocketCashedOut) cashoutRocket(true);
 
-        const state = rocketString(r, ['state', 'status', 'phase']).toLowerCase();
-        const crashed = data.crashed === true || r.crashed === true
-            || /crash|bust|explod|lost|finish|end/.test(state);
-        if (crashed) {
-            crashRocket(rocketCrashTarget > 1 ? rocketCrashTarget : (serverMult > 1 ? serverMult : rocketMultiplier));
-        }
-    } catch (e) {}
+        updateRocketMultUI();
+        syncRocketBetUI();
+        renderRocketParticipants();
+        renderRocketHistory();
+    } catch (e) {
+    } finally {
+        rocketPollBusy = false;
+    }
 }
 
 async function startRocketRound() {
-    if (rocketStarting) return;
-    if (rocketFlying && rocketBetActive && !rocketCashedOut) { cashoutRocket(false); return; }
-    if (rocketFlying) { showAppToast('Дождитесь окончания раунда'); return; }
+    if (rocketStarting || rocketCashing) return;
+    if (rocketPhase !== 'waiting') { showAppToast('Ставки принимаются только в ожидании раунда'); return; }
+    if (rocketBetActive || (rocketMyBet && /^(active|won)$/.test(String(rocketMyBet.status || '').toLowerCase()))) {
+        showAppToast('Вы уже сделали ставку в этом раунде');
+        return;
+    }
     if (!tg?.initData) { showAppToast('Откройте игру в Telegram'); return; }
     const bet = rocketBetFromInput();
     if (!Number.isFinite(bet) || bet < 10) { showAppToast('Минимальная ставка — 10 ⭐'); return; }
@@ -6610,11 +6728,8 @@ async function startRocketRound() {
     rocketBetAmount = bet;
     rocketCashedOut = false;
     rocketCashoutMult = 0;
-    rocketMultiplier = 1;
-    rocketCrashTarget = 0;
-    rocketGrowthK = 0;
-    rocketServerMult = 0;
-    rocketStatusText('Ставка принята • полёт');
+    rocketCashoutWin = 0;
+    rocketStatusText(`Ставка принята (${formatStars(bet)} ⭐)`);
     syncRocketBetUI();
     renderRocketParticipants();
     try {
@@ -6623,69 +6738,58 @@ async function startRocketRound() {
             autoCashout: rocketAutoEnabled ? rocketAutoCashout : 0
         });
         if (!data || data.ok === false) {
-            rocketStarting = false;
             rocketBetActive = false;
-            syncRocketBetUI();
-            renderRocketParticipants();
+            rocketMyBet = null;
             showAppToast((data && data.error) || 'Не удалось сделать ставку');
             return;
         }
         syncRocketServerTime(data);
-        normalizeRocketHistory(data);
-        setRocketGrowthFrom(data);
-        rocketRoundId = rocketResolveRoundId(data);
-        const target = rocketNumber(data, ['crashAt', 'crashMult', 'crashPoint', 'crash']);
-        if (target > 1) rocketCrashTarget = target;
-        const serverMult = rocketNumber(data, ['mult', 'multiplier', 'currentMult', 'rocketX', 'x']);
-        if (serverMult > 1) rocketServerMult = serverMult;
-        rocketStartedAt = Number(data.startTime || data.startedAt || Date.now());
+        const incomingRound = data.roundId ?? data.round_id ?? data.gameId;
+        if (incomingRound !== undefined && incomingRound !== null) rocketRoundId = incomingRound;
+        const myBet = data.myBet && typeof data.myBet === 'object' ? data.myBet : { status: 'active', bet };
+        if (myBet.bet === undefined && myBet.amount === undefined) myBet.bet = bet;
+        rocketMyBet = myBet;
+        rocketBetActive = String(myBet.status || 'active').toLowerCase() === 'active';
         if (data.balance !== undefined) updateBalanceUI(data.balance, true);
         if (data.totalWagered !== undefined) userWagered = Number(data.totalWagered) || userWagered;
         if (data.dailyWagered !== undefined) { dailyWagered = Number(data.dailyWagered) || 0; updateDailyQuestUI(); }
         if (data.requiredWager !== undefined) userRequiredWager = Number(data.requiredWager) || 0;
         if (data.bonusTargetBalance !== undefined) bonusTargetBalance = Number(data.bonusTargetBalance) || 0;
         updateWithdrawWagerBox();
+        rocketStatusText(`Ставка принята (${formatStars(bet)} ⭐)`);
+        haptic('medium');
+        startRocketPolling();
+        if (currentView === 'rocket') startRocketCanvasLoop();
+    } catch (e) {
+        rocketBetActive = false;
+        rocketMyBet = null;
+        showAppToast('Ошибка сети, попробуйте ещё раз');
+    } finally {
         rocketStarting = false;
-        rocketFlying = true;
-        rocketBetActive = true;
-        rocketCrashBadge?.classList.remove('show');
-        rocketStatusText('Игра идёт • забери вовремя');
-        updateRocketMultUI();
         syncRocketBetUI();
         renderRocketParticipants();
         renderRocketHistory();
-        haptic('medium');
-        startRocketPolling();
-        startRocketCanvasLoop();
-    } catch (e) {
-        rocketStarting = false;
-        rocketBetActive = false;
-        syncRocketBetUI();
-        renderRocketParticipants();
-        showAppToast('Ошибка сети, попробуйте ещё раз');
     }
 }
 
 async function cashoutRocket(auto = false) {
     if (!rocketFlying || !rocketBetActive || rocketCashedOut || rocketCashing || rocketStarting) return;
+    if (rocketRoundId === null || rocketRoundId === undefined) return;
     rocketCashing = true;
     syncRocketBetUI();
-    const mult = Math.max(1, rocketMultiplier);
     try {
         const data = await api('/api/rocket/cashout', {
-            gameId: rocketRoundId,
-            roundId: rocketRoundId,
-            bet: rocketBetAmount,
-            mult,
-            auto: !!auto,
-            autoCashout: rocketAutoEnabled ? rocketAutoCashout : 0
+            roundId: rocketRoundId
         });
         if (data && data.ok) {
-            const win = Number(data.win ?? data.amount ?? (rocketBetAmount * mult)) || 0;
-            const finalMult = Number(data.mult ?? data.multiplier ?? mult) || mult;
+            const serverBet = data.myBet && typeof data.myBet === 'object' ? data.myBet : null;
+            const finalMult = Number(data.mult ?? data.multiplier ?? (serverBet && (serverBet.mult ?? serverBet.multiplier)) ?? rocketMultiplier) || rocketMultiplier;
+            const win = Number(data.win ?? data.amount ?? data.payout ?? (serverBet && (serverBet.win ?? serverBet.payout)) ?? (rocketBetAmount * finalMult)) || 0;
             rocketCashedOut = true;
             rocketBetActive = false;
             rocketCashoutMult = finalMult;
+            rocketCashoutWin = win;
+            if (serverBet) rocketMyBet = serverBet;
             if (data.balance !== undefined) updateBalanceUI(data.balance, true);
             else updateBalanceUI(balance + win, true);
             if (data.totalWagered !== undefined) userWagered = Number(data.totalWagered) || userWagered;
@@ -6699,26 +6803,22 @@ async function cashoutRocket(auto = false) {
             sfxWin();
             hapticNotify('success');
             renderRocketParticipants();
-            syncRocketBetUI();
         } else {
             const err = String((data && data.error) || '');
-            if (/некоррект|crash|bust|finish|end|нет актив|not found|no active|заверш|уже|поздно/i.test(err)) {
-                crashRocket(rocketCrashTarget > 1 ? rocketCrashTarget : mult);
-            } else {
-                showAppToast(err || 'Не удалось забрать ставку');
-            }
+            showAppToast(err || 'Не удалось забрать ставку');
         }
     } catch (e) {
         showAppToast('Ошибка сети, попробуйте ещё раз');
     } finally {
         rocketCashing = false;
         syncRocketBetUI();
+        renderRocketParticipants();
     }
 }
 
 function crashRocket(value) {
     const mult = Math.max(1, Number(value) || rocketMultiplier || 1);
-    if (!rocketFlying && !rocketBetActive) return;
+    rocketPhase = 'crashed';
     rocketFlying = false;
     rocketBetActive = false;
     rocketCashing = false;
@@ -6728,27 +6828,13 @@ function crashRocket(value) {
     addRocketCrashToHistory(mult);
     rocketStatusText(`Краш на x${mult.toFixed(2)}`);
     rocketCrashBadge?.classList.add('show');
-    stopRocketPolling();
     syncRocketBetUI();
     renderRocketParticipants();
     blackHapticCrash();
     clearTimeout(rocketCrashTimer);
     rocketCrashTimer = setTimeout(() => {
         rocketCrashBadge?.classList.remove('show');
-        rocketCrashTarget = 0;
-        rocketGrowthK = 0;
-        rocketServerMult = 0;
-        rocketMultiplier = 1;
-        rocketCashedOut = false;
-        rocketCashoutMult = 0;
-        rocketStartedAt = 0;
-        updateRocketMultUI();
-        rocketStatusText(rocketCrashBadge ? 'Ожидание ставки' : '');
-        syncRocketBetUI();
-        renderRocketParticipants();
-        renderRocketHistory();
-        startRocketCanvasLoop();
-    }, 1500);
+    }, 2200);
 }
 
 function blackHapticCrash() {
@@ -6758,14 +6844,14 @@ function blackHapticCrash() {
 
 document.querySelectorAll('.rocket-chip[data-rocket-adjust]').forEach(btn => {
     btn.onclick = () => {
-        if (rocketBetActive || rocketStarting || rocketFlying) return;
+        if (rocketPhase !== 'waiting' || rocketBetActive || rocketStarting || rocketCashing) return;
         if (btn.dataset.rocketAdjust === 'max') return;
         rocketBetAmount = Math.max(10, Math.floor(rocketBetAmount + Number(btn.dataset.rocketAdjust)));
         syncRocketBetUI(true);
     };
 });
 document.getElementById('rocketMaxBtn')?.addEventListener('click', () => {
-    if (rocketBetActive || rocketStarting || rocketFlying) return;
+    if (rocketPhase !== 'waiting' || rocketBetActive || rocketStarting || rocketCashing) return;
     rocketBetAmount = Math.max(10, Math.floor(balance));
     syncRocketBetUI(true);
 });
@@ -6780,8 +6866,8 @@ rocketAutoInput?.addEventListener('input', () => {
     rocketAutoCashout = Math.max(1.1, Number(rocketAutoInput.value) || 2);
 });
 rocketActionBtn?.addEventListener('click', () => {
-    if (rocketFlying && rocketBetActive && !rocketCashedOut) cashoutRocket(false);
-    else if (!rocketFlying && !rocketStarting) startRocketRound();
+    if (rocketPhase === 'flying' && rocketBetActive && !rocketCashedOut) cashoutRocket(false);
+    else if (rocketPhase === 'waiting' && !rocketBetActive && !rocketStarting && !rocketCashing) startRocketRound();
 });
 
 /* ============================================================
