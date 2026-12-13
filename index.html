@@ -1373,7 +1373,7 @@
             .controls-card { padding: 12px 12px 11px; }
             .action-row, .auto-btn, #chickenScreen .play-btn, .cashout-btn { height: 54px; }
             #chickenScreen .play-btn { font-size: 20px; }
-            .cr-bottom-nav { margin: 0 9px 4px; }
+            .cr-bottom-nav { padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
             .cr-nav-item { font-size: 9.5px; }
         }
         @media (max-height: 720px) {
@@ -1389,7 +1389,7 @@
             .q-bet { height: 38px; border-radius: 13px; }
             .diff-trigger { min-height: 42px; border-radius: 14px; }
             .action-row, .auto-btn, #chickenScreen .play-btn, .cashout-btn { height: 50px; }
-            .cr-bottom-nav { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); margin: 0 12px 4px; }
+            .cr-bottom-nav { padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
             .cr-nav-item { font-size: 10px; }
             .home-indicator { margin-bottom: 4px; }
         }
@@ -1400,12 +1400,16 @@
         border: none;
         box-shadow: none;
     }
-    #chickenScreen .header,
-    .cr-bottom-nav {
+    #chickenScreen .header {
         max-width: 1200px;
         width: 100%;
         margin-left: auto;
         margin-right: auto;
+    }
+    .cr-bottom-nav {
+        max-width: 1200px;
+        left: 50%;
+        transform: translateX(-50%);
     }
     .road-track {
         --lane-w: 168px;
@@ -2604,25 +2608,36 @@
 
         /* ---------- Bottom navigation ---------- */
         .cr-bottom-nav {
-            position: relative; z-index: 30; flex-shrink: 0;
+            position: fixed; z-index: 30; flex-shrink: 0;
+            left: 0; right: 0; bottom: 0;
             margin: 0; width: 100%; max-width: none;
             display: grid; grid-template-columns: repeat(4, 1fr);
             border-radius: 0;
-            background: #11141c;
-            border: none; border-top: 1px solid rgba(255, 255, 255, 0.06);
+            background: #0E0B1A;
+            border: none; border-top: 1px solid rgba(255, 255, 255, 0.08);
             box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.32);
             padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
             gap: 2px;
         }
         .cr-nav-item {
+            position: relative;
             color: #6b7280; padding: 4px 2px;
             font-size: 10px; font-weight: 700; gap: 3px;
         }
         .cr-nav-item:not(:last-child)::after { display: none; }
         .cr-nav-ico { width: 24px; height: 24px; color: #8b95a7; transition: color 0.15s ease; }
         .cr-nav-ico svg { width: 22px; height: 22px; }
-        .cr-nav-item.active { color: #c084fc; }
-        .cr-nav-item.active .cr-nav-ico { color: #c084fc; }
+        .cr-nav-item.active { color: #A855F7; }
+        .cr-nav-item.active .cr-nav-ico {
+            color: #A855F7;
+            filter: drop-shadow(0 0 12px rgba(168, 85, 247, 0.6));
+        }
+        .cr-nav-item.active::after {
+            content: ''; position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%);
+            width: 4px; height: 4px; border-radius: 50%;
+            background: #A855F7;
+            box-shadow: 0 0 8px rgba(168, 85, 247, 0.6);
+        }
         .cr-nav-item:active { transform: scale(0.94); color: #e9d5ff; }
         .home-indicator {
             background: rgba(255, 255, 255, 0.22);
@@ -2885,9 +2900,7 @@
            CHICKPLAY LOBBY / ROCKET — deep-purple theme
            ============================================================ */
         #chickenApp {
-            background:
-                radial-gradient(ellipse 110% 48% at 50% -8%, rgba(76, 29, 149, 0.32) 0%, rgba(13, 16, 23, 0) 62%),
-                #0d1017;
+            background: #0B0914;
         }
         .game-view {
             flex: 1; min-height: 0;
@@ -2919,84 +2932,100 @@
             overflow-y: auto; overflow-x: hidden;
             -webkit-overflow-scrolling: touch;
             overscroll-behavior: contain;
-            padding: 4px 12px calc(18px + env(safe-area-inset-bottom));
+            padding: 8px 12px calc(100px + env(safe-area-inset-bottom));
             scrollbar-width: none;
+            background:
+                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(139, 92, 246, 0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 100% 100%, rgba(245, 158, 11, 0.06) 0%, transparent 50%),
+                #0B0914;
         }
         .lobby-view::-webkit-scrollbar { display: none; }
 
         .lobby-hero {
             position: relative; overflow: hidden;
-            border-radius: 18px;
-            padding: 16px 14px 15px;
-            min-height: 132px;
-            display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
-            gap: 7px;
-            background: linear-gradient(135deg, rgba(139, 70, 246, 0.28) 0%, #141724 70%);
-            border: 1px solid rgba(192, 132, 252, 0.32);
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+            border-radius: 20px;
+            padding: 20px 16px;
+            min-height: 140px;
+            display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px;
+            background:
+                radial-gradient(ellipse 120% 80% at 50% 0%, rgba(139, 92, 246, 0.22) 0%, transparent 55%),
+                linear-gradient(135deg, rgba(22, 18, 36, 0.95) 0%, rgba(11, 9, 20, 0.98) 100%);
+            border: 1px solid rgba(168, 85, 247, 0.18);
+            box-shadow:
+                0 12px 40px rgba(0, 0, 0, 0.45),
+                0 0 60px -10px rgba(139, 92, 246, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
         }
         .lobby-hero-glow {
-            position: absolute; width: 210px; height: 210px; right: -68px; top: -88px;
-            background: radial-gradient(circle, rgba(192, 132, 252, 0.42) 0%, rgba(139, 70, 246, 0.12) 42%, transparent 70%);
+            position: absolute; width: 200px; height: 200px; right: -50px; top: -60px;
+            background: radial-gradient(circle, rgba(192, 132, 252, 0.35) 0%, rgba(139, 70, 246, 0.08) 40%, transparent 70%);
             pointer-events: none;
         }
-        .lobby-hero::after {
-            content: '⭐'; position: absolute; right: 20px; bottom: 12px;
-            font-size: 46px; opacity: 0.09; transform: rotate(-12deg);
-            pointer-events: none;
-        }
-        .lobby-hero-copy { position: relative; z-index: 1; width: 100%; max-width: 78%; }
+        .lobby-hero-copy { position: relative; z-index: 1; flex: 1; min-width: 0; }
         .lobby-hero-title {
-            font-size: 16px; line-height: 1.24; font-weight: 800; color: #fff;
-            text-shadow: 0 2px 12px rgba(76, 29, 149, 0.55);
+            font-size: 17px; line-height: 1.25; font-weight: 900; color: #fff; text-transform: uppercase; letter-spacing: 0.5px;
+            text-shadow: 0 2px 16px rgba(76, 29, 149, 0.55);
+        }
+        .lobby-hero-title .gold-gradient {
+            background: linear-gradient(100deg, #FDE68A 0%, #F59E0B 50%, #D97706 100%);
+            -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
         }
         .lobby-hero-sub {
-            margin-top: 5px;
-            font-size: 11.5px; line-height: 1.4; font-weight: 500; color: #cbb8ed;
+            margin-top: 6px;
+            font-size: 12px; line-height: 1.45; font-weight: 500; color: #A1A1AA;
         }
-        .lobby-hero-progress {
-            width: 100%; height: 7px; margin-top: 9px;
-            border-radius: 99px; overflow: hidden;
-            background: rgba(13, 16, 23, 0.72);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-        .lobby-hero-progress-fill {
-            height: 100%; width: 0%; border-radius: 99px;
-            background: linear-gradient(90deg, #8b46f6, #c084fc);
-            box-shadow: 0 0 10px rgba(192, 132, 252, 0.55);
-            transition: width 0.35s ease;
-        }
+        .lobby-hero-progress { display: none; }
         .lobby-hero-btn {
-            position: relative; z-index: 2;
-            margin-top: 4px; height: 35px; padding: 0 17px;
-            border-radius: 99px; border: 1px solid rgba(233, 213, 255, 0.42);
-            background: radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255, 255, 255, 0.25), transparent 72%), linear-gradient(180deg, #b579ff 0%, #8b46f6 46%, #6d28d9 100%);
-            color: #fff; font-size: 12.5px; font-weight: 800;
+            position: relative; z-index: 2; flex-shrink: 0;
+            height: 42px; padding: 0 22px; border-radius: 99px;
+            border: none;
+            background: linear-gradient(180deg, #8B5CF6 0%, #7C3AED 100%);
+            color: #fff; font-size: 14px; font-weight: 800; letter-spacing: 0.2px;
             cursor: pointer;
-            box-shadow: 0 4px 16px rgba(124, 58, 237, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-            transition: transform 0.1s ease, filter 0.12s ease;
+            box-shadow:
+                0 4px 20px rgba(139, 92, 246, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            transition: transform 0.1s ease, filter 0.12s ease, box-shadow 0.15s ease;
         }
         .lobby-hero-btn:active { transform: scale(0.96); filter: brightness(1.08); }
+        .lobby-hero-image {
+            position: relative; z-index: 2; flex-shrink: 0;
+            width: 90px; height: 90px; border-radius: 16px;
+            background: #000000;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .lobby-hero-image::after {
+            content: '/* TODO: вставить картинку монеты/звезды */';
+            position: absolute; inset: 8px;
+            font-size: 8px; color: #333; text-align: center;
+            display: flex; align-items: center; justify-content: center;
+            white-space: pre-wrap;
+        }
 
         .lobby-mini-row {
             display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-            margin-top: 10px;
+            margin-top: 12px;
         }
         .lobby-mini-card {
-            min-width: 0; min-height: 56px;
-            display: flex; align-items: center; gap: 9px;
-            padding: 10px 10px 10px 11px;
-            border-radius: 15px;
-            background: #1a1f2c;
-            border: 1px solid rgba(255, 255, 255, 0.06);
+            min-width: 0; min-height: 72px;
+            display: flex; align-items: center; gap: 10px;
+            padding: 12px 12px 12px 14px;
+            border-radius: 16px;
+            background: rgba(22, 18, 36, 0.8);
+            border: 1px solid rgba(168, 85, 247, 0.18);
             color: #fff; text-align: left; cursor: pointer;
-            transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+            transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
         }
-        .lobby-mini-card:active { transform: scale(0.975); border-color: rgba(192, 132, 252, 0.3); background: #1e2433; }
-        .lobby-mini-ico { font-size: 19px; line-height: 1; flex-shrink: 0; }
+        .lobby-mini-card:active { transform: scale(0.975); border-color: rgba(192, 132, 252, 0.3); background: rgba(28, 24, 48, 0.9); }
+        .lobby-mini-ico {
+            width: 42px; height: 42px; flex-shrink: 0; border-radius: 10px;
+            background: #000000;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 19px; line-height: 1;
+        }
         .lobby-mini-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-        .lobby-mini-title { font-size: 12px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .lobby-mini-status { font-size: 10.5px; font-weight: 700; color: #8b95a7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lobby-mini-title { font-size: 13px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lobby-mini-status { font-size: 11px; font-weight: 700; color: #8b95a7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .lobby-mini-arrow { flex-shrink: 0; color: #6f7789; font-size: 18px; line-height: 1; }
 
         .lobby-section-head {
@@ -3004,14 +3033,14 @@
             margin: 18px 2px 10px;
         }
         .lobby-section-head h2 {
-            font-size: 18px; font-weight: 800; letter-spacing: -0.4px; color: #fff;
+            font-size: 17px; font-weight: 800; letter-spacing: -0.4px; color: #fff; text-transform: uppercase;
         }
         .lobby-section-emoji { font-size: 17px; line-height: 1; }
         .lobby-live-pill {
             margin-left: auto; display: inline-flex; align-items: center; gap: 5px;
-            padding: 3px 8px; border-radius: 99px;
-            background: rgba(62, 226, 122, 0.08);
-            border: 1px solid rgba(62, 226, 122, 0.2);
+            padding: 3px 9px; border-radius: 99px;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.25);
             color: #3ee27a; font-size: 9.5px; font-weight: 800; letter-spacing: 0.8px;
         }
         .lobby-live-pill i {
@@ -3026,56 +3055,67 @@
         }
         .lobby-game-card {
             position: relative; overflow: hidden;
-            height: 175px; min-width: 0;
-            border-radius: 18px;
-            border: 1px solid rgba(192, 132, 252, 0.2);
-            padding: 12px;
-            display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
-            text-align: left; cursor: pointer; color: #fff;
-            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+            height: 185px; min-width: 0;
+            border-radius: 20px;
+            border: 1px solid rgba(168, 85, 247, 0.18);
+            padding: 0;
+            display: flex; flex-direction: column; cursor: pointer; color: #fff;
+            background:
+                radial-gradient(ellipse 100% 60% at 50% 0%, rgba(139, 92, 246, 0.12) 0%, transparent 55%),
+                rgba(22, 18, 36, 0.85);
+            box-shadow:
+                0 12px 30px rgba(0, 0, 0, 0.35),
+                0 0 40px -8px rgba(139, 92, 246, 0.12),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
             transition: transform 0.12s ease, box-shadow 0.18s ease, border-color 0.18s ease;
         }
         .lobby-game-card:active { transform: scale(0.975); }
         .lobby-game-chicken {
-            background: linear-gradient(160deg, #4c1d95 0%, #1e1336 65%, #131722 100%);
+            background:
+                radial-gradient(ellipse 100% 60% at 50% 0%, rgba(139, 92, 246, 0.12) 0%, transparent 55%),
+                linear-gradient(160deg, rgba(76, 29, 149, 0.4) 0%, rgba(30, 19, 54, 0.8) 65%, rgba(19, 23, 34, 0.95) 100%);
         }
         .lobby-game-rocket {
-            background: linear-gradient(160deg, #7c3aed 0%, #3b1768 60%, #131722 100%);
-        }
-        .lobby-game-chicken::after,
-        .lobby-game-rocket::after {
-            content: ''; position: absolute; inset: 0; pointer-events: none;
             background:
-                radial-gradient(circle at 76% 26%, rgba(192, 132, 252, 0.28) 0%, transparent 40%),
-                linear-gradient(180deg, transparent 48%, rgba(13, 16, 23, 0.8) 100%);
+                radial-gradient(ellipse 100% 60% at 50% 0%, rgba(139, 92, 246, 0.12) 0%, transparent 55%),
+                linear-gradient(160deg, rgba(124, 58, 237, 0.4) 0%, rgba(59, 23, 104, 0.8) 60%, rgba(19, 23, 34, 0.95) 100%);
         }
         .lobby-game-badge {
-            position: absolute; top: 10px; left: 10px; z-index: 3;
-            height: 20px; padding: 0 8px; border-radius: 7px;
-            display: inline-flex; align-items: center;
-            font-size: 9.5px; font-weight: 900; letter-spacing: 0.7px;
+            position: absolute; top: 12px; left: 12px; z-index: 4;
+            height: 22px; padding: 0 10px; border-radius: 99px;
+            display: inline-flex; align-items: center; gap: 4px;
+            font-size: 9px; font-weight: 900; letter-spacing: 0.6px; text-transform: uppercase;
+            background: rgba(11, 9, 20, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+            color: #fff;
         }
-        .lobby-game-badge.hit { background: linear-gradient(180deg, #ffe27a, #ffc83d 55%, #e58808); color: #2b1900; }
-        .lobby-game-badge.new { background: linear-gradient(180deg, #6df0a1, #3ee27a 60%, #199d4d); color: #042b13; }
         .lobby-game-art {
-            position: absolute; z-index: 2; top: 24px; left: 50%;
-            width: 100%; height: 100px;
+            position: absolute; z-index: 2; top: 0; left: 0; right: 0; bottom: 60px;
             display: flex; align-items: center; justify-content: center;
-            transform: translateX(-50%);
             pointer-events: none;
         }
-        .lobby-game-chicken .lobby-game-art img {
-            height: 96px; width: auto; max-width: 88%; object-fit: contain;
-            filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 16px rgba(192, 132, 252, 0.25));
+        .lobby-game-art-inner {
+            position: relative; width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+            background: #000000; border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
         }
+        .lobby-game-art-inner::after {
+            content: '/* TODO: вставить картинку игры */';
+            position: absolute; inset: 12px;
+            font-size: 8px; color: #333; text-align: center;
+            display: flex; align-items: center; justify-content: center;
+            white-space: pre-wrap;
+        }
+        .lobby-game-chicken .lobby-game-art img,
         .lobby-game-rocket .lobby-game-art svg {
-            width: 108px; height: 108px;
-            filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.4)) drop-shadow(0 0 18px rgba(192, 132, 252, 0.46));
+            display: none;
         }
-        .lobby-game-copy { position: relative; z-index: 3; display: flex; flex-direction: column; gap: 1px; }
-        .lobby-game-name { font-size: 20px; line-height: 1.08; font-weight: 900; color: #fff; letter-spacing: -0.5px; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); }
-        .lobby-game-sub { font-size: 10.5px; font-weight: 700; color: rgba(255, 255, 255, 0.52); }
+        .lobby-game-copy { position: relative; z-index: 3; display: flex; flex-direction: column; gap: 2px; padding: 12px; }
+        .lobby-game-name { font-size: 19px; line-height: 1.1; font-weight: 900; color: #fff; letter-spacing: -0.5px; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); }
+        .lobby-game-sub { font-size: 11.5px; font-weight: 700; color: #F59E0B; }
 
         .lobby-wins-list {
             display: flex; flex-direction: column; gap: 7px;
@@ -3083,29 +3123,30 @@
         }
         .lobby-win-row {
             display: flex; align-items: center; gap: 10px;
-            min-height: 52px; padding: 8px 11px;
+            min-height: 56px; padding: 10px 12px;
             border-radius: 14px;
-            background: #131722;
-            border: 1px solid rgba(255, 255, 255, 0.055);
+            background: rgba(22, 18, 36, 0.8);
+            border: 1px solid rgba(168, 85, 247, 0.12);
             animation: lobbyWinIn 0.28s ease-out;
         }
         @keyframes lobbyWinIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
         .lobby-win-avatar {
-            width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%;
+            width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
-            background: linear-gradient(135deg, #8b46f6, #4c1d95);
+            background: linear-gradient(135deg, #8B5CF6, #4C1D95);
             border: 1px solid rgba(192, 132, 252, 0.34);
             color: #fff; font-size: 13px; font-weight: 900;
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
         }
         .lobby-win-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-        .lobby-win-name { font-size: 12.5px; font-weight: 800; color: #eef0f6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .lobby-win-sub { font-size: 10px; font-weight: 600; color: #7d8798; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lobby-win-name { font-size: 12.5px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lobby-win-sub { font-size: 10px; font-weight: 600; color: #8b95a7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .lobby-win-amount { flex-shrink: 0; font-size: 13px; font-weight: 900; color: #3ee27a; text-shadow: 0 0 12px rgba(62, 226, 122, 0.28); }
+        .lobby-win-amount.high-mult { color: #F59E0B; text-shadow: 0 0 12px rgba(245, 158, 11, 0.35); }
         .lobby-wins-empty {
-            padding: 22px 12px; text-align: center;
-            border-radius: 14px; border: 1px dashed rgba(192, 132, 252, 0.18);
-            background: rgba(19, 23, 34, 0.6);
+            padding: 24px 12px; text-align: center;
+            border-radius: 14px; border: 1px dashed rgba(168, 85, 247, 0.18);
+            background: rgba(11, 9, 20, 0.6);
             color: #6f7789; font-size: 11.5px; font-weight: 600;
         }
 
@@ -3334,12 +3375,15 @@
 
         @media (max-width: 380px) {
             .lobby-view { padding-left: 10px; padding-right: 10px; }
-            .lobby-game-card { height: 164px; padding: 11px; }
-            .lobby-game-art { height: 92px; top: 22px; }
-            .lobby-game-chicken .lobby-game-art img { height: 87px; }
-            .lobby-game-rocket .lobby-game-art svg { width: 96px; height: 96px; }
-            .lobby-game-name { font-size: 18px; }
+            .lobby-hero { padding: 16px 12px; min-height: 120px; }
             .lobby-hero-title { font-size: 15px; }
+            .lobby-hero-image { width: 70px; height: 70px; }
+            .lobby-mini-card { min-height: 64px; padding: 10px 10px 10px 12px; }
+            .lobby-mini-ico { width: 36px; height: 36px; }
+            .lobby-game-card { height: 170px; }
+            .lobby-game-name { font-size: 17px; }
+            .lobby-game-sub { font-size: 10.5px; }
+            .lobby-win-row { min-height: 50px; padding: 8px 10px; }
             .rocket-mult { font-size: 37px; }
             .rocket-state { top: 60px; }
             .rocket-view .rocket-content { padding-left: 10px; padding-right: 10px; }
@@ -3464,18 +3508,16 @@
             <div class="lobby-hero" id="lobbyHeroBanner">
                 <div class="lobby-hero-glow" aria-hidden="true"></div>
                 <div class="lobby-hero-copy">
-                    <div class="lobby-hero-title" id="lobbyHeroTitle">Бонус +25% к первому депозиту ⭐</div>
+                    <div class="lobby-hero-title" id="lobbyHeroTitle"><span class="gold-gradient">БОНУС +25%</span><br>к первому депозиту ⭐</div>
                     <div class="lobby-hero-sub" id="lobbyHeroSub">Пополни от 100 ⭐ и забери больше шансов на занос</div>
-                    <div class="lobby-hero-progress" id="lobbyHeroProgress" style="display:none;">
-                        <div class="lobby-hero-progress-fill" id="lobbyHeroProgressFill"></div>
-                    </div>
                 </div>
                 <button class="lobby-hero-btn" id="lobbyHeroBtn" type="button">Пополнить →</button>
+                <div class="lobby-hero-image" aria-label="Бонус иконка"><!-- TODO: вставить картинку монеты/звезды --></div>
             </div>
 
             <div class="lobby-mini-row">
                 <button class="lobby-mini-card" id="lobbyPromoCard" type="button">
-                    <span class="lobby-mini-ico">🎟</span>
+                    <span class="lobby-mini-ico"><!-- TODO: вставить иконку промокода --></span>
                     <span class="lobby-mini-copy">
                         <span class="lobby-mini-title">Промокод</span>
                         <span class="lobby-mini-status" id="lobbyPromoStatus">Ввести код</span>
@@ -3483,10 +3525,10 @@
                     <span class="lobby-mini-arrow">›</span>
                 </button>
                 <button class="lobby-mini-card" id="lobbyCashbackCard" type="button">
-                    <span class="lobby-mini-ico">🎁</span>
+                    <span class="lobby-mini-ico"><!-- TODO: вставить иконку кэшбэка --></span>
                     <span class="lobby-mini-copy">
                         <span class="lobby-mini-title">Кэшбэк 10%</span>
-                        <span class="lobby-mini-status" id="lobbyCashbackStatus">0 ⭐</span>
+                        <span class="lobby-mini-status" id="lobbyCashbackStatus">Доступно: 0 ⭐</span>
                     </span>
                     <span class="lobby-mini-arrow">›</span>
                 </button>
@@ -3499,45 +3541,19 @@
 
             <div class="lobby-games-grid">
                 <button class="lobby-game-card lobby-game-chicken" id="lobbyGameChicken" type="button">
+                    <span class="lobby-game-badge hit">🔥 x29</span>
                     <span class="lobby-game-art">
-                        <img src="chicken.png" alt="Chicken Road" draggable="false">
+                        <span class="lobby-game-art-inner"><!-- TODO: вставить картинку Дорога --></span>
                     </span>
                     <span class="lobby-game-copy">
-                        <span class="lobby-game-name">Chicken Road</span>
+                        <span class="lobby-game-name">Дорога</span>
                         <span class="lobby-game-sub">до 29x</span>
                     </span>
                 </button>
                 <button class="lobby-game-card lobby-game-rocket" id="lobbyGameRocket" type="button">
+                    <span class="lobby-game-badge hit">🚀 LIVE</span>
                     <span class="lobby-game-art">
-                        <svg viewBox="0 0 120 120" aria-hidden="true">
-                            <defs>
-                                <linearGradient id="lobbyRocketBody" x1="0" y1="0" x2="1" y2="1">
-                                    <stop offset="0" stop-color="#f5edff"/>
-                                    <stop offset=".55" stop-color="#c084fc"/>
-                                    <stop offset="1" stop-color="#8b46f6"/>
-                                </linearGradient>
-                                <linearGradient id="lobbyRocketWing" x1="0" y1="0" x2="1" y2="1">
-                                    <stop offset="0" stop-color="#8b46f6"/>
-                                    <stop offset="1" stop-color="#4c1d95"/>
-                                </linearGradient>
-                                <radialGradient id="lobbyRocketGlow" cx="50%" cy="50%" r="50%">
-                                    <stop offset="0" stop-color="rgba(192,132,252,.6)"/>
-                                    <stop offset="1" stop-color="rgba(139,70,246,0)"/>
-                                </radialGradient>
-                            </defs>
-                            <circle cx="60" cy="58" r="46" fill="url(#lobbyRocketGlow)"/>
-                            <g transform="rotate(-16 60 60)">
-                                <path d="M22 61 L100 28 L82 94 L62 68 Z" fill="url(#lobbyRocketBody)" stroke="#f3e8ff" stroke-width="2.2" stroke-linejoin="round"/>
-                                <path d="M62 68 L100 28 L52 54 Z" fill="#a855f7" opacity=".6"/>
-                                <path d="M22 61 L58 67 L52 54 Z" fill="#f8f2ff" opacity=".9"/>
-                                <path d="M62 68 L82 94 L70 66 Z" fill="url(#lobbyRocketWing)"/>
-                                <path d="M30 70 L18 84 L38 78 Z" fill="#7c3aed" opacity=".8"/>
-                                <circle cx="61" cy="60" r="2.2" fill="#fff"/>
-                            </g>
-                            <circle cx="30" cy="30" r="1.8" fill="#e9d5ff"/>
-                            <circle cx="96" cy="84" r="1.4" fill="#c084fc"/>
-                            <circle cx="92" cy="20" r="1.2" fill="#fff" opacity=".8"/>
-                        </svg>
+                        <span class="lobby-game-art-inner"><!-- TODO: вставить картинку Ракетка --></span>
                     </span>
                     <span class="lobby-game-copy">
                         <span class="lobby-game-name">Ракетка</span>
@@ -4533,10 +4549,10 @@ function updateLobbyCashbackCard() {
         status.textContent = h > 0 ? `через ${h}ч ${String(m).padStart(2, '0')}м` : `через ${m} мин`;
         status.style.color = '#8b95a7';
     } else if (cashbackAmountAvail > 0) {
-        status.textContent = `+${formatStars(cashbackAmountAvail)} ⭐`;
+        status.textContent = `Доступно: +${formatStars(cashbackAmountAvail)} ⭐`;
         status.style.color = '#3ee27a';
     } else {
-        status.textContent = '0 ⭐';
+        status.textContent = 'Доступно: 0 ⭐';
         status.style.color = '#8b95a7';
     }
 }
@@ -4559,13 +4575,14 @@ function renderLobbyWins() {
         if (Number.isFinite(bet) && bet > 0) bits.push(`Ставка ${formatStars(bet)} ⭐`);
         if (Number.isFinite(mult) && mult > 0) bits.push(`x${mult.toFixed(2)}`);
         if (!bits.length) bits.push(it.game === 'rocket' ? 'Ракетка' : 'Дорога');
+        const isHighMult = Number.isFinite(mult) && mult >= 10;
         return `<div class="lobby-win-row">
             <span class="lobby-win-avatar">${escapeHtml(initial)}</span>
             <span class="lobby-win-info">
                 <span class="lobby-win-name">${escapeHtml(name)}</span>
                 <span class="lobby-win-sub">${escapeHtml(bits.join(' • '))}</span>
             </span>
-            <span class="lobby-win-amount">+${formatStars(it.win)} ⭐</span>
+            <span class="lobby-win-amount${isHighMult ? ' high-mult' : ''}">+${formatStars(it.win)} ⭐</span>
         </div>`;
     }).join('');
 }
@@ -4579,7 +4596,7 @@ function updateLobbyUI() {
     if (!title || !sub || !progress || !fill || !btn) return;
 
     if (firstDepositBonusAvailable) {
-        title.textContent = 'Бонус +25% к первому депозиту ⭐';
+        title.innerHTML = '<span class="gold-gradient">БОНУС +25%</span><br>к первому депозиту ⭐';
         sub.textContent = 'Пополни от 100 ⭐ и забери больше шансов на занос';
         progress.style.display = 'none';
         btn.textContent = 'Пополнить →';
