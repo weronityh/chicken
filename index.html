@@ -2938,10 +2938,7 @@
             overscroll-behavior: contain;
             padding: 8px 12px calc(100px + env(safe-area-inset-bottom));
             scrollbar-width: none;
-            background:
-                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(139, 92, 246, 0.08) 0%, transparent 60%),
-                radial-gradient(ellipse 60% 40% at 100% 100%, rgba(245, 158, 11, 0.06) 0%, transparent 50%),
-                #0B0914;
+            background: #06050a;
         }
         .lobby-view::-webkit-scrollbar { display: none; }
 
@@ -3024,13 +3021,13 @@
         }
         .lobby-mini-card:active { transform: scale(0.975); border-color: rgba(192, 132, 252, 0.3); background: rgba(28, 24, 48, 0.9); }
         .lobby-mini-ico {
-            width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px;
+            width: 44px; height: 44px; flex-shrink: 0;
             background: transparent;
             display: flex; align-items: center; justify-content: center;
             font-size: 19px; line-height: 1;
         }
         .lobby-mini-ico img {
-            width: 100%; height: 100%; object-fit: cover; border-radius: 10px; display: block;
+            width: 100%; height: 100%; object-fit: contain; mix-blend-mode: screen; display: block;
         }
         .lobby-mini-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
         .lobby-mini-title { font-size: 13px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
