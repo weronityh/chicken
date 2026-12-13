@@ -2946,7 +2946,7 @@
             border-radius: 20px;
             padding: 20px 16px;
             min-height: 140px;
-            display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px;
+            display: flex; flex-direction: column; align-items: flex-start;
             background:
                 radial-gradient(ellipse 120% 80% at 50% 0%, rgba(139, 92, 246, 0.22) 0%, transparent 55%),
                 linear-gradient(135deg, rgba(22, 18, 36, 0.95) 0%, rgba(11, 9, 20, 0.98) 100%);
@@ -2961,7 +2961,7 @@
             background: radial-gradient(circle, rgba(192, 132, 252, 0.35) 0%, rgba(139, 70, 246, 0.08) 40%, transparent 70%);
             pointer-events: none;
         }
-        .lobby-hero-copy { position: relative; z-index: 1; flex: 1; min-width: 0; }
+        .lobby-hero-copy { position: relative; z-index: 1; width: 100%; }
         .lobby-hero-title {
             font-size: 17px; line-height: 1.25; font-weight: 900; color: #fff; text-transform: uppercase; letter-spacing: 0.5px;
             text-shadow: 0 2px 16px rgba(76, 29, 149, 0.55);
@@ -2970,13 +2970,20 @@
             background: linear-gradient(100deg, #FDE68A 0%, #F59E0B 50%, #D97706 100%);
             -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
         }
+        .lobby-hero-title .second-line {
+            display: block; margin-top: 4px;
+            font-size: 17px; line-height: 1.25; font-weight: 700; color: #fff;
+            text-transform: none; letter-spacing: normal;
+        }
         .lobby-hero-sub {
-            margin-top: 6px;
+            margin-top: 8px;
             font-size: 12px; line-height: 1.45; font-weight: 500; color: #A1A1AA;
+            width: 70%; max-width: 100%;
         }
         .lobby-hero-progress { display: none; }
         .lobby-hero-btn {
-            position: relative; z-index: 2; flex-shrink: 0;
+            position: relative; z-index: 2;
+            margin-top: 14px;
             height: 42px; padding: 0 22px; border-radius: 99px;
             border: none;
             background: linear-gradient(180deg, #8B5CF6 0%, #7C3AED 100%);
@@ -2989,13 +2996,13 @@
         }
         .lobby-hero-btn:active { transform: scale(0.96); filter: brightness(1.08); }
         .lobby-hero-image {
-            position: relative; z-index: 2; flex-shrink: 0;
+            position: absolute; z-index: 2; right: 14px; bottom: 14px;
             width: 90px; height: 90px; border-radius: 16px;
             background: #000000;
             display: flex; align-items: center; justify-content: center;
         }
         .lobby-hero-image::after {
-            content: '/* TODO: вставить картинку монеты/звезды */';
+            content: '<!-- TODO: вставить картинку монеты/звезды -->';
             position: absolute; inset: 8px;
             font-size: 8px; color: #333; text-align: center;
             display: flex; align-items: center; justify-content: center;
@@ -3007,9 +3014,9 @@
             margin-top: 12px;
         }
         .lobby-mini-card {
-            min-width: 0; min-height: 72px;
-            display: flex; align-items: center; gap: 10px;
-            padding: 12px 12px 12px 14px;
+            min-width: 0; min-height: 64px;
+            display: flex; align-items: center; gap: 8px;
+            padding: 10px 10px;
             border-radius: 16px;
             background: rgba(22, 18, 36, 0.8);
             border: 1px solid rgba(168, 85, 247, 0.18);
@@ -3018,14 +3025,14 @@
         }
         .lobby-mini-card:active { transform: scale(0.975); border-color: rgba(192, 132, 252, 0.3); background: rgba(28, 24, 48, 0.9); }
         .lobby-mini-ico {
-            width: 42px; height: 42px; flex-shrink: 0; border-radius: 10px;
+            width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px;
             background: #000000;
             display: flex; align-items: center; justify-content: center;
             font-size: 19px; line-height: 1;
         }
         .lobby-mini-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
         .lobby-mini-title { font-size: 13px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .lobby-mini-status { font-size: 11px; font-weight: 700; color: #8b95a7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lobby-mini-status { font-size: 11.5px; font-weight: 700; color: #8b95a7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .lobby-mini-arrow { flex-shrink: 0; color: #6f7789; font-size: 18px; line-height: 1; }
 
         .lobby-section-head {
@@ -3055,7 +3062,7 @@
         }
         .lobby-game-card {
             position: relative; overflow: hidden;
-            height: 185px; min-width: 0;
+            aspect-ratio: 1 / 1; min-width: 0;
             border-radius: 20px;
             border: 1px solid rgba(168, 85, 247, 0.18);
             padding: 0;
@@ -3081,7 +3088,7 @@
                 linear-gradient(160deg, rgba(124, 58, 237, 0.4) 0%, rgba(59, 23, 104, 0.8) 60%, rgba(19, 23, 34, 0.95) 100%);
         }
         .lobby-game-badge {
-            position: absolute; top: 12px; left: 12px; z-index: 4;
+            position: absolute; top: 12px; left: 12px; z-index: 3;
             height: 22px; padding: 0 10px; border-radius: 99px;
             display: inline-flex; align-items: center; gap: 4px;
             font-size: 9px; font-weight: 900; letter-spacing: 0.6px; text-transform: uppercase;
@@ -3093,17 +3100,17 @@
             color: #fff;
         }
         .lobby-game-art {
-            position: absolute; z-index: 2; top: 0; left: 0; right: 0; bottom: 60px;
+            position: absolute; z-index: 1; inset: 0;
             display: flex; align-items: center; justify-content: center;
             pointer-events: none;
         }
         .lobby-game-art-inner {
-            position: relative; width: 100%; height: 100%; max-width: 100%; max-height: 100%;
-            background: #000000; border-radius: 16px;
+            position: absolute; inset: 0; width: 100%; height: 100%;
+            background: #000000;
             display: flex; align-items: center; justify-content: center;
         }
         .lobby-game-art-inner::after {
-            content: '/* TODO: вставить картинку игры */';
+            content: '<!-- TODO: вставить картинку игры -->';
             position: absolute; inset: 12px;
             font-size: 8px; color: #333; text-align: center;
             display: flex; align-items: center; justify-content: center;
@@ -3113,7 +3120,7 @@
         .lobby-game-rocket .lobby-game-art svg {
             display: none;
         }
-        .lobby-game-copy { position: relative; z-index: 3; display: flex; flex-direction: column; gap: 2px; padding: 12px; }
+        .lobby-game-copy { position: absolute; z-index: 3; bottom: 14px; left: 14px; right: 14px; display: flex; flex-direction: column; gap: 2px; text-align: left; }
         .lobby-game-name { font-size: 19px; line-height: 1.1; font-weight: 900; color: #fff; letter-spacing: -0.5px; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); }
         .lobby-game-sub { font-size: 11.5px; font-weight: 700; color: #F59E0B; }
 
@@ -3380,7 +3387,6 @@
             .lobby-hero-image { width: 70px; height: 70px; }
             .lobby-mini-card { min-height: 64px; padding: 10px 10px 10px 12px; }
             .lobby-mini-ico { width: 36px; height: 36px; }
-            .lobby-game-card { height: 170px; }
             .lobby-game-name { font-size: 17px; }
             .lobby-game-sub { font-size: 10.5px; }
             .lobby-win-row { min-height: 50px; padding: 8px 10px; }
@@ -3508,7 +3514,7 @@
             <div class="lobby-hero" id="lobbyHeroBanner">
                 <div class="lobby-hero-glow" aria-hidden="true"></div>
                 <div class="lobby-hero-copy">
-                    <div class="lobby-hero-title" id="lobbyHeroTitle"><span class="gold-gradient">БОНУС +25%</span><br>к первому депозиту ⭐</div>
+                    <div class="lobby-hero-title" id="lobbyHeroTitle"><span class="gold-gradient">БОНУС +25%</span><span class="second-line">к первому депозиту ⭐</span></div>
                     <div class="lobby-hero-sub" id="lobbyHeroSub">Пополни от 100 ⭐ и забери больше шансов на занос</div>
                 </div>
                 <button class="lobby-hero-btn" id="lobbyHeroBtn" type="button">Пополнить →</button>
@@ -4596,7 +4602,7 @@ function updateLobbyUI() {
     if (!title || !sub || !progress || !fill || !btn) return;
 
     if (firstDepositBonusAvailable) {
-        title.innerHTML = '<span class="gold-gradient">БОНУС +25%</span><br>к первому депозиту ⭐';
+        title.innerHTML = '<span class="gold-gradient">БОНУС +25%</span><span class="second-line">к первому депозиту ⭐</span>';
         sub.textContent = 'Пополни от 100 ⭐ и забери больше шансов на занос';
         progress.style.display = 'none';
         btn.textContent = 'Пополнить →';
