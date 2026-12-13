@@ -3179,9 +3179,12 @@
             color: #c9b8e8; font-size: 11px; font-weight: 800;
             backdrop-filter: blur(3px);
         }
-        .rocket-hist-chip.high { color: #ffc83d; border-color: rgba(255, 200, 61, 0.28); background: rgba(40, 29, 7, 0.55); }
-        .rocket-hist-chip.low { color: #8b95a7; border-color: rgba(255, 255, 255, 0.06); }
-        .rocket-hist-chip.active { color: #c084fc; border-color: rgba(192, 132, 252, 0.6); box-shadow: 0 0 10px rgba(139, 70, 246, 0.35); }
+        .rocket-hist-chip.tier-red { color: #f87171; border-color: rgba(239, 68, 68, 0.28); background: rgba(239, 68, 68, 0.2); }
+        .rocket-hist-chip.tier-purple { color: #c084fc; border-color: rgba(168, 85, 247, 0.3); background: rgba(168, 85, 247, 0.18); }
+        .rocket-hist-chip.tier-green { color: #4ade80; border-color: rgba(62, 226, 122, 0.28); background: rgba(62, 226, 122, 0.16); }
+        .rocket-hist-chip.tier-gold { color: #ffc83d; border-color: rgba(255, 200, 61, 0.3); background: rgba(255, 200, 61, 0.18); }
+        .rocket-hist-chip.waiting { width: 26px; padding: 0; justify-content: center; color: #e9d5ff; border-color: rgba(192, 132, 252, 0.35); background: rgba(139, 70, 246, 0.2); }
+        .rocket-hist-chip.waiting.flying { width: auto; padding: 0 10px; color: #c084fc; border-color: rgba(192, 132, 252, 0.6); box-shadow: 0 0 10px rgba(139, 70, 246, 0.35); }
 
         .rocket-content {
             display: flex; flex-direction: column; gap: 10px;
@@ -3815,10 +3818,10 @@
 
                     <div id="withdrawBonusTargetBox" style="display:none; background:#1a1f2c; border:1px solid rgba(192,132,252,0.22); border-radius:12px; padding:10px 12px;">
                         <div style="display:flex; justify-content:space-between; gap:10px; font-size:12px; color:#8b95a7;">
-                            <span>Бонусный баланс</span>
+                            <span>Цель для вывода с бонусом</span>
                             <b id="withdrawBonusTargetText" style="color:#c084fc;">0 ★</b>
                         </div>
-                        <div style="margin-top:5px; font-size:10.5px; line-height:1.45; color:#6f7789;">Отыграйте бонус, чтобы вывести его вместе с основным балансом.</div>
+                        <div style="margin-top:5px; font-size:10.5px; line-height:1.45; color:#6f7789;">Дойдите до этой суммы баланса, чтобы разблокировать вывод.</div>
                     </div>
 
                     <div id="withdrawDonationHint" style="display:none; background:#1a1f2c; border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:10px 12px; font-size:12px; color:#8b95a7;"></div>
@@ -4864,7 +4867,10 @@ function updateReferralCard() {
     const hubRefStatus = document.getElementById('hubRefStatus');
     if (countEl) countEl.textContent = String(refCount);
     if (earnedEl) earnedEl.textContent = `${formatStars(refEarned)} ⭐`;
-    if (linkEl) linkEl.textContent = getReferralLink();
+    if (linkEl) {
+        if ('value' in linkEl) linkEl.value = getReferralLink();
+        else linkEl.textContent = getReferralLink();
+    }
     if (hubRefStatus) hubRefStatus.textContent = `${refCount} • ${formatStars(refEarned)} ⭐`;
 }
 async function copyReferralLink() {
@@ -5869,7 +5875,7 @@ function updateWithdrawWagerBox() {
     const bonusText = document.getElementById('withdrawBonusTargetText');
     if (bonusBox && bonusText) {
         if (bonusTargetBalance > 0) {
-            bonusText.textContent = `${formatStars(bonusTargetBalance)} ★`;
+            bonusText.textContent = `${formatStars(balance)} / ${formatStars(bonusTargetBalance)} ★`;
             bonusBox.style.display = 'block';
         } else {
             bonusBox.style.display = 'none';
@@ -5931,7 +5937,7 @@ const hdrBackBtn = document.getElementById('hdrBackBtn');
 const hdrGameTitleEl = document.getElementById('hdrGameTitle');
 
 function goLobby() {
-    if (gameActive || rocketBetActive || rocketStarting) {
+    if (isBusy || rocketStarting || rocketCashing || gameActive) {
         showAppToast('Сначала завершите активный раунд');
         hapticNotify('warning');
         return;
@@ -5941,7 +5947,7 @@ function goLobby() {
 
 function showView(view) {
     if (view !== 'lobby' && view !== 'chicken' && view !== 'rocket') return;
-    if (view === 'lobby' && (gameActive || rocketBetActive || rocketStarting)) {
+    if (view === 'lobby' && (isBusy || rocketStarting || rocketCashing || gameActive)) {
         showAppToast('Сначала завершите активный раунд');
         hapticNotify('warning');
         return;
@@ -6051,26 +6057,26 @@ function normalizeRocketHistory(source) {
 
 function setRocketGrowthFrom(data) {
     const k = rocketNumber(data, ['rocketK', 'growthK', 'growth', 'k', 'speed']);
-    if (k >= 1) {
-        if (k > rocketCrashTarget) rocketCrashTarget = k;
-    } else if (k > 0) {
-        // Backend may send K either per second or per millisecond.
-        rocketGrowthK = k < 0.01 ? k : k / 1000;
-    }
+    // rocketK — только скорость роста для Math.exp, а не цель краша.
+    rocketGrowthK = (k > 0 && k < 1) ? k : 0.00008;
 }
 
 function renderRocketHistory() {
     if (!rocketHistoryEl) return;
-    let values = rocketHistoryValues.slice(0, 10);
-    if (rocketFlying) values = [rocketMultiplier, ...values];
-    rocketHistoryEl.innerHTML = values.map((v, idx) => {
+    const values = rocketHistoryValues.slice(0, 9);
+    const parts = [];
+    parts.push(rocketFlying
+        ? `<span class="rocket-hist-chip waiting flying">🕒 ${rocketMultiplier.toFixed(2)}x</span>`
+        : '<span class="rocket-hist-chip waiting">🕒</span>');
+    values.forEach(v => {
         const num = Number(v) || 1;
-        const cls = ['rocket-hist-chip'];
-        if (idx === 0 && rocketFlying) cls.push('active');
-        else if (num >= 10) cls.push('high');
-        else if (num <= 1.5) cls.push('low');
-        return `<span class="${cls.join(' ')}">${num.toFixed(2)}x</span>`;
-    }).join('');
+        let tier = 'tier-gold';
+        if (num < 1.20) tier = 'tier-red';
+        else if (num < 2.00) tier = 'tier-purple';
+        else if (num < 10.00) tier = 'tier-green';
+        parts.push(`<span class="rocket-hist-chip ${tier}">${num.toFixed(2)}x</span>`);
+    });
+    rocketHistoryEl.innerHTML = parts.join('');
 }
 
 function addRocketCrashToHistory(value) {
@@ -6084,6 +6090,8 @@ function updateRocketMultUI() {
     if (!rocketMultEl) return;
     rocketMultEl.classList.toggle('crashed', !rocketFlying && rocketBetActive === false && rocketCrashTarget > 0);
     rocketMultEl.innerHTML = `${rocketMultiplier.toFixed(2)}<span>x</span>`;
+    const waitChip = rocketHistoryEl && rocketHistoryEl.querySelector('.rocket-hist-chip.waiting');
+    if (waitChip && rocketFlying) waitChip.textContent = `🕒 ${rocketMultiplier.toFixed(2)}x`;
 }
 
 function rocketBetFromInput() {
@@ -6237,31 +6245,134 @@ function drawRocketPlane(ctx, x, y, angle) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
-    ctx.shadowColor = 'rgba(192, 132, 252, 0.9)';
-    ctx.shadowBlur = 18;
-    ctx.fillStyle = 'rgba(243, 232, 255, 0.98)';
+
+    const t = Date.now() / 1000;
+    const flick = 0.85 + 0.15 * Math.sin(t * 23) + 0.08 * Math.sin(t * 41);
+
+    // Пламя из сопла: фиолетово-оранжевое.
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const flameOuter = ctx.createLinearGradient(-15, 0, -46 * flick, 0);
+    flameOuter.addColorStop(0, 'rgba(255, 196, 92, 0.95)');
+    flameOuter.addColorStop(0.35, 'rgba(255, 120, 42, 0.85)');
+    flameOuter.addColorStop(0.72, 'rgba(168, 85, 247, 0.6)');
+    flameOuter.addColorStop(1, 'rgba(139, 70, 246, 0)');
+    ctx.fillStyle = flameOuter;
     ctx.beginPath();
-    ctx.moveTo(17, 0);
-    ctx.lineTo(-12, -9.5);
-    ctx.lineTo(-5, 0);
-    ctx.lineTo(-12, 9.5);
+    ctx.moveTo(-14, -5.5);
+    ctx.quadraticCurveTo(-30, -10, -45 * flick, 0);
+    ctx.quadraticCurveTo(-30, 10, -14, 5.5);
+    ctx.closePath();
+    ctx.fill();
+
+    const flameInner = ctx.createLinearGradient(-14, 0, -30 * flick, 0);
+    flameInner.addColorStop(0, 'rgba(255, 245, 214, 1)');
+    flameInner.addColorStop(0.45, 'rgba(255, 190, 80, 0.95)');
+    flameInner.addColorStop(1, 'rgba(255, 120, 42, 0)');
+    ctx.fillStyle = flameInner;
+    ctx.beginPath();
+    ctx.moveTo(-14, -2.8);
+    ctx.quadraticCurveTo(-23, -5, -31 * flick, 0);
+    ctx.quadraticCurveTo(-23, 5, -14, 2.8);
+    ctx.closePath();
+    ctx.fill();
+
+    // Искры.
+    ctx.fillStyle = 'rgba(255, 214, 130, 0.9)';
+    const sparks = [
+        [-27, -7, 1.5], [-34, 4.5, 1.1], [-22, 8, 1.0],
+        [-39, -3.5, 0.85], [-30, 9.5, 0.7], [-43, 2, 0.6]
+    ];
+    sparks.forEach((s, i) => {
+        const drift = Math.sin(t * 7 + i * 1.7) * 1.6;
+        ctx.globalAlpha = 0.45 + 0.45 * Math.abs(Math.sin(t * 9 + i));
+        ctx.beginPath();
+        ctx.arc(s[0] - flick * 3, s[1] + drift, s[2], 0, Math.PI * 2);
+        ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    ctx.restore();
+
+    // Хвостовые стабилизаторы.
+    ctx.fillStyle = '#6d28d9';
+    ctx.beginPath();
+    ctx.moveTo(-10, -6.5);
+    ctx.lineTo(-19, -15);
+    ctx.lineTo(-5.5, -6.2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-10, 6.5);
+    ctx.lineTo(-19, 15);
+    ctx.lineTo(-5.5, 6.2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Корпус ракеты — серебристо-фиолетовый.
+    ctx.shadowColor = 'rgba(192, 132, 252, 0.9)';
+    ctx.shadowBlur = 16;
+    const body = ctx.createLinearGradient(0, -9, 0, 9);
+    body.addColorStop(0, '#f4ecff');
+    body.addColorStop(0.35, '#d9c9f2');
+    body.addColorStop(0.62, '#a98bd4');
+    body.addColorStop(1, '#6b459c');
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.moveTo(21, 0);
+    ctx.bezierCurveTo(15, -6.2, 2, -9, -14, -6.5);
+    ctx.lineTo(-14, 6.5);
+    ctx.bezierCurveTo(2, 9, 15, 6.2, 21, 0);
     ctx.closePath();
     ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.fillStyle = 'rgba(192, 132, 252, 0.72)';
+
+    // Носовой обтекатель.
+    const nose = ctx.createLinearGradient(8, -7, 21, 0);
+    nose.addColorStop(0, '#c084fc');
+    nose.addColorStop(1, '#7c3aed');
+    ctx.fillStyle = nose;
     ctx.beginPath();
-    ctx.moveTo(-12, -9.5);
-    ctx.lineTo(-2, -1.2);
-    ctx.lineTo(-5, 0);
+    ctx.moveTo(21, 0);
+    ctx.bezierCurveTo(15, -5.4, 11, -6.6, 8, -6.8);
+    ctx.lineTo(8, 6.8);
+    ctx.bezierCurveTo(11, 6.6, 15, 5.4, 21, 0);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = 'rgba(139, 70, 246, 0.82)';
+
+    // Иллюминатор с пилотом в шлеме.
     ctx.beginPath();
-    ctx.moveTo(-12, 9.5);
-    ctx.lineTo(-2, 1.2);
-    ctx.lineTo(-5, 0);
+    ctx.arc(3.5, 0, 5.4, 0, Math.PI * 2);
+    ctx.fillStyle = '#160d2b';
+    ctx.fill();
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = '#e9d5ff';
+    ctx.stroke();
+
+    // Шлем.
+    ctx.beginPath();
+    ctx.arc(3.5, 0.5, 3.3, 0, Math.PI * 2);
+    ctx.fillStyle = '#f4ecff';
+    ctx.fill();
+    // Забрало.
+    ctx.beginPath();
+    ctx.arc(4.6, 0.3, 2.35, -1.25, 1.25);
+    ctx.fillStyle = '#8b46f6';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(5.4, -0.5, 0.7, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+    ctx.fill();
+
+    // Сопло.
+    ctx.fillStyle = '#4c1d95';
+    ctx.beginPath();
+    ctx.moveTo(-14, -4.5);
+    ctx.lineTo(-17, -5.5);
+    ctx.lineTo(-17, 5.5);
+    ctx.lineTo(-14, 4.5);
     ctx.closePath();
     ctx.fill();
+
     ctx.restore();
 }
 
@@ -6342,7 +6453,7 @@ function drawRocketScene(now) {
     ctx.fill();
 
     const active = rocketFlying;
-    const seconds = rocketStartedAt ? Math.max(0, (Date.now() - rocketStartedAt) / 1000) : 0;
+    const seconds = rocketStartedAt ? Math.max(0, ((Date.now() + rocketServerOffset) - rocketStartedAt) / 1000) : 0;
     const progress = active ? Math.max(0, Math.min(1, 1 - 1 / (1 + seconds * 0.14))) : 0;
     const startX = w * 0.07, startY = h * 0.79;
     const endX = w * (0.10 + 0.77 * progress);
@@ -6397,11 +6508,8 @@ function rocketDrawFrame(now) {
 
 function updateRocketTick() {
     if (!rocketFlying) return;
-    const elapsedMs = Math.max(0, Date.now() - rocketStartedAt);
-    const seconds = elapsedMs / 1000;
-    let mult = rocketGrowthK > 0
-        ? 1 + elapsedMs * rocketGrowthK
-        : 1 + 0.12 * Math.pow(seconds, 1.5);
+    const elapsedMs = Math.max(0, (Date.now() + rocketServerOffset) - rocketStartedAt);
+    let mult = Math.exp((rocketGrowthK || 0.00008) * elapsedMs);
     if (rocketServerMult > mult) mult = rocketServerMult;
     if (rocketCrashTarget > 0 && mult >= rocketCrashTarget) {
         mult = rocketCrashTarget;
@@ -6428,7 +6536,7 @@ setInterval(() => {
 
 function rocketResolveRoundId(data) {
     if (!data || typeof data !== 'object') return null;
-    const candidates = [data.roundId, data.round_id, data.id, data.round && (data.round.roundId || data.round.id), data.data && (data.data.roundId || data.data.id)];
+    const candidates = [data.gameId, data.roundId, data.round_id, data.id, data.round && (data.round.gameId || data.round.roundId || data.round.id), data.data && (data.data.gameId || data.data.roundId || data.data.id)];
     for (const c of candidates) {
         if (c !== undefined && c !== null && c !== '') return c;
     }
@@ -6449,6 +6557,7 @@ async function pollRocketStatus() {
     if (!rocketFlying && !rocketBetActive) { stopRocketPolling(); return; }
     try {
         const data = await api('/api/rocket/status', {
+            gameId: rocketRoundId,
             roundId: rocketRoundId,
             bet: rocketBetAmount,
             autoCashout: rocketAutoEnabled ? rocketAutoCashout : 0
@@ -6456,7 +6565,7 @@ async function pollRocketStatus() {
         if (!data) return;
         if (data.ok === false) {
             const err = String(data.error || '').toLowerCase();
-            if (/crash|bust|finish|end|нет актив|not found|no active|заверш/.test(err)) {
+            if (/некоррект|crash|bust|finish|end|нет актив|not found|no active|заверш/.test(err)) {
                 crashRocket(rocketCrashTarget > 1 ? rocketCrashTarget : rocketMultiplier);
             }
             return;
@@ -6465,11 +6574,14 @@ async function pollRocketStatus() {
         syncRocketServerTime(data);
         normalizeRocketHistory(data);
         setRocketGrowthFrom(data);
-        const target = rocketNumber(data, ['rocketK', 'crashAt', 'crashMult', 'crashPoint', 'crash']);
+        const target = rocketNumber(data, ['crashAt', 'crashMult', 'crashPoint', 'crash']);
         if (target > 1) rocketCrashTarget = target;
+        if (data.gameId && data.gameId !== rocketRoundId) rocketRoundId = rocketResolveRoundId(data);
         const serverMult = rocketNumber(data, ['mult', 'multiplier', 'currentMult', 'rocketX', 'x']);
         if (serverMult > 1 && serverMult > rocketServerMult) rocketServerMult = serverMult;
         if (data.balance !== undefined) updateBalanceUI(data.balance, false);
+
+        if (data.autoTriggered && rocketBetActive && !rocketCashedOut) cashoutRocket(true);
 
         const state = rocketString(r, ['state', 'status', 'phase']).toLowerCase();
         const crashed = data.crashed === true || r.crashed === true
@@ -6522,13 +6634,11 @@ async function startRocketRound() {
         normalizeRocketHistory(data);
         setRocketGrowthFrom(data);
         rocketRoundId = rocketResolveRoundId(data);
-        const target = rocketNumber(data, ['rocketK', 'crashAt', 'crashMult', 'crashPoint', 'crash']);
+        const target = rocketNumber(data, ['crashAt', 'crashMult', 'crashPoint', 'crash']);
         if (target > 1) rocketCrashTarget = target;
         const serverMult = rocketNumber(data, ['mult', 'multiplier', 'currentMult', 'rocketX', 'x']);
         if (serverMult > 1) rocketServerMult = serverMult;
-        const started = rocketNumber(data, ['startedAt', 'startTime', 'startAt']);
-        if (started > 0) rocketStartedAt = started > 100000000000 ? started - rocketServerOffset : started * 1000 - rocketServerOffset;
-        else rocketStartedAt = Date.now();
+        rocketStartedAt = Number(data.startTime || data.startedAt || Date.now());
         if (data.balance !== undefined) updateBalanceUI(data.balance, true);
         if (data.totalWagered !== undefined) userWagered = Number(data.totalWagered) || userWagered;
         if (data.dailyWagered !== undefined) { dailyWagered = Number(data.dailyWagered) || 0; updateDailyQuestUI(); }
@@ -6563,6 +6673,7 @@ async function cashoutRocket(auto = false) {
     const mult = Math.max(1, rocketMultiplier);
     try {
         const data = await api('/api/rocket/cashout', {
+            gameId: rocketRoundId,
             roundId: rocketRoundId,
             bet: rocketBetAmount,
             mult,
@@ -6591,7 +6702,7 @@ async function cashoutRocket(auto = false) {
             syncRocketBetUI();
         } else {
             const err = String((data && data.error) || '');
-            if (/crash|уже|поздно|finished|ended/i.test(err)) {
+            if (/некоррект|crash|bust|finish|end|нет актив|not found|no active|заверш|уже|поздно/i.test(err)) {
                 crashRocket(rocketCrashTarget > 1 ? rocketCrashTarget : mult);
             } else {
                 showAppToast(err || 'Не удалось забрать ставку');
@@ -6877,6 +6988,7 @@ setInterval(fetchLiveWins, 2000);
 
 renderRoad(); updateActionButtons(); syncQuickBetHighlight(); updateDailyQuestUI(); updateLobbyUI(); showView('lobby'); renderRocketHistory(); syncRocketBetUI(); renderRocketParticipants(); authUser(); preloadFireFrames(); preloadWalkFrames();
 window.closeModals = closeModals; window.buyStars = buyStars; window.changeAutoRounds = changeAutoRounds;
+window.closeBonusModals = closeBonusModals; window.openBonusesHub = openBonusesHub;
 window.setAutoRounds = setAutoRounds; window.changeAutoStep = changeAutoStep; window.chickenAuth = authUser;
 window.copyReferralLink = copyReferralLink; window.shareReferral = shareReferral;
     window.switchCashierTab = switchCashierTab; window.openCashierTab = openCashierTab;
