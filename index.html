@@ -97,9 +97,9 @@
             width: 19px; height: 19px; flex-shrink: 0;
         }
         .inline-star {
-            width: 1.05em;
-            height: 1.05em;
-            vertical-align: -0.16em;
+            width: 1.35em;
+            height: 1.35em;
+            vertical-align: -0.24em;
             display: inline-block;
             object-fit: contain;
         }
@@ -1686,6 +1686,7 @@
             font-size: 17px; font-weight: 800; color: #fff;
         }
         .fin-bal-val svg { width: 17px; height: 17px; }
+        .fin-bal-val img { width: 17px; height: 17px; object-fit: contain; flex-shrink: 0; }
 
         .fin-field-wrap {
             display: flex; align-items: center; gap: 8px;
@@ -2904,8 +2905,8 @@
         }
         .ref-btn:not(.primary) { background: #1a1f2c; border: 1px solid rgba(255, 255, 255, 0.08); color: #e9e2ff; }
         .ref-img-placeholder {
-            position: absolute; right: 10px; bottom: 10px;
-            width: 64px; height: 64px; border-radius: 12px;
+            position: absolute; top: 14px; right: 14px;
+            width: 44px; height: 44px; border-radius: 12px;
             background: #000000;
             pointer-events: none;
         }
@@ -4014,7 +4015,7 @@
                 <div id="dailyQuestFill" style="height:100%; width:0%; background:#8b46f6; border-radius:99px; transition:width 0.25s ease;"></div>
             </div>
             <div id="dailyQuestProgressText" style="font-size:12px; color:#8b95a7; font-weight:700; margin-bottom:10px;">0 / 200 ★</div>
-            <button class="pack-btn" id="claimDailyQuestBtn" type="button">Забрать +15 <img class="inline-star" src="blackstar.png" alt="⭐"></button>
+            <button class="pack-btn" id="claimDailyQuestBtn" type="button">Забрать +15 <img class="inline-star" src="goldstar.png" alt="⭐"></button>
         </div>
     </div>
 
@@ -4280,8 +4281,8 @@
                 <button class="q-bet adm-q" data-adm-amt="500">500</button>
             </div>
             <div class="adm-actions-row">
-                <button class="adm-act-btn give" id="admPlayerGiveBtn" type="button">+ Выдать <img class="inline-star" src="blackstar.png" alt="⭐"></button>
-                <button class="adm-act-btn take" id="admPlayerTakeBtn" type="button">− Забрать <img class="inline-star" src="blackstar.png" alt="⭐"></button>
+                <button class="adm-act-btn give" id="admPlayerGiveBtn" type="button">+ Выдать <img class="inline-star" src="goldstar.png" alt="⭐"></button>
+                <button class="adm-act-btn take" id="admPlayerTakeBtn" type="button">− Забрать <img class="inline-star" src="goldstar.png" alt="⭐"></button>
             </div>
         </div>
     </div>
@@ -4629,14 +4630,14 @@ function updateDailyQuestUI() {
         btn.style.opacity = '0.5';
         btn.innerHTML = `Осталось ${formatStars(dailyQuestTarget - dailyWagered)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
     } else {
-        btn.innerHTML = `Забрать +${formatStars(dailyQuestReward)} <img class="inline-star" src="blackstar.png" alt="⭐">`;
+        btn.innerHTML = `Забрать +${formatStars(dailyQuestReward)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
     }
     if (hubStatus) {
         if (dailyQuestClaimed) {
             hubStatus.textContent = 'Получено';
             hubStatus.style.color = '#8b95a7';
         } else if (ready) {
-            hubStatus.innerHTML = `Забрать +${formatStars(dailyQuestReward)} <img class="inline-star" src="blackstar.png" alt="⭐">`;
+            hubStatus.innerHTML = `Забрать +${formatStars(dailyQuestReward)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
             hubStatus.style.color = '#3ee27a';
         } else {
             hubStatus.innerHTML = `${formatStars(dailyWagered)} / ${formatStars(dailyQuestTarget)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
@@ -5382,7 +5383,7 @@ function updateActionButtons() {
         const nextMult = mults[Math.min(currentStep, mults.length - 1)];
         const winAmount = currentStep > 0 ? +(currentBet * currentMult).toFixed(2) : 0;
         const hot = currentMult >= 3;
-        actionRow.innerHTML = `<button class="cashout-btn${hot ? ' hot' : ''}" id="cashoutBtn" ${currentStep === 0 ? 'disabled style="opacity:0.5"' : ''}><div style="font-size:11px; opacity:0.85;">ЗАБРАТЬ</div><div style="font-size:16px;">${winAmount} <img class="inline-star" src="blackstar.png" alt="⭐"></div></button><button class="play-btn" id="stepBtn"><span class="play-btn-tri"></span><span>GO • <span class="go-mult">${nextMult.toFixed(2)}x</span></span></button>`;
+        actionRow.innerHTML = `<button class="cashout-btn${hot ? ' hot' : ''}" id="cashoutBtn" ${currentStep === 0 ? 'disabled style="opacity:0.5"' : ''}><div style="font-size:11px; opacity:0.85;">ЗАБРАТЬ</div><div style="font-size:16px;">${winAmount} <img class="inline-star" src="goldstar.png" alt="⭐"></div></button><button class="play-btn" id="stepBtn"><span class="play-btn-tri"></span><span>GO • <span class="go-mult">${nextMult.toFixed(2)}x</span></span></button>`;
         document.getElementById('cashoutBtn').onclick = cashOut;
         document.getElementById('stepBtn').onclick = makeStep;
     }
@@ -6317,7 +6318,7 @@ function syncRocketBetUI(forceValue) {
         rocketActionBtn.textContent = `Ставка принята (${formatStars(activeBetAmount)} ⭐)`;
         rocketActionBtn.disabled = true;
     } else {
-        rocketActionBtn.innerHTML = `<img class="inline-star" src="goldstar.png" alt="⭐"> Сделать ставку`;
+        rocketActionBtn.textContent = `⭐ Сделать ставку`;
     }
     if (rocketParticipantsStateEl) {
         const live = rocketPhase === 'flying';
@@ -6355,11 +6356,12 @@ function renderRocketParticipants() {
         if (won) sub = mult > 0 ? `Вывел на x${mult.toFixed(2)}` : 'Забрал';
         else if (status === 'active') sub = 'В игре';
         else if (status === 'lost') sub = 'Краш';
+        const amountNum = won ? win : bet;
         rows.push({
             name,
             initial: (raw.replace(/^@+/, '') || 'И')[0].toUpperCase(),
             sub,
-            amount: won ? `✓ +${formatStars(win)} ⭐` : `${formatStars(bet)} ⭐`,
+            amount: formatStars(amountNum),
             amountWin: won
         });
     });
@@ -6371,11 +6373,12 @@ function renderRocketParticipants() {
         const bet = Number(rocketMyBet.bet ?? rocketMyBet.amount) || rocketBetAmount;
         const win = Number(rocketMyBet.win ?? rocketMyBet.payout) || rocketCashoutWin || 0;
         const won = status === 'won';
+        const amountNum = won ? win : bet;
         rows.push({
             name: myName,
             initial: (myName.replace(/^@+/, '') || 'В')[0].toUpperCase(),
             sub: won ? 'Забрал' : (status === 'active' ? 'В игре' : 'Ставка'),
-            amount: won ? `✓ +${formatStars(win)} ⭐` : `${formatStars(bet)} ⭐`,
+            amount: formatStars(amountNum),
             amountWin: won
         });
     }
@@ -6390,7 +6393,7 @@ function renderRocketParticipants() {
             <span class="rocket-part-name">${escapeHtml(r.name)}</span>
             <span class="rocket-part-sub">${escapeHtml(r.sub)}</span>
         </span>
-        <span class="rocket-part-amount${r.amountWin ? ' win' : ''}">${escapeHtml(r.amount)}</span>
+        <span class="rocket-part-amount${r.amountWin ? ' win' : ''}">${escapeHtml(r.amount)} <img class="inline-star" src="goldstar.png" alt="⭐"></span>
     </div>`).join('');
 }
 
