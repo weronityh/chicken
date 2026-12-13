@@ -2612,22 +2612,20 @@
         /* ---------- Bottom navigation ---------- */
         .cr-bottom-nav {
             position: fixed; z-index: 30; flex-shrink: 0;
-            left: 0; right: 0; bottom: 0;
-            margin: 0; width: 100%; max-width: none;
+            left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
+            width: auto; max-width: 456px; margin: 0 auto;
             display: grid; grid-template-columns: repeat(4, 1fr);
-            border-radius: 0;
-            background: #0E0B1A;
-            border: none; border-top: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.32);
-            padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
-            gap: 2px;
+            border-radius: 99px; padding: 6px;
+            background: rgba(18, 14, 30, 0.72);
+            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
         }
         .cr-nav-item {
             position: relative;
-            color: #6b7280; padding: 4px 2px;
+            color: #9a91b5; padding: 7px 4px; border-radius: 99px;
             font-size: 10px; font-weight: 700; gap: 3px;
         }
-        .cr-nav-item:not(:last-child)::after { display: none; }
         .cr-nav-ico { width: 24px; height: 24px; color: #8b95a7; transition: color 0.15s ease; }
         .cr-nav-ico svg { width: 22px; height: 22px; }
         .cr-nav-item.active { color: #A855F7; }
@@ -2635,18 +2633,12 @@
             color: #A855F7;
             filter: drop-shadow(0 0 12px rgba(168, 85, 247, 0.6));
         }
-        .cr-nav-item.active::after {
-            content: ''; position: absolute; bottom: -1px; left: 50%; transform: translateX(-50%);
-            width: 4px; height: 4px; border-radius: 50%;
-            background: #A855F7;
-            box-shadow: 0 0 8px rgba(168, 85, 247, 0.6);
-            display: block;
+        .cr-nav-item.active {
+            background: radial-gradient(ellipse at 50% 0%, rgba(192, 132, 252, 0.28), rgba(139, 92, 246, 0.14) 70%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
         }
         .cr-nav-item:active { transform: scale(0.94); color: #e9d5ff; }
-        .home-indicator {
-            background: rgba(255, 255, 255, 0.22);
-            width: 120px; height: 4px; margin: 0 auto 6px;
-        }
+        .home-indicator { display: none; }
 
         /* ---------- Shared modal polish ---------- */
         #chickenScreen .modal-bg { background: rgba(5, 8, 13, 0.78); }
@@ -2794,66 +2786,113 @@
         #topUpModal .modal-card.fin-card {
             background: #131722 !important;
             border-radius: 20px;
+            padding: 16px !important;
         }
-        #topUpModal .bonus-card,
-        #topUpModal .ref-card {
-            background: #1a1f2c;
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 14px;
+        .bonus-glass-card {
+            display: flex; align-items: center; gap: 12px;
+            padding: 14px; border-radius: 16px;
+            background: rgba(22, 18, 36, 0.9);
+            border: 1px solid rgba(168, 85, 247, 0.22);
+            cursor: pointer;
+            transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+            position: relative;
+            overflow: hidden;
         }
-        #topUpModal .fin-inline-btn,
-        #topUpModal .pack-btn,
-        #topUpModal .ref-btn.primary {
-            background: radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255, 255, 255, 0.25), transparent 72%), linear-gradient(180deg, #b579ff 0%, #8b46f6 46%, #6d28d9 100%) !important;
-            border: 1px solid rgba(226, 186, 255, 0.45) !important;
-            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
-            color: #fff !important;
+        .bonus-glass-card:active { transform: scale(0.98); }
+        .bonus-glass-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            pointer-events: none;
         }
-        #topUpModal .ref-btn {
-            background: #131722;
-            border-color: rgba(255, 255, 255, 0.08);
+        .bonus-glass-ico {
+            width: 40px; height: 40px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 12px;
+            color: #fff; font-size: 18px;
         }
+        .bonus-glass-ico.first-dep { background: linear-gradient(135deg, #ffd04a, #f59e0b); }
+        .bonus-glass-ico.cashback { background: linear-gradient(135deg, #3ee27a, #1fb85d); }
+        .bonus-glass-ico.quest { background: linear-gradient(135deg, #8b46f6, #6d28d9); }
+        .bonus-glass-ico.promo { background: linear-gradient(135deg, #c084fc, #a855f7); }
+        .bonus-glass-ico.ref { background: linear-gradient(135deg, #f59e0b, #e58808); }
+        .bonus-glass-ico svg { width: 22px; height: 22px; }
+        .bonus-glass-info { flex: 1; min-width: 0; }
+        .bonus-glass-title { font-size: 14px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .bonus-glass-desc { font-size: 11.5px; color: #8b95a7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+        .bonus-glass-status {
+            display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+            font-size: 12px; font-weight: 700; color: #c084fc;
+            white-space: nowrap;
+        }
+        .bonus-glass-status svg { width: 18px; height: 18px; color: #6f7789; }
+        .bonus-glass-btn {
+            width: 100%; margin-top: 10px; height: 38px; border-radius: 10px;
+            background: radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255, 255, 255, 0.25), transparent 72%), linear-gradient(180deg, #b579ff 0%, #8b46f6 46%, #6d28d9 100%);
+            border: 1px solid rgba(226, 186, 255, 0.45);
+            color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
+            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            transition: transform 0.1s ease, filter 0.12s ease;
+        }
+        .bonus-glass-btn:active { transform: scale(0.97); filter: brightness(1.06); }
 
-        /* ---------- Menu ---------- */
-        #menuModal .modal-card.menu-card {
+        /* ---------- Menu (Profile) ---------- */
+        #menuModal .modal-card.menu-card.profile-card {
             max-width: 390px;
-            padding: 10px 16px calc(18px + env(safe-area-inset-bottom)) !important;
-            gap: 10px;
+            padding: 16px !important;
+            gap: 16px;
             background: #131722 !important;
             border-radius: 20px;
         }
-        .menu-profile {
-            display: flex; align-items: center; gap: 12px;
-            padding: 12px; margin-top: 2px;
-            border-radius: 16px;
-            background: #1a1f2c;
-            border: 1px solid rgba(255, 255, 255, 0.06);
-        }
-        .menu-avatar {
-            width: 46px; height: 46px; border-radius: 50%;
+        .profile-header { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+        .profile-avatar {
+            width: 76px; height: 76px; border-radius: 50%;
             background: linear-gradient(135deg, #a855f7, #6d28d9);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            font-size: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.14);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px; font-weight: 800; color: #fff;
+            overflow: hidden;
         }
-        .menu-profile-info { flex: 1; min-width: 0; }
-        .menu-name { font-size: 15px; font-weight: 800; }
-        .menu-profile-sub { font-size: 11px; color: #7d8798; margin-top: 2px; }
-        .menu-profile-bal {
-            flex-shrink: 0; padding: 6px 10px; border-radius: 999px;
-            background: #0d1017; border: 1px solid rgba(255, 255, 255, 0.07);
-            color: #fbbf24; font-size: 12.5px; font-weight: 800;
-            white-space: nowrap;
+        .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .profile-name { font-size: 20px; font-weight: 800; color: #fff; letter-spacing: -0.3px; }
+
+        .profile-stats-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
         }
-        .menu-row {
-            background: #1a1f2c;
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 14px;
-            padding: 12px 14px;
-            color: #e5e7eb;
+        .profile-stat {
+            padding: 12px; border-radius: 14px;
+            background: rgba(22, 18, 36, 0.9);
+            border: 1px solid rgba(168, 85, 247, 0.18);
+            text-align: center;
         }
+        .profile-stat-label { font-size: 11px; font-weight: 600; color: #8b95a7; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+        .profile-stat-value { font-size: 20px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+
+        .ref-program-card { position: relative; flex-direction: column; align-items: stretch; gap: 12px; padding: 16px; }
+        .ref-program-card .bonus-glass-info { text-align: left; }
+        .ref-program-minis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+        .ref-mini { padding: 10px; border-radius: 10px; background: rgba(10, 7, 20, 0.6); border: 1px solid rgba(255, 255, 255, 0.06); text-align: center; }
+        .ref-mini-label { font-size: 10.5px; font-weight: 600; color: #8b95a7; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
+        .ref-mini-value { font-size: 18px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+        .ref-program-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+        .ref-btn { height: 40px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; transition: transform 0.1s ease; }
+        .ref-btn:active { transform: scale(0.97); }
+        .ref-btn.primary {
+            background: radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255, 255, 255, 0.25), transparent 72%), linear-gradient(180deg, #b579ff 0%, #8b46f6 46%, #6d28d9 100%);
+            border: 1px solid rgba(226, 186, 255, 0.45); color: #fff;
+            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        }
+        .ref-btn:not(.primary) { background: #1a1f2c; border: 1px solid rgba(255, 255, 255, 0.08); color: #e9e2ff; }
+        .ref-img-placeholder {
+            position: absolute; right: 12px; bottom: 12px;
+            width: 64px; height: 64px; border-radius: 12px;
+            background: #000000;
+            pointer-events: none;
+        }
+
+        .profile-section { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+        .profile-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #1a1f2c; border: 1px solid rgba(255, 255, 255, 0.06); color: #e5e7eb; }
         .switch { background: #2a3140; }
         .switch.on { background: #8b46f6; }
-        .menu-divider { display: none; }
         .menu-link {
             background: #1a1f2c;
             border: 1px solid rgba(255, 255, 255, 0.06);
@@ -2861,6 +2900,7 @@
             padding: 13px 14px;
             color: #e5e7eb;
             font-size: 13.5px;
+            font-weight: 600;
         }
         .menu-link:active { background: #222838; }
         .support-card {
@@ -3746,12 +3786,11 @@
             </button>
             <button class="cr-nav-item" id="menuBtn" type="button">
                 <span class="cr-nav-ico">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                 </span>
-                <span>Меню</span>
+                <span>Профиль</span>
             </button>
         </nav>
-        <div class="home-indicator" aria-hidden="true"></div>
     </div>
 
     <div class="modal-bg" id="cashierModal">
@@ -3858,36 +3897,72 @@
                 <button class="close-x" onclick="closeModals()">✕</button>
             </div>
 
-            <div class="bonus-card" id="bonusFirstDepCard" style="display:none;">
-                <div class="bonus-card-header">
-                    <div class="bonus-card-title">+25% к первому депозиту</div>
+            <div class="bonus-glass-card" id="bonusFirstDepCard" style="display:none;">
+                <div class="bonus-glass-ico first-dep">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5v-7"/><path d="M2.5 7.5h19v4h-19z"/><path d="M12 7.5V21"/><path d="M12 7.5H8.2a2.7 2.7 0 1 1 0-5.4c2.9 0 3.8 5.4 3.8 5.4z"/><path d="M12 7.5h3.8a2.7 2.7 0 1 0 0-5.4C12.9 2.1 12 7.5 12 7.5z"/></svg>
                 </div>
-                <button class="fin-inline-btn" type="button" onclick="closeModals(); openCashierTab('deposit')">+25% к депозиту</button>
+                <div class="bonus-glass-info">
+                    <div class="bonus-glass-title">+25% к первому депозиту</div>
+                    <div class="bonus-glass-desc">Пополни от 100 ⭐ и забери бонус</div>
+                </div>
+                <button class="bonus-glass-btn" type="button" onclick="closeModals(); openCashierTab('deposit')">Получить +25%</button>
             </div>
 
-            <div class="menu-link" id="hubCashbackBtn" style="border-radius:14px; background:#1a1f2c; border:1px solid rgba(255,255,255,0.06);">
-                <span style="font-size:20px; flex-shrink:0;">🎁</span>
-                <span style="flex:1; font-size:14px; font-weight:700; color:#fff;">Кэшбэк 10%</span>
-                <span id="hubCashbackStatus" style="font-size:12px; font-weight:700; color:#8b95a7; white-space:nowrap;">0 ⭐</span>
-            </div>
+            <button class="bonus-glass-card" id="hubCashbackBtn" type="button">
+                <div class="bonus-glass-ico cashback">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5v-7"/><path d="M2.5 7.5h19v4h-19z"/><path d="M12 7.5V21"/><path d="M12 7.5H8.2a2.7 2.7 0 1 1 0-5.4c2.9 0 3.8 5.4 3.8 5.4z"/><path d="M12 7.5h3.8a2.7 2.7 0 1 0 0-5.4C12.9 2.1 12 7.5 12 7.5z"/></svg>
+                </div>
+                <div class="bonus-glass-info">
+                    <div class="bonus-glass-title">Кэшбэк 10%</div>
+                    <div class="bonus-glass-desc">Возврат 10% от чистого минуса</div>
+                </div>
+                <div class="bonus-glass-status">
+                    <span id="hubCashbackStatus">0 ⭐</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                </div>
+            </button>
 
-            <div class="menu-link" id="hubQuestBtn" style="border-radius:14px; background:#1a1f2c; border:1px solid rgba(255,255,255,0.06);">
-                <span style="font-size:20px; flex-shrink:0;">🎯</span>
-                <span style="flex:1; font-size:14px; font-weight:700; color:#fff;">Ежедневный квест</span>
-                <span id="hubQuestStatus" style="font-size:12px; font-weight:700; color:#8b95a7; white-space:nowrap;">0 / 200 ⭐</span>
-            </div>
+            <button class="bonus-glass-card" id="hubQuestBtn" type="button">
+                <div class="bonus-glass-ico quest">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                </div>
+                <div class="bonus-glass-info">
+                    <div class="bonus-glass-title">Ежедневный квест</div>
+                    <div class="bonus-glass-desc">Сделай ставок на 200 ⭐ за день</div>
+                </div>
+                <div class="bonus-glass-status">
+                    <span id="hubQuestStatus">0 / 200 ⭐</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                </div>
+            </button>
 
-            <div class="menu-link" id="hubPromoBtn" style="border-radius:14px; background:#1a1f2c; border:1px solid rgba(255,255,255,0.06);">
-                <span style="font-size:20px; flex-shrink:0;">🎟️</span>
-                <span style="flex:1; font-size:14px; font-weight:700; color:#fff;">Промокод</span>
-                <span id="hubPromoStatus" style="font-size:12px; font-weight:700; color:#8b95a7; white-space:nowrap;">Ввести код</span>
-            </div>
+            <button class="bonus-glass-card" id="hubPromoBtn" type="button">
+                <div class="bonus-glass-ico promo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                </div>
+                <div class="bonus-glass-info">
+                    <div class="bonus-glass-title">Промокод</div>
+                    <div class="bonus-glass-desc">Введи код и получи бонус</div>
+                </div>
+                <div class="bonus-glass-status">
+                    <span id="hubPromoStatus">Ввести код</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                </div>
+            </button>
 
-            <div class="menu-link" id="hubRefBtn" style="border-radius:14px; background:#1a1f2c; border:1px solid rgba(255,255,255,0.06);">
-                <span style="font-size:20px; flex-shrink:0;">👥</span>
-                <span style="flex:1; font-size:14px; font-weight:700; color:#fff;">Друзья (5%)</span>
-                <span id="hubRefStatus" style="font-size:12px; font-weight:700; color:#8b95a7; white-space:nowrap;">0 • 0 ⭐</span>
-            </div>
+            <button class="bonus-glass-card" id="hubRefBtn" type="button">
+                <div class="bonus-glass-ico ref">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <div class="bonus-glass-info">
+                    <div class="bonus-glass-title">Реферальная программа</div>
+                    <div class="bonus-glass-desc">5% от пополнений друзей</div>
+                </div>
+                <div class="bonus-glass-status">
+                    <span id="hubRefStatus">0 • 0 ⭐</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                </div>
+            </button>
         </div>
     </div>
 
@@ -4039,25 +4114,70 @@
     </div>
 
     <div class="modal-bg" id="menuModal">
-        <div class="modal-card menu-card">
+        <div class="modal-card menu-card profile-card">
             <div class="fin-head">
-                <div class="fin-title-wrap"><div class="fin-title">Меню</div></div>
+                <div class="fin-title-wrap"><div class="fin-title">Профиль</div></div>
                 <button class="close-x" onclick="closeModals()">✕</button>
             </div>
 
-            <div class="menu-profile">
-                <div class="menu-avatar" id="menuAvatar">W</div>
-                <div class="menu-profile-info">
-                    <div class="menu-name" id="menuUserName">Игрок</div>
-                    <div class="menu-profile-sub">ChickPlay</div>
-                </div>
-                <div class="menu-profile-bal"><span id="menuProfileBalance">0</span> ★</div>
+            <div class="profile-header">
+                <div class="profile-avatar" id="menuAvatar"></div>
+                <div class="profile-name" id="menuUserName">Игрок</div>
             </div>
 
-            <div class="menu-row"><span>🔊 Звук</span><button class="switch on" id="soundSwitch" aria-label="Звук"></button></div>
-            <button class="menu-link" id="howToBtn">📄 Правила игры</button>
-            <button class="menu-link" id="menuTopBtn">🏆 Топ выигрышей</button>
-            <button class="menu-link" id="adminOpenBtn" style="display:none; color: #c084fc;">👑 Админка</button>
+            <div class="profile-stats-grid">
+                <div class="profile-stat">
+                    <div class="profile-stat-label">Рефералов</div>
+                    <div class="profile-stat-value" id="profileRefCount">0</div>
+                </div>
+                <div class="profile-stat">
+                    <div class="profile-stat-label">Баланс ⭐</div>
+                    <div class="profile-stat-value" id="profileBalance">0</div>
+                </div>
+                <div class="profile-stat">
+                    <div class="profile-stat-label">Выиграно ⭐</div>
+                    <div class="profile-stat-value" id="profileAllTimeWon">0</div>
+                </div>
+                <div class="profile-stat">
+                    <div class="profile-stat-label">Проиграно ⭐</div>
+                    <div class="profile-stat-value" id="profileAllTimeLost">0</div>
+                </div>
+            </div>
+
+            <div class="bonus-glass-card ref-program-card">
+                <div class="bonus-glass-ico ref">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <div class="bonus-glass-info">
+                    <div class="bonus-glass-title">Реферальная программа</div>
+                    <div class="bonus-glass-desc">5% от пополнений друзей</div>
+                </div>
+                <div class="ref-program-minis">
+                    <div class="ref-mini">
+                        <div class="ref-mini-label">Рефералов</div>
+                        <div class="ref-mini-value" id="refCountValue">0</div>
+                    </div>
+                    <div class="ref-mini">
+                        <div class="ref-mini-label">Заработано ⭐</div>
+                        <div class="ref-mini-value" id="refEarnedValue">0</div>
+                    </div>
+                </div>
+                <div class="ref-program-actions">
+                    <button class="ref-btn" id="copyRefBtn" type="button" onclick="copyReferralLink()">Скопировать</button>
+                    <button class="ref-btn primary" id="shareRefBtn" type="button" onclick="shareReferral()">Поделиться</button>
+                </div>
+                <div class="ref-img-placeholder" aria-hidden="true"></div>
+            </div>
+
+            <div class="profile-section">
+                <div class="profile-row">
+                    <span>🔊 Звук</span>
+                    <button class="switch on" id="soundSwitch" aria-label="Звук"></button>
+                </div>
+                <button class="menu-link" id="howToBtn">📄 Правила игры</button>
+                <button class="menu-link" id="menuTopBtn">🏆 Топ выигрышей</button>
+                <button class="menu-link" id="adminOpenBtn" style="display:none; color: #c084fc;">👑 Админка</button>
+            </div>
 
             <div class="support-card">
                 <div class="support-title">Поддержка 24/7</div>
