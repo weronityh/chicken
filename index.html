@@ -4298,6 +4298,156 @@
             #lobbyView .lobby-game-sport .sport-title { font-size: 17px; }
         }
 
+        /* =====================================================================
+           BONUSES / CASHBACK / SPORT
+           ===================================================================== */
+        #chickenScreen #topUpModal.modal-bg,
+        #chickenScreen #bonusCashbackModal.modal-bg,
+        #chickenScreen #bonusQuestModal.modal-bg,
+        #chickenScreen #bonusPromoModal.modal-bg,
+        #chickenScreen #bonusRefModal.modal-bg,
+        #chickenScreen #sportBetModal.modal-bg {
+            align-items: flex-end; justify-content: center;
+            background: rgba(3, 6, 5, 0.72);
+        }
+        #bonusCashbackModal .rc-sheet,
+        #bonusQuestModal .rc-sheet,
+        #bonusPromoModal .rc-sheet,
+        #bonusRefModal .rc-sheet,
+        #sportBetModal .rc-sheet {
+            height: auto;
+            max-height: calc(100dvh - var(--rp-top) - 6px);
+        }
+        .bonus-rp-list { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
+        .bonus-rp-card { display: flex; align-items: center; gap: 12px; padding: 14px; }
+        .bonus-rp-ico {
+            width: 46px; height: 46px; flex-shrink: 0; border-radius: 16px;
+            display: flex; align-items: center; justify-content: center; font-size: 24px;
+            background: rgba(0, 230, 138, 0.1); border: 1px solid rgba(0, 230, 138, 0.22);
+        }
+        .bonus-rp-info { flex: 1; min-width: 0; }
+        .bonus-rp-title { font-size: 15.5px; font-weight: 800; color: #fff; line-height: 1.25; }
+        .bonus-rp-desc { margin-top: 3px; font-size: 12px; font-weight: 600; color: #8B94A5; line-height: 1.35; }
+        .bonus-rp-desc img, .bonus-rp-detail-desc img { width: 13px; height: 13px; object-fit: contain; vertical-align: -2px; }
+        .bonus-rp-status { margin-top: 5px; font-size: 12px; font-weight: 800; color: #00E68A; display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+        .bonus-rp-status img { width: 14px; height: 14px; object-fit: contain; }
+        .bonus-rp-btn { height: 42px; padding: 0 16px; flex-shrink: 0; border-radius: 99px; font-size: 13px; }
+        .bonus-rp-detail { display: flex; flex-direction: column; gap: 8px; }
+        .bonus-rp-detail-title { font-size: 18px; font-weight: 900; color: #fff; }
+        .bonus-rp-detail-desc { font-size: 13px; font-weight: 600; color: #8B94A5; line-height: 1.5; }
+        .bonus-rp-amount { margin: 6px 0; padding: 14px; border-radius: 16px; background: #0C1310; border: 1px solid var(--rp-line); color: #FFD04A; font-size: 18px; font-weight: 900; text-align: center; }
+        .bonus-rp-submit { width: 100%; margin-top: 4px; }
+        .bonus-rp-progress-text { font-size: 12px; font-weight: 700; color: #8B94A5; }
+        .rp-progress { height: 8px; border-radius: 99px; overflow: hidden; background: #0C1310; margin-top: 8px; }
+        .rp-progress > div { height: 100%; width: 0%; border-radius: 99px; background: var(--rp-green-grad); transition: width 0.25s ease; }
+        .rp-input {
+            width: 100%; height: 48px; border-radius: 15px; padding: 0 14px;
+            background: #080D0B; border: 1px solid rgba(255, 255, 255, 0.07); color: #fff;
+            font-family: var(--rp-font); font-size: 14px; font-weight: 700; outline: none;
+        }
+        .rp-banner { padding: 10px 12px; border-radius: 14px; background: #0C1310; border: 1px solid var(--rp-line); font-size: 12px; font-weight: 600; color: #8B94A5; line-height: 1.5; }
+        .rp-banner b { color: #fff; }
+        .rp-banner img { width: 14px; height: 14px; vertical-align: -2px; }
+        /* profile cashback */
+        .rp-cashback { display: flex; flex-direction: column; gap: 12px; }
+        .rp-cash-head { display: flex; align-items: center; gap: 12px; }
+        .rp-cash-ico {
+            width: 46px; height: 46px; flex-shrink: 0; border-radius: 16px;
+            display: flex; align-items: center; justify-content: center; font-size: 24px;
+            background: rgba(0, 230, 138, 0.1); border: 1px solid rgba(0, 230, 138, 0.22);
+        }
+        .rp-cash-copy { flex: 1; min-width: 0; }
+        .rp-cash-title { font-size: 17px; font-weight: 900; color: #fff; }
+        .rp-cash-sub { margin-top: 2px; font-size: 12px; font-weight: 600; color: #8B94A5; }
+        .rp-cash-amount { display: flex; align-items: center; gap: 5px; font-size: 21px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
+        .rp-cash-amount img { width: 19px; height: 19px; object-fit: contain; }
+        .rp-cash-meta { display: flex; align-items: center; gap: 10px; }
+        .rp-cash-meta > span { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; color: #8B94A5; }
+        .rp-cash-claim { height: 44px; padding: 0 18px; flex-shrink: 0; }
+        .rp-cash-claim:disabled, .rp-cash-claim.inactive { opacity: 0.5; }
+        /* sport page */
+        #sportView { background: #070C0A; }
+        .sp-page {
+            flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+            padding: 8px 14px calc(100px + env(safe-area-inset-bottom));
+            display: flex; flex-direction: column; gap: 14px;
+            font-family: var(--rp-font); color: #fff;
+        }
+        .sp-filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+        .sp-filters::-webkit-scrollbar { display: none; }
+        .sp-filter {
+            height: 38px; padding: 0 14px; border-radius: 99px; flex-shrink: 0;
+            background: #101715; border: 1px solid var(--rp-line); color: #8B94A5;
+            font-family: var(--rp-font); font-size: 13px; font-weight: 800; white-space: nowrap;
+        }
+        .sp-filter.active { background: rgba(0, 230, 138, 0.14); border-color: rgba(0, 230, 138, 0.5); color: #00E68A; }
+        .sp-headline { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 2px; }
+        .sp-headline-title { font-size: 20px; font-weight: 900; }
+        .sp-headline-sub { margin-top: 2px; font-size: 12px; font-weight: 600; color: #8B94A5; }
+        .sp-balance-chip { display: flex; align-items: center; gap: 5px; height: 36px; padding: 0 12px; border-radius: 99px; background: #101715; border: 1px solid var(--rp-line); font-size: 15px; font-weight: 900; }
+        .sp-balance-chip img { width: 17px; height: 17px; object-fit: contain; }
+        .sp-events { display: flex; flex-direction: column; gap: 12px; }
+        .sp-empty { padding: 36px 14px; text-align: center; font-size: 13px; font-weight: 600; color: #6B7C74; background: var(--rp-card); border: 1px solid var(--rp-line); border-radius: 22px; }
+        .sp-event { padding: 14px; }
+        .sp-event-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .sp-sport-pill { height: 26px; padding: 0 9px; border-radius: 99px; display: inline-flex; align-items: center; gap: 4px; background: rgba(0, 230, 138, 0.1); color: #00E68A; font-size: 11px; font-weight: 800; }
+        .sp-league { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; color: #8B94A5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sp-status { font-size: 10.5px; font-weight: 800; padding: 4px 8px; border-radius: 99px; background: rgba(34, 197, 94, 0.12); color: #22C55E; white-space: nowrap; }
+        .sp-status.closed { background: rgba(255, 255, 255, 0.06); color: #8B94A5; }
+        .sp-status.settled { background: rgba(0, 230, 138, 0.1); color: #00E68A; }
+        .sp-teams { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font-size: 17px; font-weight: 900; line-height: 1.25; }
+        .sp-team { flex: 1; min-width: 0; }
+        .sp-team.away { text-align: right; }
+        .sp-vs { flex-shrink: 0; font-size: 11px; font-weight: 800; color: #6B7C74; }
+        .sp-timer { margin: 4px 0 11px; font-size: 11.5px; font-weight: 700; color: #8B94A5; display: flex; align-items: center; gap: 5px; }
+        .sp-timer::before { content: '⏱'; font-size: 12px; }
+        .sp-outcomes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+        .sp-outcome {
+            min-width: 0; height: 50px; border-radius: 14px; padding: 4px 3px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+            background: #131C18; border: 1px solid rgba(255, 255, 255, 0.09);
+            color: #fff; font-family: var(--rp-font);
+        }
+        .sp-outcome-label { font-size: 10.5px; font-weight: 700; color: #8B94A5; }
+        .sp-outcome-coef { font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; }
+        .sp-outcome.selected { background: rgba(0, 230, 138, 0.14); border-color: rgba(0, 230, 138, 0.65); box-shadow: inset 0 0 0 1px rgba(0, 230, 138, 0.2); }
+        .sp-outcome.selected .sp-outcome-label { color: #00E68A; }
+        .sp-outcome:disabled { opacity: 0.45; }
+        .sp-coupon { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: #0C1310; border: 1px solid var(--rp-line); display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 700; color: #8B94A5; }
+        .sp-coupon b { color: #fff; font-size: 13px; }
+        .sp-coupon-status { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; white-space: nowrap; }
+        .sp-coupon-status.pending { color: #F59E0B; }
+        .sp-coupon-status.won { color: #22C55E; }
+        .sp-coupon-status.lost { color: #FF6B6B; }
+        .sp-coupon-status.refund { color: #8B94A5; }
+        .sp-coupon-status img { width: 14px; height: 14px; object-fit: contain; }
+        /* sport bet slip */
+        .sp-slip-match { padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+        .sp-slip-league { font-size: 11px; font-weight: 700; color: #8B94A5; }
+        .sp-slip-teams { font-size: 16px; font-weight: 900; color: #fff; }
+        .sp-slip-pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; font-size: 13px; font-weight: 800; color: #00E68A; }
+        .sp-slip-chips { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 8px; }
+        .sp-slip-chips button { height: 40px; padding: 0; font-size: 12.5px; }
+        .sp-potential { margin: 14px 0 4px; text-align: center; font-size: 13px; font-weight: 700; color: #8B94A5; }
+        .sp-potential b { color: #00E68A; font-size: 17px; font-weight: 900; }
+        .sp-potential img { width: 15px; height: 15px; object-fit: contain; vertical-align: -2px; }
+        .sp-slip .rc-submit { margin-top: 10px; }
+        /* admin sport */
+        .sp-admin-label { font-size: 11px; font-weight: 700; color: #8B94A5; margin-bottom: 4px; }
+        .sp-quick-row { display: flex; gap: 8px; }
+        .sp-quick { flex: 1; height: 34px; border-radius: 10px; background: #0D1411; border: 1px solid rgba(255, 255, 255, 0.08); color: #D5DEDA; font-family: var(--rp-font); font-size: 12px; font-weight: 800; }
+        .sp-quick:active { transform: scale(0.97); }
+        .sp-pools { margin-top: 5px; display: flex; gap: 6px; flex-wrap: wrap; font-size: 11px; font-weight: 700; color: #8B94A5; }
+        .sp-pools b { color: #fff; }
+        .sp-pools img { width: 12px; height: 12px; object-fit: contain; vertical-align: -2px; }
+        .sp-admin-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+        .sp-admin-btn { height: 30px; padding: 0 10px; border-radius: 9px; background: #131C18; border: 1px solid rgba(255, 255, 255, 0.09); color: #D5DEDA; font-family: var(--rp-font); font-size: 10.5px; font-weight: 800; }
+        .sp-admin-btn:active { transform: scale(0.96); }
+        .sp-admin-btn.warn { color: #F59E0B; border-color: rgba(245, 158, 11, 0.35); }
+        .sp-admin-btn.settle { color: #00E68A; border-color: rgba(0, 230, 138, 0.32); }
+        .sp-admin-btn.refund { color: #FF8B84; border-color: rgba(255, 139, 132, 0.3); }
+        .sp-admin-btn:disabled { opacity: 0.45; }
+
         /* ================= APP LOADER ================= */
         .app-loader {
             position: fixed; inset: 0; z-index: 9999;
@@ -4453,26 +4603,7 @@
                     <div class="lobby-hero-sub" id="lobbyHeroSub">Пополни от 100 <img class="inline-star" src="goldstar.png" alt="⭐"> и забери больше шансов на занос</div>
                 </div>
                 <button class="lobby-hero-btn" id="lobbyHeroBtn" type="button" data-action="deposit">Пополнить →</button>
-                <div class="lobby-hero-image" aria-label="Бонус фон"><img src="25proczel.jpeg" alt=""></div>
-            </div>
-
-            <div class="lobby-mini-row">
-                <button class="lobby-mini-card" id="lobbyPromoCard" type="button">
-                    <span class="lobby-mini-ico"><img src="promokod.jpeg" alt=""></span>
-                    <span class="lobby-mini-copy">
-                        <span class="lobby-mini-title">Промокод</span>
-                        <span class="lobby-mini-status" id="lobbyPromoStatus">Ввести код</span>
-                    </span>
-                    <span class="lobby-mini-arrow">›</span>
-                </button>
-                <button class="lobby-mini-card" id="lobbyCashbackCard" type="button">
-                    <span class="lobby-mini-ico"><img src="casheback.jpeg" alt=""></span>
-                    <span class="lobby-mini-copy">
-                        <span class="lobby-mini-title">Кэшбэк 10%</span>
-                        <span class="lobby-mini-status" id="lobbyCashbackStatus">Доступно: 0 <img class="inline-star" src="goldstar.png" alt="⭐"></span>
-                    </span>
-                    <span class="lobby-mini-arrow">›</span>
-                </button>
+                <div class="lobby-hero-image" aria-label="Бонус фон"><img src="25proc.jpeg" alt=""></div>
             </div>
 
             <div class="lobby-section-head">
@@ -4497,9 +4628,9 @@
                     <span class="sport-ico" aria-hidden="true">⚽</span>
                     <span class="sport-copy">
                         <span class="sport-title">Ставки на спорт</span>
-                        <span class="sport-sub">Футбол • Хоккей • Теннис</span>
+                        <span class="sport-sub">Футбол • Хоккей • Теннис • Киберспорт</span>
                     </span>
-                    <span class="sport-badge">Скоро</span>
+                    <span class="sport-badge">Играть</span>
                 </button>
             </div>
 
@@ -4510,6 +4641,30 @@
             </div>
             <div class="lobby-wins-list" id="lobbyWinsList">
                 <div class="lobby-wins-empty">Пока нет заносов — стань первым 🔥</div>
+            </div>
+        </section>
+
+        <section id="sportView" class="game-view" style="display:none;" aria-label="Ставки на спорт">
+            <div class="sp-page">
+                <div class="sp-filters" id="sportFilters">
+                    <button class="sp-filter active" type="button" data-sport="all">Все</button>
+                    <button class="sp-filter" type="button" data-sport="football">⚽ Футбол</button>
+                    <button class="sp-filter" type="button" data-sport="hockey">🏒 Хоккей</button>
+                    <button class="sp-filter" type="button" data-sport="tennis">🎾 Теннис</button>
+                    <button class="sp-filter" type="button" data-sport="esports">🎮 Киберспорт</button>
+                </div>
+
+                <div class="sp-headline">
+                    <div>
+                        <div class="sp-headline-title">Линия матчей</div>
+                        <div class="sp-headline-sub">Выбирай исход и собирай купон</div>
+                    </div>
+                    <div class="sp-balance-chip"><span id="sportBalanceVal">0</span><img src="goldstar.png" alt="⭐"></div>
+                </div>
+
+                <div class="sp-events" id="sportEventsList">
+                    <div class="sp-empty">Загрузка матчей...</div>
+                </div>
             </div>
         </section>
 
@@ -4822,154 +4977,200 @@
     </div>
 
     <div class="modal-bg" id="topUpModal">
-        <div class="modal-card fin-card">
-            <div class="fin-head">
-                <div class="fin-title-wrap">
-                    <div class="fin-title">Бонусы</div>
-                </div>
-                <button class="close-x" onclick="closeModals()">✕</button>
+        <div class="rc-sheet">
+            <div class="rc-head">
+                <button class="rc-circle" type="button" onclick="closeModals()" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <h2 class="rc-title">Бонусы</h2>
+                <button class="rc-circle" type="button" onclick="closeModals()" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
             </div>
 
-            <div class="bonus-glass-card" id="bonusFirstDepCard" style="display:none;">
-                <div class="bonus-glass-ico first-dep">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5v-7"/><path d="M2.5 7.5h19v4h-19z"/><path d="M12 7.5V21"/><path d="M12 7.5H8.2a2.7 2.7 0 1 1 0-5.4c2.9 0 3.8 5.4 3.8 5.4z"/><path d="M12 7.5h3.8a2.7 2.7 0 1 0 0-5.4C12.9 2.1 12 7.5 12 7.5z"/></svg>
+            <div class="rc-body">
+                <div class="bonus-rp-list">
+                    <section class="rp-card bonus-rp-card" id="bonusFirstDepCard">
+                        <span class="bonus-rp-ico">🎁</span>
+                        <div class="bonus-rp-info">
+                            <div class="bonus-rp-title">+25% к первому депозиту</div>
+                            <div class="bonus-rp-desc">Пополни от 100 <img class="inline-star" src="goldstar.png" alt="⭐"> и забери бонус</div>
+                        </div>
+                        <button class="rp-btn primary bonus-rp-btn" type="button" onclick="closeModals(); openCashierTab('deposit')">Получить +25%</button>
+                    </section>
+
+                    <section class="rp-card bonus-rp-card">
+                        <span class="bonus-rp-ico">💸</span>
+                        <div class="bonus-rp-info">
+                            <div class="bonus-rp-title">Кэшбэк 10%</div>
+                            <div class="bonus-rp-desc">Возврат 10% от чистого минуса</div>
+                            <div class="bonus-rp-status" id="hubCashbackStatus">0 <img class="inline-star" src="goldstar.png" alt="⭐"></div>
+                        </div>
+                        <button class="rp-btn primary bonus-rp-btn" id="hubCashbackBtn" type="button">Открыть</button>
+                    </section>
+
+                    <section class="rp-card bonus-rp-card">
+                        <span class="bonus-rp-ico">⏱️</span>
+                        <div class="bonus-rp-info">
+                            <div class="bonus-rp-title">Ежедневный квест</div>
+                            <div class="bonus-rp-desc">Сделай ставок на 200 <img class="inline-star" src="goldstar.png" alt="⭐"> за день</div>
+                            <div class="bonus-rp-status" id="hubQuestStatus">0 / 200 <img class="inline-star" src="goldstar.png" alt="⭐"></div>
+                        </div>
+                        <button class="rp-btn primary bonus-rp-btn" id="hubQuestBtn" type="button">Открыть</button>
+                    </section>
+
+                    <section class="rp-card bonus-rp-card">
+                        <span class="bonus-rp-ico">🎟️</span>
+                        <div class="bonus-rp-info">
+                            <div class="bonus-rp-title">Промокод</div>
+                            <div class="bonus-rp-desc">Введи код и получи бонус</div>
+                            <div class="bonus-rp-status" id="hubPromoStatus">Ввести код</div>
+                        </div>
+                        <button class="rp-btn primary bonus-rp-btn" id="hubPromoBtn" type="button">Открыть</button>
+                    </section>
+
+                    <section class="rp-card bonus-rp-card">
+                        <span class="bonus-rp-ico">👥</span>
+                        <div class="bonus-rp-info">
+                            <div class="bonus-rp-title">Реферальная программа 5%</div>
+                            <div class="bonus-rp-desc">5% от пополнений друзей</div>
+                            <div class="bonus-rp-status" id="hubRefStatus">0 • 0 <img class="inline-star" src="goldstar.png" alt="⭐"></div>
+                        </div>
+                        <button class="rp-btn primary bonus-rp-btn" id="hubRefBtn" type="button">Открыть</button>
+                    </section>
                 </div>
-                <div class="bonus-glass-info">
-                    <div class="bonus-glass-title">+25% к первому депозиту</div>
-                    <div class="bonus-glass-desc">Пополни от 100 <img class="inline-star" src="goldstar.png" alt="⭐"> и забери бонус</div>
-                </div>
-                <button class="bonus-glass-btn" type="button" onclick="closeModals(); openCashierTab('deposit')">Получить +25%</button>
             </div>
+        </div>
+    </div>
 
-            <button class="bonus-glass-card" id="hubCashbackBtn" type="button">
-                <div class="bonus-glass-ico cashback">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5v-7"/><path d="M2.5 7.5h19v4h-19z"/><path d="M12 7.5V21"/><path d="M12 7.5H8.2a2.7 2.7 0 1 1 0-5.4c2.9 0 3.8 5.4 3.8 5.4z"/><path d="M12 7.5h3.8a2.7 2.7 0 1 0 0-5.4C12.9 2.1 12 7.5 12 7.5z"/></svg>
+    <div class="modal-bg" id="sportBetModal">
+        <div class="rc-sheet sp-slip">
+            <div class="rc-head">
+                <button class="rc-circle" type="button" onclick="closeModals()" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <h2 class="rc-title">Купон ставки</h2>
+                <button class="rc-circle" type="button" onclick="closeModals()" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="rc-body">
+                <section class="rp-card sp-slip-match" id="sportSlipMatch"></section>
+                <div class="rc-lbl" style="margin-top:14px;">Сумма ставки (10–500 <img src="goldstar.png" alt="⭐" style="width:13px;height:13px;vertical-align:-2px;">)</div>
+                <div class="rc-amount">
+                    <input type="number" id="sportBetAmount" min="10" max="500" value="10" inputmode="numeric" autocomplete="off">
+                    <img class="rc-amount-star" src="goldstar.png" alt="⭐">
                 </div>
-                <div class="bonus-glass-info">
-                    <div class="bonus-glass-title">Кэшбэк 10%</div>
-                    <div class="bonus-glass-desc">Возврат 10% от чистого минуса</div>
+                <div class="rc-chips sp-slip-chips" id="sportBetChips">
+                    <button type="button" data-sp-amount="10">10</button>
+                    <button type="button" data-sp-amount="25">25</button>
+                    <button type="button" data-sp-amount="50">50</button>
+                    <button type="button" data-sp-amount="100">100</button>
+                    <button type="button" data-sp-amount="max">MAX</button>
                 </div>
-                <div class="bonus-glass-status">
-                    <span id="hubCashbackStatus">0 <img class="inline-star" src="goldstar.png" alt="⭐"></span>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-                </div>
-            </button>
-
-            <button class="bonus-glass-card" id="hubQuestBtn" type="button">
-                <div class="bonus-glass-ico quest">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-                </div>
-                <div class="bonus-glass-info">
-                    <div class="bonus-glass-title">Ежедневный квест</div>
-                    <div class="bonus-glass-desc">Сделай ставок на 200 <img class="inline-star" src="goldstar.png" alt="⭐" style="width:16px;height:16px;"> за день</div>
-                </div>
-                <div class="bonus-glass-status">
-                    <span id="hubQuestStatus">0 / 200 <img class="inline-star" src="goldstar.png" alt="⭐"></span>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-                </div>
-            </button>
-
-            <button class="bonus-glass-card" id="hubPromoBtn" type="button">
-                <div class="bonus-glass-ico promo">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                </div>
-                <div class="bonus-glass-info">
-                    <div class="bonus-glass-title">Промокод</div>
-                    <div class="bonus-glass-desc">Введи код и получи бонус</div>
-                </div>
-                <div class="bonus-glass-status">
-                    <span id="hubPromoStatus">Ввести код</span>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-                </div>
-            </button>
-
-            <button class="bonus-glass-card" id="hubRefBtn" type="button">
-                <div class="bonus-glass-ico ref">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                </div>
-                <div class="bonus-glass-info">
-                    <div class="bonus-glass-title">Реферальная программа</div>
-                    <div class="bonus-glass-desc">5% от пополнений друзей</div>
-                </div>
-                <div class="bonus-glass-status">
-                    <span id="hubRefStatus">0 • 0 <img class="inline-star" src="goldstar.png" alt="⭐"></span>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-                </div>
-            </button>
+                <div class="sp-potential">Возможный выигрыш: <b id="sportPotential">10</b> <img src="goldstar.png" alt="⭐"></div>
+                <div class="rc-err" id="sportBetError" aria-live="polite"></div>
+                <button class="rc-submit" id="sportBetSubmit" type="button">Поставить</button>
+            </div>
         </div>
     </div>
 
     <div class="modal-bg" id="bonusCashbackModal">
-        <div class="modal-card fin-card">
-            <div class="modal-title">
-                <button class="adm-back-btn" type="button" onclick="closeBonusModals(); openBonusesHub()">← Бонусы</button>
-                <span class="fin-title">Кэшбэк 10%</span>
-                <button class="close-x" onclick="closeModals()">✕</button>
+        <div class="rc-sheet">
+            <div class="rc-head">
+                <button class="rc-circle" type="button" onclick="closeBonusModals(); openBonusesHub()" aria-label="Назад">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <h2 class="rc-title">Кэшбэк 10%</h2>
+                <button class="rc-circle" type="button" onclick="closeModals()" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
             </div>
-            <div style="font-size:12px; color:#8b95a7; line-height:1.5; margin-bottom:10px;">Возвращаем 10% от чистого минуса раз в 24 часа. Для вывода кэшбэк нужно отыграть (вейджер x2).</div>
-            <div id="cashbackInfo" style="font-size:16px; color:#ffd04a; font-weight:800; margin-bottom:10px;"></div>
-            <button class="pack-btn" id="claimCashbackBtnOld" type="button" onclick="claimCashback()">Забрать кэшбэк</button>
+            <div class="rc-body">
+                <section class="rp-card bonus-rp-detail">
+                    <div class="bonus-rp-detail-title">Возврат 10% от чистого минуса</div>
+                    <div class="bonus-rp-detail-desc">Кэшбэк начисляется раз в 24 часа. Для вывода его нужно отыграть (вейджер x2).</div>
+                    <div id="cashbackInfo" class="bonus-rp-amount"></div>
+                    <button class="rp-btn primary bonus-rp-submit" id="claimCashbackBtnOld" type="button" onclick="claimCashback()">Забрать кэшбэк</button>
+                </section>
+            </div>
         </div>
     </div>
 
     <div class="modal-bg" id="bonusQuestModal">
-        <div class="modal-card fin-card">
-            <div class="modal-title">
-                <button class="adm-back-btn" type="button" onclick="closeBonusModals(); openBonusesHub()">← Бонусы</button>
-                <span class="fin-title">Ежедневный квест</span>
-                <button class="close-x" onclick="closeModals()">✕</button>
+        <div class="rc-sheet">
+            <div class="rc-head">
+                <button class="rc-circle" type="button" onclick="closeBonusModals(); openBonusesHub()" aria-label="Назад">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <h2 class="rc-title">Ежедневный квест</h2>
+                <button class="rc-circle" type="button" onclick="closeModals()" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
             </div>
-            <div style="font-size:12px; color:#8b95a7; line-height:1.5; margin-bottom:10px;">Сделайте любых ставок суммарно на 200 <img class="inline-star" src="goldstar.png" alt="⭐"> за день (UTC) и заберите +15 <img class="inline-star" src="goldstar.png" alt="⭐">. Вейджер на награду x3.</div>
-            <div style="background:#0d1017; border-radius:99px; overflow:hidden; height:8px; margin-bottom:6px;">
-                <div id="dailyQuestFill" style="height:100%; width:0%; background:#00E68A; border-radius:99px; transition:width 0.25s ease;"></div>
+            <div class="rc-body">
+                <section class="rp-card bonus-rp-detail">
+                    <div class="bonus-rp-detail-title">Ставки на 200 <img class="inline-star" src="goldstar.png" alt="⭐"> за день</div>
+                    <div class="bonus-rp-detail-desc">Сделайте любых ставок суммарно на 200 <img class="inline-star" src="goldstar.png" alt="⭐"> за день (UTC) и заберите +15 <img class="inline-star" src="goldstar.png" alt="⭐">. Вейджер на награду x3.</div>
+                    <div class="rp-progress"><div id="dailyQuestFill"></div></div>
+                    <div id="dailyQuestProgressText" class="bonus-rp-progress-text">0 / 200 <img class="inline-star" src="goldstar.png" alt="⭐"></div>
+                    <button class="rp-btn primary bonus-rp-submit" id="claimDailyQuestBtn" type="button">Забрать +15 <img class="inline-star" src="goldstar.png" alt="⭐"></button>
+                </section>
             </div>
-            <div id="dailyQuestProgressText" style="font-size:12px; color:#8b95a7; font-weight:700; margin-bottom:10px;">0 / 200 <img class="inline-star" src="goldstar.png" alt="⭐"></div>
-            <button class="pack-btn" id="claimDailyQuestBtn" type="button">Забрать +15 <img class="inline-star" src="goldstar.png" alt="⭐"></button>
         </div>
     </div>
 
     <div class="modal-bg" id="bonusPromoModal">
-        <div class="modal-card fin-card">
-            <div class="modal-title">
-                <button class="adm-back-btn" type="button" onclick="closeBonusModals(); openBonusesHub()">← Бонусы</button>
-                <span class="fin-title">Промокод</span>
-                <button class="close-x" onclick="closeModals()">✕</button>
+        <div class="rc-sheet">
+            <div class="rc-head">
+                <button class="rc-circle" type="button" onclick="closeBonusModals(); openBonusesHub()" aria-label="Назад">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <h2 class="rc-title">Промокод</h2>
+                <button class="rc-circle" type="button" onclick="closeModals()" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
             </div>
-            <div id="bonusPromoActiveBanner" style="display:none; background:#101715; border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:10px 12px; font-size:12px; color:#8b95a7; margin-bottom:10px;"></div>
-            <div class="fin-field-wrap">
-                <input id="promoCodeInput" class="fin-input" placeholder="Введите промокод" style="text-transform:uppercase;" autocomplete="off">
-                <button class="fin-inline-btn" id="promoRedeemBtn" type="button" style="width:auto; margin-top:0; margin-right:4px;">Активировать</button>
+            <div class="rc-body">
+                <section class="rp-card bonus-rp-detail">
+                    <div class="bonus-rp-detail-title">Активируй промокод</div>
+                    <div class="bonus-rp-detail-desc">Введи код и получи звёзды на баланс или бонус к следующему депозиту.</div>
+                    <div id="bonusPromoActiveBanner" class="rp-banner" style="display:none;"></div>
+                    <div class="rp-promo-row">
+                        <input id="promoCodeInput" type="text" placeholder="Введите промокод" style="text-transform:uppercase;" autocomplete="off">
+                        <button id="promoRedeemBtn" type="button">Активировать</button>
+                    </div>
+                </section>
             </div>
         </div>
     </div>
 
     <div class="modal-bg" id="bonusRefModal">
-        <div class="modal-card fin-card">
-            <div class="modal-title">
-                <button class="adm-back-btn" type="button" onclick="closeBonusModals(); openBonusesHub()">← Бонусы</button>
-                <span class="fin-title">Друзья (5%)</span>
-                <button class="close-x" onclick="closeModals()">✕</button>
+        <div class="rc-sheet">
+            <div class="rc-head">
+                <button class="rc-circle" type="button" onclick="closeBonusModals(); openBonusesHub()" aria-label="Назад">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <h2 class="rc-title">Друзья (5%)</h2>
+                <button class="rc-circle" type="button" onclick="closeModals()" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
             </div>
-            <div class="bonus-card" style="background:#101715; border:1px solid rgba(255,255,255,0.06); margin:0;">
-                <div style="font-size:12px; color:#8b95a7; line-height:1.5; margin-bottom:12px;">Приглашайте друзей и получайте 5% от каждого их пополнения навсегда. Заработок неограничен.</div>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
-                    <div style="background:#0d1017; border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:10px;">
-                        <div style="font-size:10.5px; color:#8b95a7;">Друзей</div>
-                        <div style="font-size:16px; font-weight:800; color:#fff;"><b id="refCount">0</b></div>
+            <div class="rc-body">
+                <section class="rp-card bonus-rp-detail">
+                    <div class="bonus-rp-detail-title">Приглашайте друзей</div>
+                    <div class="bonus-rp-detail-desc">Получайте 5% от каждого пополнения друга навсегда. Заработок неограничен.</div>
+                    <div class="rp-grid" style="margin-top:12px;">
+                        <div class="rp-stat"><div class="lbl">Друзей</div><div class="val" id="refCount">0</div></div>
+                        <div class="rp-stat"><div class="lbl">Заработано</div><div class="val" id="refEarned">0 <img src="goldstar.png" alt="⭐"></div></div>
                     </div>
-                    <div style="background:#0d1017; border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:10px;">
-                        <div style="font-size:10.5px; color:#8b95a7;">Заработано</div>
-                        <div style="font-size:16px; font-weight:800; color:#3ee27a;"><b id="refEarned">0 <img class="inline-star" src="goldstar.png" alt="⭐"></b></div>
+                    <input id="refLinkText" class="rp-input" readonly value="https://t.me/ChickenRoadStar_bot">
+                    <div class="rp-btn-row" style="margin-top:10px;">
+                        <button class="rp-btn" id="copyRefBtnHub" type="button" onclick="copyReferralLink()">Скопировать</button>
+                        <button class="rp-btn primary" id="shareRefBtnHub" type="button" onclick="shareReferral()">Поделиться</button>
                     </div>
-                </div>
-                <div class="fin-field-wrap" style="margin-bottom:10px;">
-                    <input id="refLinkText" class="fin-input" readonly style="cursor:default;" value="https://t.me/ChickenRoadStar_bot">
-                </div>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-                    <button class="ref-btn" id="copyRefBtnHub" type="button" onclick="copyReferralLink()">Скопировать ссылку</button>
-                    <button class="ref-btn primary" id="shareRefBtnHub" type="button" onclick="shareReferral()">Поделиться</button>
-                </div>
-                <div class="ref-copy-status" id="refCopyStatus" aria-live="polite"></div>
+                    <div class="ref-copy-status" id="refCopyStatus" aria-live="polite"></div>
+                </section>
             </div>
         </div>
     </div>
@@ -5095,6 +5296,22 @@
                     </div>
                 </section>
 
+                <!-- Cashback -->
+                <section class="rp-card rp-cashback" id="profileCashbackCard">
+                    <div class="rp-cash-head">
+                        <span class="rp-cash-ico">💸</span>
+                        <div class="rp-cash-copy">
+                            <div class="rp-cash-title">Кэшбэк 10%</div>
+                            <div class="rp-cash-sub">Возврат от чистого минуса</div>
+                        </div>
+                        <div class="rp-cash-amount"><span id="cashbackAmount">0</span><img src="goldstar.png" alt="⭐"></div>
+                    </div>
+                    <div class="rp-cash-meta">
+                        <span id="cashbackTimer">Доступно сейчас</span>
+                        <button class="rp-btn primary rp-cash-claim" id="claimCashbackBtn" type="button">Забрать кэшбэк</button>
+                    </div>
+                </section>
+
                 <!-- Friends -->
                 <section class="rp-card rp-friends">
                     <span class="ico">👥</span>
@@ -5156,11 +5373,6 @@
                     <div class="r"><span class="age">18+</span><span id="rpCopy">© ChickPlay</span></div>
                 </div>
 
-                <!-- Служебные элементы кэшбэка (используются таймером кэшбэка в разделе «Бонусы») -->
-                <div style="display:none;" aria-hidden="true">
-                    <span id="cashbackAmount">0</span>
-                    <button id="claimCashbackBtn" type="button">Забрать кэшбэк</button>
-                </div>
             </div>
         </div>
     </div>
@@ -5226,9 +5438,10 @@
     <div class="modal-bg" id="adminModal">
         <div class="modal-card">
             <div class="modal-title"><span>👑 Админ-панель</span><button class="close-x" onclick="closeModals()">✕</button></div>
-            <div class="cashier-tabs" style="grid-template-columns:1fr 1fr; padding:0; background:transparent; border:none; margin:0; order: 0;">
+            <div class="cashier-tabs" style="grid-template-columns:1fr 1fr 1fr; padding:0; background:transparent; border:none; margin:0; order: 0;">
                 <button class="cashier-tab active" id="adminTabPlayersBtn" type="button">Игроки</button>
                 <button class="cashier-tab" id="adminTabPromosBtn" type="button">Промокоды</button>
+                <button class="cashier-tab" id="adminTabSportBtn" type="button">Спорт</button>
             </div>
 
             <div id="adminPlayersTab" style="display:flex; flex-direction:column; gap:12px;">
@@ -5272,6 +5485,57 @@
                 <div style="font-size:12px; color:var(--muted);">Созданные промокоды:</div>
                 <div class="adm-users-list" id="adminPromosList">
                     <div class="top-row" style="justify-content:center; color:var(--muted);">Загрузка промокодов...</div>
+                </div>
+            </div>
+
+            <div id="adminSportsTab" style="display:none; flex-direction:column; gap:10px;">
+                <div class="bonus-card" style="background:#101715; border:1px solid rgba(255,255,255,0.06); margin:0;">
+                    <div class="bonus-card-title">Создать матч</div>
+                    <select id="admSportKind" class="auto-select">
+                        <option value="football">⚽ Футбол</option>
+                        <option value="hockey">🏒 Хоккей</option>
+                        <option value="tennis">🎾 Теннис</option>
+                        <option value="esports">🎮 Киберспорт</option>
+                    </select>
+                    <div class="fin-field-wrap">
+                        <input id="admSportLeague" class="fin-input" placeholder="Лига, например АПЛ">
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <div class="fin-field-wrap">
+                            <input id="admSportTeamA" class="fin-input" placeholder="Команда 1">
+                        </div>
+                        <div class="fin-field-wrap">
+                            <input id="admSportTeamB" class="fin-input" placeholder="Команда 2">
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+                        <div>
+                            <div class="sp-admin-label">П1</div>
+                            <div class="fin-field-wrap"><input id="admSportCoefHome" class="fin-input" type="number" min="1.01" step="0.01" value="1.90"></div>
+                        </div>
+                        <div>
+                            <div class="sp-admin-label">X</div>
+                            <div class="fin-field-wrap"><input id="admSportCoefDraw" class="fin-input" type="number" min="1.01" step="0.01" placeholder="—"></div>
+                        </div>
+                        <div>
+                            <div class="sp-admin-label">П2</div>
+                            <div class="fin-field-wrap"><input id="admSportCoefAway" class="fin-input" type="number" min="1.01" step="0.01" value="1.90"></div>
+                        </div>
+                    </div>
+                    <div class="sp-admin-label" style="margin-top:2px;">Закрытие приёма ставок</div>
+                    <div class="fin-field-wrap">
+                        <input id="admSportCloseAt" class="fin-input" type="datetime-local">
+                    </div>
+                    <div class="sp-quick-row">
+                        <button class="sp-quick" type="button" data-sport-close="30">+30м</button>
+                        <button class="sp-quick" type="button" data-sport-close="120">+2ч</button>
+                        <button class="sp-quick" type="button" data-sport-close="1440">+1д</button>
+                    </div>
+                    <button class="adm-act-btn give" id="adminCreateSportBtn" type="button">Создать матч</button>
+                </div>
+                <div style="font-size:12px; color:var(--muted);">Матчи и приём ставок:</div>
+                <div class="adm-users-list" id="adminSportsList">
+                    <div class="top-row" style="justify-content:center; color:var(--muted);">Загрузка матчей...</div>
                 </div>
             </div>
         </div>
@@ -5534,6 +5798,7 @@ function updateCashbackTimer() {
     const hubStatus = document.getElementById('hubCashbackStatus');
     const bonusDot = document.getElementById('bonusNavDot');
     const profileCashbackAmount = document.getElementById('cashbackAmount');
+    const profileCashbackTimer = document.getElementById('cashbackTimer');
     const profileClaimBtn = document.getElementById('claimCashbackBtn');
     if (!cbInfo || !cbBtn) return;
     const diff = nextCashbackAt - Date.now();
@@ -5551,10 +5816,11 @@ function updateCashbackTimer() {
         if (hubStatus) hubStatus.style.color = '#8b95a7';
         // Update profile card
         if (profileCashbackAmount) profileCashbackAmount.textContent = formatStars(cashbackAmountAvail);
+        if (profileCashbackTimer) profileCashbackTimer.textContent = `Доступно через ${h > 0 ? `${h}ч ${m}м` : `${m}м`}`;
         if (profileClaimBtn) {
             profileClaimBtn.classList.remove('active');
             profileClaimBtn.classList.add('inactive');
-            profileClaimBtn.textContent = h > 0 ? `Доступно через ${h}ч ${m}м` : `Доступно через ${m}м`;
+            profileClaimBtn.textContent = 'Забрать кэшбэк';
             profileClaimBtn.onclick = null;
         }
     } else {
@@ -5573,6 +5839,7 @@ function updateCashbackTimer() {
         }
         // Update profile card
         if (profileCashbackAmount) profileCashbackAmount.textContent = formatStars(cashbackAmountAvail);
+        if (profileCashbackTimer) profileCashbackTimer.textContent = cashbackAmountAvail > 0 ? 'Доступно сейчас' : 'Пока нет начислений';
         if (profileClaimBtn) {
             if (cashbackAmountAvail > 0) {
                 profileClaimBtn.classList.remove('inactive');
@@ -5582,7 +5849,7 @@ function updateCashbackTimer() {
             } else {
                 profileClaimBtn.classList.remove('active');
                 profileClaimBtn.classList.add('inactive');
-                profileClaimBtn.textContent = 'Кэшбэк недоступен';
+                profileClaimBtn.textContent = 'Забрать кэшбэк';
                 profileClaimBtn.onclick = null;
             }
         }
@@ -5627,7 +5894,13 @@ function updateFirstDepositUI() {
     const bonusPromoActiveBanner = document.getElementById('bonusPromoActiveBanner');
 
     if (banner) banner.style.display = firstDepositBonusAvailable ? 'block' : 'none';
-    if (card) card.style.display = firstDepositBonusAvailable ? 'block' : 'none';
+    if (card) card.style.display = 'flex';
+    const firstDepDesc = card?.querySelector('.bonus-rp-desc');
+    if (firstDepDesc) {
+        firstDepDesc.innerHTML = firstDepositBonusAvailable
+            ? 'Пополни от 100 <img class="inline-star" src="goldstar.png" alt="⭐"> и забери бонус'
+            : 'Бонус доступен при первом пополнении от 100 <img class="inline-star" src="goldstar.png" alt="⭐">';
+    }
 
     if (promoBanner) {
         if (pendingDepositPromoPct > 0) {
@@ -5835,6 +6108,8 @@ function setBalanceText(v) {
     if (rpBig) rpBig.textContent = f;
     const cashierHeaderBal = document.getElementById('cashierHeaderBalanceVal');
     if (cashierHeaderBal) cashierHeaderBal.textContent = f;
+    const sportBal = document.getElementById('sportBalanceVal');
+    if (sportBal) sportBal.textContent = f;
 }
 function updateBalanceUI(newBal, animate = false) {
     const prev = shownBalance;
@@ -6843,16 +7118,24 @@ async function loadAdminPanelData() {
     }
 }
 function switchAdminTab(tab) {
-    adminPromoTab = tab === 'promos' ? 'promos' : 'players';
+    adminPromoTab = tab === 'promos' ? 'promos' : (tab === 'sports' ? 'sports' : 'players');
     const playersBtn = document.getElementById('adminTabPlayersBtn');
     const promosBtn = document.getElementById('adminTabPromosBtn');
+    const sportBtn = document.getElementById('adminTabSportBtn');
     const playersTab = document.getElementById('adminPlayersTab');
     const promosTab = document.getElementById('adminPromosTab');
+    const sportsTab = document.getElementById('adminSportsTab');
     if (playersBtn) playersBtn.classList.toggle('active', adminPromoTab === 'players');
     if (promosBtn) promosBtn.classList.toggle('active', adminPromoTab === 'promos');
+    if (sportBtn) sportBtn.classList.toggle('active', adminPromoTab === 'sports');
     if (playersTab) playersTab.style.display = adminPromoTab === 'players' ? 'flex' : 'none';
     if (promosTab) promosTab.style.display = adminPromoTab === 'promos' ? 'flex' : 'none';
+    if (sportsTab) sportsTab.style.display = adminPromoTab === 'sports' ? 'flex' : 'none';
     if (adminPromoTab === 'promos' && isAdminUser) loadAdminPromos();
+    if (adminPromoTab === 'sports' && isAdminUser) {
+        ensureAdminSportCloseAt();
+        loadAdminSportEvents();
+    }
 }
 
 function renderAdminPromosList() {
@@ -7259,24 +7542,31 @@ function renderStatsWithdrawList() {
 function updateCashbackBtn() {
     const btn = document.getElementById('claimCashbackBtn');
     const amountEl = document.getElementById('cashbackAmount');
+    const timerEl = document.getElementById('cashbackTimer');
     if (!btn) return;
     const amount = Number(cashbackAmountAvail) || 0;
     const now = Date.now();
     const canClaim = amount > 0 && now >= nextCashbackAt;
     if (amountEl) amountEl.textContent = formatStars(amount);
     if (canClaim) {
+        btn.disabled = false;
         btn.classList.remove('inactive');
         btn.classList.add('active');
         btn.textContent = 'Забрать кэшбэк';
         btn.onclick = claimCashback;
+        if (timerEl) timerEl.textContent = 'Доступно сейчас';
     } else {
+        btn.disabled = true;
         btn.classList.remove('active');
         btn.classList.add('inactive');
         const remaining = Math.max(0, nextCashbackAt - now);
         const hours = Math.floor(remaining / 3600000);
         const mins = Math.floor((remaining % 3600000) / 60000);
-        btn.textContent = hours > 0 ? `Доступно через ${hours}ч ${mins}м` : `Доступно через ${mins}м`;
+        btn.textContent = 'Забрать кэшбэк';
         btn.onclick = null;
+        if (timerEl) timerEl.textContent = remaining > 0
+            ? `Доступно через ${hours > 0 ? `${hours}ч ${mins}м` : `${mins}м`}`
+            : 'Пока нет начислений';
     }
 }
 
@@ -7314,6 +7604,7 @@ const appEl = document.getElementById('chickenApp');
 const lobbyViewEl = document.getElementById('lobbyView');
 const chickenViewEl = document.getElementById('chickenView');
 const rocketViewEl = document.getElementById('rocketView');
+const sportViewEl = document.getElementById('sportView');
 const hdrBrandEl = document.getElementById('hdrBrand');
 const hdrBackBtn = document.getElementById('hdrBackBtn');
 const hdrGameTitleEl = document.getElementById('hdrGameTitle');
@@ -7328,7 +7619,7 @@ function goLobby() {
 }
 
 function showView(view) {
-    if (view !== 'lobby' && view !== 'chicken' && view !== 'rocket') return;
+    if (view !== 'lobby' && view !== 'chicken' && view !== 'rocket' && view !== 'sport') return;
     if (view === 'lobby' && (isBusy || rocketStarting || rocketCashing || gameActive)) {
         showAppToast('Сначала завершите активный раунд');
         hapticNotify('warning');
@@ -7342,12 +7633,13 @@ function showView(view) {
     if (lobbyViewEl) lobbyViewEl.style.display = view === 'lobby' ? 'block' : 'none';
     if (chickenViewEl) chickenViewEl.style.display = view === 'chicken' ? 'flex' : 'none';
     if (rocketViewEl) rocketViewEl.style.display = view === 'rocket' ? 'flex' : 'none';
+    if (sportViewEl) sportViewEl.style.display = view === 'sport' ? 'flex' : 'none';
 
     if (hdrBrandEl) hdrBrandEl.style.display = view === 'lobby' ? 'flex' : 'none';
     if (hdrBackBtn) hdrBackBtn.style.display = view === 'lobby' ? 'none' : 'flex';
     if (hdrGameTitleEl) {
         hdrGameTitleEl.style.display = view === 'lobby' ? 'none' : 'block';
-        hdrGameTitleEl.textContent = view === 'rocket' ? 'Ракетка' : 'Дорога';
+        hdrGameTitleEl.textContent = view === 'rocket' ? 'Ракетка' : (view === 'sport' ? 'Ставки на спорт' : 'Дорога');
     }
     const gameNav = document.getElementById('navGameBtn');
     if (gameNav) gameNav.classList.toggle('active', view === 'lobby');
@@ -7355,6 +7647,10 @@ function showView(view) {
     if (view === 'lobby') {
         updateLobbyUI();
         fetchLiveWins();
+    } else if (view === 'sport') {
+        updateSportBalance();
+        loadSportEvents();
+        updateSportTimers();
     } else if (view === 'chicken') {
         requestAnimationFrame(() => {
             if (!gameActive) renderRoad();
@@ -8248,6 +8544,420 @@ rocketActionBtn?.addEventListener('click', () => {
 });
 
 /* ============================================================
+   SPORT BETTING
+   ============================================================ */
+let sportEvents = [];
+let sportMyBets = {};
+let selectedSport = 'all';
+let sportBetSelection = null;
+let adminSportEvents = [];
+
+const SPORT_META = {
+    football: { label: 'Футбол', icon: '⚽' },
+    hockey: { label: 'Хоккей', icon: '🏒' },
+    tennis: { label: 'Теннис', icon: '🎾' },
+    esports: { label: 'Киберспорт', icon: '🎮' }
+};
+
+function sportMeta(kind) {
+    return SPORT_META[kind] || { label: 'Спорт', icon: '🏆' };
+}
+function sportEventOpen(ev) {
+    const status = String(ev?.status || 'open');
+    if (status !== 'open') return false;
+    const closeAt = Number(ev?.betCloseAt) || 0;
+    return !closeAt || closeAt > Date.now();
+}
+function sportOutcomeLabel(outcome) {
+    return outcome === 'home' ? 'П1' : outcome === 'draw' ? 'X' : 'П2';
+}
+function sportOutcomeCoef(ev, outcome) {
+    const key = outcome === 'home' ? 'coefHome' : outcome === 'draw' ? 'coefDraw' : 'coefAway';
+    return Number(ev?.[key]) || 0;
+}
+function sportCoefText(value) {
+    const n = Number(value) || 0;
+    return n > 0 ? n.toFixed(2) : '—';
+}
+function normalizeSportBets(raw) {
+    const map = {};
+    if (!raw) return map;
+    if (Array.isArray(raw)) {
+        raw.forEach(b => { if (b && (b.eventId !== undefined || b.id !== undefined)) map[String(b.eventId ?? b.id)] = b; });
+        return map;
+    }
+    Object.entries(raw).forEach(([key, val]) => {
+        if (val && typeof val === 'object') map[String(val.eventId ?? key)] = val;
+    });
+    return map;
+}
+function sportBetStatus(bet) {
+    if (!bet) return null;
+    const raw = String(bet.status || bet.result || '').toLowerCase();
+    if (raw === 'won' || raw === 'win' || raw === 'winning' || bet.won === true) {
+        const amount = Number(bet.win ?? bet.payout ?? bet.potential ?? 0) || 0;
+        return { key: 'won', label: `Выигрыш +${formatStars(amount)} <img src="goldstar.png" alt="⭐">` };
+    }
+    if (raw === 'lost' || raw === 'lose' || raw === 'losing' || bet.lost === true) return { key: 'lost', label: 'Проигрыш' };
+    if (raw === 'refund' || raw === 'refunded' || raw === 'canceled' || raw === 'cancelled') return { key: 'refund', label: 'Возврат' };
+    return { key: 'pending', label: 'Ожидает' };
+}
+function updateSportBalance() {
+    const el = document.getElementById('sportBalanceVal');
+    if (el) el.textContent = formatStars(balance);
+}
+function sportCloseText(closeAt) {
+    const diff = Number(closeAt) - Date.now();
+    if (!Number(closeAt)) return 'Приём ставок открыт';
+    if (diff <= 0) return 'Приём ставок закрыт';
+    const totalSec = Math.ceil(diff / 1000);
+    const d = Math.floor(totalSec / 86400);
+    const h = Math.floor((totalSec % 86400) / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    const pad = n => String(n).padStart(2, '0');
+    if (d > 0) return `До закрытия: ${d}д ${pad(h)}ч ${pad(m)}м`;
+    if (h > 0) return `До закрытия: ${h}ч ${pad(m)}м ${pad(s)}с`;
+    return `До закрытия: ${m}м ${pad(s)}с`;
+}
+function updateSportTimers() {
+    if (currentView !== 'sport') return;
+    document.querySelectorAll('#sportEventsList [data-sport-open="1"]').forEach(el => {
+        el.textContent = sportCloseText(el.dataset.sportCloseAt);
+    });
+}
+function renderSportEvents() {
+    const box = document.getElementById('sportEventsList');
+    if (!box) return;
+    updateSportBalance();
+    const list = sportEvents.filter(ev => selectedSport === 'all' || String(ev.sport) === selectedSport);
+    if (!list.length) {
+        box.innerHTML = '<div class="sp-empty">Матчей пока нет. Загляни позже ⚽</div>';
+        return;
+    }
+    box.innerHTML = list.map(ev => {
+        const meta = sportMeta(ev.sport);
+        const open = sportEventOpen(ev);
+        const settled = String(ev.status || '') === 'settled';
+        const statusClass = settled ? 'settled' : (open ? '' : 'closed');
+        const statusLabel = settled ? 'Рассчитан' : (open ? 'Приём открыт' : 'Приём закрыт');
+        const bet = sportMyBets[String(ev.id)] || null;
+        const betStatus = sportBetStatus(bet);
+        const outcomes = [['home', 'П1', ev.coefHome], ['draw', 'X', ev.coefDraw], ['away', 'П2', ev.coefAway]]
+            .filter(([, , coef]) => Number(coef) >= 1.01)
+            .map(([outcome, label, coef]) => {
+                const selected = bet && String(bet.outcome) === outcome;
+                const disabled = !open || !!bet;
+                return `<button class="sp-outcome${selected ? ' selected' : ''}" type="button"
+                    data-sport-event="${escapeHtml(ev.id)}" data-sport-outcome="${outcome}"
+                    ${disabled ? 'disabled' : ''}>
+                    <span class="sp-outcome-label">${label}</span>
+                    <span class="sp-outcome-coef">${sportCoefText(coef)}</span>
+                </button>`;
+            }).join('');
+        return `<article class="rp-card sp-event">
+            <div class="sp-event-top">
+                <span class="sp-sport-pill">${meta.icon} ${meta.label}</span>
+                <span class="sp-league">${escapeHtml(ev.league || '')}</span>
+                <span class="sp-status ${statusClass}">${statusLabel}</span>
+            </div>
+            <div class="sp-teams">
+                <span class="sp-team">${escapeHtml(ev.teamA || 'Команда 1')}</span>
+                <span class="sp-vs">VS</span>
+                <span class="sp-team away">${escapeHtml(ev.teamB || 'Команда 2')}</span>
+            </div>
+            <div class="sp-timer" data-sport-close-at="${Number(ev.betCloseAt) || 0}" data-sport-open="${open ? '1' : '0'}">${sportCloseText(ev.betCloseAt)}</div>
+            <div class="sp-outcomes">${outcomes || '<div class="sp-empty" style="grid-column:1/-1;padding:12px;">Коэффициенты не заданы</div>'}</div>
+            ${bet ? `<div class="sp-coupon">
+                <span>Купон: <b>${sportOutcomeLabel(bet.outcome)} · ${formatStars(bet.amount)} <img class="inline-star" src="goldstar.png" alt="⭐"></b></span>
+                <span class="sp-coupon-status ${betStatus.key}">${betStatus.label}</span>
+            </div>` : ''}
+        </article>`;
+    }).join('');
+}
+async function loadSportEvents() {
+    const box = document.getElementById('sportEventsList');
+    if (box && !sportEvents.length) box.innerHTML = '<div class="sp-empty">Загрузка матчей...</div>';
+    try {
+        const res = await api('/api/sport/list');
+        if (!res || res.ok === false) {
+            if (box) box.innerHTML = `<div class="sp-empty">${escapeHtml(res?.error || 'Не удалось загрузить матчи')}</div>`;
+            return;
+        }
+        sportEvents = Array.isArray(res.events) ? res.events : (Array.isArray(res) ? res : []);
+        sportMyBets = normalizeSportBets(res.myBets);
+        renderSportEvents();
+    } catch (e) {
+        if (box) box.innerHTML = '<div class="sp-empty">Ошибка соединения</div>';
+    }
+}
+function updateSportSlip() {
+    if (!sportBetSelection) return;
+    const input = document.getElementById('sportBetAmount');
+    const potentialEl = document.getElementById('sportPotential');
+    const errorEl = document.getElementById('sportBetError');
+    const amount = Math.max(0, Math.floor(Number(input?.value) || 0));
+    const coef = Number(sportBetSelection.coef) || 1;
+    const potential = +(amount * coef).toFixed(2);
+    if (potentialEl) potentialEl.innerHTML = `${formatStars(potential)} <img src="goldstar.png" alt="⭐">`;
+    if (errorEl) errorEl.textContent = '';
+    const chipMax = Math.min(500, Math.max(10, Math.floor(balance)));
+    document.querySelectorAll('#sportBetChips [data-sp-amount]').forEach(chip => {
+        const val = chip.dataset.spAmount === 'max' ? chipMax : Number(chip.dataset.spAmount);
+        chip.classList.toggle('active', val === amount);
+    });
+    const submit = document.getElementById('sportBetSubmit');
+    if (submit) submit.innerHTML = `Поставить ${amount > 0 ? formatStars(amount) : ''} <img src="goldstar.png" alt="⭐">`;
+}
+function openSportBetSlip(ev, outcome) {
+    if (!ev || !sportEventOpen(ev)) return;
+    const coef = sportOutcomeCoef(ev, outcome);
+    if (coef < 1.01) return;
+    sportBetSelection = { eventId: ev.id, outcome, coef, event: ev };
+    const match = document.getElementById('sportSlipMatch');
+    if (match) {
+        const meta = sportMeta(ev.sport);
+        match.innerHTML = `
+            <div class="sp-slip-league">${meta.icon} ${meta.label} · ${escapeHtml(ev.league || '')}</div>
+            <div class="sp-slip-teams">${escapeHtml(ev.teamA || '')} — ${escapeHtml(ev.teamB || '')}</div>
+            <div class="sp-slip-pick"><span>${sportOutcomeLabel(outcome)} · ${coef.toFixed(2)}</span><span>Купон</span></div>`;
+    }
+    const input = document.getElementById('sportBetAmount');
+    if (input) input.value = '10';
+    const modal = document.getElementById('sportBetModal');
+    if (modal) modal.classList.add('open');
+    updateSportSlip();
+    haptic('light');
+}
+async function submitSportBet() {
+    if (!sportBetSelection) return;
+    const input = document.getElementById('sportBetAmount');
+    const errorEl = document.getElementById('sportBetError');
+    const btn = document.getElementById('sportBetSubmit');
+    const amount = Math.floor(Number(input?.value) || 0);
+    if (amount < 10 || amount > 500) {
+        if (errorEl) errorEl.textContent = 'Сумма ставки: от 10 до 500 ⭐';
+        return;
+    }
+    if (amount > balance) {
+        if (errorEl) errorEl.textContent = 'Недостаточно звёзд на балансе';
+        return;
+    }
+    if (btn) btn.disabled = true;
+    if (errorEl) errorEl.textContent = '';
+    try {
+        const res = await api('/api/sport/bet', {
+            eventId: sportBetSelection.eventId,
+            outcome: sportBetSelection.outcome,
+            amount
+        });
+        if (!res || res.ok === false) {
+            if (errorEl) errorEl.textContent = res?.error || 'Не удалось поставить';
+            return;
+        }
+        if (res.balance !== undefined) updateBalanceUI(res.balance, true);
+        else updateBalanceUI(Math.max(0, balance - amount), true);
+        userWagered = res.totalWagered !== undefined ? Number(res.totalWagered) || 0 : userWagered + amount;
+        dailyWagered = res.dailyWagered !== undefined ? Number(res.dailyWagered) || 0 : dailyWagered + amount;
+        updateWithdrawWagerBox();
+        updateDailyQuestUI();
+        closeModals();
+        showBanner(`Ставка ${formatStars(amount)} ⭐ принята`, 'win', 2400);
+        hapticNotify('success');
+        await loadSportEvents();
+    } catch (e) {
+        if (errorEl) errorEl.textContent = 'Ошибка соединения';
+    } finally {
+        if (btn) btn.disabled = false;
+        updateSportSlip();
+    }
+}
+
+function toLocalDateTimeInput(ms) {
+    const d = new Date(ms);
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function setAdminSportCloseAt(minutes) {
+    const input = document.getElementById('admSportCloseAt');
+    if (input) input.value = toLocalDateTimeInput(Date.now() + minutes * 60000);
+}
+function ensureAdminSportCloseAt() {
+    const input = document.getElementById('admSportCloseAt');
+    if (input && !input.value) setAdminSportCloseAt(120);
+}
+function renderAdminSportList() {
+    const box = document.getElementById('adminSportsList');
+    if (!box) return;
+    if (!adminSportEvents.length) {
+        box.innerHTML = '<div class="top-row" style="justify-content:center; color:var(--muted);">Матчей пока нет</div>';
+        return;
+    }
+    box.innerHTML = adminSportEvents.map(ev => {
+        const meta = sportMeta(ev.sport);
+        const settled = String(ev.status || '') === 'settled';
+        const isOpen = String(ev.status || 'open') === 'open';
+        const drawBtn = Number(ev.coefDraw) >= 1.01
+            ? `<button class="sp-admin-btn settle" type="button" data-adm-sport-act="settle" data-event-id="${escapeHtml(ev.id)}" data-winner="draw" ${settled ? 'disabled' : ''}>X</button>`
+            : '';
+        return `<div class="adm-user-row">
+            <span class="adm-u-info">
+                <div class="adm-u-name">${meta.icon} ${escapeHtml(ev.teamA || '')} — ${escapeHtml(ev.teamB || '')}</div>
+                <div class="adm-u-sub">${escapeHtml(ev.league || '')} · ${settled ? 'Рассчитан' : (isOpen ? 'Приём открыт' : 'Приём закрыт')}</div>
+                <div class="sp-pools">
+                    <span>П1: <b>${formatStars(Number(ev.poolHome) || 0)}</b> <img src="goldstar.png" alt="⭐"></span>
+                    ${Number(ev.coefDraw) >= 1.01 ? `<span>X: <b>${formatStars(Number(ev.poolDraw) || 0)}</b> <img src="goldstar.png" alt="⭐"></span>` : ''}
+                    <span>П2: <b>${formatStars(Number(ev.poolAway) || 0)}</b> <img src="goldstar.png" alt="⭐"></span>
+                </div>
+                <div class="sp-admin-actions">
+                    <button class="sp-admin-btn ${isOpen ? 'warn' : ''}" type="button" data-adm-sport-act="toggle" data-event-id="${escapeHtml(ev.id)}" ${settled ? 'disabled' : ''}>${isOpen ? 'Закрыть приём' : 'Открыть приём'}</button>
+                    <button class="sp-admin-btn settle" type="button" data-adm-sport-act="settle" data-event-id="${escapeHtml(ev.id)}" data-winner="home" ${settled ? 'disabled' : ''}>П1</button>
+                    ${drawBtn}
+                    <button class="sp-admin-btn settle" type="button" data-adm-sport-act="settle" data-event-id="${escapeHtml(ev.id)}" data-winner="away" ${settled ? 'disabled' : ''}>П2</button>
+                    <button class="sp-admin-btn refund" type="button" data-adm-sport-act="settle" data-event-id="${escapeHtml(ev.id)}" data-winner="refund" ${settled ? 'disabled' : ''}>Отмена (возврат)</button>
+                </div>
+            </span>
+        </div>`;
+    }).join('');
+}
+async function loadAdminSportEvents() {
+    if (!isAdminUser) return;
+    const box = document.getElementById('adminSportsList');
+    if (box) box.innerHTML = '<div class="top-row" style="justify-content:center; color:var(--muted);">Загрузка матчей...</div>';
+    try {
+        let res = await api('/api/admin/sport/list');
+        if (!res || res.ok === false) res = await api('/api/sport/list');
+        if (!res || res.ok === false) {
+            if (box) box.innerHTML = `<div class="top-row" style="justify-content:center; text-align:center; color:var(--muted);">${escapeHtml(res?.error || 'Не удалось загрузить матчи')}</div>`;
+            return;
+        }
+        adminSportEvents = Array.isArray(res.events) ? res.events : (Array.isArray(res) ? res : []);
+        renderAdminSportList();
+    } catch (e) {
+        if (box) box.innerHTML = '<div class="top-row" style="justify-content:center; color:var(--muted);">Ошибка сети</div>';
+    }
+}
+async function createAdminSportEvent() {
+    if (!isAdminUser) { showBanner('Доступно только админу', 'lose'); return; }
+    const sport = document.getElementById('admSportKind')?.value || 'football';
+    const league = String(document.getElementById('admSportLeague')?.value || '').trim();
+    const teamA = String(document.getElementById('admSportTeamA')?.value || '').trim();
+    const teamB = String(document.getElementById('admSportTeamB')?.value || '').trim();
+    const coefHome = Number(document.getElementById('admSportCoefHome')?.value) || 0;
+    const drawRaw = document.getElementById('admSportCoefDraw')?.value;
+    const coefDraw = drawRaw === '' || drawRaw == null ? 0 : (Number(drawRaw) || 0);
+    const coefAway = Number(document.getElementById('admSportCoefAway')?.value) || 0;
+    const closeRaw = document.getElementById('admSportCloseAt')?.value || '';
+    const betCloseAt = closeRaw ? new Date(closeRaw).getTime() : Date.now() + 2 * 3600000;
+    if (!teamA || !teamB) { showBanner('Укажите обе команды', 'lose'); return; }
+    if (coefHome < 1.01 || coefAway < 1.01) { showBanner('Кэфы П1 и П2 должны быть ≥ 1.01', 'lose'); return; }
+    if (coefDraw > 0 && coefDraw < 1.01) { showBanner('Кэф X должен быть ≥ 1.01 или пустым', 'lose'); return; }
+    if (!Number.isFinite(betCloseAt) || betCloseAt <= Date.now()) { showBanner('Укажите время закрытия в будущем', 'lose'); return; }
+    const btn = document.getElementById('adminCreateSportBtn');
+    if (btn) btn.disabled = true;
+    try {
+        const res = await api('/api/admin/sport/create', {
+            sport, league, teamA, teamB,
+            coefHome, coefDraw, coefAway, betCloseAt
+        });
+        if (res && res.ok !== false) {
+            showBanner('Матч создан ⚽', 'win');
+            const teamAEl = document.getElementById('admSportTeamA');
+            const teamBEl = document.getElementById('admSportTeamB');
+            const drawEl = document.getElementById('admSportCoefDraw');
+            if (teamAEl) teamAEl.value = '';
+            if (teamBEl) teamBEl.value = '';
+            if (drawEl) drawEl.value = '';
+            setAdminSportCloseAt(120);
+            await loadAdminSportEvents();
+            if (currentView === 'sport') loadSportEvents();
+        } else {
+            showBanner(res?.error || 'Не удалось создать матч', 'lose');
+        }
+    } catch (e) {
+        showBanner('Ошибка соединения', 'lose');
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+async function toggleAdminSportEvent(ev) {
+    if (!ev) return;
+    try {
+        const res = await api('/api/admin/sport/update', {
+            eventId: ev.id,
+            open: String(ev.status || 'open') !== 'open',
+            status: String(ev.status || 'open') !== 'open' ? 'open' : 'closed'
+        });
+        if (res && res.ok !== false) {
+            showBanner('Приём ставок обновлён', 'win');
+            await loadAdminSportEvents();
+            if (currentView === 'sport') loadSportEvents();
+        } else {
+            showBanner(res?.error || 'Не удалось обновить матч', 'lose');
+        }
+    } catch (e) {
+        showBanner('Ошибка соединения', 'lose');
+    }
+}
+async function settleAdminSportEvent(ev, winner) {
+    if (!ev) return;
+    try {
+        const res = await api('/api/admin/sport/settle', { eventId: ev.id, winner });
+        if (res && res.ok !== false) {
+            showBanner('Матч рассчитан', 'win');
+            await loadAdminSportEvents();
+            if (currentView === 'sport') loadSportEvents();
+        } else {
+            showBanner(res?.error || 'Не удалось рассчитать матч', 'lose');
+        }
+    } catch (e) {
+        showBanner('Ошибка соединения', 'lose');
+    }
+}
+
+document.getElementById('sportFilters')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.sp-filter');
+    if (!btn) return;
+    selectedSport = btn.dataset.sport || 'all';
+    document.querySelectorAll('#sportFilters .sp-filter').forEach(b => b.classList.toggle('active', b === btn));
+    renderSportEvents();
+});
+document.getElementById('sportEventsList')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-sport-event]');
+    if (!btn || btn.disabled) return;
+    const ev = sportEvents.find(item => String(item.id) === String(btn.dataset.sportEvent));
+    if (ev) openSportBetSlip(ev, btn.dataset.sportOutcome);
+});
+document.getElementById('sportBetAmount')?.addEventListener('input', updateSportSlip);
+document.getElementById('sportBetChips')?.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-sp-amount]');
+    if (!chip) return;
+    const input = document.getElementById('sportBetAmount');
+    if (!input) return;
+    const val = chip.dataset.spAmount === 'max'
+        ? Math.min(500, Math.max(10, Math.floor(balance)))
+        : Number(chip.dataset.spAmount);
+    input.value = String(val);
+    updateSportSlip();
+});
+document.getElementById('sportBetSubmit')?.addEventListener('click', submitSportBet);
+document.getElementById('adminTabSportBtn')?.addEventListener('click', () => switchAdminTab('sports'));
+document.getElementById('adminCreateSportBtn')?.addEventListener('click', createAdminSportEvent);
+document.querySelectorAll('[data-sport-close]').forEach(btn => {
+    btn.addEventListener('click', () => setAdminSportCloseAt(Number(btn.dataset.sportClose) || 120));
+});
+document.getElementById('adminSportsList')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-adm-sport-act]');
+    if (!btn || btn.disabled) return;
+    const ev = adminSportEvents.find(item => String(item.id) === String(btn.dataset.eventId));
+    if (!ev) return;
+    if (btn.dataset.admSportAct === 'toggle') toggleAdminSportEvent(ev);
+    else settleAdminSportEvent(ev, btn.dataset.winner);
+});
+setInterval(updateSportTimers, 1000);
+ensureAdminSportCloseAt();
+
+/* ============================================================
    LOBBY WIRING
    ============================================================ */
 document.getElementById('lobbyHeroBtn')?.addEventListener('click', (e) => {
@@ -8259,19 +8969,9 @@ document.getElementById('lobbyHeroBtn')?.addEventListener('click', (e) => {
         document.getElementById('bonusQuestModal')?.classList.add('open');
     }
 });
-document.getElementById('lobbyPromoCard')?.addEventListener('click', () => {
-    closeModals();
-    updateFirstDepositUI();
-    document.getElementById('bonusPromoModal')?.classList.add('open');
-});
-document.getElementById('lobbyCashbackCard')?.addEventListener('click', () => {
-    closeModals();
-    updateCashbackTimer();
-    document.getElementById('bonusCashbackModal')?.classList.add('open');
-});
 document.getElementById('lobbyGameChicken')?.addEventListener('click', () => showView('chicken'));
 document.getElementById('lobbyGameRocket')?.addEventListener('click', () => showView('rocket'));
-document.getElementById('lobbyGameSport')?.addEventListener('click', () => showAppToast('Ставки на спорт скоро появятся ⚽'));
+document.getElementById('lobbyGameSport')?.addEventListener('click', () => showView('sport'));
 hdrBackBtn?.addEventListener('click', goLobby);
 window.addEventListener('resize', () => {
     if (currentView === 'rocket') resizeRocketCanvas();
