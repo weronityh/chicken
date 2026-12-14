@@ -3447,7 +3447,7 @@
         .lobby-hero-sub {
             margin-top: 8px;
             font-size: 12px; line-height: 1.45; font-weight: 500; color: #8B94A5;
-            width: 100%; max-width: 100%;
+            width: 100%;
         }
         .lobby-hero-progress { display: none; }
         .lobby-hero-btn {
@@ -3492,13 +3492,18 @@
         }
         .lobby-mini-card:active { transform: scale(0.975); border-color: rgba(255, 255, 255, 0.15); background: #121A17; }
         .lobby-mini-ico {
-            width: 44px; height: 44px; flex-shrink: 0;
+            width: 75px; height: 75px; flex-shrink: 0;
             background: transparent;
+            border: none;
+            box-shadow: none;
             display: flex; align-items: center; justify-content: center;
             font-size: 19px; line-height: 1;
         }
         .lobby-mini-ico img {
             width: 100%; height: 100%; object-fit: contain; display: block;
+            background: transparent;
+            border: none;
+            box-shadow: none;
         }
         .lobby-mini-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
         .lobby-mini-title { font-size: 13px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -3705,7 +3710,18 @@
             margin-top: 8px;
             display: flex; align-items: center; justify-content: center; gap: 7px;
         }
-        .rocket-star { color: #ffc83d; font-size: 20px; line-height: 1; filter: drop-shadow(0 0 8px rgba(255, 200, 61, 0.32)); }
+        .rocket-star {
+            display: inline-flex;
+            align-items: center;
+            color: #ffc83d;
+            font-size: 20px;
+            line-height: 1;
+            filter: drop-shadow(0 0 8px rgba(255, 200, 61, 0.32));
+        }
+        .rocket-star .inline-star {
+            width: 22px;
+            height: 22px;
+        }
         #rocketBetInput {
             width: 118px; min-width: 0;
             background: transparent; border: none; outline: none;
@@ -3837,8 +3853,8 @@
             .lobby-view { padding-left: 10px; padding-right: 10px; }
             .lobby-hero { padding: 16px 12px; min-height: 120px; }
             .lobby-hero-title { font-size: 15px; }
-            .lobby-mini-card { min-height: 64px; padding: 10px 10px 10px 12px; }
-            .lobby-mini-ico { width: 36px; height: 36px; }
+            .lobby-mini-card { min-height: 74px; padding: 10px 10px 10px 12px; }
+            .lobby-mini-ico { width: 61px; height: 61px; }
             .lobby-game-name { font-size: 17px; }
             .lobby-game-sub { font-size: 10.5px; }
             .lobby-win-row { min-height: 50px; padding: 8px 10px; }
@@ -3992,13 +4008,13 @@
                 <button class="lobby-game-card lobby-game-chicken" id="lobbyGameChicken" type="button">
                     <span class="lobby-game-badge hit">🔥 x29</span>
                     <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner"><img src="chickenroadglavnaya.jpeg" alt=""></span>
+                        <span class="lobby-game-art-inner"></span>
                     </span>
                 </button>
                 <button class="lobby-game-card lobby-game-rocket" id="lobbyGameRocket" type="button">
                     <span class="lobby-game-badge hit">🚀 LIVE</span>
                     <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner"><img src="rocket.jpeg" alt=""></span>
+                        <span class="lobby-game-art-inner"></span>
                     </span>
                 </button>
             </div>
@@ -4137,11 +4153,11 @@
                 <div class="rocket-history" id="rocketHistory"></div>
             </div>
 
-            <div class="rocket-content">
+                    <div class="rocket-content">
                 <div class="rocket-bet-card">
                     <div class="rocket-bet-title">Введите сумму следующей ставки</div>
                     <div class="rocket-bet-value">
-                        <span class="rocket-star">★</span>
+                        <span class="rocket-star"><img class="inline-star" src="goldstar.png" alt="⭐"></span>
                         <input id="rocketBetInput" type="number" min="10" step="1" value="10" inputmode="numeric" aria-label="Сумма ставки">
                     </div>
                     <div class="rocket-bet-usd" id="rocketBetUsd">≈ $0.15</div>
@@ -4164,7 +4180,7 @@
                         </div>
                     </div>
 
-                    <button class="rocket-action-btn" id="rocketActionBtn" type="button">★ Сделать ставку</button>
+                    <button class="rocket-action-btn" id="rocketActionBtn" type="button"><img class="inline-star" src="goldstar.png" alt="⭐"> Сделать ставку</button>
                 </div>
 
                 <div class="rocket-participants">
@@ -4255,7 +4271,7 @@
 
                     <!-- Amount Input -->
                     <div class="cashier-input-block">
-                        <label class="cashier-input-label">Сумма (⭐)</label>
+                        <label class="cashier-input-label">Сумма (<img class="inline-star" src="goldstar.png" alt="⭐" style="width:16px;height:16px;">)</label>
                         <div class="cashier-input-wrapper">
                             <input type="number" class="cashier-input" id="customDepositInput" value="100" min="100" max="500" inputmode="numeric" placeholder="Сумма от 100 до 500">
                             <img class="cashier-input-star" src="goldstar.png" alt="⭐">
@@ -4264,17 +4280,17 @@
 
                     <!-- Quick Chips -->
                     <div class="cashier-chips" id="depositChips">
-                        <button class="cashier-chip active" type="button" data-amount="100">100 ⭐</button>
-                        <button class="cashier-chip" type="button" data-amount="200">200 ⭐</button>
-                        <button class="cashier-chip" type="button" data-amount="300">300 ⭐</button>
-                        <button class="cashier-chip" type="button" data-amount="500">500 ⭐</button>
+                        <button class="cashier-chip active" type="button" data-amount="100">100 <img class="inline-star" src="goldstar.png" alt="⭐" style="width:18px;height:18px;"></button>
+                        <button class="cashier-chip" type="button" data-amount="200">200 <img class="inline-star" src="goldstar.png" alt="⭐" style="width:18px;height:18px;"></button>
+                        <button class="cashier-chip" type="button" data-amount="300">300 <img class="inline-star" src="goldstar.png" alt="⭐" style="width:18px;height:18px;"></button>
+                        <button class="cashier-chip" type="button" data-amount="500">500 <img class="inline-star" src="goldstar.png" alt="⭐" style="width:18px;height:18px;"></button>
                     </div>
 
                     <!-- Limits Text -->
-                    <p class="cashier-limits-text">Минимум: 100 ⭐ • Максимум: 500 ⭐ • Зачисление: мгновенно</p>
+                    <p class="cashier-limits-text">Минимум: 100 <img class="inline-star" src="goldstar.png" alt="⭐" style="width:16px;height:16px;"> • Максимум: 500 <img class="inline-star" src="goldstar.png" alt="⭐" style="width:16px;height:16px;"> • Зачисление: мгновенно</p>
 
                     <!-- Submit Button -->
-                    <button class="cashier-submit-btn" id="depositSubmitBtn" type="button" onclick="document.getElementById('customDepositInput').blur(); buyStars(document.getElementById('customDepositInput').value)">Пополнить 100 ⭐ →</button>
+                    <button class="cashier-submit-btn" id="depositSubmitBtn" type="button" onclick="document.getElementById('customDepositInput').blur(); buyStars(document.getElementById('customDepositInput').value)">Пополнить 100 <img class="inline-star" src="goldstar.png" alt="⭐" style="width:18px;height:18px;"> →</button>
 
                     <!-- Secure Note -->
                     <p class="cashier-secure-note">🔒 Официальный платёж Telegram Stars</p>
@@ -4295,7 +4311,7 @@
                     <div id="withdrawWagerBox" class="cashier-banner" style="display:none;">
                         <div style="display:flex; justify-content:space-between; font-size:12px; color:#8B94A5;">
                             <span>Отыгрыш</span>
-                            <b id="withdrawWagerText" style="color:#FFFFFF;">0 / 0 ⭐</b>
+                            <b id="withdrawWagerText" style="color:#FFFFFF;">0 / 0 <img class="inline-star" src="goldstar.png" alt="⭐" style="width:16px;height:16px;"></b>
                         </div>
                         <div style="height:4px; margin-top:7px; background:#0A100D; border-radius:99px; overflow:hidden;">
                             <div id="withdrawWagerFill" style="height:100%; width:0%; background:#00E68A; border-radius:99px; transition:width 0.25s ease;"></div>
@@ -4306,7 +4322,7 @@
                     <div id="withdrawBonusTargetBox" class="cashier-banner bonus-target" style="display:none;">
                         <div style="display:flex; justify-content:space-between; gap:10px; font-size:12px; color:#8B94A5;">
                             <span>Цель для вывода с бонусом</span>
-                            <b id="withdrawBonusTargetText" style="color:#00E68A;">0 ⭐</b>
+                            <b id="withdrawBonusTargetText" style="color:#00E68A;">0 <img class="inline-star" src="goldstar.png" alt="⭐" style="width:16px;height:16px;"></b>
                         </div>
                         <div style="margin-top:5px; font-size:10.5px; line-height:1.45; color:#6B7280;">Дойдите до этой суммы баланса, чтобы разблокировать вывод.</div>
                     </div>
@@ -4316,7 +4332,7 @@
 
                     <!-- Amount Input -->
                     <div class="cashier-input-block">
-                        <label class="cashier-input-label">Сумма вывода (⭐)</label>
+                        <label class="cashier-input-label">Сумма вывода (<img class="inline-star" src="goldstar.png" alt="⭐" style="width:16px;height:16px;">)</label>
                         <div class="cashier-input-wrapper">
                             <input type="number" class="cashier-input" id="withdrawInput" min="250" step="1" inputmode="numeric" placeholder="Сумма, от 250">
                             <img class="cashier-input-star" src="goldstar.png" alt="⭐">
@@ -4326,20 +4342,20 @@
 
                     <!-- Quick Chips -->
                     <div class="cashier-chips" id="withdrawChips">
-                        <button class="cashier-chip" type="button" data-amount="250">250 ⭐</button>
-                        <button class="cashier-chip" type="button" data-amount="500">500 ⭐</button>
-                        <button class="cashier-chip" type="button" data-amount="1000">1 000 ⭐</button>
-                        <button class="cashier-chip" type="button" data-amount="2500">2 500 ⭐</button>
+                        <button class="cashier-chip" type="button" data-amount="250">250 <img class="inline-star" src="goldstar.png" alt="⭐" style="width:18px;height:18px;"></button>
+                        <button class="cashier-chip" type="button" data-amount="500">500 <img class="inline-star" src="goldstar.png" alt="⭐" style="width:18px;height:18px;"></button>
+                        <button class="cashier-chip" type="button" data-amount="1000">1 000 <img class="inline-star" src="goldstar.png" alt="⭐" style="width:18px;height:18px;"></button>
+                        <button class="cashier-chip" type="button" data-amount="2500">2 500 <img class="inline-star" src="goldstar.png" alt="⭐" style="width:18px;height:18px;"></button>
                     </div>
 
                     <!-- Limits Text -->
-                    <p class="cashier-limits-text">Минимум: 250 ⭐ • Обработка: до 15 минут</p>
+                    <p class="cashier-limits-text">Минимум: 250 <img class="inline-star" src="goldstar.png" alt="⭐" style="width:16px;height:16px;"> • Обработка: до 15 минут</p>
 
                     <!-- Error -->
                     <div class="cashier-error" id="withdrawError" aria-live="polite"></div>
 
                     <!-- Submit Button -->
-                    <button class="cashier-submit-btn" id="withdrawSubmitBtn" type="button">Вывести 250 ⭐ →</button>
+                    <button class="cashier-submit-btn" id="withdrawSubmitBtn" type="button">Вывести 250 <img class="inline-star" src="goldstar.png" alt="⭐" style="width:18px;height:18px;"> →</button>
 
                     <!-- Secure Note -->
                     <p class="cashier-secure-note">🔒 Вывод на баланс вашего Telegram-аккаунта</p>
@@ -4399,7 +4415,7 @@
                 </div>
                 <div class="bonus-glass-info">
                     <div class="bonus-glass-title">Ежедневный квест</div>
-                    <div class="bonus-glass-desc">Сделай ставок на 200 ⭐ за день</div>
+                    <div class="bonus-glass-desc">Сделай ставок на 200 <img class="inline-star" src="goldstar.png" alt="⭐" style="width:16px;height:16px;"> за день</div>
                 </div>
                 <div class="bonus-glass-status">
                     <span id="hubQuestStatus">0 / 200 <img class="inline-star" src="goldstar.png" alt="⭐"></span>
@@ -4461,7 +4477,7 @@
             <div style="background:#0d1017; border-radius:99px; overflow:hidden; height:8px; margin-bottom:6px;">
                 <div id="dailyQuestFill" style="height:100%; width:0%; background:#00E68A; border-radius:99px; transition:width 0.25s ease;"></div>
             </div>
-            <div id="dailyQuestProgressText" style="font-size:12px; color:#8b95a7; font-weight:700; margin-bottom:10px;">0 / 200 ★</div>
+            <div id="dailyQuestProgressText" style="font-size:12px; color:#8b95a7; font-weight:700; margin-bottom:10px;">0 / 200 <img class="inline-star" src="goldstar.png" alt="⭐"></div>
             <button class="pack-btn" id="claimDailyQuestBtn" type="button">Забрать +15 <img class="inline-star" src="goldstar.png" alt="⭐"></button>
         </div>
     </div>
@@ -4636,7 +4652,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;color:#8B94A5;"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 6v6l4 2"/></svg>
                         <span id="profileBalance" class="profile-stat-value">0 <img class="inline-star" src="goldstar.png" alt="⭐" style="width:14px;height:14px;"></span>
                     </div>
-                    <div class="profile-stat-label">Баланс ⭐</div>
+                    <div class="profile-stat-label">Баланс <img class="inline-star" src="goldstar.png" alt="⭐" style="width:14px;height:14px;"></div>
                 </div>
                 <div class="profile-stat-cell">
                     <div class="profile-stat-main">
@@ -4809,7 +4825,7 @@
                         <input id="admPromoCode" class="fin-input" placeholder="Код, например BONUS50" style="text-transform:uppercase;" autocomplete="off">
                     </div>
                     <select id="admPromoType" class="auto-select">
-                        <option value="stars">Звёзды на баланс (⭐)</option>
+                        <option value="stars">Звёзды на баланс (<img class="inline-star" src="goldstar.png" alt="⭐" style="width:14px;height:14px;">)</option>
                         <option value="deposit_pct">% к следующему депозиту</option>
                     </select>
                     <div class="fin-field-wrap">
@@ -5174,7 +5190,7 @@ function updateFirstDepositPreview() {
     if (amount >= 100 && amount <= 500) {
         const bonus = Math.floor(amount * pct / 100);
         const total = amount + bonus;
-        preview.textContent = `Оплата ${amount} ⭐ → получите ${total} ⭐ (+${bonus} ⭐ бонус ${pct}%)`;
+        preview.innerHTML = withGoldStars(`Оплата ${amount} ⭐ → получите ${total} ⭐ (+${bonus} ⭐ бонус ${pct}%)`);
         preview.style.display = 'block';
     } else {
         preview.style.display = 'none';
@@ -5235,7 +5251,7 @@ function updateDailyQuestUI() {
     const ready = dailyWagered >= dailyQuestTarget && !dailyQuestClaimed;
     if (title) title.innerHTML = `Ежедневный квест (+${formatStars(dailyQuestReward)} <img class="inline-star" src="goldstar.png" alt="⭐">)`;
     if (desc) desc.innerHTML = `Сделайте ставок на ${formatStars(dailyQuestTarget)} <img class="inline-star" src="goldstar.png" alt="⭐"> за сегодня`;
-    if (progressText) progressText.textContent = `${formatStars(dailyWagered)} / ${formatStars(dailyQuestTarget)} ★`;
+    if (progressText) progressText.innerHTML = withGoldStars(`${formatStars(dailyWagered)} / ${formatStars(dailyQuestTarget)} ★`);
     if (fill) fill.style.width = `${Math.max(0, Math.min(100, dailyQuestTarget > 0 ? (dailyWagered / dailyQuestTarget) * 100 : 0)).toFixed(1)}%`;
     if (!btn) return;
     btn.disabled = false;
@@ -5274,7 +5290,7 @@ function updateDailyQuestUI() {
 function showAppToast(text) {
     const el = document.getElementById('appToast');
     if (!el) return;
-    el.textContent = text;
+    el.innerHTML = withGoldStars(text);
     el.classList.add('show');
     clearTimeout(appToastTimer);
     appToastTimer = setTimeout(() => el.classList.remove('show'), 2200);
@@ -5311,18 +5327,11 @@ function renderLobbyWins() {
         const rawName = it.username ? String(it.username) : (it.firstName || (it.userId ? `Игрок ${it.userId}` : 'Игрок'));
         const name = it.username && !rawName.startsWith('@') ? `@${rawName}` : rawName;
         const initial = (rawName.replace(/^@+/, '') || 'И')[0].toUpperCase();
-        const bet = Number(it.bet);
-        const mult = Number(it.mult);
-        const bits = [];
-        if (Number.isFinite(bet) && bet > 0) bits.push(`Ставка ${formatStars(bet)} ⭐`);
-        if (Number.isFinite(mult) && mult > 0) bits.push(`x${mult.toFixed(2)}`);
-        if (!bits.length) bits.push(it.game === 'rocket' ? 'Ракетка' : 'Дорога');
-        const isHighMult = Number.isFinite(mult) && mult >= 10;
+        const isHighMult = Number.isFinite(it.mult) && it.mult >= 10;
         return `<div class="lobby-win-row">
             <span class="lobby-win-avatar">${escapeHtml(initial)}</span>
             <span class="lobby-win-info">
                 <span class="lobby-win-name">${escapeHtml(name)}</span>
-                <span class="lobby-win-sub">${escapeHtml(bits.join(' • '))}</span>
             </span>
             <span class="lobby-win-amount${isHighMult ? ' high-mult' : ''}">+${formatStars(it.win)} <img class="inline-star" src="goldstar.png" alt="⭐"></span>
         </div>`;
@@ -6018,7 +6027,7 @@ function updateActionButtons() {
     syncAdrenaline();
 }
 function showBanner(text, type, ms = 1600) {
-    resultBanner.textContent = text; resultBanner.className = `result-banner show ${type}`;
+    resultBanner.innerHTML = withGoldStars(text); resultBanner.className = `result-banner show ${type}`;
     clearTimeout(showBanner._timer); showBanner._timer = setTimeout(() => resultBanner.classList.remove('show'), ms);
 }
 function chickenAnchor() {
@@ -6334,6 +6343,9 @@ function buildDeduplicatedTop(list) {
 function escapeHtml(str) {
     return String(str ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
 }
+function withGoldStars(str) {
+    return escapeHtml(str).replace(/[⭐★]/g, '<img class="inline-star" src="goldstar.png" alt="⭐">');
+}
 function renderAdminUsersList() {
     const box = document.getElementById('adminUsersList');
     const q = (document.getElementById('admSearchInput').value || '').trim().toLowerCase();
@@ -6587,7 +6599,7 @@ const withdrawInput = document.getElementById('withdrawInput');
 const withdrawErrorEl = document.getElementById('withdrawError');
 const withdrawSubmitBtn = document.getElementById('withdrawSubmitBtn');
 let withdrawBusy = false;
-function setWithdrawError(t) { withdrawErrorEl.textContent = t || ''; }
+function setWithdrawError(t) { withdrawErrorEl.innerHTML = withGoldStars(t || ''); }
 document.getElementById('withdrawMaxBtn').onclick = () => {
     withdrawInput.value = Math.floor(balance);
     setWithdrawError('');
@@ -6699,7 +6711,7 @@ function updateWithdrawWagerBox() {
     const bonusText = document.getElementById('withdrawBonusTargetText');
     if (bonusBox && bonusText) {
         if (bonusTargetBalance > 0) {
-            bonusText.textContent = `${formatStars(balance)} / ${formatStars(bonusTargetBalance)} ★`;
+            bonusText.innerHTML = withGoldStars(`${formatStars(balance)} / ${formatStars(bonusTargetBalance)} ★`);
             bonusBox.style.display = 'block';
         } else {
             bonusBox.style.display = 'none';
@@ -6720,7 +6732,7 @@ function updateWithdrawWagerBox() {
     if (userRequiredWager > 0 && userWagered < userRequiredWager) {
         box.style.display = 'block';
         const txt = document.getElementById('withdrawWagerText');
-        if (txt) txt.textContent = `${formatStars(userWagered)} / ${formatStars(userRequiredWager)} ★`;
+        if (txt) txt.innerHTML = withGoldStars(`${formatStars(userWagered)} / ${formatStars(userRequiredWager)} ★`);
         const fill = document.getElementById('withdrawWagerFill');
         if (fill) fill.style.width = `${Math.max(0, Math.min(100, (userWagered / userRequiredWager) * 100)).toFixed(1)}%`;
     } else {
@@ -7071,12 +7083,12 @@ function syncRocketBetUI(forceValue) {
     } else if (rocketPhase === 'flying') {
         if (rocketBetActive && !rocketCashedOut) {
             const win = rocketBetAmount * rocketMultiplier;
-            rocketActionBtn.textContent = `Забрать +${win.toFixed(2)} ★`;
+            rocketActionBtn.innerHTML = withGoldStars(`Забрать +${win.toFixed(2)} ★`);
             rocketActionBtn.classList.add('is-cashout');
             if (rocketMultiplier >= 3) rocketActionBtn.classList.add('is-gold');
         } else if (rocketCashedOut) {
             const win = rocketCashoutWin > 0 ? rocketCashoutWin : rocketBetAmount * rocketCashoutMult;
-            rocketActionBtn.textContent = `Забрано +${win.toFixed(2)} ★`;
+            rocketActionBtn.innerHTML = withGoldStars(`Забрано +${win.toFixed(2)} ★`);
             rocketActionBtn.classList.add('is-cashout');
             rocketActionBtn.disabled = true;
         } else {
@@ -7087,10 +7099,10 @@ function syncRocketBetUI(forceValue) {
         rocketActionBtn.textContent = 'Краш • ждём новый раунд';
         rocketActionBtn.disabled = true;
     } else if (betPlaced) {
-        rocketActionBtn.textContent = `Ставка принята (${formatStars(activeBetAmount)} ⭐)`;
+        rocketActionBtn.innerHTML = withGoldStars(`Ставка принята (${formatStars(activeBetAmount)} ⭐)`);
         rocketActionBtn.disabled = true;
     } else {
-        rocketActionBtn.textContent = `⭐ Сделать ставку`;
+        rocketActionBtn.innerHTML = withGoldStars(`⭐ Сделать ставку`);
     }
     if (rocketParticipantsStateEl) {
         const live = rocketPhase === 'flying';
@@ -7103,7 +7115,7 @@ function syncRocketBetUI(forceValue) {
 }
 
 function rocketStatusText(text) {
-    if (rocketStateEl) rocketStateEl.textContent = text;
+    if (rocketStateEl) rocketStateEl.innerHTML = withGoldStars(text);
 }
 
 function renderRocketParticipants() {
@@ -7954,7 +7966,7 @@ document.getElementById('customDepositInput')?.addEventListener('input', updateF
         const btn = document.getElementById('depositSubmitBtn');
         if (input && btn) {
             const amount = Math.floor(Number(input.value) || 0);
-            btn.textContent = `Пополнить ${amount} ⭐ →`;
+            btn.innerHTML = withGoldStars(`Пополнить ${amount} ⭐ →`);
         }
     }
 
@@ -7963,7 +7975,7 @@ document.getElementById('customDepositInput')?.addEventListener('input', updateF
         const btn = document.getElementById('withdrawSubmitBtn');
         if (input && btn) {
             const amount = Math.floor(Number(input.value) || 0);
-            btn.textContent = amount > 0 ? `Вывести ${amount} ⭐ →` : `Вывести ⭐ →`;
+            btn.innerHTML = withGoldStars(amount > 0 ? `Вывести ${amount} ⭐ →` : `Вывести ⭐ →`);
         }
     }
 document.getElementById('admSearchInput').addEventListener('input', renderAdminUsersList);
