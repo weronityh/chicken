@@ -4297,9 +4297,52 @@
             #lobbyView .lobby-game-sport .sport-ico { font-size: 32px; }
             #lobbyView .lobby-game-sport .sport-title { font-size: 17px; }
         }
+
+        /* ================= APP LOADER ================= */
+        .app-loader {
+            position: fixed; inset: 0; z-index: 9999;
+            background: radial-gradient(ellipse 90% 60% at 50% 35%, #0F1A15 0%, #070C0A 70%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+        .app-loader.hide {
+            opacity: 0; visibility: hidden; pointer-events: none;
+        }
+        .app-loader-glow {
+            position: absolute; width: 220px; height: 220px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 230, 138, 0.22), transparent 70%);
+            pointer-events: none;
+        }
+        .app-loader-logo {
+            position: relative; width: 170px; height: auto; object-fit: contain;
+            filter: brightness(1.8) contrast(1.1);
+            animation: loaderPulse 1.6s ease-in-out infinite;
+        }
+        .app-loader-bar {
+            position: relative; width: 150px; height: 3px; border-radius: 99px;
+            background: rgba(255, 255, 255, 0.08); overflow: hidden;
+        }
+        .app-loader-bar i {
+            display: block; width: 45%; height: 100%; border-radius: 99px;
+            background: linear-gradient(90deg, #05C476, #10F296);
+            animation: loaderSlide 1.1s ease-in-out infinite;
+        }
+        @keyframes loaderPulse {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.04); opacity: 1; }
+        }
+        @keyframes loaderSlide {
+            0% { transform: translateX(-110%); }
+            100% { transform: translateX(250%); }
+        }
     </style>
 </head>
 <body>
+<div id="appLoader" class="app-loader">
+    <div class="app-loader-glow"></div>
+    <img class="app-loader-logo" src="chickplay.png" alt="ChickPlay">
+    <div class="app-loader-bar"><i></i></div>
+</div>
 <!-- ================= CHICKEN ROAD ================= -->
 <div id="chickenScreen" class="game-screen">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -5204,7 +5247,7 @@
                         <input id="admPromoCode" class="fin-input" placeholder="Код, например BONUS50" style="text-transform:uppercase;" autocomplete="off">
                     </div>
                     <select id="admPromoType" class="auto-select">
-                        <option value="stars">Звёзды на баланс (<img class="inline-star" src="goldstar.png" alt="⭐" style="width:14px;height:14px;">)</option>
+                        <option value="stars">Звёзды на баланс (⭐)</option>
                         <option value="deposit_pct">% к следующему депозиту</option>
                     </select>
                     <div class="fin-field-wrap">
@@ -8663,6 +8706,23 @@ window.rcFit = rcFit;
     document.getElementById('withdrawMaxBtn')?.addEventListener('click', () => later(() => rcFit(wd)));
     rcFit(dep); rcFit(wd);
 })();
+
+/* ================= APP LOADER HIDE ================= */
+(function () {
+    const loader = document.getElementById('appLoader');
+    if (!loader) return;
+    const hideLoader = () => {
+        loader.classList.add('hide');
+        setTimeout(() => loader.remove(), 400);
+    };
+    const onLoad = () => {
+        window.removeEventListener('load', onLoad);
+        hideLoader();
+    };
+    window.addEventListener('load', onLoad);
+    setTimeout(hideLoader, 2500);
+})();
+
 function rcSyncTabs(tab) {
     document.querySelectorAll('#cashierModal .rc-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     const t = document.getElementById('rcTitle');
