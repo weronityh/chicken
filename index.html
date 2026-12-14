@@ -3433,19 +3433,7 @@
                 0 12px 40px rgba(0, 0, 0, 0.45),
                 inset 0 1px 0 rgba(255, 255, 255, 0.05);
         }
-        .lobby-hero.has-image-content {
-            padding: 0;
-            min-height: 160px;
-            background: #101715;
-        }
-        .lobby-hero.has-image-content .lobby-hero-copy,
-        .lobby-hero.has-image-content .lobby-hero-btn,
-        .lobby-hero.has-image-content .lobby-hero-progress { display: none; }
-        .lobby-hero.has-image-content .lobby-hero-image img {
-            -webkit-mask-image: none;
-            mask-image: none;
-        }
-        .lobby-hero.has-image-content .lobby-hero-image { cursor: pointer; }
+
         .lobby-hero-glow {
             position: absolute; width: 200px; height: 200px; right: -50px; top: -60px;
             background: radial-gradient(circle, rgba(0, 230, 138, 0.25) 0%, rgba(16, 185, 129, 0.08) 40%, transparent 70%);
@@ -4570,9 +4558,7 @@
                 </div>
                 <button class="hdr-back-btn" id="hdrBackBtn" type="button" aria-label="Назад в лобби" style="display:none;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-                    <span>Назад</span>
                 </button>
-                <div class="hdr-game-title" id="hdrGameTitle" style="display:none;">Дорога</div>
                 <button class="hdr-balance" type="button" onclick="openCashierTab('deposit')" aria-label="Баланс">
                     <span class="wallet-bal-val">
                         <span id="balanceVal">0</span>
@@ -4603,7 +4589,6 @@
 
             <div class="lobby-games-grid">
                 <button class="lobby-game-card lobby-game-chicken" id="lobbyGameChicken" type="button">
-                    <span class="lobby-game-badge hit">🔥 x29</span>
                     <span class="lobby-game-art">
                         <span class="lobby-game-art-inner"><img src="Chickenplaykyrica.jpeg" alt="Chicken Road" fetchpriority="high"></span>
                     </span>
@@ -6034,13 +6019,12 @@ function updateLobbyUI() {
     const hero = document.getElementById('lobbyHeroBanner');
     if (!title || !sub || !btn || !hero) return;
 
-    if (firstDepositBonusAvailable) {
+        if (firstDepositBonusAvailable) {
         title.innerHTML = '<span class="gold-gradient">БОНУС +25%</span><span class="second-line">к первому депозиту <img class="inline-star" src="goldstar.png" alt="⭐"></span>';
         sub.innerHTML = 'Пополни от 100 <img class="inline-star" src="goldstar.png" alt="⭐"> и забери больше шансов на занос';
         if (progress && fill) progress.style.display = 'none';
         btn.textContent = 'Пополнить →';
         btn.dataset.action = 'deposit';
-        hero.classList.add('has-image-content');
     } else {
         const target = Math.max(1, Number(dailyQuestTarget) || 200);
         const done = Math.max(0, Number(dailyWagered) || 0);
@@ -6054,7 +6038,6 @@ function updateLobbyUI() {
         }
         btn.textContent = dailyQuestClaimed ? 'Открыть →' : 'Открыть →';
         btn.dataset.action = 'quest';
-        hero.classList.remove('has-image-content');
     }
 
     const promoStatus = document.getElementById('lobbyPromoStatus');
@@ -7632,7 +7615,6 @@ const rocketViewEl = document.getElementById('rocketView');
 const sportViewEl = document.getElementById('sportView');
 const hdrBrandEl = document.getElementById('hdrBrand');
 const hdrBackBtn = document.getElementById('hdrBackBtn');
-const hdrGameTitleEl = document.getElementById('hdrGameTitle');
 
 function goLobby() {
     if (isBusy || rocketStarting || rocketCashing || gameActive) {
@@ -7667,10 +7649,6 @@ function showView(view) {
 
     if (hdrBrandEl) hdrBrandEl.style.display = view === 'lobby' ? 'flex' : 'none';
     if (hdrBackBtn) hdrBackBtn.style.display = view === 'lobby' ? 'none' : 'flex';
-    if (hdrGameTitleEl) {
-        hdrGameTitleEl.style.display = view === 'lobby' ? 'none' : 'block';
-        hdrGameTitleEl.textContent = view === 'rocket' ? 'Ракетка' : (view === 'sport' ? 'Ставки на спорт' : 'Дорога');
-    }
     const gameNav = document.getElementById('navGameBtn');
     if (gameNav) gameNav.classList.toggle('active', view === 'lobby');
 
@@ -9249,18 +9227,6 @@ document.getElementById('lobbyHeroBtn')?.addEventListener('click', (e) => {
         document.getElementById('bonusQuestModal')?.classList.add('open');
     }
 });
-document.getElementById('lobbyHeroBanner')?.addEventListener('click', (e) => {
-    const hero = e.currentTarget;
-    if (hero.classList.contains('has-image-content')) {
-        const action = hero.querySelector('.lobby-hero-btn')?.dataset.action;
-        if (action === 'deposit') openCashierTab('deposit');
-        else {
-            closeModals();
-            updateDailyQuestUI();
-            document.getElementById('bonusQuestModal')?.classList.add('open');
-        }
-    }
-});
 document.getElementById('lobbyGameChicken')?.addEventListener('click', () => showView('chicken'));
 document.getElementById('lobbyGameRocket')?.addEventListener('click', () => showView('rocket'));
 document.getElementById('lobbyGameSport')?.addEventListener('click', () => showView('sport'));
@@ -9745,5 +9711,5 @@ window.rcSyncTabs = rcSyncTabs;
 
 })();
 </script>
-</body> 
+</body>
 </html>
