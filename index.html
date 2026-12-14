@@ -4156,6 +4156,147 @@
             .rp-friends .go { padding: 0 12px; }
             .rc-amount input { font-size: 38px; }
         }
+
+        /* =====================================================================
+           LOBBY — единый стиль с профилем (rp-*) и кассой (rc-sheet)
+           ===================================================================== */
+        #lobbyView {
+            font-family: var(--rp-font);
+        }
+        #chickenScreen .header {
+            background: transparent;
+        }
+        #chickenScreen .header .top-wallet-bar {
+            position: relative;
+            height: 44px;
+            min-height: 44px;
+            padding: 0 4px;
+            gap: 8px;
+            border-radius: 0;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            overflow: visible;
+            contain: none;
+            font-family: var(--rp-font);
+        }
+        #chickenScreen .header .hdr-balance {
+            height: 40px;
+            padding: 0 14px;
+            border-radius: 99px;
+            background: #101715;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        #chickenScreen .header .hdr-balance .wallet-bal-val {
+            font-size: 16px;
+        }
+        #chickenScreen .header .topup-pill-btn {
+            height: 40px;
+            padding: 0 16px;
+            border-radius: 99px;
+            background: var(--rp-green-grad);
+            color: #031A10;
+            font-size: 13.5px;
+            font-weight: 800;
+            box-shadow: 0 4px 18px rgba(0, 230, 138, 0.28), inset 0 1.5px 0 rgba(255, 255, 255, 0.3);
+        }
+        #chickenScreen .header .hdr-back-btn {
+            height: 40px;
+        }
+
+        #lobbyView .lobby-hero,
+        #lobbyView .lobby-mini-card,
+        #lobbyView .lobby-game-card {
+            border-radius: 22px;
+            background: var(--rp-card);
+            border: 1px solid var(--rp-line);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        }
+        #lobbyView .lobby-win-row {
+            border-radius: 18px;
+            background: var(--rp-card);
+            border: 1px solid var(--rp-line);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        }
+        #lobbyView .lobby-game-chicken,
+        #lobbyView .lobby-game-rocket {
+            background: var(--rp-card);
+        }
+
+        #lobbyView .lobby-hero-btn {
+            height: 42px;
+            padding: 0 22px;
+            border-radius: 99px;
+            background: var(--rp-green-grad);
+            font-weight: 800;
+            box-shadow: 0 6px 22px rgba(0, 230, 138, 0.28), inset 0 1.5px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        #lobbyView .lobby-section-head h2 {
+            font-size: 21px;
+            font-weight: 900;
+            text-transform: none;
+            letter-spacing: 0;
+            color: #fff;
+        }
+
+        /* «Ставки на спорт» — широкая карточка в стиле .rp-card + .rp-friends */
+        #lobbyView .lobby-game-sport {
+            grid-column: 1 / -1;
+            height: 96px;
+            min-height: 96px;
+            aspect-ratio: auto;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+        }
+        #lobbyView .lobby-game-sport .sport-ico {
+            font-size: 38px;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+        #lobbyView .lobby-game-sport .sport-copy {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        #lobbyView .lobby-game-sport .sport-title {
+            font-size: 19px;
+            font-weight: 900;
+            color: #fff;
+            line-height: 1.15;
+        }
+        #lobbyView .lobby-game-sport .sport-sub {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #8B94A5;
+            line-height: 1.3;
+        }
+        #lobbyView .lobby-game-sport .sport-badge {
+            height: 34px;
+            padding: 0 14px;
+            border-radius: 99px;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--rp-line);
+            color: #8B94A5;
+            font-size: 12.5px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        @media (max-width: 380px) {
+            #lobbyView .lobby-game-sport { height: 88px; min-height: 88px; padding: 12px 14px; }
+            #lobbyView .lobby-game-sport .sport-ico { font-size: 32px; }
+            #lobbyView .lobby-game-sport .sport-title { font-size: 17px; }
+        }
     </style>
 </head>
 <body>
@@ -4308,6 +4449,14 @@
                     <span class="lobby-game-art">
                         <span class="lobby-game-art-inner"></span>
                     </span>
+                </button>
+                <button class="lobby-game-card lobby-game-sport" id="lobbyGameSport" type="button">
+                    <span class="sport-ico" aria-hidden="true">⚽</span>
+                    <span class="sport-copy">
+                        <span class="sport-title">Ставки на спорт</span>
+                        <span class="sport-sub">Футбол • Хоккей • Теннис</span>
+                    </span>
+                    <span class="sport-badge">Скоро</span>
                 </button>
             </div>
 
@@ -8079,6 +8228,7 @@ document.getElementById('lobbyCashbackCard')?.addEventListener('click', () => {
 });
 document.getElementById('lobbyGameChicken')?.addEventListener('click', () => showView('chicken'));
 document.getElementById('lobbyGameRocket')?.addEventListener('click', () => showView('rocket'));
+document.getElementById('lobbyGameSport')?.addEventListener('click', () => showAppToast('Ставки на спорт скоро появятся ⚽'));
 hdrBackBtn?.addEventListener('click', goLobby);
 window.addEventListener('resize', () => {
     if (currentView === 'rocket') resizeRocketCanvas();
