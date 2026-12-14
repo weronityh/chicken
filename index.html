@@ -4552,6 +4552,7 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
                     <span>Назад</span>
                 </button>
+                <div class="hdr-game-title" id="hdrGameTitle" style="display:none;">Дорога</div>
                 <button class="hdr-balance" type="button" onclick="openCashierTab('deposit')" aria-label="Баланс">
                     <span class="wallet-bal-val">
                         <span id="balanceVal">0</span>
@@ -5622,6 +5623,13 @@ let rocketBets = [];
 let rocketHistoryValues = [1.78, 22.92, 6.79, 5.38, 1.20, 22.07];
 let rocketStars = [];
 let rocketCanvasW = 0, rocketCanvasH = 0, rocketDpr = 1;
+
+const planeImg = new Image();
+planeImg.src = 'kyricasamolet.png';
+const explosionImg = new Image();
+explosionImg.src = 'explosion.png';
+let rocketPlanePos = { x: 0, y: 0, angle: 0 };
+let rocketCrashFx = { active: false, x: 0, y: 0, angle: 0, startTime: 0, particles: [] };
     function renderWithdrawHistory() {
         const box = document.getElementById('withdrawHistory');
         const countEl = document.getElementById('cashierHistoryCount');
@@ -7924,6 +7932,70 @@ function drawRocketTree(ctx, x, baseY, size, color) {
 }
 
 function drawRocketPlane(ctx, x, y, angle) {
+    const t = Date.now() / 1000;
+    const swayAngle = angle + Math.sin(t * 6.5) * 0.065;
+    const swayY = y + Math.sin(t * 5) * 2.5;
+    rocketPlanePos = { x, y: swayY, angle: swayAngle };
+
+    // Неоново-изумрудный шлейф (траектория) позади самолёта
+    ctx.save();
+    ctx.translate(x, swayY);
+    ctx.rotate(swayAngle);
+    ctx.globalCompositeOperation = 'lighter';
+    const trailGrad = ctx.createLinearGradient(-120, 0, 0, 0);
+    trailGrad.addColorStop(0, 'rgba(0, 230, 138, 0)');
+    trailGrad.addColorStop(0.3, 'rgba(0, 230, 138, 0.18)');
+    trailGrad.addColorStop(0.6, 'rgba(16, 230, 150, 0.35)');
+    trailGrad.addColorStop(1, 'rgba(80, 255, 180, 0.6)');
+    ctx.strokeStyle = trailGrad;
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.shadowColor = 'rgba(0, 230, 138, 0.9)';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.moveTo(-120, 0);
+    for (let i = 1; i <= 8; i++) {
+        const wave = Math.sin(t * 8 + i * 0.7) * (3 + i * 0.6);
+        ctx.lineTo(-120 + i * 15, wave);
+    }
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.restore();
+
+    // Лёгкие искры позади самолёта
+    ctx.save();
+    ctx.translate(x, swayY);
+    ctx.rotate(swayAngle);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 6; i++) {
+        const back = 38 + i * 9 + Math.sin(t * 11 + i) * 4;
+        const drift = Math.sin(t * 7 + i * 1.9) * (2.5 + i * 0.5);
+        const size = 1.6 - i * 0.16;
+        ctx.globalAlpha = 0.18 + 0.25 * Math.abs(Math.sin(t * 9 + i));
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(0, 230, 138, 1)' : 'rgba(255, 220, 110, 1)';
+        ctx.beginPath();
+        ctx.arc(-back, drift, Math.max(0.3, size), 0, Math.PI * 2);
+        ctx.fill();
+    }
+    ctx.restore();
+
+    // Самолёт
+    ctx.save();
+    ctx.translate(x, swayY);
+    ctx.rotate(swayAngle);
+    ctx.shadowColor = 'rgba(0, 230, 138, 0.75)';
+    ctx.shadowBlur = 22;
+    if (planeImg.complete && planeImg.naturalWidth > 0) {
+        const drawW = 76;
+        const drawH = drawW * (planeImg.naturalHeight / planeImg.naturalWidth);
+        ctx.drawImage(planeImg, -drawW / 2, -drawH / 2, drawW, drawH);
+    } else {
+        drawRocketPlaneVector(ctx, 0, 0, 0);
+    }
+    ctx.restore();
+}
+
+function drawRocketPlaneVector(ctx, x, y, angle) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
@@ -8167,9 +8239,114 @@ function drawRocketScene(now) {
     }
 
     const angle = Math.atan2(endY - cp2y, endX - cp2x);
-    if (rocketPhase === 'crashed') {
-        // ракета взорвалась — остаётся только траектория
-    } else {
+
+    if (rocketPhase === 'crashed' && rocketCrashFx.active) {
+        const fx = rocketCrashFx;
+        const elapsed = now - fx.startTime;
+
+        // Вспышка взрыва и кольцо ударной волны (первые 450 мс)
+        if (elapsed < 450) {
+            const flashProgress = elapsed / 450;
+            const flashAlpha = 1 - flashProgress;
+            const ringRadius = 6 + 180 * flashProgress;
+            const ringAlpha = 0.8 * (1 - flashProgress);
+
+            // Вспышка
+            const flashGrad = ctx.createRadialGradient(fx.x, fx.y, 0, fx.x, fx.y, ringRadius * 0.7);
+            flashGrad.addColorStop(0, `rgba(255, 255, 230, ${0.95 * flashAlpha})`);
+            flashGrad.addColorStop(0.2, `rgba(255, 200, 60, ${0.7 * flashAlpha})`);
+            flashGrad.addColorStop(0.5, `rgba(255, 100, 20, ${0.35 * flashAlpha})`);
+            flashGrad.addColorStop(1, 'rgba(255, 40, 0, 0)');
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.fillStyle = flashGrad;
+            ctx.beginPath();
+            ctx.arc(fx.x, fx.y, ringRadius * 0.7, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Кольцо ударной волны
+            ctx.strokeStyle = `rgba(255, 220, 120, ${ringAlpha})`;
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.shadowColor = `rgba(255, 200, 60, ${ringAlpha})`;
+            ctx.shadowBlur = 20;
+            ctx.beginPath();
+            ctx.arc(fx.x, fx.y, ringRadius, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Дополнительно рисуем explosionImg если загружен
+            if (explosionImg.complete && explosionImg.naturalWidth > 0) {
+                const imgScale = 0.5 + flashProgress * 2.5;
+                const imgAlpha = flashAlpha * 0.9;
+                ctx.globalAlpha = imgAlpha;
+                const drawW = 120 * imgScale;
+                const drawH = drawW * (explosionImg.naturalHeight / explosionImg.naturalWidth);
+                ctx.drawImage(explosionImg, fx.x - drawW / 2, fx.y - drawH / 2, drawW, drawH);
+                ctx.globalAlpha = 1;
+            }
+            ctx.globalCompositeOperation = 'source-over';
+        }
+
+        // Частицы взрыва
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (const p of fx.particles) {
+            const lifeRatio = 1 - p.life;
+            const curX = p.x + p.vx * lifeRatio * 0.6;
+            const curY = p.y + p.vy * lifeRatio * 0.6;
+            const alpha = Math.max(0, p.life);
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(curX, curY, Math.max(0.5, p.size * alpha), 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.restore();
+
+        // Падающий самолёт
+        const fallDuration = 900;
+        const fallProgress = Math.min(1, elapsed / fallDuration);
+        if (!fx.fallStartTime) fx.fallStartTime = now;
+        const dt = Math.min(0.05, (now - fx.fallStartTime) / 1000);
+        fx.fallStartTime = now;
+        const gravity = 1800;
+        fx.planeVy += gravity * dt;
+        fx.planeY += fx.planeVy * dt;
+        fx.planeAngle += 0.08 * dt * 60; // вращение
+
+        const planeAlpha = 1 - fallProgress * 1.1;
+        if (planeAlpha > 0) {
+            ctx.save();
+            ctx.translate(fx.planeX, fx.planeY);
+            ctx.rotate(fx.planeAngle);
+            ctx.globalAlpha = Math.max(0, planeAlpha);
+            ctx.shadowColor = 'rgba(0, 230, 138, 0.5)';
+            ctx.shadowBlur = 15;
+            if (planeImg.complete && planeImg.naturalWidth > 0) {
+                const drawW = 76;
+                const drawH = drawW * (planeImg.naturalHeight / planeImg.naturalWidth);
+                ctx.drawImage(planeImg, -drawW / 2, -drawH / 2, drawW, drawH);
+            } else {
+                drawRocketPlaneVector(ctx, 0, 0, 0);
+            }
+            ctx.restore();
+        }
+
+        // Обновляем частицы
+        const particleDt = Math.min(0.05, dt);
+        for (const p of fx.particles) {
+            p.life -= p.decay;
+            p.vy += 300 * particleDt; // гравитация для частиц
+            p.rotation += p.rotSpeed;
+        }
+        fx.particles = fx.particles.filter(p => p.life > 0);
+
+        // Деактивируем эффект когда всё закончилось
+        if (fx.particles.length === 0 && planeAlpha <= 0) {
+            fx.active = false;
+        }
+    } else if (rocketPhase === 'flying' || rocketPhase === 'waiting') {
         drawRocketPlane(ctx, endX, endY, angle);
     }
 }
@@ -8480,6 +8657,46 @@ function crashRocket(value) {
     syncRocketBetUI();
     renderRocketParticipants();
     blackHapticCrash();
+
+    if (rocketPlanePos.x || rocketPlanePos.y) {
+        const now = performance.now();
+        const particles = [];
+        const count = 18 + Math.floor(Math.random() * 5);
+        for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 60 + Math.random() * 180;
+            const isSpark = Math.random() < 0.6;
+            particles.push({
+                x: rocketPlanePos.x,
+                y: rocketPlanePos.y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                life: 1,
+                decay: 0.008 + Math.random() * 0.012,
+                size: 2 + Math.random() * 3,
+                color: isSpark
+                    ? `rgba(255, ${180 + Math.floor(Math.random() * 75)}, ${50 + Math.floor(Math.random() * 50)}, 1)`
+                    : `rgba(${40 + Math.floor(Math.random() * 30)}, ${30 + Math.floor(Math.random() * 25)}, ${25 + Math.floor(Math.random() * 20)}, ${0.5 + Math.random() * 0.3})`,
+                isSpark,
+                rotation: Math.random() * Math.PI * 2,
+                rotSpeed: (Math.random() - 0.5) * 0.15
+            });
+        }
+        rocketCrashFx = {
+            active: true,
+            x: rocketPlanePos.x,
+            y: rocketPlanePos.y,
+            angle: rocketPlanePos.angle,
+            startTime: now,
+            particles,
+            planeX: rocketPlanePos.x,
+            planeY: rocketPlanePos.y,
+            planeAngle: rocketPlanePos.angle,
+            planeVy: 0,
+            fallStartTime: now
+        };
+    }
+
     clearTimeout(rocketCrashTimer);
     rocketCrashTimer = setTimeout(() => {
         rocketCrashBadge?.classList.remove('show');
