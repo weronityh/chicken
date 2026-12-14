@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>ChickPlay ⭐</title>
+    <link rel="preload" as="image" href="chickplay.png">
+    <link rel="preload" as="image" href="goldstar.png">
+    <link rel="preload" as="image" href="Chickenplaykyrica.jpeg">
+    <link rel="preload" as="image" href="RocketChikPlay.jpeg">
+    <link rel="preload" as="image" href="sport.jpeg">
+    <link rel="preload" as="image" href="25proc.jpeg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
@@ -3537,7 +3543,7 @@
         }
         .lobby-game-card {
             position: relative; overflow: hidden;
-            aspect-ratio: 1 / 1; min-width: 0;
+            aspect-ratio: 1 / 1.4; min-width: 0;
             border-radius: 18px;
             border: 1px solid rgba(255, 255, 255, 0.08);
             padding: 0;
@@ -4246,56 +4252,20 @@
             height: 96px;
             min-height: 96px;
             aspect-ratio: auto;
-            padding: 14px 16px;
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            gap: 12px;
+            padding: 0;
+            display: block;
             text-align: left;
         }
-        #lobbyView .lobby-game-sport .sport-ico {
-            font-size: 38px;
-            line-height: 1;
-            flex-shrink: 0;
-        }
-        #lobbyView .lobby-game-sport .sport-copy {
-            flex: 1;
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-        #lobbyView .lobby-game-sport .sport-title {
-            font-size: 19px;
-            font-weight: 900;
-            color: #fff;
-            line-height: 1.15;
-        }
-        #lobbyView .lobby-game-sport .sport-sub {
-            font-size: 12.5px;
-            font-weight: 600;
-            color: #8B94A5;
-            line-height: 1.3;
-        }
-        #lobbyView .lobby-game-sport .sport-badge {
-            height: 34px;
-            padding: 0 14px;
-            border-radius: 99px;
-            flex-shrink: 0;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid var(--rp-line);
-            color: #8B94A5;
-            font-size: 12.5px;
-            font-weight: 800;
-            white-space: nowrap;
+        #lobbyView .lobby-game-sport img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
         @media (max-width: 380px) {
-            #lobbyView .lobby-game-sport { height: 88px; min-height: 88px; padding: 12px 14px; }
-            #lobbyView .lobby-game-sport .sport-ico { font-size: 32px; }
-            #lobbyView .lobby-game-sport .sport-title { font-size: 17px; }
+            #lobbyView .lobby-game-sport { height: 88px; min-height: 88px; }
         }
 
         /* =====================================================================
@@ -4615,22 +4585,17 @@
                 <button class="lobby-game-card lobby-game-chicken" id="lobbyGameChicken" type="button">
                     <span class="lobby-game-badge hit">🔥 x29</span>
                     <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner"></span>
+                        <span class="lobby-game-art-inner"><img src="Chickenplaykyrica.jpeg" alt="Chicken Road" fetchpriority="high"></span>
                     </span>
                 </button>
                 <button class="lobby-game-card lobby-game-rocket" id="lobbyGameRocket" type="button">
                     <span class="lobby-game-badge hit">🚀 LIVE</span>
                     <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner"></span>
+                        <span class="lobby-game-art-inner"><img src="RocketChikPlay.jpeg" alt="Rocket" fetchpriority="high"></span>
                     </span>
                 </button>
                 <button class="lobby-game-card lobby-game-sport" id="lobbyGameSport" type="button">
-                    <span class="sport-ico" aria-hidden="true">⚽</span>
-                    <span class="sport-copy">
-                        <span class="sport-title">Ставки на спорт</span>
-                        <span class="sport-sub">Футбол • Хоккей • Теннис • Киберспорт</span>
-                    </span>
-                    <span class="sport-badge">Играть</span>
+                    <img src="sport.jpeg" alt="Ставки на спорт" fetchpriority="high">
                 </button>
             </div>
 
@@ -6417,7 +6382,19 @@ function shareReferral() {
     }
     showBanner('Откройте игру в Telegram', 'lose');
 }
+let authCompleteResolve = null;
+const authCompletePromise = new Promise(resolve => { authCompleteResolve = resolve; });
 async function authUser() {
+    try {
+        await authUserRequest();
+    } finally {
+        if (authCompleteResolve) {
+            authCompleteResolve();
+            authCompleteResolve = null;
+        }
+    }
+}
+async function authUserRequest() {
     if (!tg?.initData) { updateBalanceUI(0); return; }
     try {
         const startParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param || '';
@@ -9411,16 +9388,21 @@ window.rcFit = rcFit;
 (function () {
     const loader = document.getElementById('appLoader');
     if (!loader) return;
+    let loaderHidden = false;
     const hideLoader = () => {
+        if (loaderHidden) return;
+        loaderHidden = true;
         loader.classList.add('hide');
         setTimeout(() => loader.remove(), 400);
     };
-    const onLoad = () => {
-        window.removeEventListener('load', onLoad);
-        hideLoader();
-    };
-    window.addEventListener('load', onLoad);
-    setTimeout(hideLoader, 2500);
+
+    const pageLoaded = new Promise(resolve => {
+        if (document.readyState === 'complete') resolve();
+        else window.addEventListener('load', resolve, { once: true });
+    });
+
+    Promise.all([pageLoaded, authCompletePromise]).then(hideLoader).catch(hideLoader);
+    setTimeout(hideLoader, 4000);
 })();
 
 function rcSyncTabs(tab) {
