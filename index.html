@@ -32,7 +32,7 @@
             --muted: #8B94A5;
         }
         html, body {
-            height: 100%; height: 100dvh; overflow: hidden;
+            height: 100%; height: var(--app-vh, 100dvh); overflow: hidden;
             background: var(--bg-body); color: var(--text);
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             overscroll-behavior: none;
@@ -42,7 +42,7 @@
         input[type=number] { -moz-appearance: textfield; }
         button { font-family: inherit; }
 
-        .game-screen { position: fixed; inset: 0; overflow: hidden; }
+        .game-screen { position: fixed; inset: 0; overflow: hidden; height: var(--app-vh, 100dvh); }
         .app {
             height: 100%; width: 100%; max-width: 480px; margin: 0 auto;
             display: flex; flex-direction: column;
@@ -53,7 +53,7 @@
         /* ================= TOP WALLET HEADER ================= */
         #chickenScreen .header {
             flex-shrink: 0; z-index: 40;
-            padding: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 46px) + 6px) 10px 6px;
+            padding: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px) + 6px) 10px 6px;
             background: linear-gradient(180deg, rgba(11, 14, 20, 0.96) 0%, rgba(11, 14, 20, 0.7) 75%, transparent 100%);
         }
         .top-wallet-bar {
@@ -2530,7 +2530,7 @@
          /* ---------- Header ---------- */
         #chickenScreen .header {
             padding:
-                calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 46px) + 8px)
+                calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px) + 8px)
                 8px 8px;
             background: linear-gradient(180deg, #070C0A 0%, #070C0A 76%, rgba(13, 16, 23, 0) 100%);
         }
@@ -3908,7 +3908,7 @@
            Цвета сайта сохранены (зелёный акцент #00E68A, тёмные панели).
            ===================================================================== */
         :root {
-            --rp-top: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 46px) + 6px);
+            --rp-top: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px) + 6px);
             --rp-card: linear-gradient(180deg, #151F1B 0%, #0F1613 100%);
             --rp-inner: #0C1310;
             --rp-line: rgba(255, 255, 255, 0.08);
@@ -5640,10 +5640,29 @@ if (tg) {
     const safeTg = (fn) => { try { fn(); } catch (e) {} };
     safeTg(() => tg.ready());
     safeTg(() => tg.expand());
-    safeTg(() => tg.requestFullscreen?.());
     safeTg(() => tg.disableVerticalSwipes?.());
     safeTg(() => tg.setHeaderColor?.('#070C0A'));
     safeTg(() => tg.setBackgroundColor?.('#070C0A'));
+    const requestFs = () => {
+        try {
+            if (tg.isVersionAtLeast?.('8.0') && tg.requestFullscreen) {
+                tg.requestFullscreen().catch(() => { safeTg(() => tg.expand()); });
+            }
+        } catch (e) {}
+    };
+    safeTg(requestFs);
+    const onFsFailed = () => { safeTg(() => tg.expand()); };
+    tg.onEvent?.('fullscreenFailed', onFsFailed);
+    const syncViewport = () => {
+        const vh = tg.viewportStableHeight ?? tg.viewportHeight ?? window.innerHeight;
+        document.documentElement.style.setProperty('--app-vh', `${vh}px`);
+        const safeTop = tg.safeAreaInset?.top ?? 0;
+        const contentSafeTop = tg.contentSafeAreaInset?.top ?? 0;
+        document.documentElement.style.setProperty('--tg-safe-area-inset-top', `${safeTop}px`);
+        document.documentElement.style.setProperty('--tg-content-safe-area-inset-top', tg.isFullscreen === false ? '0px' : `${contentSafeTop}px`);
+    };
+    ['viewportChanged', 'fullscreenChanged', 'safeAreaChanged', 'contentSafeAreaChanged'].forEach(ev => tg.onEvent?.(ev, syncViewport));
+    syncViewport();
 }
 
 const DIFFICULTIES = {
@@ -6371,13 +6390,20 @@ document.addEventListener('pointerdown', (e) => {
 }, { passive: true });
 
 async function api(path, payload = {}) {
-    const res = await fetch(`${API_URL}${path}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ initData: tg?.initData || '', ...payload })
-    });
-    const data = await res.json();
-    try { rpTrack(path, payload, data); } catch (e) {}
-    return data;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 6000);
+    try {
+        const res = await fetch(`${API_URL}${path}`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ initData: tg?.initData || '', ...payload }),
+            signal: controller.signal
+        });
+        const data = await res.json();
+        try { rpTrack(path, payload, data); } catch (e) {}
+        return data;
+    } finally {
+        clearTimeout(timeout);
+    }
 }
 function liveEntryKey(it) {
     return it.id ? String(it.id) : `${it.userId || it.username}_${it.ts || 0}_${it.win}`;
@@ -9517,31 +9543,6 @@ document.getElementById('navCashierBtn').onclick = () => { if (!checkNavLock('ca
 document.getElementById('navGameBtn').onclick = () => { if (!checkNavLock('home')) return; setActiveNav('navGameBtn'); closeModals(); goLobby(); };
 document.getElementById('navBonusBtn').onclick = () => { if (!checkNavLock('bonuses')) return; closeModals(); openBonusesHub(); };
 document.getElementById('menuBtn').onclick = () => { if (!checkNavLock('profile')) return; closeModals(); setActiveNav('menuBtn'); document.getElementById('menuModal').classList.add('open'); renderStatsWithdrawList(); updateProfileStats(); updateCashbackTimer(); rpRenderProfile(); };
-    const input = document.getElementById('promoCodeInput');
-    const code = String(input?.value || '').trim().toUpperCase();
-    if (!code) { showBanner('Введите промокод', 'lose'); return; }
-    try {
-        const res = await api('/api/promo/redeem', { code });
-        if (!res.ok) { showBanner(res.error || 'Промокод не активирован', 'lose'); return; }
-        if (res.type === 'stars') {
-            updateBalanceUI(res.balance, true);
-            userRequiredWager = Number(res.requiredWager ?? userRequiredWager);
-            if (res.bonusTargetBalance !== undefined) bonusTargetBalance = Number(res.bonusTargetBalance) || 0;
-            updateWithdrawWagerBox();
-            showBanner(`+${formatStars(res.amount)} ⭐ (вейджер x${res.wagerMult})`, 'win', 2600);
-        } else if (res.type === 'deposit_pct') {
-            pendingDepositPromoPct = Number(res.pct) || 0;
-            pendingDepositPromoCode = String(res.code || code);
-            updateFirstDepositUI();
-            showBanner(`Активирован +${res.pct}% к следующему депозиту!`, 'win', 2600);
-        } else {
-            showBanner('Промокод активирован!', 'win');
-        }
-        if (input) input.value = '';
-    } catch (e) {
-        showBanner('Ошибка сети', 'lose');
-    }
-};
 
 document.getElementById('claimDailyQuestBtn').onclick = async () => {
     if (dailyQuestClaimed) return;
