@@ -3738,7 +3738,6 @@
         #rocketBetInput::-webkit-outer-spin-button,
         #rocketBetInput::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
         #rocketBetInput { -moz-appearance: textfield; }
-        .rocket-bet-usd { margin-top: 1px; text-align: center; color: #6f7789; font-size: 10.5px; font-weight: 600; }
         .rocket-chip-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 13px; }
         .rocket-chip {
             height: 38px; border-radius: 11px;
@@ -3749,32 +3748,64 @@
         .rocket-chip:active { transform: scale(0.96); background: #121A17; border-color: rgba(0, 230, 138, 0.3); }
         .rocket-auto-row {
             display: flex; align-items: center; justify-content: space-between; gap: 10px;
-            margin-top: 10px; padding: 9px 11px;
-            border-radius: 11px;
-            background: #0B110E; border: 1px solid rgba(255, 255, 255, 0.055);
+            margin-top: 10px; padding: 12px 14px;
+            border-radius: 14px;
+            background: linear-gradient(180deg, rgba(11, 17, 14, 0.88) 0%, rgba(11, 17, 14, 0.72) 100%);
+            border: 1px solid rgba(0, 230, 138, 0.18);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.06),
+                0 4px 14px rgba(0, 0, 0, 0.25);
         }
-        .rocket-auto-label { color: #9297a8; font-size: 12px; font-weight: 700; }
-        .rocket-auto-right { display: flex; align-items: center; gap: 4px; }
+        .rocket-auto-label { color: #e8e5f0; font-size: 13px; font-weight: 700; letter-spacing: 0.2px; }
+        .rocket-auto-right { display: flex; align-items: center; gap: 8px; }
         #rocketAutoCashout {
-            width: 56px; height: 26px; border-radius: 8px;
-            background: #070C0A; border: 1px solid rgba(255, 255, 255, 0.07);
-            color: #34D399; font-family: inherit; font-size: 12px; font-weight: 800;
+            width: 64px; height: 30px; border-radius: 10px;
+            background: #070C0A; border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #34D399; font-family: inherit; font-size: 13px; font-weight: 800;
             text-align: center; outline: none;
         }
-        .rocket-auto-x { color: #6f7789; font-size: 11px; font-weight: 700; margin-right: 5px; }
+        #rocketAutoCashout:focus { border-color: rgba(0, 230, 138, 0.6); }
+        .rocket-auto-x { color: #6f7789; font-size: 12px; font-weight: 700; }
         .rocket-toggle { display: inline-flex; cursor: pointer; }
         .rocket-toggle input { position: absolute; opacity: 0; pointer-events: none; }
         .rocket-toggle-track {
-            position: relative; width: 40px; height: 23px; border-radius: 99px;
+            position: relative; width: 44px; height: 24px; border-radius: 99px;
             background: #17221E; border: 1px solid rgba(255, 255, 255, 0.06);
             transition: background 0.18s ease, border-color 0.18s ease;
         }
         .rocket-toggle-track i {
-            position: absolute; top: 2px; left: 2px; width: 17px; height: 17px; border-radius: 50%;
+            position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%;
             background: #8b95a7; transition: transform 0.18s ease, background 0.18s ease;
         }
         .rocket-toggle input:checked + .rocket-toggle-track { background: #00E68A; border-color: rgba(0, 230, 138, 0.5); }
-        .rocket-toggle input:checked + .rocket-toggle-track i { transform: translateX(17px); background: #fff; }
+        .rocket-toggle input:checked + .rocket-toggle-track i { transform: translateX(20px); background: #fff; }
+
+        /* Countdown timer */
+        .rocket-countdown {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            pointer-events: none;
+            font-family: 'Montserrat', 'Luckiest Guy', sans-serif;
+            font-size: clamp(80px, 22vw, 140px);
+            font-weight: 900;
+            line-height: 1;
+            color: #fff;
+            text-shadow:
+                0 0 30px rgba(0, 230, 138, 0.8),
+                0 6px 20px rgba(0, 0, 0, 0.7),
+                0 0 60px rgba(0, 230, 138, 0.4);
+            opacity: 0;
+            transition: opacity 0.12s ease, transform 0.12s cubic-bezier(0.2, 1.4, 0.4, 1);
+        }
+        .rocket-countdown.show {
+            opacity: 1;
+        }
+        .rocket-countdown.fade {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(1.3);
+        }
         .rocket-action-btn {
             width: 100%; height: 50px; margin-top: 12px;
             border-radius: 14px;
@@ -4758,6 +4789,7 @@
                 <div class="rocket-sky-vignette" aria-hidden="true"></div>
                 <div class="rocket-mult" id="rocketMult">1.00<span>x</span></div>
                 <div class="rocket-state" id="rocketState">Ожидание ставки</div>
+                <div class="rocket-countdown" id="rocketCountdown" aria-hidden="true"></div>
                 <div class="rocket-crash-badge" id="rocketCrashBadge">КРАШ</div>
                 <div class="rocket-history" id="rocketHistory"></div>
             </div>
@@ -4769,7 +4801,6 @@
                         <span class="rocket-star"><img class="inline-star" src="goldstar.png" alt="⭐"></span>
                         <input id="rocketBetInput" type="number" min="10" step="1" value="10" inputmode="numeric" aria-label="Сумма ставки">
                     </div>
-                    <div class="rocket-bet-usd" id="rocketBetUsd">≈ $0.15</div>
 
                     <div class="rocket-chip-row">
                         <button type="button" class="rocket-chip" data-rocket-adjust="-10">−10</button>
@@ -5408,10 +5439,11 @@
     <div class="modal-bg" id="adminModal">
         <div class="modal-card">
             <div class="modal-title"><span>👑 Админ-панель</span><button class="close-x" onclick="closeModals()">✕</button></div>
-            <div class="cashier-tabs" style="grid-template-columns:1fr 1fr 1fr; padding:0; background:transparent; border:none; margin:0; order: 0;">
+            <div class="cashier-tabs" style="grid-template-columns:1fr 1fr 1fr 1fr; padding:0; background:transparent; border:none; margin:0; order: 0;">
                 <button class="cashier-tab active" id="adminTabPlayersBtn" type="button">Игроки</button>
                 <button class="cashier-tab" id="adminTabPromosBtn" type="button">Промокоды</button>
                 <button class="cashier-tab" id="adminTabSportBtn" type="button">Спорт</button>
+                <button class="cashier-tab" id="adminTabAccessBtn" type="button">Доступ</button>
             </div>
 
             <div id="adminPlayersTab" style="display:flex; flex-direction:column; gap:12px;">
@@ -5508,6 +5540,54 @@
                     <div class="top-row" style="justify-content:center; color:var(--muted);">Загрузка матчей...</div>
                 </div>
             </div>
+
+            <div id="adminAccessTab" style="display:none; flex-direction:column; gap:10px;">
+                <div style="font-size:13px; color:#d8ddf0; background:#101715; padding:12px; border-radius:10px; line-height:1.6;">
+                    Управление доступом к разделам приложения. Закрытые разделы не будут доступны обычным пользователям.
+                </div>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                    <div class="access-row" data-section="cashier" style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:#101715; border:1px solid rgba(255,255,255,0.06); border-radius:12px;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <span style="font-size:20px;">💰</span>
+                            <div>
+                                <div style="font-size:15px; font-weight:800; color:#fff;">Касса</div>
+                                <div style="font-size:12px; color:var(--muted);">Пополнение и вывод средств</div>
+                            </div>
+                        </div>
+                        <button class="access-toggle" type="button" style="height:36px; padding:0 16px; border-radius:99px; font-size:13px; font-weight:800; border:1px solid; transition:all 0.15s;"></button>
+                    </div>
+                    <div class="access-row" data-section="home" style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:#101715; border:1px solid rgba(255,255,255,0.06); border-radius:12px;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <span style="font-size:20px;">🏠</span>
+                            <div>
+                                <div style="font-size:15px; font-weight:800; color:#fff;">Главная</div>
+                                <div style="font-size:12px; color:var(--muted);">Лобби с играми и занозами</div>
+                            </div>
+                        </div>
+                        <button class="access-toggle" type="button" style="height:36px; padding:0 16px; border-radius:99px; font-size:13px; font-weight:800; border:1px solid; transition:all 0.15s;"></button>
+                    </div>
+                    <div class="access-row" data-section="bonuses" style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:#101715; border:1px solid rgba(255,255,255,0.06); border-radius:12px;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <span style="font-size:20px;">🎁</span>
+                            <div>
+                                <div style="font-size:15px; font-weight:800; color:#fff;">Бонусы</div>
+                                <div style="font-size:12px; color:var(--muted);">Кэшбэк, квесты, промокоды, рефералы</div>
+                            </div>
+                        </div>
+                        <button class="access-toggle" type="button" style="height:36px; padding:0 16px; border-radius:99px; font-size:13px; font-weight:800; border:1px solid; transition:all 0.15s;"></button>
+                    </div>
+                    <div class="access-row" data-section="profile" style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:#101715; border:1px solid rgba(255,255,255,0.06); border-radius:12px;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <span style="font-size:20px;">👤</span>
+                            <div>
+                                <div style="font-size:15px; font-weight:800; color:#fff;">Профиль</div>
+                                <div style="font-size:12px; color:var(--muted);">Статистика, настройки, поддержка</div>
+                            </div>
+                        </div>
+                        <button class="access-toggle" type="button" style="height:36px; padding:0 16px; border-radius:99px; font-size:13px; font-weight:800; border:1px solid; transition:all 0.15s;"></button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -5592,6 +5672,7 @@ let firstDepositBonusAvailable = false, userWagered = 0, userRequiredWager = 0, 
 let userTotalDonated = 0, minDonatedToWithdraw = 0, pendingDepositPromoPct = 0, pendingDepositPromoCode = '';
 let dailyWagered = 0, dailyQuestTarget = 200, dailyQuestReward = 15, dailyQuestClaimed = false;
 let isAdminUser = false, adminPromosCache = [], adminPromoTab = 'players';
+let navLocks = { cashier: false, home: false, bonuses: false, profile: false };
 
 /* ===== Views / lobby ===== */
 let currentView = '';
@@ -5627,12 +5708,17 @@ let rocketMyBet = null;
 let rocketBets = [];
 let rocketHistoryValues = [1.78, 22.92, 6.79, 5.38, 1.20, 22.07];
 let rocketStars = [];
+let rocketTrailStars = [];
 let rocketCanvasW = 0, rocketCanvasH = 0, rocketDpr = 1;
 
 const planeImg = new Image();
 planeImg.src = 'kyricasamolet.png';
 const explosionImg = new Image();
 explosionImg.src = 'explosion.png';
+const goldStarImg = new Image();
+goldStarImg.src = 'goldstar.png';
+const rocketBgImg = new Image();
+rocketBgImg.src = 'zadniyfon.jpeg';
 let rocketPlanePos = { x: 0, y: 0, angle: 0 };
 let rocketCrashFx = { active: false, x: 0, y: 0, angle: 0, startTime: 0, particles: [] };
     function renderWithdrawHistory() {
@@ -5910,6 +5996,57 @@ function updateFirstDepositUI() {
     }
     updateFirstDepositPreview();
     updateLobbyUI();
+}
+
+function updateNavLocksUI() {
+    const navMap = {
+        cashier: document.getElementById('navCashierBtn'),
+        home: document.getElementById('navGameBtn'),
+        bonuses: document.getElementById('navBonusBtn'),
+        profile: document.getElementById('menuBtn')
+    };
+    Object.entries(navMap).forEach(([key, btn]) => {
+        if (!btn) return;
+        const locked = navLocks[key] === true;
+        if (locked) {
+            btn.classList.add('nav-locked');
+            btn.style.opacity = '0.5';
+            btn.style.pointerEvents = 'none';
+            // Add lock badge if not present
+            if (!btn.querySelector('.nav-lock-badge')) {
+                const badge = document.createElement('span');
+                badge.className = 'nav-lock-badge';
+                badge.style.cssText = 'position:absolute; top:-4px; right:-4px; width:16px; height:16px; border-radius:50%; background:#ff6b6b; color:#fff; font-size:9px; display:flex; align-items:center; justify-content:center; border:2px solid #070C0A; z-index:10;';
+                badge.textContent = '🔒';
+                btn.style.position = 'relative';
+                btn.appendChild(badge);
+            }
+        } else {
+            btn.classList.remove('nav-locked');
+            btn.style.opacity = '';
+            btn.style.pointerEvents = '';
+            const badge = btn.querySelector('.nav-lock-badge');
+            if (badge) badge.remove();
+        }
+    });
+    // Also handle header balance click (cashier) and top-up button
+    const hdrBalance = document.querySelector('.hdr-balance');
+    const topupBtn = document.querySelector('.topup-pill-btn');
+    if (navLocks.cashier) {
+        if (hdrBalance) { hdrBalance.style.opacity = '0.5'; hdrBalance.style.pointerEvents = 'none'; }
+        if (topupBtn) { topupBtn.style.opacity = '0.5'; topupBtn.style.pointerEvents = 'none'; }
+    } else {
+        if (hdrBalance) { hdrBalance.style.opacity = ''; hdrBalance.style.pointerEvents = ''; }
+        if (topupBtn) { topupBtn.style.opacity = ''; topupBtn.style.pointerEvents = ''; }
+    }
+}
+
+function checkNavLock(section) {
+    if (navLocks[section]) {
+        showAppToast('Раздел временно закрыт');
+        return false;
+    }
+    return true;
 }
 
 function updateDailyQuestUI() {
@@ -6310,6 +6447,18 @@ async function fetchLiveWins() {
         const d = await api('/api/live-wins');
         if (d.ok) handleLiveWinsPayload(d);
     } catch (e) {}
+    // Periodically check navLocks for regular users
+    if (!isAdminUser) {
+        try {
+            const authRes = await api('/api/auth');
+            if (authRes.ok && authRes.navLocks) {
+                const newLocks = { ...navLocks, ...authRes.navLocks };
+                const changed = JSON.stringify(newLocks) !== JSON.stringify(navLocks);
+                navLocks = newLocks;
+                if (changed) updateNavLocksUI();
+            }
+        } catch (e) {}
+    }
 }
 function getReferralLink() {
     const userId = tg?.initDataUnsafe?.user?.id;
@@ -6428,6 +6577,11 @@ async function authUserRequest() {
             if (isAdminUser) { 
                 document.getElementById('adminOpenBtn').style.display = 'flex'; 
                 document.getElementById('adminOpenBtnSettings').style.display = 'flex'; 
+            }
+            // navLocks from backend
+            if (data.navLocks) {
+                navLocks = { ...navLocks, ...data.navLocks };
+                updateNavLocksUI();
             }
             firstDepositBonusAvailable = !!data.firstDepositBonusAvailable;
             userWagered = Number(data.totalWagered) || 0;
@@ -7123,24 +7277,29 @@ async function loadAdminPanelData() {
     }
 }
 function switchAdminTab(tab) {
-    adminPromoTab = tab === 'promos' ? 'promos' : (tab === 'sports' ? 'sports' : 'players');
+    adminPromoTab = tab === 'promos' ? 'promos' : (tab === 'sports' ? 'sports' : (tab === 'access' ? 'access' : 'players'));
     const playersBtn = document.getElementById('adminTabPlayersBtn');
     const promosBtn = document.getElementById('adminTabPromosBtn');
     const sportBtn = document.getElementById('adminTabSportBtn');
+    const accessBtn = document.getElementById('adminTabAccessBtn');
     const playersTab = document.getElementById('adminPlayersTab');
     const promosTab = document.getElementById('adminPromosTab');
     const sportsTab = document.getElementById('adminSportsTab');
+    const accessTab = document.getElementById('adminAccessTab');
     if (playersBtn) playersBtn.classList.toggle('active', adminPromoTab === 'players');
     if (promosBtn) promosBtn.classList.toggle('active', adminPromoTab === 'promos');
     if (sportBtn) sportBtn.classList.toggle('active', adminPromoTab === 'sports');
+    if (accessBtn) accessBtn.classList.toggle('active', adminPromoTab === 'access');
     if (playersTab) playersTab.style.display = adminPromoTab === 'players' ? 'flex' : 'none';
     if (promosTab) promosTab.style.display = adminPromoTab === 'promos' ? 'flex' : 'none';
     if (sportsTab) sportsTab.style.display = adminPromoTab === 'sports' ? 'flex' : 'none';
+    if (accessTab) accessTab.style.display = adminPromoTab === 'access' ? 'flex' : 'none';
     if (adminPromoTab === 'promos' && isAdminUser) loadAdminPromos();
     if (adminPromoTab === 'sports' && isAdminUser) {
         ensureAdminSportCloseAt();
         loadAdminSportEvents();
     }
+    if (adminPromoTab === 'access' && isAdminUser) loadAdminAccess();
 }
 
 function renderAdminPromosList() {
@@ -7415,6 +7574,7 @@ document.getElementById('menuTopBtn').onclick = () => {
 };
 
 function openCashierTab(tab) {
+    if (!checkNavLock('cashier')) return;
     closeModals();
     document.getElementById('cashierModal').classList.add('open');
     switchCashierTab(tab);
@@ -7704,7 +7864,6 @@ const rocketStateEl = document.getElementById('rocketState');
 const rocketCrashBadge = document.getElementById('rocketCrashBadge');
 const rocketHistoryEl = document.getElementById('rocketHistory');
 const rocketBetInput = document.getElementById('rocketBetInput');
-const rocketBetUsdEl = document.getElementById('rocketBetUsd');
 const rocketActionBtn = document.getElementById('rocketActionBtn');
 const rocketAutoToggle = document.getElementById('rocketAutoToggle');
 const rocketAutoInput = document.getElementById('rocketAutoCashout');
@@ -7802,7 +7961,6 @@ function syncRocketBetUI(forceValue) {
     if (rocketBetInput && (forceValue || document.activeElement !== rocketBetInput)) {
         rocketBetInput.value = String(Math.floor(rocketBetAmount));
     }
-    if (rocketBetUsdEl) rocketBetUsdEl.textContent = `≈ $${(rocketBetAmount * 0.015).toFixed(2)}`;
     const myBetStatus = String((rocketMyBet && rocketMyBet.status) || '').toLowerCase();
     const betPlaced = rocketBetActive || myBetStatus === 'active' || myBetStatus === 'won';
     const locked = betPlaced || rocketStarting || rocketCashing || rocketPhase !== 'waiting';
@@ -7971,62 +8129,77 @@ function drawRocketPlane(ctx, x, y, angle) {
     const swayY = y + Math.sin(t * 5) * 2.5;
     rocketPlanePos = { x, y: swayY, angle: swayAngle };
 
-    // Неоново-изумрудный шлейф (траектория) позади самолёта
-    ctx.save();
-    ctx.translate(x, swayY);
-    ctx.rotate(swayAngle);
-    ctx.globalCompositeOperation = 'lighter';
-    const trailGrad = ctx.createLinearGradient(-120, 0, 0, 0);
-    trailGrad.addColorStop(0, 'rgba(0, 230, 138, 0)');
-    trailGrad.addColorStop(0.3, 'rgba(0, 230, 138, 0.18)');
-    trailGrad.addColorStop(0.6, 'rgba(16, 230, 150, 0.35)');
-    trailGrad.addColorStop(1, 'rgba(80, 255, 180, 0.6)');
-    ctx.strokeStyle = trailGrad;
-    ctx.lineWidth = 3;
-    ctx.lineCap = 'round';
-    ctx.shadowColor = 'rgba(0, 230, 138, 0.9)';
-    ctx.shadowBlur = 12;
-    ctx.beginPath();
-    ctx.moveTo(-120, 0);
-    for (let i = 1; i <= 8; i++) {
-        const wave = Math.sin(t * 8 + i * 0.7) * (3 + i * 0.6);
-        ctx.lineTo(-120 + i * 15, wave);
-    }
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-    ctx.restore();
-
-    // Лёгкие искры позади самолёта
-    ctx.save();
-    ctx.translate(x, swayY);
-    ctx.rotate(swayAngle);
-    ctx.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 6; i++) {
-        const back = 38 + i * 9 + Math.sin(t * 11 + i) * 4;
-        const drift = Math.sin(t * 7 + i * 1.9) * (2.5 + i * 0.5);
-        const size = 1.6 - i * 0.16;
-        ctx.globalAlpha = 0.18 + 0.25 * Math.abs(Math.sin(t * 9 + i));
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(0, 230, 138, 1)' : 'rgba(255, 220, 110, 1)';
-        ctx.beginPath();
-        ctx.arc(-back, drift, Math.max(0.3, size), 0, Math.PI * 2);
-        ctx.fill();
-    }
-    ctx.restore();
-
-    // Самолёт
+    // Самолёт — крупнее
     ctx.save();
     ctx.translate(x, swayY);
     ctx.rotate(swayAngle);
     ctx.shadowColor = 'rgba(0, 230, 138, 0.75)';
     ctx.shadowBlur = 22;
     if (planeImg.complete && planeImg.naturalWidth > 0) {
-        const drawW = 76;
+        const drawW = 115;
         const drawH = drawW * (planeImg.naturalHeight / planeImg.naturalWidth);
         ctx.drawImage(planeImg, -drawW / 2, -drawH / 2, drawW, drawH);
     } else {
         drawRocketPlaneVector(ctx, 0, 0, 0);
     }
     ctx.restore();
+
+    // Звёзды из goldstar.png, вылетающие позади самолёта
+    ctx.save();
+    ctx.translate(x, swayY);
+    ctx.rotate(swayAngle);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < rocketTrailStars.length; i++) {
+        const s = rocketTrailStars[i];
+        s.life -= s.decay;
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += 30 * 0.016; // гравитация
+        s.rotation += s.rotSpeed;
+        if (s.life <= 0) {
+            rocketTrailStars.splice(i, 1);
+            i--;
+            continue;
+        }
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.rotate(s.rotation);
+        ctx.globalAlpha = s.life;
+        if (goldStarImg.complete && goldStarImg.naturalWidth > 0) {
+            const starSize = 18 * (0.5 + s.life * 0.5);
+            ctx.drawImage(goldStarImg, -starSize / 2, -starSize / 2, starSize, starSize);
+        } else {
+            ctx.fillStyle = 'rgba(255, 214, 70, 1)';
+            ctx.beginPath();
+            for (let j = 0; j < 5; j++) {
+                ctx.lineTo(Math.cos(j * 4 * Math.PI / 5 - Math.PI / 2) * 9, Math.sin(j * 4 * Math.PI / 5 - Math.PI / 2) * 9);
+            }
+            ctx.closePath();
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.restore();
+
+    // Спавн новых звёзд
+    if (Math.random() < 0.35 && rocketPhase === 'flying') {
+        for (let i = 0; i < 2; i++) {
+            const spread = 0.6 + Math.random() * 0.5;
+            const speed = 80 + Math.random() * 120;
+            const angleOffset = (Math.random() - 0.5) * 0.8;
+            rocketTrailStars.push({
+                x: -35 - Math.random() * 20,
+                y: (Math.random() - 0.5) * 25,
+                vx: -speed * spread * Math.cos(angleOffset),
+                vy: -speed * spread * Math.sin(angleOffset) + (Math.random() - 0.5) * 60,
+                life: 1,
+                decay: 0.01 + Math.random() * 0.015,
+                rotation: Math.random() * Math.PI * 2,
+                rotSpeed: (Math.random() - 0.5) * 0.12
+            });
+        }
+    }
 }
 
 function drawRocketPlaneVector(ctx, x, y, angle) {
@@ -8170,13 +8343,25 @@ function drawRocketScene(now) {
     const w = rocketCanvasW || 1, h = rocketCanvasH || 1;
     const t = now / 1000;
 
-    const sky = ctx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#050708');
-    sky.addColorStop(0.5, '#0A100D');
-    sky.addColorStop(1, '#0E1713');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, w, h);
+    // Фон из изображения zadniyfon.jpeg с cover-масштабированием (используем предзагруженный rocketBgImg)
+    if (rocketBgImg.complete && rocketBgImg.naturalWidth > 0) {
+        const scale = Math.max(w / rocketBgImg.naturalWidth, h / rocketBgImg.naturalHeight);
+        const drawW = rocketBgImg.naturalWidth * scale;
+        const drawH = rocketBgImg.naturalHeight * scale;
+        const dx = (w - drawW) / 2;
+        const dy = (h - drawH) / 2;
+        ctx.drawImage(rocketBgImg, dx, dy, drawW, drawH);
+    } else {
+        // Фолбэк: градиент неба
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, '#050708');
+        sky.addColorStop(0.5, '#0A100D');
+        sky.addColorStop(1, '#0E1713');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+    }
 
+    // Вспомогательные световые лучи (как было)
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     for (let band = 0; band < 3; band++) {
@@ -8200,6 +8385,7 @@ function drawRocketScene(now) {
     }
     ctx.restore();
 
+    // Звёзды (как было)
     for (const s of rocketStars) {
         const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
         ctx.globalAlpha = tw * 0.8;
@@ -8209,36 +8395,6 @@ function drawRocketScene(now) {
         ctx.fill();
     }
     ctx.globalAlpha = 1;
-
-    const groundY = h * 0.82;
-    const ground = ctx.createLinearGradient(0, groundY, 0, h);
-    ground.addColorStop(0, '#0A100D');
-    ground.addColorStop(1, '#050708');
-    ctx.fillStyle = ground;
-    ctx.fillRect(0, groundY, w, h - groundY);
-
-    for (let i = 0; i < Math.ceil(w / 34); i++) {
-        const x = (i * 37 + 12) % (w + 30) - 15;
-        const size = 24 + ((i * 13) % 20);
-        drawRocketTree(ctx, x, groundY + 2, size, i % 3 === 0 ? '#050708' : '#070A09');
-    }
-
-    const houseX = w * 0.78, houseY = groundY + 1;
-    ctx.fillStyle = '#040605';
-    ctx.fillRect(houseX, houseY - 20, 30, 20);
-    ctx.beginPath();
-    ctx.moveTo(houseX - 5, houseY - 20);
-    ctx.lineTo(houseX + 15, houseY - 34);
-    ctx.lineTo(houseX + 35, houseY - 20);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255, 200, 61, 0.72)';
-    ctx.fillRect(houseX + 7, houseY - 15, 5, 5);
-    ctx.fillRect(houseX + 18, houseY - 15, 5, 5);
-    ctx.fillStyle = 'rgba(255, 200, 61, 0.16)';
-    ctx.beginPath();
-    ctx.arc(houseX + 15, houseY - 12, 13, 0, Math.PI * 2);
-    ctx.fill();
 
     const active = rocketFlying;
     const seconds = rocketStartedAt ? Math.max(0, ((Date.now() + rocketServerOffset) - rocketStartedAt) / 1000) : 0;
@@ -8358,7 +8514,7 @@ function drawRocketScene(now) {
             ctx.shadowColor = 'rgba(0, 230, 138, 0.5)';
             ctx.shadowBlur = 15;
             if (planeImg.complete && planeImg.naturalWidth > 0) {
-                const drawW = 76;
+                const drawW = 115;
                 const drawH = drawW * (planeImg.naturalHeight / planeImg.naturalWidth);
                 ctx.drawImage(planeImg, -drawW / 2, -drawH / 2, drawW, drawH);
             } else {
@@ -8422,12 +8578,59 @@ setInterval(() => {
     if (rocketFlying && rocketBetActive) updateRocketTick();
 }, 100);
 
-// Плавный обратный отсчёт фазы ставок.
-setInterval(() => {
-    if (rocketPhase !== 'waiting' || currentView !== 'rocket') return;
+// Плавный обратный отсчёт фазы ставок с крупными цифрами по центру.
+let rocketCountdownRaf = 0;
+let rocketCountdownCurrent = 0;
+let rocketCountdownTarget = 0;
+function rocketCountdownTick() {
+    if (rocketPhase !== 'waiting' || currentView !== 'rocket') {
+        const el = document.getElementById('rocketCountdown');
+        if (el) { el.classList.remove('show'); el.classList.add('fade'); }
+        rocketCountdownRaf = 0;
+        return;
+    }
     let left = rocketTimeLeftMs;
     if (rocketBetEndAt > 0) left = Math.max(0, rocketBetEndAt - (Date.now() + rocketServerOffset));
-    rocketStatusText(`Ставки: ${Math.ceil(left / 1000)}с`);
+    const seconds = Math.ceil(left / 1000);
+    rocketCountdownTarget = seconds;
+
+    // Плавная смена цифры
+    if (rocketCountdownCurrent !== rocketCountdownTarget) {
+        rocketCountdownCurrent = rocketCountdownTarget;
+        const el = document.getElementById('rocketCountdown');
+        if (el) {
+            el.textContent = rocketCountdownCurrent >= 1 ? rocketCountdownCurrent : '';
+            el.classList.remove('fade', 'show');
+            void el.offsetWidth;
+            if (rocketCountdownCurrent >= 1) el.classList.add('show');
+        }
+    } else if (rocketCountdownCurrent >= 1) {
+        const el = document.getElementById('rocketCountdown');
+        if (el && !el.classList.contains('show')) {
+            el.classList.add('show');
+        }
+    }
+
+    // Текст статуса внизу
+    rocketStatusText(`Ставки: ${Math.max(0, rocketCountdownCurrent)}с`);
+
+    rocketCountdownRaf = requestAnimationFrame(rocketCountdownTick);
+}
+function startRocketCountdown() {
+    if (rocketCountdownRaf) return;
+    rocketCountdownRaf = requestAnimationFrame(rocketCountdownTick);
+}
+function stopRocketCountdown() {
+    cancelAnimationFrame(rocketCountdownRaf);
+    rocketCountdownRaf = 0;
+    const el = document.getElementById('rocketCountdown');
+    if (el) { el.classList.remove('show'); el.classList.add('fade'); }
+}
+
+// Запуск отсчёта при входе в фазу waiting
+setInterval(() => {
+    if (rocketPhase === 'waiting' && currentView === 'rocket') startRocketCountdown();
+    else stopRocketCountdown();
 }, 200);
 
 function rocketResolveRoundId(data) {
@@ -8542,7 +8745,7 @@ async function pollRocketStatus() {
             rocketCrashBadge?.classList.remove('show');
             updateRocketTick();
             const shownWin = rocketCashoutWin > 0 ? rocketCashoutWin : rocketBetAmount * rocketCashoutMult;
-            rocketStatusText(rocketCashedOut ? `Вы забрали +${formatStars(shownWin)} ⭐` : 'Игра идёт • забери вовремя');
+            rocketStatusText(rocketCashedOut ? `Вы забрали +${formatStars(shownWin)} ⭐` : 'Ракета летит');
             if (currentView === 'rocket') startRocketCanvasLoop();
         } else {
             rocketFlying = false;
@@ -8753,13 +8956,14 @@ document.querySelectorAll('.rocket-chip[data-rocket-adjust]').forEach(btn => {
 });
     document.getElementById('rocketMaxBtn')?.addEventListener('click', () => {
         if (rocketPhase !== 'waiting' || rocketBetActive || rocketStarting || rocketCashing) return;
-        rocketBetAmount = Math.min(150, Math.max(10, Math.floor(balance)));
+        const maxBet = Math.min(150, Math.floor(balance));
+        rocketBetAmount = Math.max(10, maxBet);
         syncRocketBetUI(true);
     });
 rocketBetInput?.addEventListener('input', () => {
     const val = Math.floor(Number(rocketBetInput.value) || 0);
     rocketBetAmount = Math.max(10, val || 10);
-    if (rocketBetUsdEl) rocketBetUsdEl.textContent = `≈ $${(rocketBetAmount * 0.015).toFixed(2)}`;
+    syncRocketBetUI(false);
 });
 rocketBetInput?.addEventListener('blur', () => syncRocketBetUI(true));
 rocketAutoToggle?.addEventListener('change', () => { rocketAutoEnabled = !!rocketAutoToggle.checked; });
@@ -9157,6 +9361,61 @@ async function settleAdminSportEvent(ev, winner) {
         showBanner('Ошибка соединения', 'lose');
     }
 }
+async function loadAdminAccess() {
+    if (!isAdminUser) return;
+    try {
+        const res = await api('/api/auth');
+        if (!res || res.ok === false) return;
+        const navLocks = res.navLocks || { cashier: false, home: false, bonuses: false, profile: false };
+        const sectionMap = {
+            cashier: { label: 'Касса', icon: '💰' },
+            home: { label: 'Главная', icon: '🏠' },
+            bonuses: { label: 'Бонусы', icon: '🎁' },
+            profile: { label: 'Профиль', icon: '👤' }
+        };
+        Object.entries(sectionMap).forEach(([key, info]) => {
+            const row = document.querySelector(`.access-row[data-section="${key}"]`);
+            if (!row) return;
+            const btn = row.querySelector('.access-toggle');
+            const locked = navLocks[key] === true;
+            btn.textContent = locked ? 'Открыть доступ' : 'Закрыть доступ';
+            btn.style.background = locked ? 'rgba(255, 107, 107, 0.18)' : 'rgba(0, 230, 138, 0.18)';
+            btn.style.color = locked ? '#ff8b84' : '#34D399';
+            btn.style.borderColor = locked ? 'rgba(255, 107, 107, 0.5)' : 'rgba(0, 230, 138, 0.5)';
+            btn.dataset.locked = locked ? 'true' : 'false';
+        });
+    } catch (e) {}
+}
+async function toggleAdminAccess(section) {
+    if (!isAdminUser) return;
+    const row = document.querySelector(`.access-row[data-section="${section}"]`);
+    if (!row) return;
+    const btn = row.querySelector('.access-toggle');
+    const currentlyLocked = btn.dataset.locked === 'true';
+    const newLocks = { cashier: false, home: false, bonuses: false, profile: false };
+    document.querySelectorAll('.access-row').forEach(r => {
+        const b = r.querySelector('.access-toggle');
+        const sec = r.dataset.section;
+        newLocks[sec] = (sec === section) ? !currentlyLocked : (b.dataset.locked === 'true');
+    });
+    try {
+        const res = await api('/api/admin/nav-locks', { navLocks: newLocks });
+        if (res && res.ok) {
+            showBanner(`${currentlyLocked ? 'Открыт' : 'Закрыт'} доступ к разделу`, 'win');
+            loadAdminAccess();
+        } else {
+            showBanner(res?.error || 'Ошибка обновления', 'lose');
+        }
+    } catch (e) {
+        showBanner('Ошибка соединения', 'lose');
+    }
+}
+document.querySelectorAll('.access-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const row = btn.closest('.access-row');
+        if (row) toggleAdminAccess(row.dataset.section);
+    });
+});
 
 document.getElementById('sportFilters')?.addEventListener('click', (e) => {
     const btn = e.target.closest('.sp-filter');
@@ -9254,13 +9513,10 @@ if (window.visualViewport) {
     });
 }
 
-document.getElementById('navCashierBtn').onclick = () => { setActiveNav('navCashierBtn'); openCashierTab('deposit'); };
-document.getElementById('navGameBtn').onclick = () => { setActiveNav('navGameBtn'); closeModals(); goLobby(); };
-document.getElementById('navBonusBtn').onclick = () => { closeModals(); openBonusesHub(); };
-const soundSwitchEl = document.getElementById('soundSwitch');
-if (soundSwitchEl) soundSwitchEl.onclick = () => { soundOn = !soundOn; document.querySelectorAll('.switch, .settings-switch').forEach(s => s.classList.toggle('on', soundOn)); };
-document.querySelectorAll('.switch, .settings-switch').forEach(s => s.classList.toggle('on', soundOn));
-document.getElementById('promoRedeemBtn').onclick = async () => {
+document.getElementById('navCashierBtn').onclick = () => { if (!checkNavLock('cashier')) return; setActiveNav('navCashierBtn'); openCashierTab('deposit'); };
+document.getElementById('navGameBtn').onclick = () => { if (!checkNavLock('home')) return; setActiveNav('navGameBtn'); closeModals(); goLobby(); };
+document.getElementById('navBonusBtn').onclick = () => { if (!checkNavLock('bonuses')) return; closeModals(); openBonusesHub(); };
+document.getElementById('menuBtn').onclick = () => { if (!checkNavLock('profile')) return; closeModals(); setActiveNav('menuBtn'); document.getElementById('menuModal').classList.add('open'); renderStatsWithdrawList(); updateProfileStats(); updateCashbackTimer(); rpRenderProfile(); };
     const input = document.getElementById('promoCodeInput');
     const code = String(input?.value || '').trim().toUpperCase();
     if (!code) { showBanner('Введите промокод', 'lose'); return; }
@@ -9318,6 +9574,8 @@ document.getElementById('startAutoBtn').onclick = async () => {
 };
 document.getElementById('adminTabPlayersBtn').onclick = () => switchAdminTab('players');
 document.getElementById('adminTabPromosBtn').onclick = () => switchAdminTab('promos');
+document.getElementById('adminTabSportBtn').onclick = () => switchAdminTab('sports');
+document.getElementById('adminTabAccessBtn').onclick = () => switchAdminTab('access');
 document.getElementById('adminCreatePromoBtn').onclick = createAdminPromo;
 document.getElementById('admPromoType').addEventListener('change', (e) => {
     const wager = document.getElementById('admPromoWager');
@@ -9429,6 +9687,33 @@ document.getElementById('hubRefBtn')?.addEventListener('click', () => {
     document.getElementById('bonusRefModal').classList.add('open');
 });
 
+document.getElementById('promoRedeemBtn').onclick = async () => {
+    const input = document.getElementById('promoCodeInput');
+    const code = String(input?.value || '').trim().toUpperCase();
+    if (!code) { showBanner('Введите промокод', 'lose'); return; }
+    try {
+        const res = await api('/api/promo/redeem', { code });
+        if (!res.ok) { showBanner(res.error || 'Промокод не активирован', 'lose'); return; }
+        if (res.type === 'stars') {
+            updateBalanceUI(res.balance, true);
+            userRequiredWager = Number(res.requiredWager ?? userRequiredWager);
+            if (res.bonusTargetBalance !== undefined) bonusTargetBalance = Number(res.bonusTargetBalance) || 0;
+            updateWithdrawWagerBox();
+            showBanner(`+${formatStars(res.amount)} ⭐ (вейджер x${res.wagerMult})`, 'win', 2600);
+        } else if (res.type === 'deposit_pct') {
+            pendingDepositPromoPct = Number(res.pct) || 0;
+            pendingDepositPromoCode = String(res.code || code);
+            updateFirstDepositUI();
+            showBanner(`Активирован +${res.pct}% к следующему депозиту!`, 'win', 2600);
+        } else {
+            showBanner('Промокод активирован!', 'win');
+        }
+        if (input) input.value = '';
+    } catch (e) {
+        showBanner('Ошибка сети', 'lose');
+    }
+};
+
 // Promo code input in bonusPromoModal
 const promoCodeInput2 = document.getElementById('promoCodeInput');
 if (promoCodeInput2) {
@@ -9441,6 +9726,10 @@ if (promoCodeInput2) {
         if (e.key === 'Enter') document.getElementById('promoRedeemBtn')?.click();
     });
 }
+
+const soundSwitchEl = document.getElementById('soundSwitch');
+if (soundSwitchEl) soundSwitchEl.onclick = () => { soundOn = !soundOn; document.querySelectorAll('.switch, .settings-switch').forEach(s => s.classList.toggle('on', soundOn)); };
+document.querySelectorAll('.switch, .settings-switch').forEach(s => s.classList.toggle('on', soundOn));
 
 // Bottom nav active state management
 function setActiveNav(id) {
