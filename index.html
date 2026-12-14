@@ -9,7 +9,7 @@
     <link rel="preload" as="image" href="Chickenplaykyrica.jpeg">
     <link rel="preload" as="image" href="RocketChikPlay.jpeg">
     <link rel="preload" as="image" href="sport.jpeg">
-    <link rel="preload" as="image" href="25proc.jpeg">
+    <link rel="preload" as="image" href="25proczel.jpeg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
@@ -3433,6 +3433,19 @@
                 0 12px 40px rgba(0, 0, 0, 0.45),
                 inset 0 1px 0 rgba(255, 255, 255, 0.05);
         }
+        .lobby-hero.has-image-content {
+            padding: 0;
+            min-height: 160px;
+            background: #101715;
+        }
+        .lobby-hero.has-image-content .lobby-hero-copy,
+        .lobby-hero.has-image-content .lobby-hero-btn,
+        .lobby-hero.has-image-content .lobby-hero-progress { display: none; }
+        .lobby-hero.has-image-content .lobby-hero-image img {
+            -webkit-mask-image: none;
+            mask-image: none;
+        }
+        .lobby-hero.has-image-content .lobby-hero-image { cursor: pointer; }
         .lobby-hero-glow {
             position: absolute; width: 200px; height: 200px; right: -50px; top: -60px;
             background: radial-gradient(circle, rgba(0, 230, 138, 0.25) 0%, rgba(16, 185, 129, 0.08) 40%, transparent 70%);
@@ -3842,7 +3855,7 @@
         .rocket-part-empty { padding: 16px 0 8px; text-align: center; color: #6f7789; font-size: 11.5px; font-weight: 600; }
 
         .app-toast {
-            position: absolute; z-index: 120; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom));
+            position: absolute; z-index: 300; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom));
             transform: translate(-50%, 10px);
             max-width: calc(100% - 36px);
             padding: 10px 16px; border-radius: 12px;
@@ -4455,6 +4468,13 @@
             0% { transform: translateX(-110%); }
             100% { transform: translateX(250%); }
         }
+[data-netlify-badge],
+        a[href*="netlify.com"][style*="fixed"],
+        iframe[src*="netlify"] {
+            display: none !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
     </style>
 </head>
 <body>
@@ -4573,7 +4593,7 @@
                     <div class="lobby-hero-sub" id="lobbyHeroSub">Пополни от 100 <img class="inline-star" src="goldstar.png" alt="⭐"> и забери больше шансов на занос</div>
                 </div>
                 <button class="lobby-hero-btn" id="lobbyHeroBtn" type="button" data-action="deposit">Пополнить →</button>
-                <div class="lobby-hero-image" aria-label="Бонус фон"><img src="25proc.jpeg" alt=""></div>
+                <div class="lobby-hero-image" aria-label="Бонус фон"><img src="25proczel.jpeg" alt=""></div>
             </div>
 
             <div class="lobby-section-head">
@@ -6011,7 +6031,8 @@ function updateLobbyUI() {
     const progress = document.getElementById('lobbyHeroProgress');
     const fill = document.getElementById('lobbyHeroProgressFill');
     const btn = document.getElementById('lobbyHeroBtn');
-    if (!title || !sub || !btn) return;
+    const hero = document.getElementById('lobbyHeroBanner');
+    if (!title || !sub || !btn || !hero) return;
 
     if (firstDepositBonusAvailable) {
         title.innerHTML = '<span class="gold-gradient">БОНУС +25%</span><span class="second-line">к первому депозиту <img class="inline-star" src="goldstar.png" alt="⭐"></span>';
@@ -6019,6 +6040,7 @@ function updateLobbyUI() {
         if (progress && fill) progress.style.display = 'none';
         btn.textContent = 'Пополнить →';
         btn.dataset.action = 'deposit';
+        hero.classList.add('has-image-content');
     } else {
         const target = Math.max(1, Number(dailyQuestTarget) || 200);
         const done = Math.max(0, Number(dailyWagered) || 0);
@@ -6032,6 +6054,7 @@ function updateLobbyUI() {
         }
         btn.textContent = dailyQuestClaimed ? 'Открыть →' : 'Открыть →';
         btn.dataset.action = 'quest';
+        hero.classList.remove('has-image-content');
     }
 
     const promoStatus = document.getElementById('lobbyPromoStatus');
@@ -6563,14 +6586,19 @@ function smoothScrollX(target, dur = 360) {
     };
     _scrollRaf = requestAnimationFrame(tick);
 }
-function resetChicken() {
+function resetChicken(instantScroll = false) {
     stopWalkAnim();
     clearTimeout(chicken._returnTimer); clearTimeout(chicken._spawnTimer); clearTimeout(chicken._celebrateTimer);
     clearTimeout(chicken._diveTimer); clearTimeout(chicken._landTimer); clearTimeout(chicken._jumpTimer);
     clearTimeout(chicken._sinkTimer); clearTimeout(chicken._sinkEndTimer);
     chicken.classList.remove('running', 'diving', 'spawning', 'adrenaline', 'celebrating', 'landing', 'burning'); chicken.style.transition = 'none';
     placeChicken(0); void chicken.offsetWidth; chicken.style.transition = '';
-    smoothScrollX(0, 450);
+    if (instantScroll) {
+        cancelAnimationFrame(_scrollRaf);
+        roadViewport.scrollLeft = 0;
+    } else {
+        smoothScrollX(0, 450);
+    }
 }
 function respawnChicken(delay = 1400) {
     clearTimeout(chicken._returnTimer);
@@ -6712,6 +6740,12 @@ function updateActionButtons() {
     syncAdrenaline();
 }
 function showBanner(text, type, ms = 1600) {
+    const isChickenView = currentView === 'chicken';
+    const modalOpen = chickenRoot.querySelector('.modal-bg.open');
+    if (!isChickenView || modalOpen) {
+        showAppToast(text);
+        return;
+    }
     resultBanner.innerHTML = withGoldStars(text); resultBanner.className = `result-banner show ${type}`;
     clearTimeout(showBanner._timer); showBanner._timer = setTimeout(() => resultBanner.classList.remove('show'), ms);
 }
@@ -6853,6 +6887,7 @@ async function makeStep() {
         if (!data.ok) { showBanner(data.error || 'Ошибка', 'lose'); return; }
         if (data.lost) {
             gameActive = false; setControlsDisabled(false);
+            currentStep = 0;
             allTimeLost = +(allTimeLost + currentBet).toFixed(2);
             updateProfileStats();
             if (balance < 10) userRequiredWager = Math.min(userRequiredWager, userWagered);
@@ -6923,6 +6958,7 @@ async function cashOut() {
         allTimeWon = +(allTimeWon + (data.win || 0)).toFixed(2);
         updateProfileStats();
         updateBalanceUI(data.balance, true); gameActive = false; lastOutcome = 'won';
+        currentStep = 0;
         roadTrack.querySelectorAll('.lane').forEach(l => l.classList.remove('next-target'));
         handleLiveWinsPayload(data);
         sfxWin(); hapticNotify('success'); setControlsDisabled(false); updateActionButtons();
@@ -6939,10 +6975,12 @@ async function cashOut() {
 }
 function scheduleAutoNext(delay = 900) {
     if (!autoRunning) return;
+    if (currentView !== 'chicken') { autoRunning = false; updateActionButtons(); return; }
     autoLeft--;
     if (autoLeft <= 0 || balance < currentBet) { autoRunning = false; updateActionButtons(); return; }
     setTimeout(async () => {
         if (!autoRunning) return;
+        if (currentView !== 'chicken') { autoRunning = false; updateActionButtons(); return; }
         await startGame();
         setTimeout(() => { if (gameActive && autoRunning) makeStep(); }, 350);
     }, delay);
@@ -7325,7 +7363,7 @@ async function submitWithdraw() {
         setWithdrawError('Ошибка соединения, попробуйте ещё раз');
         hapticNotify('error');
     } finally {
-        withdrawBusy = false; withdrawSubmitBtn.disabled = false; withdrawSubmitBtn.textContent = prevLabel;
+        withdrawBusy = false; withdrawSubmitBtn.disabled = false; updateWithdrawSubmitBtn();
     }
 }
 withdrawSubmitBtn.onclick = submitWithdraw;
@@ -7444,8 +7482,8 @@ function switchCashierTab(tab) {
         if (needBanner) needBanner.style.display = 'none';
         document.getElementById('depositBalanceVal').textContent = formatStars(balance);
         // Reset deposit chips to default (100)
-        document.querySelectorAll('#depositChips .cashier-chip').forEach(c => c.classList.remove('active'));
-        const defaultChip = document.querySelector('#depositChips .cashier-chip[data-amount="100"]');
+        document.querySelectorAll('#depositChips .rc-add').forEach(c => c.classList.remove('active'));
+        const defaultChip = document.querySelector('#depositChips .rc-add[data-add="100"]');
         if (defaultChip) defaultChip.classList.add('active');
         document.getElementById('customDepositInput').value = '100';
         rcFit(document.getElementById('customDepositInput'));
@@ -7557,8 +7595,10 @@ function updateCashbackBtn() {
 async function claimCashback() {
     if (!tg?.initData) { showBanner('Откройте игру в Telegram', 'lose'); return; }
     const btn = document.getElementById('claimCashbackBtn');
+    const btnOld = document.getElementById('claimCashbackBtnOld');
     if (!btn) return;
     btn.disabled = true; btn.textContent = 'Запрос...';
+    if (btnOld) { btnOld.disabled = true; btnOld.textContent = 'Запрос...'; }
     try {
         const data = await api('/api/bonus/cashback');
         if (data && data.ok) {
@@ -7577,6 +7617,7 @@ async function claimCashback() {
         showBanner('Ошибка соединения', 'lose');
     } finally {
         btn.disabled = false;
+        if (btnOld) btnOld.disabled = false;
         updateCashbackBtn();
     }
 }
@@ -7610,6 +7651,11 @@ function showView(view) {
         return;
     }
 
+    // Stop auto-running when leaving chicken view
+    if (currentView === 'chicken' && view !== 'chicken') {
+        autoRunning = false;
+    }
+
     closeModals();
     currentView = view;
     if (view !== 'rocket' && !rocketBetActive) stopRocketPolling();
@@ -7637,16 +7683,26 @@ function showView(view) {
         updateSportTimers();
     } else if (view === 'chicken') {
         requestAnimationFrame(() => {
-            if (!gameActive) renderRoad();
+            if (!gameActive) {
+                currentStep = 0;
+                renderRoad();
+                resetChicken(true);
+                setControlsDisabled(false);
+                document.getElementById('resultBanner')?.classList.remove('show');
+                document.getElementById('winPop')?.classList.remove('show');
+                document.querySelectorAll('.dust, .confetti-layer, .trap-fx-layer, .float-win').forEach(el => el.remove());
+            }
+            updateActionButtons();
             requestAnimationFrame(() => {
-                placeChicken(currentStep);
-                if (gameActive) {
-                    const lane = roadTrack.querySelector(`.lane[data-step="${currentStep}"]`);
-                    if (lane) smoothScrollX(lane.offsetLeft - roadViewport.clientWidth * 0.38, 0);
-                }
+                chicken.style.transition = 'none';
+                placeChicken(gameActive ? currentStep : 0);
+                void chicken.offsetWidth;
+                chicken.style.transition = '';
+                if (!gameActive) roadViewport.scrollLeft = 0;
             });
         });
     } else if (view === 'rocket') {
+        rocketCrashFx.active = false;
         stopRocketCanvasLoop();
         resizeRocketCanvas();
         startRocketPolling();
@@ -8543,6 +8599,7 @@ async function startRocketRound() {
     if (!tg?.initData) { showAppToast('Откройте игру в Telegram'); return; }
     const bet = rocketBetFromInput();
     if (!Number.isFinite(bet) || bet < 10) { showAppToast('Минимальная ставка — 10 ⭐'); return; }
+    if (bet > 150) { showAppToast('Максимальная ставка — 150 ⭐'); return; }
     if (bet > balance) {
         openCashierTab('deposit');
         showAppToast('Пополните баланс для игры');
@@ -8716,11 +8773,11 @@ document.querySelectorAll('.rocket-chip[data-rocket-adjust]').forEach(btn => {
         syncRocketBetUI(true);
     };
 });
-document.getElementById('rocketMaxBtn')?.addEventListener('click', () => {
-    if (rocketPhase !== 'waiting' || rocketBetActive || rocketStarting || rocketCashing) return;
-    rocketBetAmount = Math.max(10, Math.floor(balance));
-    syncRocketBetUI(true);
-});
+    document.getElementById('rocketMaxBtn')?.addEventListener('click', () => {
+        if (rocketPhase !== 'waiting' || rocketBetActive || rocketStarting || rocketCashing) return;
+        rocketBetAmount = Math.min(150, Math.max(10, Math.floor(balance)));
+        syncRocketBetUI(true);
+    });
 rocketBetInput?.addEventListener('input', () => {
     const val = Math.floor(Number(rocketBetInput.value) || 0);
     rocketBetAmount = Math.max(10, val || 10);
@@ -8815,15 +8872,27 @@ function sportCloseText(closeAt) {
 }
 function updateSportTimers() {
     if (currentView !== 'sport') return;
-    document.querySelectorAll('#sportEventsList [data-sport-open="1"]').forEach(el => {
-        el.textContent = sportCloseText(el.dataset.sportCloseAt);
+    document.querySelectorAll('#sportEventsList .sp-event').forEach(el => {
+        const timerEl = el.querySelector('.sp-timer');
+        if (!timerEl) return;
+        const closeAt = Number(timerEl.dataset.sportCloseAt) || 0;
+        timerEl.textContent = sportCloseText(closeAt);
+        if (closeAt > 0 && closeAt <= Date.now()) {
+            const statusEl = el.querySelector('.sp-status');
+            if (statusEl && !statusEl.classList.contains('settled')) {
+                statusEl.textContent = 'Приём закрыт';
+                statusEl.classList.add('closed');
+                statusEl.classList.remove('settled');
+            }
+            el.querySelectorAll('.sp-outcome').forEach(btn => { btn.disabled = true; });
+        }
     });
 }
 function renderSportEvents() {
     const box = document.getElementById('sportEventsList');
     if (!box) return;
     updateSportBalance();
-    const list = sportEvents.filter(ev => selectedSport === 'all' || String(ev.sport) === selectedSport);
+    const list = sportEvents.filter(ev => (!ev.hidden && ev.visible !== false) && (selectedSport === 'all' || String(ev.sport) === selectedSport));
     if (!list.length) {
         box.innerHTML = '<div class="sp-empty">Матчей пока нет. Загляни позже ⚽</div>';
         return;
@@ -8989,25 +9058,28 @@ function renderAdminSportList() {
     box.innerHTML = adminSportEvents.map(ev => {
         const meta = sportMeta(ev.sport);
         const settled = String(ev.status || '') === 'settled';
+        const cancelled = String(ev.status || '') === 'cancelled';
         const isOpen = String(ev.status || 'open') === 'open';
+        const hidden = !!ev.hidden;
         const drawBtn = Number(ev.coefDraw) >= 1.01
-            ? `<button class="sp-admin-btn settle" type="button" data-adm-sport-act="settle" data-event-id="${escapeHtml(ev.id)}" data-winner="draw" ${settled ? 'disabled' : ''}>X</button>`
+            ? `<button class="sp-admin-btn settle" type="button" data-adm-sport-act="settle" data-event-id="${escapeHtml(ev.id)}" data-winner="draw" ${settled || cancelled ? 'disabled' : ''}>X</button>`
             : '';
         return `<div class="adm-user-row">
             <span class="adm-u-info">
-                <div class="adm-u-name">${meta.icon} ${escapeHtml(ev.teamA || '')} — ${escapeHtml(ev.teamB || '')}</div>
-                <div class="adm-u-sub">${escapeHtml(ev.league || '')} · ${settled ? 'Рассчитан' : (isOpen ? 'Приём открыт' : 'Приём закрыт')}</div>
+                <div class="adm-u-name">${meta.icon} ${escapeHtml(ev.teamA || '')} — ${escapeHtml(ev.teamB || '')}${hidden ? ' <span style="color:#f59e0b; font-size:10px; font-weight:800; margin-left:6px;">Скрыт</span>' : ''}</div>
+                <div class="adm-u-sub">${escapeHtml(ev.league || '')} · ${settled ? 'Рассчитан' : (cancelled ? 'Отменён' : (isOpen ? 'Приём открыт' : 'Приём закрыт'))}</div>
                 <div class="sp-pools">
                     <span>П1: <b>${formatStars(Number(ev.poolHome) || 0)}</b> <img src="goldstar.png" alt="⭐"></span>
                     ${Number(ev.coefDraw) >= 1.01 ? `<span>X: <b>${formatStars(Number(ev.poolDraw) || 0)}</b> <img src="goldstar.png" alt="⭐"></span>` : ''}
                     <span>П2: <b>${formatStars(Number(ev.poolAway) || 0)}</b> <img src="goldstar.png" alt="⭐"></span>
                 </div>
                 <div class="sp-admin-actions">
-                    <button class="sp-admin-btn ${isOpen ? 'warn' : ''}" type="button" data-adm-sport-act="toggle" data-event-id="${escapeHtml(ev.id)}" ${settled ? 'disabled' : ''}>${isOpen ? 'Закрыть приём' : 'Открыть приём'}</button>
-                    <button class="sp-admin-btn settle" type="button" data-adm-sport-act="settle" data-event-id="${escapeHtml(ev.id)}" data-winner="home" ${settled ? 'disabled' : ''}>П1</button>
+                    <button class="sp-admin-btn ${isOpen ? 'warn' : ''}" type="button" data-adm-sport-act="toggle" data-event-id="${escapeHtml(ev.id)}" ${settled || cancelled ? 'disabled' : ''}>${isOpen ? 'Закрыть приём' : 'Открыть приём'}</button>
+                    <button class="sp-admin-btn settle" type="button" data-adm-sport-act="settle" data-event-id="${escapeHtml(ev.id)}" data-winner="home" ${settled || cancelled ? 'disabled' : ''}>П1</button>
                     ${drawBtn}
-                    <button class="sp-admin-btn settle" type="button" data-adm-sport-act="settle" data-event-id="${escapeHtml(ev.id)}" data-winner="away" ${settled ? 'disabled' : ''}>П2</button>
-                    <button class="sp-admin-btn refund" type="button" data-adm-sport-act="settle" data-event-id="${escapeHtml(ev.id)}" data-winner="refund" ${settled ? 'disabled' : ''}>Отмена (возврат)</button>
+                    <button class="sp-admin-btn settle" type="button" data-adm-sport-act="settle" data-event-id="${escapeHtml(ev.id)}" data-winner="away" ${settled || cancelled ? 'disabled' : ''}>П2</button>
+                    <button class="sp-admin-btn refund" type="button" data-adm-sport-act="settle" data-event-id="${escapeHtml(ev.id)}" data-winner="refund" ${settled || cancelled ? 'disabled' : ''}>Отмена (возврат)</button>
+                    <button class="sp-admin-btn" type="button" data-adm-sport-act="hide" data-event-id="${escapeHtml(ev.id)}" ${settled || cancelled ? '' : ''}>${hidden ? 'Показать' : 'Скрыть'}</button>
                 </div>
             </span>
         </div>`;
@@ -9145,7 +9217,22 @@ document.getElementById('adminSportsList')?.addEventListener('click', (e) => {
     const ev = adminSportEvents.find(item => String(item.id) === String(btn.dataset.eventId));
     if (!ev) return;
     if (btn.dataset.admSportAct === 'toggle') toggleAdminSportEvent(ev);
-    else settleAdminSportEvent(ev, btn.dataset.winner);
+    else if (btn.dataset.admSportAct === 'hide') {
+        const newHidden = !ev.hidden;
+        fetch(`${API_URL}/api/admin/sport/update`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ initData: tg?.initData || '', eventId: ev.id, hidden: newHidden })
+        }).then(r => r.json()).then(res => {
+            if (res && res.ok !== false) {
+                showBanner(newHidden ? 'Матч скрыт' : 'Матч показан', 'win');
+                loadAdminSportEvents();
+                if (currentView === 'sport') loadSportEvents();
+            } else {
+                showBanner(res?.error || 'Ошибка', 'lose');
+            }
+        }).catch(() => showBanner('Ошибка сети', 'lose'));
+    } else settleAdminSportEvent(ev, btn.dataset.winner);
 });
 setInterval(updateSportTimers, 1000);
 ensureAdminSportCloseAt();
@@ -9162,16 +9249,42 @@ document.getElementById('lobbyHeroBtn')?.addEventListener('click', (e) => {
         document.getElementById('bonusQuestModal')?.classList.add('open');
     }
 });
+document.getElementById('lobbyHeroBanner')?.addEventListener('click', (e) => {
+    const hero = e.currentTarget;
+    if (hero.classList.contains('has-image-content')) {
+        const action = hero.querySelector('.lobby-hero-btn')?.dataset.action;
+        if (action === 'deposit') openCashierTab('deposit');
+        else {
+            closeModals();
+            updateDailyQuestUI();
+            document.getElementById('bonusQuestModal')?.classList.add('open');
+        }
+    }
+});
 document.getElementById('lobbyGameChicken')?.addEventListener('click', () => showView('chicken'));
 document.getElementById('lobbyGameRocket')?.addEventListener('click', () => showView('rocket'));
 document.getElementById('lobbyGameSport')?.addEventListener('click', () => showView('sport'));
 hdrBackBtn?.addEventListener('click', goLobby);
 window.addEventListener('resize', () => {
     if (currentView === 'rocket') resizeRocketCanvas();
+    if (currentView === 'chicken') {
+        chicken.style.transition = 'none';
+        placeChicken(gameActive ? currentStep : 0);
+        void chicken.offsetWidth;
+        chicken.style.transition = '';
+        if (!gameActive) roadViewport.scrollLeft = 0;
+    }
 });
 if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', () => {
         if (currentView === 'rocket') resizeRocketCanvas();
+        if (currentView === 'chicken') {
+            chicken.style.transition = 'none';
+            placeChicken(gameActive ? currentStep : 0);
+            void chicken.offsetWidth;
+            chicken.style.transition = '';
+            if (!gameActive) roadViewport.scrollLeft = 0;
+        }
     });
 }
 
