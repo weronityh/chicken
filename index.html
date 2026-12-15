@@ -4815,7 +4815,6 @@
 
             <div class="lobby-games-grid">
                 <button class="lobby-game-card lobby-game-plinko" id="lobbyGamePlinko" type="button">
-                    <span class="lobby-game-badge new">🎯 НОВИНКА</span>
                     <span class="lobby-game-art">
                         <span class="lobby-game-art-inner"><img src="plinko.webp" alt="Plinko" fetchpriority="high"></span>
                     </span>
@@ -5176,13 +5175,15 @@
                     <div id="firstDepPreview" class="rc-bonus" style="display:none;"></div>
 
                     <div class="rc-chips" id="depositChips">
-                        <button type="button" class="rc-add" data-add="50">+50 <img src="goldstar.webp" alt="⭐"></button>
-                        <button type="button" class="rc-add" data-add="100">+100 <img src="goldstar.webp" alt="⭐"></button>
-                        <button type="button" class="rc-add" data-add="200">+200 <img src="goldstar.webp" alt="⭐"></button>
-                        <button type="button" class="rc-add" data-add="500">+500 <img src="goldstar.webp" alt="⭐"></button>
+                        <button type="button" class="rc-add" data-add="100">100 <img src="goldstar.webp" alt="⭐"></button>
+                        <button type="button" class="rc-add" data-add="200">200 <img src="goldstar.webp" alt="⭐"></button>
+                        <button type="button" class="rc-add" data-add="300">300 <img src="goldstar.webp" alt="⭐"></button>
+                        <button type="button" class="rc-add" data-add="400">400 <img src="goldstar.webp" alt="⭐"></button>
+                        <button type="button" class="rc-add" data-add="500">500 <img src="goldstar.webp" alt="⭐"></button>
                     </div>
 
                     <button class="rc-submit" id="depositSubmitBtn" type="button" onclick="document.getElementById('customDepositInput').blur(); buyStars(document.getElementById('customDepositInput').value)">Оплатить звёздами</button>
+                    <p class="rc-hint">При нажатии кнопки «Оплатить звёздами» вы подтверждаете своё совершение.</p>
                     <p class="rc-hint">Мин. 100 <img src="goldstar.webp" alt="⭐"> • Макс. 500 <img src="goldstar.webp" alt="⭐"> • Мгновенно</p>
                     <p class="rc-hint">🔒 Официальный платёж Telegram Stars</p>
                 </div>
@@ -7444,19 +7445,24 @@ async function buyStars(amount) {
         if (!data.ok || !data.invoiceUrl) { showBanner(data.error || 'Ошибка инвойса', 'lose'); return; }
         const hadFirstDepBonus = firstDepositBonusAvailable;
         const bonusPct = getDepositBonusPct();
-        tg.openInvoice(data.invoiceUrl, async (status) => { 
-            if (status === 'paid') { 
-                if (bonusPct > 0) {
-                    const bonus = Math.floor(amount * bonusPct / 100);
-                    const total = amount + bonus;
-                    showBanner(`+${total} ⭐ (+${bonus} ⭐ бонус ${bonusPct}%)`, 'win');
-                } else {
-                    showBanner(`+${amount} ⭐ зачислено!`, 'win');
-                }
-                await authUser();
-                setTimeout(authUser, 1500);
-            } 
+        tg.MainButton.setText('Оплатить звёздами');
+        tg.MainButton.onClick(() => {
+            tg.openInvoice(data.invoiceUrl, async (status) => { 
+                if (status === 'paid') { 
+                    tg.MainButton.hide();
+                    if (bonusPct > 0) {
+                        const bonus = Math.floor(amount * bonusPct / 100);
+                        const total = amount + bonus;
+                        showBanner(`+${total} ⭐ (+${bonus} ⭐ бонус ${bonusPct}%)`, 'win');
+                    } else {
+                        showBanner(`+${amount} ⭐ зачислено!`, 'win');
+                    }
+                    await authUser();
+                    setTimeout(authUser, 1500);
+                } 
+            });
         });
+        tg.MainButton.show();
     } catch (e) { showBanner('Ошибка оплаты', 'lose'); }
 }
 
@@ -10664,7 +10670,7 @@ document.getElementById('customDepositInput')?.addEventListener('input', updateF
         const btn = document.getElementById('depositSubmitBtn');
         if (input && btn) {
             const amount = Math.floor(Number(input.value) || 0);
-            btn.textContent = 'Оплатить звёздами';
+            btn.textContent = amount > 0 ? `Оплатить ${amount} звёздами` : 'Оплатить звёздами';
         }
     }
 
@@ -10997,9 +11003,7 @@ window.rcFit = rcFit;
     document.querySelectorAll('#depositChips .rc-add').forEach(btn => {
         btn.addEventListener('click', () => {
             const add = parseInt(btn.dataset.add, 10) || 0;
-            let v = Math.floor(Number(dep.value) || 0);
-            v = Math.min(500, Math.max(100, v + add));
-            dep.value = v;
+            dep.value = add;
             rcFit(dep);
             updateDepositSubmitBtn();
             updateFirstDepositPreview();
