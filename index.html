@@ -4780,12 +4780,12 @@
 
         #chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar,
         #chickenScreen #chickenApp[data-view="rocket"] > .header .top-wallet-bar,
-        #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar {
+        #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar,
+        #chickenScreen #chickenApp[data-view="lobby"] > .header .top-wallet-bar {
             pointer-events: auto;
             height: 46px;
             min-height: 46px;
             padding: 0 8px;
-            justify-content: flex-end;
             gap: 4px;
             border-radius: 18px;
             background-color: rgba(5, 14, 12, 0.5);
@@ -4814,7 +4814,21 @@
             object-fit: cover; object-position: center; pointer-events: none; z-index: 0;
             opacity: 0.55; filter: contrast(1.15) saturate(1.1);
         }
-        #chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar { position: relative; }
+        #chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar,
+        #chickenScreen #chickenApp[data-view="rocket"] > .header .top-wallet-bar,
+        #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar { position: relative; justify-content: flex-end; }
+
+        #chickenScreen #chickenApp[data-view="lobby"] > .header .top-wallet-bar {
+            position: relative;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        #chickenScreen #chickenApp[data-view="lobby"] > .header .top-wallet-bar .hdr-glass-img {
+            position: static; width: 34px; height: 34px; flex-shrink: 0;
+            object-fit: cover; object-position: center; pointer-events: auto; z-index: 2;
+            opacity: 1; border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.12);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+        }
 
         @keyframes gameGlassFlow {
             0% { background-position: 0% 0%, 100% 100%, 0 0; }
@@ -4824,20 +4838,23 @@
         @media (prefers-reduced-motion: reduce) {
             #chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar,
             #chickenScreen #chickenApp[data-view="rocket"] > .header .top-wallet-bar,
-            #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar {
+            #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar,
+            #chickenScreen #chickenApp[data-view="lobby"] > .header .top-wallet-bar {
                 animation: none;
             }
         }
 
         #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-brand,
         #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-brand,
-        #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-brand {
+        #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-brand,
+        #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-brand {
             display: none !important;
         }
 
         #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-back-btn,
         #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-back-btn,
-        #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-back-btn {
+        #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-back-btn,
+        #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-back-btn {
             flex: 0 0 auto;
             width: 32px;
             height: 32px;
@@ -4853,7 +4870,8 @@
 
         #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance,
         #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance,
-        #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance {
+        #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance,
+        #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-balance {
             height: 34px;
             padding: 0 9px;
             margin: 0;
@@ -4866,20 +4884,23 @@
 
         #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance .wallet-bal-val,
         #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance .wallet-bal-val,
-        #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance .wallet-bal-val {
+        #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance .wallet-bal-val,
+        #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-balance .wallet-bal-val {
             font-size: 15px;
         }
 
         #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance .bal-star,
         #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance .bal-star,
-        #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance .bal-star {
+        #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance .bal-star,
+        #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-balance .bal-star {
             width: 14px;
             height: 14px;
         }
 
         #chickenScreen #chickenApp[data-view="chicken"] > .header .topup-pill-btn,
         #chickenScreen #chickenApp[data-view="rocket"] > .header .topup-pill-btn,
-        #chickenScreen #chickenApp[data-view="plinko"] > .header .topup-pill-btn {
+        #chickenScreen #chickenApp[data-view="plinko"] > .header .topup-pill-btn,
+        #chickenScreen #chickenApp[data-view="lobby"] > .header .topup-pill-btn {
             height: 34px;
             padding: 0 11px;
             font-size: 12px;
