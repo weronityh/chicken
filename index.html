@@ -4375,17 +4375,17 @@
             display: flex; flex-direction: column;
             overflow: hidden; overscroll-behavior: contain;
             background:
-                radial-gradient(120% 70% at 50% 0%, #1B2136 0%, rgba(27, 33, 54, 0) 60%),
-                linear-gradient(180deg, #151A2B 0%, #101422 100%);
+                radial-gradient(120% 70% at 50% 0%, #143126 0%, rgba(20, 49, 38, 0) 62%),
+                radial-gradient(90% 45% at 50% 100%, rgba(16, 242, 150, 0.08) 0%, rgba(16, 242, 150, 0) 72%),
+                linear-gradient(180deg, #0A1611 0%, #06100B 100%);
             scrollbar-width: none;
             padding-bottom: calc(84px + env(safe-area-inset-bottom));
         }
 
-        #chickenApp[data-view="plinko"] > .header { display: none; }
         .plinko-toolbar {
             flex-shrink: 0; z-index: 10;
             display: flex; align-items: center; justify-content: space-between;
-            padding: calc(10px + env(safe-area-inset-top)) 16px 0;
+            padding: 8px 16px 0;
             background: transparent;
         }
         .plinko-toolbar-left, .plinko-toolbar-right { display: flex; align-items: center; gap: 8px; }
@@ -4398,7 +4398,7 @@
             transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
         }
         .plinko-icon-btn:active { transform: scale(0.92); }
-        .plinko-icon-btn.active { color: #A78BFF; opacity: 1; }
+        .plinko-icon-btn.active { color: #10F296; opacity: 1; }
         .plinko-icon-btn svg { width: 25px; height: 25px; }
 
         .plinko-board-wrap {
@@ -4422,6 +4422,8 @@
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             border-radius: 8px;
             margin: 0 1px;
+            padding: 0 1px;
+            overflow: hidden;
             border: 1.5px solid rgba(9, 13, 25, 0.55);
             box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), inset 0 -4px 10px rgba(0, 0, 0, 0.22), 0 4px 10px rgba(0, 0, 0, 0.25);
             font-size: clamp(9px, 2.5vw, 12px); font-weight: 900; color: #fff; white-space: nowrap;
@@ -4437,7 +4439,7 @@
             60% { transform: scaleY(1.08) scaleX(0.98); }
             100% { transform: scaleY(1) scaleX(1); }
         }
-        .plinko-bucket-value { line-height: 1; }
+        .plinko-bucket-value { display: inline-block; line-height: 1; white-space: nowrap; letter-spacing: -0.2px; }
 
         .plinko-win-pop {
             position: absolute; left: 50%; bottom: 100%;
@@ -4470,11 +4472,11 @@
             width: 100%; margin: 0 auto;
         }
         .plinko-drop-btn {
-            width: 100%; height: clamp(46px, 12vw, 56px); border-radius: 16px; border: none;
-            background: linear-gradient(180deg, #7C6CFF 0%, #6A55F5 100%);
-            color: #fff; font-size: clamp(16px, 4.3vw, 19px); font-weight: 800; letter-spacing: 0.2px;
+            width: 100%; height: clamp(46px, 12vw, 56px); border-radius: 999px; border: none;
+            background: linear-gradient(180deg, #10F296 0%, #05C476 100%);
+            color: #031A10; font-size: clamp(16px, 4.3vw, 19px); font-weight: 800; letter-spacing: 0.2px;
             cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
-            box-shadow: 0 10px 28px rgba(106, 85, 245, 0.38), inset 0 1.5px 0 rgba(255, 255, 255, 0.28);
+            box-shadow: 0 10px 28px rgba(16, 242, 150, 0.32), inset 0 1.5px 0 rgba(255, 255, 255, 0.5);
             transition: transform 0.1s ease, filter 0.12s ease;
         }
         .plinko-drop-btn:active { transform: scale(0.97); filter: brightness(1.08); }
@@ -4482,8 +4484,12 @@
         .plinko-drop-btn svg { width: 22px; height: 22px; }
 
         .plinko-bet-card {
-            padding: 6px 8px 6px 12px; border-radius: 15px;
-            background: #1B2033; border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 6px 8px 6px 16px; border-radius: 999px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.04) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            -webkit-backdrop-filter: blur(22px) saturate(170%);
+            backdrop-filter: blur(22px) saturate(170%);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
             display: flex; align-items: center; justify-content: space-between; gap: 8px;
             min-height: clamp(50px, 13.2vw, 60px);
         }
@@ -4500,19 +4506,25 @@
         .plinko-bet-right { display: flex; gap: 6px; flex-shrink: 0; }
         .plinko-bet-btn {
             width: clamp(40px, 10.4vw, 48px); height: clamp(38px, 9.8vw, 44px);
-            border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.05);
-            background: #262C43; color: #AEB6C9; font-size: 13px; font-weight: 800;
+            border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+            color: #D5DEDA; font-size: 13px; font-weight: 800;
             cursor: pointer; transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
         }
-        .plinko-bet-btn.max { width: clamp(56px, 14.4vw, 68px); color: #fff; font-size: 14px; letter-spacing: 0.3px; }
-        .plinko-bet-btn:active { transform: scale(0.95); background: #2E3550; border-color: rgba(255, 255, 255, 0.14); }
+        .plinko-bet-btn.max { width: clamp(56px, 14.4vw, 68px); color: #EAF3EE; font-size: 14px; letter-spacing: 0.3px; }
+        .plinko-bet-btn:active { transform: scale(0.95); background: rgba(16, 242, 150, 0.16); border-color: rgba(16, 242, 150, 0.5); }
 
         .plinko-options-row {
             display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 8px;
         }
         .plinko-option-card {
-            padding: 4px; border-radius: 14px;
-            background: #1B2033; border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 4px; border-radius: 999px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.04) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            -webkit-backdrop-filter: blur(22px) saturate(170%);
+            backdrop-filter: blur(22px) saturate(170%);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
             display: flex; flex-direction: column; gap: 4px;
             min-height: clamp(50px, 12.8vw, 58px);
         }
@@ -4520,30 +4532,33 @@
         .plinko-mode-switch { display: flex; gap: 4px; flex: 1; }
         .plinko-mode-card { justify-content: center; }
         .plinko-mode-btn {
-            flex: 1; height: 100%; border-radius: 11px; border: 1px solid transparent;
-            background: transparent; color: #929CB3; font-size: 14px; font-weight: 700;
-            cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+            flex: 1; height: 100%; border-radius: 999px; border: 1px solid transparent;
+            background: transparent; color: #9AA8A2; font-size: 14px; font-weight: 700;
+            cursor: pointer; transition: all 0.18s ease; white-space: nowrap;
         }
         .plinko-mode-btn.active {
-            background: linear-gradient(180deg, #7360F2 0%, #6750E8 100%);
-            border-color: rgba(168, 150, 255, 0.75); color: #fff;
-            box-shadow: 0 6px 18px rgba(106, 85, 245, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            background: linear-gradient(180deg, rgba(16, 242, 150, 0.24) 0%, rgba(5, 196, 118, 0.14) 100%);
+            border-color: rgba(16, 242, 150, 0.55); color: #10F296;
+            text-shadow: 0 0 14px rgba(16, 242, 150, 0.4);
+            box-shadow: 0 6px 18px rgba(16, 242, 150, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -6px 12px rgba(16, 242, 150, 0.10);
         }
         .plinko-mode-btn:active { transform: scale(0.97); }
 
         .plinko-rows-card { justify-content: center; }
         .plinko-rows-control { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex: 1; }
         .plinko-rows-btn {
-            width: clamp(38px, 10vw, 46px); height: clamp(40px, 10.4vw, 48px);
-            border-radius: 11px; border: 1px solid transparent;
-            background: #262C43; color: #fff; font-size: 21px; font-weight: 600;
+            width: clamp(38px, 10vw, 46px); height: clamp(38px, 10vw, 46px);
+            border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.16);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+            color: #EAF3EE; font-size: 21px; font-weight: 600;
             cursor: pointer; display: flex; align-items: center; justify-content: center;
             transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
         }
-        .plinko-rows-btn:active { transform: scale(0.92); background: #2E3550; border-color: rgba(255, 255, 255, 0.14); }
+        .plinko-rows-btn:active { transform: scale(0.92); background: rgba(16, 242, 150, 0.16); border-color: rgba(16, 242, 150, 0.5); }
         .plinko-rows-btn:disabled { opacity: 0.35; }
         .plinko-rows-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; min-width: 44px; flex: 1; }
-        .plinko-rows-label { font-size: 10px; font-weight: 600; color: #929CB3; margin-bottom: 2px; }
+        .plinko-rows-label { font-size: 10px; font-weight: 600; color: #8FA79D; margin-bottom: 2px; }
         .plinko-rows-value { font-size: clamp(18px, 5vw, 21px); font-weight: 800; color: #fff; text-align: center; }
 
         .plinko-risk-card {
@@ -4551,20 +4566,21 @@
             padding: 4px; min-height: clamp(50px, 12.8vw, 58px);
         }
         .plinko-risk-btn {
-            height: clamp(40px, 10.4vw, 48px); border-radius: 11px; border: 1px solid transparent;
-            background: transparent; color: #929CB3; font-size: clamp(13px, 3.5vw, 15px); font-weight: 700;
-            cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+            height: clamp(40px, 10.4vw, 48px); border-radius: 999px; border: 1px solid transparent;
+            background: transparent; color: #9AA8A2; font-size: clamp(13px, 3.5vw, 15px); font-weight: 700;
+            cursor: pointer; transition: all 0.18s ease; white-space: nowrap;
         }
         .plinko-risk-btn.active {
-            background: linear-gradient(180deg, #7360F2 0%, #6750E8 100%);
-            border-color: rgba(168, 150, 255, 0.75); color: #fff; font-weight: 800;
-            box-shadow: 0 6px 18px rgba(106, 85, 245, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            background: linear-gradient(180deg, rgba(16, 242, 150, 0.24) 0%, rgba(5, 196, 118, 0.14) 100%);
+            border-color: rgba(16, 242, 150, 0.55); color: #10F296; font-weight: 800;
+            text-shadow: 0 0 14px rgba(16, 242, 150, 0.4);
+            box-shadow: 0 6px 18px rgba(16, 242, 150, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -6px 12px rgba(16, 242, 150, 0.10);
         }
         .plinko-risk-btn.low.active,
         .plinko-risk-btn.medium.active,
         .plinko-risk-btn.high.active {
-            background: linear-gradient(180deg, #7360F2 0%, #6750E8 100%);
-            border-color: rgba(168, 150, 255, 0.75);
+            background: linear-gradient(180deg, rgba(16, 242, 150, 0.24) 0%, rgba(5, 196, 118, 0.14) 100%);
+            border-color: rgba(16, 242, 150, 0.55);
         }
         .plinko-risk-btn:active { transform: scale(0.97); }
 
@@ -4815,7 +4831,7 @@
                 <button class="hdr-balance" type="button" onclick="openCashierTab('deposit')" aria-label="Баланс">
                     <span class="wallet-bal-val">
                         <span id="balanceVal">0</span>
-                        <img class="bal-star" src="goldstar.webp" alt="⭐">
+                        <img class="bal-star" src="goldstar.webp" alt="⭐" onerror="this.onerror=null;this.src='goldstar.png'">
                     </span>
                 </button>
                 <div class="hdr-actions">
@@ -9347,39 +9363,40 @@ let plinkoBucketPositions = [];
 let plinkoBucketMultipliers = [];
 let plinkoDpr = 1;
 
+/* 1:1 с бэкендом (worker.js -> PLINKO_MULTS). Не менять отдельно от бэкенда! */
 const PLINKO_RISK_MULTIPLIERS = {
     low: {
-        8: [5.3, 3.2, 2.0, 1.4, 1.1, 1.4, 2.0, 3.2, 5.3],
-        9: [4.8, 2.9, 1.8, 1.3, 1.1, 1.1, 1.3, 1.8, 2.9, 4.8],
-        10: [4.5, 2.7, 1.7, 1.2, 1.0, 0.9, 1.0, 1.2, 1.7, 2.7, 4.5],
-        11: [4.3, 2.5, 1.6, 1.2, 1.0, 0.9, 0.9, 1.0, 1.2, 1.6, 2.5, 4.3],
+        8:  [5.46, 2.05, 1.07, 0.98, 0.49, 0.98, 1.07, 2.05, 5.46],
+        9:  [5.46, 1.95, 1.56, 0.98, 0.68, 0.68, 0.98, 1.56, 1.95, 5.46],
+        10: [8.68, 2.93, 1.37, 1.07, 0.98, 0.49, 0.98, 1.07, 1.37, 2.93, 8.68],
+        11: [8.19, 2.93, 1.85, 1.27, 0.98, 0.68, 0.68, 0.98, 1.27, 1.85, 2.93, 8.19],
         12: [4.88, 2.93, 1.76, 1.27, 1.07, 0.98, 0.49, 0.98, 1.07, 1.27, 1.76, 2.93, 4.88],
-        13: [4.2, 2.4, 1.5, 1.1, 0.9, 0.8, 0.7, 0.7, 0.8, 0.9, 1.1, 1.5, 2.4, 4.2],
-        14: [4.0, 2.3, 1.4, 1.0, 0.9, 0.8, 0.7, 0.7, 0.7, 0.8, 0.9, 1.0, 1.4, 2.3, 4.0],
-        15: [3.8, 2.2, 1.3, 1.0, 0.8, 0.7, 0.6, 0.6, 0.6, 0.6, 0.7, 0.8, 1.0, 1.3, 2.2, 3.8],
-        16: [3.6, 2.1, 1.2, 0.9, 0.7, 0.6, 0.5, 0.5, 0.4, 0.5, 0.5, 0.6, 0.7, 0.9, 1.2, 2.1, 3.6]
+        13: [7.90, 3.90, 2.93, 1.85, 1.17, 0.88, 0.68, 0.68, 0.88, 1.17, 1.85, 2.93, 3.90, 7.90],
+        14: [6.92, 3.90, 1.85, 1.37, 1.27, 1.07, 0.98, 0.49, 0.98, 1.07, 1.27, 1.37, 1.85, 3.90, 6.92],
+        15: [14.6, 7.80, 2.93, 1.95, 1.46, 1.07, 0.98, 0.68, 0.68, 0.98, 1.07, 1.46, 1.95, 2.93, 7.80, 14.6],
+        16: [15.6, 8.78, 1.95, 1.37, 1.37, 1.17, 1.07, 0.98, 0.49, 0.98, 1.07, 1.17, 1.37, 1.37, 1.95, 8.78, 15.6]
     },
     medium: {
-        8: [12.0, 5.8, 2.8, 1.5, 1.1, 1.5, 2.8, 5.8, 12.0],
-        9: [11.0, 5.2, 2.5, 1.4, 1.0, 1.0, 1.4, 2.5, 5.2, 11.0],
-        10: [10.0, 4.8, 2.3, 1.3, 1.0, 0.9, 1.0, 1.3, 2.3, 4.8, 10.0],
-        11: [9.2, 4.4, 2.1, 1.2, 0.9, 0.8, 0.8, 0.9, 1.2, 2.1, 4.4, 9.2],
-        12: [8.5, 4.1, 1.9, 1.1, 0.9, 0.8, 0.7, 0.8, 0.9, 1.1, 1.9, 4.1, 8.5],
-        13: [7.8, 3.8, 1.8, 1.0, 0.8, 0.7, 0.6, 0.6, 0.7, 0.8, 1.0, 1.8, 3.8, 7.8],
-        14: [7.2, 3.5, 1.7, 0.9, 0.7, 0.6, 0.5, 0.5, 0.5, 0.6, 0.7, 0.9, 1.7, 3.5, 7.2],
-        15: [6.7, 3.2, 1.6, 0.8, 0.6, 0.5, 0.4, 0.4, 0.4, 0.4, 0.5, 0.6, 0.8, 1.6, 3.2, 6.7],
-        16: [6.2, 3.0, 1.5, 0.7, 0.5, 0.4, 0.3, 0.3, 0.3, 0.3, 0.3, 0.4, 0.5, 0.7, 1.5, 3.0, 6.2]
+        8:  [12.7, 2.93, 1.27, 0.68, 0.39, 0.68, 1.27, 2.93, 12.7],
+        9:  [17.6, 3.90, 1.66, 0.88, 0.49, 0.49, 0.88, 1.66, 3.90, 17.6],
+        10: [21.5, 4.88, 1.95, 1.37, 0.59, 0.39, 0.59, 1.37, 1.95, 4.88, 21.5],
+        11: [23.4, 5.85, 2.93, 1.76, 0.68, 0.49, 0.49, 0.68, 1.76, 2.93, 5.85, 23.4],
+        12: [32.2, 10.7, 3.90, 1.95, 1.07, 0.59, 0.29, 0.59, 1.07, 1.95, 3.90, 10.7, 32.2],
+        13: [41.9, 12.7, 5.85, 2.93, 1.27, 0.68, 0.39, 0.39, 0.68, 1.27, 2.93, 5.85, 12.7, 41.9],
+        14: [56.6, 14.6, 6.83, 3.90, 1.85, 0.98, 0.49, 0.20, 0.49, 0.98, 1.85, 3.90, 6.83, 14.6, 56.6],
+        15: [85.8, 17.6, 10.7, 4.88, 2.93, 1.27, 0.49, 0.29, 0.29, 0.49, 1.27, 2.93, 4.88, 10.7, 17.6, 85.8],
+        16: [107,  40.0, 9.75, 4.88, 2.93, 1.46, 0.98, 0.49, 0.29, 0.49, 0.98, 1.46, 2.93, 4.88, 9.75, 40.0, 107]
     },
     high: {
-        8: [29.0, 11.0, 4.5, 1.8, 1.2, 1.8, 4.5, 11.0, 29.0],
-        9: [26.0, 10.0, 4.0, 1.6, 1.1, 1.1, 1.6, 4.0, 10.0, 26.0],
-        10: [23.0, 8.8, 3.5, 1.4, 1.0, 0.8, 1.0, 1.4, 3.5, 8.8, 23.0],
-        11: [20.0, 7.8, 3.1, 1.2, 0.9, 0.7, 0.7, 0.9, 1.2, 3.1, 7.8, 20.0],
-        12: [18.0, 7.0, 2.8, 1.1, 0.8, 0.6, 0.5, 0.6, 0.8, 1.1, 2.8, 7.0, 18.0],
-        13: [16.0, 6.3, 2.5, 1.0, 0.7, 0.5, 0.4, 0.4, 0.5, 0.7, 1.0, 2.5, 6.3, 16.0],
-        14: [14.5, 5.7, 2.2, 0.9, 0.6, 0.4, 0.3, 0.3, 0.3, 0.4, 0.6, 0.9, 2.2, 5.7, 14.5],
-        15: [13.0, 5.1, 2.0, 0.8, 0.5, 0.3, 0.2, 0.2, 0.2, 0.2, 0.3, 0.5, 0.8, 2.0, 5.1, 13.0],
-        16: [12.0, 4.6, 1.8, 0.7, 0.4, 0.2, 0.1, 0.1, 0.1, 0.1, 0.1, 0.2, 0.4, 0.7, 1.8, 4.6, 12.0]
+        8:  [28.3, 3.90, 1.46, 0.29, 0.20, 0.29, 1.46, 3.90, 28.3],
+        9:  [41.9, 6.83, 1.95, 0.59, 0.20, 0.20, 0.59, 1.95, 6.83, 41.9],
+        10: [74.1, 9.75, 2.93, 0.88, 0.29, 0.20, 0.29, 0.88, 2.93, 9.75, 74.1],
+        11: [117,  13.7, 5.07, 1.37, 0.39, 0.20, 0.20, 0.39, 1.37, 5.07, 13.7, 117],
+        12: [166,  23.4, 7.90, 1.95, 0.68, 0.20, 0.20, 0.20, 0.68, 1.95, 7.90, 23.4, 166],
+        13: [254,  36.1, 10.7, 3.90, 0.98, 0.20, 0.20, 0.20, 0.20, 0.98, 3.90, 10.7, 36.1, 254],
+        14: [410,  54.6, 17.6, 4.88, 1.85, 0.29, 0.20, 0.20, 0.20, 0.29, 1.85, 4.88, 17.6, 54.6, 410],
+        15: [605,  80.9, 26.3, 7.80, 2.93, 0.49, 0.20, 0.20, 0.20, 0.20, 0.49, 2.93, 7.80, 26.3, 80.9, 605],
+        16: [975,  127,  25.4, 8.78, 3.90, 1.95, 0.20, 0.20, 0.20, 0.20, 0.20, 1.95, 3.90, 8.78, 25.4, 127, 975]
     }
 };
 
@@ -9493,6 +9510,24 @@ function renderBucketsDOM() {
         div.innerHTML = `<span class="plinko-bucket-value">${formatMultiplier(plinkoBucketMultipliers[i])}</span>`;
         plinkoBucketsEl.appendChild(div);
     });
+    fitPlinkoBucketLabels();
+}
+
+/* Подгоняем шрифт под ширину стакана, чтобы цифры не выпирали */
+function fitPlinkoBucketLabels() {
+    if (!plinkoBucketsEl) return;
+    plinkoBucketsEl.querySelectorAll('.plinko-bucket').forEach(bucket => {
+        const value = bucket.querySelector('.plinko-bucket-value');
+        if (!value) return;
+        const availW = Math.max(8, bucket.clientWidth - 4);
+        const availH = Math.max(8, bucket.clientHeight - 4);
+        let size = Math.min(12, availH);
+        value.style.fontSize = size + 'px';
+        while (size > 5 && value.scrollWidth > availW) {
+            size -= 0.5;
+            value.style.fontSize = size + 'px';
+        }
+    });
 }
 
 function plinkoBucketColors(index) {
@@ -9509,6 +9544,8 @@ function plinkoBucketColors(index) {
 }
 
 function formatMultiplier(m) {
+    if (m >= 100) return String(Math.round(m));
+    if (m >= 10) return m.toFixed(1).replace('.', ',');
     return m.toFixed(2).replace('.', ',');
 }
 
@@ -9618,9 +9655,9 @@ function plinkoAnimationLoop(time) {
                 const alpha = Math.max(0, t.life / t.maxLife) * 0.6 * ((idx + 1) / ball.trail.length);
                 ctx.globalAlpha = alpha;
                 const grad = ctx.createRadialGradient(t.x, t.y, 0, t.x, t.y, 12);
-                grad.addColorStop(0, 'rgba(232, 213, 255, 1)');
-                grad.addColorStop(0.5, 'rgba(138, 107, 255, 0.5)');
-                grad.addColorStop(1, 'rgba(111, 78, 255, 0)');
+                grad.addColorStop(0, 'rgba(200, 255, 230, 1)');
+                grad.addColorStop(0.5, 'rgba(16, 242, 150, 0.5)');
+                grad.addColorStop(1, 'rgba(5, 196, 118, 0)');
                 ctx.fillStyle = grad;
                 ctx.beginPath();
                 ctx.arc(t.x, t.y, 12, 0, Math.PI * 2);
@@ -9632,12 +9669,12 @@ function plinkoAnimationLoop(time) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
         const ballGrad = ctx.createRadialGradient(ball.x - 4, ball.y - 4, 0, ball.x, ball.y, ball.radius);
-        ballGrad.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
-        ballGrad.addColorStop(0.3, '#E8D5FF');
-        ballGrad.addColorStop(0.7, '#8A6BFF');
-        ballGrad.addColorStop(1, '#6F4EFF');
+        ballGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+        ballGrad.addColorStop(0.3, '#C8FFE6');
+        ballGrad.addColorStop(0.7, '#10F296');
+        ballGrad.addColorStop(1, '#05C476');
         ctx.fillStyle = ballGrad;
-        ctx.shadowColor = '#8A6BFF';
+        ctx.shadowColor = '#10F296';
         ctx.shadowBlur = 20;
         ctx.beginPath();
         ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
