@@ -3659,7 +3659,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
                 linear-gradient(180deg, rgba(7, 12, 10, 0.1), transparent 55%, rgba(7, 12, 10, 0.35));
         }
         .rocket-mult {
-            position: absolute; z-index: 4; top: 18px; left: 0; right: 0;
+            position: absolute; z-index: 4; top: 12px; left: 50%;
+            transform: translateX(-50%);
             text-align: center; pointer-events: none;
             font-size: 42px; line-height: 1; font-weight: 900; letter-spacing: -1.6px;
             color: #fff;
@@ -3670,7 +3671,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .rocket-mult.crashed { color: #ff8b84; }
         .rocket-mult.crashed span { color: #ff6b6b; }
         .rocket-state {
-            position: absolute; z-index: 4; top: 66px; left: 0; right: 0;
+            position: absolute; z-index: 4; top: 64px; left: 50%;
+            transform: translateX(-50%);
             text-align: center; pointer-events: none;
             color: #8aa694; font-size: 10.5px; font-weight: 800; letter-spacing: 1.1px; text-transform: uppercase;
         }
@@ -3790,7 +3792,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .rocket-toggle input:checked + .rocket-toggle-track { background: #00E68A; border-color: rgba(0, 230, 138, 0.5); }
         .rocket-toggle input:checked + .rocket-toggle-track i { transform: translateX(20px); background: #fff; }
 
-        /* Countdown timer */
         .rocket-countdown {
             position: absolute;
             top: 50%; left: 50%;
@@ -8840,13 +8841,26 @@ function drawRocketPlane(ctx, x, y, angle) {
     ctx.rotate(angle);
     ctx.shadowColor = 'rgba(0, 230, 138, 0.7)';
     ctx.shadowBlur = 18;
+    let drawW = 115;
+    let drawH = drawW;
     if (planeImg.complete && planeImg.naturalWidth > 0) {
-        const drawW = 115;
-        const drawH = drawW * (planeImg.naturalHeight / planeImg.naturalWidth);
+        drawW = 115;
+        drawH = drawW * (planeImg.naturalHeight / planeImg.naturalWidth);
         ctx.drawImage(planeImg, -drawW / 2, -drawH / 2, drawW, drawH);
     } else {
         drawRocketPlaneVector(ctx, 0, 0, 0);
     }
+    // Надпись X на ракетке
+    ctx.save();
+    ctx.translate(0, -drawH * 0.05);
+    ctx.font = 'bold 26px Montserrat, Luckiest Guy, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+    ctx.shadowBlur = 6;
+    ctx.fillText('X', 0, 0);
+    ctx.restore();
     ctx.restore();
 }
 
