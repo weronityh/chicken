@@ -5183,7 +5183,7 @@
                     </div>
 
                     <button class="rc-submit" id="depositSubmitBtn" type="button" onclick="document.getElementById('customDepositInput').blur(); buyStars(document.getElementById('customDepositInput').value)">Оплатить звёздами</button>
-                    <p class="rc-hint">При нажатии кнопки «Оплатить звёздами» вы подтверждаете своё совершение.</p>
+                    <p class="rc-hint">При нажатии кнопки «Оплатить звёздами» вы подтверждаете своё совершеннолетие.</p>
                     <p class="rc-hint">Мин. 100 <img src="goldstar.webp" alt="⭐"> • Макс. 500 <img src="goldstar.webp" alt="⭐"> • Мгновенно</p>
                     <p class="rc-hint">🔒 Официальный платёж Telegram Stars</p>
                 </div>
@@ -7445,24 +7445,19 @@ async function buyStars(amount) {
         if (!data.ok || !data.invoiceUrl) { showBanner(data.error || 'Ошибка инвойса', 'lose'); return; }
         const hadFirstDepBonus = firstDepositBonusAvailable;
         const bonusPct = getDepositBonusPct();
-        tg.MainButton.setText('Оплатить звёздами');
-        tg.MainButton.onClick(() => {
-            tg.openInvoice(data.invoiceUrl, async (status) => { 
-                if (status === 'paid') { 
-                    tg.MainButton.hide();
-                    if (bonusPct > 0) {
-                        const bonus = Math.floor(amount * bonusPct / 100);
-                        const total = amount + bonus;
-                        showBanner(`+${total} ⭐ (+${bonus} ⭐ бонус ${bonusPct}%)`, 'win');
-                    } else {
-                        showBanner(`+${amount} ⭐ зачислено!`, 'win');
-                    }
-                    await authUser();
-                    setTimeout(authUser, 1500);
-                } 
-            });
+        tg.openInvoice(data.invoiceUrl, async (status) => { 
+            if (status === 'paid') { 
+                if (bonusPct > 0) {
+                    const bonus = Math.floor(amount * bonusPct / 100);
+                    const total = amount + bonus;
+                    showBanner(`+${total} ⭐ (+${bonus} ⭐ бонус ${bonusPct}%)`, 'win');
+                } else {
+                    showBanner(`+${amount} ⭐ зачислено!`, 'win');
+                }
+                await authUser();
+                setTimeout(authUser, 1500);
+            } 
         });
-        tg.MainButton.show();
     } catch (e) { showBanner('Ошибка оплаты', 'lose'); }
 }
 
