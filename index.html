@@ -27,7 +27,9 @@
             --blue: #00E68A;
             --blue-bright: #10F296;
             --blue-light: #34D399;
-            --green: #00E68A;
+            --green: #10B981;
+--green-light: #34D399;
+--green-bright: #059669;
             --gold: #F59E0B;
             --red: #EF4444;
             --text: #FFFFFF;
@@ -798,39 +800,40 @@
             100% { opacity: 0; transform: translateX(-50%) scale(1.25); }
         }
 
-        /* перья и дымок при попадании в ловушку (только transform/opacity) */
-        .trap-fx-layer { position: absolute; inset: 0; z-index: 38; pointer-events: none; overflow: hidden; }
-        .trap-fx-layer > i { position: absolute; display: block; opacity: 0; will-change: transform, opacity; }
-        .feather {
-            width: 6px; height: 13px; border-radius: 80% 20% 80% 20%;
-            animation: featherFly 1.05s cubic-bezier(0.2, 0.7, 0.35, 1) forwards;
-        }
-        @keyframes featherFly {
-            0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg) scale(0.6); }
-            10% { opacity: 1; }
-            45% { opacity: 1; transform: translate3d(calc(var(--dx) * 0.7), var(--dy), 0) rotate(calc(var(--rot) * 0.5)) scale(1); }
-            100% { opacity: 0; transform: translate3d(var(--dx), calc(var(--dy) + 55px), 0) rotate(var(--rot)) scale(0.9); }
-        }
-        .smoke {
-            width: 30px; height: 30px; border-radius: 50%; margin: -15px 0 0 -15px;
-            background: radial-gradient(circle, rgba(200, 195, 210, 0.75) 0%, rgba(120, 112, 135, 0.4) 55%, transparent 72%);
-            animation: smokePuff 1.1s ease-out forwards;
-        }
-        @keyframes smokePuff {
-            0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.4); }
-            18% { opacity: 0.6; }
-            100% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) scale(2.1); }
-        }
-        .chicken-actor.spawning .chicken-body { animation: chickenSpawn 0.46s cubic-bezier(0.2, 1.35, 0.4, 1); }
-        @keyframes chickenSpawn {
-            0% { transform: scale(0.25) translateY(16px); opacity: 0; }
-            58% { transform: scale(1.09) translateY(-5px); opacity: 1; }
-            100% { transform: scale(1) translateY(0); opacity: 1; }
-        }
-        @keyframes idleBob {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-4px); }
-        }
+/* перья и дымок при попадании в ловушку (только transform/opacity) */
+.trap-fx-layer { position: absolute; inset: 0; z-index: 38; pointer-events: none; overflow: hidden; }
+.trap-fx-layer > i { position: absolute; display: block; opacity: 0; will-change: transform, opacity; }
+.feather {
+width: 6px; height: 13px; border-radius: 80% 20% 80% 20%;
+animation: featherFly 1.05s cubic-bezier(0.2, 0.7, 0.35, 1) forwards;
+background: #fbbf24;
+}
+@keyframes featherFly {
+0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg) scale(0.6); }
+10% { opacity: 1; }
+45% { opacity: 1; transform: translate3d(calc(var(--dx) * 0.7), var(--dy), 0) rotate(calc(var(--rot) * 0.5)) scale(1); }
+100% { opacity: 0; transform: translate3d(var(--dx), calc(var(--dy) + 55px), 0) rotate(var(--rot)) scale(0.9); }
+}
+.smoke {
+width: 30px; height: 30px; border-radius: 50%; margin: -15px 0 0 -15px;
+background: radial-gradient(circle, rgba(16, 185, 129, 0.75) 0%, rgba(5, 154, 105, 0.4) 55%, transparent 72%);
+animation: smokePuff 1.1s ease-out forwards;
+}
+@keyframes smokePuff {
+0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.4); }
+18% { opacity: 0.6; }
+100% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) scale(2.1); }
+}
+.chicken-actor.spawning .chicken-body { animation: chickenSpawn 0.46s cubic-bezier(0.2, 1.35, 0.4, 1); }
+@keyframes chickenSpawn {
+0% { transform: scale(0.25) translateY(16px); opacity: 0; }
+58% { transform: scale(1.09) translateY(-5px); opacity: 1; }
+100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+@keyframes idleBob {
+0%, 100% { transform: translateY(0); }
+50% { transform: translateY(-4px); }
+}
         @keyframes runScamper {
             0% { transform: translateY(0) rotate(-7deg) scale(1.02, 0.97); }
             100% { transform: translateY(-12px) rotate(6deg) scale(0.98, 1.03); }
@@ -2385,40 +2388,42 @@
             .cri-card { padding: 17px 18px 13px; }
         }
 
-        /* =====================================================================
-           ПОЛЕ 1в1 КАК НА ЭТАЛОНЕ (v137)
-           Все размеры считаются от ширины полосы: --u = 1% ширины полосы.
-           Подкрутить масштаб всего поля = поменять только --lane-w ниже.
-           ===================================================================== */
-        .road-track {
-            --lane-w: clamp(118px, 36.7vw, 176px);
-            --u: calc(var(--lane-w) / 100);
-            --start-w: calc(var(--u) * 101.5);
-            --chicken-w: calc(var(--u) * 88);
-            --floor-h: calc(var(--u) * 19);
-            --arch-w: calc(var(--u) * 60);
-            --arch-ring: calc(var(--u) * 2.6);
-            --arch-band: calc(var(--u) * 2.8);
-            background: #3f4468;
-            padding-bottom: var(--floor-h);
-        }
+/* =====================================================================
+   ПОЛЕ 1в1 КАК НА ЭТАЛОНЕ (v137) — ЗЕЛЕНЫЙ СТИЛЬ
+   Все размеры считаются от ширины полосы: --u = 1% ширины полосы.
+   Подкрутить масштаб всего поля = поменять только --lane-w ниже.
+   ===================================================================== */
+.road-track {
+--lane-w: clamp(118px, 36.7vw, 176px);
+--u: calc(var(--lane-w) / 100);
+--start-w: calc(var(--u) * 101.5);
+--chicken-w: calc(var(--u) * 88);
+--floor-h: calc(var(--u) * 19);
+--arch-w: calc(var(--u) * 60);
+--arch-ring: calc(var(--u) * 2.6);
+--arch-band: calc(var(--u) * 2.8);
+--green-accent: #10B981;
+--green-accent-soft: rgba(16, 185, 129, 0.16);
+background: #05100d;
+padding-bottom: var(--floor-h);
+}
 
-        /* ---- пол: тёмная линия сверху и снизу, плитки чередуются по полосам ---- */
-        .road-track::after {
-            height: var(--floor-h);
-            background:
-                linear-gradient(180deg, #1b1e2f 0, #1b1e2f calc(var(--u) * 2.4), transparent calc(var(--u) * 2.4)),
-                linear-gradient(0deg, #171a29 0, #171a29 calc(var(--u) * 1.6), transparent calc(var(--u) * 1.6)),
-                linear-gradient(90deg, #383c59 0, #383c59 var(--start-w), transparent var(--start-w)),
-                repeating-linear-gradient(90deg, #2e3248 0, #2e3248 var(--lane-w), #383c59 var(--lane-w), #383c59 calc(var(--lane-w) * 2));
-            background-position: 0 0, 0 0, 0 0, var(--start-w) 0;
-        }
+/* ---- пол: тёмная линия сверху и снизу, плитки чередуются по полосам ---- */
+.road-track::after {
+height: var(--floor-h);
+background:
+    linear-gradient(180deg, #0a0f0d 0, #0a0f0d calc(var(--u) * 2.4), transparent calc(var(--u) * 2.4)),
+    linear-gradient(0deg, #070a08 0, #070a08 calc(var(--u) * 1.6), transparent calc(var(--u) * 1.6)),
+    linear-gradient(90deg, #0f1511 0, #0f1511 var(--start-w), transparent var(--start-w)),
+    repeating-linear-gradient(90deg, #0a0f10 0, #0a0f10 var(--lane-w), #0f1511 var(--lane-w), #0f1511 calc(var(--lane-w) * 2));
+background-position: 0 0, 0 0, 0 0, var(--start-w) 0;
+}
 
-        /* ---- старт: тёмнее полос, без шва-тени ---- */
-        .start-zone {
-            background: #2d314d;
-            box-shadow: none;
-        }
+/* ---- старт: тёмнее полос, без шва-тени ---- */
+.start-zone {
+background: #0a0f0d;
+box-shadow: none;
+}
         /* кирпич в старте (уходит за верхний край) */
         .start-zone::after {
             content: ''; display: block; position: absolute; pointer-events: none; z-index: 0;
@@ -2437,74 +2442,76 @@
             box-shadow: inset 0 0 0 var(--arch-band) #232742;
         }
 
-        /* ---- полосы ---- */
-        .lane {
-            border-right: none;
-            background:
-                repeating-linear-gradient(180deg,
-                    #a9aed8 0, #a9aed8 calc(var(--u) * 11.4),
-                    transparent calc(var(--u) * 11.4), transparent calc(var(--u) * 22.7))
-                    right 0 top calc(var(--u) * 5.6) / calc(var(--u) * 2.6) 100% no-repeat,
-                linear-gradient(180deg, #40456a 0%, #3e4367 100%);
-        }
-        /* кирпичи: на нечётных полосах снизу-слева, на чётных сверху-слева */
-        .lane .road-brick {
-            display: none; opacity: 1;
-            width: calc(var(--u) * 32); height: calc(var(--u) * 19.5);
-            border-radius: calc(var(--u) * 5);
-            background: rgba(12, 14, 40, 0.17);
-        }
-        .lane:nth-child(odd) .rb-3 { display: block; left: 14%; right: auto; top: auto; bottom: 26.4%; }
-        .lane:nth-child(even) .rb-1 { display: block; left: 14%; right: auto; top: 4.4%; bottom: auto; }
+/* ---- полосы ---- */
+.lane {
+border-right: none;
+background:
+    repeating-linear-gradient(180deg,
+        #0a0f10 0, #0a0f10 calc(var(--u) * 11.4),
+        transparent calc(var(--u) * 11.4), transparent calc(var(--u) * 22.7))
+        right 0 top calc(var(--u) * 5.6) / calc(var(--u) * 2.6) 100% no-repeat,
+    linear-gradient(180deg, #050a08 0%, #070f0c 100%);
+}
+/* кирпичи: на нечётных полосах снизу-слева, на чётных сверху-слева */
+.lane .road-brick {
+display: none; opacity: 1;
+width: calc(var(--u) * 32); height: calc(var(--u) * 19.5);
+border-radius: calc(var(--u) * 5);
+background: rgba(5, 10, 8, 0.17);
+}
+.lane:nth-child(odd) .rb-3 { display: block; left: 14%; right: auto; top: auto; bottom: 26.4%; }
+.lane:nth-child(even) .rb-1 { display: block; left: 14%; right: auto; top: 4.4%; bottom: auto; }
 
-        /* ---- жетоны: приглушённые, текст лавандовый с синей тенью ---- */
-        .mult-pill {
-            top: 37.5%;
-            width: calc(var(--u) * 72.7); height: calc(var(--u) * 72.7);
-            box-shadow: 0 0 0 calc(var(--u) * 3.6) rgba(18, 22, 52, 0.22);
-        }
-        .pill-face.front { filter: saturate(0.95) brightness(0.9); }
-        .pill-face.front::before {
-            content: ''; position: absolute; inset: 0; border-radius: 50%;
-            background: rgba(14, 20, 66, 0.22); z-index: 1; pointer-events: none;
-        }
-        .mult-val { font-size: calc(var(--u) * 16.6); }
-        .pill-face.front .mult-val {
-            color: #c9cde8;
-            text-shadow: calc(var(--u) * 1.1) calc(var(--u) * 1.1) 0 #4b53a4;
-        }
+/* ---- жетоны: зеленый стиль ---- */
+.mult-pill {
+top: 37.5%;
+width: calc(var(--u) * 72.7); height: calc(var(--u) * 72.7);
+border-radius: 50%;
+box-shadow: 0 0 0 calc(var(--u) * 3.6) rgba(5, 10, 8, 0.22);
+background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+}
+.pill-face.front { filter: saturate(0.95) brightness(0.9); }
+.pill-face.front::before {
+content: ''; position: absolute; inset: 0; border-radius: 50%;
+background: rgba(5, 10, 8, 0.22); z-index: 1; pointer-events: none;
+}
+.mult-val { font-size: calc(var(--u) * 16.6); font-family: 'Montserrat', sans-serif; font-weight: 900; color: #ffffff; text-shadow: calc(var(--u) * 1.1) calc(var(--u) * 1.1) 0 #0f2520; }
+.pill-face.front .mult-val {
+color: #c9cde8;
+text-shadow: calc(var(--u) * 1.1) calc(var(--u) * 1.1) 0 #1a2430;
+}
 
-        /* ---- решётка: двойная арка, палки разной высоты, широкая плита ---- */
-        .manhole {
-            bottom: 0;
-            width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
-            border: calc(var(--u) * 3) solid #343a66; border-bottom: none;
-            border-radius: 999px 999px 0 0;
-            background: #1b1e33;
-            box-shadow: inset 0 0 0 calc(var(--u) * 1.2) #272c4f;
-            padding: 0 0 calc(var(--u) * 4.9);
-            justify-content: center; align-items: flex-end;
-            gap: calc(var(--u) * 1.8);
-        }
-        .manhole::after {
-            width: calc(var(--u) * 70.7); height: calc(var(--u) * 4.9);
-            border-radius: calc(var(--u) * 2.5) calc(var(--u) * 2.5) 0 0;
-            background: #5a6299;
-            box-shadow: inset 0 calc(var(--u) * 0.8) 0 rgba(255, 255, 255, 0.07);
-        }
-        .grate-bar {
-            width: calc(var(--u) * 4.7); flex: 0 0 auto;
-            border-radius: 999px 999px 0 0;
-            background: #12142a;
-        }
-        .grate-bar:nth-child(1), .grate-bar:nth-child(7) { height: calc(var(--u) * 20.2); }
-        .grate-bar:nth-child(2), .grate-bar:nth-child(6) { height: calc(var(--u) * 26.7); }
-        .grate-bar:nth-child(3), .grate-bar:nth-child(5) { height: calc(var(--u) * 31.9); }
-        .grate-bar:nth-child(4) { height: calc(var(--u) * 33.7); }
-        .lane.pit-open::before {
-            bottom: 0;
-            width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
-        }
+/* ---- решётка: двойная арка, палки разной высоты, широкая плита ---- */
+.manhole {
+bottom: 0;
+width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
+border: calc(var(--u) * 3) solid #0f1511; border-bottom: none;
+border-radius: 999px 999px 0 0;
+background: #0a0f10;
+box-shadow: inset 0 0 0 calc(var(--u) * 1.2) #1a2028;
+padding: 0 0 calc(var(--u) * 4.9);
+justify-content: center; align-items: flex-end;
+gap: calc(var(--u) * 1.8);
+}
+.manhole::after {
+width: calc(var(--u) * 70.7); height: calc(var(--u) * 4.9);
+border-radius: calc(var(--u) * 2.5) calc(var(--u) * 2.5) 0 0;
+background: #3b4265;
+box-shadow: inset 0 calc(var(--u) * 0.8) 0 rgba(255, 255, 255, 0.07);
+}
+.grate-bar {
+width: calc(var(--u) * 4.7); flex: 0 0 auto;
+border-radius: 999px 999px 0 0;
+background: #070a08;
+}
+.grate-bar:nth-child(1), .grate-bar:nth-child(7) { height: calc(var(--u) * 20.2); }
+.grate-bar:nth-child(2), .grate-bar:nth-child(6) { height: calc(var(--u) * 26.7); }
+.grate-bar:nth-child(3), .grate-bar:nth-child(5) { height: calc(var(--u) * 31.9); }
+.grate-bar:nth-child(4) { height: calc(var(--u) * 33.7); }
+.lane.pit-open::before {
+bottom: 0;
+width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
+}
 
         /* ---- курица: меньше, стоит на полу; на старте левый край режется аркой ---- */
         .chicken-actor {
@@ -4810,13 +4817,13 @@
         #chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar .hdr-glass-img,
         #chickenScreen #chickenApp[data-view="rocket"] > .header .top-wallet-bar .hdr-glass-img,
         #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar .hdr-glass-img {
-            position: absolute; inset: 0; width: 100%; height: 100%;
-            object-fit: cover; object-position: center; pointer-events: none; z-index: 0;
-            opacity: 0.55; filter: contrast(1.15) saturate(1.1);
+            position: static; flex: 1 1 auto; height: 34px; flex-shrink: 0;
+            object-fit: cover; object-position: center; pointer-events: auto; z-index: 2;
+            opacity: 1; border-radius: 10px;
         }
         #chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar,
         #chickenScreen #chickenApp[data-view="rocket"] > .header .top-wallet-bar,
-        #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar { position: relative; justify-content: flex-end; }
+        #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar { position: relative; display: flex; align-items: center; gap: 8px; }
 
         #chickenScreen #chickenApp[data-view="lobby"] > .header .top-wallet-bar {
             position: relative;
