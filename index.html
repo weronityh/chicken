@@ -4734,49 +4734,88 @@
         }
 
         /* ============================================================
-           GAME HEADER BANNER — только Chicken Road / Rocket / Plinko
+           GAME HEADER — liquid glass (только Chicken Road / Rocket / Plinko)
            ============================================================ */
+        #chickenScreen #chickenApp[data-view="chicken"],
+        #chickenScreen #chickenApp[data-view="rocket"],
+        #chickenScreen #chickenApp[data-view="plinko"] {
+            --game-header-clearance: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px) + 58px);
+        }
+
         #chickenScreen #chickenApp[data-view="chicken"] > .header,
         #chickenScreen #chickenApp[data-view="rocket"] > .header,
         #chickenScreen #chickenApp[data-view="plinko"] > .header {
-            --game-header-h: clamp(56px, 9.7vw, 120px);
-            position: relative;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
             z-index: 40;
             padding:
-                calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px))
-                0 0;
-            background-color: #0A0F0D;
-            background-position: left center;
-            background-size: cover;
-            background-repeat: no-repeat;
-            background-origin: content-box;
-            background-clip: border-box;
+                calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px) + 8px)
+                10px 0;
+            background: transparent;
+            pointer-events: none;
         }
 
         #chickenScreen #chickenApp[data-view="chicken"] > .header {
-            background-color: #1C222E;
-            background-image: url("chika.webp");
+            --glass-a: rgba(62, 47, 128, 0.58);
+            --glass-b: rgba(18, 22, 48, 0.56);
+            --glass-edge: rgba(167, 139, 250, 0.45);
+            --glass-glow: rgba(139, 92, 246, 0.30);
         }
         #chickenScreen #chickenApp[data-view="rocket"] > .header {
-            background-color: #081518;
-            background-image: url("raketkaopa.webp");
+            --glass-a: rgba(7, 62, 47, 0.62);
+            --glass-b: rgba(4, 17, 20, 0.58);
+            --glass-edge: rgba(52, 211, 153, 0.38);
+            --glass-glow: rgba(16, 242, 150, 0.24);
         }
         #chickenScreen #chickenApp[data-view="plinko"] > .header {
-            background-color: #05160E;
-            background-image: url("banervnovou.webp");
+            --glass-a: rgba(6, 50, 32, 0.62);
+            --glass-b: rgba(3, 14, 10, 0.58);
+            --glass-edge: rgba(16, 242, 150, 0.36);
+            --glass-glow: rgba(16, 242, 150, 0.20);
         }
 
         #chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar,
         #chickenScreen #chickenApp[data-view="rocket"] > .header .top-wallet-bar,
         #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar {
-            height: var(--game-header-h);
-            min-height: var(--game-header-h);
-            padding: 0 8px 0 0;
+            pointer-events: auto;
+            height: 46px;
+            min-height: 46px;
+            padding: 0 8px;
             justify-content: flex-end;
             gap: 4px;
-            background: transparent;
-            border: none;
-            box-shadow: none;
+            border-radius: 18px;
+            background-color: rgba(5, 14, 12, 0.5);
+            background-image:
+                radial-gradient(120% 180% at 10% 0%, rgba(255, 255, 255, 0.24), transparent 46%),
+                radial-gradient(95% 140% at 92% 110%, var(--glass-glow), transparent 60%),
+                linear-gradient(135deg, var(--glass-a), var(--glass-b));
+            background-size: 160% 170%, 160% 170%, 100% 100%;
+            background-position: 0% 0%, 100% 100%, 0 0;
+            background-repeat: no-repeat;
+            border: 1px solid var(--glass-edge);
+            box-shadow:
+                0 12px 32px rgba(0, 0, 0, 0.42),
+                0 2px 10px rgba(0, 0, 0, 0.25),
+                inset 0 1px 0 rgba(255, 255, 255, 0.34),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+            -webkit-backdrop-filter: blur(18px) saturate(150%);
+            backdrop-filter: blur(18px) saturate(150%);
+            animation: gameGlassFlow 9s ease-in-out infinite alternate;
+        }
+
+        @keyframes gameGlassFlow {
+            0% { background-position: 0% 0%, 100% 100%, 0 0; }
+            100% { background-position: 100% 35%, 0% 65%, 0 0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar,
+            #chickenScreen #chickenApp[data-view="rocket"] > .header .top-wallet-bar,
+            #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar {
+                animation: none;
+            }
         }
 
         #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-brand,
@@ -4794,19 +4833,24 @@
             padding: 0;
             margin: 0;
             border-radius: 50%;
-            background: rgba(4, 24, 16, 0.45);
-            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.24);
             color: #fff;
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
         }
 
         #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance,
         #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance,
         #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance {
             height: 34px;
-            padding: 0 8px;
+            padding: 0 9px;
             margin: 0;
-            background: rgba(10, 22, 17, 0.92);
-            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(5, 18, 14, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 12px rgba(0, 0, 0, 0.22);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
         }
 
         #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance .wallet-bal-val,
@@ -4830,11 +4874,25 @@
             font-size: 12px;
         }
 
+        /* Чтобы верхние элементы игр не прятались под стеклянной шапкой */
+        #chickenScreen #chickenApp[data-view="rocket"] .rocket-mult {
+            top: calc(var(--game-header-clearance) + 4px);
+        }
+        #chickenScreen #chickenApp[data-view="rocket"] .rocket-state {
+            top: calc(var(--game-header-clearance) + 52px);
+        }
+        #chickenScreen #chickenApp[data-view="plinko"] .plinko-toolbar {
+            padding-top: var(--game-header-clearance);
+        }
+        #chickenScreen #chickenApp[data-view="chicken"] .live-win-pill {
+            top: calc(var(--game-header-clearance) + 4px);
+        }
+
         @media (max-width: 350px) {
             #chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar,
             #chickenScreen #chickenApp[data-view="rocket"] > .header .top-wallet-bar,
             #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar {
-                padding-right: 6px;
+                padding: 0 6px;
                 gap: 3px;
             }
             #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-back-btn,
@@ -8761,14 +8819,7 @@ function rocketSmooth01(v) {
 
 const ROCKET_PATH_KEYS = [
     { p: 0.00, x: 0.10, y: 0.76 },
-    { p: 0.12, x: 0.19, y: 0.58 },
-    { p: 0.24, x: 0.29, y: 0.68 },
-    { p: 0.38, x: 0.40, y: 0.43 },
-    { p: 0.51, x: 0.52, y: 0.55 },
-    { p: 0.64, x: 0.64, y: 0.28 },
-    { p: 0.77, x: 0.76, y: 0.37 },
-    { p: 0.90, x: 0.85, y: 0.17 },
-    { p: 1.00, x: 0.90, y: 0.10 }
+    { p: 1.00, x: 0.90, y: 0.16 }
 ];
 
 function rocketPathSample(p) {
@@ -8794,11 +8845,10 @@ function rocketFlightPose(progress, timeSec, w, h) {
     let angle = Math.atan2(dy, dx);
     if (!Number.isFinite(angle)) angle = 0;
 
-    // Плавное покачивание + вращение на второй половине полёта.
-    angle += Math.sin(timeSec * 3.2) * 0.075 * (0.55 + p * 0.9);
-    angle += Math.sin(timeSec * 6.1 + 0.7) * 0.04 * (0.55 + p * 0.9);
+    // Ровный полёт + лёгкое покачивание и один оборот на второй половине.
+    angle += Math.sin(timeSec * 2.6) * 0.06 * (0.6 + p * 0.7);
+    angle += Math.sin(timeSec * 5.2 + 0.7) * 0.03 * (0.6 + p * 0.7);
     if (p > 0.58) angle += rocketSmooth01((p - 0.58) / 0.20) * Math.PI * 2;
-    if (p > 0.84) angle += rocketSmooth01((p - 0.84) / 0.16) * Math.PI * 2;
 
     return { x: cur.x * w, y: cur.y * h, angle, progress: p };
 }
