@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>ChickPlay ⭐</title>
-    <link rel="preload" as="image" href="chickplay.png">
-    <link rel="preload" as="image" href="goldstar.png">
-    <link rel="preload" as="image" href="Chickenplaykyrica.jpeg">
-    <link rel="preload" as="image" href="RocketChikPlay.jpeg">
-    <link rel="preload" as="image" href="sport.jpeg">
-    <link rel="preload" as="image" href="25proczel.jpeg">
+    <link rel="preload" as="image" href="chickplay.webp">
+    <link rel="preload" as="image" href="goldstar.webp">
+    <link rel="preload" as="image" href="Chickenplaykyrica.webp">
+    <link rel="preload" as="image" href="RocketChikPlay.webp">
+    <link rel="preload" as="image" href="sport.webp">
+    <link rel="preload" as="image" href="25proczel.webp">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
@@ -4559,23 +4559,6 @@
         .plinko-trail { position: absolute; border-radius: 50%; pointer-events: none; z-index: 5; will-change: transform, opacity; }
         .plinko-pin-flash { position: absolute; border-radius: 50%; pointer-events: none; z-index: 7; will-change: transform, opacity; }
 
-        /* Lobby Plinko card specific */
-        .lobby-game-plinko {
-            grid-column: 1 / -1; height: 112px; aspect-ratio: auto;
-        }
-        .lobby-game-plinko .lobby-game-art-inner {
-            display: flex; align-items: center; justify-content: space-between; padding: 0 18px;
-        }
-        .lobby-game-plinko .lobby-game-copy { bottom: 16px; left: 18px; right: 18px; }
-        .lobby-game-plinko .lobby-game-name { font-size: 21px; }
-        .lobby-game-plinko .lobby-game-sub { font-size: 12px; }
-
-        .lobby-plinko-icon {
-            width: 72px; height: 72px; flex-shrink: 0;
-            display: flex; align-items: center; justify-content: center;
-        }
-        .lobby-plinko-icon svg { width: 72px; height: 72px; display: block; }
-
         .lobby-game-badge.new { background: linear-gradient(135deg, #8A6BFF, #6F4EFF); border-color: rgba(138, 107, 255, 0.5); color: #fff; }
 
         /* sport page */
@@ -4710,7 +4693,7 @@
 <body>
 <div id="appLoader" class="app-loader">
     <div class="app-loader-glow"></div>
-    <img class="app-loader-logo" src="chickplay.png" alt="ChickPlay">
+    <img class="app-loader-logo" src="chickplay.webp" alt="ChickPlay">
     <div class="app-loader-bar"><i></i></div>
 </div>
 <!-- ================= CHICKEN ROAD ================= -->
@@ -4796,7 +4779,7 @@
         <header class="header">
             <div class="top-wallet-bar" id="topWalletBar">
                 <div class="hdr-brand" id="hdrBrand">
-                    <img class="hdr-brand-img" src="chickplay.png" alt="ChickPlay">
+                    <img class="hdr-brand-img" src="chickplay.webp" alt="ChickPlay">
                 </div>
                 <button class="hdr-back-btn" id="hdrBackBtn" type="button" aria-label="Назад в лобби" style="display:none;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
@@ -4804,7 +4787,7 @@
                 <button class="hdr-balance" type="button" onclick="openCashierTab('deposit')" aria-label="Баланс">
                     <span class="wallet-bal-val">
                         <span id="balanceVal">0</span>
-                        <img class="bal-star" src="goldstar.png" alt="⭐">
+                        <img class="bal-star" src="goldstar.webp" alt="⭐">
                     </span>
                 </button>
                 <div class="hdr-actions">
@@ -4817,11 +4800,11 @@
             <div class="lobby-hero" id="lobbyHeroBanner">
                 <div class="lobby-hero-glow" aria-hidden="true"></div>
                 <div class="lobby-hero-copy">
-                    <div class="lobby-hero-title" id="lobbyHeroTitle"><span class="gold-gradient">БОНУС +25%</span><span class="second-line">к первому депозиту <img class="inline-star" src="goldstar.png" alt="⭐"></span></div>
-                    <div class="lobby-hero-sub" id="lobbyHeroSub">Пополни от 100 <img class="inline-star" src="goldstar.png" alt="⭐"> и забери больше шансов на занос</div>
+                    <div class="lobby-hero-title" id="lobbyHeroTitle"><span class="gold-gradient">БОНУС +25%</span><span class="second-line">к первому депозиту <img class="inline-star" src="goldstar.webp" alt="⭐"></span></div>
+                    <div class="lobby-hero-sub" id="lobbyHeroSub">Пополни от 100 <img class="inline-star" src="goldstar.webp" alt="⭐"> и забери больше шансов на занос</div>
                 </div>
                 <button class="lobby-hero-btn" id="lobbyHeroBtn" type="button" data-action="deposit">Пополнить →</button>
-                <div class="lobby-hero-image" aria-label="Бонус фон"><img src="25proczel.jpeg" alt=""></div>
+                <div class="lobby-hero-image" aria-label="Бонус фон"><img src="25proczel.webp" alt=""></div>
             </div>
 
             <div class="lobby-section-head">
@@ -4832,86 +4815,22 @@
             <div class="lobby-games-grid">
                 <button class="lobby-game-card lobby-game-chicken" id="lobbyGameChicken" type="button">
                     <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner"><img src="Chickenplaykyrica.jpeg" alt="Chicken Road" fetchpriority="high"></span>
+                        <span class="lobby-game-art-inner"><img src="Chickenplaykyrica.webp" alt="Chicken Road" fetchpriority="high"></span>
                     </span>
                 </button>
                 <button class="lobby-game-card lobby-game-rocket" id="lobbyGameRocket" type="button">
                     <span class="lobby-game-badge hit">🚀 LIVE</span>
                     <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner"><img src="RocketChikPlay.jpeg" alt="Rocket" fetchpriority="high"></span>
+                        <span class="lobby-game-art-inner"><img src="RocketChikPlay.webp" alt="Rocket" fetchpriority="high"></span>
                     </span>
                 </button>
                 <button class="lobby-game-card lobby-game-sport" id="lobbyGameSport" type="button">
-                    <img src="sport.jpeg" alt="Ставки на спорт" fetchpriority="high">
+                    <img src="sport.webp" alt="Ставки на спорт" fetchpriority="high">
                 </button>
                 <button class="lobby-game-card lobby-game-plinko" id="lobbyGamePlinko" type="button">
                     <span class="lobby-game-badge new">🎯 НОВИНКА</span>
                     <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner">
-                            <div class="lobby-game-copy">
-                                <span class="lobby-game-name">PLINKO</span>
-                                <span class="lobby-game-sub">Выигрыш до 1000× ⭐</span>
-                            </div>
-                            <div class="lobby-plinko-icon" aria-hidden="true">
-                                <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
-                                    <defs>
-                                        <linearGradient id="pinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                            <stop offset="0%" stop-color="#fff"/>
-                                            <stop offset="100%" stop-color="#ccc"/>
-                                        </linearGradient>
-                                        <radialGradient id="ballGrad" cx="35%" cy="35%" r="60%">
-                                            <stop offset="0%" stop-color="#E8D5FF"/>
-                                            <stop offset="50%" stop-color="#8A6BFF"/>
-                                            <stop offset="100%" stop-color="#6F4EFF"/>
-                                        </radialGradient>
-                                        <linearGradient id="bucketGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                                            <stop offset="0%" stop-color="#956CF8"/>
-                                            <stop offset="16.6%" stop-color="#DF6B9B"/>
-                                            <stop offset="33.3%" stop-color="#EB9B66"/>
-                                            <stop offset="50%" stop-color="#E4C167"/>
-                                            <stop offset="66.6%" stop-color="#AECB7B"/>
-                                            <stop offset="83.3%" stop-color="#99C97B"/>
-                                            <stop offset="100%" stop-color="#956CF8"/>
-                                        </linearGradient>
-                                    </defs>
-                                    <!-- Pins pyramid: row 0 (top) has 3 pins, row 1 has 4, row 2 has 5, row 3 has 6, row 4 has 7 -->
-                                    <g fill="url(#pinGrad)" opacity="0.9">
-                                        <circle cx="50" cy="18" r="3"/>
-                                        <circle cx="35" cy="34" r="3"/>
-                                        <circle cx="50" cy="34" r="3"/>
-                                        <circle cx="65" cy="34" r="3"/>
-                                        <circle cx="25" cy="50" r="3"/>
-                                        <circle cx="40" cy="50" r="3"/>
-                                        <circle cx="55" cy="50" r="3"/>
-                                        <circle cx="70" cy="50" r="3"/>
-                                        <circle cx="20" cy="66" r="3"/>
-                                        <circle cx="35" cy="66" r="3"/>
-                                        <circle cx="50" cy="66" r="3"/>
-                                        <circle cx="65" cy="66" r="3"/>
-                                        <circle cx="80" cy="66" r="3"/>
-                                    </g>
-                                    <!-- Ball falling -->
-                                    <circle cx="50" cy="12" r="6" fill="url(#ballGrad)">
-                                        <animate attributeName="cy" values="12;34;50;66;84" dur="1.5s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1"/>
-                                    </circle>
-                                    <!-- Trail -->
-                                    <g opacity="0.4">
-                                        <circle cx="50" cy="20" r="4" fill="url(#ballGrad)"><animate attributeName="cy" values="20;42;58;74;92" dur="1.5s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1" begin="0.1s"/></circle>
-                                        <circle cx="50" cy="28" r="3" fill="url(#ballGrad)"><animate attributeName="cy" values="28;50;66;82;100" dur="1.5s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1" begin="0.2s"/></circle>
-                                    </g>
-                                    <!-- Buckets at bottom -->
-                                    <g y="86" fill="url(#bucketGrad)">
-                                        <rect x="5" y="0" width="12" height="10" rx="2"/>
-                                        <rect x="19" y="0" width="12" height="10" rx="2"/>
-                                        <rect x="33" y="0" width="12" height="10" rx="2"/>
-                                        <rect x="47" y="0" width="12" height="10" rx="2"/>
-                                        <rect x="61" y="0" width="12" height="10" rx="2"/>
-                                        <rect x="75" y="0" width="12" height="10" rx="2"/>
-                                        <rect x="89" y="0" width="12" height="10" rx="2"/>
-                                    </g>
-                                </svg>
-                            </div>
-                        </span>
+                        <span class="lobby-game-art-inner"><img src="plinko.webp" alt="Plinko" fetchpriority="high"></span>
                     </span>
                 </button>
             </div>
@@ -4941,7 +4860,7 @@
                         <div class="sp-headline-title">Линия матчей</div>
                         <div class="sp-headline-sub">Выбирай исход и собирай купон</div>
                     </div>
-                    <div class="sp-balance-chip"><span id="sportBalanceVal">0</span><img src="goldstar.png" alt="⭐"></div>
+                    <div class="sp-balance-chip"><span id="sportBalanceVal">0</span><img src="goldstar.webp" alt="⭐"></div>
                 </div>
 
                 <div class="sp-events" id="sportEventsList">
@@ -4973,23 +4892,23 @@
                     <div class="chicken-actor at-start" id="chicken">
                         <div class="chicken-shadow" aria-hidden="true"></div>
                         <div class="chicken-body">
-                            <img class="chicken-img" src="chicken.png" alt="chicken" decoding="sync">
+                            <img class="chicken-img" src="chicken.webp" alt="chicken" decoding="sync">
                             <img class="chicken-walk-frame" src="chicken_walk_1.png" alt="" draggable="false" decoding="sync" aria-hidden="true">
                             <img class="chicken-walk-frame" src="chicken_walk_2.png" alt="" draggable="false" decoding="sync" aria-hidden="true">
                             <img class="chicken-walk-frame" src="chicken_walk_3.png" alt="" draggable="false" decoding="sync" aria-hidden="true">
                             <img class="chicken-walk-frame" src="chicken_walk_4.png" alt="" draggable="false" decoding="sync" aria-hidden="true">
                             <img class="chicken-walk-frame" src="chicken_walk_5.png" alt="" draggable="false" decoding="sync" aria-hidden="true">
                             <img class="chicken-walk-frame" src="chicken_walk_6.png" alt="" draggable="false" decoding="sync" aria-hidden="true">
-                            <img class="chicken-heat" src="chicken.png" alt="" draggable="false">
+                            <img class="chicken-heat" src="chicken.webp" alt="" draggable="false">
                         </div>
                     </div>
                 </div>
             </div>
             <div class="result-banner" id="resultBanner"></div>
             <div class="win-pop" id="winPop" aria-hidden="true">
-                <div class="win-pop-ico"><img class="inline-star" src="goldstar.png" alt="⭐"></div>
+                <div class="win-pop-ico"><img class="inline-star" src="goldstar.webp" alt="⭐"></div>
                 <div class="win-pop-title">ЗАБРАНО</div>
-                <div class="win-pop-sum" id="winPopSum">+0 <img class="inline-star" src="goldstar.png" alt="⭐"></div>
+                <div class="win-pop-sum" id="winPopSum">+0 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
             </div>
         </main>
 
@@ -5002,10 +4921,10 @@
                     <button class="bet-edge-btn" id="maxBetBtn">MAX</button>
                 </div>
                 <div class="quick-bets">
-                    <button class="q-bet active" data-bet="10">10 <img class="inline-star" src="goldstar.png" alt="⭐"></button>
-                    <button class="q-bet" data-bet="25">25 <img class="inline-star" src="goldstar.png" alt="⭐"></button>
-                    <button class="q-bet" data-bet="50">50 <img class="inline-star" src="goldstar.png" alt="⭐"></button>
-                    <button class="q-bet" data-bet="100">100 <img class="inline-star" src="goldstar.png" alt="⭐"></button>
+                    <button class="q-bet active" data-bet="10">10 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                    <button class="q-bet" data-bet="25">25 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                    <button class="q-bet" data-bet="50">50 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                    <button class="q-bet" data-bet="100">100 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
                 </div>
                 <div class="diff-box" id="diffBox">
                     <button class="diff-trigger" id="diffTrigger" type="button">
@@ -5079,7 +4998,7 @@
                 <div class="rocket-bet-card">
                     <div class="rocket-bet-title">Введите сумму следующей ставки</div>
                     <div class="rocket-bet-value">
-                        <span class="rocket-star"><img class="inline-star" src="goldstar.png" alt="⭐"></span>
+                        <span class="rocket-star"><img class="inline-star" src="goldstar.webp" alt="⭐"></span>
                         <input id="rocketBetInput" type="number" min="10" step="1" value="10" inputmode="numeric" aria-label="Сумма ставки">
                     </div>
 
@@ -5101,7 +5020,7 @@
                         </div>
                     </div>
 
-                    <button class="rocket-action-btn" id="rocketActionBtn" type="button"><img class="inline-star" src="goldstar.png" alt="⭐"> Сделать ставку</button>
+                    <button class="rocket-action-btn" id="rocketActionBtn" type="button"><img class="inline-star" src="goldstar.webp" alt="⭐"> Сделать ставку</button>
                 </div>
 
                 <div class="rocket-participants">
@@ -5148,7 +5067,7 @@
 
                 <div class="plinko-bet-card">
                     <div class="plinko-bet-left">
-                        <img class="plinko-bet-star" src="goldstar.png" alt="⭐">
+                        <img class="plinko-bet-star" src="goldstar.webp" alt="⭐">
                         <input type="number" id="plinkoBetInput" class="plinko-bet-input" value="10" min="10" max="500" step="1" inputmode="numeric" aria-label="Ставка">
                     </div>
                     <div class="plinko-bet-right">
@@ -5231,7 +5150,7 @@
 
             <!-- Tabs -->
             <div class="rc-tabs" role="tablist">
-                <button class="rc-tab active" type="button" role="tab" data-tab="deposit" onclick="switchCashierTab('deposit')"><img src="goldstar.png" alt="">Пополнение</button>
+                <button class="rc-tab active" type="button" role="tab" data-tab="deposit" onclick="switchCashierTab('deposit')"><img src="goldstar.webp" alt="">Пополнение</button>
                 <button class="rc-tab" type="button" role="tab" data-tab="withdraw" onclick="switchCashierTab('withdraw')">Вывод</button>
                 <button class="rc-tab" type="button" role="tab" data-tab="history" onclick="switchCashierTab('history')">История</button>
             </div>
@@ -5241,29 +5160,29 @@
                 <div id="cashierDepositTab" role="tabpanel">
                     <div class="rc-balrow">
                         <span>Ваш баланс</span>
-                        <span class="v"><span id="depositBalanceVal">0</span><img src="goldstar.png" alt="⭐"></span>
+                        <span class="v"><span id="depositBalanceVal">0</span><img src="goldstar.webp" alt="⭐"></span>
                     </div>
 
                     <div id="depositNeedBanner" class="rc-banner" style="display:none;"></div>
-                    <div id="firstDepBanner" class="rc-banner good" style="display:none;">Бонус на первый депозит: <b>+25%</b> <img src="goldstar.png" alt="⭐"></div>
+                    <div id="firstDepBanner" class="rc-banner good" style="display:none;">Бонус на первый депозит: <b>+25%</b> <img src="goldstar.webp" alt="⭐"></div>
                     <div id="depositPromoBanner" class="rc-banner good" style="display:none;"></div>
 
                     <div class="rc-lbl">Сумма пополнения</div>
                     <div class="rc-amount">
                         <input type="number" id="customDepositInput" value="100" min="100" max="500" inputmode="numeric" placeholder="100" autocomplete="off">
-                        <img class="rc-amount-star" src="goldstar.png" alt="⭐">
+                        <img class="rc-amount-star" src="goldstar.webp" alt="⭐">
                     </div>
                     <div id="firstDepPreview" class="rc-bonus" style="display:none;"></div>
 
                     <div class="rc-chips" id="depositChips">
-                        <button type="button" class="rc-add" data-add="50">+50 <img src="goldstar.png" alt="⭐"></button>
-                        <button type="button" class="rc-add" data-add="100">+100 <img src="goldstar.png" alt="⭐"></button>
-                        <button type="button" class="rc-add" data-add="200">+200 <img src="goldstar.png" alt="⭐"></button>
-                        <button type="button" class="rc-add" data-add="500">+500 <img src="goldstar.png" alt="⭐"></button>
+                        <button type="button" class="rc-add" data-add="50">+50 <img src="goldstar.webp" alt="⭐"></button>
+                        <button type="button" class="rc-add" data-add="100">+100 <img src="goldstar.webp" alt="⭐"></button>
+                        <button type="button" class="rc-add" data-add="200">+200 <img src="goldstar.webp" alt="⭐"></button>
+                        <button type="button" class="rc-add" data-add="500">+500 <img src="goldstar.webp" alt="⭐"></button>
                     </div>
 
                     <button class="rc-submit" id="depositSubmitBtn" type="button" onclick="document.getElementById('customDepositInput').blur(); buyStars(document.getElementById('customDepositInput').value)">Оплатить звёздами</button>
-                    <p class="rc-hint">Мин. 100 <img src="goldstar.png" alt="⭐"> • Макс. 500 <img src="goldstar.png" alt="⭐"> • Мгновенно</p>
+                    <p class="rc-hint">Мин. 100 <img src="goldstar.webp" alt="⭐"> • Макс. 500 <img src="goldstar.webp" alt="⭐"> • Мгновенно</p>
                     <p class="rc-hint">🔒 Официальный платёж Telegram Stars</p>
                 </div>
 
@@ -5271,13 +5190,13 @@
                 <div id="cashierWithdrawTab" role="tabpanel" style="display:none;">
                     <div class="rc-balrow">
                         <span>Доступно к выводу</span>
-                        <span class="v"><span id="withdrawBalanceVal">0</span><img src="goldstar.png" alt="⭐"></span>
+                        <span class="v"><span id="withdrawBalanceVal">0</span><img src="goldstar.webp" alt="⭐"></span>
                     </div>
 
                     <div id="withdrawWagerBox" class="rc-banner" style="display:none;">
                         <div style="display:flex; justify-content:space-between; gap:10px;">
                             <span>Отыгрыш</span>
-                            <b id="withdrawWagerText">0 / 0 <img src="goldstar.png" alt="⭐"></b>
+                            <b id="withdrawWagerText">0 / 0 <img src="goldstar.webp" alt="⭐"></b>
                         </div>
                         <div style="height:5px; margin-top:8px; background:#070C0A; border-radius:99px; overflow:hidden;">
                             <div id="withdrawWagerFill" style="height:100%; width:0%; background:#00E68A; border-radius:99px; transition:width 0.25s ease;"></div>
@@ -5287,7 +5206,7 @@
                     <div id="withdrawBonusTargetBox" class="rc-banner good" style="display:none;">
                         <div style="display:flex; justify-content:space-between; gap:10px;">
                             <span>Цель для вывода с бонусом</span>
-                            <b id="withdrawBonusTargetText" style="color:#00E68A;">0 <img src="goldstar.png" alt="⭐"></b>
+                            <b id="withdrawBonusTargetText" style="color:#00E68A;">0 <img src="goldstar.webp" alt="⭐"></b>
                         </div>
                         <div style="margin-top:5px; font-size:11px; color:#6B7C74;">Дойдите до этой суммы баланса, чтобы разблокировать вывод.</div>
                     </div>
@@ -5297,21 +5216,21 @@
                     <div class="rc-lbl">Сумма вывода</div>
                     <div class="rc-amount">
                         <input type="number" id="withdrawInput" min="250" step="1" inputmode="numeric" placeholder="Сумма, от 250" autocomplete="off">
-                        <img class="rc-amount-star" src="goldstar.png" alt="⭐" style="display:none;">
+                        <img class="rc-amount-star" src="goldstar.webp" alt="⭐" style="display:none;">
                         <button class="rc-max" id="withdrawMaxBtn" type="button">Макс</button>
                     </div>
 
                     <div class="rc-chips" id="withdrawChips">
-                        <button class="cashier-chip" type="button" data-amount="250">250 <img src="goldstar.png" alt="⭐"></button>
-                        <button class="cashier-chip" type="button" data-amount="500">500 <img src="goldstar.png" alt="⭐"></button>
-                        <button class="cashier-chip" type="button" data-amount="1000">1 000 <img src="goldstar.png" alt="⭐"></button>
-                        <button class="cashier-chip" type="button" data-amount="2500">2 500 <img src="goldstar.png" alt="⭐"></button>
+                        <button class="cashier-chip" type="button" data-amount="250">250 <img src="goldstar.webp" alt="⭐"></button>
+                        <button class="cashier-chip" type="button" data-amount="500">500 <img src="goldstar.webp" alt="⭐"></button>
+                        <button class="cashier-chip" type="button" data-amount="1000">1 000 <img src="goldstar.webp" alt="⭐"></button>
+                        <button class="cashier-chip" type="button" data-amount="2500">2 500 <img src="goldstar.webp" alt="⭐"></button>
                     </div>
 
                     <div class="rc-err" id="withdrawError" aria-live="polite"></div>
 
-                    <button class="rc-submit" id="withdrawSubmitBtn" type="button">Вывести 250 <img src="goldstar.png" alt="⭐"> →</button>
-                    <p class="rc-hint">Минимум 250 <img src="goldstar.png" alt="⭐"> • Обработка: до 15 минут</p>
+                    <button class="rc-submit" id="withdrawSubmitBtn" type="button">Вывести 250 <img src="goldstar.webp" alt="⭐"> →</button>
+                    <p class="rc-hint">Минимум 250 <img src="goldstar.webp" alt="⭐"> • Обработка: до 15 минут</p>
                     <p class="rc-hint">🔒 Вывод на баланс вашего Telegram-аккаунта</p>
                 </div>
 
@@ -5347,7 +5266,7 @@
                         <span class="bonus-rp-ico">🎁</span>
                         <div class="bonus-rp-info">
                             <div class="bonus-rp-title">+25% к первому депозиту</div>
-                            <div class="bonus-rp-desc">Пополни от 100 <img class="inline-star" src="goldstar.png" alt="⭐"> и забери бонус</div>
+                            <div class="bonus-rp-desc">Пополни от 100 <img class="inline-star" src="goldstar.webp" alt="⭐"> и забери бонус</div>
                         </div>
                         <button class="rp-btn primary bonus-rp-btn" type="button" onclick="closeModals(); openCashierTab('deposit')">Получить +25%</button>
                     </section>
@@ -5357,7 +5276,7 @@
                         <div class="bonus-rp-info">
                             <div class="bonus-rp-title">Кэшбэк 10%</div>
                             <div class="bonus-rp-desc">Возврат 10% от чистого минуса</div>
-                            <div class="bonus-rp-status" id="hubCashbackStatus">0 <img class="inline-star" src="goldstar.png" alt="⭐"></div>
+                            <div class="bonus-rp-status" id="hubCashbackStatus">0 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
                         </div>
                         <button class="rp-btn primary bonus-rp-btn" id="hubCashbackBtn" type="button">Открыть</button>
                     </section>
@@ -5366,8 +5285,8 @@
                         <span class="bonus-rp-ico">⏱️</span>
                         <div class="bonus-rp-info">
                             <div class="bonus-rp-title">Ежедневный квест</div>
-                            <div class="bonus-rp-desc">Сделай ставок на 200 <img class="inline-star" src="goldstar.png" alt="⭐"> за день</div>
-                            <div class="bonus-rp-status" id="hubQuestStatus">0 / 200 <img class="inline-star" src="goldstar.png" alt="⭐"></div>
+                            <div class="bonus-rp-desc">Сделай ставок на 200 <img class="inline-star" src="goldstar.webp" alt="⭐"> за день</div>
+                            <div class="bonus-rp-status" id="hubQuestStatus">0 / 200 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
                         </div>
                         <button class="rp-btn primary bonus-rp-btn" id="hubQuestBtn" type="button">Открыть</button>
                     </section>
@@ -5387,7 +5306,7 @@
                         <div class="bonus-rp-info">
                             <div class="bonus-rp-title">Реферальная программа 5%</div>
                             <div class="bonus-rp-desc">5% от пополнений друзей</div>
-                            <div class="bonus-rp-status" id="hubRefStatus">0 • 0 <img class="inline-star" src="goldstar.png" alt="⭐"></div>
+                            <div class="bonus-rp-status" id="hubRefStatus">0 • 0 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
                         </div>
                         <button class="rp-btn primary bonus-rp-btn" id="hubRefBtn" type="button">Открыть</button>
                     </section>
@@ -5409,10 +5328,10 @@
             </div>
             <div class="rc-body">
                 <section class="rp-card sp-slip-match" id="sportSlipMatch"></section>
-                <div class="rc-lbl" style="margin-top:14px;">Сумма ставки (10–500 <img src="goldstar.png" alt="⭐" style="width:13px;height:13px;vertical-align:-2px;">)</div>
+                <div class="rc-lbl" style="margin-top:14px;">Сумма ставки (10–500 <img src="goldstar.webp" alt="⭐" style="width:13px;height:13px;vertical-align:-2px;">)</div>
                 <div class="rc-amount">
                     <input type="number" id="sportBetAmount" min="10" max="500" value="10" inputmode="numeric" autocomplete="off">
-                    <img class="rc-amount-star" src="goldstar.png" alt="⭐">
+                    <img class="rc-amount-star" src="goldstar.webp" alt="⭐">
                 </div>
                 <div class="rc-chips sp-slip-chips" id="sportBetChips">
                     <button type="button" data-sp-amount="10">10</button>
@@ -5421,7 +5340,7 @@
                     <button type="button" data-sp-amount="100">100</button>
                     <button type="button" data-sp-amount="max">MAX</button>
                 </div>
-                <div class="sp-potential">Возможный выигрыш: <b id="sportPotential">10</b> <img src="goldstar.png" alt="⭐"></div>
+                <div class="sp-potential">Возможный выигрыш: <b id="sportPotential">10</b> <img src="goldstar.webp" alt="⭐"></div>
                 <div class="rc-err" id="sportBetError" aria-live="polite"></div>
                 <button class="rc-submit" id="sportBetSubmit" type="button">Поставить</button>
             </div>
@@ -5463,11 +5382,11 @@
             </div>
             <div class="rc-body">
                 <section class="rp-card bonus-rp-detail">
-                    <div class="bonus-rp-detail-title">Ставки на 200 <img class="inline-star" src="goldstar.png" alt="⭐"> за день</div>
-                    <div class="bonus-rp-detail-desc">Сделайте любых ставок суммарно на 200 <img class="inline-star" src="goldstar.png" alt="⭐"> за день (UTC) и заберите +15 <img class="inline-star" src="goldstar.png" alt="⭐">. Вейджер на награду x3.</div>
+                    <div class="bonus-rp-detail-title">Ставки на 200 <img class="inline-star" src="goldstar.webp" alt="⭐"> за день</div>
+                    <div class="bonus-rp-detail-desc">Сделайте любых ставок суммарно на 200 <img class="inline-star" src="goldstar.webp" alt="⭐"> за день (UTC) и заберите +15 <img class="inline-star" src="goldstar.webp" alt="⭐">. Вейджер на награду x3.</div>
                     <div class="rp-progress"><div id="dailyQuestFill"></div></div>
-                    <div id="dailyQuestProgressText" class="bonus-rp-progress-text">0 / 200 <img class="inline-star" src="goldstar.png" alt="⭐"></div>
-                    <button class="rp-btn primary bonus-rp-submit" id="claimDailyQuestBtn" type="button">Забрать +15 <img class="inline-star" src="goldstar.png" alt="⭐"></button>
+                    <div id="dailyQuestProgressText" class="bonus-rp-progress-text">0 / 200 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+                    <button class="rp-btn primary bonus-rp-submit" id="claimDailyQuestBtn" type="button">Забрать +15 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
                 </section>
             </div>
         </div>
@@ -5515,7 +5434,7 @@
                     <div class="bonus-rp-detail-desc">Получайте 5% от каждого пополнения друга навсегда. Заработок неограничен.</div>
                     <div class="rp-grid" style="margin-top:12px;">
                         <div class="rp-stat"><div class="lbl">Друзей</div><div class="val" id="refCount">0</div></div>
-                        <div class="rp-stat"><div class="lbl">Заработано</div><div class="val" id="refEarned">0 <img src="goldstar.png" alt="⭐"></div></div>
+                        <div class="rp-stat"><div class="lbl">Заработано</div><div class="val" id="refEarned">0 <img src="goldstar.webp" alt="⭐"></div></div>
                     </div>
                     <input id="refLinkText" class="rp-input" readonly value="https://t.me/ChickenRoadStar_bot">
                     <div class="rp-btn-row" style="margin-top:10px;">
@@ -5556,7 +5475,7 @@
                 </div>
                     <div style="background:#101715; padding:10px; border-radius:10px;">
                         <div style="font-size:11px; color:var(--muted);">Win</div>
-                        <div style="font-size:16px; font-weight:800; color:var(--green);" id="autoWinPreview">12.8 <img class="inline-star" src="goldstar.png" alt="⭐"></div>
+                        <div style="font-size:16px; font-weight:800; color:var(--green);" id="autoWinPreview">12.8 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
                     </div>
             </div>
             <button class="play-btn" style="height:48px; font-size:16px;" id="startAutoBtn">START (25)</button>
@@ -5567,7 +5486,7 @@
         <div class="modal-card">
             <div class="modal-title"><span>Правила игры</span><button class="close-x" onclick="closeModals()">✕</button></div>
             <div style="font-size:13px; color:#d8ddf0; line-height:1.55; display:flex; flex-direction:column; gap:8px;">
-                <div><b>1.</b> Укажите сумму вашей ставки от <b>10</b> до <b>150 <img class="inline-star" src="goldstar.png" alt="⭐"></b>.</div>
+                <div><b>1.</b> Укажите сумму вашей ставки от <b>10</b> до <b>150 <img class="inline-star" src="goldstar.webp" alt="⭐"></b>.</div>
                 <div><b>2.</b> Выберите уровень сложности:<br>
                     • <b>Easy</b> — 12 полос<br>
                     • <b>Medium</b> — 12 полос<br>
@@ -5594,8 +5513,8 @@
         <div class="modal-card">
             <div class="modal-title"><span>📊 Статистика за всё время</span><button class="close-x" onclick="closeModals()">✕</button></div>
             <div class="stats-grid">
-                <div class="stat-box"><small>Выиграно всего</small><b id="stTotalWon" style="color:#3ee27a;">0 <img class="inline-star" src="goldstar.png" alt="⭐"></b></div>
-                <div class="stat-box"><small>Проиграно всего</small><b id="stTotalLost" style="color:#ff6b6b;">0 <img class="inline-star" src="goldstar.png" alt="⭐"></b></div>
+                <div class="stat-box"><small>Выиграно всего</small><b id="stTotalWon" style="color:#3ee27a;">0 <img class="inline-star" src="goldstar.webp" alt="⭐"></b></div>
+                <div class="stat-box"><small>Проиграно всего</small><b id="stTotalLost" style="color:#ff6b6b;">0 <img class="inline-star" src="goldstar.webp" alt="⭐"></b></div>
             </div>
         </div>
     </div>
@@ -5604,9 +5523,9 @@
         <div class="rp-page">
             <!-- Top bar: logo | balance | top-up | avatar -->
             <div class="rp-top">
-                <img class="rp-logo" src="chickplay.png" alt="ChickPlay">
+                <img class="rp-logo" src="chickplay.webp" alt="ChickPlay">
                 <button class="rp-pill" type="button" onclick="openCashierTab('deposit')" aria-label="Баланс">
-                    <img src="goldstar.png" alt="⭐">
+                    <img src="goldstar.webp" alt="⭐">
                     <span id="menuProfileBalance">0</span>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
                 </button>
@@ -5625,7 +5544,7 @@
                         </div>
                     </div>
                     <div class="rp-bal-label">Баланс</div>
-                    <div class="rp-bal-big"><img src="goldstar.png" alt="⭐"><span id="rpBalanceBig">0</span></div>
+                    <div class="rp-bal-big"><img src="goldstar.webp" alt="⭐"><span id="rpBalanceBig">0</span></div>
                     <div class="rp-btn-row">
                         <button class="rp-btn primary" type="button" onclick="openCashierTab('deposit')">Пополнить</button>
                         <button class="rp-btn" type="button" onclick="openCashierTab('withdraw')">Вывести</button>
@@ -5657,7 +5576,7 @@
                             <div class="rp-cash-title">Кэшбэк 10%</div>
                             <div class="rp-cash-sub">Возврат от чистого минуса</div>
                         </div>
-                        <div class="rp-cash-amount"><span id="cashbackAmount">0</span><img src="goldstar.png" alt="⭐"></div>
+                        <div class="rp-cash-amount"><span id="cashbackAmount">0</span><img src="goldstar.webp" alt="⭐"></div>
                     </div>
                     <div class="rp-cash-meta">
                         <span id="cashbackTimer">Доступно сейчас</span>
@@ -5687,7 +5606,7 @@
                     </div>
                 </section>
                 <div class="rp-grid">
-                    <section class="rp-card rp-stat"><div class="lbl">Оборот</div><div class="val" id="rpTurnover">0 <img src="goldstar.png" alt="⭐"></div></section>
+                    <section class="rp-card rp-stat"><div class="lbl">Оборот</div><div class="val" id="rpTurnover">0 <img src="goldstar.webp" alt="⭐"></div></section>
                     <section class="rp-card rp-stat"><div class="lbl">Игр сыграно</div><div class="val" id="rpGames">0</div></section>
                     <section class="rp-card rp-stat"><div class="lbl">Выигрышей</div><div class="val" id="rpWins">0</div></section>
                     <section class="rp-card rp-stat"><div class="lbl">Любимая игра</div><div class="val small" id="rpFav">нет</div></section>
@@ -5722,7 +5641,7 @@
                 </section>
 
                 <div class="rp-foot">
-                    <img src="chickplay.png" alt="ChickPlay">
+                    <img src="chickplay.webp" alt="ChickPlay">
                     <div class="r"><span class="age">18+</span><span id="rpCopy">© ChickPlay</span></div>
                 </div>
 
@@ -5952,12 +5871,12 @@
             </div>
             <div style="font-size:12px; color:var(--muted); text-align:center;" id="admPlayerSub">@username</div>
             <div class="stats-grid">
-                <div class="stat-box"><small>Баланс сейчас</small><b id="admPBalance" style="color:#ffd04a;">0 <img class="inline-star" src="goldstar.png" alt="⭐"></b></div>
-                <div class="stat-box"><small>Депнул своих <img class="inline-star" src="goldstar.png" alt="⭐"></small><b id="admPDonated" style="color:#00E68A;">0 <img class="inline-star" src="goldstar.png" alt="⭐"></b></div>
-                <div class="stat-box"><small>Выиграно всего</small><b id="admPWon" style="color:#3ee27a;">0 <img class="inline-star" src="goldstar.png" alt="⭐"></b></div>
-                <div class="stat-box"><small>Проиграно всего</small><b id="admPLost" style="color:#ff6b6b;">0 <img class="inline-star" src="goldstar.png" alt="⭐"></b></div>
+                <div class="stat-box"><small>Баланс сейчас</small><b id="admPBalance" style="color:#ffd04a;">0 <img class="inline-star" src="goldstar.webp" alt="⭐"></b></div>
+                <div class="stat-box"><small>Депнул своих <img class="inline-star" src="goldstar.webp" alt="⭐"></small><b id="admPDonated" style="color:#00E68A;">0 <img class="inline-star" src="goldstar.webp" alt="⭐"></b></div>
+                <div class="stat-box"><small>Выиграно всего</small><b id="admPWon" style="color:#3ee27a;">0 <img class="inline-star" src="goldstar.webp" alt="⭐"></b></div>
+                <div class="stat-box"><small>Проиграно всего</small><b id="admPLost" style="color:#ff6b6b;">0 <img class="inline-star" src="goldstar.webp" alt="⭐"></b></div>
             </div>
-            <div style="font-size:12px; color:var(--muted);">Изменить баланс <img class="inline-star" src="goldstar.png" alt="⭐">:</div>
+            <div style="font-size:12px; color:var(--muted);">Изменить баланс <img class="inline-star" src="goldstar.webp" alt="⭐">:</div>
             <input type="number" class="auto-select" id="admPlayerAmount" placeholder="Введите сумму ⭐ (например: 50)" min="1" inputmode="numeric">
             <div class="quick-bets">
                 <button class="q-bet adm-q" data-adm-amt="10">10</button>
@@ -5966,8 +5885,8 @@
                 <button class="q-bet adm-q" data-adm-amt="500">500</button>
             </div>
             <div class="adm-actions-row">
-                <button class="adm-act-btn give" id="admPlayerGiveBtn" type="button">+ Выдать <img class="inline-star" src="goldstar.png" alt="⭐"></button>
-                <button class="adm-act-btn take" id="admPlayerTakeBtn" type="button">− Забрать <img class="inline-star" src="goldstar.png" alt="⭐"></button>
+                <button class="adm-act-btn give" id="admPlayerGiveBtn" type="button">+ Выдать <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                <button class="adm-act-btn take" id="admPlayerTakeBtn" type="button">− Забрать <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
             </div>
         </div>
     </div>
@@ -6083,13 +6002,13 @@ let rocketTrailStars = [];
 let rocketCanvasW = 0, rocketCanvasH = 0, rocketDpr = 1;
 
 const planeImg = new Image();
-planeImg.src = 'kyricasamolet.png';
+planeImg.src = 'kyricasamolet.webp';
 const explosionImg = new Image();
 explosionImg.src = 'explosion.png';
 const goldStarImg = new Image();
-goldStarImg.src = 'goldstar.png';
+goldStarImg.src = 'goldstar.webp';
 const rocketBgImg = new Image();
-rocketBgImg.src = 'zadniyfon.jpeg';
+rocketBgImg.src = 'zadniyfon.webp';
 let rocketPlanePos = { x: 0, y: 0, angle: 0 };
 let rocketCrashFx = { active: false, x: 0, y: 0, angle: 0, startTime: 0, particles: [] };
     function renderWithdrawHistory() {
@@ -6109,7 +6028,7 @@ let rocketCrashFx = { active: false, x: 0, y: 0, angle: 0, startTime: 0, particl
                         <span class="rc-hist-type">Вывод средств</span>
                         <span class="rc-hist-status ${statusClass}">${statusText}</span>
                     </div>
-                    <span class="rc-hist-amount">${formatStars(w.amount)} <img class="inline-star" src="goldstar.png" alt="⭐" style="width:14px;height:14px;"></span>
+                    <span class="rc-hist-amount">${formatStars(w.amount)} <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:14px;height:14px;"></span>
                 </div>`;
             }).join('');
     }
@@ -6258,16 +6177,16 @@ function updateCashbackTimer() {
             profileClaimBtn.onclick = null;
         }
     } else {
-        cbInfo.innerHTML = `Доступно: ${cashbackAmountAvail} <img class="inline-star" src="goldstar.png" alt="⭐">`;
+        cbInfo.innerHTML = `Доступно: ${cashbackAmountAvail} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
         cbBtn.disabled = cashbackAmountAvail <= 0;
         cbBtn.style.opacity = cashbackAmountAvail <= 0 ? '0.5' : '1';
         if (cbBtnOld) { cbBtnOld.disabled = cashbackAmountAvail <= 0; cbBtnOld.style.opacity = cashbackAmountAvail <= 0 ? '0.5' : '1'; }
         if (hubStatus) {
             if (cashbackAmountAvail > 0) {
-                hubStatus.innerHTML = `+${formatStars(cashbackAmountAvail)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
+                hubStatus.innerHTML = `+${formatStars(cashbackAmountAvail)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
                 hubStatus.style.color = '#3ee27a';
             } else {
-                hubStatus.innerHTML = `0 <img class="inline-star" src="goldstar.png" alt="⭐">`;
+                hubStatus.innerHTML = `0 <img class="inline-star" src="goldstar.webp" alt="⭐">`;
                 hubStatus.style.color = '#8b95a7';
             }
         }
@@ -6332,8 +6251,8 @@ function updateFirstDepositUI() {
     const firstDepDesc = card?.querySelector('.bonus-rp-desc');
     if (firstDepDesc) {
         firstDepDesc.innerHTML = firstDepositBonusAvailable
-            ? 'Пополни от 100 <img class="inline-star" src="goldstar.png" alt="⭐"> и забери бонус'
-            : 'Бонус доступен при первом пополнении от 100 <img class="inline-star" src="goldstar.png" alt="⭐">';
+            ? 'Пополни от 100 <img class="inline-star" src="goldstar.webp" alt="⭐"> и забери бонус'
+            : 'Бонус доступен при первом пополнении от 100 <img class="inline-star" src="goldstar.webp" alt="⭐">';
     }
 
     if (promoBanner) {
@@ -6429,8 +6348,8 @@ function updateDailyQuestUI() {
     const hubStatus = document.getElementById('hubQuestStatus');
     const bonusDot = document.getElementById('bonusNavDot');
     const ready = dailyWagered >= dailyQuestTarget && !dailyQuestClaimed;
-    if (title) title.innerHTML = `Ежедневный квест (+${formatStars(dailyQuestReward)} <img class="inline-star" src="goldstar.png" alt="⭐">)`;
-    if (desc) desc.innerHTML = `Сделайте ставок на ${formatStars(dailyQuestTarget)} <img class="inline-star" src="goldstar.png" alt="⭐"> за сегодня`;
+    if (title) title.innerHTML = `Ежедневный квест (+${formatStars(dailyQuestReward)} <img class="inline-star" src="goldstar.webp" alt="⭐">)`;
+    if (desc) desc.innerHTML = `Сделайте ставок на ${formatStars(dailyQuestTarget)} <img class="inline-star" src="goldstar.webp" alt="⭐"> за сегодня`;
     if (progressText) progressText.innerHTML = withGoldStars(`${formatStars(dailyWagered)} / ${formatStars(dailyQuestTarget)} ★`);
     if (fill) fill.style.width = `${Math.max(0, Math.min(100, dailyQuestTarget > 0 ? (dailyWagered / dailyQuestTarget) * 100 : 0)).toFixed(1)}%`;
     if (!btn) return;
@@ -6443,19 +6362,19 @@ function updateDailyQuestUI() {
     } else if (dailyWagered < dailyQuestTarget) {
         btn.disabled = true;
         btn.style.opacity = '0.5';
-        btn.innerHTML = `Осталось ${formatStars(dailyQuestTarget - dailyWagered)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
+        btn.innerHTML = `Осталось ${formatStars(dailyQuestTarget - dailyWagered)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
     } else {
-        btn.innerHTML = `Забрать +${formatStars(dailyQuestReward)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
+        btn.innerHTML = `Забрать +${formatStars(dailyQuestReward)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
     }
     if (hubStatus) {
         if (dailyQuestClaimed) {
             hubStatus.textContent = 'Получено';
             hubStatus.style.color = '#8b95a7';
         } else if (ready) {
-            hubStatus.innerHTML = `Забрать +${formatStars(dailyQuestReward)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
+            hubStatus.innerHTML = `Забрать +${formatStars(dailyQuestReward)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
             hubStatus.style.color = '#3ee27a';
         } else {
-            hubStatus.innerHTML = `${formatStars(dailyWagered)} / ${formatStars(dailyQuestTarget)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
+            hubStatus.innerHTML = `${formatStars(dailyWagered)} / ${formatStars(dailyQuestTarget)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
             hubStatus.style.color = '#8b95a7';
         }
     }
@@ -6487,10 +6406,10 @@ function updateLobbyCashbackCard() {
         status.textContent = h > 0 ? `через ${h}ч ${String(m).padStart(2, '0')}м` : `через ${m} мин`;
         status.style.color = '#8b95a7';
     } else if (cashbackAmountAvail > 0) {
-        status.innerHTML = `Доступно: +${formatStars(cashbackAmountAvail)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
+        status.innerHTML = `Доступно: +${formatStars(cashbackAmountAvail)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
         status.style.color = '#3ee27a';
     } else {
-        status.innerHTML = `Доступно: 0 <img class="inline-star" src="goldstar.png" alt="⭐">`;
+        status.innerHTML = `Доступно: 0 <img class="inline-star" src="goldstar.webp" alt="⭐">`;
         status.style.color = '#8b95a7';
     }
 }
@@ -6513,7 +6432,7 @@ function renderLobbyWins() {
             <span class="lobby-win-info">
                 <span class="lobby-win-name">${escapeHtml(name)}</span>
             </span>
-            <span class="lobby-win-amount${isHighMult ? ' high-mult' : ''}">+${formatStars(it.win)} <img class="inline-star" src="goldstar.png" alt="⭐"></span>
+            <span class="lobby-win-amount${isHighMult ? ' high-mult' : ''}">+${formatStars(it.win)} <img class="inline-star" src="goldstar.webp" alt="⭐"></span>
         </div>`;
     }).join('');
 }
@@ -6528,15 +6447,15 @@ function updateLobbyUI() {
     if (!title || !sub || !btn || !hero) return;
 
         if (firstDepositBonusAvailable) {
-        title.innerHTML = '<span class="gold-gradient">БОНУС +25%</span><span class="second-line">к первому депозиту <img class="inline-star" src="goldstar.png" alt="⭐"></span>';
-        sub.innerHTML = 'Пополни от 100 <img class="inline-star" src="goldstar.png" alt="⭐"> и забери больше шансов на занос';
+        title.innerHTML = '<span class="gold-gradient">БОНУС +25%</span><span class="second-line">к первому депозиту <img class="inline-star" src="goldstar.webp" alt="⭐"></span>';
+        sub.innerHTML = 'Пополни от 100 <img class="inline-star" src="goldstar.webp" alt="⭐"> и забери больше шансов на занос';
         if (progress && fill) progress.style.display = 'none';
         btn.textContent = 'Пополнить →';
         btn.dataset.action = 'deposit';
     } else {
         const target = Math.max(1, Number(dailyQuestTarget) || 200);
         const done = Math.max(0, Number(dailyWagered) || 0);
-        title.innerHTML = `Ежедневный квест: ${formatStars(done)} / ${formatStars(target)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
+        title.innerHTML = `Ежедневный квест: ${formatStars(done)} / ${formatStars(target)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
         sub.textContent = dailyQuestClaimed
             ? 'Награда за сегодня уже получена. Возвращайся завтра!'
             : 'Делай ставки и забирай бонусные звёзды каждый день';
@@ -6768,9 +6687,9 @@ function processLiveQueue() {
     liveShowing = true;
     const liveName = escapeHtml(item.username);
     if (item.bet !== undefined && item.bet !== null && item.mult !== undefined && item.mult !== null) {
-        el.innerHTML = `<span>🐤</span><span>${liveName}</span><span style="color:#8b95a7;"> • </span><span>${formatStars(item.bet)}→</span><span style="color:#3ee27a; font-weight:800;">+${formatStars(item.win)} <img class="inline-star" src="goldstar.png" alt="⭐"></span><span style="color:#8b95a7; font-size:11px;">(x${Number(item.mult).toFixed(2)})</span>`;
+        el.innerHTML = `<span>🐤</span><span>${liveName}</span><span style="color:#8b95a7;"> • </span><span>${formatStars(item.bet)}→</span><span style="color:#3ee27a; font-weight:800;">+${formatStars(item.win)} <img class="inline-star" src="goldstar.webp" alt="⭐"></span><span style="color:#8b95a7; font-size:11px;">(x${Number(item.mult).toFixed(2)})</span>`;
     } else {
-        el.innerHTML = `<span>🐤</span><span>${liveName}</span><span style="color:#3ee27a; font-weight:800;">+${formatStars(item.win)}</span><span><img class="inline-star" src="goldstar.png" alt="⭐"></span>`;
+        el.innerHTML = `<span>🐤</span><span>${liveName}</span><span style="color:#3ee27a; font-weight:800;">+${formatStars(item.win)}</span><span><img class="inline-star" src="goldstar.webp" alt="⭐"></span>`;
     }
     el.classList.add('show');
     clearTimeout(liveHideTimer);
@@ -6850,12 +6769,12 @@ function updateReferralCard() {
     const linkEl = document.getElementById('refLinkText');
     const hubRefStatus = document.getElementById('hubRefStatus');
     if (countEl) countEl.textContent = String(refCount);
-    if (earnedEl) earnedEl.innerHTML = `${formatStars(refEarned)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
+    if (earnedEl) earnedEl.innerHTML = `${formatStars(refEarned)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
     if (linkEl) {
         if ('value' in linkEl) linkEl.value = getReferralLink();
         else linkEl.textContent = getReferralLink();
     }
-    if (hubRefStatus) hubRefStatus.innerHTML = `${refCount} • ${formatStars(refEarned)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
+    if (hubRefStatus) hubRefStatus.innerHTML = `${refCount} • ${formatStars(refEarned)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
 }
 function updateProfileStats() {
     const refCountEl = document.getElementById('profileRefCount');
@@ -6867,13 +6786,13 @@ function updateProfileStats() {
     const statsWonEl = document.getElementById('statsAllTimeWon');
     const statsLostEl = document.getElementById('statsAllTimeLost');
     if (refCountEl) refCountEl.textContent = String(refCount);
-    if (balanceEl) balanceEl.innerHTML = `${formatStars(balance)} <img class="inline-star" src="goldstar.png" alt="⭐" style="width:14px;height:14px;">`;
-    if (wonEl) wonEl.innerHTML = `${formatStars(allTimeWon)} <img class="inline-star" src="goldstar.png" alt="⭐" style="width:14px;height:14px;">`;
-    if (lostEl) lostEl.innerHTML = `${formatStars(allTimeLost)} <img class="inline-star" src="goldstar.png" alt="⭐" style="width:14px;height:14px;">`;
+    if (balanceEl) balanceEl.innerHTML = `${formatStars(balance)} <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:14px;height:14px;">`;
+    if (wonEl) wonEl.innerHTML = `${formatStars(allTimeWon)} <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:14px;height:14px;">`;
+    if (lostEl) lostEl.innerHTML = `${formatStars(allTimeLost)} <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:14px;height:14px;">`;
     if (refCountValueEl) refCountValueEl.textContent = String(refCount);
-    if (refEarnedValueEl) refEarnedValueEl.innerHTML = `${formatStars(refEarned)} <img class="inline-star" src="goldstar.png" alt="⭐" style="width:16px;height:16px;">`;
-    if (statsWonEl) statsWonEl.innerHTML = `${formatStars(allTimeWon)} <img class="inline-star" src="goldstar.png" alt="⭐" style="width:16px;height:16px;">`;
-    if (statsLostEl) statsLostEl.innerHTML = `${formatStars(allTimeLost)} <img class="inline-star" src="goldstar.png" alt="⭐" style="width:16px;height:16px;">`;
+    if (refEarnedValueEl) refEarnedValueEl.innerHTML = `${formatStars(refEarned)} <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:16px;height:16px;">`;
+    if (statsWonEl) statsWonEl.innerHTML = `${formatStars(allTimeWon)} <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:16px;height:16px;">`;
+    if (statsLostEl) statsLostEl.innerHTML = `${formatStars(allTimeLost)} <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:16px;height:16px;">`;
 }
 async function copyReferralLink() {
     const link = getReferralLink();
@@ -7248,7 +7167,7 @@ function updateActionButtons() {
         const nextMult = mults[Math.min(currentStep, mults.length - 1)];
         const winAmount = currentStep > 0 ? +(currentBet * currentMult).toFixed(2) : 0;
         const hot = currentMult >= 3;
-        actionRow.innerHTML = `<button class="cashout-btn${hot ? ' hot' : ''}" id="cashoutBtn" ${currentStep === 0 ? 'disabled style="opacity:0.5"' : ''}><div style="font-size:11px; opacity:0.85;">ЗАБРАТЬ</div><div style="font-size:16px;">${winAmount} <img class="inline-star" src="goldstar.png" alt="⭐"></div></button><button class="play-btn" id="stepBtn"><span class="play-btn-tri"></span><span>GO • <span class="go-mult">${nextMult.toFixed(2)}x</span></span></button>`;
+        actionRow.innerHTML = `<button class="cashout-btn${hot ? ' hot' : ''}" id="cashoutBtn" ${currentStep === 0 ? 'disabled style="opacity:0.5"' : ''}><div style="font-size:11px; opacity:0.85;">ЗАБРАТЬ</div><div style="font-size:16px;">${winAmount} <img class="inline-star" src="goldstar.webp" alt="⭐"></div></button><button class="play-btn" id="stepBtn"><span class="play-btn-tri"></span><span>GO • <span class="go-mult">${nextMult.toFixed(2)}x</span></span></button>`;
         document.getElementById('cashoutBtn').onclick = cashOut;
         document.getElementById('stepBtn').onclick = makeStep;
     }
@@ -7277,7 +7196,7 @@ function chickenAnchor() {
             t.textContent = `+${formatStars(+amount || 0)} `;
             const img = document.createElement('img');
             img.className = 'inline-star';
-            img.src = 'goldstar.png';
+            img.src = 'goldstar.webp';
             img.alt = '⭐';
             t.appendChild(img);
             t.style.left = `${x}px`; t.style.top = `${y}px`;
@@ -7346,14 +7265,14 @@ function shakeField() {
 }
 function showWinPop(amount) {
     const val = Math.max(0, +amount || 0);
-    winPopSum.innerHTML = `+${val.toFixed(2)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
+    winPopSum.innerHTML = `+${val.toFixed(2)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
     winPop.classList.remove('show');
     void winPop.offsetWidth;
     winPop.classList.add('show');
 }
 function updateStatsModal() {
-    document.getElementById('stTotalWon').innerHTML = `${+allTimeWon.toFixed(2)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
-    document.getElementById('stTotalLost').innerHTML = `${+allTimeLost.toFixed(2)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
+    document.getElementById('stTotalWon').innerHTML = `${+allTimeWon.toFixed(2)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
+    document.getElementById('stTotalLost').innerHTML = `${+allTimeLost.toFixed(2)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
 }
 
 async function startGame() {
@@ -7507,7 +7426,7 @@ function updateAutoPreview() {
     document.getElementById('autoRoundsVal').textContent = cfgAutoRounds;
     document.getElementById('autoStepVal').textContent = cfgAutoStep;
     document.getElementById('autoCoefPreview').textContent = `x${coef.toFixed(2)}`;
-    document.getElementById('autoWinPreview').innerHTML = `${+(bet * coef).toFixed(2)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
+    document.getElementById('autoWinPreview').innerHTML = `${+(bet * coef).toFixed(2)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
     document.getElementById('startAutoBtn').textContent = `START (${cfgAutoRounds})`;
 }
 function changeAutoRounds(d) { cfgAutoRounds += d; updateAutoPreview(); }
@@ -7582,7 +7501,7 @@ function escapeHtml(str) {
     return String(str ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
 }
 function withGoldStars(str) {
-    return escapeHtml(str).replace(/[⭐★]/g, '<img class="inline-star" src="goldstar.png" alt="⭐">');
+    return escapeHtml(str).replace(/[⭐★]/g, '<img class="inline-star" src="goldstar.webp" alt="⭐">');
 }
 function renderAdminUsersList() {
     const box = document.getElementById('adminUsersList');
@@ -7607,9 +7526,9 @@ function renderAdminUsersList() {
             <span class="adm-u-ava">${escapeHtml(initial)}</span>
             <span class="adm-u-info">
                 <div class="adm-u-name">${escapeHtml(displayName)}</div>
-                <div class="adm-u-sub">Деп: ${formatStars(u.totalDonated || 0)} <img class="inline-star" src="goldstar.png" alt="⭐"> • Выигр: ${formatStars(u.totalWon || 0)} <img class="inline-star" src="goldstar.png" alt="⭐"> • Проигр: ${formatStars(u.totalLost || 0)} <img class="inline-star" src="goldstar.png" alt="⭐"></div>
+                <div class="adm-u-sub">Деп: ${formatStars(u.totalDonated || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐"> • Выигр: ${formatStars(u.totalWon || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐"> • Проигр: ${formatStars(u.totalLost || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
             </span>
-            <span class="adm-u-bal">${formatStars(u.balance || 0)} <img class="inline-star" src="goldstar.png" alt="⭐"></span>
+            <span class="adm-u-bal">${formatStars(u.balance || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐"></span>
         `;
         row.onclick = () => openAdminPlayerCard(u);
         box.appendChild(row);
@@ -7620,10 +7539,10 @@ function openAdminPlayerCard(u) {
     const title = u.firstName || (u.username ? `@${u.username}` : `Игрок ${u.id}`);
     document.getElementById('admPlayerTitle').textContent = title;
     document.getElementById('admPlayerSub').textContent = u.username ? `@${u.username} • ID ${u.id}` : `ID ${u.id}`;
-    document.getElementById('admPBalance').innerHTML = `${formatStars(u.balance || 0)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
-    document.getElementById('admPDonated').innerHTML = `${formatStars(u.totalDonated || 0)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
-    document.getElementById('admPWon').innerHTML = `${formatStars(u.totalWon || 0)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
-    document.getElementById('admPLost').innerHTML = `${formatStars(u.totalLost || 0)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
+    document.getElementById('admPBalance').innerHTML = `${formatStars(u.balance || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
+    document.getElementById('admPDonated').innerHTML = `${formatStars(u.totalDonated || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
+    document.getElementById('admPWon').innerHTML = `${formatStars(u.totalWon || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
+    document.getElementById('admPLost').innerHTML = `${formatStars(u.totalLost || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
     document.getElementById('admPlayerAmount').value = '';
     closeModals();
     document.getElementById('adminPlayerModal').classList.add('open');
@@ -7641,7 +7560,7 @@ async function loadAdminPanelData() {
         const netProfit = Number(st.netProfit) || 0;
         const netColor = netProfit >= 0 ? '#3ee27a' : '#f87171';
         statsBox.innerHTML = st.ok
-            ? `👥 Игроков: <b>${st.usersCount}</b><br>💰 На балансах: <b>${formatStars(st.totalBalance)} <img class="inline-star" src="goldstar.png" alt="⭐"></b><br>💳 Задоначено: <b>${formatStars(st.totalDonated)} <img class="inline-star" src="goldstar.png" alt="⭐"></b><br>📤 Выведено: <b>${formatStars(st.totalWithdrawn || 0)} <img class="inline-star" src="goldstar.png" alt="⭐"></b><br>📈 Чистый профит: <b style="color:${netColor};">${netProfit >= 0 ? '+' : ''}${formatStars(netProfit)} <img class="inline-star" src="goldstar.png" alt="⭐"></b>`
+            ? `👥 Игроков: <b>${st.usersCount}</b><br>💰 На балансах: <b>${formatStars(st.totalBalance)} <img class="inline-star" src="goldstar.webp" alt="⭐"></b><br>💳 Задоначено: <b>${formatStars(st.totalDonated)} <img class="inline-star" src="goldstar.webp" alt="⭐"></b><br>📤 Выведено: <b>${formatStars(st.totalWithdrawn || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐"></b><br>📈 Чистый профит: <b style="color:${netColor};">${netProfit >= 0 ? '+' : ''}${formatStars(netProfit)} <img class="inline-star" src="goldstar.webp" alt="⭐"></b>`
             : (st.error || 'Ошибка доступа');
         if (us.ok && Array.isArray(us.users)) {
             adminUsersCache = us.users;
@@ -7693,7 +7612,7 @@ function renderAdminPromosList() {
         row.className = 'adm-user-row';
         const typeLabel = p.type === 'deposit_pct'
             ? `+${formatStars(Number(p.value) || 0)}% к депо`
-            : `+${formatStars(Number(p.value) || 0)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
+            : `+${formatStars(Number(p.value) || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
         row.innerHTML = `
             <span class="adm-u-info">
                 <div class="adm-u-name">${escapeHtml(p.code)}</div>
@@ -7793,7 +7712,7 @@ async function adminChangePlayerBalance(sign) {
             selectedAdminPlayer.balance = res.newBalance;
             const cached = adminUsersCache.find(x => String(x.id) === String(selectedAdminPlayer.id) || (selectedAdminPlayer.username && x.username === selectedAdminPlayer.username));
             if (cached) cached.balance = res.newBalance;
-            document.getElementById('admPBalance').innerHTML = `${formatStars(res.newBalance)} <img class="inline-star" src="goldstar.png" alt="⭐">`;
+            document.getElementById('admPBalance').innerHTML = `${formatStars(res.newBalance)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
             document.getElementById('admPlayerAmount').value = '';
             showBanner(`Баланс обновлён: ${formatStars(res.newBalance)} ⭐`, 'win');
             const myUn = (tg?.initDataUnsafe?.user?.username || '').toLowerCase();
@@ -7944,7 +7863,7 @@ document.getElementById('menuTopBtn').onclick = () => {
                 : '';
             const row = document.createElement('div');
             row.className = 'top-row';
-            row.innerHTML = `<span>${i + 1}. ${escapeHtml(name)}</span><span style="color:#ffd04a;">${formatStars(it.win)} <img class="inline-star" src="goldstar.png" alt="⭐">${multText}</span>`;
+            row.innerHTML = `<span>${i + 1}. ${escapeHtml(name)}</span><span style="color:#ffd04a;">${formatStars(it.win)} <img class="inline-star" src="goldstar.webp" alt="⭐">${multText}</span>`;
             box.appendChild(row);
         });
     }
@@ -7972,7 +7891,7 @@ function updateWithdrawWagerBox() {
     const hint = document.getElementById('withdrawDonationHint');
     if (hint) {
         if (minDonatedToWithdraw > 0 && userTotalDonated < minDonatedToWithdraw) {
-            hint.innerHTML = `Для вывода нужно пополнение от <b style="color:#fff;">${formatStars(minDonatedToWithdraw)} <img class="inline-star" src="goldstar.png" alt="⭐"></b> <span style="color:#8b95a7;">(сейчас внесено ${formatStars(userTotalDonated)} <img class="inline-star" src="goldstar.png" alt="⭐">)</span>`;
+            hint.innerHTML = `Для вывода нужно пополнение от <b style="color:#fff;">${formatStars(minDonatedToWithdraw)} <img class="inline-star" src="goldstar.webp" alt="⭐"></b> <span style="color:#8b95a7;">(сейчас внесено ${formatStars(userTotalDonated)} <img class="inline-star" src="goldstar.webp" alt="⭐">)</span>`;
             hint.style.display = 'block';
         } else {
             hint.style.display = 'none';
@@ -8076,7 +7995,7 @@ function renderStatsWithdrawList() {
                 <span style="font-size:13px; font-weight:700; color:#FFFFFF;">Вывод средств</span>
                 <span style="font-size:11px; font-weight:600; color:${statusClass === 'done' ? '#22C55E' : '#F59E0B'};">${statusText}</span>
             </div>
-            <span style="font-size:13px; font-weight:800; color:#FFFFFF; margin-left:12px;">${formatStars(w.amount)} <img class="inline-star" src="goldstar.png" alt="⭐" style="width:14px;height:14px;"></span>
+            <span style="font-size:13px; font-weight:800; color:#FFFFFF; margin-left:12px;">${formatStars(w.amount)} <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:14px;height:14px;"></span>
         </div>`;
     }).join('');
 }
@@ -8464,7 +8383,7 @@ function renderRocketParticipants() {
             <span class="rocket-part-name">${escapeHtml(r.name)}</span>
             <span class="rocket-part-sub">${escapeHtml(r.sub)}</span>
         </span>
-        <span class="rocket-part-amount${r.amountWin ? ' win' : ''}">${escapeHtml(r.amount)} <img class="inline-star" src="goldstar.png" alt="⭐"></span>
+        <span class="rocket-part-amount${r.amountWin ? ' win' : ''}">${escapeHtml(r.amount)} <img class="inline-star" src="goldstar.webp" alt="⭐"></span>
     </div>`).join('');
 }
 
@@ -8531,7 +8450,7 @@ function drawRocketPlane(ctx, x, y, angle) {
     }
     ctx.restore();
 
-    // Звёзды из goldstar.png, вылетающие позади самолёта
+    // Звёзды из goldstar.webp, вылетающие позади самолёта
     ctx.save();
     ctx.translate(x, swayY);
     ctx.rotate(swayAngle);
@@ -8730,7 +8649,7 @@ function drawRocketScene(now) {
     const w = rocketCanvasW || 1, h = rocketCanvasH || 1;
     const t = now / 1000;
 
-    // Фон из изображения zadniyfon.jpeg с cover-масштабированием (используем предзагруженный rocketBgImg)
+    // Фон из изображения zadniyfon.webp с cover-масштабированием (используем предзагруженный rocketBgImg)
     if (rocketBgImg.complete && rocketBgImg.naturalWidth > 0) {
         const scale = Math.max(w / rocketBgImg.naturalWidth, h / rocketBgImg.naturalHeight);
         const drawW = rocketBgImg.naturalWidth * scale;
@@ -9892,10 +9811,6 @@ async function dropPlinkoBall() {
             ok = true;
             const slot = Number(res.slot) || 0;
             const win = Number(res.win) || 0;
-            if (res.balance !== undefined) {
-                balance = Number(res.balance);
-                updateBalanceUI(balance, false);
-            }
             if (res.totalWagered !== undefined) {
                 userWagered = Number(res.totalWagered);
                 updateWithdrawWagerBox();
@@ -9998,14 +9913,17 @@ function syncPlinkoUI() {
 }
 
 plinkoBetInput?.addEventListener('input', () => {
-    let v = Math.floor(Number(plinkoBetInput.value) || 0);
-    v = Math.max(10, Math.min(500, v));
-    plinkoBet = v;
+    const v = Math.floor(Number(plinkoBetInput.value) || 0);
+    if (v > 0) plinkoBet = v;
+});
+plinkoBetInput?.addEventListener('blur', () => {
+    const v = Math.floor(Number(plinkoBetInput.value) || 0);
+    plinkoBet = Math.max(10, Math.min(500, v));
     updatePlinkoBetUI();
 });
 plinkoHalfBtn?.addEventListener('click', () => { plinkoBet = Math.max(10, Math.floor(plinkoBet / 2)); updatePlinkoBetUI(); });
 plinkoDoubleBtn?.addEventListener('click', () => { plinkoBet = Math.min(500, plinkoBet * 2); updatePlinkoBetUI(); });
-plinkoMaxBtn?.addEventListener('click', () => { plinkoBet = Math.min(500, balance); updatePlinkoBetUI(); });
+plinkoMaxBtn?.addEventListener('click', () => { plinkoBet = Math.max(10, Math.min(500, Math.floor(balance))); updatePlinkoBetUI(); });
 
 plinkoModeManual?.addEventListener('click', () => {
     if (plinkoMode !== 'manual') {
@@ -10170,7 +10088,7 @@ function sportBetStatus(bet) {
     const raw = String(bet.status || bet.result || '').toLowerCase();
     if (raw === 'won' || raw === 'win' || raw === 'winning' || bet.won === true) {
         const amount = Number(bet.win ?? bet.payout ?? bet.potential ?? 0) || 0;
-        return { key: 'won', label: `Выигрыш +${formatStars(amount)} <img src="goldstar.png" alt="⭐">` };
+        return { key: 'won', label: `Выигрыш +${formatStars(amount)} <img src="goldstar.webp" alt="⭐">` };
     }
     if (raw === 'lost' || raw === 'lose' || raw === 'losing' || bet.lost === true) return { key: 'lost', label: 'Проигрыш' };
     if (raw === 'refund' || raw === 'refunded' || raw === 'canceled' || raw === 'cancelled') return { key: 'refund', label: 'Возврат' };
@@ -10255,7 +10173,7 @@ function renderSportEvents() {
             <div class="sp-timer" data-sport-close-at="${Number(ev.betCloseAt) || 0}" data-sport-open="${open ? '1' : '0'}">${sportCloseText(ev.betCloseAt)}</div>
             <div class="sp-outcomes">${outcomes || '<div class="sp-empty" style="grid-column:1/-1;padding:12px;">Коэффициенты не заданы</div>'}</div>
             ${bet ? `<div class="sp-coupon">
-                <span>Купон: <b>${sportOutcomeLabel(bet.outcome)} · ${formatStars(bet.amount)} <img class="inline-star" src="goldstar.png" alt="⭐"></b></span>
+                <span>Купон: <b>${sportOutcomeLabel(bet.outcome)} · ${formatStars(bet.amount)} <img class="inline-star" src="goldstar.webp" alt="⭐"></b></span>
                 <span class="sp-coupon-status ${betStatus.key}">${betStatus.label}</span>
             </div>` : ''}
         </article>`;
@@ -10285,7 +10203,7 @@ function updateSportSlip() {
     const amount = Math.max(0, Math.floor(Number(input?.value) || 0));
     const coef = Number(sportBetSelection.coef) || 1;
     const potential = +(amount * coef).toFixed(2);
-    if (potentialEl) potentialEl.innerHTML = `${formatStars(potential)} <img src="goldstar.png" alt="⭐">`;
+    if (potentialEl) potentialEl.innerHTML = `${formatStars(potential)} <img src="goldstar.webp" alt="⭐">`;
     if (errorEl) errorEl.textContent = '';
     const chipMax = Math.min(500, Math.max(10, Math.floor(balance)));
     document.querySelectorAll('#sportBetChips [data-sp-amount]').forEach(chip => {
@@ -10293,7 +10211,7 @@ function updateSportSlip() {
         chip.classList.toggle('active', val === amount);
     });
     const submit = document.getElementById('sportBetSubmit');
-    if (submit) submit.innerHTML = `Поставить ${amount > 0 ? formatStars(amount) : ''} <img src="goldstar.png" alt="⭐">`;
+    if (submit) submit.innerHTML = `Поставить ${amount > 0 ? formatStars(amount) : ''} <img src="goldstar.webp" alt="⭐">`;
 }
 function openSportBetSlip(ev, outcome) {
     if (!ev || !sportEventOpen(ev)) return;
@@ -10393,9 +10311,9 @@ function renderAdminSportList() {
                 <div class="adm-u-name">${meta.icon} ${escapeHtml(ev.teamA || '')} — ${escapeHtml(ev.teamB || '')}${hidden ? ' <span style="color:#f59e0b; font-size:10px; font-weight:800; margin-left:6px;">Скрыт</span>' : ''}</div>
                 <div class="adm-u-sub">${escapeHtml(ev.league || '')} · ${settled ? 'Рассчитан' : (cancelled ? 'Отменён' : (isOpen ? 'Приём открыт' : 'Приём закрыт'))}</div>
                 <div class="sp-pools">
-                    <span>П1: <b>${formatStars(Number(ev.poolHome) || 0)}</b> <img src="goldstar.png" alt="⭐"></span>
-                    ${Number(ev.coefDraw) >= 1.01 ? `<span>X: <b>${formatStars(Number(ev.poolDraw) || 0)}</b> <img src="goldstar.png" alt="⭐"></span>` : ''}
-                    <span>П2: <b>${formatStars(Number(ev.poolAway) || 0)}</b> <img src="goldstar.png" alt="⭐"></span>
+                    <span>П1: <b>${formatStars(Number(ev.poolHome) || 0)}</b> <img src="goldstar.webp" alt="⭐"></span>
+                    ${Number(ev.coefDraw) >= 1.01 ? `<span>X: <b>${formatStars(Number(ev.poolDraw) || 0)}</b> <img src="goldstar.webp" alt="⭐"></span>` : ''}
+                    <span>П2: <b>${formatStars(Number(ev.poolAway) || 0)}</b> <img src="goldstar.webp" alt="⭐"></span>
                 </div>
                 <div class="sp-admin-actions">
                     <button class="sp-admin-btn ${isOpen ? 'warn' : ''}" type="button" data-adm-sport-act="toggle" data-event-id="${escapeHtml(ev.id)}" ${settled || cancelled ? 'disabled' : ''}>${isOpen ? 'Закрыть приём' : 'Открыть приём'}</button>
@@ -10952,7 +10870,7 @@ function rpTrack(path, payload, data) {
     rpRenderStats();
 }
 const RP_GAME_NAMES = { chicken: 'Дорога', rocket: 'Ракетка', sport: 'Спорт', plinko: 'Plinko' };
-function rpStar(px) { return `<img src="goldstar.png" alt="⭐" style="width:${px}px;height:${px}px;object-fit:contain;">`; }
+function rpStar(px) { return `<img src="goldstar.webp" alt="⭐" style="width:${px}px;height:${px}px;object-fit:contain;">`; }
 function rpRenderStats() {
     const cut = Date.now() - RP_DAYS * 86400000;
     const ev = rpLoad().filter(e => e && e.t >= cut);
