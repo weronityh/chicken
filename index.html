@@ -4371,28 +4371,26 @@
 
         /* ================= PLINKO ================= */
         .plinko-view {
-            flex: 1; min-height: 0;
+            flex: 1; min-height: 0; position: relative;
             display: flex; flex-direction: column;
-            overflow-y: auto; overflow-x: hidden;
-            -webkit-overflow-scrolling: touch;
-            overscroll-behavior: contain;
+            overflow: hidden; overscroll-behavior: contain;
             background:
                 radial-gradient(120% 70% at 50% 0%, #1B2136 0%, rgba(27, 33, 54, 0) 60%),
                 linear-gradient(180deg, #151A2B 0%, #101422 100%);
             scrollbar-width: none;
-            padding-bottom: calc(104px + env(safe-area-inset-bottom));
+            padding-bottom: calc(84px + env(safe-area-inset-bottom));
         }
-        .plinko-view::-webkit-scrollbar { display: none; }
 
+        #chickenApp[data-view="plinko"] > .header { display: none; }
         .plinko-toolbar {
             flex-shrink: 0; z-index: 10;
             display: flex; align-items: center; justify-content: space-between;
-            padding: 16px 18px 2px;
+            padding: calc(10px + env(safe-area-inset-top)) 16px 0;
             background: transparent;
         }
-        .plinko-toolbar-left, .plinko-toolbar-right { display: flex; align-items: center; gap: 10px; }
+        .plinko-toolbar-left, .plinko-toolbar-right { display: flex; align-items: center; gap: 8px; }
         .plinko-icon-btn {
-            width: 46px; height: 46px; border-radius: 14px;
+            width: 44px; height: 44px; border-radius: 14px;
             border: 1px solid transparent;
             background: transparent;
             color: #fff; opacity: 0.92; cursor: pointer;
@@ -4401,31 +4399,32 @@
         }
         .plinko-icon-btn:active { transform: scale(0.92); }
         .plinko-icon-btn.active { color: #A78BFF; opacity: 1; }
-        .plinko-icon-btn svg { width: 26px; height: 26px; }
+        .plinko-icon-btn svg { width: 25px; height: 25px; }
 
         .plinko-board-wrap {
-            position: relative; flex: 1 0 auto; min-height: 0;
+            position: relative; flex: 1 1 0; min-height: 0;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            padding: 6px 10px 0;
+            padding: 2px 8px 0;
+            overflow: hidden;
             contain: layout style paint;
         }
-        #plinkoCanvas { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; flex-shrink: 0; }
+        #plinkoCanvas { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; flex-shrink: 0; }
         .plinko-float-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
 
         .plinko-buckets {
             display: flex; align-items: flex-end; justify-content: center; gap: 0;
-            padding: 0 0 10px; max-width: none; flex-shrink: 0;
+            padding: 0 0 6px; max-width: none; flex-shrink: 0;
             pointer-events: none; z-index: 4;
         }
         .plinko-bucket {
             position: relative; flex: 1 1 0; min-width: 0;
-            height: clamp(30px, 7.6vw, 40px);
+            height: clamp(26px, 7.1vw, 36px);
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            border-radius: 9px;
+            border-radius: 8px;
             margin: 0 1px;
             border: 1.5px solid rgba(9, 13, 25, 0.55);
             box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), inset 0 -4px 10px rgba(0, 0, 0, 0.22), 0 4px 10px rgba(0, 0, 0, 0.25);
-            font-size: clamp(9px, 2.6vw, 13px); font-weight: 900; color: #fff; white-space: nowrap;
+            font-size: clamp(9px, 2.5vw, 12px); font-weight: 900; color: #fff; white-space: nowrap;
             text-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
             transition: transform 0.12s cubic-bezier(0.2, 1.4, 0.4, 1);
         }
@@ -4466,14 +4465,14 @@
         }
 
         .plinko-controls {
-            flex-shrink: 0; padding: 6px 16px 16px;
-            display: flex; flex-direction: column; gap: 12px;
-            max-width: 560px; width: 100%; margin: 0 auto;
+            flex-shrink: 0; padding: 2px 12px 10px;
+            display: flex; flex-direction: column; gap: 8px;
+            width: 100%; margin: 0 auto;
         }
         .plinko-drop-btn {
-            width: 100%; height: 60px; border-radius: 20px; border: none;
+            width: 100%; height: clamp(46px, 12vw, 56px); border-radius: 16px; border: none;
             background: linear-gradient(180deg, #7C6CFF 0%, #6A55F5 100%);
-            color: #fff; font-size: 20px; font-weight: 800; letter-spacing: 0.2px;
+            color: #fff; font-size: clamp(16px, 4.3vw, 19px); font-weight: 800; letter-spacing: 0.2px;
             cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
             box-shadow: 0 10px 28px rgba(106, 85, 245, 0.38), inset 0 1.5px 0 rgba(255, 255, 255, 0.28);
             transition: transform 0.1s ease, filter 0.12s ease;
@@ -4483,99 +4482,97 @@
         .plinko-drop-btn svg { width: 22px; height: 22px; }
 
         .plinko-bet-card {
-            padding: 9px 12px 9px 16px; border-radius: 18px;
+            padding: 6px 8px 6px 12px; border-radius: 15px;
             background: #1B2033; border: 1px solid rgba(255, 255, 255, 0.06);
-            display: flex; align-items: center; justify-content: space-between; gap: 10px;
-            min-height: 66px;
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            min-height: clamp(50px, 13.2vw, 60px);
         }
-        .plinko-bet-left { display: flex; align-items: center; gap: 12px; }
-        .plinko-bet-star { width: 30px; height: 30px; flex-shrink: 0; filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.45)); }
+        .plinko-bet-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .plinko-bet-star { width: clamp(24px, 6.5vw, 30px); height: clamp(24px, 6.5vw, 30px); flex-shrink: 0; filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.45)); }
         #plinkoBetInput {
-            width: 104px; min-width: 0;
+            width: 92px; min-width: 0;
             background: transparent; border: none; outline: none;
-            color: #fff; font-family: inherit; font-size: 30px; font-weight: 800; text-align: left;
+            color: #fff; font-family: inherit; font-size: clamp(23px, 6.4vw, 29px); font-weight: 800; text-align: left;
             -moz-appearance: textfield; appearance: textfield;
         }
         #plinkoBetInput::-webkit-outer-spin-button,
         #plinkoBetInput::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-        .plinko-bet-right { display: flex; gap: 8px; }
+        .plinko-bet-right { display: flex; gap: 6px; flex-shrink: 0; }
         .plinko-bet-btn {
-            width: 56px; height: 46px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.05);
-            background: #262C43; color: #AEB6C9; font-size: 14px; font-weight: 800;
+            width: clamp(40px, 10.4vw, 48px); height: clamp(38px, 9.8vw, 44px);
+            border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.05);
+            background: #262C43; color: #AEB6C9; font-size: 13px; font-weight: 800;
             cursor: pointer; transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
         }
+        .plinko-bet-btn.max { width: clamp(56px, 14.4vw, 68px); color: #fff; font-size: 14px; letter-spacing: 0.3px; }
         .plinko-bet-btn:active { transform: scale(0.95); background: #2E3550; border-color: rgba(255, 255, 255, 0.14); }
-        .plinko-bet-btn.max { color: #fff; font-size: 15px; letter-spacing: 0.3px; }
 
         .plinko-options-row {
-            display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 10px;
+            display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 8px;
         }
         .plinko-option-card {
-            padding: 8px; border-radius: 16px;
+            padding: 4px; border-radius: 14px;
             background: #1B2033; border: 1px solid rgba(255, 255, 255, 0.06);
-            display: flex; flex-direction: column; gap: 6px;
-            min-height: 66px;
+            display: flex; flex-direction: column; gap: 4px;
+            min-height: clamp(50px, 12.8vw, 58px);
         }
         .plinko-option-label { font-size: 11px; font-weight: 700; color: #8B94A5; text-transform: uppercase; letter-spacing: 0.5px; }
-        .plinko-mode-switch { display: flex; gap: 8px; flex: 1; }
+        .plinko-mode-switch { display: flex; gap: 4px; flex: 1; }
         .plinko-mode-card { justify-content: center; }
         .plinko-mode-btn {
-            flex: 1; height: 48px; border-radius: 12px; border: 1px solid transparent;
-            background: transparent; color: #929CB3; font-size: 15px; font-weight: 700;
+            flex: 1; height: 100%; border-radius: 11px; border: 1px solid transparent;
+            background: transparent; color: #929CB3; font-size: 14px; font-weight: 700;
             cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
         }
         .plinko-mode-btn.active {
-            background: linear-gradient(180deg, #7C6CFF 0%, #6A55F5 100%);
-            border-color: rgba(155, 135, 255, 0.65); color: #fff;
+            background: linear-gradient(180deg, #7360F2 0%, #6750E8 100%);
+            border-color: rgba(168, 150, 255, 0.75); color: #fff;
             box-shadow: 0 6px 18px rgba(106, 85, 245, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
         }
         .plinko-mode-btn:active { transform: scale(0.97); }
 
         .plinko-rows-card { justify-content: center; }
-        .plinko-rows-control { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: 1; }
+        .plinko-rows-control { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex: 1; }
         .plinko-rows-btn {
-            width: 48px; height: 48px; border-radius: 12px; border: 1px solid transparent;
-            background: #262C43; color: #fff; font-size: 22px; font-weight: 600;
+            width: clamp(38px, 10vw, 46px); height: clamp(40px, 10.4vw, 48px);
+            border-radius: 11px; border: 1px solid transparent;
+            background: #262C43; color: #fff; font-size: 21px; font-weight: 600;
             cursor: pointer; display: flex; align-items: center; justify-content: center;
             transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
         }
         .plinko-rows-btn:active { transform: scale(0.92); background: #2E3550; border-color: rgba(255, 255, 255, 0.14); }
         .plinko-rows-btn:disabled { opacity: 0.35; }
-        .plinko-rows-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; min-width: 52px; }
-        .plinko-rows-label { font-size: 11px; font-weight: 600; color: #929CB3; margin-bottom: 3px; }
-        .plinko-rows-value { font-size: 22px; font-weight: 800; color: #fff; text-align: center; }
+        .plinko-rows-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; min-width: 44px; flex: 1; }
+        .plinko-rows-label { font-size: 10px; font-weight: 600; color: #929CB3; margin-bottom: 2px; }
+        .plinko-rows-value { font-size: clamp(18px, 5vw, 21px); font-weight: 800; color: #fff; text-align: center; }
 
         .plinko-risk-card {
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-            padding: 8px; min-height: 68px;
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+            padding: 4px; min-height: clamp(50px, 12.8vw, 58px);
         }
         .plinko-risk-btn {
-            height: 52px; border-radius: 12px; border: 1px solid transparent;
-            background: transparent; color: #929CB3; font-size: 15px; font-weight: 700;
+            height: clamp(40px, 10.4vw, 48px); border-radius: 11px; border: 1px solid transparent;
+            background: transparent; color: #929CB3; font-size: clamp(13px, 3.5vw, 15px); font-weight: 700;
             cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
         }
         .plinko-risk-btn.active {
-            background: linear-gradient(180deg, #7C6CFF 0%, #6A55F5 100%);
-            border-color: rgba(155, 135, 255, 0.65); color: #fff; font-weight: 800;
+            background: linear-gradient(180deg, #7360F2 0%, #6750E8 100%);
+            border-color: rgba(168, 150, 255, 0.75); color: #fff; font-weight: 800;
             box-shadow: 0 6px 18px rgba(106, 85, 245, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
         }
         .plinko-risk-btn.low.active,
         .plinko-risk-btn.medium.active,
         .plinko-risk-btn.high.active {
-            background: linear-gradient(180deg, #7C6CFF 0%, #6A55F5 100%);
-            border-color: rgba(155, 135, 255, 0.65);
+            background: linear-gradient(180deg, #7360F2 0%, #6750E8 100%);
+            border-color: rgba(168, 150, 255, 0.75);
         }
         .plinko-risk-btn:active { transform: scale(0.97); }
 
         @media (max-width: 420px) {
-            .plinko-controls { padding-left: 12px; padding-right: 12px; gap: 10px; }
-            .plinko-drop-btn { height: 54px; font-size: 18px; }
-            .plinko-bet-btn { width: 48px; height: 42px; }
-            .plinko-bet-star { width: 26px; height: 26px; }
-            #plinkoBetInput { font-size: 26px; width: 84px; }
-            .plinko-mode-btn, .plinko-risk-btn { font-size: 13.5px; }
-            .plinko-rows-btn { width: 42px; height: 44px; }
-            .plinko-option-card { min-height: 60px; padding: 6px; }
+            .plinko-controls { padding-left: 10px; padding-right: 10px; gap: 7px; }
+            .plinko-mode-btn { font-size: 13px; }
+            .plinko-risk-btn { font-size: 12.5px; }
+            #plinkoBetInput { width: 78px; }
         }
 
         .plinko-ball {
@@ -9387,7 +9384,7 @@ const PLINKO_RISK_MULTIPLIERS = {
 };
 
 const PLINKO_BUCKET_COLORS = [
-    '#8B7CF6', '#F07CA6', '#F39A62', '#F0D06C', '#B7D77F', '#8FCB6E'
+    '#97CE70', '#BCD97E', '#F4D06C', '#F5A462', '#F58FA9', '#9D8BF7'
 ];
 
 let plinkoBoardHeight = 0;
@@ -9405,10 +9402,19 @@ function getPlinkoContentWidth() {
     return Math.max(240, Math.min(480, Math.floor(inner || 360)));
 }
 
+function getPlinkoAvailableHeight(w) {
+    if (!plinkoBoardWrap) return 0;
+    const cs = getComputedStyle(plinkoBoardWrap);
+    const padT = parseFloat(cs.paddingTop) || 0;
+    const padB = parseFloat(cs.paddingBottom) || 0;
+    const bucketRowH = Math.max(26, Math.min(36, w * 0.071)) + 6;
+    return Math.max(140, plinkoBoardWrap.clientHeight - padT - padB - bucketRowH);
+}
+
 function resizePlinkoCanvas() {
     if (!plinkoCanvas || !plinkoBoardWrap) return;
     const w = getPlinkoContentWidth();
-    const h = computePlinkoGeometry(w);
+    const h = computePlinkoGeometry(w, getPlinkoAvailableHeight(w));
     plinkoDpr = window.devicePixelRatio || 1;
     plinkoCanvas.width = Math.max(1, Math.floor(w * plinkoDpr));
     plinkoCanvas.height = Math.max(1, Math.floor(h * plinkoDpr));
@@ -9418,13 +9424,19 @@ function resizePlinkoCanvas() {
     renderPlinkoStatic();
 }
 
-function computePlinkoGeometry(w) {
-    const paddingX = 8;
-    const topY = 14;
+function computePlinkoGeometry(w, maxH) {
+    const paddingX = 6;
+    const topY = 6;
     const boardW = Math.max(120, w - paddingX * 2);
-    const pinRadius = Math.max(3.5, Math.min(7, boardW / 66));
     const colGap = boardW / (plinkoRows + 2);
-    const rowGap = Math.max(24, colGap * 1.05);
+    let rowGap = Math.max(10, colGap * 0.94);
+    let bottomGap = rowGap * 0.55;
+    const naturalH = topY + (plinkoRows - 0.5) * rowGap + bottomGap;
+    if (maxH && naturalH > maxH) {
+        rowGap = Math.max(8, (maxH - topY) / (plinkoRows - 0.5 + 0.55));
+        bottomGap = rowGap * 0.55;
+    }
+    const pinRadius = Math.max(2.2, Math.min(4.6, colGap * 0.135, rowGap * 0.2));
 
     plinkoPinPositions = [];
     for (let r = 0; r < plinkoRows; r++) {
@@ -9441,8 +9453,8 @@ function computePlinkoGeometry(w) {
     plinkoBucketMultipliers = [];
     const bucketCount = plinkoRows + 1;
     const bucketW = boardW / bucketCount;
-    const bucketH = Math.max(28, rowGap * 0.82);
-    const bucketTopY = topY + (plinkoRows - 0.5) * rowGap + rowGap * 0.34;
+    const bucketH = Math.max(26, Math.min(36, w * 0.071));
+    const bucketTopY = topY + (plinkoRows - 0.5) * rowGap + bottomGap;
     plinkoBoardHeight = Math.ceil(bucketTopY);
     const multipliers = PLINKO_RISK_MULTIPLIERS[plinkoRisk]?.[plinkoRows] || PLINKO_RISK_MULTIPLIERS.low[plinkoRows];
 
@@ -9476,6 +9488,7 @@ function renderBucketsDOM() {
         const div = document.createElement('div');
         div.className = 'plinko-bucket';
         div.style.background = plinkoBucketColors(i);
+        div.style.fontSize = Math.max(7.5, Math.min(12, (b.w || 30) * 0.42)) + 'px';
         div.dataset.index = i;
         div.innerHTML = `<span class="plinko-bucket-value">${formatMultiplier(plinkoBucketMultipliers[i])}</span>`;
         plinkoBucketsEl.appendChild(div);
@@ -9487,12 +9500,12 @@ function plinkoBucketColors(index) {
     const count = plinkoBucketPositions.length || (plinkoRows + 1);
     const mid = (count - 1) / 2;
     const t = mid > 0 ? Math.abs(index - mid) / mid : 1;
-    if (t < 0.12) return colors[0];
-    if (t < 0.42) return colors[1];
-    if (t < 0.55) return colors[2];
-    if (t < 0.72) return colors[3];
-    if (t < 0.9) return colors[4];
-    return colors[5];
+    if (t >= 0.94) return colors[5];
+    if (t >= 0.58) return colors[4];
+    if (t >= 0.45) return colors[3];
+    if (t >= 0.25) return colors[2];
+    if (t >= 0.08) return colors[1];
+    return colors[0];
 }
 
 function formatMultiplier(m) {
@@ -9508,8 +9521,8 @@ function renderPlinkoStatic() {
     ctx.clearRect(0, 0, w, h);
 
     ctx.save();
-    ctx.shadowColor = 'rgba(213, 222, 255, 0.35)';
-    ctx.shadowBlur = 7;
+    ctx.shadowColor = 'rgba(213, 222, 255, 0.22)';
+    ctx.shadowBlur = 3;
     plinkoPinPositions.forEach(p => {
         const grad = ctx.createRadialGradient(
             p.x - p.r * 0.35, p.y - p.r * 0.35, p.r * 0.15,
