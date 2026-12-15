@@ -2643,10 +2643,7 @@
             backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
             border: 1px solid rgba(255, 255, 255, 0.09);
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-            will-change: transform;
         }
-        .cr-bottom-nav.slide-out { transform: translateY(120%); pointer-events: none; opacity: 0; }
         .cr-nav-item {
             position: relative;
             color: #8B94A5; padding: 7px 4px; border-radius: 20px;
@@ -5028,11 +5025,7 @@
     <div class="app" id="chickenApp" data-view="lobby">
         <header class="header">
             <div class="top-wallet-bar" id="topWalletBar">
-                <div class="hdr-brand" id="hdrBrand">
-                    <img class="hdr-brand-img" src="chickplay.webp" alt="ChickPlay">
-                </div>
                 <img class="hdr-glass-img" src="chickplayzelok.webp" alt="ChickPlay" aria-hidden="true">
-                <div class="hdr-glass-title" aria-hidden="true">ChickPlay</div>
                 <button class="hdr-back-btn" id="hdrBackBtn" type="button" aria-label="Назад в лобби" style="display:none;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
                 </button>
@@ -8499,12 +8492,6 @@ function showView(view, opts) {
     if (hdrBrandEl) hdrBrandEl.style.display = view === 'lobby' ? 'flex' : 'none';
     const gameNav = document.getElementById('navGameBtn');
     if (gameNav) gameNav.classList.toggle('active', view === 'lobby');
-
-    const bottomNav = document.querySelector('.cr-bottom-nav');
-    if (bottomNav) {
-        if (view === 'lobby') bottomNav.classList.remove('slide-out');
-        else bottomNav.classList.add('slide-out');
-    }
 
     if (view === 'lobby') {
         updateLobbyUI();
