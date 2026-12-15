@@ -4376,7 +4376,9 @@
             overflow-y: auto; overflow-x: hidden;
             -webkit-overflow-scrolling: touch;
             overscroll-behavior: contain;
-            background: #101320;
+            background:
+                radial-gradient(120% 70% at 50% 0%, #1B2136 0%, rgba(27, 33, 54, 0) 60%),
+                linear-gradient(180deg, #151A2B 0%, #101422 100%);
             scrollbar-width: none;
             padding-bottom: calc(104px + env(safe-area-inset-bottom));
         }
@@ -4385,44 +4387,46 @@
         .plinko-toolbar {
             flex-shrink: 0; z-index: 10;
             display: flex; align-items: center; justify-content: space-between;
-            padding: 12px 14px 8px;
-            background: linear-gradient(180deg, rgba(16, 19, 32, 0.98) 0%, transparent 100%);
+            padding: 16px 18px 2px;
+            background: transparent;
         }
-        .plinko-toolbar-left, .plinko-toolbar-right { display: flex; align-items: center; gap: 8px; }
+        .plinko-toolbar-left, .plinko-toolbar-right { display: flex; align-items: center; gap: 10px; }
         .plinko-icon-btn {
-            width: 40px; height: 40px; border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            background: rgba(255, 255, 255, 0.04);
-            color: #fff; cursor: pointer;
+            width: 46px; height: 46px; border-radius: 14px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #fff; opacity: 0.92; cursor: pointer;
             display: flex; align-items: center; justify-content: center;
-            transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+            transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
         }
         .plinko-icon-btn:active { transform: scale(0.92); }
-        .plinko-icon-btn.active { background: rgba(138, 107, 255, 0.2); border-color: rgba(138, 107, 255, 0.5); color: #8A6BFF; }
-        .plinko-icon-btn svg { width: 20px; height: 20px; }
+        .plinko-icon-btn.active { color: #A78BFF; opacity: 1; }
+        .plinko-icon-btn svg { width: 26px; height: 26px; }
 
         .plinko-board-wrap {
             position: relative; flex: 1 0 auto; min-height: 0;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            padding: 16px 12px 8px;
+            padding: 6px 10px 0;
             contain: layout style paint;
         }
-        #plinkoCanvas { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; flex-shrink: 0; }
+        #plinkoCanvas { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; flex-shrink: 0; }
         .plinko-float-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
 
         .plinko-buckets {
             display: flex; align-items: flex-end; justify-content: center; gap: 0;
-            padding: 0 0 12px; width: 100%; max-width: none; flex-shrink: 0;
+            padding: 0 0 10px; max-width: none; flex-shrink: 0;
             pointer-events: none; z-index: 4;
         }
         .plinko-bucket {
             position: relative; flex: 1 1 0; min-width: 0;
-            display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-            border-radius: 12px 12px 0 0;
-            border: 2px solid rgba(0, 0, 0, 0.5);
-            box-shadow: inset 0 -2px 8px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.3);
-            font-size: 11px; font-weight: 900; color: #fff; white-space: nowrap;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+            height: clamp(30px, 7.6vw, 40px);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border-radius: 9px;
+            margin: 0 1px;
+            border: 1.5px solid rgba(9, 13, 25, 0.55);
+            box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), inset 0 -4px 10px rgba(0, 0, 0, 0.22), 0 4px 10px rgba(0, 0, 0, 0.25);
+            font-size: clamp(9px, 2.6vw, 13px); font-weight: 900; color: #fff; white-space: nowrap;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
             transition: transform 0.12s cubic-bezier(0.2, 1.4, 0.4, 1);
         }
         .plinko-bucket.hit {
@@ -4434,7 +4438,7 @@
             60% { transform: scaleY(1.08) scaleX(0.98); }
             100% { transform: scaleY(1) scaleX(1); }
         }
-        .plinko-bucket-value { margin-bottom: 4px; line-height: 1; }
+        .plinko-bucket-value { line-height: 1; }
 
         .plinko-win-pop {
             position: absolute; left: 50%; bottom: 100%;
@@ -4462,15 +4466,16 @@
         }
 
         .plinko-controls {
-            flex-shrink: 0; padding: 0 14px 14px;
-            display: flex; flex-direction: column; gap: 10px;
+            flex-shrink: 0; padding: 6px 16px 16px;
+            display: flex; flex-direction: column; gap: 12px;
+            max-width: 560px; width: 100%; margin: 0 auto;
         }
         .plinko-drop-btn {
-            width: 100%; height: 52px; border-radius: 16px; border: none;
-            background: linear-gradient(180deg, #8A6BFF 0%, #6F4EFF 100%);
-            color: #fff; font-size: 17px; font-weight: 800; letter-spacing: 0.2px;
+            width: 100%; height: 60px; border-radius: 20px; border: none;
+            background: linear-gradient(180deg, #7C6CFF 0%, #6A55F5 100%);
+            color: #fff; font-size: 20px; font-weight: 800; letter-spacing: 0.2px;
             cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
-            box-shadow: 0 8px 24px rgba(107, 78, 255, 0.4), inset 0 1.5px 0 rgba(255, 255, 255, 0.25);
+            box-shadow: 0 10px 28px rgba(106, 85, 245, 0.38), inset 0 1.5px 0 rgba(255, 255, 255, 0.28);
             transition: transform 0.1s ease, filter 0.12s ease;
         }
         .plinko-drop-btn:active { transform: scale(0.97); filter: brightness(1.08); }
@@ -4478,75 +4483,100 @@
         .plinko-drop-btn svg { width: 22px; height: 22px; }
 
         .plinko-bet-card {
-            padding: 14px; border-radius: 16px;
-            background: #1A1E2E; border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 9px 12px 9px 16px; border-radius: 18px;
+            background: #1B2033; border: 1px solid rgba(255, 255, 255, 0.06);
             display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            min-height: 66px;
         }
-        .plinko-bet-left { display: flex; align-items: center; gap: 10px; }
-        .plinko-bet-star { width: 24px; height: 24px; flex-shrink: 0; filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.5)); }
+        .plinko-bet-left { display: flex; align-items: center; gap: 12px; }
+        .plinko-bet-star { width: 30px; height: 30px; flex-shrink: 0; filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.45)); }
         #plinkoBetInput {
-            width: 90px; min-width: 0;
+            width: 104px; min-width: 0;
             background: transparent; border: none; outline: none;
-            color: #fff; font-family: inherit; font-size: 26px; font-weight: 800; text-align: center;
+            color: #fff; font-family: inherit; font-size: 30px; font-weight: 800; text-align: left;
+            -moz-appearance: textfield; appearance: textfield;
         }
-        .plinko-bet-right { display: flex; gap: 6px; }
+        #plinkoBetInput::-webkit-outer-spin-button,
+        #plinkoBetInput::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .plinko-bet-right { display: flex; gap: 8px; }
         .plinko-bet-btn {
-            flex: 1; height: 38px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.08);
-            background: rgba(255, 255, 255, 0.04); color: #fff; font-size: 13px; font-weight: 700;
+            width: 56px; height: 46px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.05);
+            background: #262C43; color: #AEB6C9; font-size: 14px; font-weight: 800;
             cursor: pointer; transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
         }
-        .plinko-bet-btn:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.18); }
-        .plinko-bet-btn.max { background: linear-gradient(180deg, #8A6BFF 0%, #6F4EFF 100%); border-color: rgba(138, 107, 255, 0.5); color: #fff; }
+        .plinko-bet-btn:active { transform: scale(0.95); background: #2E3550; border-color: rgba(255, 255, 255, 0.14); }
+        .plinko-bet-btn.max { color: #fff; font-size: 15px; letter-spacing: 0.3px; }
 
         .plinko-options-row {
-            display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+            display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 10px;
         }
         .plinko-option-card {
-            padding: 12px; border-radius: 14px;
-            background: #1A1E2E; border: 1px solid rgba(255, 255, 255, 0.06);
-            display: flex; flex-direction: column; gap: 8px;
+            padding: 8px; border-radius: 16px;
+            background: #1B2033; border: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex; flex-direction: column; gap: 6px;
+            min-height: 66px;
         }
         .plinko-option-label { font-size: 11px; font-weight: 700; color: #8B94A5; text-transform: uppercase; letter-spacing: 0.5px; }
-        .plinko-mode-switch { display: flex; gap: 4px; }
+        .plinko-mode-switch { display: flex; gap: 8px; flex: 1; }
+        .plinko-mode-card { justify-content: center; }
         .plinko-mode-btn {
-            flex: 1; height: 36px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.08);
-            background: rgba(255, 255, 255, 0.04); color: #8B94A5; font-size: 13px; font-weight: 700;
-            cursor: pointer; transition: all 0.15s ease;
+            flex: 1; height: 48px; border-radius: 12px; border: 1px solid transparent;
+            background: transparent; color: #929CB3; font-size: 15px; font-weight: 700;
+            cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
         }
         .plinko-mode-btn.active {
-            background: linear-gradient(180deg, #8A6BFF 0%, #6F4EFF 100%);
-            border-color: rgba(138, 107, 255, 0.5); color: #fff;
-            box-shadow: 0 4px 14px rgba(107, 78, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            background: linear-gradient(180deg, #7C6CFF 0%, #6A55F5 100%);
+            border-color: rgba(155, 135, 255, 0.65); color: #fff;
+            box-shadow: 0 6px 18px rgba(106, 85, 245, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
         }
         .plinko-mode-btn:active { transform: scale(0.97); }
 
-        .plinko-rows-control { display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .plinko-rows-card { justify-content: center; }
+        .plinko-rows-control { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: 1; }
         .plinko-rows-btn {
-            width: 38px; height: 38px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.08);
-            background: rgba(255, 255, 255, 0.04); color: #fff; font-size: 18px; font-weight: 700;
+            width: 48px; height: 48px; border-radius: 12px; border: 1px solid transparent;
+            background: #262C43; color: #fff; font-size: 22px; font-weight: 600;
             cursor: pointer; display: flex; align-items: center; justify-content: center;
             transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
         }
-        .plinko-rows-btn:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.18); }
-        .plinko-rows-value { font-size: 16px; font-weight: 800; color: #fff; min-width: 48px; text-align: center; }
+        .plinko-rows-btn:active { transform: scale(0.92); background: #2E3550; border-color: rgba(255, 255, 255, 0.14); }
+        .plinko-rows-btn:disabled { opacity: 0.35; }
+        .plinko-rows-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; min-width: 52px; }
+        .plinko-rows-label { font-size: 11px; font-weight: 600; color: #929CB3; margin-bottom: 3px; }
+        .plinko-rows-value { font-size: 22px; font-weight: 800; color: #fff; text-align: center; }
 
         .plinko-risk-card {
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+            padding: 8px; min-height: 68px;
         }
-        .plinko-risk-card .plinko-option-label { grid-column: 1 / -1; }
         .plinko-risk-btn {
-            height: 38px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.08);
-            background: rgba(255, 255, 255, 0.04); color: #8B94A5; font-size: 12.5px; font-weight: 700;
-            cursor: pointer; transition: all 0.15s ease;
+            height: 52px; border-radius: 12px; border: 1px solid transparent;
+            background: transparent; color: #929CB3; font-size: 15px; font-weight: 700;
+            cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
         }
         .plinko-risk-btn.active {
-            color: #fff; font-weight: 800;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            background: linear-gradient(180deg, #7C6CFF 0%, #6A55F5 100%);
+            border-color: rgba(155, 135, 255, 0.65); color: #fff; font-weight: 800;
+            box-shadow: 0 6px 18px rgba(106, 85, 245, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
         }
-        .plinko-risk-btn.low.active { background: linear-gradient(180deg, #99C97B 0%, #7BC06B 100%); border-color: rgba(153, 201, 123, 0.5); }
-        .plinko-risk-btn.medium.active { background: linear-gradient(180deg, #E4C167 0%, #D4A84A 100%); border-color: rgba(228, 193, 103, 0.5); }
-        .plinko-risk-btn.high.active { background: linear-gradient(180deg, #EB9B66 0%, #E07B4A 100%); border-color: rgba(235, 155, 102, 0.5); }
+        .plinko-risk-btn.low.active,
+        .plinko-risk-btn.medium.active,
+        .plinko-risk-btn.high.active {
+            background: linear-gradient(180deg, #7C6CFF 0%, #6A55F5 100%);
+            border-color: rgba(155, 135, 255, 0.65);
+        }
         .plinko-risk-btn:active { transform: scale(0.97); }
+
+        @media (max-width: 420px) {
+            .plinko-controls { padding-left: 12px; padding-right: 12px; gap: 10px; }
+            .plinko-drop-btn { height: 54px; font-size: 18px; }
+            .plinko-bet-btn { width: 48px; height: 42px; }
+            .plinko-bet-star { width: 26px; height: 26px; }
+            #plinkoBetInput { font-size: 26px; width: 84px; }
+            .plinko-mode-btn, .plinko-risk-btn { font-size: 13.5px; }
+            .plinko-rows-btn { width: 42px; height: 44px; }
+            .plinko-option-card { min-height: 60px; padding: 6px; }
+        }
 
         .plinko-ball {
             position: absolute; border-radius: 50%; pointer-events: none; z-index: 6;
@@ -5040,7 +5070,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
                     </button>
                     <button class="plinko-icon-btn" id="plinkoTurboBtn" type="button" aria-label="Турбо режим">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 19 22 12 13 5 13 19"/><polygon points="2 19 11 12 2 5 2 19"/></svg>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M13 7l-4.5 5.5H12l-1 4.5 4.5-5.5H12l1-4.5z"/></svg>
                     </button>
                 </div>
                 <div class="plinko-toolbar-right">
@@ -5060,14 +5090,11 @@
             </div>
 
             <div class="plinko-controls">
-                <button class="plinko-drop-btn" id="plinkoDropBtn" type="button">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12H5"/></svg>
-                    Бросить шарик
-                </button>
+                <button class="plinko-drop-btn" id="plinkoDropBtn" type="button">Бросить шарик</button>
 
                 <div class="plinko-bet-card">
                     <div class="plinko-bet-left">
-                        <img class="plinko-bet-star" src="goldstar.webp" alt="⭐">
+                        <img class="plinko-bet-star" src="goldstar.webp" alt="⭐" onerror="this.onerror=null;this.src='goldstar.png'">
                         <input type="number" id="plinkoBetInput" class="plinko-bet-input" value="10" min="10" max="500" step="1" inputmode="numeric" aria-label="Ставка">
                     </div>
                     <div class="plinko-bet-right">
@@ -5078,25 +5105,25 @@
                 </div>
 
                 <div class="plinko-options-row">
-                    <div class="plinko-option-card">
-                        <span class="plinko-option-label">Режим</span>
+                    <div class="plinko-option-card plinko-mode-card">
                         <div class="plinko-mode-switch">
                             <button class="plinko-mode-btn active" id="plinkoModeManual" type="button" data-mode="manual">Ручная</button>
                             <button class="plinko-mode-btn" id="plinkoModeAuto" type="button" data-mode="auto">Авто</button>
                         </div>
                     </div>
-                    <div class="plinko-option-card">
-                        <span class="plinko-option-label">Ряды</span>
+                    <div class="plinko-option-card plinko-rows-card">
                         <div class="plinko-rows-control">
                             <button class="plinko-rows-btn" id="plinkoRowsMinus" type="button" aria-label="Уменьшить ряды">−</button>
-                            <span class="plinko-rows-value" id="plinkoRowsValue">12</span>
+                            <span class="plinko-rows-mid">
+                                <span class="plinko-rows-label">Ряды</span>
+                                <span class="plinko-rows-value" id="plinkoRowsValue">12</span>
+                            </span>
                             <button class="plinko-rows-btn" id="plinkoRowsPlus" type="button" aria-label="Увеличить ряды">+</button>
                         </div>
                     </div>
                 </div>
 
                 <div class="plinko-option-card plinko-risk-card">
-                    <span class="plinko-option-label">Риск</span>
                     <button class="plinko-risk-btn low active" id="plinkoRiskLow" type="button" data-risk="low">Низкий</button>
                     <button class="plinko-risk-btn medium" id="plinkoRiskMedium" type="button" data-risk="medium">Средний</button>
                     <button class="plinko-risk-btn high" id="plinkoRiskHigh" type="button" data-risk="high">Высокий</button>
@@ -5183,7 +5210,7 @@
                     </div>
 
                     <button class="rc-submit" id="depositSubmitBtn" type="button" onclick="document.getElementById('customDepositInput').blur(); buyStars(document.getElementById('customDepositInput').value)">Оплатить звёздами</button>
-                    <p class="rc-hint">При нажатии кнопки «Оплатить звёздами» вы подтверждаете своё совершеннолетие.</p>
+                    <p class="rc-hint">При нажатии кнопки «Оплатить звёздами» вы подтверждаете своё совершение.</p>
                     <p class="rc-hint">Мин. 100 <img src="goldstar.webp" alt="⭐"> • Макс. 500 <img src="goldstar.webp" alt="⭐"> • Мгновенно</p>
                     <p class="rc-hint">🔒 Официальный платёж Telegram Stars</p>
                 </div>
@@ -9360,8 +9387,7 @@ const PLINKO_RISK_MULTIPLIERS = {
 };
 
 const PLINKO_BUCKET_COLORS = [
-    '#956CF8', '#DF6B9B', '#EB9B66', '#E4C167', '#AECB7B', '#99C97B',
-    '#AECB7B', '#E4C167', '#EB9B66', '#DF6B9B', '#956CF8'
+    '#8B7CF6', '#F07CA6', '#F39A62', '#F0D06C', '#B7D77F', '#8FCB6E'
 ];
 
 let plinkoBoardHeight = 0;
@@ -9393,12 +9419,12 @@ function resizePlinkoCanvas() {
 }
 
 function computePlinkoGeometry(w) {
-    const paddingX = 16;
-    const topY = 16;
+    const paddingX = 8;
+    const topY = 14;
     const boardW = Math.max(120, w - paddingX * 2);
-    const pinRadius = Math.max(4, Math.min(8, boardW / 60));
+    const pinRadius = Math.max(3.5, Math.min(7, boardW / 66));
     const colGap = boardW / (plinkoRows + 2);
-    const rowGap = Math.max(26, colGap * 1.12);
+    const rowGap = Math.max(24, colGap * 1.05);
 
     plinkoPinPositions = [];
     for (let r = 0; r < plinkoRows; r++) {
@@ -9414,15 +9440,14 @@ function computePlinkoGeometry(w) {
     plinkoBucketPositions = [];
     plinkoBucketMultipliers = [];
     const bucketCount = plinkoRows + 1;
-    const bucketW = colGap;
-    const bucketH = Math.max(26, rowGap * 0.72);
-    const bucketsStartX = w / 2 - (bucketCount - 1) * colGap / 2;
-    const bucketTopY = topY + (plinkoRows - 0.5) * rowGap + rowGap * 0.32;
+    const bucketW = boardW / bucketCount;
+    const bucketH = Math.max(28, rowGap * 0.82);
+    const bucketTopY = topY + (plinkoRows - 0.5) * rowGap + rowGap * 0.34;
     plinkoBoardHeight = Math.ceil(bucketTopY);
     const multipliers = PLINKO_RISK_MULTIPLIERS[plinkoRisk]?.[plinkoRows] || PLINKO_RISK_MULTIPLIERS.low[plinkoRows];
 
     for (let i = 0; i < bucketCount; i++) {
-        const x = bucketsStartX + i * colGap;
+        const x = paddingX + i * bucketW + bucketW / 2;
         plinkoBucketPositions.push({
             x: x - bucketW / 2,
             y: plinkoBoardHeight,
@@ -9437,7 +9462,7 @@ function computePlinkoGeometry(w) {
     plinkoGeometry = { w, h: plinkoBoardHeight, colGap, rowGap, pinRadius };
 
     if (plinkoBucketsEl) {
-        plinkoBucketsEl.style.width = (colGap * bucketCount) + 'px';
+        plinkoBucketsEl.style.width = boardW + 'px';
     }
 
     renderBucketsDOM();
@@ -9459,12 +9484,15 @@ function renderBucketsDOM() {
 
 function plinkoBucketColors(index) {
     const colors = PLINKO_BUCKET_COLORS;
-    const half = Math.floor(plinkoRows / 2);
-    if (half <= 0) return colors[Math.floor(colors.length / 2)];
-    const distFromEdge = Math.min(index, plinkoRows - index);
-    const paletteHalf = Math.floor(colors.length / 2);
-    const colorIndex = Math.round((distFromEdge / half) * paletteHalf);
-    return colors[Math.min(colors.length - 1, Math.max(0, colorIndex))];
+    const count = plinkoBucketPositions.length || (plinkoRows + 1);
+    const mid = (count - 1) / 2;
+    const t = mid > 0 ? Math.abs(index - mid) / mid : 1;
+    if (t < 0.12) return colors[0];
+    if (t < 0.42) return colors[1];
+    if (t < 0.55) return colors[2];
+    if (t < 0.72) return colors[3];
+    if (t < 0.9) return colors[4];
+    return colors[5];
 }
 
 function formatMultiplier(m) {
@@ -9480,10 +9508,17 @@ function renderPlinkoStatic() {
     ctx.clearRect(0, 0, w, h);
 
     ctx.save();
-    ctx.shadowColor = 'rgba(255, 255, 255, 0.15)';
-    ctx.shadowBlur = 8;
-    ctx.fillStyle = '#fff';
+    ctx.shadowColor = 'rgba(213, 222, 255, 0.35)';
+    ctx.shadowBlur = 7;
     plinkoPinPositions.forEach(p => {
+        const grad = ctx.createRadialGradient(
+            p.x - p.r * 0.35, p.y - p.r * 0.35, p.r * 0.15,
+            p.x, p.y, p.r * 1.05
+        );
+        grad.addColorStop(0, '#FFFFFF');
+        grad.addColorStop(0.6, '#EEF1FF');
+        grad.addColorStop(1, '#B9C1DF');
+        ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
@@ -9898,18 +9933,6 @@ function syncPlinkoUI() {
     plinkoRiskHigh.classList.toggle('active', plinkoRisk === 'high');
 
     plinkoDropBtn.textContent = plinkoMode === 'auto' && plinkoAutoRunning ? 'Остановить авто' : 'Бросить шарик';
-    plinkoDropBtn.querySelector('svg')?.remove();
-    if (plinkoMode === 'manual' || !plinkoAutoRunning) {
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('viewBox', '0 0 24 24');
-        svg.setAttribute('fill', 'none');
-        svg.setAttribute('stroke', 'currentColor');
-        svg.setAttribute('stroke-width', '2.2');
-        svg.setAttribute('stroke-linecap', 'round');
-        svg.setAttribute('stroke-linejoin', 'round');
-        svg.innerHTML = '<path d="M12 5v14M19 12H5"/>';
-        plinkoDropBtn.prepend(svg);
-    }
 
     resizePlinkoCanvas();
 }
