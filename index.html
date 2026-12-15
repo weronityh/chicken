@@ -8115,6 +8115,126 @@ const sportViewEl = document.getElementById('sportView');
 const hdrBrandEl = document.getElementById('hdrBrand');
 const hdrBackBtn = document.getElementById('hdrBackBtn');
 
+/* ================= НАВИГАЦИЯ «НАЗАД» ================= */
+let navHistory = [];
+let navRestoreInProgress = false;
+let navPointerState = null;
+
+function getOpenModalIds() {
+    return Array.from(document.querySelectorAll('#chickenScreen .modal-bg.open'))
+        .map(m => m.id)
+        .filter(Boolean);
+}
+
+function captureNavSnapshot() {
+    return { view: currentView || 'lobby', modals: getOpenModalIds() };
+}
+
+function sameNavState(a, b) {
+    return !!a && !!b && a.view === b.view && a.modals.join('|') === b.modals.join('|');
+}
+
+function pushNavState(state) {
+    if (!state) return;
+    const top = navHistory[navHistory.length - 1];
+    if (sameNavState(top, state)) return;
+    navHistory.push({ view: state.view, modals: state.modals.slice() });
+    if (navHistory.length > 30) navHistory.shift();
+}
+
+function isAnyModalOpen() {
+    return !!document.querySelector('#chickenScreen .modal-bg.open');
+}
+
+function shouldShowBackButton() {
+    return (!!currentView && currentView !== 'lobby') || isAnyModalOpen();
+}
+
+// Нативная кнопка «Назад» есть только в Telegram Bot API 6.1+
+// (в более старых клиентах объект BackButton существует, но ничего не делает)
+function hasTelegramBackButton() {
+    if (!tg?.BackButton) return false;
+    try {
+        if (typeof tg.isVersionAtLeast === 'function' && !tg.isVersionAtLeast('6.1')) return false;
+    } catch (e) {
+        return false;
+    }
+    return true;
+}
+
+function syncNavChrome() {
+    if (!navRestoreInProgress) {
+        const current = captureNavSnapshot();
+        while (navHistory.length && sameNavState(navHistory[navHistory.length - 1], current)) {
+            navHistory.pop();
+        }
+    }
+    const showBack = shouldShowBackButton();
+    const nativeBack = hasTelegramBackButton();
+    if (nativeBack) {
+        try { showBack ? tg.BackButton.show() : tg.BackButton.hide(); } catch (e) {}
+    }
+    if (hdrBackBtn) {
+        hdrBackBtn.style.display = (!nativeBack && showBack) ? 'flex' : 'none';
+    }
+}
+
+function restoreNavState(state) {
+    if (!state) return;
+    navRestoreInProgress = true;
+    try {
+        document.querySelectorAll('#chickenScreen .modal-bg.open').forEach(m => {
+            m.classList.remove('open');
+            delete m.dataset.navTracked;
+        });
+        diffBox?.classList.remove('open');
+        closeSettingsPanel();
+        if (state.view !== currentView) {
+            showView(state.view, { fromHistory: true });
+        } else if (state.view === 'lobby') {
+            setActiveNav('navGameBtn');
+        }
+        state.modals.forEach(id => {
+            const modal = document.getElementById(id);
+            if (modal) {
+                modal.dataset.navTracked = '1';
+                modal.classList.add('open');
+            }
+        });
+    } finally {
+        navRestoreInProgress = false;
+    }
+    syncNavChrome();
+}
+
+function handleBackNavigation() {
+    if (navRestoreInProgress) return;
+    const target = navHistory[navHistory.length - 1];
+    if (!target) {
+        if (isAnyModalOpen()) { closeModals(); syncNavChrome(); return; }
+        if (currentView !== 'lobby') goLobby();
+        return;
+    }
+    if (target.view === 'lobby' && currentView !== 'lobby' &&
+        (isBusy || rocketStarting || rocketCashing || gameActive || plinkoAnimating)) {
+        showAppToast('Сначала завершите активный раунд');
+        hapticNotify('warning');
+        return;
+    }
+    navHistory.pop();
+    restoreNavState(target);
+}
+
+if (hasTelegramBackButton()) {
+    try {
+        if (typeof tg.BackButton.onClick === 'function') {
+            tg.BackButton.onClick(handleBackNavigation);
+        } else {
+            tg.onEvent?.('backButtonClicked', handleBackNavigation);
+        }
+    } catch (e) {}
+}
+
 function goLobby() {
     if (isBusy || rocketStarting || rocketCashing || gameActive) {
         showAppToast('Сначала завершите активный раунд');
@@ -8124,7 +8244,7 @@ function goLobby() {
     showView('lobby');
 }
 
-function showView(view) {
+function showView(view, opts) {
     if (view !== 'lobby' && view !== 'chicken' && view !== 'rocket' && view !== 'sport' && view !== 'plinko') return;
     if (view === 'lobby' && (isBusy || rocketStarting || rocketCashing || gameActive || plinkoAnimating)) {
         showAppToast('Сначала завершите активный раунд');
@@ -8142,6 +8262,16 @@ function showView(view) {
         clearPlinkoAutoTimer();
     }
 
+    if (!opts?.fromHistory) {
+        if (view === 'lobby') {
+            navHistory = [];
+        } else {
+            const snapshot = captureNavSnapshot();
+            if (snapshot.view === 'lobby' && snapshot.modals.length === 0) navHistory = [];
+            pushNavState(snapshot);
+        }
+    }
+
     closeModals();
     currentView = view;
     if (view !== 'rocket' && !rocketBetActive) stopRocketPolling();
@@ -8154,7 +8284,6 @@ function showView(view) {
     if (plinkoViewEl) plinkoViewEl.style.display = view === 'plinko' ? 'flex' : 'none';
 
     if (hdrBrandEl) hdrBrandEl.style.display = view === 'lobby' ? 'flex' : 'none';
-    if (hdrBackBtn) hdrBackBtn.style.display = view === 'lobby' ? 'none' : 'flex';
     const gameNav = document.getElementById('navGameBtn');
     if (gameNav) gameNav.classList.toggle('active', view === 'lobby');
 
@@ -8200,6 +8329,8 @@ function showView(view) {
     } else if (view === 'plinko') {
         initPlinkoView();
     }
+
+    syncNavChrome();
 }
 
 /* ============================================================
@@ -10625,7 +10756,7 @@ document.getElementById('lobbyGameChicken')?.addEventListener('click', () => sho
 document.getElementById('lobbyGameRocket')?.addEventListener('click', () => showView('rocket'));
 document.getElementById('lobbyGameSport')?.addEventListener('click', () => showView('sport'));
 document.getElementById('lobbyGamePlinko')?.addEventListener('click', () => showView('plinko'));
-hdrBackBtn?.addEventListener('click', goLobby);
+hdrBackBtn?.addEventListener('click', handleBackNavigation);
 window.addEventListener('resize', () => {
     if (currentView === 'rocket') resizeRocketCanvas();
     if (currentView === 'chicken') {
@@ -10857,8 +10988,38 @@ function closeModals() {
     closeSettingsPanel();
     if (currentView === 'lobby') setActiveNav('navGameBtn');
 }
-chickenRoot.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click', (e) => { if (e.target === m) closeModals(); }));
-document.addEventListener('keydown', (e) => { if (e.code === 'Escape') closeModals(); });
+chickenRoot.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click', (e) => { if (e.target === m) handleBackNavigation(); }));
+document.addEventListener('keydown', (e) => { if (e.code === 'Escape') handleBackNavigation(); });
+
+/* Запоминаем состояние до клика и отслеживаем открытие модалок для истории «Назад» */
+document.addEventListener('click', () => {
+    navPointerState = { state: captureNavSnapshot(), ts: Date.now() };
+}, true);
+const navModalObserver = new MutationObserver((records) => {
+    records.forEach(record => {
+        const el = record.target;
+        if (!el.classList || !el.classList.contains('modal-bg')) return;
+        if (el.classList.contains('open')) {
+            if (!el.dataset.navTracked) {
+                el.dataset.navTracked = '1';
+                if (!navRestoreInProgress) {
+                    const fresh = navPointerState && (Date.now() - navPointerState.ts < 1500);
+                    const prev = fresh
+                        ? navPointerState.state
+                        : { view: currentView || 'lobby', modals: getOpenModalIds().filter(id => id !== el.id) };
+                    pushNavState(prev);
+                }
+            }
+        } else {
+            delete el.dataset.navTracked;
+        }
+    });
+    syncNavChrome();
+});
+document.querySelectorAll('#chickenScreen .modal-bg').forEach(m => {
+    navModalObserver.observe(m, { attributes: true, attributeFilter: ['class'] });
+});
+syncNavChrome();
 
 setInterval(fetchLiveWins, 2000);
 
