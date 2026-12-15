@@ -11,6 +11,7 @@
     <link rel="preload" as="image" href="RocketChikPlay.webp">
     <link rel="preload" as="image" href="sport.webp">
     <link rel="preload" as="image" href="25proczel.webp">
+    <link rel="preload" as="image" href="chickplayzelok.webp">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
@@ -2642,7 +2643,10 @@
             backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
             border: 1px solid rgba(255, 255, 255, 0.09);
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
         }
+        .cr-bottom-nav.slide-out { transform: translateY(120%); pointer-events: none; opacity: 0; }
         .cr-nav-item {
             position: relative;
             color: #8B94A5; padding: 7px 4px; border-radius: 20px;
@@ -3640,6 +3644,7 @@
             overflow: hidden;
             background: linear-gradient(180deg, #060B09 0%, #0E1713 62%, #121A17 100%);
             border-bottom: 1px solid rgba(0, 230, 138, 0.12);
+            margin-top: calc(var(--game-header-clearance, 58px) + 6px);
         }
         #rocketCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
         .rocket-sky-vignette {
@@ -4805,6 +4810,15 @@
             animation: gameGlassFlow 9s ease-in-out infinite alternate;
         }
 
+        #chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar .hdr-glass-img,
+        #chickenScreen #chickenApp[data-view="rocket"] > .header .top-wallet-bar .hdr-glass-img,
+        #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar .hdr-glass-img {
+            position: absolute; inset: 0; width: 100%; height: 100%;
+            object-fit: cover; object-position: center; pointer-events: none; z-index: 0;
+            opacity: 0.55; filter: contrast(1.15) saturate(1.1);
+        }
+        #chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar { position: relative; }
+
         @keyframes gameGlassFlow {
             0% { background-position: 0% 0%, 100% 100%, 0 0; }
             100% { background-position: 100% 35%, 0% 65%, 0 0; }
@@ -5017,6 +5031,8 @@
                 <div class="hdr-brand" id="hdrBrand">
                     <img class="hdr-brand-img" src="chickplay.webp" alt="ChickPlay">
                 </div>
+                <img class="hdr-glass-img" src="chickplayzelok.webp" alt="ChickPlay" aria-hidden="true">
+                <div class="hdr-glass-title" aria-hidden="true">ChickPlay</div>
                 <button class="hdr-back-btn" id="hdrBackBtn" type="button" aria-label="Назад в лобби" style="display:none;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
                 </button>
@@ -5127,14 +5143,14 @@
                     <div class="chicken-actor at-start" id="chicken">
                         <div class="chicken-shadow" aria-hidden="true"></div>
                         <div class="chicken-body">
-                            <img class="chicken-img" src="chicken.webp" alt="chicken" decoding="sync">
+                            <img class="chicken-img" src="chicken.webp" alt="chicken" decoding="sync" onerror="this.onerror=null;this.src='chicken.png'">
                             <img class="chicken-walk-frame" src="chicken_walk_1.png" alt="" draggable="false" decoding="sync" aria-hidden="true">
                             <img class="chicken-walk-frame" src="chicken_walk_2.png" alt="" draggable="false" decoding="sync" aria-hidden="true">
                             <img class="chicken-walk-frame" src="chicken_walk_3.png" alt="" draggable="false" decoding="sync" aria-hidden="true">
                             <img class="chicken-walk-frame" src="chicken_walk_4.png" alt="" draggable="false" decoding="sync" aria-hidden="true">
                             <img class="chicken-walk-frame" src="chicken_walk_5.png" alt="" draggable="false" decoding="sync" aria-hidden="true">
                             <img class="chicken-walk-frame" src="chicken_walk_6.png" alt="" draggable="false" decoding="sync" aria-hidden="true">
-                            <img class="chicken-heat" src="chicken.webp" alt="" draggable="false">
+                            <img class="chicken-heat" src="chicken.webp" alt="" draggable="false" onerror="this.onerror=null;this.src='chicken.png'">
                         </div>
                     </div>
                 </div>
@@ -6239,12 +6255,15 @@ let rocketCanvasW = 0, rocketCanvasH = 0, rocketDpr = 1;
 
 const planeImg = new Image();
 planeImg.src = 'kyricasamolet.webp';
+planeImg.onerror = () => { planeImg.src = 'kyricasamolet.png'; };
 const explosionImg = new Image();
 explosionImg.src = 'explosion.png';
+explosionImg.onerror = () => { explosionImg.src = 'goldstar.webp'; };
 const goldStarImg = new Image();
 goldStarImg.src = 'goldstar.webp';
 const rocketBgImg = new Image();
 rocketBgImg.src = 'zadniyfon.webp';
+rocketBgImg.onerror = () => { /* fallback to canvas gradient in drawRocketScene */ };
 let rocketPlanePos = { x: 0, y: 0, angle: 0 };
 let rocketCrashFx = { active: false, x: 0, y: 0, angle: 0, startTime: 0, particles: [] };
     function renderWithdrawHistory() {
@@ -8480,6 +8499,12 @@ function showView(view, opts) {
     if (hdrBrandEl) hdrBrandEl.style.display = view === 'lobby' ? 'flex' : 'none';
     const gameNav = document.getElementById('navGameBtn');
     if (gameNav) gameNav.classList.toggle('active', view === 'lobby');
+
+    const bottomNav = document.querySelector('.cr-bottom-nav');
+    if (bottomNav) {
+        if (view === 'lobby') bottomNav.classList.remove('slide-out');
+        else bottomNav.classList.add('slide-out');
+    }
 
     if (view === 'lobby') {
         updateLobbyUI();
