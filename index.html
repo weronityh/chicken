@@ -3668,8 +3668,8 @@
             color: #8aa694; font-size: 10.5px; font-weight: 800; letter-spacing: 1.1px; text-transform: uppercase;
         }
         .rocket-crash-badge {
-            position: absolute; z-index: 4; top: 50%; left: 50%;
-            transform: translate(-50%, -50%) scale(0.8);
+            position: absolute; z-index: 4; top: 10px; left: 50%;
+            transform: translate(-50%, 0) scale(0.8);
             padding: 7px 16px; border-radius: 10px;
             background: rgba(255, 77, 79, 0.14);
             border: 1px solid rgba(255, 107, 107, 0.42);
@@ -3678,7 +3678,7 @@
             transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.2, 1.4, 0.4, 1);
             text-shadow: 0 0 16px rgba(255, 77, 79, 0.6);
         }
-        .rocket-crash-badge.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        .rocket-crash-badge.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
         .rocket-history {
             position: absolute; z-index: 5; left: 0; right: 0; bottom: 9px;
             display: flex; gap: 6px;
@@ -4820,14 +4820,12 @@
 
         #chickenScreen #chickenApp[data-view="lobby"] > .header .top-wallet-bar {
             position: relative;
-            display: flex; align-items: center; justify-content: space-between;
+            display: flex; align-items: center; gap: 8px;
         }
         #chickenScreen #chickenApp[data-view="lobby"] > .header .top-wallet-bar .hdr-glass-img {
-            position: static; width: 34px; height: 34px; flex-shrink: 0;
+            position: static; flex: 1 1 auto; height: 34px; flex-shrink: 0;
             object-fit: cover; object-position: center; pointer-events: auto; z-index: 2;
             opacity: 1; border-radius: 10px;
-            border: 1px solid rgba(255,255,255,0.12);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.45);
         }
 
         @keyframes gameGlassFlow {
