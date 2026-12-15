@@ -51,6 +51,17 @@
             position: relative;
         }
 
+        /* ================= TOP BANNER ================= */
+        .top-banner {
+            flex-shrink: 0; width: 100%;
+            height: clamp(60px, 14vh, 110px);
+            overflow: hidden; position: relative;
+        }
+        .top-banner img {
+            width: 100%; height: 100%; object-fit: cover; object-position: center;
+            display: block;
+        }
+
         /* ================= TOP WALLET HEADER ================= */
         #chickenScreen .header {
             flex-shrink: 0; z-index: 40;
@@ -4725,12 +4736,140 @@
             0% { transform: translateX(-110%); }
             100% { transform: translateX(250%); }
         }
-[data-netlify-badge],
+        [data-netlify-badge],
         a[href*="netlify.com"][style*="fixed"],
         iframe[src*="netlify"] {
             display: none !important;
             opacity: 0 !important;
             pointer-events: none !important;
+        }
+
+        /* ============================================================
+           GAME HEADER BANNER — только Chicken Road / Rocket / Plinko
+           ============================================================ */
+        #chickenScreen #chickenApp[data-view="chicken"] > .top-banner,
+        #chickenScreen #chickenApp[data-view="rocket"] > .top-banner,
+        #chickenScreen #chickenApp[data-view="plinko"] > .top-banner {
+            display: none;
+        }
+
+        #chickenScreen #chickenApp[data-view="chicken"] > .header,
+        #chickenScreen #chickenApp[data-view="rocket"] > .header,
+        #chickenScreen #chickenApp[data-view="plinko"] > .header {
+            --game-header-h: clamp(56px, 9.7vw, 120px);
+            position: relative;
+            z-index: 40;
+            padding:
+                calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px))
+                0 0;
+            background-color: #0A8847;
+            background-image: url("sverhy.webp");
+            background-position: left center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-origin: content-box;
+            background-clip: border-box;
+        }
+
+        #chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar,
+        #chickenScreen #chickenApp[data-view="rocket"] > .header .top-wallet-bar,
+        #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar {
+            height: var(--game-header-h);
+            min-height: var(--game-header-h);
+            padding: 0 8px 0 0;
+            justify-content: flex-end;
+            gap: 4px;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+        }
+
+        #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-brand,
+        #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-brand,
+        #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-brand {
+            display: none !important;
+        }
+
+        #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-back-btn,
+        #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-back-btn,
+        #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-back-btn {
+            flex: 0 0 auto;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            margin: 0;
+            border-radius: 50%;
+            background: rgba(4, 24, 16, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #fff;
+        }
+
+        #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance,
+        #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance,
+        #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance {
+            height: 34px;
+            padding: 0 8px;
+            margin: 0;
+            background: rgba(10, 22, 17, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+        }
+
+        #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance .wallet-bal-val,
+        #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance .wallet-bal-val,
+        #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance .wallet-bal-val {
+            font-size: 15px;
+        }
+
+        #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance .bal-star,
+        #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance .bal-star,
+        #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance .bal-star {
+            width: 14px;
+            height: 14px;
+        }
+
+        #chickenScreen #chickenApp[data-view="chicken"] > .header .topup-pill-btn,
+        #chickenScreen #chickenApp[data-view="rocket"] > .header .topup-pill-btn,
+        #chickenScreen #chickenApp[data-view="plinko"] > .header .topup-pill-btn {
+            height: 34px;
+            padding: 0 11px;
+            font-size: 12px;
+        }
+
+        @media (max-width: 350px) {
+            #chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar,
+            #chickenScreen #chickenApp[data-view="rocket"] > .header .top-wallet-bar,
+            #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar {
+                padding-right: 6px;
+                gap: 3px;
+            }
+            #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-back-btn,
+            #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-back-btn,
+            #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-back-btn {
+                width: 28px;
+                height: 28px;
+            }
+            #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance,
+            #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance,
+            #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance {
+                padding: 0 6px;
+            }
+            #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance .wallet-bal-val,
+            #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance .wallet-bal-val,
+            #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance .wallet-bal-val {
+                font-size: 13px;
+            }
+            #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance .bal-star,
+            #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance .bal-star,
+            #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance .bal-star {
+                width: 13px;
+                height: 13px;
+            }
+            #chickenScreen #chickenApp[data-view="chicken"] > .header .topup-pill-btn,
+            #chickenScreen #chickenApp[data-view="rocket"] > .header .topup-pill-btn,
+            #chickenScreen #chickenApp[data-view="plinko"] > .header .topup-pill-btn {
+                padding: 0 8px;
+                font-size: 11px;
+            }
         }
     </style>
 </head>
@@ -4820,6 +4959,9 @@
 </svg>
 
     <div class="app" id="chickenApp" data-view="lobby">
+        <div class="top-banner">
+            <img src="sverhy.webp" alt="Banner" loading="lazy">
+        </div>
         <header class="header">
             <div class="top-wallet-bar" id="topWalletBar">
                 <div class="hdr-brand" id="hdrBrand">
