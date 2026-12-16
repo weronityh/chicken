@@ -8932,6 +8932,7 @@ async function adminResetPlayerCycle() {
             }[selectedAdminPlayerRtp] || 'Авто';
             document.getElementById('admPRtpPct').textContent = `(${Number(selectedAdminPlayer.currentRtp || 90)}%)`;
             document.getElementById('admPlayerAmount').value = '';
+            renderAdminUsersList();
             showBanner('Круг сброшен и баланс обнулён', 'win');
         } else {
             showBanner(res.error || 'Ошибка сброса', 'lose');
@@ -12159,10 +12160,31 @@ document.getElementById('admPlayerGiveBtn').onclick = () => adminChangePlayerBal
 document.getElementById('admPlayerTakeBtn').onclick = () => adminChangePlayerBalance(-1);
 document.getElementById('admPlayerResetBtn').onclick = adminResetPlayerCycle;
 document.querySelectorAll('.rtp-mode-btn').forEach(btn => {
-    btn.onclick = () => {
+    btn.onclick = async () => {
         document.querySelectorAll('.rtp-mode-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         selectedAdminPlayerRtp = btn.dataset.rtp;
+        if (selectedAdminPlayer) {
+            document.getElementById('admPRtpMode').textContent = {
+                fixed95: 'Всегда 95%',
+                novice: 'Новичок',
+                experienced: 'Опытный',
+                auto: 'Авто'
+            }[selectedAdminPlayerRtp] || 'Авто';
+            try {
+                const res = await api('/api/admin/give', {
+                    userId: selectedAdminPlayer.id,
+                    username: selectedAdminPlayer.username || '',
+                    amount: 0,
+                    rtpMode: selectedAdminPlayerRtp
+                });
+                if (res.ok) {
+                    selectedAdminPlayer.rtpMode = selectedAdminPlayerRtp;
+                    const cached = adminUsersCache.find(x => String(x.id) === String(selectedAdminPlayer.id) || (selectedAdminPlayer.username && x.username === selectedAdminPlayer.username));
+                    if (cached) cached.rtpMode = selectedAdminPlayerRtp;
+                }
+            } catch (e) {}
+        }
     };
 });
 
