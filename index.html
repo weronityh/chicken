@@ -4185,8 +4185,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .rc-banner b { color: #fff; }
         .rc-banner img { width: 14px; height: 14px; vertical-align: -2px; }
         .rc-banner.good { border-color: rgba(0, 230, 138, 0.35); background: rgba(0, 230, 138, 0.08); color: #D5DEDA; }
-        .hh-img-banner { position: relative; width: 100%; aspect-ratio: 5.3 / 1; border-radius: 999px; overflow: hidden; cursor: pointer; margin-bottom: 10px; background: url('happyhour.png') center / 104% 118% no-repeat; box-shadow: 0 4px 18px rgba(255, 185, 45, 0.25); }
-        .hh-pct-num { position: absolute; left: 32.5%; top: 53.5%; transform: translate(-50%, -50%); font-weight: 900; color: #ffcf54; text-shadow: 0 2px 6px rgba(0,0,0,0.85), 0 0 10px rgba(255,195,50,0.6); font-size: clamp(13px, 3.8vw, 17px); line-height: 1; pointer-events: none; z-index: 2; }
+        .hh-img-banner { position: relative; width: 100%; aspect-ratio: 5 / 1; border-radius: 18px; overflow: hidden; cursor: pointer; margin-bottom: 10px; background: #0a1f16 url('happyhour_green.png') center / 100% 100% no-repeat; border: 1px solid rgba(24, 201, 100, 0.55); box-shadow: 0 4px 18px rgba(24, 201, 100, 0.25); }
+        .hh-pct-num { position: absolute; left: 32.5%; top: 64%; transform: translate(-50%, -50%); font-weight: 900; color: #ffcf54; text-shadow: 0 2px 5px rgba(0,0,0,0.9); font-size: clamp(12px, 3.4vw, 15px); line-height: 1; pointer-events: none; z-index: 2; }
         .hh-img-banner::after { content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%; background: linear-gradient(115deg, transparent 20%, rgba(255, 240, 180, 0.45) 50%, transparent 80%); animation: hhShimmer 3s infinite; pointer-events: none; z-index: 3; }
         @keyframes hhShimmer { 0% { transform: translateX(-100%); } 40% { transform: translateX(130%); } 100% { transform: translateX(130%); } }
         @keyframes hhPulse { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(255, 200, 55, 0.6)); } 50% { transform: scale(1.15); filter: drop-shadow(0 0 14px rgba(255, 220, 80, 0.9)); } }
@@ -5744,9 +5744,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
                 </div>
                 <button class="lobby-hero-btn" id="lobbyHeroBtn" type="button" data-action="deposit">Пополнить →</button>
                 <div class="lobby-hero-image" aria-label="Бонус фон"><img src="25proczel.webp" alt=""></div>
+                <div class="hh-img-banner" style="display:none;" onclick="openTopupModal()"><span class="hh-pct-num">15</span></div>
             </div>
-
-            <div class="hh-img-banner" style="display:none;" onclick="openTopupModal()"><span class="hh-pct-num">15</span></div>
 
             <div class="lobby-section-head">
                 <span class="lobby-section-emoji">🔥</span>
