@@ -4390,7 +4390,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             display: flex; align-items: center; justify-content: center;
         }
         .bonus-art-card:hover { transform: translateY(-2px); box-shadow: inset 0 0 26px 8px #07130e, 0 8px 24px rgba(0, 0, 0, 0.55); }
-        .bonus-art-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .bonus-art-card img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+        .bonus-art-card::before, .bonus-art-card::after { pointer-events: none; }
         .bonus-art-overlay {
             position: absolute; left: 4.2%; bottom: 12.5%; width: 30%; height: 22%;
             display: flex; align-items: center; justify-content: center;
@@ -4398,6 +4399,11 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .bonus-art-overlay .rp-btn {
             width: 100%; height: 100%; padding: 0; font-size: 11px; font-weight: 800;
             border-radius: 10px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+        .bonus-art-timer {
+            position: absolute; top: 10px; right: 10px; font-size: 12px; font-weight: 800; color: #ffd23a;
+            background: rgba(0,0,0,0.55); padding: 4px 8px; border-radius: 8px; border: 1px solid rgba(255,210,58,0.35);
+            pointer-events: none;
         }
         .bonus-rp-ico {
             width: 46px; height: 46px; flex-shrink: 0; border-radius: 16px;
@@ -6486,28 +6492,29 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
                     <section class="bonus-art-card" id="bonusCashbackCard" onclick="openCashbackBanner()">
                         <img src="bonus_cashback.png" alt="Кэшбэк 10%">
                         <div class="bonus-art-overlay">
-                            <button class="rp-btn primary" id="hubCashbackBannerBtn" type="button">Забрать ⭐</button>
+                            <button class="rp-btn primary" id="hubCashbackBannerBtn" type="button" onclick="openCashbackBanner()">Забрать ⭐</button>
+                            <span id="hubCashbackTimer" class="bonus-art-timer">⏳ 00:00</span>
                         </div>
                     </section>
 
                     <section class="bonus-art-card" id="bonusQuestCard" onclick="openQuestBanner()">
                         <img src="bonus_quest.png" alt="Ежедневный квест">
                         <div class="bonus-art-overlay">
-                            <button class="rp-btn primary" id="hubQuestBannerBtn" type="button">0 / 200 ⭐</button>
+                            <button class="rp-btn primary" id="hubQuestBannerBtn" type="button" onclick="openQuestBanner()">0 / 200 ⭐</button>
                         </div>
                     </section>
 
                     <section class="bonus-art-card" id="bonusPromoCard" onclick="openPromoBanner()">
                         <img src="bonus_promo.png" alt="Промокод">
                         <div class="bonus-art-overlay">
-                            <button class="rp-btn primary" id="hubPromoBannerBtn" type="button">Ввести код</button>
+                            <button class="rp-btn primary" id="hubPromoBannerBtn" type="button" onclick="openPromoBanner()">Ввести код</button>
                         </div>
                     </section>
 
                     <section class="bonus-art-card" id="bonusRefCard" onclick="openRefBanner()">
                         <img src="bonus_ref.png" alt="Друзья 5%">
                         <div class="bonus-art-overlay">
-                            <button class="rp-btn primary" id="hubRefBannerBtn" type="button">Друзья (0)</button>
+                            <button class="rp-btn primary" id="hubRefBannerBtn" type="button" onclick="openRefBanner()">Друзья (0)</button>
                         </div>
                     </section>
                 </div>
@@ -6563,6 +6570,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
                     <div class="bonus-rp-detail-title">Возврат 10% от чистого минуса</div>
                     <div class="bonus-rp-detail-desc">Кэшбэк начисляется раз в 24 часа. Для вывода его нужно отыграть (вейджер x2).</div>
                     <div id="cashbackInfo" class="bonus-rp-amount"></div>
+                    <div id="cbModalTimer" class="bonus-rp-amount" style="margin-top:8px; font-size:13px; color:#ffd23a; font-weight:800;"></div>
                     <button class="rp-btn primary bonus-rp-submit" id="claimCashbackBtnOld" type="button" onclick="claimCashback()">Забрать кэшбэк</button>
                 </section>
             </div>
@@ -7185,7 +7193,7 @@ let currentStep = 0, currentBet = 10, isBusy = false, soundOn = true;
 let autoRunning = false, autoLeft = 0, autoTarget = 2, cfgAutoRounds = 25, cfgAutoStep = 2, lastOutcome = null;
 let playLockedUntil = 0;
 let allTimeWon = 0, allTimeLost = 0;
-let nextCashbackAt = 0, cashbackAmountAvail = 0;
+let nextCashbackAt = 0, cashbackAmountAvail = 0, canCashback = false;
 let refCount = 0, refEarned = 0, refList = [];
 let topWinsList = [];
 let myWithdraws = [];
@@ -7392,8 +7400,12 @@ function updateCashbackTimer() {
     const profileCashbackAmount = document.getElementById('cashbackAmount');
     const profileCashbackTimer = document.getElementById('cashbackTimer');
     const profileClaimBtn = document.getElementById('claimCashbackBtn');
+    const cbModalTimer = document.getElementById('cbModalTimer');
+    const hubCashbackTimer = document.getElementById('hubCashbackTimer');
+    const hubCashbackBannerBtn = document.getElementById('hubCashbackBannerBtn');
     if (!cbInfo || !cbBtn) return;
     const diff = nextCashbackAt - Date.now();
+    canCashback = diff <= 0 && cashbackAmountAvail > 0;
     const canClaim = diff <= 0 && cashbackAmountAvail > 0;
     if (diff > 0) {
         const h = Math.floor(diff / 3600000);
@@ -7406,6 +7418,19 @@ function updateCashbackTimer() {
         if (cbBtnOld) { cbBtnOld.disabled = true; cbBtnOld.style.opacity = '0.5'; }
         if (hubStatus) hubStatus.textContent = `через ${pad(h)}ч ${pad(m)}м`;
         if (hubStatus) hubStatus.style.color = '#8b95a7';
+        // Timer capsule on cashback card banner
+        if (hubCashbackTimer) {
+            hubCashbackTimer.textContent = `⏳ ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+            hubCashbackTimer.style.display = 'block';
+        }
+        if (hubCashbackBannerBtn) {
+            hubCashbackBannerBtn.textContent = `⏳ ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+            hubCashbackBannerBtn.disabled = true; hubCashbackBannerBtn.style.opacity = '0.85'; hubCashbackBannerBtn.onclick = null;
+        }
+        // Timer inside cashback modal
+        if (cbModalTimer) {
+            cbModalTimer.textContent = `Доступно через ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+        }
         // Update profile card
         if (profileCashbackAmount) profileCashbackAmount.textContent = formatStars(cashbackAmountAvail);
         if (profileCashbackTimer) profileCashbackTimer.textContent = `Доступно через ${h > 0 ? `${h}ч ${m}м` : `${m}м`}`;
@@ -7428,6 +7453,21 @@ function updateCashbackTimer() {
                 hubStatus.innerHTML = `0 <img class="inline-star" src="goldstar.webp" alt="⭐">`;
                 hubStatus.style.color = '#8b95a7';
             }
+        }
+        // Timer capsule on cashback card banner
+        if (hubCashbackTimer) hubCashbackTimer.style.display = 'none';
+        if (hubCashbackBannerBtn) {
+            if (cashbackAmountAvail > 0) {
+                hubCashbackBannerBtn.textContent = 'Забрать ⭐';
+                hubCashbackBannerBtn.disabled = false; hubCashbackBannerBtn.style.opacity = '1'; hubCashbackBannerBtn.onclick = claimCashback;
+            } else {
+                hubCashbackBannerBtn.textContent = 'Забрать ⭐';
+                hubCashbackBannerBtn.disabled = false; hubCashbackBannerBtn.style.opacity = '1'; hubCashbackBannerBtn.onclick = claimCashback;
+            }
+        }
+        // Timer inside cashback modal
+        if (cbModalTimer) {
+            cbModalTimer.textContent = cashbackAmountAvail > 0 ? 'Доступно сейчас' : 'Пока нет начислений';
         }
         // Update profile card
         if (profileCashbackAmount) profileCashbackAmount.textContent = formatStars(cashbackAmountAvail);
@@ -7628,18 +7668,28 @@ function updateDailyQuestUI() {
 
 function updateBonusBannerCards() {
     const cbBtn = document.getElementById('hubCashbackBannerBtn');
+    const cbTimer = document.getElementById('hubCashbackTimer');
     if (cbBtn) {
         const canCb = nextCashbackAt <= Date.now() && cashbackAmountAvail > 0;
         if (canCb) {
             cbBtn.textContent = `Забрать +${formatStars(cashbackAmountAvail)} ⭐`;
             cbBtn.disabled = false; cbBtn.style.opacity = '1'; cbBtn.onclick = claimCashback;
+            if (cbTimer) cbTimer.style.display = 'none';
         } else {
             const diff = nextCashbackAt - Date.now();
             const h = Math.floor(diff / 3600000);
             const m = Math.floor((diff % 3600000) / 60000);
-            cbBtn.textContent = diff > 0 ? `⏳ ${h > 0 ? `${h}ч ${m}м` : `${m}м`}` : 'Забрать ⭐';
+            cbBtn.textContent = diff > 0 ? `⏳ ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}` : 'Забрать ⭐';
             cbBtn.disabled = diff > 0; cbBtn.style.opacity = diff > 0 ? '0.85' : '1';
             cbBtn.onclick = diff > 0 ? null : claimCashback;
+            if (cbTimer) {
+                if (diff > 0) {
+                    cbTimer.textContent = `⏳ ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+                    cbTimer.style.display = 'block';
+                } else {
+                    cbTimer.style.display = 'none';
+                }
+            }
         }
     }
     const qBtn = document.getElementById('hubQuestBannerBtn');
@@ -8161,6 +8211,7 @@ async function authUserRequest() {
             updateProfileStats();
             handleLiveWinsPayload(data);
             nextCashbackAt = data.canCashback ? 0 : (data.nextCashbackAt || 0);
+            canCashback = !!data.canCashback;
             cashbackAmountAvail = data.cashbackAmount || 0;
             updateCashbackTimer();
             isAdminUser = !!data.isAdmin;
