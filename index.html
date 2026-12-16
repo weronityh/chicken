@@ -193,7 +193,7 @@
             display: flex; height: 100%; min-width: max-content; position: relative;
             --lane-w: clamp(118px, 33vw, 166px);
             --start-w: clamp(126px, 34vw, 176px);
-            --chicken-w: clamp(132px, 36vw, 156px);
+            --chicken-w: clamp(198px, 54vw, 234px);
             background: #0E1713;
             padding-bottom: 22px;
         }
@@ -463,7 +463,7 @@
         }
 
         .manhole {
-            position: absolute; bottom: 19px; left: 50%; transform: translateX(-50%);
+            position: absolute; bottom: 9px; left: 50%; transform: translateX(-50%);
             width: 78%; height: clamp(64px, 16vw, 82px);
             border-radius: 999px 999px 0 0;
             background: #0E1713;
@@ -1007,7 +1007,7 @@ animation: smokePuff 1.1s ease-out forwards;
             pointer-events: none;
         }
 
-        .diff-box { position: relative; display: flex; align-items: stretch; }
+        .diff-box { position: relative; display: flex; align-items: stretch; gap: 10px; }
         .diff-trigger {
             display: flex; align-items: center; gap: 11px;
             width: 48%; min-height: 44px; padding: 5px 12px 5px 10px;
@@ -1072,6 +1072,12 @@ animation: smokePuff 1.1s ease-out forwards;
             color: #031A10;
         }
         .diff-btn:disabled, .q-bet:disabled, .bet-edge-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .bet-glass-card {
+            flex: 1; border-radius: 16px;
+            background: #071710 url('bet_glass_green.png') center / 100% 100% no-repeat;
+            border: 1px solid rgba(52, 235, 140, 0.35);
+            box-shadow: inset 0 0 12px rgba(7, 23, 16, 0.85);
+        }
 
         .action-row { display: flex; gap: 9px; height: 54px; }
         .auto-btn {
@@ -6164,6 +6170,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
                         <button class="diff-btn" data-diff="hard">Hard</button>
                         <button class="diff-btn" data-diff="hardcore">Hardcore</button>
                     </div>
+                    <div class="bet-glass-card"></div>
                 </div>
             </div>
 
@@ -7679,16 +7686,17 @@ function updateBonusBannerCards() {
             const diff = nextCashbackAt - Date.now();
             const h = Math.floor(diff / 3600000);
             const m = Math.floor((diff % 3600000) / 60000);
-            cbBtn.textContent = diff > 0 ? `⏳ ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}` : 'Забрать ⭐';
-            cbBtn.disabled = diff > 0; cbBtn.style.opacity = diff > 0 ? '0.85' : '1';
-            cbBtn.onclick = diff > 0 ? null : claimCashback;
-            if (cbTimer) {
-                if (diff > 0) {
+            if (diff > 0) {
+                cbBtn.textContent = '';
+                cbBtn.disabled = true; cbBtn.style.opacity = '0.85'; cbBtn.onclick = null;
+                if (cbTimer) {
                     cbTimer.textContent = `⏳ ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
                     cbTimer.style.display = 'block';
-                } else {
-                    cbTimer.style.display = 'none';
                 }
+            } else {
+                cbBtn.textContent = 'Забрать ⭐';
+                cbBtn.disabled = false; cbBtn.style.opacity = '1'; cbBtn.onclick = claimCashback;
+                if (cbTimer) cbTimer.style.display = 'none';
             }
         }
     }
@@ -8207,6 +8215,7 @@ async function authUserRequest() {
             if (Array.isArray(data.withdraws)) { myWithdraws = data.withdraws; renderWithdrawHistory(); }
             refEarned = Number(data.refEarned) || 0;
             refList = Array.isArray(data.refList) ? data.refList : [];
+            renderRefList();
             updateReferralCard();
             updateProfileStats();
             handleLiveWinsPayload(data);
