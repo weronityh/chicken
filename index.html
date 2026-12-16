@@ -4185,9 +4185,14 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .rc-banner b { color: #fff; }
         .rc-banner img { width: 14px; height: 14px; vertical-align: -2px; }
         .rc-banner.good { border-color: rgba(0, 230, 138, 0.35); background: rgba(0, 230, 138, 0.08); color: #D5DEDA; }
-        .hh-img-banner { position: relative; width: 100%; aspect-ratio: 5 / 1; border-radius: 18px; overflow: hidden; cursor: pointer; margin-bottom: 10px; background: #0a1f16 url('happyhour_green.png') center / 100% 100% no-repeat; border: 1px solid rgba(24, 201, 100, 0.55); box-shadow: 0 4px 18px rgba(24, 201, 100, 0.25); }
-        .hh-pct-num { position: absolute; left: 32.5%; top: 64%; transform: translate(-50%, -50%); font-weight: 900; color: #ffcf54; text-shadow: 0 2px 5px rgba(0,0,0,0.9); font-size: clamp(12px, 3.4vw, 15px); line-height: 1; pointer-events: none; z-index: 2; }
-        .hh-img-banner::after { content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%; background: linear-gradient(115deg, transparent 20%, rgba(255, 240, 180, 0.45) 50%, transparent 80%); animation: hhShimmer 3s infinite; pointer-events: none; z-index: 3; }
+        .hh-img-banner { position: relative; display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 10px 14px; border-radius: 16px; overflow: hidden; cursor: pointer; margin-bottom: 10px; background: linear-gradient(135deg, #0b291c 0%, #11422c 50%, #0b291c 100%); border: 1px solid rgba(34, 211, 118, 0.55); box-shadow: 0 4px 16px rgba(24, 201, 100, 0.2); box-sizing: border-box; }
+        .hh-snake-left { font-size: 24px; filter: drop-shadow(0 0 8px rgba(34, 211, 118, 0.8)); margin-right: 10px; flex-shrink: 0; }
+        .hh-center-text { flex: 1; text-align: left; z-index: 2; }
+        .hh-title { font-size: 13px; font-weight: 900; color: #ffffff; letter-spacing: 0.4px; text-transform: uppercase; }
+        .hh-sub { font-size: 12px; font-weight: 800; color: #ffcf54; margin-top: 2px; }
+        .hh-pct-num { font-size: 13px; font-weight: 900; color: #ffcf54; }
+        .hh-btn { background: linear-gradient(180deg, #25d375 0%, #159c52 100%); color: #051a0f; font-size: 11px; font-weight: 900; padding: 6px 11px; border-radius: 999px; flex-shrink: 0; z-index: 2; box-shadow: 0 2px 8px rgba(37, 211, 117, 0.4); }
+        .hh-img-banner::after { content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%; background: linear-gradient(115deg, transparent 20%, rgba(160, 255, 205, 0.35) 50%, transparent 80%); animation: hhShimmer 3s infinite; pointer-events: none; z-index: 3; }
         @keyframes hhShimmer { 0% { transform: translateX(-100%); } 40% { transform: translateX(130%); } 100% { transform: translateX(130%); } }
         @keyframes hhPulse { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(255, 200, 55, 0.6)); } 50% { transform: scale(1.15); filter: drop-shadow(0 0 14px rgba(255, 220, 80, 0.9)); } }
         .rc-hist { border-radius: 20px; background: #0C1310; border: 1px solid var(--rp-line); padding: 6px 14px; }
@@ -5744,7 +5749,15 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
                 </div>
                 <button class="lobby-hero-btn" id="lobbyHeroBtn" type="button" data-action="deposit">Пополнить →</button>
                 <div class="lobby-hero-image" aria-label="Бонус фон"><img src="25proczel.webp" alt=""></div>
-                <div class="hh-img-banner" style="display:none;" onclick="openTopupModal()"><span class="hh-pct-num">15</span></div>
+            </div>
+
+            <div class="hh-img-banner" style="display:none;" onclick="openTopupModal()">
+              <div class="hh-snake-left">🐍</div>
+              <div class="hh-center-text">
+                <div class="hh-title">⚡ СЧАСТЛИВЫЙ ЧАС</div>
+                <div class="hh-sub">+<span class="hh-pct-num">10</span>% К ПОПОЛНЕНИЮ ⭐</div>
+              </div>
+              <div class="hh-btn">Забрать →</div>
             </div>
 
             <div class="lobby-section-head">
@@ -6200,7 +6213,14 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
                     </div>
 
                     <div id="depositNeedBanner" class="rc-banner" style="display:none;"></div>
-                    <div class="hh-img-banner" style="display:none;" onclick="openTopupModal()"><span class="hh-pct-num">15</span></div>
+                    <div class="hh-img-banner" style="display:none;" onclick="openTopupModal()">
+                      <div class="hh-snake-left">🐍</div>
+                      <div class="hh-center-text">
+                        <div class="hh-title">⚡ СЧАСТЛИВЫЙ ЧАС</div>
+                        <div class="hh-sub">+<span class="hh-pct-num">10</span>% К ПОПОЛНЕНИЮ ⭐</div>
+                      </div>
+                      <div class="hh-btn">Забрать →</div>
+                    </div>
                     <div id="firstDepBanner" class="rc-banner good" style="display:none;">Бонус на первый депозит: <b>+25%</b> <img src="goldstar.webp" alt="⭐"></div>
                     <div id="depositPromoBanner" class="rc-banner good" style="display:none;"></div>
 
@@ -7954,7 +7974,7 @@ async function authUserRequest() {
             firstDepositBonusAvailable = !!data.firstDepositBonusAvailable;
             const hhPct = Number(data.happyHourPct || 0);
             document.querySelectorAll('.hh-pct-num').forEach(el => el.textContent = String(hhPct));
-            document.querySelectorAll('.hh-img-banner').forEach(el => el.style.display = hhPct > 0 ? 'block' : 'none');
+            document.querySelectorAll('.hh-img-banner').forEach(el => el.style.display = hhPct > 0 ? 'flex' : 'none');
             userWagered = Number(data.totalWagered) || 0;
             userRequiredWager = Number(data.requiredWager) || 0;
             bonusTargetBalance = Number(data.bonusTargetBalance) || 0;
