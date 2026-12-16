@@ -6791,6 +6791,24 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
                 <div class="adm-users-list" id="adminPromosList">
                     <div class="top-row" style="justify-content:center; color:var(--muted);">Загрузка промокодов...</div>
                 </div>
+                <div class="bonus-card" style="background:#101715; border:1px solid rgba(255,255,255,0.06); margin:0; margin-top:14px;">
+                    <div class="bonus-card-title">Глобальные акции</div>
+                    <div style="font-size:11px; color:var(--muted); margin-bottom:8px;">Настройки действуют на всех игроков.</div>
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+                        <div style="display:flex; flex-direction:column; gap:4px;">
+                            <div style="font-size:11px; color:#8b95a7;">⚡ Счастливый час (+% к любому депозиту)</div>
+                            <input id="admHappyHourPct" class="fin-input" type="number" min="0" max="100" placeholder="0">
+                        </div>
+                        <button class="adm-act-btn give" id="admSaveHappyHourBtn" type="button">Сохранить</button>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+                        <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:#d8ddf0; cursor:pointer;">
+                            <input id="admFirstBetInsurance" type="checkbox" style="width:16px; height:16px; accent:#00E68A;">
+                            <span>🛡 Страховка 1-й ставки дня (возврат 50% до 50 ⭐)</span>
+                        </label>
+                    </div>
+                    <button class="adm-act-btn give" id="admSavePromoConfigBtn" type="button">Сохранить акции</button>
+                </div>
             </div>
 
             <div id="adminSportsTab" style="display:none; flex-direction:column; gap:10px;">
@@ -6907,6 +6925,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
                 <div class="stat-box"><small>Депнул своих <img class="inline-star" src="goldstar.webp" alt="⭐"></small><b id="admPDonated" style="color:#00E68A;">0 <img class="inline-star" src="goldstar.webp" alt="⭐"></b></div>
                 <div class="stat-box"><small>Выиграно всего</small><b id="admPWon" style="color:#3ee27a;">0 <img class="inline-star" src="goldstar.webp" alt="⭐"></b></div>
                 <div class="stat-box"><small>Проиграно всего</small><b id="admPLost" style="color:#ff6b6b;">0 <img class="inline-star" src="goldstar.webp" alt="⭐"></b></div>
+                <div class="stat-box" id="admPStatRtp" style="background:#1a2420;"><small>Режим шансов</small><b id="admPRtpMode" style="color:#fff;">Авто</b><div id="admPRtpPct" style="font-size:11px; color:var(--muted); margin-top:2px;">(90%)</div></div>
             </div>
             <div style="font-size:12px; color:var(--muted);">Изменить баланс <img class="inline-star" src="goldstar.webp" alt="⭐">:</div>
             <input type="number" class="auto-select" id="admPlayerAmount" placeholder="Введите сумму ⭐ (например: 50)" min="1" inputmode="numeric">
@@ -6916,9 +6935,17 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
                 <button class="q-bet adm-q" data-adm-amt="100">100</button>
                 <button class="q-bet adm-q" data-adm-amt="500">500</button>
             </div>
+            <div style="font-size:12px; color:var(--muted); margin-top:10px;">Режим шансов (RTP):</div>
+            <div class="rtp-mode-row" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <button class="rtp-mode-btn adm-act-btn" data-rtp="fixed95" type="button">🔥 Всегда 95%</button>
+                <button class="rtp-mode-btn adm-act-btn" data-rtp="novice" type="button">🟢 Как 1-й деп</button>
+                <button class="rtp-mode-btn adm-act-btn" data-rtp="experienced" type="button">🟡 Как 2-й+ деп</button>
+                <button class="rtp-mode-btn adm-act-btn" data-rtp="auto" type="button">🤖 Авто</button>
+            </div>
             <div class="adm-actions-row">
                 <button class="adm-act-btn give" id="admPlayerGiveBtn" type="button">+ Выдать <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
                 <button class="adm-act-btn take" id="admPlayerTakeBtn" type="button">− Забрать <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                <button class="adm-act-btn take" id="admPlayerResetBtn" type="button" style="background:#2a1a1a; border-color:#5a2a2a;">🧹 Забрать всё и сбросить круг</button>
             </div>
         </div>
     </div>
@@ -6937,7 +6964,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 (function () {
 'use strict';
 const chickenRoot = document.getElementById('chickenScreen');
-const API_URL = 'https://chicken-api.reghot21.workers.dev';
+const API_URL = '';
 const tg = window.Telegram?.WebApp;
 if (tg) {
     const safeTg = (fn) => { try { fn(); } catch (e) {} };
@@ -7071,7 +7098,7 @@ let rocketCrashFx = { active: false, x: 0, y: 0, angle: 0, startTime: 0, particl
     }
 let liveQueue = [], liveInitialized = false, liveShowing = false, liveHideTimer = null;
 const seenLiveIds = new Set();
-let adminUsersCache = [], selectedAdminPlayer = null;
+let adminUsersCache = [], selectedAdminPlayer = null, selectedAdminPlayerRtp = 'auto';
 
 const FIRE_FRAMES = [
     'fire_1.9ad83785.png', 'fire_2.c0e631ce.png', 'fire_3.142913d2.png', 'fire_4.e9c50911.png',
@@ -8580,6 +8607,17 @@ function openAdminPlayerCard(u) {
     document.getElementById('admPDonated').innerHTML = `${formatStars(u.totalDonated || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
     document.getElementById('admPWon').innerHTML = `${formatStars(u.totalWon || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
     document.getElementById('admPLost').innerHTML = `${formatStars(u.totalLost || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
+    const rtpMode = u.rtpMode || 'auto';
+    const rtpPct = Number(u.currentRtp) || 90;
+    document.getElementById('admPRtpMode').textContent = {
+        fixed95: 'Всегда 95%',
+        novice: 'Новичок',
+        experienced: 'Опытный',
+        auto: 'Авто'
+    }[rtpMode] || 'Авто';
+    document.getElementById('admPRtpPct').textContent = `(${rtpPct}%)`;
+    selectedAdminPlayerRtp = rtpMode;
+    document.querySelectorAll('.rtp-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.rtp === rtpMode));
     document.getElementById('admPlayerAmount').value = '';
     closeModals();
     document.getElementById('adminPlayerModal').classList.add('open');
@@ -8677,9 +8715,22 @@ async function loadAdminPromos() {
         }
         adminPromosCache = Array.isArray(res.promos) ? res.promos : (Array.isArray(res.items) ? res.items : (Array.isArray(res) ? res : []));
         renderAdminPromosList();
+        await loadAdminPromoConfig();
     } catch (e) {
         box.innerHTML = '<div class="top-row" style="justify-content:center; color:var(--muted);">Ошибка сети</div>';
     }
+}
+
+async function loadAdminPromoConfig() {
+    try {
+        const res = await api('/api/admin/promo-config');
+        if (res.ok) {
+            const hh = document.getElementById('admHappyHourPct');
+            const fi = document.getElementById('admFirstBetInsurance');
+            if (hh) hh.value = Number(res.happyHourPct || 0);
+            if (fi) fi.checked = Boolean(res.firstBetInsurance);
+        }
+    } catch (e) {}
 }
 
 async function createAdminPromo() {
@@ -8734,6 +8785,23 @@ async function toggleAdminPromo(p) {
     }
 }
 
+async function saveAdminPromoConfig() {
+    const hh = document.getElementById('admHappyHourPct');
+    const fi = document.getElementById('admFirstBetInsurance');
+    const happyHourPct = hh ? Number(hh.value) || 0 : 0;
+    const firstBetInsurance = fi ? fi.checked : false;
+    try {
+        const res = await api('/api/admin/promo-config', { happyHourPct, firstBetInsurance });
+        if (res.ok) {
+            showBanner('Акции сохранены', 'win');
+        } else {
+            showBanner(res.error || 'Ошибка сохранения', 'lose');
+        }
+    } catch (e) {
+        showBanner('Ошибка сети', 'lose');
+    }
+}
+
 async function adminChangePlayerBalance(sign) {
     if (!selectedAdminPlayer) return;
     const raw = Math.abs(Number(document.getElementById('admPlayerAmount').value) || 0);
@@ -8743,7 +8811,8 @@ async function adminChangePlayerBalance(sign) {
         const res = await api('/api/admin/give', {
             userId: selectedAdminPlayer.id,
             username: selectedAdminPlayer.username || '',
-            amount
+            amount,
+            rtpMode: selectedAdminPlayerRtp
         });
         if (res.ok) {
             selectedAdminPlayer.balance = res.newBalance;
@@ -8759,6 +8828,39 @@ async function adminChangePlayerBalance(sign) {
             }
         } else {
             showBanner(res.error || 'Ошибка', 'lose');
+        }
+    } catch (e) {
+        showBanner('Ошибка сети', 'lose');
+    }
+}
+
+async function adminResetPlayerCycle() {
+    if (!selectedAdminPlayer) return;
+    try {
+        const res = await api('/api/admin/give', {
+            userId: selectedAdminPlayer.id,
+            username: selectedAdminPlayer.username || '',
+            amount: 0,
+            resetCycle: true,
+            rtpMode: selectedAdminPlayerRtp
+        });
+        if (res.ok) {
+            selectedAdminPlayer.balance = res.newBalance;
+            selectedAdminPlayer.rtpMode = selectedAdminPlayerRtp;
+            const cached = adminUsersCache.find(x => String(x.id) === String(selectedAdminPlayer.id) || (selectedAdminPlayer.username && x.username === selectedAdminPlayer.username));
+            if (cached) { cached.balance = res.newBalance; if (selectedAdminPlayerRtp) cached.rtpMode = selectedAdminPlayerRtp; }
+            document.getElementById('admPBalance').innerHTML = `${formatStars(res.newBalance)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
+            document.getElementById('admPRtpMode').textContent = {
+                fixed95: 'Всегда 95%',
+                novice: 'Новичок',
+                experienced: 'Опытный',
+                auto: 'Авто'
+            }[selectedAdminPlayerRtp] || 'Авто';
+            document.getElementById('admPRtpPct').textContent = `(${Number(selectedAdminPlayer.currentRtp || 90)}%)`;
+            document.getElementById('admPlayerAmount').value = '';
+            showBanner('Круг сброшен и баланс обнулён', 'win');
+        } else {
+            showBanner(res.error || 'Ошибка сброса', 'lose');
         }
     } catch (e) {
         showBanner('Ошибка сети', 'lose');
@@ -11918,6 +12020,8 @@ admPromoCodeInput.addEventListener('input', () => {
     admPromoCodeInput.value = admPromoCodeInput.value.toUpperCase();
     try { admPromoCodeInput.setSelectionRange(pos, pos); } catch (e) {}
 });
+document.getElementById('admSaveHappyHourBtn').onclick = saveAdminPromoConfig;
+document.getElementById('admSavePromoConfigBtn').onclick = saveAdminPromoConfig;
 document.getElementById('customDepositInput')?.addEventListener('input', updateFirstDepositPreview);
     document.getElementById('customDepositInput')?.addEventListener('input', updateDepositSubmitBtn);
 
@@ -11979,6 +12083,14 @@ chickenRoot.querySelectorAll('.adm-q').forEach(btn => {
 });
 document.getElementById('admPlayerGiveBtn').onclick = () => adminChangePlayerBalance(1);
 document.getElementById('admPlayerTakeBtn').onclick = () => adminChangePlayerBalance(-1);
+document.getElementById('admPlayerResetBtn').onclick = adminResetPlayerCycle;
+document.querySelectorAll('.rtp-mode-btn').forEach(btn => {
+    btn.onclick = () => {
+        document.querySelectorAll('.rtp-mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedAdminPlayerRtp = btn.dataset.rtp;
+    };
+});
 
 function closeBonusModals() {
     document.getElementById('bonusCashbackModal')?.classList.remove('open');
