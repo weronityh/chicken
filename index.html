@@ -3659,7 +3659,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
                 linear-gradient(180deg, rgba(7, 12, 10, 0.1), transparent 55%, rgba(7, 12, 10, 0.35));
         }
         .rocket-mult {
-            position: absolute; z-index: 4; top: 18px; left: 0; right: 0;
+            position: absolute; z-index: 4; top: 12px; left: 50%;
+            transform: translateX(-50%);
             text-align: center; pointer-events: none;
             font-size: 42px; line-height: 1; font-weight: 900; letter-spacing: -1.6px;
             color: #fff;
@@ -3670,7 +3671,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .rocket-mult.crashed { color: #ff8b84; }
         .rocket-mult.crashed span { color: #ff6b6b; }
         .rocket-state {
-            position: absolute; z-index: 4; top: 66px; left: 0; right: 0;
+            position: absolute; z-index: 4; top: 64px; left: 50%;
+            transform: translateX(-50%);
             text-align: center; pointer-events: none;
             color: #8aa694; font-size: 10.5px; font-weight: 800; letter-spacing: 1.1px; text-transform: uppercase;
         }
@@ -3790,7 +3792,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .rocket-toggle input:checked + .rocket-toggle-track { background: #00E68A; border-color: rgba(0, 230, 138, 0.5); }
         .rocket-toggle input:checked + .rocket-toggle-track i { transform: translateX(20px); background: #fff; }
 
-        /* Countdown timer */
         .rocket-countdown {
             position: absolute;
             top: 50%; left: 50%;
@@ -4962,6 +4963,296 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             }
         }
     </style>
+    <style id="crFieldFarmStyles">
+/* =====================================================================
+   CHICKEN ROAD — поле «зелёная ферма» (только оформление, без механики)
+   ===================================================================== */
+#chickenView .arena {
+    --lane-w: clamp(118px, 36.7vw, 176px);
+    --u: calc(var(--lane-w) / 100);
+    --start-w: calc(var(--u) * 101.5);
+    --chicken-w: calc(var(--u) * 82);
+    --floor-h: calc(var(--u) * 19);
+    --arch-w: calc(var(--u) * 60);
+    --arch-ring: calc(var(--u) * 2.4);
+    --arch-band: calc(var(--u) * 2.2);
+    background:
+        radial-gradient(ellipse 44% 40% at 58% 40%, rgba(226, 255, 140, .55) 0%, rgba(160, 228, 80, .22) 46%, transparent 74%),
+        radial-gradient(ellipse 80% 42% at 18% 78%, rgba(130, 205, 60, .35) 0%, transparent 70%),
+        radial-gradient(ellipse 90% 50% at 50% 104%, rgba(46, 130, 30, .6) 0%, transparent 72%),
+        linear-gradient(180deg, #0a552c 0%, #12703a 20%, #248b3f 40%, #4aa93b 60%, #7cc63a 78%, #5cb22e 100%);
+}
+#chickenView .arena-stars,
+#chickenView .cloud { display: none; }
+#chickenView .arena::after {
+    content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+    background: radial-gradient(ellipse 92% 88% at 50% 46%, transparent 58%, rgba(3, 34, 14, .5) 100%);
+}
+
+/* ---------- фоновая ферма ---------- */
+#chickenView .cr-scene { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+#chickenView .cr-sun {
+    position: absolute; left: 57%; top: 36%; width: 78%; aspect-ratio: 1;
+    transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(circle, rgba(240, 255, 170, .5) 0%, rgba(180, 240, 100, .22) 36%, transparent 68%);
+    filter: blur(5px);
+}
+#chickenView .cr-cloud {
+    position: absolute; height: clamp(14px, 4.6%, 30px); border-radius: 999px;
+    background: rgba(198, 242, 172, .2); filter: blur(2px);
+}
+#chickenView .cr-cloud::before,
+#chickenView .cr-cloud::after { content: ''; position: absolute; border-radius: 50%; background: inherit; }
+#chickenView .cr-cloud::before { left: 14%; bottom: 28%; width: 44%; height: 170%; }
+#chickenView .cr-cloud::after { right: 14%; bottom: 34%; width: 36%; height: 140%; }
+#chickenView .cr-cloud.c1 { top: 8%; left: 4%; width: 22%; }
+#chickenView .cr-cloud.c2 { top: 7%; left: 36%; width: 26%; }
+#chickenView .cr-cloud.c3 { top: 19%; left: 46%; width: 13%; height: clamp(10px, 3%, 20px); opacity: .65; }
+#chickenView .cr-cloud.c4 { top: 15%; right: 3%; width: 16%; opacity: .55; }
+#chickenView .cr-windmill { position: absolute; right: 2.5%; top: 3%; width: clamp(68px, 18.5%, 148px); opacity: .55; }
+#chickenView .cr-windmill svg { display: block; width: 100%; height: auto; overflow: visible; }
+#chickenView .cr-wm-blades {
+    transform-origin: 100px 80px; transform-box: view-box;
+    animation: crWmSpin 46s linear infinite;
+}
+@keyframes crWmSpin { from { transform: rotate(24deg); } to { transform: rotate(384deg); } }
+#chickenView .cr-barn {
+    position: absolute; left: 22%; top: 25%; width: clamp(124px, 33%, 270px); opacity: .5; filter: blur(.4px);
+    -webkit-mask-image: linear-gradient(180deg, #000 56%, transparent 98%);
+    mask-image: linear-gradient(180deg, #000 56%, transparent 98%);
+}
+#chickenView .cr-barn svg { display: block; width: 100%; height: auto; }
+#chickenView .cr-barn-win { filter: drop-shadow(0 0 6px rgba(255, 170, 60, .95)); }
+#chickenView .cr-hills { position: absolute; left: 0; right: 0; bottom: var(--floor-h); width: 100%; height: 44%; }
+#chickenView .cr-hills svg { display: block; width: 100%; height: 100%; }
+#chickenView .cr-fence {
+    position: absolute; bottom: calc(var(--floor-h) + var(--u) * 66);
+    height: calc(var(--u) * 21); opacity: .62; filter: blur(.3px);
+}
+#chickenView .cr-fence svg { display: block; width: 100%; height: 100%; }
+#chickenView .cr-fence.f1 { left: 21%; width: 18%; }
+#chickenView .cr-fence.f2 { left: 50%; width: 20%; }
+#chickenView .cr-fence.f3 { right: 0; width: 14%; }
+
+/* ---------- дорожка: прозрачные полосы, пунктир, трава ---------- */
+#chickenView .road-track {
+    --lane-w: clamp(118px, 36.7vw, 176px);
+    --u: calc(var(--lane-w) / 100);
+    --start-w: calc(var(--u) * 101.5);
+    --chicken-w: calc(var(--u) * 82);
+    --floor-h: calc(var(--u) * 19);
+    --arch-w: calc(var(--u) * 60);
+    --arch-ring: calc(var(--u) * 2.4);
+    --arch-band: calc(var(--u) * 2.2);
+    background: transparent;
+    padding-bottom: var(--floor-h);
+}
+#chickenView .road-track::before {
+    content: ''; position: absolute; left: 0; right: 0;
+    bottom: calc(var(--floor-h) - 1px); height: calc(var(--u) * 11);
+    z-index: 2; pointer-events: none;
+    background:
+        radial-gradient(ellipse 50% 100% at 50% 100%, #b4ec42 0%, #86d232 52%, transparent 56%) 0 100% / calc(var(--u) * 9) 58% repeat-x,
+        radial-gradient(ellipse 50% 100% at 50% 100%, #8dd832 0%, #62ba28 52%, transparent 56%) calc(var(--u) * 5) 100% / calc(var(--u) * 13) 100% repeat-x;
+}
+#chickenView .road-track::after {
+    height: var(--floor-h); z-index: 45;
+    background:
+        linear-gradient(180deg, rgba(242, 255, 170, .7) 0, rgba(190, 240, 90, 0) calc(var(--u) * 1.8)),
+        linear-gradient(180deg, #a4e23a 0%, #7dcc2d 16%, #5ab624 42%, #318a20 72%, #175a1a 100%);
+    box-shadow: inset 0 calc(var(--u) * .6) 0 rgba(246, 255, 190, .6);
+}
+#chickenView .start-zone,
+#chickenView .lane { background: transparent; box-shadow: none; }
+#chickenView .start-zone::after { display: none; content: none; }
+
+/* пунктирные разделители полос (фоном полосы, чтобы не конфликтовать с ::before ямы) */
+#chickenView .lane {
+    background:
+        repeating-linear-gradient(180deg,
+            rgba(255, 255, 255, .94) 0, rgba(255, 255, 255, .94) calc(var(--u) * 8.2),
+            transparent calc(var(--u) * 8.2), transparent calc(var(--u) * 15.6))
+        right calc(var(--u) * -0.85) top 0 / calc(var(--u) * 1.7) 100% no-repeat;
+}
+#chickenView .lane.passed::after { background: linear-gradient(180deg, transparent 28%, rgba(214, 255, 120, .2) 100%); }
+#chickenView .lane.lost::after {
+    background: radial-gradient(ellipse 90% 70% at 50% 78%, rgba(255, 86, 36, .3) 0%, rgba(255, 86, 36, .1) 55%, transparent 80%);
+}
+#chickenView .lane.next-target:active::after { background: rgba(255, 255, 255, .14); }
+
+/* ---------- стартовая арка с неоновой обводкой ---------- */
+#chickenView .start-zone::before {
+    box-sizing: border-box;
+    width: var(--arch-w); height: 80%;
+    border-radius: 999px 999px 0 0;
+    background:
+        radial-gradient(ellipse 90% 34% at 50% 0%, rgba(170, 255, 70, .26) 0%, transparent 72%),
+        linear-gradient(180deg, #12381c 0%, #0b2914 46%, #061a0d 100%);
+    border: var(--arch-ring) solid #a8ff2e;
+    border-bottom: none;
+    box-shadow:
+        0 0 calc(var(--u) * 3.4) rgba(160, 255, 40, .95),
+        0 0 calc(var(--u) * 11) rgba(124, 255, 26, .5),
+        inset 0 0 calc(var(--u) * 3.2) rgba(170, 255, 60, .6),
+        inset 0 0 calc(var(--u) * 16) rgba(2, 18, 8, .92);
+    z-index: 1;
+}
+
+/* ---------- жетоны-монеты ---------- */
+#chickenView .mult-pill {
+    box-shadow: 0 calc(var(--u) * 2.8) calc(var(--u) * 5) rgba(0, 30, 8, .5);
+    background: none;
+}
+#chickenView .mult-pill::before {
+    background: radial-gradient(ellipse 62% 62% at 50% 50%, rgba(226, 255, 120, .5) 0%, rgba(170, 255, 70, .16) 54%, transparent 74%);
+    border-color: rgba(230, 255, 150, .8);
+    box-shadow: 0 0 calc(var(--u) * 10) rgba(190, 255, 70, .55);
+}
+#chickenView .lane.passed .mult-pill::before {
+    background: radial-gradient(ellipse 62% 62% at 50% 50%, rgba(250, 240, 110, .5) 0%, rgba(200, 240, 90, .16) 54%, transparent 74%);
+    border-color: rgba(255, 246, 160, .7);
+    box-shadow: 0 0 calc(var(--u) * 10) rgba(220, 255, 90, .5);
+}
+#chickenView .lane.lost .mult-pill::before {
+    background: radial-gradient(ellipse 62% 62% at 50% 50%, rgba(255, 96, 50, .5) 0%, rgba(255, 140, 60, .18) 54%, transparent 74%);
+    border-color: rgba(255, 150, 96, .7);
+    box-shadow: 0 0 calc(var(--u) * 10) rgba(255, 84, 40, .5);
+}
+#chickenView .pill-face {
+    background-color: transparent;
+    background-image:
+        radial-gradient(circle closest-side at 50% 42%, rgba(255, 255, 255, .34) 0%, rgba(255, 255, 255, .12) 36%, transparent 64%),
+        radial-gradient(circle closest-side at 50% 40%, #d8fd6a 0%, #b4ec45 26%, #88d733 52%, #5fb229 77%, #479724 100%),
+        radial-gradient(circle closest-side, transparent 0 73.4%, rgba(5, 44, 17, .95) 74% 77.6%, rgba(196, 242, 116, .55) 78.2% 79.4%, transparent 80%),
+        conic-gradient(from 205deg at 50% 50%, #0b3a1c 0deg, #2f7f2f 42deg, #a2e452 78deg, #3a8f31 112deg, #0d3d1d 165deg, #1c5a22 215deg, #6ab840 262deg, #3a8f31 292deg, #14461d 330deg, #0b3a1c 360deg);
+    background-size: 74% 74%, 74% 74%, 100% 100%, 100% 100%;
+    background-position: 50% 50%, 50% 50%, 50% 50%, 50% 50%;
+    background-repeat: no-repeat;
+    border: none;
+    box-shadow:
+        inset 0 0 0 calc(var(--u) * .7) rgba(214, 255, 150, .5),
+        inset 0 calc(var(--u) * 2.2) calc(var(--u) * 3.2) rgba(255, 255, 255, .16),
+        inset 0 calc(var(--u) * -3) calc(var(--u) * 4) rgba(0, 22, 7, .5);
+    filter: none;
+}
+#chickenView .pill-face::before {
+    content: ''; position: absolute; inset: calc(var(--u) * 1.7); border-radius: 50%;
+    background: none; border: calc(var(--u) * 1.8) solid transparent;
+    border-top-color: rgba(255, 255, 255, .82);
+    border-left-color: rgba(255, 255, 255, .45);
+    transform: rotate(-26deg);
+    filter: drop-shadow(0 0 calc(var(--u) * 1) rgba(255, 255, 255, .5));
+    opacity: .88; z-index: 4; pointer-events: none;
+}
+#chickenView .pill-face::after {
+    content: ''; position: absolute; inset: 13.4%; border-radius: 50%; z-index: 1; pointer-events: none;
+    background: repeating-linear-gradient(180deg,
+        rgba(255, 255, 255, .08) 0, rgba(255, 255, 255, .08) calc(var(--u) * 1.5),
+        rgba(14, 74, 14, .06) calc(var(--u) * 1.5), rgba(14, 74, 14, .06) calc(var(--u) * 3),
+        transparent calc(var(--u) * 3), transparent calc(var(--u) * 5));
+    box-shadow:
+        inset 0 calc(var(--u) * 2.6) calc(var(--u) * 4) rgba(255, 255, 255, .2),
+        inset 0 calc(var(--u) * -2.4) calc(var(--u) * 4) rgba(8, 56, 10, .26);
+}
+#chickenView .pill-face .mult-shine-clip { z-index: 5; }
+#chickenView .pill-face .mult-val {
+    position: relative; z-index: 3;
+    font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: calc(var(--u) * 16.4); font-weight: 900; letter-spacing: calc(var(--u) * -.15);
+    color: #ffffff; text-shadow: none;
+    -webkit-text-stroke: 0;
+    text-shadow:
+        calc(var(--u) * .5) 0 0 #2a6a17, calc(var(--u) * -.5) 0 0 #2a6a17,
+        0 calc(var(--u) * .5) 0 #2a6a17, 0 calc(var(--u) * -.5) 0 #2a6a17,
+        calc(var(--u) * .4) calc(var(--u) * .4) 0 #2a6a17, calc(var(--u) * -.4) calc(var(--u) * .4) 0 #2a6a17,
+        calc(var(--u) * .4) calc(var(--u) * -.4) 0 #2a6a17, calc(var(--u) * -.4) calc(var(--u) * -.4) 0 #2a6a17,
+        0 calc(var(--u) * 1.3) 0 #1f5412,
+        0 calc(var(--u) * 2.4) calc(var(--u) * 3) rgba(0, 28, 6, .65);
+}
+/* пройденная полоса — золотисто-лаймовый жетон */
+#chickenView .lane.passed .pill-face.back {
+    background-image:
+        radial-gradient(circle closest-side at 50% 45%, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .16) 34%, transparent 62%),
+        radial-gradient(circle closest-side at 50% 42%, #f2ff8c 0%, #d2f44e 26%, #9fdf34 52%, #69bd25 76%, #46931d 100%),
+        radial-gradient(circle closest-side, transparent 0 73.4%, rgba(58, 68, 8, .95) 74% 77.6%, rgba(255, 242, 150, .6) 78.2% 79.4%, transparent 80%),
+        conic-gradient(from 205deg at 50% 50%, #4b4a0c 0deg, #8f8a1f 42deg, #f0e75c 78deg, #9c9626 112deg, #4c4a10 165deg, #75701a 215deg, #d6cf4a 262deg, #9c9626 292deg, #5c5714 330deg, #4b4a0c 360deg);
+}
+/* ловушка — красно-оранжевый жетон */
+#chickenView .lane.lost .pill-face.back {
+    background-image:
+        radial-gradient(circle closest-side at 50% 45%, rgba(255, 255, 255, .42) 0%, rgba(255, 255, 255, .12) 34%, transparent 62%),
+        radial-gradient(circle closest-side at 50% 42%, #ffd27a 0%, #ff9247 28%, #ee5230 56%, #b52a1e 82%, #871a15 100%),
+        radial-gradient(circle closest-side, transparent 0 73.4%, rgba(72, 12, 7, .95) 74% 77.6%, rgba(255, 176, 120, .5) 78.2% 79.4%, transparent 80%),
+        conic-gradient(from 205deg at 50% 50%, #3c0d0a 0deg, #8f2a1c 42deg, #ef7440 78deg, #a23420 112deg, #48110c 165deg, #70241a 215deg, #d85a36 262deg, #a23420 292deg, #5c1812 330deg, #3c0d0a 360deg);
+}
+
+/* ---------- люки с золотисто-коричневым ободом ---------- */
+#chickenView .manhole {
+    bottom: 0; width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
+    border: calc(var(--u) * 3) solid #b9853b; border-bottom: none;
+    border-radius: 999px 999px 0 0;
+    background: radial-gradient(ellipse 82% 92% at 50% 100%, #2a1a0d 0%, #1a1008 52%, #0b0604 100%);
+    box-shadow:
+        inset 0 calc(var(--u) * 1.8) 0 rgba(255, 222, 150, .32),
+        inset 0 0 0 calc(var(--u) * 1.3) #6a4519,
+        inset 0 0 0 calc(var(--u) * 2.4) #cf9a4d,
+        inset 0 calc(var(--u) * 6) calc(var(--u) * 10) rgba(0, 0, 0, .85),
+        0 calc(var(--u) * 1.2) calc(var(--u) * 2) rgba(0, 30, 6, .45);
+    padding: 0 0 calc(var(--u) * 5.2);
+    justify-content: center; align-items: flex-end;
+    gap: calc(var(--u) * 2);
+}
+#chickenView .manhole::after {
+    width: calc(var(--u) * 72); height: calc(var(--u) * 5);
+    border-radius: calc(var(--u) * 2.4) calc(var(--u) * 2.4) 0 0;
+    background: linear-gradient(180deg, #e0aa54 0%, #b57f33 48%, #7a5220 100%);
+    box-shadow: inset 0 calc(var(--u) * .8) 0 rgba(255, 238, 190, .45), 0 calc(var(--u) * .8) calc(var(--u) * 1.4) rgba(0, 30, 6, .4);
+}
+#chickenView .grate-bar {
+    background: linear-gradient(180deg, #3a2411 0%, #1c1108 45%, #0e0804 100%);
+    box-shadow: inset calc(var(--u) * .5) 0 0 rgba(205, 150, 78, .4), 0 0 calc(var(--u) * .8) rgba(0, 0, 0, .6);
+}
+#chickenView .lane.pit-open::before {
+    bottom: 0; width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
+    border-radius: 999px 999px 0 0;
+    border: calc(var(--u) * 3) solid #c8934a; border-bottom: none;
+    background: radial-gradient(ellipse 62% 82% at 50% 100%, #3a1207 0%, #1a0805 46%, #050302 100%);
+    box-shadow:
+        inset 0 calc(var(--u) * 4) calc(var(--u) * 12) rgba(0, 0, 0, .9),
+        inset 0 calc(var(--u) * -4) calc(var(--u) * 12) rgba(255, 96, 20, .35),
+        0 0 calc(var(--u) * 9) rgba(255, 110, 30, .45);
+}
+#chickenView .lane.has-fire .manhole {
+    border-color: #e89a45;
+    background: radial-gradient(ellipse 85% 95% at 50% 100%, rgba(255, 210, 90, .95) 0%, rgba(255, 105, 25, .8) 40%, rgba(90, 20, 12, .95) 76%, #16080d 100%);
+    box-shadow: inset 0 calc(var(--u) * 5) calc(var(--u) * 11) rgba(255, 120, 30, .55), 0 0 calc(var(--u) * 14) rgba(255, 100, 25, .6);
+}
+
+/* ---------- курица на траве ---------- */
+#chickenView .chicken-actor { bottom: calc(var(--floor-h) + var(--u) * .5); }
+#chickenView .chicken-actor.at-start { clip-path: none; margin-left: calc(var(--u) * 5); }
+#chickenView .chicken-shadow {
+    width: 72%; height: 14%;
+    background: radial-gradient(ellipse at 50% 50%, rgba(4, 36, 10, .6) 0%, rgba(4, 36, 10, .3) 52%, transparent 76%);
+}
+
+/* ---------- финиш ---------- */
+#chickenView .finish-zone {
+    background: radial-gradient(ellipse 86% 52% at 50% 100%, rgba(255, 214, 80, .3) 0%, rgba(255, 214, 80, .08) 52%, transparent 74%);
+    overflow: hidden;
+}
+#chickenView .finish-zone::before { background: radial-gradient(ellipse 58% 44% at 50% 56%, rgba(255, 230, 120, .2), transparent 72%); }
+#chickenView .finish-pedestal {
+    background: linear-gradient(180deg, rgba(255, 238, 170, .4) 0%, #2e7d2c 14%, #1d5e24 58%, #0f3e19 100%);
+    border-color: rgba(255, 226, 136, .5);
+    box-shadow: inset 0 calc(var(--u) * 1.2) 0 rgba(255, 255, 255, .16), 0 calc(var(--u) * 2) calc(var(--u) * 5) rgba(0, 30, 8, .4);
+}
+#chickenView .finish-label { color: rgba(255, 244, 190, .95); text-shadow: 0 1px 5px rgba(0, 40, 10, .8); }
+
+@media (prefers-reduced-motion: reduce) {
+    #chickenView .cr-wm-blades { animation: none; transform: rotate(24deg); }
+}
+    </style>
 </head>
 <body>
 <div id="appLoader" class="app-loader">
@@ -5141,6 +5432,105 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 
         <div id="chickenView" class="game-view" style="display:none;">
         <main class="arena">
+            <div class="cr-scene" aria-hidden="true">
+                <div class="cr-sun"></div>
+                <div class="cr-cloud c1"></div>
+                <div class="cr-cloud c2"></div>
+                <div class="cr-cloud c3"></div>
+                <div class="cr-cloud c4"></div>
+                <div class="cr-windmill">
+                    <svg viewBox="0 0 200 210" fill="none">
+                        <g class="cr-wm-blades" fill="#0a4423">
+                            <path d="M100 82 L84 30 L94 6 L116 14 L110 34 L104 82 Z"/>
+                            <path d="M100 82 L84 30 L94 6 L116 14 L110 34 L104 82 Z" transform="rotate(90 100 80)"/>
+                            <path d="M100 82 L84 30 L94 6 L116 14 L110 34 L104 82 Z" transform="rotate(180 100 80)"/>
+                            <path d="M100 82 L84 30 L94 6 L116 14 L110 34 L104 82 Z" transform="rotate(270 100 80)"/>
+                        </g>
+                        <circle cx="100" cy="80" r="8" fill="#0a4423"/>
+                        <path d="M84 84 L116 84 L126 206 L74 206 Z" fill="#0b4b27"/>
+                        <path d="M100 84 L116 84 L126 206 L100 206 Z" fill="#083d20"/>
+                        <path d="M78 86 L100 62 L122 86 Z" fill="#0a4423"/>
+                        <rect x="92" y="178" width="16" height="28" rx="2" fill="#06301a"/>
+                    </svg>
+                </div>
+                <div class="cr-barn">
+                    <svg viewBox="0 0 240 220" fill="none">
+                        <path d="M196 92 a14 14 0 0 1 28 0 V214 H196 Z" fill="#0c4223"/>
+                        <path d="M14 112 L44 62 L120 26 L196 62 L226 112 Z" fill="#0a381d"/>
+                        <path d="M44 62 L120 26 L196 62 L186 112 L54 112 Z" fill="#0e4a28"/>
+                        <rect x="48" y="112" width="144" height="102" fill="#12552e"/>
+                        <rect x="48" y="112" width="144" height="8" fill="#0a3a1f"/>
+                        <path d="M98 214 V164 a22 22 0 0 1 44 0 V214 Z" fill="#0a331c"/>
+                        <g class="cr-barn-win" fill="#ffb347">
+                            <rect x="108" y="66" width="24" height="22" rx="3"/>
+                            <rect x="66" y="140" width="20" height="24" rx="2" opacity=".85"/>
+                            <rect x="154" y="140" width="20" height="24" rx="2" opacity=".7"/>
+                        </g>
+                        <g fill="#0a381d" opacity=".55">
+                            <rect x="119" y="66" width="2.5" height="22"/><rect x="108" y="76" width="24" height="2.5"/>
+                            <rect x="75" y="140" width="2.5" height="24"/><rect x="66" y="151" width="20" height="2.5"/>
+                            <rect x="163" y="140" width="2.5" height="24"/><rect x="154" y="151" width="20" height="2.5"/>
+                        </g>
+                    </svg>
+                </div>
+                <div class="cr-hills">
+                    <svg viewBox="0 0 1200 260" preserveAspectRatio="none">
+                        <path d="M0 148 C 120 92 230 122 330 98 C 450 68 530 132 650 112 C 770 92 860 54 970 102 C 1060 140 1130 112 1200 130 L1200 260 L0 260 Z" fill="#2b8734" opacity=".72"/>
+                        <g fill="#1e7830" opacity=".85">
+                            <ellipse cx="70" cy="168" rx="80" ry="36"/>
+                            <ellipse cx="190" cy="176" rx="60" ry="28"/>
+                            <ellipse cx="470" cy="162" rx="70" ry="32"/>
+                            <ellipse cx="760" cy="170" rx="95" ry="38"/>
+                            <ellipse cx="940" cy="160" rx="62" ry="30"/>
+                            <ellipse cx="1140" cy="172" rx="90" ry="36"/>
+                        </g>
+                        <g fill="#2a8c35" opacity=".8">
+                            <ellipse cx="120" cy="188" rx="90" ry="34"/>
+                            <ellipse cx="560" cy="186" rx="110" ry="36"/>
+                            <ellipse cx="860" cy="192" rx="90" ry="34"/>
+                            <ellipse cx="1040" cy="190" rx="80" ry="30"/>
+                        </g>
+                        <path d="M0 196 C 200 164 420 204 620 184 C 820 164 1010 196 1200 174 L1200 260 L0 260 Z" fill="#3d9a2f"/>
+                        <rect y="214" width="1200" height="46" fill="#4aa832"/>
+                    </svg>
+                </div>
+                <div class="cr-fence f1">
+                    <svg viewBox="0 0 300 80" preserveAspectRatio="none">
+                        <rect x="0" y="28" width="300" height="11" rx="2" fill="#b9792f"/>
+                        <rect x="0" y="52" width="300" height="11" rx="2" fill="#a26626"/>
+                        <g fill="#d0903f">
+                            <path d="M8 78 V14 L17 4 L26 14 V78 Z"/><path d="M48 78 V14 L57 4 L66 14 V78 Z"/>
+                            <path d="M88 78 V14 L97 4 L106 14 V78 Z"/><path d="M128 78 V14 L137 4 L146 14 V78 Z"/>
+                            <path d="M168 78 V14 L177 4 L186 14 V78 Z"/><path d="M208 78 V14 L217 4 L226 14 V78 Z"/>
+                            <path d="M248 78 V14 L257 4 L266 14 V78 Z"/>
+                        </g>
+                    </svg>
+                </div>
+                <div class="cr-fence f2">
+                    <svg viewBox="0 0 300 80" preserveAspectRatio="none">
+                        <rect x="0" y="28" width="300" height="11" rx="2" fill="#b9792f"/>
+                        <rect x="0" y="52" width="300" height="11" rx="2" fill="#a26626"/>
+                        <g fill="#d0903f">
+                            <path d="M8 78 V14 L17 4 L26 14 V78 Z"/><path d="M48 78 V14 L57 4 L66 14 V78 Z"/>
+                            <path d="M88 78 V14 L97 4 L106 14 V78 Z"/><path d="M128 78 V14 L137 4 L146 14 V78 Z"/>
+                            <path d="M168 78 V14 L177 4 L186 14 V78 Z"/><path d="M208 78 V14 L217 4 L226 14 V78 Z"/>
+                            <path d="M248 78 V14 L257 4 L266 14 V78 Z"/>
+                        </g>
+                    </svg>
+                </div>
+                <div class="cr-fence f3">
+                    <svg viewBox="0 0 300 80" preserveAspectRatio="none">
+                        <rect x="0" y="28" width="300" height="11" rx="2" fill="#b9792f"/>
+                        <rect x="0" y="52" width="300" height="11" rx="2" fill="#a26626"/>
+                        <g fill="#d0903f">
+                            <path d="M8 78 V14 L17 4 L26 14 V78 Z"/><path d="M48 78 V14 L57 4 L66 14 V78 Z"/>
+                            <path d="M88 78 V14 L97 4 L106 14 V78 Z"/><path d="M128 78 V14 L137 4 L146 14 V78 Z"/>
+                            <path d="M168 78 V14 L177 4 L186 14 V78 Z"/><path d="M208 78 V14 L217 4 L226 14 V78 Z"/>
+                            <path d="M248 78 V14 L257 4 L266 14 V78 Z"/>
+                        </g>
+                    </svg>
+                </div>
+            </div>
             <div class="arena-stars" aria-hidden="true">
                 <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span>
                 <span class="spark s4"></span><span class="spark s5"></span><span class="spark s6"></span><span class="spark s7"></span>
@@ -8840,13 +9230,26 @@ function drawRocketPlane(ctx, x, y, angle) {
     ctx.rotate(angle);
     ctx.shadowColor = 'rgba(0, 230, 138, 0.7)';
     ctx.shadowBlur = 18;
+    let drawW = 115;
+    let drawH = drawW;
     if (planeImg.complete && planeImg.naturalWidth > 0) {
-        const drawW = 115;
-        const drawH = drawW * (planeImg.naturalHeight / planeImg.naturalWidth);
+        drawW = 115;
+        drawH = drawW * (planeImg.naturalHeight / planeImg.naturalWidth);
         ctx.drawImage(planeImg, -drawW / 2, -drawH / 2, drawW, drawH);
     } else {
         drawRocketPlaneVector(ctx, 0, 0, 0);
     }
+    // Надпись X на ракетке
+    ctx.save();
+    ctx.translate(0, -drawH * 0.05);
+    ctx.font = 'bold 26px Montserrat, Luckiest Guy, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+    ctx.shadowBlur = 6;
+    ctx.fillText('X', 0, 0);
+    ctx.restore();
     ctx.restore();
 }
 
