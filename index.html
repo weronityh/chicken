@@ -931,7 +931,7 @@ animation: smokePuff 1.1s ease-out forwards;
             padding: 11px 13px 10px;
             border-radius: 26px;
             border: 1px solid rgba(52, 235, 140, 0.35);
-            background: #071710 url('bet_glass_green.png') center / 112% 114% no-repeat;
+            background: #071710 url('bet_glass_green.png') center 48% / 124% 126% no-repeat;
             display: flex; flex-direction: column; gap: 7px;
             contain: layout style;
         }
@@ -3638,256 +3638,247 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         }
 
         /* ---------- Rocket ---------- */
+        :root {
+            --rocket-bg: #0a1913;
+            --rocket-panel: #18c964;
+            --rocket-panel-2: #25d375;
+            --rocket-deep: #04170d;
+            --rocket-glass: rgba(16, 36, 27, 0.85);
+            --rocket-border: rgba(52, 235, 140, 0.15);
+            --rocket-border-bright: rgba(52, 235, 140, 0.45);
+            --rocket-text: #fff;
+            --rocket-muted: #8aa694;
+            --rocket-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+        }
         .rocket-view {
             flex: 1; min-height: 0;
             display: flex; flex-direction: column;
             overflow-y: auto; overflow-x: hidden;
             -webkit-overflow-scrolling: touch;
             overscroll-behavior: contain;
-            background: #070C0A;
+            background: var(--rocket-bg);
             scrollbar-width: none;
         }
         .rocket-view::-webkit-scrollbar { display: none; }
+
+        /* Top toolbar (history + icons) */
+        .rocket-toolbar {
+            position: absolute; z-index: 6; left: 0; right: 0; top: calc(var(--game-header-clearance, 58px) + 6px);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 12px;
+            gap: 8px;
+        }
+        .rocket-toolbar-left {
+            display: flex; align-items: center; gap: 10px;
+        }
+        .rocket-sound-btn {
+            width: 34px; height: 34px; border-radius: 10px;
+            background: var(--rocket-glass);
+            border: 1px solid var(--rocket-border);
+            color: var(--rocket-text); display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer;
+        }
+        .rocket-history-strip {
+            flex: 1; min-width: 0;
+            display: flex; align-items: center; gap: 6px; overflow-x: auto;
+            scrollbar-width: none;
+            padding: 0 6px;
+        }
+        .rocket-history-strip::-webkit-scrollbar { display: none; }
+        .rocket-hist-chip {
+            flex-shrink: 0;
+            height: 28px; padding: 0 11px; border-radius: 14px;
+            display: inline-flex; align-items: center;
+            background: var(--rocket-glass);
+            border: 1px solid var(--rocket-border);
+            color: #8aa694; font-size: 12px; font-weight: 800;
+            backdrop-filter: blur(4px);
+        }
+        .rocket-hist-chip.tier-low { color: #8aa694; border-color: var(--rocket-border); background: rgba(138, 166, 165, 0.12); }
+        .rocket-hist-chip.tier-high { color: #10F296; border-color: var(--rocket-border-bright); background: rgba(0, 230, 138, 0.18); box-shadow: 0 0 14px rgba(0, 230, 138, 0.3); }
+        .rocket-toolbar-right {
+            display: flex; align-items: center; gap: 8px;
+        }
+        .rocket-icon-btn {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: var(--rocket-glass);
+            border: 1px solid var(--rocket-border);
+            color: var(--rocket-text); display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 14px;
+        }
+        .rocket-icon-btn svg { width: 18px; height: 18px; }
+
+        /* Scene (canvas arena) */
         .rocket-scene {
             position: relative; flex-shrink: 0;
-            height: clamp(230px, 38vh, 330px);
+            height: clamp(260px, 40vh, 360px);
             overflow: hidden;
-            background: linear-gradient(180deg, #060B09 0%, #0E1713 62%, #121A17 100%);
-            border-bottom: 1px solid rgba(0, 230, 138, 0.12);
+            background: var(--rocket-bg);
+            border-bottom: 1px solid var(--rocket-border);
             margin-top: calc(var(--game-header-clearance, 58px) + 6px);
         }
         #rocketCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
         .rocket-sky-vignette {
             position: absolute; inset: 0; pointer-events: none;
             background:
-                radial-gradient(ellipse 70% 46% at 50% 0%, rgba(0, 230, 138, 0.2), transparent 74%),
-                radial-gradient(ellipse 100% 60% at 50% 112%, rgba(5, 196, 118, 0.34), transparent 70%),
-                linear-gradient(180deg, rgba(7, 12, 10, 0.1), transparent 55%, rgba(7, 12, 10, 0.35));
+                radial-gradient(ellipse 70% 46% at 50% 0%, rgba(0, 230, 138, 0.15), transparent 74%),
+                radial-gradient(ellipse 100% 60% at 50% 112%, rgba(24, 201, 100, 0.28), transparent 70%),
+                linear-gradient(180deg, rgba(4, 23, 13, 0.15), transparent 55%, rgba(4, 23, 13, 0.4));
         }
+
+        /* In-arena overlays */
         .rocket-mult {
-            position: absolute; z-index: 4; top: 12px; left: 50%;
+            position: absolute; z-index: 4; top: 14px; left: 50%;
             transform: translateX(-50%);
             text-align: center; pointer-events: none;
-            font-size: 42px; line-height: 1; font-weight: 900; letter-spacing: -1.6px;
+            font-size: 34px; line-height: 1; font-weight: 900; letter-spacing: -1px;
             color: #fff;
-            text-shadow: 0 0 22px rgba(0, 230, 138, 0.55), 0 6px 20px rgba(0, 0, 0, 0.55);
+            text-shadow: 0 0 24px rgba(24, 201, 100, 0.5), 0 6px 20px rgba(0, 0, 0, 0.55);
             transition: color 0.18s ease;
         }
-        .rocket-mult span { color: #34D399; margin-left: 1px; }
-        .rocket-mult.crashed { color: #ff8b84; }
+        .rocket-mult span { color: #10F296; margin-left: 1px; }
+        .rocket-mult.crashed { color: #ff4d4f; text-shadow: 0 0 24px rgba(255, 77, 79, 0.5); }
         .rocket-mult.crashed span { color: #ff6b6b; }
-        .rocket-state {
-            position: absolute; z-index: 4; top: 64px; left: 50%;
-            transform: translateX(-50%);
-            text-align: center; pointer-events: none;
-            color: #8aa694; font-size: 10.5px; font-weight: 800; letter-spacing: 1.1px; text-transform: uppercase;
+
+        .rocket-countdown-wrap {
+            position: absolute; z-index: 12; top: 16px; right: 16px;
+            pointer-events: none;
         }
+        .rocket-countdown-ring {
+            width: 92px; height: 92px; border-radius: 50%;
+            border: 3px solid rgba(24, 201, 100, 0.25);
+            position: relative; display: flex; align-items: center; justify-content: center;
+        }
+        .rocket-countdown-ring::before {
+            content: ''; position: absolute; inset: 0; border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: #10F296;
+            animation: rocketSpin 1.2s linear infinite;
+        }
+        .rocket-countdown-number {
+            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+            font-family: 'Montserrat', 'Luckiest Guy', sans-serif;
+            font-size: clamp(40px, 14vw, 64px); font-weight: 900; color: #fff;
+            text-shadow: 0 0 24px rgba(24, 201, 100, 0.6), 0 4px 12px rgba(0, 0, 0, 0.6);
+        }
+        .rocket-countdown-wrap.hidden { display: none; }
+
         .rocket-crash-badge {
-            position: absolute; z-index: 4; top: 10px; left: 50%;
+            position: absolute; z-index: 4; top: 14px; left: 50%;
             transform: translate(-50%, 0) scale(0.8);
             padding: 7px 16px; border-radius: 10px;
             background: rgba(255, 77, 79, 0.14);
             border: 1px solid rgba(255, 107, 107, 0.42);
-            color: #ff8b84; font-size: 13px; font-weight: 900; letter-spacing: 2px;
+            color: #ff4d4f; font-size: 13px; font-weight: 900; letter-spacing: 2px;
             opacity: 0; pointer-events: none;
             transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.2, 1.4, 0.4, 1);
             text-shadow: 0 0 16px rgba(255, 77, 79, 0.6);
         }
         .rocket-crash-badge.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
-        .rocket-history {
-            position: absolute; z-index: 5; left: 0; right: 0; bottom: 9px;
-            display: flex; gap: 6px;
-            padding: 0 10px;
-            overflow-x: auto; scrollbar-width: none;
-        }
-        .rocket-history::-webkit-scrollbar { display: none; }
-        .rocket-hist-chip {
-            flex-shrink: 0;
-            height: 26px; padding: 0 10px; border-radius: 99px;
-            display: inline-flex; align-items: center;
-            background: rgba(11, 17, 14, 0.72);
-            border: 1px solid rgba(0, 230, 138, 0.18);
-            color: #8aa694; font-size: 11px; font-weight: 800;
-            backdrop-filter: blur(3px);
-        }
-        .rocket-hist-chip.tier-red { color: #f87171; border-color: rgba(239, 68, 68, 0.28); background: rgba(239, 68, 68, 0.2); }
-        .rocket-hist-chip.tier-purple { color: #34D399; border-color: rgba(0, 230, 138, 0.3); background: rgba(0, 230, 138, 0.18); }
-        .rocket-hist-chip.tier-green { color: #4ade80; border-color: rgba(62, 226, 122, 0.28); background: rgba(62, 226, 122, 0.16); }
-        .rocket-hist-chip.tier-gold { color: #ffc83d; border-color: rgba(255, 200, 61, 0.3); background: rgba(255, 200, 61, 0.18); }
-        .rocket-hist-chip.waiting { width: 26px; padding: 0; justify-content: center; color: #8aa694; border-color: rgba(0, 230, 138, 0.35); background: rgba(0, 230, 138, 0.2); }
-        .rocket-hist-chip.waiting.flying { width: auto; padding: 0 10px; color: #34D399; border-color: rgba(0, 230, 138, 0.6); box-shadow: 0 0 10px rgba(0, 230, 138, 0.35); }
 
+        @keyframes rocketSpin { to { transform: rotate(360deg); } }
+
+        /* Bottom content (below scene) */
         .rocket-content {
             display: flex; flex-direction: column; gap: 10px;
             padding: 12px 12px calc(18px + env(safe-area-inset-bottom));
         }
-        .rocket-bet-card {
-            border-radius: 18px;
-            padding: 14px 14px 13px;
-            background: #101715;
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+
+        /* Main action button */
+        .rocket-action-btn {
+            width: 100%; height: 54px; border-radius: 16px;
+            border: none;
+            background: linear-gradient(180deg, #25d375 0%, #159c52 100%);
+            color: #04170d; font-size: 17px; font-weight: 800; letter-spacing: 0.1px;
+            cursor: pointer;
+            box-shadow: 0 8px 22px rgba(0, 230, 138, 0.35), inset 0 1.5px 0 rgba(255, 255, 255, 0.3);
+            transition: transform 0.1s ease, filter 0.12s ease, background 0.18s ease;
         }
-        .rocket-bet-title {
-            text-align: center; color: #8aa694; font-size: 12.5px; font-weight: 700;
+        .rocket-action-btn:active { transform: scale(0.98); filter: brightness(1.06); }
+        .rocket-action-btn.is-gold {
+            background: linear-gradient(180deg, #ffe27a 0%, #ffc836 55%, #e58808 100%);
+            color: #2a1900;
+            box-shadow: 0 8px 22px rgba(255, 184, 46, 0.35), inset 0 1.5px 0 rgba(255, 255, 255, 0.4);
         }
-        .rocket-bet-value {
-            margin-top: 8px;
-            display: flex; align-items: center; justify-content: center; gap: 7px;
+        .rocket-action-btn:disabled { opacity: 0.7; cursor: default; filter: none; }
+
+        /* Bet chips (hidden by default, shown under input) */
+        .rocket-bet-chip-row {
+            display: flex; gap: 8px; margin-top: 8px;
+            flex-wrap: wrap;
         }
-        .rocket-star {
-            display: inline-flex;
-            align-items: center;
-            color: #ffc83d;
-            font-size: 20px;
-            line-height: 1;
-            filter: drop-shadow(0 0 8px rgba(255, 200, 61, 0.32));
+        .rocket-bet-chip {
+            flex: 1; min-width: 0; height: 36px; border-radius: 10px;
+            background: var(--rocket-glass); border: 1px solid var(--rocket-border);
+            color: var(--rocket-text); font-size: 13px; font-weight: 800; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
         }
-        .rocket-star .inline-star {
-            width: 22px;
-            height: 22px;
-        }
-        #rocketBetInput {
-            width: 118px; min-width: 0;
-            background: transparent; border: none; outline: none;
-            color: #fff; font-family: inherit; font-size: 31px; font-weight: 900; letter-spacing: -0.8px;
-            text-align: left; padding: 0;
-        }
-        #rocketBetInput::-webkit-outer-spin-button,
-        #rocketBetInput::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-        #rocketBetInput { -moz-appearance: textfield; }
-        .rocket-chip-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 13px; }
-        .rocket-chip {
-            height: 38px; border-radius: 11px;
-            background: #0B110E; border: 1px solid rgba(255, 255, 255, 0.06);
-            color: #8aa694; font-size: 13px; font-weight: 700; cursor: pointer;
-            transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
-        }
-        .rocket-chip:active { transform: scale(0.96); background: #121A17; border-color: rgba(0, 230, 138, 0.3); }
+        .rocket-bet-chip:active { background: #0d2a20; border-color: var(--rocket-border-bright); }
         .rocket-auto-row {
             display: flex; align-items: center; justify-content: space-between; gap: 10px;
-            margin-top: 10px; padding: 12px 14px;
-            border-radius: 14px;
+            margin-top: 8px;
+            border-radius: 12px;
             background: linear-gradient(180deg, rgba(11, 17, 14, 0.88) 0%, rgba(11, 17, 14, 0.72) 100%);
-            border: 1px solid rgba(0, 230, 138, 0.18);
-            box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.06),
-                0 4px 14px rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--rocket-border);
+            padding: 8px 12px;
         }
-        .rocket-auto-label { color: #e8e5f0; font-size: 13px; font-weight: 700; letter-spacing: 0.2px; }
-        .rocket-auto-right { display: flex; align-items: center; gap: 8px; }
+        .rocket-auto-label { color: #e8e5f0; font-size: 12px; font-weight: 700; letter-spacing: 0.2px; }
+        .rocket-auto-right { display: flex; align-items: center; gap: 6px; }
         #rocketAutoCashout {
-            width: 64px; height: 30px; border-radius: 10px;
+            width: 56px; height: 28px; border-radius: 8px;
             background: #070C0A; border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #34D399; font-family: inherit; font-size: 13px; font-weight: 800;
+            color: #10F296; font-family: inherit; font-size: 13px; font-weight: 800;
             text-align: center; outline: none;
         }
-        #rocketAutoCashout:focus { border-color: rgba(0, 230, 138, 0.6); }
+        #rocketAutoCashout:focus { border-color: rgba(24, 201, 100, 0.6); }
         .rocket-auto-x { color: #6f7789; font-size: 12px; font-weight: 700; }
         .rocket-toggle { display: inline-flex; cursor: pointer; }
         .rocket-toggle input { position: absolute; opacity: 0; pointer-events: none; }
         .rocket-toggle-track {
-            position: relative; width: 44px; height: 24px; border-radius: 99px;
+            position: relative; width: 38px; height: 20px; border-radius: 99px;
             background: #17221E; border: 1px solid rgba(255, 255, 255, 0.06);
             transition: background 0.18s ease, border-color 0.18s ease;
         }
         .rocket-toggle-track i {
-            position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%;
+            position: absolute; top: 1px; left: 1px; width: 16px; height: 16px; border-radius: 50%;
             background: #8b95a7; transition: transform 0.18s ease, background 0.18s ease;
         }
         .rocket-toggle input:checked + .rocket-toggle-track { background: #00E68A; border-color: rgba(0, 230, 138, 0.5); }
-        .rocket-toggle input:checked + .rocket-toggle-track i { transform: translateX(20px); background: #fff; }
+        .rocket-toggle input:checked + .rocket-toggle-track i { transform: translateX(18px); background: #fff; }
 
-        .rocket-countdown {
-            position: absolute;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 10;
-            pointer-events: none;
-            font-family: 'Montserrat', 'Luckiest Guy', sans-serif;
-            font-size: clamp(80px, 22vw, 140px);
-            font-weight: 900;
-            line-height: 1;
-            color: #fff;
-            text-shadow:
-                0 0 30px rgba(0, 230, 138, 0.8),
-                0 6px 20px rgba(0, 0, 0, 0.7),
-                0 0 60px rgba(0, 230, 138, 0.4);
-            opacity: 0;
-            transition: opacity 0.12s ease, transform 0.12s cubic-bezier(0.2, 1.4, 0.4, 1);
-        }
-        .rocket-countdown.show {
-            opacity: 1;
-        }
-        .rocket-countdown.fade {
-            opacity: 0;
-            transform: translate(-50%, -50%) scale(1.3);
-        }
-        .rocket-action-btn {
-            width: 100%; height: 50px; margin-top: 12px;
-            border-radius: 14px;
-            border: 1px solid rgba(0, 230, 138, 0.44);
-            background: radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255, 255, 255, 0.26), transparent 72%), linear-gradient(180deg, #10F296 0%, #05C476 46%, #04A364 100%);
-            color: #031A10; font-size: 15px; font-weight: 900; letter-spacing: 0.1px;
-            cursor: pointer;
-            box-shadow: 0 6px 22px rgba(0, 230, 138, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.34);
-            transition: transform 0.1s ease, filter 0.12s ease, background 0.18s ease;
-        }
-        .rocket-action-btn:active { transform: scale(0.975); filter: brightness(1.06); }
-        .rocket-action-btn.is-cashout {
-            border-color: rgba(190, 255, 214, 0.5);
-            background: radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255, 255, 255, 0.3), transparent 72%), linear-gradient(180deg, #69f0a0 0%, #23c96a 52%, #0e8f46 100%);
-            color: #062514;
-            box-shadow: 0 6px 22px rgba(62, 226, 122, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.26);
-        }
-        .rocket-action-btn.is-gold {
-            background: linear-gradient(180deg, #ffe27a, #ffc836 55%, #e58808);
-            border-color: rgba(255, 236, 174, 0.6);
-            color: #2a1900;
-            box-shadow: 0 6px 22px rgba(255, 184, 46, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-        }
-        .rocket-action-btn:disabled { opacity: 0.55; cursor: default; filter: none; }
-
-        .rocket-participants {
-            border-radius: 18px;
-            padding: 14px;
-            background: #101715;
-            border: 1px solid rgba(255, 255, 255, 0.06);
-        }
-        .rocket-participants-head {
-            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        /* Participants block */
+        .rocket-participants-stats {
+            display: flex; align-items: center; gap: 10px;
             margin-bottom: 8px;
-            color: #fff; font-size: 14px; font-weight: 800;
+            color: #fff; font-size: 13px; font-weight: 800;
         }
-        .rocket-participants-state {
-            display: inline-flex; align-items: center; gap: 5px;
-            color: #8aa694; font-size: 10px; font-weight: 700;
-        }
-        .rocket-participants-state i {
-            width: 6px; height: 6px; border-radius: 50%; background: #6f7789;
-        }
-        .rocket-participants-state.live { color: #34D399; }
-        .rocket-participants-state.live i { background: #34D399; box-shadow: 0 0 8px rgba(0, 230, 138, 0.75); animation: lobbyLivePulse 1.4s ease-in-out infinite; }
-        .rocket-participants-list { display: flex; flex-direction: column; }
+        .rocket-participants-stats b { color: #10F296; }
+        .rocket-participants-list { display: flex; flex-direction: column; gap: 6px; }
         .rocket-part-row {
             display: flex; align-items: center; gap: 10px;
-            padding: 11px 0;
-            border-top: 1px solid rgba(255, 255, 255, 0.055);
+            padding: 9px 10px;
+            border-radius: 14px;
+            background: var(--rocket-glass);
+            border: 1px solid var(--rocket-border);
         }
-        .rocket-part-row:first-child { border-top: none; }
         .rocket-part-ava {
-            width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%;
+            width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
             background: linear-gradient(135deg, #00E68A, #05C476);
             border: 1px solid rgba(0, 230, 138, 0.3);
-            color: #fff; font-size: 12px; font-weight: 900;
+            color: #04170d; font-size: 13px; font-weight: 900;
         }
         .rocket-part-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-        .rocket-part-name { color: #e8e5f0; font-size: 12.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .rocket-part-sub { color: #7d8798; font-size: 10px; font-weight: 600; }
-        .rocket-part-amount { color: #34D399; font-size: 12.5px; font-weight: 900; }
-        .rocket-part-amount.win { color: #00E68A; }
+        .rocket-part-name { color: #fff; font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rocket-part-sub { color: #8aa694; font-size: 10.5px; font-weight: 600; }
+        .rocket-part-right { display: flex; align-items: center; gap: 6px; }
+        .rocket-part-win-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            border-radius: 10px; background: rgba(24, 201, 100, 0.15);
+            border: 1px solid rgba(24, 201, 100, 0.4);
+            color: #10F296; font-size: 11px; font-weight: 800; padding: 3px 8px;
+        }
+        .rocket-part-win-badge b { color: #10F296; }
         .rocket-part-empty { padding: 16px 0 8px; text-align: center; color: #6f7789; font-size: 11.5px; font-weight: 600; }
 
         .app-toast {
@@ -4997,9 +4988,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         }
 
         /* Чтобы верхние элементы игр не прятались под стеклянной шапкой */
-        #chickenScreen #chickenApp[data-view="rocket"] .rocket-mult {
-            top: calc(var(--game-header-clearance) + 4px);
-        }
         #chickenScreen #chickenApp[data-view="rocket"] .rocket-state {
             top: calc(var(--game-header-clearance) + 52px);
         }
@@ -5505,41 +5493,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 }
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-state .inline-star { width: 12px; height: 12px; }
 
-/* круглый обратный отсчёт */
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-countdown {
-    top: 55%; left: 50%;
-    width: 94px; height: 94px;
-    display: flex; align-items: center; justify-content: center;
-    border-radius: 50%;
-    box-sizing: border-box;
-    font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 42px; font-weight: 900; line-height: 1; letter-spacing: -1px;
-    color: #ffffff; z-index: 8;
-    background:
-        radial-gradient(circle at 50% 26%, rgba(196, 181, 253, .42) 0%, transparent 62%),
-        linear-gradient(180deg, #4028A0 0%, #26156B 100%);
-    border: 4px solid rgba(221, 214, 254, .92);
-    box-shadow:
-        0 0 0 7px rgba(124, 92, 255, .24),
-        0 0 30px rgba(139, 92, 246, .7),
-        inset 0 0 20px rgba(12, 6, 44, .6);
-    text-shadow: 0 3px 0 rgba(30, 14, 80, .75), 0 0 16px rgba(196, 181, 253, .7);
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(.86);
-    transition: opacity .14s ease, transform .22s cubic-bezier(.2, 1.5, .4, 1);
-    animation: rocketCountPulse 1.1s ease-in-out infinite;
-}
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-countdown.show {
-    opacity: 1; transform: translate(-50%, -50%) scale(1);
-}
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-countdown.fade {
-    opacity: 0; transform: translate(-50%, -50%) scale(1.28);
-}
-@keyframes rocketCountPulse {
-    0%, 100% { box-shadow: 0 0 0 6px rgba(124, 92, 255, .24), 0 0 26px rgba(139, 92, 246, .6), inset 0 0 20px rgba(12, 6, 44, .6); }
-    50% { box-shadow: 0 0 0 13px rgba(124, 92, 255, .08), 0 0 42px rgba(139, 92, 246, .88), inset 0 0 20px rgba(12, 6, 44, .6); }
-}
-
 /* плашка КРАШ */
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-crash-badge {
     top: 122px; left: 50%;
@@ -5552,212 +5505,158 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     box-shadow: 0 8px 22px rgba(217, 38, 78, .5), inset 0 1px 0 rgba(255, 255, 255, .38);
 }
 
-/* история раундов */
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-history {
-    bottom: 12px; left: 0; right: 0; z-index: 9;
-    gap: 6px; padding: 0 12px;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 22px), transparent 100%);
-    mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 22px), transparent 100%);
+/* история раундов — лента справа от кнопки звука */
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-history-strip {
+    gap: 6px;
 }
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-hist-chip {
-    height: 28px; padding: 0 12px; border-radius: 99px;
-    background: rgba(20, 14, 62, .74);
-    border: 1px solid rgba(167, 139, 250, .34);
-    color: #ddd6fe; font-size: 11px; font-weight: 800;
-    box-shadow: 0 4px 12px rgba(6, 4, 26, .38), inset 0 1px 0 rgba(255, 255, 255, .1);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
+    height: 28px; padding: 0 11px; border-radius: 14px;
 }
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-hist-chip.tier-red {
-    color: #ffc2cd; border-color: rgba(251, 113, 133, .5); background: rgba(159, 18, 57, .5);
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-hist-chip.tier-low {
+    color: #8aa694; border-color: var(--rocket-border); background: rgba(138, 166, 165, 0.12);
 }
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-hist-chip.tier-purple {
-    color: #ede9fe; border-color: rgba(167, 139, 250, .55); background: rgba(91, 33, 232, .5);
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-hist-chip.tier-high {
+    color: #10F296; border-color: var(--rocket-border-bright); background: rgba(0, 230, 138, 0.18);
+    box-shadow: 0 0 14px rgba(0, 230, 138, 0.3);
 }
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-hist-chip.tier-green {
-    color: #a7f3d0; border-color: rgba(52, 211, 153, .45); background: rgba(5, 122, 85, .48);
-}
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-hist-chip.tier-gold {
-    color: #fde68a; border-color: rgba(251, 191, 36, .55); background: rgba(146, 64, 14, .55);
-}
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-hist-chip.waiting {
-    width: 28px; padding: 0; justify-content: center;
-    color: #c4b5fd; border-color: rgba(167, 139, 250, .48); background: rgba(76, 29, 149, .55);
-}
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-hist-chip.waiting.flying {
-    width: auto; padding: 0 12px; color: #ffffff;
-    border-color: rgba(221, 214, 254, .85);
-    background: linear-gradient(180deg, #9061ff 0%, #6d28d9 100%);
-    box-shadow: 0 0 14px rgba(139, 92, 246, .7);
+
+/* Szene / arena */
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-scene {
+    margin-top: calc(var(--game-header-clearance, 58px) + 6px);
+    border-bottom: 1px solid var(--rocket-border);
 }
 
 /* нижние карточки */
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-content {
-    gap: 12px;
+    gap: 10px;
     padding: 12px 12px calc(18px + env(safe-area-inset-bottom));
 }
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-bet-card {
-    position: relative;
-    border-radius: 24px; padding: 14px 14px 13px;
-    background:
-        radial-gradient(120% 90% at 50% 0%, rgba(139, 92, 246, .3) 0%, transparent 60%),
-        linear-gradient(180deg, #1C1654 0%, #120E3B 100%);
-    border: 1px solid rgba(167, 139, 250, .3);
-    box-shadow: 0 16px 34px rgba(5, 4, 24, .55), inset 0 1px 0 rgba(255, 255, 255, .1);
-}
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-bet-title {
-    color: #b9b0e8; font-size: 12.5px; font-weight: 700; letter-spacing: .1px;
+    border-radius: 18px;
+    padding: 14px 14px 13px;
+    background: var(--rocket-glass);
+    border: 1px solid var(--rocket-border);
+    box-shadow: var(--rocket-shadow);
 }
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-bet-value {
-    margin-top: 10px; padding: 7px 14px 7px 16px; gap: 10px;
-    border-radius: 16px;
-    background: linear-gradient(180deg, #0b092b 0%, #100c38 100%);
-    border: 1px solid rgba(139, 92, 246, .36);
-    box-shadow: inset 0 2px 8px rgba(0, 0, 0, .45), 0 0 0 3px rgba(124, 92, 255, .08);
-    transition: border-color .15s ease, box-shadow .15s ease;
+    margin-top: 8px;
+    display: flex; align-items: center; gap: 7px;
 }
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-bet-value:focus-within {
-    border-color: rgba(196, 181, 253, .8);
-    box-shadow: inset 0 2px 8px rgba(0, 0, 0, .45), 0 0 0 3px rgba(139, 92, 246, .24);
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-star {
+    filter: drop-shadow(0 0 8px rgba(255, 200, 61, 0.32));
 }
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-star { filter: drop-shadow(0 0 8px rgba(255, 200, 61, .45)); }
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-star .inline-star { width: 24px; height: 24px; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-star .inline-star {
+    width: 22px; height: 22px;
+}
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView #rocketBetInput {
-    flex: 1; width: auto; min-width: 0;
-    color: #ffffff; font-size: 32px; font-weight: 900; letter-spacing: -.8px;
+    flex: 1; min-width: 0;
+    background: transparent; border: none; outline: none;
+    color: #fff; font-family: inherit; font-size: 31px; font-weight: 900; letter-spacing: -0.8px;
+    text-align: left; padding: 0;
 }
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView #rocketBetInput:disabled { opacity: .75; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView #rocketBetInput:disabled { opacity: 0.75; }
 
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-chip-row { gap: 8px; margin-top: 8px; }
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-chip {
-    height: 38px; border-radius: 13px;
-    background: linear-gradient(180deg, rgba(84, 64, 178, .62) 0%, rgba(48, 36, 116, .72) 100%);
-    border: 1px solid rgba(167, 139, 250, .28);
-    color: #ece7ff; font-size: 13px; font-weight: 800;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 4px 10px rgba(6, 4, 26, .32);
-    transition: transform .1s ease, background .15s ease, border-color .15s ease, opacity .15s ease;
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-bet-chip-row {
+    gap: 8px; margin-top: 8px;
 }
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-chip:active {
-    transform: scale(.96);
-    background: linear-gradient(180deg, #7a58e6 0%, #5335bd 100%);
-    border-color: rgba(221, 214, 254, .6);
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-bet-chip {
+    height: 36px; border-radius: 10px;
+    background: var(--rocket-glass); border: 1px solid var(--rocket-border);
+    color: var(--rocket-text); font-size: 13px; font-weight: 800;
 }
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-chip:disabled { opacity: .5; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-bet-chip:active {
+    background: #0d2a20; border-color: var(--rocket-border-bright);
+}
 
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-auto-row {
-    margin-top: 8px; padding: 8px 12px 8px 14px; border-radius: 16px;
-    background: linear-gradient(180deg, rgba(16, 13, 56, .92) 0%, rgba(13, 10, 46, .92) 100%);
-    border: 1px solid rgba(139, 92, 246, .26);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 4px 14px rgba(5, 4, 24, .3);
+    margin-top: 8px; padding: 8px 12px; border-radius: 12px;
+    background: linear-gradient(180deg, rgba(11, 17, 14, 0.88) 0%, rgba(11, 17, 14, 0.72) 100%);
+    border: 1px solid var(--rocket-border);
 }
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-auto-label { color: #ddd6fe; font-size: 13px; font-weight: 700; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-auto-label { color: #e8e5f0; font-size: 12px; font-weight: 700; }
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView #rocketAutoCashout {
-    width: 66px; height: 34px; border-radius: 11px;
-    background: #0b092b; border: 1px solid rgba(139, 92, 246, .36);
-    color: #c4b5fd; font-size: 13.5px; font-weight: 800;
+    width: 56px; height: 28px; border-radius: 8px;
+    background: #070C0A; border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #10F296; font-family: inherit; font-size: 13px; font-weight: 800;
 }
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView #rocketAutoCashout:focus {
-    border-color: rgba(196, 181, 253, .8);
-    box-shadow: 0 0 0 3px rgba(124, 92, 255, .22);
+    border-color: rgba(24, 201, 100, 0.6);
 }
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView #rocketAutoCashout:disabled { opacity: .55; }
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-auto-x { color: #9c93cf; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView #rocketAutoCashout:disabled { opacity: 0.55; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-auto-x { color: #6f7789; font-size: 12px; font-weight: 700; }
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-toggle-track {
-    width: 46px; height: 26px;
-    background: #241c5c; border: 1px solid rgba(167, 139, 250, .28);
+    width: 38px; height: 20px;
+    background: #17221E; border: 1px solid rgba(255, 255, 255, 0.06);
 }
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-toggle-track i {
-    top: 2px; left: 2px; width: 20px; height: 20px; background: #9c93cf;
+    top: 1px; left: 1px; width: 16px; height: 16px; background: #8b95a7;
 }
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-toggle input:checked + .rocket-toggle-track {
-    background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%);
-    border-color: rgba(221, 214, 254, .75);
-    box-shadow: 0 0 12px rgba(124, 92, 255, .6);
+    background: #00E68A; border-color: rgba(0, 230, 138, 0.5);
 }
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-toggle input:checked + .rocket-toggle-track i {
-    transform: translateX(20px); background: #ffffff;
+    transform: translateX(18px); background: #fff;
 }
 
-/* большая фиолетовая кнопка */
+/* большая изумрудная кнопка */
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-action-btn {
-    position: relative;
     display: flex; align-items: center; justify-content: center; gap: 6px;
-    width: 100%; height: 54px; margin-top: 12px;
-    border-radius: 18px;
-    border: 1px solid rgba(221, 214, 254, .55);
-    background:
-        radial-gradient(ellipse 70% 70% at 50% 0%, rgba(255, 255, 255, .36) 0%, transparent 70%),
-        linear-gradient(180deg, #ab74ff 0%, #8348f6 46%, #5a24d8 100%);
-    color: #ffffff; font-size: 16px; font-weight: 900; letter-spacing: .2px;
-    text-shadow: 0 1px 0 rgba(46, 18, 120, .65);
-    box-shadow:
-        0 10px 26px rgba(107, 63, 240, .5),
-        0 2px 0 rgba(36, 16, 98, .6),
-        inset 0 1px 0 rgba(255, 255, 255, .44);
-    transition: transform .1s ease, filter .12s ease, background .18s ease, box-shadow .18s ease;
+    width: 100%; height: 54px; margin-top: 0;
+    border-radius: 16px;
+    border: none;
+    background: linear-gradient(180deg, #25d375 0%, #159c52 100%);
+    color: #04170d; font-size: 17px; font-weight: 800;
+    box-shadow: 0 8px 22px rgba(0, 230, 138, 0.35), inset 0 1.5px 0 rgba(255, 255, 255, 0.3);
 }
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-action-btn:active {
-    transform: scale(.975) translateY(1px); filter: brightness(1.08);
+    transform: scale(0.98); filter: brightness(1.06);
 }
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-action-btn .inline-star { width: 19px; height: 19px; }
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-action-btn.is-cashout,
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-action-btn.is-gold {
-    border-color: rgba(255, 244, 200, .72);
-    background:
-        radial-gradient(ellipse 70% 70% at 50% 0%, rgba(255, 255, 255, .42) 0%, transparent 70%),
-        linear-gradient(180deg, #ffdc72 0%, #ffb62f 48%, #e5860a 100%);
-    color: #2b1700; text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
-    box-shadow: 0 10px 26px rgba(255, 170, 40, .46), inset 0 1px 0 rgba(255, 255, 255, .52);
+    background: linear-gradient(180deg, #ffe27a 0%, #ffc836 55%, #e58808 100%);
+    color: #2a1900;
+    box-shadow: 0 8px 22px rgba(255, 184, 46, 0.35), inset 0 1.5px 0 rgba(255, 255, 255, 0.4);
 }
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-action-btn:disabled {
-    opacity: .55; cursor: default; filter: saturate(.85);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25);
+    opacity: 0.7; cursor: default; filter: none;
 }
 
 /* участники */
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-participants {
-    border-radius: 24px; padding: 14px 14px 8px;
-    background: linear-gradient(180deg, #181346 0%, #100d35 100%);
-    border: 1px solid rgba(139, 92, 246, .24);
-    box-shadow: 0 14px 30px rgba(5, 4, 24, .45), inset 0 1px 0 rgba(255, 255, 255, .08);
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-participants-stats {
+    gap: 10px; margin-bottom: 8px;
+    color: #fff; font-size: 13px; font-weight: 800;
 }
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-participants-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    margin-bottom: 6px; padding-bottom: 11px;
-    border-bottom: 1px solid rgba(167, 139, 250, .16);
-    color: #ffffff; font-size: 14px; font-weight: 800;
-}
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-participants-state {
-    display: inline-flex; align-items: center; gap: 5px;
-    color: #a79fdc; font-size: 10.5px; font-weight: 800; letter-spacing: .4px;
-}
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-participants-state i { background: #8b84c9; }
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-participants-state.live { color: #7cf7c4; }
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-participants-state.live i {
-    background: #7cf7c4; box-shadow: 0 0 8px rgba(124, 247, 196, .8);
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-participants-stats b { color: #10F296; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-participants-list {
+    display: flex; flex-direction: column; gap: 6px;
 }
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-part-row {
-    gap: 10px; padding: 10px 0;
-    border-top: 1px solid rgba(167, 139, 250, .12);
+    gap: 10px; padding: 9px 10px; border-radius: 14px;
+    background: var(--rocket-glass);
+    border: 1px solid var(--rocket-border);
 }
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-part-row:first-child { border-top: none; }
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-part-ava {
     width: 34px; height: 34px;
-    background: linear-gradient(135deg, #a78bfa 0%, #6d28d9 100%);
-    border: 1px solid rgba(221, 214, 254, .45);
-    box-shadow: 0 4px 10px rgba(76, 29, 149, .5), inset 0 1px 0 rgba(255, 255, 255, .34);
-    color: #ffffff; font-size: 12px; font-weight: 900;
+    background: linear-gradient(135deg, #00E68A, #05C476);
+    border: 1px solid rgba(0, 230, 138, 0.3);
+    color: #04170d; font-size: 13px; font-weight: 900;
 }
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-part-name { color: #f1eeff; font-size: 12.5px; font-weight: 800; }
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-part-sub { color: #9c93cf; font-size: 10px; font-weight: 600; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-part-name { color: #fff; font-size: 13px; font-weight: 800; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-part-sub { color: #8aa694; font-size: 10.5px; font-weight: 600; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-part-right { display: flex; align-items: center; gap: 6px; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-part-win-badge {
+    border-radius: 10px; background: rgba(24, 201, 100, 0.15);
+    border: 1px solid rgba(24, 201, 100, 0.4);
+    color: #10F296; font-size: 11px; font-weight: 800; padding: 3px 8px;
+}
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-part-win-badge b { color: #10F296; }
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-part-amount {
-    display: inline-flex; align-items: center; gap: 3px;
-    color: #ffd166; font-size: 12.5px; font-weight: 900; white-space: nowrap;
+    color: #10F296; font-size: 12.5px; font-weight: 900;
 }
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-part-amount.win { color: #7cf7c4; }
-#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-part-amount .inline-star { width: 13px; height: 13px; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-part-amount .inline-star { width: 14px; height: 14px; }
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-part-empty {
-    padding: 18px 0 14px; color: #9c93cf; font-size: 11.5px; font-weight: 600;
+    padding: 16px 0 8px; color: #6f7789; font-size: 11.5px; font-weight: 600;
 }
 
 @media (min-width: 740px) {
@@ -5766,20 +5665,19 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         padding-left: 20px; padding-right: 20px;
     }
     #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-bet-card,
-    #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-participants {
+    #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-participants-stats {
         width: 100%; max-width: 560px; margin-left: auto; margin-right: auto;
         box-sizing: border-box;
     }
-    #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-history { justify-content: center; }
 }
 @media (max-width: 380px) {
-    #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-mult { font-size: 44px; }
-    #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-state { top: 80px; }
-    #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-countdown { width: 84px; height: 84px; font-size: 38px; }
+    #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-mult { font-size: 30px; }
+    #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-countdown-ring { width: 80px; height: 80px; }
+    #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-countdown-number { font-size: 36px; }
     #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-content { padding-left: 10px; padding-right: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-    #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-countdown { animation: none; }
+    #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-countdown-ring::before { animation: none; }
 }
     </style>
 </head>
@@ -6189,6 +6087,23 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         </div>
 
         <section id="rocketView" class="rocket-view" style="display:none;" aria-label="Ракетка">
+            <div class="rocket-toolbar">
+                <div class="rocket-toolbar-left">
+                    <button class="rocket-sound-btn" id="rocketSoundBtn" type="button" aria-label="Звук">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                    </button>
+                    <div class="rocket-history-strip" id="rocketHistoryStrip"></div>
+                </div>
+                <div class="rocket-toolbar-right">
+                    <button class="rocket-icon-btn" id="rocketFairBtn" type="button" aria-label="Честная игра">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </button>
+                    <button class="rocket-icon-btn" id="rocketHelpBtn" type="button" aria-label="Правила">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                    </button>
+                </div>
+            </div>
+
             <div class="rocket-scene" id="rocketScene">
                 <canvas id="rocketCanvas" aria-hidden="true"></canvas>
                 <div class="rocket-parallax" id="rocketParallax">
@@ -6200,24 +6115,26 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
                 <div class="rocket-sky-vignette" aria-hidden="true"></div>
                 <div class="rocket-fog" aria-hidden="true"></div>
                 <div class="rocket-mult" id="rocketMult">1.00<span>x</span></div>
-                <div class="rocket-state" id="rocketState">Ожидание ставки</div>
-                <div class="rocket-countdown" id="rocketCountdown" aria-hidden="true"></div>
+                <div class="rocket-countdown-wrap hidden" id="rocketCountdownWrap">
+                    <div class="rocket-countdown-ring">
+                        <div class="rocket-countdown-number" id="rocketCountdown">7</div>
+                    </div>
+                </div>
                 <div class="rocket-crash-badge" id="rocketCrashBadge">КРАШ</div>
-                <div class="rocket-history" id="rocketHistory"></div>
             </div>
 
-                    <div class="rocket-content">
+            <div class="rocket-content">
                 <div class="rocket-bet-card">
-                    <div class="rocket-bet-title">Введите сумму следующей ставки</div>
                     <div class="rocket-bet-value">
                         <span class="rocket-star"><img class="inline-star" src="goldstar.webp" alt="⭐"></span>
                         <input id="rocketBetInput" type="number" min="10" step="1" value="10" inputmode="numeric" aria-label="Сумма ставки">
                     </div>
 
-                    <div class="rocket-chip-row">
-                        <button type="button" class="rocket-chip" data-rocket-adjust="-10">−10</button>
-                        <button type="button" class="rocket-chip" data-rocket-adjust="50">+50</button>
-                        <button type="button" class="rocket-chip" id="rocketMaxBtn">MAX</button>
+                    <div class="rocket-bet-chip-row" id="rocketBetChipRow">
+                        <button type="button" class="rocket-bet-chip" data-rocket-bet="10">10</button>
+                        <button type="button" class="rocket-bet-chip" data-rocket-bet="25">25</button>
+                        <button type="button" class="rocket-bet-chip" data-rocket-bet="50">50</button>
+                        <button type="button" class="rocket-bet-chip" data-rocket-bet="100">100</button>
                     </div>
 
                     <div class="rocket-auto-row">
@@ -6235,13 +6152,10 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
                     <button class="rocket-action-btn" id="rocketActionBtn" type="button"><img class="inline-star" src="goldstar.webp" alt="⭐"> Сделать ставку</button>
                 </div>
 
-                <div class="rocket-participants">
-                    <div class="rocket-participants-head">
-                        <span>Список участников</span>
-                        <span class="rocket-participants-state" id="rocketParticipantsState"><i></i> Ожидание</span>
-                    </div>
-                    <div id="rocketParticipants" class="rocket-participants-list"></div>
+                <div class="rocket-participants-stats">
+                    <span>Игроков <b id="rocketPartsCount">0</b> · банк <b id="rocketPartsBank">0</b> ⭐</span>
                 </div>
+                <div class="rocket-participants-list" id="rocketParticipants"></div>
             </div>
         </section>
 
@@ -9795,21 +9709,19 @@ function setRocketGrowthFrom(data) {
 }
 
 function renderRocketHistory() {
-    if (!rocketHistoryEl) return;
+    const el = document.getElementById('rocketHistoryStrip');
+    if (!el) return;
     const values = rocketHistoryValues.slice(0, 9);
     const parts = [];
     parts.push(rocketFlying
-        ? `<span class="rocket-hist-chip waiting flying">🕒 ${rocketMultiplier.toFixed(2)}x</span>`
-        : '<span class="rocket-hist-chip waiting">🕒</span>');
+        ? `<span class="rocket-hist-chip tier-high">${rocketMultiplier.toFixed(2)}x</span>`
+        : '<span class="rocket-hist-chip tier-low">▸</span>');
     values.forEach(v => {
         const num = Number(v) || 1;
-        let tier = 'tier-gold';
-        if (num < 1.20) tier = 'tier-red';
-        else if (num < 2.00) tier = 'tier-purple';
-        else if (num < 10.00) tier = 'tier-green';
+        const tier = num >= 2.00 ? 'tier-high' : 'tier-low';
         parts.push(`<span class="rocket-hist-chip ${tier}">${num.toFixed(2)}x</span>`);
     });
-    rocketHistoryEl.innerHTML = parts.join('');
+    el.innerHTML = parts.join('');
 }
 
 function addRocketCrashToHistory(value) {
@@ -9823,8 +9735,6 @@ function updateRocketMultUI() {
     if (!rocketMultEl) return;
     rocketMultEl.classList.toggle('crashed', rocketPhase === 'crashed');
     rocketMultEl.innerHTML = `${rocketMultiplier.toFixed(2)}<span>x</span>`;
-    const waitChip = rocketHistoryEl && rocketHistoryEl.querySelector('.rocket-hist-chip.waiting');
-    if (waitChip && rocketFlying) waitChip.textContent = `🕒 ${rocketMultiplier.toFixed(2)}x`;
 }
 
 function rocketBetFromInput() {
@@ -9841,7 +9751,7 @@ function syncRocketBetUI(forceValue) {
     const betPlaced = rocketBetActive || myBetStatus === 'active' || myBetStatus === 'won';
     const locked = betPlaced || rocketStarting || rocketCashing || rocketPhase !== 'waiting';
     if (rocketBetInput) rocketBetInput.disabled = locked;
-    document.querySelectorAll('.rocket-chip').forEach(btn => { btn.disabled = locked; });
+    document.querySelectorAll('.rocket-bet-chip').forEach(btn => { btn.disabled = locked; });
     if (rocketAutoToggle) rocketAutoToggle.disabled = betPlaced || rocketStarting || rocketCashing;
     if (rocketAutoInput) rocketAutoInput.disabled = betPlaced || rocketStarting || rocketCashing;
 
@@ -9859,12 +9769,12 @@ function syncRocketBetUI(forceValue) {
     } else if (rocketPhase === 'flying') {
         if (rocketBetActive && !rocketCashedOut) {
             const win = rocketBetAmount * rocketMultiplier;
-            rocketActionBtn.innerHTML = withGoldStars(`Забрать +${win.toFixed(2)} ★`);
+            rocketActionBtn.innerHTML = `<img class="inline-star" src="goldstar.webp" alt="⭐"> Забрать +${win.toFixed(2)} ★`;
             rocketActionBtn.classList.add('is-cashout');
-            if (rocketMultiplier >= 3) rocketActionBtn.classList.add('is-gold');
+            if (rocketMultiplier >= 1.01) rocketActionBtn.classList.add('is-gold');
         } else if (rocketCashedOut) {
             const win = rocketCashoutWin > 0 ? rocketCashoutWin : rocketBetAmount * rocketCashoutMult;
-            rocketActionBtn.innerHTML = withGoldStars(`Забрано +${win.toFixed(2)} ★`);
+            rocketActionBtn.innerHTML = `<img class="inline-star" src="goldstar.webp" alt="⭐"> Забрано +${win.toFixed(2)} ★`;
             rocketActionBtn.classList.add('is-cashout');
             rocketActionBtn.disabled = true;
         } else {
@@ -9875,18 +9785,20 @@ function syncRocketBetUI(forceValue) {
         rocketActionBtn.textContent = 'Краш • ждём новый раунд';
         rocketActionBtn.disabled = true;
     } else if (betPlaced) {
-        rocketActionBtn.innerHTML = withGoldStars(`Ставка принята (${formatStars(activeBetAmount)} ⭐)`);
+        rocketActionBtn.innerHTML = `<img class="inline-star" src="goldstar.webp" alt="⭐"> Ставка принята (${formatStars(activeBetAmount)} ⭐)`;
         rocketActionBtn.disabled = true;
     } else {
-        rocketActionBtn.innerHTML = withGoldStars(`⭐ Сделать ставку`);
+        rocketActionBtn.innerHTML = `<img class="inline-star" src="goldstar.webp" alt="⭐"> Сделать ставку`;
     }
-    if (rocketParticipantsStateEl) {
-        const live = rocketPhase === 'flying';
-        rocketParticipantsStateEl.classList.toggle('live', live);
-        let stateText = 'Ожидание';
-        if (rocketPhase === 'flying') stateText = rocketCashedOut ? 'Вы забрали' : 'В игре';
-        else if (rocketPhase === 'crashed') stateText = 'Краш';
-        rocketParticipantsStateEl.innerHTML = `<i></i> ${stateText}`;
+
+    // Participants stats bar
+    const partsCountEl = document.getElementById('rocketPartsCount');
+    const partsBankEl = document.getElementById('rocketPartsBank');
+    if (partsCountEl || partsBankEl) {
+        const bets = Array.isArray(rocketBets) ? rocketBets : [];
+        const totalBank = bets.reduce((s, b) => s + (Number(b.bet ?? b.amount ?? 0)), 0);
+        if (partsCountEl) partsCountEl.textContent = bets.length;
+        if (partsBankEl) partsBankEl.textContent = formatStars(totalBank);
     }
 }
 
@@ -9922,7 +9834,8 @@ function renderRocketParticipants() {
             initial: (raw.replace(/^@+/, '') || 'И')[0].toUpperCase(),
             sub,
             amount: formatStars(amountNum),
-            amountWin: won
+            amountWin: won,
+            mult
         });
     });
 
@@ -9939,7 +9852,8 @@ function renderRocketParticipants() {
             initial: (myName.replace(/^@+/, '') || 'В')[0].toUpperCase(),
             sub: won ? 'Забрал' : (status === 'active' ? 'В игре' : 'Ставка'),
             amount: formatStars(amountNum),
-            amountWin: won
+            amountWin: won,
+            mult: Number(rocketMyBet.mult ?? rocketMyBet.multiplier) || 0
         });
     }
 
@@ -9947,13 +9861,16 @@ function renderRocketParticipants() {
         rocketParticipantsEl.innerHTML = '<div class="rocket-part-empty">Пока никого нет. Сделайте первую ставку 🚀</div>';
         return;
     }
+
     rocketParticipantsEl.innerHTML = rows.slice(0, 10).map(r => `<div class="rocket-part-row">
         <span class="rocket-part-ava">${escapeHtml(r.initial)}</span>
         <span class="rocket-part-info">
             <span class="rocket-part-name">${escapeHtml(r.name)}</span>
             <span class="rocket-part-sub">${escapeHtml(r.sub)}</span>
         </span>
-        <span class="rocket-part-amount${r.amountWin ? ' win' : ''}">${escapeHtml(r.amount)} <img class="inline-star" src="goldstar.webp" alt="⭐"></span>
+        <span class="rocket-part-right">
+            ${r.amountWin ? `<span class="rocket-part-win-badge">x${r.mult ? r.mult.toFixed(2) : '—'} <b>+${escapeHtml(r.amount)}</b> ⭐</span>` : `<span class="rocket-part-amount">${escapeHtml(r.amount)} <img class="inline-star" src="goldstar.webp" alt="⭐"></span>`}
+        </span>
     </div>`).join('');
 }
 
@@ -10622,14 +10539,15 @@ setInterval(() => {
     if (rocketFlying && rocketBetActive) updateRocketTick();
 }, 100);
 
-// Плавный обратный отсчёт фазы ставок с крупными цифрами по центру.
+// Плавный обратный отсчёт фазы ставок с крупными цифрами в правом верхнем углу арены.
 let rocketCountdownRaf = 0;
 let rocketCountdownCurrent = 0;
 let rocketCountdownTarget = 0;
 function rocketCountdownTick() {
+    const wrapEl = document.getElementById('rocketCountdownWrap');
+    const numEl = document.getElementById('rocketCountdown');
     if (rocketPhase !== 'waiting' || currentView !== 'rocket') {
-        const el = document.getElementById('rocketCountdown');
-        if (el) { el.classList.remove('show'); el.classList.add('fade'); }
+        if (wrapEl) wrapEl.classList.add('hidden');
         rocketCountdownRaf = 0;
         return;
     }
@@ -10638,21 +10556,16 @@ function rocketCountdownTick() {
     const seconds = Math.ceil(left / 1000);
     rocketCountdownTarget = seconds;
 
+    if (wrapEl) wrapEl.classList.remove('hidden');
+
     // Плавная смена цифры
     if (rocketCountdownCurrent !== rocketCountdownTarget) {
         rocketCountdownCurrent = rocketCountdownTarget;
-        const el = document.getElementById('rocketCountdown');
-        if (el) {
-            el.textContent = rocketCountdownCurrent >= 1 ? rocketCountdownCurrent : '';
-            el.classList.remove('fade', 'show');
-            void el.offsetWidth;
-            if (rocketCountdownCurrent >= 1) el.classList.add('show');
+        if (numEl) {
+            numEl.textContent = rocketCountdownCurrent >= 1 ? rocketCountdownCurrent : '';
         }
     } else if (rocketCountdownCurrent >= 1) {
-        const el = document.getElementById('rocketCountdown');
-        if (el && !el.classList.contains('show')) {
-            el.classList.add('show');
-        }
+        // keep visible
     }
 
     // Текст статуса внизу
@@ -10667,8 +10580,8 @@ function startRocketCountdown() {
 function stopRocketCountdown() {
     cancelAnimationFrame(rocketCountdownRaf);
     rocketCountdownRaf = 0;
-    const el = document.getElementById('rocketCountdown');
-    if (el) { el.classList.remove('show'); el.classList.add('fade'); }
+    const el = document.getElementById('rocketCountdownWrap');
+    if (el) el.classList.add('hidden');
 }
 
 // Запуск отсчёта при входе в фазу waiting
@@ -10998,20 +10911,29 @@ function blackHapticCrash() {
     sfxLoss();
 }
 
-document.querySelectorAll('.rocket-chip[data-rocket-adjust]').forEach(btn => {
+document.querySelectorAll('.rocket-bet-chip[data-rocket-bet]').forEach(btn => {
     btn.onclick = () => {
         if (rocketPhase !== 'waiting' || rocketBetActive || rocketStarting || rocketCashing) return;
-        if (btn.dataset.rocketAdjust === 'max') return;
-        rocketBetAmount = Math.max(10, Math.floor(rocketBetAmount + Number(btn.dataset.rocketAdjust)));
+        rocketBetAmount = Math.max(10, Math.floor(Number(btn.dataset.rocketBet)));
         syncRocketBetUI(true);
     };
 });
-    document.getElementById('rocketMaxBtn')?.addEventListener('click', () => {
-        if (rocketPhase !== 'waiting' || rocketBetActive || rocketStarting || rocketCashing) return;
-        const maxBet = Math.min(150, Math.floor(balance));
-        rocketBetAmount = Math.max(10, maxBet);
-        syncRocketBetUI(true);
-    });
+document.getElementById('rocketMaxBtn')?.addEventListener('click', () => {
+    if (rocketPhase !== 'waiting' || rocketBetActive || rocketStarting || rocketCashing) return;
+    const maxBet = Math.min(150, Math.floor(balance));
+    rocketBetAmount = Math.max(10, maxBet);
+    syncRocketBetUI(true);
+});
+document.getElementById('rocketSoundBtn')?.addEventListener('click', () => {
+    // Звук: переключатель (заглушка под существующий аудио)
+    try { window.Telegram?.WebApp?.HapticFeedback?.impactOccurred?.('light'); } catch (e) {}
+});
+document.getElementById('rocketFairBtn')?.addEventListener('click', () => {
+    // Открыть правила/честную игру
+});
+document.getElementById('rocketHelpBtn')?.addEventListener('click', () => {
+    // Открыть правила игры
+});
 rocketBetInput?.addEventListener('input', () => {
     const val = Math.floor(Number(rocketBetInput.value) || 0);
     rocketBetAmount = Math.max(10, val || 10);
