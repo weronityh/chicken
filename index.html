@@ -10042,24 +10042,31 @@ function rocketPathSample(p) {
 }
 
 function rocketFlightPose(progress, timeSec, w, h) {
-    const p = Math.max(0, Math.min(0.45, progress)); // стоп в центре (p≈0.45, ~2.2 сек)
+    const lift = Math.min(1, timeSec / 2.8); // плавный взлёт за 2.8 сек (ease-out)
+    const easeLift = 1 - Math.pow(1 - lift, 3); // ease-out кубическая кривая
+    const p = Math.max(0, Math.min(0.45, progress * easeLift)); // стоп в центре (p≈0.45)
     const cur = rocketPathSample(p);
     const before = rocketPathSample(Math.max(0, p - 0.015));
     const after = rocketPathSample(Math.min(0.45, p + 0.015));
     const dx = (after.x - before.x) * w;
     const dy = (after.y - before.y) * h;
-    let angle = Math.atan2(dy, dx);
-    if (!Number.isFinite(angle)) angle = -Math.PI / 4;
+    let baseAngle = Math.atan2(dy, dx);
+    if (!Number.isFinite(baseAngle)) baseAngle = -Math.PI / 4;
 
-    // Нос ракеты направлен вверх-вправо: фиксированный угол -28° с плавным покачиванием sin(now*0.004)*6.
-    const basePitch = -28 * Math.PI / 180;                      // ≈ -28°
-    const pitchWave = Math.sin(timeSec * 0.004) * 4 * Math.PI / 180; // ±4° покачивание
-    angle = basePitch + pitchWave;
+    // Базовый угол: нос вверх-вправо ≈ -28°
+    const basePitch = -28 * Math.PI / 180;
 
-    // Плавное покачивание вверх-вниз на воздушных потоках (sin(now*0.004) * 6px).
-    const bobY = Math.sin(timeSec * 0.004) * 6;
+    // Фигура Лиссажу после выхода в центральную зону (p ≥ 0.45)
+    const lissX = Math.sin(timeSec * 0.0014) * (w * 0.11);
+    const lissY = Math.cos(timeSec * 0.0021) * (h * 0.06);
 
-    return { x: cur.x * w, y: cur.y * h + bobY, angle, progress: p };
+    // Динамический тангаж: привязан к вертикальной скорости (производной Лиссажу по Y)
+    const vertSpeed = -Math.sin(timeSec * 0.0021) * (h * 0.06) * 0.0021;
+    const pitchFromSpeed = Math.max(-0.56, Math.min(0.35, vertSpeed * 0.012)); // примерно -32° … -20°
+
+    const angle = basePitch + pitchFromSpeed;
+
+    return { x: cur.x * w + lissX, y: cur.y * h + lissY, angle, progress: p };
 }
 
 function spawnRocketExhaustStar(plane) {
@@ -10782,7 +10789,7 @@ async function pollRocketStatus() {
             rocketCrashBadge?.classList.remove('show');
             updateRocketTick();
             const shownWin = rocketCashoutWin > 0 ? rocketCashoutWin : rocketBetAmount * rocketCashoutMult;
-            rocketStatusText(rocketCashedOut ? `Вы забрали +${formatStars(shownWin)} ⭐` : 'Ракета летит');
+            rocketStatusText(rocketCashedOut ? `Вы забрали +${formatStars(shownWin)} ⭐` : '');
             if (currentView === 'rocket') startRocketCanvasLoop();
         } else {
             rocketFlying = false;
