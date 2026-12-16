@@ -4376,6 +4376,29 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         }
         .bonus-rp-list { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
         .bonus-rp-card { display: flex; align-items: center; gap: 12px; padding: 14px; }
+
+        .bonus-art-card {
+            position: relative;
+            aspect-ratio: 2.55 / 1;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid rgba(34, 211, 118, 0.28);
+            box-shadow: inset 0 0 22px 6px #07130e, 0 6px 20px rgba(0, 0, 0, 0.45);
+            background: #07130e;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .bonus-art-card:hover { transform: translateY(-2px); box-shadow: inset 0 0 26px 8px #07130e, 0 8px 24px rgba(0, 0, 0, 0.55); }
+        .bonus-art-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .bonus-art-overlay {
+            position: absolute; left: 4.2%; bottom: 12.5%; width: 30%; height: 22%;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .bonus-art-overlay .rp-btn {
+            width: 100%; height: 100%; padding: 0; font-size: 11px; font-weight: 800;
+            border-radius: 10px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
         .bonus-rp-ico {
             width: 46px; height: 46px; flex-shrink: 0; border-radius: 16px;
             display: flex; align-items: center; justify-content: center; font-size: 24px;
@@ -4404,6 +4427,12 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .rp-banner { padding: 10px 12px; border-radius: 14px; background: #0C1310; border: 1px solid var(--rp-line); font-size: 12px; font-weight: 600; color: #8B94A5; line-height: 1.5; }
         .rp-banner b { color: #fff; }
         .rp-banner img { width: 14px; height: 14px; vertical-align: -2px; }
+        .ref-list-block { margin-top: 14px; padding: 12px; border-radius: 14px; background: #0C1310; border: 1px solid var(--rp-line); }
+        .ref-list-box { display: flex; flex-direction: column; gap: 8px; }
+        .ref-list-item { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-radius: 10px; background: rgba(0, 230, 138, 0.05); border: 1px solid rgba(34, 211, 118, 0.12); font-size: 13px; font-weight: 700; color: #fff; }
+        .ref-list-name { color: #E8F5EC; }
+        .ref-list-stars { color: #00E68A; }
+        .ref-list-empty { font-size: 13px; color: #8B94A5; padding: 10px; text-align: center; border-radius: 10px; background: #0A100D; border: 1px dashed rgba(34, 211, 118, 0.18); }
         /* profile cashback */
         .rp-cashback { display: flex; flex-direction: column; gap: 12px; }
         .rp-cash-head { display: flex; align-items: center; gap: 12px; }
@@ -5351,6 +5380,79 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-fog::before { left: 8%; width: 34%; height: 44px; }
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-fog::after { right: 6%; width: 38%; height: 40px; opacity: .8; }
 
+/* ================= РАКЕТКА: параллакс-фон полёта ================= */
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-parallax {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-cloud-layer {
+    position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s ease;
+    background-image:
+        radial-gradient(60px 40px at 20% 30%, rgba(221, 214, 254, 0.25), transparent 55%),
+        radial-gradient(90px 55px at 70% 20%, rgba(233, 213, 255, 0.2), transparent 55%),
+        radial-gradient(50px 35px at 85% 60%, rgba(167, 139, 250, 0.18), transparent 50%),
+        radial-gradient(110px 70px at 15% 70%, rgba(221, 214, 254, 0.22), transparent 55%),
+        radial-gradient(70px 45px at 60% 80%, rgba(139, 92, 255, 0.16), transparent 50%);
+    background-size: 260% 260%;
+    animation: rocketCloudsFar 22s linear infinite;
+}
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-cloud-layer.near {
+    opacity: 0; transition: opacity 0.6s ease;
+    background-image:
+        radial-gradient(100px 65px at 30% 25%, rgba(237, 233, 254, 0.34), transparent 55%),
+        radial-gradient(140px 90px at 80% 15%, rgba(221, 214, 254, 0.28), transparent 55%),
+        radial-gradient(80px 55px at 90% 65%, rgba(167, 139, 250, 0.24), transparent 50%);
+    background-size: 220% 220%;
+    animation: rocketCloudsNear 14s linear infinite;
+}
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-wind-layer {
+    position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity 0.6s ease;
+    background-image: repeating-linear-gradient(120deg, transparent 0, transparent 2px, rgba(255, 255, 255, 0.06) 2px, rgba(255, 255, 255, 0.06) 4px, transparent 4px, transparent 8px);
+    background-size: 200% 200%;
+    animation: rocketWindStreaks 1.6s linear infinite;
+}
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-star-layer {
+    position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity 0.6s ease;
+    background-image:
+        radial-gradient(2px 2px at 10% 15%, #ffffff, transparent),
+        radial-gradient(2px 2px at 40% 8%, #c4b5fd, transparent),
+        radial-gradient(2px 2px at 75% 22%, #7cf7c4, transparent),
+        radial-gradient(2px 2px at 55% 55%, #ffffff, transparent),
+        radial-gradient(2px 2px at 85% 60%, #c4b5fd, transparent),
+        radial-gradient(2px 2px at 20% 70%, #7cf7c4, transparent),
+        radial-gradient(2px 2px at 90% 85%, #ffffff, transparent),
+        radial-gradient(2px 2px at 35% 92%, #c4b5fd, transparent);
+    background-size: 220% 220%;
+    animation: rocketStarDrift 10s linear infinite;
+}
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-trail-line {
+    position: absolute; z-index: 2; pointer-events: none;
+    height: 2px; background: linear-gradient(90deg, transparent, rgba(0, 230, 138, 0.55), rgba(255, 214, 90, 0.55), transparent);
+    border-radius: 99px; filter: drop-shadow(0 0 10px rgba(0, 230, 138, 0.45)) drop-shadow(0 0 18px rgba(255, 214, 90, 0.35));
+    opacity: 0; transition: opacity 0.5s ease;
+}
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-trail-line.active { opacity: 1; }
+
+@keyframes rocketCloudsFar {
+    0% { background-position: 100% 0%; }
+    100% { background-position: -100% 100%; }
+}
+@keyframes rocketCloudsNear {
+    0% { background-position: 100% 0%; }
+    100% { background-position: -100% 100%; }
+}
+@keyframes rocketWindStreaks {
+    0% { background-position: 100% 0%; }
+    100% { background-position: -100% 100%; }
+}
+@keyframes rocketStarDrift {
+    0% { background-position: 100% 0%; }
+    100% { background-position: -100% 100%; }
+}
+@keyframes rocketPlaneBob {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--plane-angle)); }
+    50% { transform: translate3d(0, -6px, 0) rotate(var(--plane-angle)); }
+}
+
 /* крупный множитель */
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-mult {
     top: 16px; left: 50%; transform: translateX(-50%);
@@ -6076,6 +6178,12 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         <section id="rocketView" class="rocket-view" style="display:none;" aria-label="Ракетка">
             <div class="rocket-scene" id="rocketScene">
                 <canvas id="rocketCanvas" aria-hidden="true"></canvas>
+                <div class="rocket-parallax" id="rocketParallax">
+                    <div class="rocket-cloud-layer far"></div>
+                    <div class="rocket-cloud-layer near"></div>
+                    <div class="rocket-wind-layer"></div>
+                    <div class="rocket-star-layer"></div>
+                </div>
                 <div class="rocket-sky-vignette" aria-hidden="true"></div>
                 <div class="rocket-fog" aria-hidden="true"></div>
                 <div class="rocket-mult" id="rocketMult">1.00<span>x</span></div>
@@ -6151,7 +6259,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             </div>
 
             <div class="plinko-controls">
-                <button class="plinko-drop-btn" id="plinkoDropBtn" type="button">Бросить шарик</button>
+                <button class="plinko-drop-btn" id="plinkoDropBtn" type="button">Бросить</button>
 
                 <div class="plinko-bet-card">
                     <div class="plinko-bet-left">
@@ -6375,44 +6483,32 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
                         <button class="rp-btn primary bonus-rp-btn" type="button" onclick="closeModals(); openCashierTab('deposit')">Получить +25%</button>
                     </section>
 
-                    <section class="rp-card bonus-rp-card">
-                        <span class="bonus-rp-ico">💸</span>
-                        <div class="bonus-rp-info">
-                            <div class="bonus-rp-title">Кэшбэк 10%</div>
-                            <div class="bonus-rp-desc">Возврат 10% от чистого минуса</div>
-                            <div class="bonus-rp-status" id="hubCashbackStatus">0 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+                    <section class="bonus-art-card" id="bonusCashbackCard" onclick="openCashbackBanner()">
+                        <img src="bonus_cashback.png" alt="Кэшбэк 10%">
+                        <div class="bonus-art-overlay">
+                            <button class="rp-btn primary" id="hubCashbackBannerBtn" type="button">Забрать ⭐</button>
                         </div>
-                        <button class="rp-btn primary bonus-rp-btn" id="hubCashbackBtn" type="button">Открыть</button>
                     </section>
 
-                    <section class="rp-card bonus-rp-card">
-                        <span class="bonus-rp-ico">⏱️</span>
-                        <div class="bonus-rp-info">
-                            <div class="bonus-rp-title">Ежедневный квест</div>
-                            <div class="bonus-rp-desc">Сделай ставок на 200 <img class="inline-star" src="goldstar.webp" alt="⭐"> за день</div>
-                            <div class="bonus-rp-status" id="hubQuestStatus">0 / 200 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+                    <section class="bonus-art-card" id="bonusQuestCard" onclick="openQuestBanner()">
+                        <img src="bonus_quest.png" alt="Ежедневный квест">
+                        <div class="bonus-art-overlay">
+                            <button class="rp-btn primary" id="hubQuestBannerBtn" type="button">0 / 200 ⭐</button>
                         </div>
-                        <button class="rp-btn primary bonus-rp-btn" id="hubQuestBtn" type="button">Открыть</button>
                     </section>
 
-                    <section class="rp-card bonus-rp-card">
-                        <span class="bonus-rp-ico">🎟️</span>
-                        <div class="bonus-rp-info">
-                            <div class="bonus-rp-title">Промокод</div>
-                            <div class="bonus-rp-desc">Введи код и получи бонус</div>
-                            <div class="bonus-rp-status" id="hubPromoStatus">Ввести код</div>
+                    <section class="bonus-art-card" id="bonusPromoCard" onclick="openPromoBanner()">
+                        <img src="bonus_promo.png" alt="Промокод">
+                        <div class="bonus-art-overlay">
+                            <button class="rp-btn primary" id="hubPromoBannerBtn" type="button">Ввести код</button>
                         </div>
-                        <button class="rp-btn primary bonus-rp-btn" id="hubPromoBtn" type="button">Открыть</button>
                     </section>
 
-                    <section class="rp-card bonus-rp-card">
-                        <span class="bonus-rp-ico">👥</span>
-                        <div class="bonus-rp-info">
-                            <div class="bonus-rp-title">Реферальная программа 5%</div>
-                            <div class="bonus-rp-desc">5% от пополнений друзей</div>
-                            <div class="bonus-rp-status" id="hubRefStatus">0 • 0 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+                    <section class="bonus-art-card" id="bonusRefCard" onclick="openRefBanner()">
+                        <img src="bonus_ref.png" alt="Друзья 5%">
+                        <div class="bonus-art-overlay">
+                            <button class="rp-btn primary" id="hubRefBannerBtn" type="button">Друзья (0)</button>
                         </div>
-                        <button class="rp-btn primary bonus-rp-btn" id="hubRefBtn" type="button">Открыть</button>
                     </section>
                 </div>
             </div>
@@ -6546,6 +6642,10 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
                         <button class="rp-btn primary" id="shareRefBtnHub" type="button" onclick="shareReferral()">Поделиться</button>
                     </div>
                     <div class="ref-copy-status" id="refCopyStatus" aria-live="polite"></div>
+                    <div class="ref-list-block" style="margin-top:14px;">
+                        <div style="font-size:13px; font-weight:800; color:#fff; margin-bottom:8px;">Приглашённые друзья</div>
+                        <div id="refListBox" class="ref-list-box">Загрузка…</div>
+                    </div>
                 </section>
             </div>
         </div>
@@ -7086,7 +7186,7 @@ let autoRunning = false, autoLeft = 0, autoTarget = 2, cfgAutoRounds = 25, cfgAu
 let playLockedUntil = 0;
 let allTimeWon = 0, allTimeLost = 0;
 let nextCashbackAt = 0, cashbackAmountAvail = 0;
-let refCount = 0, refEarned = 0;
+let refCount = 0, refEarned = 0, refList = [];
 let topWinsList = [];
 let myWithdraws = [];
 let firstDepositBonusAvailable = false, userWagered = 0, userRequiredWager = 0, bonusTargetBalance = 0;
@@ -7147,6 +7247,9 @@ const rocketBgImg = new Image();
 rocketBgImg.onerror = () => { /* fallback to canvas gradient in drawRocketScene */ };
 let rocketPlanePos = { x: 0, y: 0, angle: 0 };
 let rocketCrashFx = { active: false, x: 0, y: 0, angle: 0, startTime: 0, particles: [] };
+let rocketClouds = [];
+let rocketWindLines = [];
+let rocketCloudWindInit = false;
     function renderWithdrawHistory() {
         const box = document.getElementById('withdrawHistory');
         const countEl = document.getElementById('cashierHistoryCount');
@@ -7348,6 +7451,7 @@ function updateCashbackTimer() {
         bonusDot.style.display = (canClaim || questReady) ? 'block' : 'none';
     }
     updateLobbyCashbackCard();
+    updateBonusBannerCards();
 }
 setInterval(updateCashbackTimer, 1000);
 
@@ -7519,7 +7623,40 @@ function updateDailyQuestUI() {
         bonusDot.style.display = (ready || cashbackReady) ? 'block' : 'none';
     }
     updateLobbyUI();
+    updateBonusBannerCards();
 }
+
+function updateBonusBannerCards() {
+    const cbBtn = document.getElementById('hubCashbackBannerBtn');
+    if (cbBtn) {
+        const canCb = nextCashbackAt <= Date.now() && cashbackAmountAvail > 0;
+        if (canCb) {
+            cbBtn.textContent = `Забрать +${formatStars(cashbackAmountAvail)} ⭐`;
+            cbBtn.disabled = false; cbBtn.style.opacity = '1'; cbBtn.onclick = claimCashback;
+        } else {
+            const diff = nextCashbackAt - Date.now();
+            const h = Math.floor(diff / 3600000);
+            const m = Math.floor((diff % 3600000) / 60000);
+            cbBtn.textContent = diff > 0 ? `⏳ ${h > 0 ? `${h}ч ${m}м` : `${m}м`}` : 'Забрать ⭐';
+            cbBtn.disabled = diff > 0; cbBtn.style.opacity = diff > 0 ? '0.85' : '1';
+            cbBtn.onclick = diff > 0 ? null : claimCashback;
+        }
+    }
+    const qBtn = document.getElementById('hubQuestBannerBtn');
+    if (qBtn) {
+        const ready = dailyWagered >= dailyQuestTarget && !dailyQuestClaimed;
+        if (dailyQuestClaimed) { qBtn.textContent = 'Получено'; qBtn.disabled = true; qBtn.style.opacity='0.5'; }
+        else if (ready) { qBtn.textContent = `Забрать +${formatStars(dailyQuestReward)} ⭐`; qBtn.disabled=false; qBtn.style.opacity='1'; qBtn.onclick = claimDailyQuest; }
+        else { qBtn.textContent = `${formatStars(dailyWagered)} / ${formatStars(dailyQuestTarget)} ⭐`; qBtn.disabled=true; qBtn.style.opacity='0.85'; qBtn.onclick=null; }
+    }
+    const rBtn = document.getElementById('hubRefBannerBtn');
+    if (rBtn) rBtn.textContent = `Друзья (${refCount})`;
+}
+
+function openCashbackBanner() { openBonusesHub(); document.getElementById('bonusCashbackModal')?.classList.add('open'); }
+function openQuestBanner() { openBonusesHub(); document.getElementById('bonusQuestModal')?.classList.add('open'); }
+function openPromoBanner() { openBonusesHub(); document.getElementById('bonusPromoModal')?.classList.add('open'); }
+function openRefBanner() { openBonusesHub(); document.getElementById('bonusRefModal')?.classList.add('open'); renderRefList(); }
 
 /* ===== Lobby UI ===== */
 function showAppToast(text) {
@@ -7529,6 +7666,10 @@ function showAppToast(text) {
     el.classList.add('show');
     clearTimeout(appToastTimer);
     appToastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+function isSuppressedError(errText) {
+    const e = String(errText || '');
+    return e.includes('Слишком быстро') || e.includes('Конфликт запроса');
 }
 
 function updateLobbyCashbackCard() {
@@ -7808,6 +7949,8 @@ async function api(path, payload = {}) {
         const data = await res.json();
         try { rpTrack(path, payload, data); } catch (e) {}
         return data;
+    } catch (e) {
+        return { ok: false, error: 'Ошибка сети' };
     } finally {
         clearTimeout(timeout);
     }
@@ -7912,6 +8055,19 @@ function updateReferralCard() {
     }
     if (hubRefStatus) hubRefStatus.innerHTML = `${refCount} • ${formatStars(refEarned)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
 }
+function renderRefList() {
+    const box = document.getElementById('refListBox');
+    if (!box) return;
+    if (!refList || refList.length === 0) {
+        box.innerHTML = '<div class="ref-list-empty">Вы ещё никого не пригласили — поделитесь ссылкой выше</div>';
+        return;
+    }
+    box.innerHTML = refList.map(r => {
+        const name = (r.username ? '@' + r.username : (r.name || 'Друг'));
+        const stars = formatStars(Number(r.stars || r.earned || 0));
+        return `<div class="ref-list-item"><div class="ref-list-name">${name}</div><div class="ref-list-stars">+${stars} ⭐</div></div>`;
+    }).join('');
+}
 function updateProfileStats() {
     const refCountEl = document.getElementById('profileRefCount');
     const balanceEl = document.getElementById('profileBalance');
@@ -8000,6 +8156,7 @@ async function authUserRequest() {
             refCount = Number(data.refCount) || 0;
             if (Array.isArray(data.withdraws)) { myWithdraws = data.withdraws; renderWithdrawHistory(); }
             refEarned = Number(data.refEarned) || 0;
+            refList = Array.isArray(data.refList) ? data.refList : [];
             updateReferralCard();
             updateProfileStats();
             handleLiveWinsPayload(data);
@@ -8034,6 +8191,7 @@ async function authUserRequest() {
             updateFirstDepositUI();
             updateWithdrawWagerBox();
             updateDailyQuestUI();
+            updateBonusBannerCards();
             updateLobbyUI();
         }
     } catch (e) { console.error(e); }
@@ -8313,6 +8471,7 @@ function updateActionButtons() {
     syncAdrenaline();
 }
 function showBanner(text, type, ms = 1600) {
+    if (isSuppressedError(text)) return;
     const isChickenView = currentView === 'chicken';
     const modalOpen = chickenRoot.querySelector('.modal-bg.open');
     if (!isChickenView || modalOpen) {
@@ -8435,7 +8594,7 @@ async function startGame() {
     isBusy = true;
     try {
         const data = await api('/api/game/start', { bet: currentBet, difficulty: currentDiff });
-        if (!data.ok) { showBanner(data.error || 'Ошибка старта', 'lose'); autoRunning = false; updateActionButtons(); return; }
+        if (!data.ok) { if (!isSuppressedError(data.error)) showBanner(data.error || 'Ошибка старта', 'lose'); autoRunning = false; updateActionButtons(); return; }
         updateBalanceUI(data.balance); currentGameId = data.gameId;
         userWagered = Number(data.totalWagered ?? userWagered);
         dailyWagered = Number(data.dailyWagered ?? dailyWagered);
@@ -8457,7 +8616,7 @@ async function makeStep() {
     moveChickenToStep(optimisticStep); sfxStep(optimisticStep);
     try {
         const data = await api('/api/game/step', { gameId: currentGameId });
-        if (!data.ok) { showBanner(data.error || 'Ошибка', 'lose'); return; }
+        if (!data.ok) { if (!isSuppressedError(data.error)) showBanner(data.error || 'Ошибка', 'lose'); return; }
         if (data.lost) {
             gameActive = false; setControlsDisabled(false);
             currentStep = 0;
@@ -8527,7 +8686,7 @@ async function cashOut() {
     isBusy = true;
     try {
         const data = await api('/api/game/cashout', { gameId: currentGameId });
-        if (!data.ok) { showBanner(data.error || 'Ошибка', 'lose'); return; }
+        if (!data.ok) { if (!isSuppressedError(data.error)) showBanner(data.error || 'Ошибка', 'lose'); return; }
         allTimeWon = +(allTimeWon + (data.win || 0)).toFixed(2);
         updateProfileStats();
         updateBalanceUI(data.balance, true); gameActive = false; lastOutcome = 'won';
@@ -9010,7 +9169,7 @@ async function submitWithdraw() {
             hapticNotify('success');
             showBanner('Заявка на вывод отправлена!', 'win', 2600);
         } else {
-            setWithdrawError((data && data.error) || 'Не удалось отправить заявку');
+            if (!isSuppressedError(data && data.error)) setWithdrawError((data && data.error) || 'Не удалось отправить заявку');
             hapticNotify('error');
         }
     } catch (e) {
@@ -9245,6 +9404,11 @@ function updateCashbackBtn() {
             ? `Доступно через ${hours > 0 ? `${hours}ч ${mins}м` : `${mins}м`}`
             : 'Пока нет начислений';
     }
+}
+
+function claimDailyQuest() {
+    const btn = document.getElementById('claimDailyQuestBtn');
+    if (btn) btn.onclick?.();
 }
 
 async function claimCashback() {
@@ -9799,8 +9963,9 @@ function rocketSmooth01(v) {
 }
 
 const ROCKET_PATH_KEYS = [
-    { p: 0.00, x: 0.19, y: 0.72 },
-    { p: 1.00, x: 0.87, y: 0.17 }
+    { p: 0.00, x: 0.12, y: 0.88 },
+    { p: 0.45, x: 0.50, y: 0.45 },
+    { p: 1.00, x: 0.50, y: 0.45 }
 ];
 
 function rocketPathSample(p) {
@@ -9817,21 +9982,24 @@ function rocketPathSample(p) {
 }
 
 function rocketFlightPose(progress, timeSec, w, h) {
-    const p = Math.max(0, Math.min(1, progress));
+    const p = Math.max(0, Math.min(0.45, progress)); // стоп в центре (p≈0.45, ~2.2 сек)
     const cur = rocketPathSample(p);
     const before = rocketPathSample(Math.max(0, p - 0.015));
-    const after = rocketPathSample(Math.min(1, p + 0.015));
+    const after = rocketPathSample(Math.min(0.45, p + 0.015));
     const dx = (after.x - before.x) * w;
     const dy = (after.y - before.y) * h;
     let angle = Math.atan2(dy, dx);
-    if (!Number.isFinite(angle)) angle = 0;
+    if (!Number.isFinite(angle)) angle = -Math.PI / 4;
 
-    // Ровный полёт + лёгкое покачивание и один оборот на второй половине.
-    angle += Math.sin(timeSec * 2.6) * 0.06 * (0.6 + p * 0.7);
-    angle += Math.sin(timeSec * 5.2 + 0.7) * 0.03 * (0.6 + p * 0.7);
-    if (p > 0.58) angle += rocketSmooth01((p - 0.58) / 0.20) * Math.PI * 2;
+    // Нос ракеты направлен вверх-вправо: фиксированный угол -28° с плавным покачиванием sin(now*0.004)*6.
+    const basePitch = -28 * Math.PI / 180;                      // ≈ -28°
+    const pitchWave = Math.sin(timeSec * 0.004) * 4 * Math.PI / 180; // ±4° покачивание
+    angle = basePitch + pitchWave;
 
-    return { x: cur.x * w, y: cur.y * h, angle, progress: p };
+    // Плавное покачивание вверх-вниз на воздушных потоках (sin(now*0.004) * 6px).
+    const bobY = Math.sin(timeSec * 0.004) * 6;
+
+    return { x: cur.x * w, y: cur.y * h + bobY, angle, progress: p };
 }
 
 function spawnRocketExhaustStar(plane) {
@@ -10126,6 +10294,79 @@ function drawRocketScene(now) {
         ctx.fill();
     }
     ctx.globalAlpha = 1;
+
+    // Облака и линии ветра в фазе flying (движутся по диагонали вниз-влево, навстречу ракете).
+    if (rocketPhase === 'flying') {
+        const mult = Math.max(1, rocketMultiplier || 1);
+        if (!rocketCloudWindInit) {
+            rocketCloudWindInit = true;
+            for (let i = 0; i < 12; i++) {
+                rocketClouds.push({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: 40 + Math.random() * 60,
+                    speed: 0.8 + Math.random() * 1.2,
+                    alpha: 0.15 + Math.random() * 0.25
+                });
+            }
+            for (let i = 0; i < 20; i++) {
+                rocketWindLines.push({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    len: 40 + Math.random() * 80,
+                    speed: 1.2 + Math.random() * 1.6,
+                    alpha: 0.08 + Math.random() * 0.12
+                });
+            }
+        }
+        const cloudSpeed = 0.6 * mult;
+        const windSpeed = 1.0 * mult;
+        for (const c of rocketClouds) {
+            c.x -= cloudSpeed * c.speed;
+            c.y += cloudSpeed * c.speed * 0.5;
+            if (c.x < -c.r) c.x = w + c.r;
+            if (c.y > h + c.r) c.y = -c.r;
+        }
+        for (const l of rocketWindLines) {
+            l.x -= windSpeed * l.speed;
+            l.y += windSpeed * l.speed * 0.5;
+            if (l.x < -l.len) l.x = w + l.len;
+            if (l.y > h + l.len) l.y = -l.len;
+        }
+
+        // Рисуем полупрозрачные облака.
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (const c of rocketClouds) {
+            const grad = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.r);
+            grad.addColorStop(0, `rgba(235, 230, 255, ${c.alpha * 0.6})`);
+            grad.addColorStop(0.5, `rgba(190, 200, 240, ${c.alpha * 0.3})`);
+            grad.addColorStop(1, 'rgba(160, 170, 210, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+
+        // Рисуем белые линии ветра.
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (const l of rocketWindLines) {
+            ctx.strokeStyle = `rgba(255, 255, 255, ${l.alpha})`;
+            ctx.lineWidth = 1.2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(l.x, l.y);
+            ctx.lineTo(l.x + l.len * 0.35, l.y + l.len * 0.5);
+            ctx.stroke();
+        }
+        ctx.restore();
+    } else {
+        rocketCloudWindInit = false;
+        rocketClouds = [];
+        rocketWindLines = [];
+    }
 
     const frameDt = rocketLastSceneTime
         ? Math.min(0.05, Math.max(0.001, (now - rocketLastSceneTime) / 1000))
@@ -10540,7 +10781,7 @@ async function startRocketRound() {
         if (!data || data.ok === false) {
             rocketBetActive = false;
             rocketMyBet = null;
-            showAppToast((data && data.error) || 'Не удалось сделать ставку');
+            if (!isSuppressedError(data && data.error)) showAppToast((data && data.error) || 'Не удалось сделать ставку');
             return;
         }
         syncRocketServerTime(data);
@@ -10605,7 +10846,7 @@ async function cashoutRocket(auto = false) {
             renderRocketParticipants();
         } else {
             const err = String((data && data.error) || '');
-            showAppToast(err || 'Не удалось забрать ставку');
+            if (!isSuppressedError(err)) showAppToast(err || 'Не удалось забрать ставку');
         }
     } catch (e) {
         showAppToast('Ошибка сети, попробуйте ещё раз');
@@ -10804,7 +11045,6 @@ let plinkoBoardHeight = 0;
 let plinkoGeometry = { w: 360, h: 360, colGap: 24, rowGap: 28, pinRadius: 5 };
 let plinkoResizeBound = false;
 let plinkoAutoTimer = null;
-let plinkoDropPending = false;
 
 function getPlinkoContentWidth() {
     if (!plinkoBoardWrap) return 360;
@@ -11257,7 +11497,6 @@ function schedulePlinkoAuto() {
         plinkoAutoTimer = null;
         if (!plinkoAutoRunning || plinkoMode !== 'auto') return;
         if (currentView !== 'plinko') { stopPlinkoAuto(); return; }
-        if (plinkoDropPending) { schedulePlinkoAuto(); return; }
         if (balance < plinkoBet) {
             stopPlinkoAuto();
             showAppToast('Недостаточно средств');
@@ -11269,8 +11508,6 @@ function schedulePlinkoAuto() {
 }
 
 async function dropPlinkoBall() {
-    if (plinkoDropPending) return false;
-    if (plinkoMode === 'manual' && plinkoAnimating) return false;
     const bet = plinkoBet;
     if (balance < bet) {
         showAppToast('Недостаточно средств');
@@ -11281,7 +11518,6 @@ async function dropPlinkoBall() {
 
     const rowsSnap = plinkoRows;
     const riskSnap = plinkoRisk;
-    plinkoDropPending = true;
 
     balance -= bet;
     updateBalanceUI(balance, false);
@@ -11306,22 +11542,14 @@ async function dropPlinkoBall() {
 
             startPlinkoAnimation(slot, win, bet);
         } else {
-            showBanner((res && res.error) || 'Ошибка броска', 'lose');
             balance += bet;
             updateBalanceUI(balance, false);
             if (plinkoMode === 'auto') stopPlinkoAuto();
         }
     } catch (e) {
-        showBanner('Ошибка сети', 'lose');
         balance += bet;
         updateBalanceUI(balance, false);
         if (plinkoMode === 'auto') stopPlinkoAuto();
-    } finally {
-        plinkoDropPending = false;
-        if (plinkoAutoRunning && plinkoMode === 'auto') {
-            if (!ok) stopPlinkoAuto();
-            else schedulePlinkoAuto();
-        }
     }
     return ok;
 }
@@ -11378,7 +11606,7 @@ function syncPlinkoUI() {
     plinkoRiskMedium.classList.toggle('active', plinkoRisk === 'medium');
     plinkoRiskHigh.classList.toggle('active', plinkoRisk === 'high');
 
-    plinkoDropBtn.textContent = plinkoMode === 'auto' && plinkoAutoRunning ? 'Остановить авто' : 'Бросить шарик';
+    plinkoDropBtn.textContent = plinkoMode === 'auto' && plinkoAutoRunning ? 'Остановить авто' : 'Бросить';
 
     resizePlinkoCanvas();
 }
@@ -11479,7 +11707,7 @@ plinkoHelpBtn?.addEventListener('click', () => {
                     <li>Выберите ставку (10–500 ⭐)</li>
                     <li>Выберите количество рядов (8–16)</li>
                     <li>Выберите уровень риска: Низкий, Средний, Высокий</li>
-                    <li>Нажмите «Бросить шарик»</li>
+                    <li>Нажмите «Бросить»</li>
                     <li>Шарик падает через пины и попадает в лунку с множителем</li>
                 </ul>
                 <h4 style="color: #fff; margin: 12px 0 8px;">Режимы</h4>
