@@ -12,15 +12,13 @@
     <meta name="twitter:description" content="Быстрые и честные игры на Stars с мгновенным выводом">
     <meta name="twitter:image" content="https://raw.githubusercontent.com/weronityh/chicken/main/newtgimage.jpg">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="preload" as="image" href="chickplay.webp">
+    <link rel="preload" as="image" href="sermatplay_logo.png?v=1">
     <link rel="preload" as="image" href="goldstar.webp">
     <link rel="preload" as="image" href="rocket_spin_1.webp">
     <link rel="preload" as="image" href="Chickenplaykyrica.webp">
     <link rel="preload" as="image" href="plinko.webp">
     <link rel="preload" as="image" href="RocketChikPlay.webp">
     <link rel="preload" as="image" href="sport.webp">
-    <link rel="preload" as="image" href="25proczel.webp">
-    <link rel="preload" as="image" href="chickplayzelok.webp">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
@@ -4793,8 +4791,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             pointer-events: none;
         }
         .app-loader-logo {
-            position: relative; width: 170px; height: auto; object-fit: contain;
-            filter: brightness(1.8) contrast(1.1);
+            position: relative; width: 220px; height: auto; object-fit: contain;
+            filter: none;
             animation: loaderPulse 1.6s ease-in-out infinite;
         }
         .app-loader-bar {
@@ -4894,9 +4892,9 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar .hdr-glass-img,
         #chickenScreen #chickenApp[data-view="rocket"] > .header .top-wallet-bar .hdr-glass-img,
         #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar .hdr-glass-img {
-            position: static; flex: 1 1 auto; height: 34px; flex-shrink: 0;
-            object-fit: cover; object-position: center; pointer-events: auto; z-index: 2;
-            opacity: 1; border-radius: 10px;
+            position: static; flex: 0 0 auto; height: 26px; width: auto; flex-shrink: 0;
+            object-fit: contain; object-position: center; pointer-events: auto; z-index: 2;
+            opacity: 1; border-radius: 0;
         }
         #chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar,
         #chickenScreen #chickenApp[data-view="rocket"] > .header .top-wallet-bar,
@@ -4907,9 +4905,9 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             display: flex; align-items: center; gap: 8px;
         }
         #chickenScreen #chickenApp[data-view="lobby"] > .header .top-wallet-bar .hdr-glass-img {
-            position: static; flex: 1 1 auto; height: 34px; flex-shrink: 0;
-            object-fit: cover; object-position: center; pointer-events: auto; z-index: 2;
-            opacity: 1; border-radius: 10px;
+            position: static; flex: 0 0 auto; height: 26px; width: auto; flex-shrink: 0;
+            object-fit: contain; object-position: center; pointer-events: auto; z-index: 2;
+            opacity: 1; border-radius: 0;
         }
 
         @keyframes gameGlassFlow {
@@ -6518,7 +6516,7 @@ div.adm-user-row:active { transform: none; }
 <body>
 <div id="appLoader" class="app-loader">
     <div class="app-loader-glow"></div>
-    <img class="app-loader-logo" src="chickplay.webp" alt="SermatPlay">
+    <img class="app-loader-logo" src="sermatplay_logo.png?v=1" alt="SermatPlay">
     <div class="app-loader-bar"><i></i></div>
 </div>
 <!-- ================= CHICKEN ROAD ================= -->
@@ -6603,7 +6601,7 @@ div.adm-user-row:active { transform: none; }
     <div class="app" id="chickenApp" data-view="lobby">
         <header class="header">
             <div class="top-wallet-bar" id="topWalletBar">
-                <img class="hdr-glass-img" src="chickplayzelok.webp" alt="SermatPlay" aria-hidden="true">
+                <img class="hdr-glass-img" src="sermatplay_logo.png?v=1" alt="SermatPlay" aria-hidden="true">
                 <button class="hdr-back-btn" id="hdrBackBtn" type="button" aria-label="Назад в лобби" style="display:none;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
                     <span class="hdr-back-label">На главную</span>
@@ -7494,7 +7492,7 @@ div.adm-user-row:active { transform: none; }
         <div class="rp-page">
             <!-- Top bar: logo | balance | top-up | avatar -->
             <div class="rp-top">
-                <img class="rp-logo" src="chickplay.webp" alt="SermatPlay">
+                <img class="rp-logo" src="sermatplay_logo.png?v=1" alt="SermatPlay">
                 <button class="rp-pill" type="button" onclick="openCashierTab('deposit')" aria-label="Баланс">
                     <img src="goldstar.webp" alt="⭐">
                     <span id="menuProfileBalance">0</span>
@@ -7612,7 +7610,7 @@ div.adm-user-row:active { transform: none; }
                 </section>
 
                 <div class="rp-foot">
-                    <img src="chickplay.webp" alt="SermatPlay">
+                    <img src="sermatplay_logo.png?v=1" alt="SermatPlay">
                     <div class="r"><span class="age">18+</span><span id="rpCopy">© SermatPlay</span></div>
                 </div>
 
@@ -10144,30 +10142,27 @@ async function adminResetPlayerCycle() {
     if (!selectedAdminPlayer) return;
     const confirmed = window.confirm('Сбросить баланс и круг игрока? Баланс станет 0 ⭐, круг начнётся заново.');
     if (!confirmed) return;
+    const userId = selectedAdminPlayer.tgId || selectedAdminPlayer.id;
     try {
         const res = await api('/api/admin/give', {
-            userId: selectedAdminPlayer.id,
-            username: selectedAdminPlayer.username || '',
+            initData: tg?.initDataUnsafe ? tg.initDataUnsafe : '',
+            userId,
             amount: 0,
-            resetCycle: true,
-            rtpMode: selectedAdminPlayerRtp
+            resetCycle: true
         });
         if (res.ok) {
-            selectedAdminPlayer.balance = res.newBalance;
-            selectedAdminPlayer.rtpMode = selectedAdminPlayerRtp;
-            const cached = adminUsersCache.find(x => String(x.id) === String(selectedAdminPlayer.id) || (selectedAdminPlayer.username && x.username === selectedAdminPlayer.username));
-            if (cached) { cached.balance = res.newBalance; if (selectedAdminPlayerRtp) cached.rtpMode = selectedAdminPlayerRtp; }
-            document.getElementById('admPBalance').innerHTML = `${formatStars(res.newBalance)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
-            document.getElementById('admPRtpMode').textContent = {
-                fixed95: 'Всегда 95%',
-                novice: 'Новичок',
-                experienced: 'Опытный',
-                auto: 'Авто'
-            }[selectedAdminPlayerRtp] || 'Авто';
-            document.getElementById('admPRtpPct').textContent = `(${Number(selectedAdminPlayer.currentRtp || 90)}%)`;
+            const newBalance = Number(res.newBalance ?? 0);
+            selectedAdminPlayer.balance = newBalance;
+            const cached = adminUsersCache.find(x => String(x.id) === String(userId) || (selectedAdminPlayer.username && x.username === selectedAdminPlayer.username));
+            if (cached) cached.balance = newBalance;
+            document.getElementById('admPBalance').innerHTML = `${formatStars(newBalance)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
             document.getElementById('admPlayerAmount').value = '';
             renderAdminUsersList();
-            showBanner('Круг сброшен и баланс обнулён', 'win');
+            showBanner('Баланс и круг игрока обнулены', 'win');
+            const myTgId = tg?.initDataUnsafe?.user?.id;
+            if (myTgId && String(userId) === String(myTgId)) {
+                updateBalanceUI(newBalance, true);
+            }
         } else {
             showBanner(res.error || 'Ошибка сброса', 'lose');
         }
