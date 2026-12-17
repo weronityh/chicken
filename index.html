@@ -7828,6 +7828,19 @@ div.adm-user-row:active { transform: none; }
 
                         <button class="adm-btn gold" id="admSavePromoConfigBtn" type="button">Сохранить акции</button>
                     </div>
+
+                    <div class="adm-card">
+                        <div class="adm-card-title"><span class="ico">📣</span>Рассылка игрокам в бота</div>
+                        <div class="adm-card-desc">Отправит сообщение всем игрокам в Telegram с кнопкой «Начать выигрывать».</div>
+
+                        <textarea id="admBroadcastText" class="adm-input" rows="3" style="height: auto; min-height: 82px; padding: 10px 12px; line-height: 1.4; resize: vertical; user-select: text; -webkit-user-select: text;" placeholder="Текст рассылки..."></textarea>
+
+                        <div class="adm-grid-2">
+                            <button class="adm-btn ghost" id="admBroadcastTestBtn" type="button">👁 Тест себе</button>
+                            <button class="adm-btn green" id="admBroadcastBtn" type="button">📣 Отправить всем</button>
+                        </div>
+                        <div id="admBroadcastStatus" class="adm-card-desc" style="display:none; margin-top:2px;"></div>
+                    </div>
                 </div>
 
                 <!-- ================= SPORT & ACCESS ================= -->
@@ -8962,9 +8975,9 @@ document.addEventListener('pointerdown', (e) => {
     if (btn && !btn.disabled) haptic('light');
 }, { passive: true });
 
-async function api(path, payload = {}) {
+async function api(path, payload = {}, timeoutMs = 6000) {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 6000);
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
     try {
         const res = await fetch(`${API_URL}${path}`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -10032,8 +10045,22 @@ async function loadAdminPromoConfig() {
             if (hh) hh.value = hhVal;
             if (hhToggle) hhToggle.checked = hhVal > 0;
             if (fi) fi.checked = Boolean(res.firstBetInsurance);
+            syncBroadcastTemplate(false);
         }
     } catch (e) {}
+}
+
+function syncBroadcastTemplate(force = false) {
+    const el = document.getElementById('admBroadcastText');
+    if (!el) return;
+    if (el.dataset.dirty === '1' && !force) return;
+    const hh = document.getElementById('admHappyHourPct');
+    const pct = hh ? Number(hh.value) || 0 : 0;
+    if (pct > 0) {
+        el.value = `⚡ Действует Счастливый час (+${pct}% к пополнению)!\n\nНЕ ПРОПУСТИ — заходи и забирай бонус прямо сейчас 👇`;
+    } else {
+        el.value = `⚡ Действует Счастливый час!\n\nНЕ ПРОПУСТИ — заходи и начинай выигрывать прямо сейчас 👇`;
+    }
 }
 
 async function createAdminPromo() {
@@ -10104,6 +10131,91 @@ async function saveAdminPromoConfig() {
         showBanner('Ошибка сети', 'lose');
     }
 }
+
+async function broadcastSend({ testOnly = false, offset = 0, limit = 20 } = {}) {
+    const textEl = document.getElementById('admBroadcastText');
+    const text = String(textEl ? textEl.value : '').trim();
+    if (!text) { showBanner('Введите текст сообщения', 'lose'); return; }
+    const btn = document.getElementById('admBroadcastBtn');
+    const testBtn = document.getElementById('admBroadcastTestBtn');
+    const status = document.getElementById('admBroadcastStatus');
+    const origBtnText = btn ? btn.textContent : '';
+    let totalSent = 0;
+    let totalFailed = 0;
+    let totalUsers = 0;
+    let curOffset = offset;
+    let hadError = false;
+
+    const setBusy = (busy) => {
+        if (btn) {
+            btn.disabled = busy;
+            if (busy) {
+                btn.textContent = testOnly ? 'Отправка теста...' : 'Отправка...';
+            } else {
+                btn.textContent = origBtnText;
+            }
+        }
+        if (testBtn) testBtn.disabled = busy;
+        if (textEl) textEl.disabled = busy;
+        if (status) {
+            status.style.display = '';
+            if (busy) status.textContent = testOnly ? 'Отправка теста...' : 'Запуск рассылки...';
+        }
+    };
+
+    setBusy(true);
+    try {
+        while (true) {
+            const res = await api('/api/admin/broadcast', { text, testOnly, offset: curOffset, limit }, 20000);
+            if (!res || !res.ok) {
+                hadError = true;
+                showBanner(res ? (res.error || 'Ошибка рассылки') : 'Ошибка рассылки', 'lose');
+                break;
+            }
+            totalUsers = res.total || 0;
+            totalSent += res.sent || 0;
+            totalFailed += res.failed || 0;
+            const processed = res.processed || 0;
+            if (status) status.textContent = `Отправка: ${processed} / ${totalUsers} (доставлено: ${totalSent})...`;
+            if (res.done || testOnly || processed <= curOffset) break;
+            curOffset = processed;
+        }
+        if (!hadError && !testOnly && status) {
+            status.textContent = `Рассылка завершена: доставлено ${totalSent}, не дошло ${totalFailed}`;
+            status.style.display = '';
+        }
+        if (!hadError && !testOnly) {
+            showBanner(`Рассылка завершена: доставлено ${totalSent}, не дошло ${totalFailed}`, 'win', 3500);
+        } else if (!hadError && testOnly) {
+            if (totalSent > 0) showBanner('Тест отправлен вам в бота ✅', 'win');
+            else showBanner('Тест не доставлен. Нажмите /start в боте.', 'lose');
+        }
+    } catch (e) {
+        showBanner('Ошибка сети при рассылке', 'lose');
+    } finally {
+        setBusy(false);
+    }
+}
+
+document.getElementById('admBroadcastTestBtn')?.addEventListener('click', () => {
+    if (!isAdminUser) { showBanner('Доступ запрещён', 'lose'); return; }
+    const text = String(document.getElementById('admBroadcastText')?.value || '').trim();
+    if (!text) { showBanner('Введите текст сообщения', 'lose'); return; }
+    broadcastSend({ testOnly: true });
+});
+
+document.getElementById('admBroadcastBtn')?.addEventListener('click', () => {
+    if (!isAdminUser) { showBanner('Доступ запрещён', 'lose'); return; }
+    const text = String(document.getElementById('admBroadcastText')?.value || '').trim();
+    if (!text) { showBanner('Введите текст сообщения', 'lose'); return; }
+    if (!window.confirm('Отправить это сообщение всем игрокам в Telegram?')) return;
+    broadcastSend({ testOnly: false, offset: 0, limit: 20 });
+});
+
+document.getElementById('admBroadcastText')?.addEventListener('input', (e) => {
+    const el = e.target;
+    el.dataset.dirty = el.value.trim() ? '1' : '';
+});
 
 async function adminChangePlayerBalance(sign) {
     if (!selectedAdminPlayer) return;
@@ -13895,9 +14007,11 @@ admHappyHourToggle?.addEventListener('change', () => {
         if ((Number(admHappyHourPct.value) || 0) > 0) admHappyHourPct.dataset.lastPct = admHappyHourPct.value;
         admHappyHourPct.value = '0';
     }
+    syncBroadcastTemplate(false);
 });
 admHappyHourPct?.addEventListener('input', () => {
     if (admHappyHourToggle) admHappyHourToggle.checked = (Number(admHappyHourPct.value) || 0) > 0;
+    syncBroadcastTemplate(false);
 });
 document.getElementById('customDepositInput')?.addEventListener('input', updateFirstDepositPreview);
     document.getElementById('customDepositInput')?.addEventListener('input', updateDepositSubmitBtn);
