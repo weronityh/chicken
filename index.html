@@ -3,7 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>ChickPlay ⭐</title>
+    <title>SermatPlay ⭐</title>
+    <meta property="og:title" content="SermatPlay ⭐">
+    <meta property="og:description" content="Быстрые и честные игры на Stars с мгновенным выводом">
+    <meta property="og:image" content="https://weronityh.github.io/chicken/newtgimage.jpg?v=1">
+    <meta property="og:url" content="https://weronityh.github.io/chicken/">
+    <meta name="twitter:title" content="SermatPlay ⭐">
+    <meta name="twitter:description" content="Быстрые и честные игры на Stars с мгновенным выводом">
+    <meta name="twitter:image" content="https://weronityh.github.io/chicken/newtgimage.jpg?v=1">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="preload" as="image" href="chickplay.webp">
     <link rel="preload" as="image" href="goldstar.webp">
     <link rel="preload" as="image" href="rocket_spin_1.webp">
@@ -6510,7 +6518,7 @@ div.adm-user-row:active { transform: none; }
 <body>
 <div id="appLoader" class="app-loader">
     <div class="app-loader-glow"></div>
-    <img class="app-loader-logo" src="chickplay.webp" alt="ChickPlay">
+    <img class="app-loader-logo" src="chickplay.webp" alt="SermatPlay">
     <div class="app-loader-bar"><i></i></div>
 </div>
 <!-- ================= CHICKEN ROAD ================= -->
@@ -6595,7 +6603,7 @@ div.adm-user-row:active { transform: none; }
     <div class="app" id="chickenApp" data-view="lobby">
         <header class="header">
             <div class="top-wallet-bar" id="topWalletBar">
-                <img class="hdr-glass-img" src="chickplayzelok.webp" alt="ChickPlay" aria-hidden="true">
+                <img class="hdr-glass-img" src="chickplayzelok.webp" alt="SermatPlay" aria-hidden="true">
                 <button class="hdr-back-btn" id="hdrBackBtn" type="button" aria-label="Назад в лобби" style="display:none;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
                     <span class="hdr-back-label">На главную</span>
@@ -7395,7 +7403,7 @@ div.adm-user-row:active { transform: none; }
                         <div class="rp-stat"><div class="lbl">Друзей</div><div class="val" id="refCount">0</div></div>
                         <div class="rp-stat"><div class="lbl">Заработано</div><div class="val" id="refEarned">0 <img src="goldstar.webp" alt="⭐"></div></div>
                     </div>
-                    <input id="refLinkText" class="rp-input" readonly value="https://t.me/ChickenRoadStar_bot">
+                    <input id="refLinkText" class="rp-input" readonly value="https://weronityh.github.io/chicken/">
                     <div class="rp-btn-row" style="margin-top:10px;">
                         <button class="rp-btn" id="copyRefBtnHub" type="button" onclick="copyReferralLink()">Скопировать</button>
                         <button class="rp-btn primary" id="shareRefBtnHub" type="button" onclick="shareReferral()">Поделиться</button>
@@ -7486,7 +7494,7 @@ div.adm-user-row:active { transform: none; }
         <div class="rp-page">
             <!-- Top bar: logo | balance | top-up | avatar -->
             <div class="rp-top">
-                <img class="rp-logo" src="chickplay.webp" alt="ChickPlay">
+                <img class="rp-logo" src="chickplay.webp" alt="SermatPlay">
                 <button class="rp-pill" type="button" onclick="openCashierTab('deposit')" aria-label="Баланс">
                     <img src="goldstar.webp" alt="⭐">
                     <span id="menuProfileBalance">0</span>
@@ -7604,8 +7612,8 @@ div.adm-user-row:active { transform: none; }
                 </section>
 
                 <div class="rp-foot">
-                    <img src="chickplay.webp" alt="ChickPlay">
-                    <div class="r"><span class="age">18+</span><span id="rpCopy">© ChickPlay</span></div>
+                    <img src="chickplay.webp" alt="SermatPlay">
+                    <div class="r"><span class="age">18+</span><span id="rpCopy">© SermatPlay</span></div>
                 </div>
 
             </div>
@@ -7679,7 +7687,7 @@ div.adm-user-row:active { transform: none; }
                         <span class="adm-crown">👑</span>
                         <div>
                             <h3>Админ-панель</h3>
-                            <p>ChickPlay control center</p>
+                            <p>SermatPlay control center</p>
                         </div>
                     </div>
                     <button class="adm-close" type="button" onclick="closeModals()" aria-label="Закрыть">✕</button>
@@ -9058,8 +9066,8 @@ async function fetchLiveWins() {
 function getReferralLink() {
     const userId = tg?.initDataUnsafe?.user?.id;
     return userId
-        ? `https://t.me/ChickenRoadStar_bot?startapp=ref_${userId}`
-        : 'https://t.me/ChickenRoadStar_bot';
+        ? `https://weronityh.github.io/chicken/?startapp=ref_${userId}`
+        : 'https://weronityh.github.io/chicken/';
 }
 function updateReferralCard() {
     const countEl = document.getElementById('refCount');
@@ -14246,7 +14254,7 @@ function rpRenderProfile() {
     const big = document.getElementById('rpBalanceBig');
     if (big) big.textContent = formatStars(balance);
     const cp = document.getElementById('rpCopy');
-    if (cp) cp.textContent = `© ${new Date().getFullYear()} ChickPlay`;
+    if (cp) cp.textContent = `© ${new Date().getFullYear()} SermatPlay`;
     rpRenderStats();
 }
 rpRenderProfile();
