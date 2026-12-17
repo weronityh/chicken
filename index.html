@@ -10254,7 +10254,7 @@ let rkFrameIdx = 0, rkFrameAcc = 0, rkLiveNow = 0;
 // Спрайт ракеты увеличен ровно в 1.7 раза относительно прежних 130px.
 // safety-fit лишь страхует от обрезки на очень низкой сцене.
 const ROCKET_SPRITE_BASE_W = 130;
-const ROCKET_SPRITE_ZOOM = 1.7;
+const ROCKET_SPRITE_ZOOM = 1.7 * 0.85; // текущий размер уменьшен на 15% → 1.445
 const ROCKET_NOZZLE_LOCAL = { x: -0.30, y: 0.30 }; // 20% от левого края, 80% от верха спрайта
 
 function rkRocketSpriteMetrics() {
