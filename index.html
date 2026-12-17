@@ -3663,7 +3663,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 
         /* Top toolbar (history + icons) */
         .rocket-toolbar {
-            position: absolute; z-index: 6; left: 0; right: 0; top: calc(var(--game-header-clearance, 58px) + 6px);
+            position: relative; z-index: 5; left: 0; right: 0; top: 0;
             display: flex; align-items: center; justify-content: space-between;
             padding: 10px 12px;
             gap: 8px;
@@ -3678,6 +3678,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             color: var(--rocket-text); display: inline-flex; align-items: center; justify-content: center;
             cursor: pointer;
         }
+        .rocket-sound-btn svg { width: 18px; height: 18px; }
         .rocket-history-strip {
             flex: 1; min-width: 0;
             display: flex; align-items: center; gap: 6px; overflow-x: auto;
@@ -3728,20 +3729,24 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 
         /* In-arena overlays */
         .rocket-mult {
-            position: absolute; z-index: 4; top: 14px; left: 50%;
-            transform: translateX(-50%);
+            position: absolute; z-index: 4; top: 38%; left: 50%;
+            transform: translate(-50%, -50%);
             text-align: center; pointer-events: none;
             font-size: 34px; line-height: 1; font-weight: 900; letter-spacing: -1px;
             color: #fff;
-            text-shadow: 0 0 24px rgba(24, 201, 100, 0.5), 0 6px 20px rgba(0, 0, 0, 0.55);
+            text-shadow: 0 0 24px rgba(24, 201, 138, 0.5), 0 6px 20px rgba(0, 0, 0, 0.55);
             transition: color 0.18s ease;
+        }
+        #chickenScreen #chickenApp[data-view="rocket"] .rocket-view.rocket-waiting .rocket-mult {
+            display: none;
         }
         .rocket-mult span { color: #10F296; margin-left: 1px; }
         .rocket-mult.crashed { color: #ff4d4f; text-shadow: 0 0 24px rgba(255, 77, 79, 0.5); }
         .rocket-mult.crashed span { color: #ff6b6b; }
 
         .rocket-countdown-wrap {
-            position: absolute; z-index: 12; top: 16px; right: 16px;
+            position: absolute; z-index: 12; left: 50%; top: 38%;
+            transform: translate(-50%, -50%);
             pointer-events: none;
         }
         .rocket-countdown-ring {
@@ -5455,7 +5460,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 
 /* крупный множитель */
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-mult {
-    top: 16px; left: 50%; transform: translateX(-50%);
+    top: 38%; left: 50%; transform: translate(-50%, -50%);
     z-index: 6;
     font-size: clamp(46px, 12.4vw, 62px); line-height: 1; font-weight: 900; letter-spacing: -2.2px;
     color: #ffffff;
@@ -5466,6 +5471,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView.rocket-waiting .rocket-mult { display: none; }
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-mult span {
     color: #c4b5fd; margin-left: 3px;
     text-shadow: 0 0 22px rgba(167, 139, 250, .85), 0 4px 0 rgba(28, 14, 82, .75);
@@ -6125,6 +6131,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 
             <div class="rocket-content">
                 <div class="rocket-bet-card">
+                    <button class="rocket-action-btn" id="rocketActionBtn" type="button"><img class="inline-star" src="goldstar.webp" alt="⭐"> Сделать ставку</button>
+
                     <div class="rocket-bet-value">
                         <span class="rocket-star"><img class="inline-star" src="goldstar.webp" alt="⭐"></span>
                         <input id="rocketBetInput" type="number" min="10" step="1" value="10" inputmode="numeric" aria-label="Сумма ставки">
@@ -6148,8 +6156,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
                             </label>
                         </div>
                     </div>
-
-                    <button class="rocket-action-btn" id="rocketActionBtn" type="button"><img class="inline-star" src="goldstar.webp" alt="⭐"> Сделать ставку</button>
                 </div>
 
                 <div class="rocket-participants-stats">
@@ -10686,6 +10692,7 @@ async function pollRocketStatus() {
         }
 
         rocketPhase = phase;
+        if (rocketViewEl) rocketViewEl.classList.toggle('rocket-waiting', phase === 'waiting');
         if (phase === 'waiting') {
             rocketFlying = false;
             rocketMultiplier = 1;
@@ -10983,7 +10990,9 @@ let plinkoAutoRunning = false;
 let plinkoTurbo = false;
 let plinkoSound = true;
 let plinkoAnimating = false;
+let plinkoLastPinSoundAt = 0;
 let plinkoBalls = [];
+let plinkoParticles = [];
 let plinkoPinPositions = [];
 let plinkoBucketPositions = [];
 let plinkoBucketMultipliers = [];
@@ -11184,7 +11193,6 @@ function renderPlinkoStatic() {
 
     ctx.save();
     ctx.shadowColor = 'rgba(213, 222, 255, 0.22)';
-    ctx.shadowBlur = 3;
     plinkoPinPositions.forEach(p => {
         const grad = ctx.createRadialGradient(
             p.x - p.r * 0.35, p.y - p.r * 0.35, p.r * 0.15,
@@ -11299,8 +11307,6 @@ function plinkoAnimationLoop(time) {
         ballGrad.addColorStop(0.7, '#10F296');
         ballGrad.addColorStop(1, '#05C476');
         ctx.fillStyle = ballGrad;
-        ctx.shadowColor = '#10F296';
-        ctx.shadowBlur = 20;
         ctx.beginPath();
         ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
         ctx.fill();
@@ -11371,6 +11377,9 @@ function onPlinkoBallLanded(ball) {
     }
     if (plinkoSound) playPlinkoWinSound();
 
+    plinkoParticles.push({ t: Date.now(), slot: ball.targetSlot, win: winAmount });
+    if (plinkoParticles.length > 80) plinkoParticles.splice(0, plinkoParticles.length - 80);
+
     balance += winAmount;
     updateBalanceUI(balance, true);
     rpPush({ t: Date.now(), k: 'w', g: 'plinko', b: Number(ball.betAmount) || plinkoBet, w: winAmount });
@@ -11440,8 +11449,7 @@ function startPlinkoAnimation(targetSlot, winAmount, betAmount) {
 
     const ball = {
         x: startX,
-        y: startY,
-        radius: ballRadius,
+        y: startY,        radius: ballRadius,
         trail: [{ x: startX, y: startY, life: 0.45, maxLife: 0.45 }],
         targetSlot: slot,
         targetX,
@@ -11457,6 +11465,7 @@ function startPlinkoAnimation(targetSlot, winAmount, betAmount) {
         elapsed: 0,
         totalDuration: elapsed
     };
+    if (plinkoBalls.length >= 25) plinkoBalls.shift();
     plinkoBalls.push(ball);
     ensurePlinkoAnimation();
 }
@@ -11545,6 +11554,9 @@ async function dropPlinkoBall() {
 
 function playPlinkoPinSound() {
     if (!plinkoSound) return;
+    const now = performance.now();
+    if (now - plinkoLastPinSoundAt < 50) return;
+    plinkoLastPinSoundAt = now;
     try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
