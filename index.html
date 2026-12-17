@@ -5687,6 +5687,85 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-countdown-ring::before { animation: none; }
 }
     </style>
+
+<style id="rocketRubUpUI">
+/* ROCKET — интерфейс 1:1 как в референсе (шапка и нижнее меню остаются прежними) */
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView.rocket-view { background: linear-gradient(180deg,#05071a 0%,#080b22 55%,#070a1c 100%) !important; padding-top: calc(var(--game-header-clearance, 58px) + 4px) !important; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-toolbar { padding: 6px 14px 10px; gap: 6px; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-toolbar-left { flex: 1; min-width: 0; gap: 8px; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-toolbar-right { flex: none; gap: 4px; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-sound-btn, #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-icon-btn { width: 32px; height: 32px; padding: 0; flex: none; border: 0; background: transparent; color: #aab0cc; border-radius: 10px; box-shadow: none; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-sound-btn svg, #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-icon-btn svg { width: 22px; height: 22px; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-history-strip { flex: 1; min-width: 0; gap: 8px; overflow-x: auto; -webkit-mask-image: linear-gradient(90deg,#000 80%,transparent); mask-image: linear-gradient(90deg,#000 80%,transparent); }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-hist-chip { flex: none; height: 30px; padding: 0 11px; border-radius: 10px; font-size: 14px; font-weight: 800; letter-spacing: -.2px; border: 1px solid; box-shadow: none; font-variant-numeric: tabular-nums; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-hist-chip.tier-low  { color: #8c92ad; background: #1c1f33; border-color: #2c3047; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-hist-chip.tier-mid  { color: #9c86ff; background: rgba(124,92,240,.15); border-color: rgba(124,92,240,.42); }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-hist-chip.tier-high { color: #f3b53c; background: rgba(243,181,60,.12); border-color: rgba(243,181,60,.38); box-shadow: none; }
+
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-scene { height: clamp(250px, 72vw, 330px) !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-mult { top: 24% !important; font-size: clamp(44px, 13vw, 60px) !important; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-countdown-wrap { position: absolute; right: 9%; top: 9%; width: 98px; height: 98px; z-index: 6; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-countdown-wrap.hidden { display: none; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-ring circle { fill: none; stroke-width: 4.5; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-ring-track { stroke: rgba(255,255,255,.07); }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-ring-arc { stroke: #6c63ff; stroke-linecap: round; stroke-dasharray: 289.03; stroke-dashoffset: 0; transition: stroke-dashoffset .12s linear; filter: drop-shadow(0 0 6px rgba(108,99,255,.55)); }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-countdown-number { position: relative; font-size: 54px; line-height: 1; font-weight: 900; color: #fff; }
+
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-content { gap: 0; padding-top: 4px; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-action-btn { height: 56px; border-radius: 20px; font-size: 19px; font-weight: 800; color: #fff; background: linear-gradient(90deg,#5b6dff 0%,#7b5bf1 100%); box-shadow: 0 10px 28px rgba(98,92,255,.35), inset 0 1px 0 rgba(255,255,255,.18); }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-action-btn.is-cashout, #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-action-btn.is-gold { background: linear-gradient(180deg,#ffe27a 0%,#ffc836 55%,#e58808 100%); color: #2a1900; box-shadow: 0 8px 22px rgba(255,184,46,.35), inset 0 1.5px 0 rgba(255,255,255,.4); }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-action-btn:disabled { opacity: .62; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-participants-stats { margin: 18px 2px 10px; color: #9aa0bd; font-size: 15px; font-weight: 700; display: block; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-participants-stats b { color: #fff; font-weight: 900; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-participants-stats .inline-star { width: 15px; height: 15px; vertical-align: -2px; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-participants-list { gap: 8px; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-part-row { gap: 12px; padding: 12px 14px; border-radius: 18px; background: #1a1d32; border: 1px solid rgba(255,255,255,.06); }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-part-ava { width: 44px; height: 44px; font-size: 18px; font-weight: 900; color: #fff; border: 0; background: linear-gradient(135deg,#d070ff,#a14df0); }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-part-name { color: #fff; font-size: 17px; font-weight: 800; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-part-amt { display: inline-flex; align-items: center; gap: 5px; color: #b9bdd6; font-size: 15px; font-weight: 800; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-part-amt .inline-star { width: 15px; height: 15px; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-part-win-badge { border-radius: 10px; background: rgba(243,181,60,.13); border: 1px solid rgba(243,181,60,.38); color: #f3b53c; font-size: 12px; font-weight: 800; padding: 4px 9px; white-space: nowrap; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-part-win-badge b { color: #f3b53c; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-part-empty { color: #6f7592; }
+
+/* шторка «Ставка в Ракетке» */
+.rk-sheet-backdrop { position: fixed; left: 0; right: 0; top: 0; bottom: 0; background: rgba(3,4,14,.58); opacity: 0; pointer-events: none; transition: opacity .22s; z-index: 70; }
+.rk-sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+.rk-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 71; box-sizing: border-box; max-height: calc(100% - 110px); overflow-y: auto; padding: 10px 16px 18px; background: linear-gradient(180deg,#1b1d34,#171a2e); border-radius: 28px 28px 0 0; border: 1px solid rgba(255,255,255,.07); border-bottom: 0; box-shadow: 0 -16px 40px rgba(0,0,0,.45); transform: translateY(110%); transition: transform .3s cubic-bezier(.2,.8,.2,1); color: #fff; }
+.rk-sheet.open { transform: none; }
+.rk-grab { width: 60px; height: 5px; border-radius: 3px; background: #3a3e5c; margin: 2px auto 16px; touch-action: none; }
+.rk-sheet h3 { margin: 0 0 14px; font-size: 24px; font-weight: 900; letter-spacing: -.3px; color: #fff; }
+.rk-seg { display: flex; gap: 4px; padding: 5px; border-radius: 20px; background: #22253b; border: 1px solid rgba(255,255,255,.07); }
+.rk-seg button { flex: 1; height: 42px; border: 0; border-radius: 15px; background: transparent; color: #9aa0bd; font: inherit; font-size: 16px; font-weight: 800; }
+.rk-seg button.on { background: linear-gradient(90deg,#5b6dff,#7b5bf1); color: #fff; box-shadow: 0 6px 16px rgba(98,92,255,.3); }
+.rk-label { margin: 16px 0 8px; display: flex; align-items: center; gap: 5px; color: #9aa0bd; font-size: 15px; font-weight: 700; }
+.rk-label .inline-star { width: 15px; height: 15px; }
+.rk-input-wrap { height: 64px; padding: 0 18px; display: flex; align-items: center; border-radius: 20px; background: #22253b; border: 1px solid rgba(255,255,255,.07); }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-input-wrap #rocketBetInput { width: 100%; flex: 1; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: #fff; font-family: inherit; font-size: 34px; font-weight: 900; letter-spacing: -.5px; -moz-appearance: textfield; appearance: textfield; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-input-wrap #rocketBetInput::-webkit-outer-spin-button, #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-input-wrap #rocketBetInput::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-sheet .rocket-bet-chip { height: 46px; padding: 0; border-radius: 15px; background: #22253b; border: 1px solid rgba(255,255,255,.07); color: #e9ebf8; font-family: inherit; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 3px; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-sheet .rocket-bet-chip .inline-star { width: 13px; height: 13px; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-sheet .rocket-bet-chip.on, #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-sheet .rocket-bet-chip.rk-all { border-color: #5b6dff; background: #25295a; color: #fff; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-sheet .rocket-bet-chip:disabled { opacity: .5; }
+.rk-auto { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
+.rk-auto-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rk-auto-txt b { font-size: 19px; font-weight: 800; color: #fff; }
+.rk-auto-txt span { font-size: 14px; line-height: 1.25; color: #8a90ab; font-weight: 600; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-auto #rocketAutoCashout { width: 104px; height: 58px; flex: none; border-radius: 16px; background: #22253b; border: 1px solid rgba(255,255,255,.07); color: #9aa0bd; font-family: inherit; font-size: 24px; font-weight: 900; text-align: center; padding: 0; outline: 0; -moz-appearance: textfield; appearance: textfield; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-auto #rocketAutoCashout::-webkit-outer-spin-button, #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-auto #rocketAutoCashout::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-auto #rocketAutoCashout:focus { border-color: #5b6dff; color: #fff; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-auto .rocket-toggle { flex: none; position: relative; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-auto .rocket-toggle-track { width: 56px; height: 32px; border-radius: 16px; background: #23263d; border: 1px solid rgba(255,255,255,.08); position: relative; display: block; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-auto .rocket-toggle-track i { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #d7d9ee; transition: transform .2s; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-auto .rocket-toggle input:checked + .rocket-toggle-track { background: linear-gradient(90deg,#5b6dff,#7b5bf1); border-color: transparent; }
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-auto .rocket-toggle input:checked + .rocket-toggle-track i { transform: translateX(24px); background: #fff; }
+.rk-place-btn { width: 100%; height: 58px; margin-top: 18px; border: 0; border-radius: 20px; display: flex; align-items: center; justify-content: center; gap: 7px; background: linear-gradient(90deg,#5b6dff 0%,#7b5bf1 100%); color: #fff; font: inherit; font-size: 21px; font-weight: 800; box-shadow: 0 10px 28px rgba(98,92,255,.38), inset 0 1px 0 rgba(255,255,255,.18); }
+.rk-place-btn .inline-star { width: 20px; height: 20px; }
+.rk-place-btn:active { transform: scale(.98); }
+.rk-place-btn:disabled { opacity: .55; }
+</style>
 </head>
 <body>
 <div id="appLoader" class="app-loader">
@@ -6103,7 +6182,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
                 </div>
                 <div class="rocket-toolbar-right">
                     <button class="rocket-icon-btn" id="rocketFairBtn" type="button" aria-label="Честная игра">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
                     </button>
                     <button class="rocket-icon-btn" id="rocketHelpBtn" type="button" aria-label="Правила">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
@@ -6113,56 +6192,60 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 
             <div class="rocket-scene" id="rocketScene">
                 <canvas id="rocketCanvas" aria-hidden="true"></canvas>
-                <div class="rocket-parallax" id="rocketParallax">
-                    <div class="rocket-cloud-layer far"></div>
-                    <div class="rocket-cloud-layer near"></div>
-                    <div class="rocket-wind-layer"></div>
-                    <div class="rocket-star-layer"></div>
-                </div>
-                <div class="rocket-sky-vignette" aria-hidden="true"></div>
-                <div class="rocket-fog" aria-hidden="true"></div>
+                <div class="rocket-parallax" id="rocketParallax" style="display:none"></div>
+                <div class="rocket-sky-vignette" aria-hidden="true" style="display:none"></div>
+                <div class="rocket-fog" aria-hidden="true" style="display:none"></div>
                 <div class="rocket-mult" id="rocketMult">1.00<span>x</span></div>
                 <div class="rocket-countdown-wrap hidden" id="rocketCountdownWrap">
-                    <div class="rocket-countdown-ring">
-                        <div class="rocket-countdown-number" id="rocketCountdown">7</div>
-                    </div>
+                    <svg class="rk-ring" viewBox="0 0 100 100" aria-hidden="true">
+                        <circle class="rk-ring-track" cx="50" cy="50" r="46"/>
+                        <circle class="rk-ring-arc" id="rocketRingArc" cx="50" cy="50" r="46"/>
+                    </svg>
+                    <div class="rocket-countdown-number" id="rocketCountdown">7</div>
                 </div>
                 <div class="rocket-crash-badge" id="rocketCrashBadge">КРАШ</div>
             </div>
 
             <div class="rocket-content">
-                <div class="rocket-bet-card">
-                    <button class="rocket-action-btn" id="rocketActionBtn" type="button"><img class="inline-star" src="goldstar.webp" alt="⭐"> Сделать ставку</button>
-
-                    <div class="rocket-bet-value">
-                        <span class="rocket-star"><img class="inline-star" src="goldstar.webp" alt="⭐"></span>
-                        <input id="rocketBetInput" type="number" min="10" step="1" value="10" inputmode="numeric" aria-label="Сумма ставки">
-                    </div>
-
-                    <div class="rocket-bet-chip-row" id="rocketBetChipRow">
-                        <button type="button" class="rocket-bet-chip" data-rocket-bet="10">10</button>
-                        <button type="button" class="rocket-bet-chip" data-rocket-bet="25">25</button>
-                        <button type="button" class="rocket-bet-chip" data-rocket-bet="50">50</button>
-                        <button type="button" class="rocket-bet-chip" data-rocket-bet="100">100</button>
-                    </div>
-
-                    <div class="rocket-auto-row">
-                        <span class="rocket-auto-label">Автовывод</span>
-                        <div class="rocket-auto-right">
-                            <input id="rocketAutoCashout" type="number" min="1.1" step="0.1" value="2.00" inputmode="decimal" aria-label="Автовывод">
-                            <span class="rocket-auto-x">x</span>
-                            <label class="rocket-toggle" aria-label="Включить автовывод">
-                                <input type="checkbox" id="rocketAutoToggle">
-                                <span class="rocket-toggle-track"><i></i></span>
-                            </label>
-                        </div>
-                    </div>
-                </div>
+                <button class="rocket-action-btn" id="rocketActionBtn" type="button">Сделать ставку</button>
 
                 <div class="rocket-participants-stats">
-                    <span>Игроков <b id="rocketPartsCount">0</b> · банк <b id="rocketPartsBank">0</b> ⭐</span>
+                    <span>Игроков <b id="rocketPartsCount">0</b> · банк <b id="rocketPartsBank">0</b> <img class="inline-star" src="goldstar.webp" alt="⭐"></span>
                 </div>
                 <div class="rocket-participants-list" id="rocketParticipants"></div>
+            </div>
+
+            <div class="rk-sheet-backdrop" id="rkSheetBackdrop"></div>
+            <div class="rk-sheet" id="rkSheet" role="dialog" aria-label="Ставка в Ракетке">
+                <div class="rk-grab" id="rkGrab"></div>
+                <h3>Ставка в Ракетке</h3>
+                <div class="rk-seg">
+                    <button type="button" class="on" id="rkTabBalance">Балансом</button>
+                    <button type="button" id="rkTabGift">Подарком</button>
+                </div>
+                <div class="rk-label">Сумма, <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+                <div class="rk-input-wrap">
+                    <input id="rocketBetInput" type="number" min="10" max="150" step="1" value="10" inputmode="numeric" aria-label="Сумма ставки">
+                </div>
+                <div class="rk-chips" id="rocketBetChipRow">
+                    <button type="button" class="rocket-bet-chip" data-rocket-bet="10">10 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                    <button type="button" class="rocket-bet-chip" data-rocket-bet="25">25 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                    <button type="button" class="rocket-bet-chip" data-rocket-bet="50">50 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                    <button type="button" class="rocket-bet-chip" data-rocket-bet="100">100 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                    <button type="button" class="rocket-bet-chip rk-all" id="rocketMaxBtn">Всё</button>
+                </div>
+                <div class="rk-auto">
+                    <label class="rocket-toggle" aria-label="Включить автовывод">
+                        <input type="checkbox" id="rocketAutoToggle">
+                        <span class="rocket-toggle-track"><i></i></span>
+                    </label>
+                    <div class="rk-auto-txt">
+                        <b>Автовывод</b>
+                        <span>Заберёт само на этом множителе</span>
+                    </div>
+                    <input id="rocketAutoCashout" type="number" min="1.1" step="0.1" value="2.00" inputmode="decimal" aria-label="Автовывод">
+                </div>
+                <button class="rk-place-btn" id="rkPlaceBtn" type="button">Поставить 10 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
             </div>
         </section>
 
@@ -9718,17 +9801,11 @@ function setRocketGrowthFrom(data) {
 function renderRocketHistory() {
     const el = document.getElementById('rocketHistoryStrip');
     if (!el) return;
-    const values = rocketHistoryValues.slice(0, 9);
-    const parts = [];
-    parts.push(rocketFlying
-        ? `<span class="rocket-hist-chip tier-high">${rocketMultiplier.toFixed(2)}x</span>`
-        : '<span class="rocket-hist-chip tier-low">▸</span>');
-    values.forEach(v => {
+    el.innerHTML = rocketHistoryValues.slice(0, 12).map(v => {
         const num = Number(v) || 1;
-        const tier = num >= 2.00 ? 'tier-high' : 'tier-low';
-        parts.push(`<span class="rocket-hist-chip ${tier}">${num.toFixed(2)}x</span>`);
-    });
-    el.innerHTML = parts.join('');
+        const tier = num >= 10 ? 'tier-high' : (num >= 2 ? 'tier-mid' : 'tier-low');
+        return `<span class="rocket-hist-chip ${tier}">${num.toFixed(2).replace('.', ',')}×</span>`;
+    }).join('');
 }
 
 function addRocketCrashToHistory(value) {
@@ -9795,9 +9872,10 @@ function syncRocketBetUI(forceValue) {
         rocketActionBtn.innerHTML = `<img class="inline-star" src="goldstar.webp" alt="⭐"> Ставка принята (${formatStars(activeBetAmount)} ⭐)`;
         rocketActionBtn.disabled = true;
     } else {
-        rocketActionBtn.innerHTML = `<img class="inline-star" src="goldstar.webp" alt="⭐"> Сделать ставку`;
+        rocketActionBtn.textContent = 'Сделать ставку';
     }
 
+    try { if (typeof rkSyncSheet === 'function') rkSyncSheet(); } catch (e) {}
     // Participants stats bar
     const partsCountEl = document.getElementById('rocketPartsCount');
     const partsBankEl = document.getElementById('rocketPartsBank');
@@ -9873,11 +9951,9 @@ function renderRocketParticipants() {
         <span class="rocket-part-ava">${escapeHtml(r.initial)}</span>
         <span class="rocket-part-info">
             <span class="rocket-part-name">${escapeHtml(r.name)}</span>
-            <span class="rocket-part-sub">${escapeHtml(r.sub)}</span>
+            <span class="rocket-part-amt">${escapeHtml(r.amount)} <img class="inline-star" src="goldstar.webp" alt="⭐"></span>
         </span>
-        <span class="rocket-part-right">
-            ${r.amountWin ? `<span class="rocket-part-win-badge">x${r.mult ? r.mult.toFixed(2) : '—'} <b>+${escapeHtml(r.amount)}</b> ⭐</span>` : `<span class="rocket-part-amount">${escapeHtml(r.amount)} <img class="inline-star" src="goldstar.webp" alt="⭐"></span>`}
-        </span>
+        ${r.amountWin ? `<span class="rocket-part-right"><span class="rocket-part-win-badge">x${r.mult ? r.mult.toFixed(2) : '—'} <b>+${escapeHtml(r.amount)}</b> ⭐</span></span>` : ''}
     </div>`).join('');
 }
 
@@ -9907,6 +9983,7 @@ function resizeRocketCanvas() {
             speed: 0.6 + Math.random() * 1.4
         });
     }
+    if (typeof rkInitScene === 'function') rkInitScene(w, h);
 }
 
 function drawRocketTree(ctx, x, baseY, size, color) {
@@ -9923,23 +10000,309 @@ function drawRocketTree(ctx, x, baseY, size, color) {
     ctx.fill();
 }
 
-function drawRocketPlane(ctx, x, y, angle) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    ctx.shadowColor = 'rgba(139, 92, 246, 0.85)';
-    ctx.shadowBlur = 22;
-    let drawW = 126;
-    let drawH = drawW;
-    if (planeImg.complete && planeImg.naturalWidth > 0) {
-        drawW = 126;
-        drawH = drawW * (planeImg.naturalHeight / planeImg.naturalWidth);
-        ctx.drawImage(planeImg, -drawW / 2, -drawH / 2, drawW, drawH);
+/* ===== RUBUP-стиль: облака, физика и векторная ракета ===== */
+const RK = { w: 390, h: 280, layers: [], wind: [], off: [0, 0], smoke: [], phys: null, prevPhase: '', smokeAcc: 0, lastNow: 0, lift: 0 };
+function rkClamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function rkSmooth(v) { v = rkClamp(v, 0, 1); return v * v * (3 - 2 * v); }
+
+function rkInitScene(w, h) {
+    RK.w = w; RK.h = h;
+    const mk = (base, rmin, rmax, col, rim, speed, seed) => {
+        const P = w * 1.35 + 160;
+        let x = 0, sd = seed * 977;
+        const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+        const bumps = [];
+        while (x < P) {
+            const r = rmin + rnd() * (rmax - rmin);
+            bumps.push({ x, r, dy: (rnd() - 0.5) * 10 });
+            x += r * (0.9 + rnd() * 0.7);
+        }
+        return { base, col, rim, speed, P, bumps };
+    };
+    RK.layers = [
+        mk(0.80, 28, 52, '#10142b', 'rgba(130,140,220,0.10)', 10, 3),
+        mk(0.90, 34, 64, '#171b38', 'rgba(150,160,235,0.16)', 22, 7)
+    ];
+    RK.wind = [];
+    for (let i = 0; i < 16; i++) RK.wind.push({ x: Math.random() * w, y: Math.random() * h, len: 30 + Math.random() * 60, sp: 0.8 + Math.random() * 1.2, a: 0.05 + Math.random() * 0.1 });
+}
+
+function rkDrawBackdrop(ctx, w, h, t, now) {
+    const dt = RK.lastNow ? Math.min(0.05, Math.max(0.001, (now - RK.lastNow) / 1000)) : 0.016;
+    RK.lastNow = now;
+    const flying = rocketPhase === 'flying';
+    const mult = Math.max(1, rocketMultiplier || 1);
+    if (!RK.layers.length) rkInitScene(w, h);
+
+    ctx.clearRect(0, 0, w, h);
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#05071a'); g.addColorStop(1, '#0a0d26');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    const neb = ctx.createRadialGradient(w * 0.75, h * 0.3, 0, w * 0.75, h * 0.3, w * 0.6);
+    neb.addColorStop(0, 'rgba(98,92,255,0.10)'); neb.addColorStop(1, 'rgba(98,92,255,0)');
+    ctx.fillStyle = neb; ctx.fillRect(0, 0, w, h);
+
+    // звёзды: на старте почти неподвижны, в полёте уплывают вниз-влево
+    const drift = flying ? (18 + Math.min(70, mult * 7)) * dt : 0;
+    for (const st of rocketStars) {
+        if (drift) {
+            st.x -= drift * 0.6 * st.r; st.y += drift * 0.32 * st.r;
+            if (st.x < -4) st.x = w + 4;
+            if (st.y > h * 0.8) st.y = -4;
+        }
+        const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * st.speed + st.phase));
+        ctx.globalAlpha = tw * 0.8;
+        ctx.fillStyle = '#aeb4d6';
+        ctx.beginPath(); ctx.arc(st.x, st.y, Math.min(2.2, st.r + 0.3), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // полосы ветра — только в полёте
+    if (flying) {
+        const wsp = (60 + mult * 18) * dt;
+        ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = 1.2;
+        for (const l of RK.wind) {
+            l.x -= wsp * l.sp; l.y += wsp * l.sp * 0.5;
+            if (l.x < -l.len) l.x = w + l.len;
+            if (l.y > h + l.len) l.y = -l.len;
+            ctx.strokeStyle = 'rgba(190,196,255,' + l.a + ')';
+            ctx.beginPath(); ctx.moveTo(l.x, l.y); ctx.lineTo(l.x + l.len * 0.35, l.y + l.len * 0.18); ctx.stroke();
+        }
+        ctx.restore();
+    }
+
+    // тёмные облака у низа; когда ракета взлетает, они уходят вниз
+    const sink = rkClamp(RK.lift, 0, 1);
+    const spMul = flying ? 3 + mult * 0.7 : 1;
+    RK.layers.forEach((L, i) => {
+        RK.off[i] += L.speed * spMul * dt;
+        const yBase = L.base * h + sink * (i ? 1 : 0.8) * h * 0.38;
+        if (yBase > h + 70) return;
+        const pos = L.bumps.map(b => ({ x: (((b.x - RK.off[i]) % L.P) + L.P) % L.P - 80, r: b.r, dy: b.dy }));
+        ctx.fillStyle = L.rim;
+        for (const b of pos) { ctx.beginPath(); ctx.arc(b.x, yBase + b.dy - 2, b.r, 0, Math.PI * 2); ctx.fill(); }
+        ctx.fillStyle = L.col;
+        for (const b of pos) { ctx.beginPath(); ctx.arc(b.x, yBase + b.dy, b.r, 0, Math.PI * 2); ctx.fill(); }
+        ctx.fillRect(0, yBase, w, h - yBase + 2);
+    });
+}
+
+function rkStepPhysics(dt, now, w, h) {
+    const sc = rkClamp(w / 390, 0.8, 1.3);
+    const P = RK.phys || (RK.phys = { x: 0, y: 0, vx: 0, vy: 0, ang: -0.1, av: 0, thr: 0.25, shake: 0, init: false, arrive: 0 });
+    const rest = { x: w * 0.27, y: h * 0.575 };
+    const cruise = { x: w * 0.60, y: h * 0.52 };
+    const phase = rocketPhase;
+    const flying = rocketFlying && phase === 'flying';
+    const sec = flying && rocketStartedAt ? Math.max(0, ((Date.now() + rocketServerOffset) - rocketStartedAt) / 1000) : 0;
+
+    if (!P.init) {
+        P.init = true;
+        if (flying && sec > 2.5) { P.x = cruise.x; P.y = cruise.y; } else { P.x = rest.x; P.y = rest.y; }
+    }
+    if (RK.prevPhase !== phase) {
+        // новый раунд: ракета подлетает слева и тормозит на площадке
+        if (phase === 'waiting' && RK.prevPhase && RK.prevPhase !== 'waiting') {
+            P.x = -70 * sc; P.y = rest.y - 18 * sc; P.vx = w * 0.9; P.vy = 0; P.ang = -0.1; P.av = 0; P.arrive = 1;
+        }
+        RK.prevPhase = phase;
+    }
+    if (phase !== 'flying' && phase !== 'waiting') return;
+
+    let tx, ty, kp, kd, thrT, shakeT;
+    if (flying) {
+        const ramp = rkSmooth((sec - 0.30) / 1.7);                // 0.3 с вибрации на старте, потом разгон
+        const wx = Math.sin(sec * 0.9) * w * 0.06 + Math.sin(sec * 2.1) * w * 0.015;
+        const wy = Math.cos(sec * 1.25) * h * 0.05 + Math.sin(sec * 2.6) * h * 0.012;
+        tx = rest.x + (cruise.x + wx - rest.x) * ramp;
+        ty = rest.y + (cruise.y + wy - rest.y) * ramp;
+        kp = 7; kd = 3.2;
+        thrT = 0.55 + 0.45 * rkSmooth((sec - 0.1) / 1.2);
+        shakeT = sec < 0.9 ? 0.5 + sec * 1.6 : 0.35 + rkClamp(((rocketMultiplier || 1) - 1) / 10, 0, 1) * 0.9;
     } else {
-        drawRocketPlaneVector(ctx, 0, 0, 0);
+        tx = rest.x; ty = rest.y + Math.sin(now / 1000 * 2.1) * 3 * sc;
+        if (P.arrive && Math.abs(P.x - rest.x) < 6 && Math.abs(P.vx) < 40) P.arrive = 0;
+        kp = P.arrive ? 16 : 12; kd = 7;
+        thrT = P.arrive ? 0.8 : 0.28;
+        shakeT = 0.12;
+    }
+
+    // пружина-демпфер по позиции (даёт перелёт и покачивание)
+    const ax = kp * (tx - P.x) - kd * P.vx;
+    const ay = kp * (ty - P.y) - kd * P.vy;
+    P.vx += ax * dt; P.vy += ay * dt;
+    P.x += P.vx * dt; P.y += P.vy * dt;
+
+    // нос по вектору скорости + наклон от ускорения; угловая пружина с инерцией
+    const spd = Math.hypot(P.vx, P.vy);
+    const base = flying ? -0.42 : -0.10;
+    const head = Math.atan2(P.vy, Math.max(P.vx, 30));
+    const wgt = Math.min(1, spd / 160);
+    let angT = base * (1 - wgt) + rkClamp(head, -1.0, 0.55) * wgt + rkClamp(ay * 0.0006, -0.25, 0.25);
+    const aA = 38 * (angT - P.ang) - 7.5 * P.av;
+    P.av += aA * dt; P.ang += P.av * dt;
+
+    P.thr += (thrT - P.thr) * Math.min(1, dt * 5);
+    P.shake += (shakeT - P.shake) * Math.min(1, dt * 6);
+    RK.lift = rkClamp((rest.y - P.y) / Math.max(1, rest.y - cruise.y), 0, 1.2);
+    rocketPlanePos = { x: P.x, y: P.y, angle: P.ang };
+
+    // дым и огонь из сопла
+    RK.smokeAcc += dt;
+    const rate = 0.016 + (1 - P.thr) * 0.03;
+    while (RK.smokeAcc >= rate) {
+        RK.smokeAcc -= rate;
+        const ca = Math.cos(P.ang), sa = Math.sin(P.ang);
+        const lx = -46 * sc, ly = (Math.random() - 0.5) * 5;
+        const dir = P.ang + Math.PI + (Math.random() - 0.5) * 0.5;
+        const sp = 50 + P.thr * 140 + Math.random() * 40;
+        RK.smoke.push({
+            x: P.x + lx * ca - ly * sa, y: P.y + lx * sa + ly * ca,
+            vx: Math.cos(dir) * sp + P.vx * 0.35, vy: Math.sin(dir) * sp + P.vy * 0.35,
+            r: (5 + Math.random() * 4) * sc, grow: 14 + Math.random() * 10,
+            life: 1, decay: 0.9 + Math.random() * 0.5, warm: Math.random() < 0.45
+        });
+    }
+    // облако пыли у площадки при старте
+    if (flying && sec < 1.3 && Math.random() < dt * 40) {
+        const dirx = Math.random() < 0.5 ? -1 : 1;
+        RK.smoke.push({ x: rest.x + (Math.random() - 0.5) * 50 * sc, y: rest.y + 30 * sc, vx: dirx * (60 + Math.random() * 100), vy: -10 - Math.random() * 20, r: (9 + Math.random() * 5) * sc, grow: 18, life: 1, decay: 0.7, warm: false });
+    }
+    if (RK.smoke.length > 150) RK.smoke.splice(0, RK.smoke.length - 150);
+}
+
+function rkDrawSmoke(ctx, dt) {
+    for (let i = RK.smoke.length - 1; i >= 0; i--) {
+        const p = RK.smoke[i];
+        p.life -= p.decay * dt;
+        if (p.life <= 0) { RK.smoke.splice(i, 1); continue; }
+        const dr = Math.exp(-1.7 * dt);
+        p.vx *= dr; p.vy = p.vy * dr - 14 * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.grow * dt;
+    }
+    ctx.save();
+    for (const p of RK.smoke) {
+        if (p.warm && p.life > 0.55) continue;
+        ctx.fillStyle = 'rgba(170,175,225,' + (Math.max(0, p.life) * 0.30).toFixed(3) + ')';
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    for (const p of RK.smoke) {
+        if (!(p.warm && p.life > 0.55)) continue;
+        const a = ((p.life - 0.55) / 0.45) * 0.55;
+        ctx.fillStyle = 'rgba(255,' + Math.round(120 + 110 * (p.life - 0.55) / 0.45) + ',60,' + a.toFixed(3) + ')';
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.7, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
 }
+
+function rkDrawRocketLive(ctx, now) {
+    const P = RK.phys;
+    if (!P || !P.init) return;
+    const sx = (Math.sin(now * 0.093) + Math.sin(now * 0.171) * 0.5) * P.shake * 1.5;
+    const sy = (Math.cos(now * 0.117) + Math.cos(now * 0.203) * 0.5) * P.shake * 1.3;
+    const jit = Math.sin(now * 0.071) * P.shake * 0.012;
+    drawRocketPlane(ctx, P.x + sx, P.y + sy, P.ang + jit, { flame: true, thr: P.thr, t: now / 1000 });
+}
+
+function drawRocketPlane(ctx, x, y, angle, opt) {
+    opt = opt || {};
+    const sc = rkClamp((RK.w || 390) / 390, 0.8, 1.3);
+    const thr = opt.flame ? (opt.thr || 0) : 0;
+    const t = opt.t || performance.now() / 1000;
+    const OUT = '#151833';
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(sc, sc);
+    ctx.lineJoin = 'round';
+
+    if (opt.flame) {
+        const fl = 0.85 + 0.15 * Math.sin(t * 37) + 0.08 * Math.sin(t * 61);
+        const L = (16 + 58 * thr) * fl;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const flame = (len, wid, c0, c1) => {
+            const g = ctx.createLinearGradient(-42, 0, -42 - len, 0);
+            g.addColorStop(0, c0); g.addColorStop(1, c1);
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.moveTo(-42, -wid);
+            ctx.quadraticCurveTo(-42 - len * 0.55, -wid * 0.9, -42 - len, 0);
+            ctx.quadraticCurveTo(-42 - len * 0.55, wid * 0.9, -42, wid);
+            ctx.closePath(); ctx.fill();
+        };
+        flame(L, 10, 'rgba(255,150,40,0.9)', 'rgba(255,80,20,0)');
+        flame(L * 0.72, 7, 'rgba(255,215,90,0.95)', 'rgba(255,160,40,0)');
+        flame(L * 0.42, 4, 'rgba(255,255,230,1)', 'rgba(255,240,180,0)');
+        ctx.restore();
+    }
+
+    ctx.shadowColor = 'rgba(124,92,240,0.55)';
+    ctx.shadowBlur = 16;
+
+    // стабилизаторы (белые с пятнами)
+    const fin = (sgn, shade) => {
+        ctx.fillStyle = shade;
+        ctx.strokeStyle = OUT; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(-6, sgn * 11); ctx.lineTo(-30, sgn * 33); ctx.lineTo(-45, sgn * 33); ctx.lineTo(-38, sgn * 9);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = OUT;
+        ctx.beginPath(); ctx.ellipse(-31, sgn * 24, 4.5, 3, 0.3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(-20, sgn * 17, 3, 2.2, -0.2, 0, Math.PI * 2); ctx.fill();
+    };
+    fin(-1, '#c9cfee');
+    fin(1, '#f4f6ff');
+
+    // сопло
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#3a3f66'; ctx.strokeStyle = OUT; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.rect(-48, -7, 8, 14); ctx.fill(); ctx.stroke();
+
+    // корпус
+    const body = () => {
+        ctx.beginPath();
+        ctx.moveTo(-42, -12);
+        ctx.lineTo(10, -15);
+        ctx.quadraticCurveTo(38, -14, 58, 0);
+        ctx.quadraticCurveTo(38, 14, 10, 15);
+        ctx.lineTo(-42, 12);
+        ctx.closePath();
+    };
+    ctx.shadowColor = 'rgba(124,92,240,0.55)'; ctx.shadowBlur = 14;
+    const bg = ctx.createLinearGradient(0, -15, 0, 15);
+    bg.addColorStop(0, '#ffe9a0'); bg.addColorStop(0.45, '#f2c14a'); bg.addColorStop(0.78, '#d19a2a'); bg.addColorStop(1, '#a8731a');
+    ctx.fillStyle = bg; body(); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.save(); body(); ctx.clip();
+    const ng = ctx.createLinearGradient(0, -15, 0, 15);
+    ng.addColorStop(0, '#ffffff'); ng.addColorStop(1, '#c7cdf0');
+    ctx.fillStyle = ng; ctx.fillRect(38, -20, 30, 40);               // белый носовой конус
+    ctx.strokeStyle = OUT; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(38, -16); ctx.lineTo(38, 16); ctx.stroke();
+    ctx.setLineDash([3, 3]); ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(-34, -8); ctx.lineTo(30, -9); ctx.stroke();    // «строчка» на корпусе
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(21,24,51,0.22)'; ctx.fillRect(-30, -20, 7, 40);       // тёмный пояс
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.beginPath(); ctx.ellipse(0, -9, 26, 2.4, -0.03, 0, Math.PI * 2); ctx.fill(); // блик
+    ctx.restore();
+    ctx.strokeStyle = OUT; ctx.lineWidth = 2.8; body(); ctx.stroke();
+
+    // иллюминатор
+    ctx.fillStyle = OUT; ctx.beginPath(); ctx.arc(14, -1, 9.8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e9b43c'; ctx.beginPath(); ctx.arc(14, -1, 8.4, 0, Math.PI * 2); ctx.fill();
+    const gl = ctx.createRadialGradient(12, -3, 1, 14, -1, 6.4);
+    gl.addColorStop(0, '#d4f6ff'); gl.addColorStop(0.55, '#3ea6ff'); gl.addColorStop(1, '#1b3a8a');
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(14, -1, 6.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(14, -1, 3.8, Math.PI * 1.05, Math.PI * 1.45); ctx.stroke();
+
+    ctx.restore();
+}
+
 
 function rocketSmooth01(v) {
     v = Math.max(0, Math.min(1, v));
@@ -10229,158 +10592,16 @@ function drawRocketScene(now) {
     const w = rocketCanvasW || 1, h = rocketCanvasH || 1;
     const t = now / 1000;
 
-    // Фон из изображения zadniyfon.webp с cover-масштабированием (используем предзагруженный rocketBgImg)
-    if (rocketBgImg.complete && rocketBgImg.naturalWidth > 0) {
-        const scale = Math.max(w / rocketBgImg.naturalWidth, h / rocketBgImg.naturalHeight);
-        const drawW = rocketBgImg.naturalWidth * scale;
-        const drawH = rocketBgImg.naturalHeight * scale;
-        const dx = (w - drawW) / 2;
-        const dy = (h - drawH) / 2;
-        ctx.drawImage(rocketBgImg, dx, dy, drawW, drawH);
-    } else {
-        // Фолбэк: градиент ночного космоса (сине-фиолетовый)
-        const sky = ctx.createLinearGradient(0, 0, 0, h);
-        sky.addColorStop(0, '#0B0930');
-        sky.addColorStop(0.5, '#1A1050');
-        sky.addColorStop(1, '#2A176B');
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, w, h);
-    }
-
-    // Мягкие северные сияния (фиолетово-голубые)
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    for (let band = 0; band < 3; band++) {
-        const yBase = h * (0.16 + band * 0.075);
-        const grad = ctx.createLinearGradient(0, yBase - h * 0.2, 0, yBase + h * 0.2);
-        grad.addColorStop(0, 'rgba(139, 92, 246, 0)');
-        grad.addColorStop(0.42, band === 1
-            ? `rgba(56, 189, 248, ${0.11 - band * 0.02})`
-            : `rgba(139, 92, 246, ${0.16 - band * 0.025})`);
-        grad.addColorStop(0.65, band === 2
-            ? `rgba(236, 72, 153, ${0.08 - band * 0.012})`
-            : `rgba(167, 139, 250, ${0.1 - band * 0.018})`);
-        grad.addColorStop(1, 'rgba(139, 92, 246, 0)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.moveTo(-10, h);
-        for (let x = -10; x <= w + 12; x += 18) {
-            const wave = Math.sin(x * 0.017 + t * 0.55 + band * 1.4) * (10 + band * 4)
-                + Math.sin(x * 0.007 - t * 0.28 + band) * 14;
-            ctx.lineTo(x, yBase + wave);
-        }
-        ctx.lineTo(w + 10, h);
-        ctx.closePath();
-        ctx.fill();
-    }
-    ctx.restore();
-
-    // Звёзды
-    for (const s of rocketStars) {
-        const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
-        ctx.globalAlpha = tw * 0.85;
-        ctx.fillStyle = s.r > 1.1 ? '#c4b5fd' : '#ffffff';
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    // Облака и линии ветра в фазе flying (движутся по диагонали вниз-влево, навстречу ракете).
-    if (rocketPhase === 'flying') {
-        const mult = Math.max(1, rocketMultiplier || 1);
-        if (!rocketCloudWindInit) {
-            rocketCloudWindInit = true;
-            for (let i = 0; i < 12; i++) {
-                rocketClouds.push({
-                    x: Math.random() * w,
-                    y: Math.random() * h,
-                    r: 40 + Math.random() * 60,
-                    speed: 0.8 + Math.random() * 1.2,
-                    alpha: 0.15 + Math.random() * 0.25
-                });
-            }
-            for (let i = 0; i < 20; i++) {
-                rocketWindLines.push({
-                    x: Math.random() * w,
-                    y: Math.random() * h,
-                    len: 40 + Math.random() * 80,
-                    speed: 1.2 + Math.random() * 1.6,
-                    alpha: 0.08 + Math.random() * 0.12
-                });
-            }
-        }
-        const cloudSpeed = 0.6 * mult;
-        const windSpeed = 1.0 * mult;
-        for (const c of rocketClouds) {
-            c.x -= cloudSpeed * c.speed;
-            c.y += cloudSpeed * c.speed * 0.5;
-            if (c.x < -c.r) c.x = w + c.r;
-            if (c.y > h + c.r) c.y = -c.r;
-        }
-        for (const l of rocketWindLines) {
-            l.x -= windSpeed * l.speed;
-            l.y += windSpeed * l.speed * 0.5;
-            if (l.x < -l.len) l.x = w + l.len;
-            if (l.y > h + l.len) l.y = -l.len;
-        }
-
-        // Рисуем полупрозрачные облака.
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        for (const c of rocketClouds) {
-            const grad = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.r);
-            grad.addColorStop(0, `rgba(235, 230, 255, ${c.alpha * 0.6})`);
-            grad.addColorStop(0.5, `rgba(190, 200, 240, ${c.alpha * 0.3})`);
-            grad.addColorStop(1, 'rgba(160, 170, 210, 0)');
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-            ctx.fill();
-        }
-        ctx.restore();
-
-        // Рисуем белые линии ветра.
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        for (const l of rocketWindLines) {
-            ctx.strokeStyle = `rgba(255, 255, 255, ${l.alpha})`;
-            ctx.lineWidth = 1.2;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(l.x, l.y);
-            ctx.lineTo(l.x + l.len * 0.35, l.y + l.len * 0.5);
-            ctx.stroke();
-        }
-        ctx.restore();
-    } else {
-        rocketCloudWindInit = false;
-        rocketClouds = [];
-        rocketWindLines = [];
-    }
+    rkDrawBackdrop(ctx, w, h, t, now);
 
     const frameDt = rocketLastSceneTime
         ? Math.min(0.05, Math.max(0.001, (now - rocketLastSceneTime) / 1000))
         : 0.016;
     rocketLastSceneTime = now;
 
-    const active = rocketFlying;
-    const seconds = rocketStartedAt ? Math.max(0, ((Date.now() + rocketServerOffset) - rocketStartedAt) / 1000) : 0;
-    const progress = active ? Math.max(0, Math.min(1, 1 - 1 / (1 + seconds * 0.14))) : 0;
-    const pose = rocketFlightPose(progress, active ? seconds : t, w, h);
-    const endX = pose.x;
-    let endY = pose.y;
-    const angle = pose.angle;
-    if (!active && rocketPhase === 'waiting') {
-        endY += Math.sin(t * 2.4) * 2.2;
-    }
-
-    if (rocketPhase === 'flying' || rocketPhase === 'waiting') {
-        rocketPlanePos = { x: endX, y: endY, angle };
-    }
-
-    // Звёздный выхлоп: звёзды вылетают из хвоста и падают вниз.
-    drawRocketExhaustStars(ctx, frameDt, rocketPlanePos, active && rocketPhase === 'flying');
+    rkStepPhysics(frameDt, now, w, h);
+    rkDrawSmoke(ctx, frameDt);
+    drawRocketExhaustStars(ctx, frameDt, rocketPlanePos, false);
 
     if (rocketPhase === 'crashed' && rocketCrashFx.active) {
         const fx = rocketCrashFx;
@@ -10505,7 +10726,7 @@ function drawRocketScene(now) {
             fx.active = false;
         }
     } else if (rocketPhase === 'flying' || rocketPhase === 'waiting') {
-        drawRocketPlane(ctx, endX, endY, angle);
+        rkDrawRocketLive(ctx, now);
     }
 }
 
@@ -10564,6 +10785,9 @@ function rocketCountdownTick() {
     rocketCountdownTarget = seconds;
 
     if (wrapEl) wrapEl.classList.remove('hidden');
+    if (!window.__rkCdMax || left > window.__rkCdMax) window.__rkCdMax = Math.max(1000, left);
+    const rkArc = document.getElementById('rocketRingArc');
+    if (rkArc) rkArc.style.strokeDashoffset = String(289.03 * (1 - Math.max(0, Math.min(1, left / window.__rkCdMax))));
 
     // Плавная смена цифры
     if (rocketCountdownCurrent !== rocketCountdownTarget) {
@@ -10585,6 +10809,7 @@ function startRocketCountdown() {
     rocketCountdownRaf = requestAnimationFrame(rocketCountdownTick);
 }
 function stopRocketCountdown() {
+    window.__rkCdMax = 0;
     cancelAnimationFrame(rocketCountdownRaf);
     rocketCountdownRaf = 0;
     const el = document.getElementById('rocketCountdownWrap');
@@ -10955,6 +11180,68 @@ rocketAutoInput?.addEventListener('input', () => {
 rocketActionBtn?.addEventListener('click', () => {
     if (rocketPhase === 'flying' && rocketBetActive && !rocketCashedOut) cashoutRocket(false);
     else if (rocketPhase === 'waiting' && !rocketBetActive && !rocketStarting && !rocketCashing) startRocketRound();
+});
+
+
+/* ===== Шторка «Ставка в Ракетке» ===== */
+const rkSheetEl = document.getElementById('rkSheet');
+const rkBackdropEl = document.getElementById('rkSheetBackdrop');
+function rkPositionSheet() {
+    const nav = document.querySelector('.cr-bottom-nav');
+    let bottom = 0;
+    if (nav) { const r = nav.getBoundingClientRect(); if (r.height > 0) bottom = Math.max(0, window.innerHeight - r.top); }
+    if (rkSheetEl) rkSheetEl.style.bottom = bottom + 'px';
+    if (rkBackdropEl) rkBackdropEl.style.bottom = bottom + 'px';
+}
+function rkOpenSheet() {
+    if (!rkSheetEl) return;
+    rkPositionSheet();
+    syncRocketBetUI(true);
+    rkSheetEl.classList.add('open');
+    rkBackdropEl && rkBackdropEl.classList.add('open');
+    try { window.Telegram?.WebApp?.HapticFeedback?.impactOccurred?.('light'); } catch (e) {}
+}
+function rkCloseSheet() {
+    rkSheetEl && rkSheetEl.classList.remove('open');
+    rkBackdropEl && rkBackdropEl.classList.remove('open');
+}
+function rkSyncSheet() {
+    const btn = document.getElementById('rkPlaceBtn');
+    if (!btn) return;
+    const amt = Math.max(10, Math.floor(Number(rocketBetInput && rocketBetInput.value) || rocketBetAmount || 10));
+    btn.innerHTML = `Поставить ${amt} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
+    const blocked = rocketBetActive || rocketStarting || rocketCashing || rocketPhase !== 'waiting';
+    btn.disabled = blocked;
+    if (blocked) rkCloseSheet();
+    document.querySelectorAll('#rkSheet .rocket-bet-chip[data-rocket-bet]').forEach(b => b.classList.toggle('on', Number(b.dataset.rocketBet) === amt));
+}
+// кнопка на экране: до старта открывает шторку, в полёте остаётся «Забрать»
+rocketViewEl?.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('#rocketActionBtn');
+    if (!b) return;
+    if (rocketPhase === 'waiting' && !rocketBetActive && !rocketStarting && !rocketCashing && !b.disabled) {
+        e.stopImmediatePropagation(); e.stopPropagation();
+        rkOpenSheet();
+    }
+}, true);
+rkBackdropEl?.addEventListener('click', rkCloseSheet);
+document.getElementById('rkGrab')?.addEventListener('click', rkCloseSheet);
+(function () {
+    const grab = document.getElementById('rkGrab');
+    let y0 = null;
+    grab?.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
+    grab?.addEventListener('touchmove', e => { if (y0 !== null && e.touches[0].clientY - y0 > 50) { y0 = null; rkCloseSheet(); } }, { passive: true });
+})();
+document.getElementById('rkTabGift')?.addEventListener('click', () => { showAppToast('Ставка подарком скоро появится'); });
+document.getElementById('rkPlaceBtn')?.addEventListener('click', () => {
+    rkCloseSheet();
+    startRocketRound();
+});
+rocketBetInput?.addEventListener('input', rkSyncSheet);
+document.querySelectorAll('#rkSheet .rocket-bet-chip').forEach(b => b.addEventListener('click', () => setTimeout(rkSyncSheet, 0)));
+window.addEventListener('resize', rkPositionSheet);
+document.getElementById('rocketHelpBtn')?.addEventListener('click', () => {
+    showAppToast('Сделайте ставку до старта и нажмите «Забрать» до краша. Автовывод заберёт выигрыш сам.');
 });
 
 /* ============================================================
