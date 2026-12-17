@@ -10150,7 +10150,7 @@ function rkStepPhysics(dt, now, w, h) {
     // дым и огонь из сопла
     RK.smokeAcc += dt;
     const rate = 0.016 + (1 - P.thr) * 0.03;
-    while (RK.smokeAcc >= rate) {
+    while (false && RK.smokeAcc >= rate) {
         RK.smokeAcc -= rate;
         const ca = Math.cos(P.ang), sa = Math.sin(P.ang);
         const lx = -46 * sc, ly = (Math.random() - 0.5) * 5;
@@ -10164,7 +10164,7 @@ function rkStepPhysics(dt, now, w, h) {
         });
     }
     // облако пыли у площадки при старте
-    if (flying && sec < 1.3 && Math.random() < dt * 40) {
+    if (false && flying && sec < 1.3 && Math.random() < dt * 40) {
         const dirx = Math.random() < 0.5 ? -1 : 1;
         RK.smoke.push({ x: rest.x + (Math.random() - 0.5) * 50 * sc, y: rest.y + 30 * sc, vx: dirx * (60 + Math.random() * 100), vy: -10 - Math.random() * 20, r: (9 + Math.random() * 5) * sc, grow: 18, life: 1, decay: 0.7, warm: false });
     }
@@ -10199,15 +10199,28 @@ function rkDrawSmoke(ctx, dt) {
 function rkDrawRocketLive(ctx, now) {
     const P = RK.phys;
     if (!P || !P.init) return;
+    const bob = Math.sin(now * 0.0031) * 4;
     const sx = (Math.sin(now * 0.093) + Math.sin(now * 0.171) * 0.5) * P.shake * 1.5;
     const sy = (Math.cos(now * 0.117) + Math.cos(now * 0.203) * 0.5) * P.shake * 1.3;
-    const jit = Math.sin(now * 0.071) * P.shake * 0.012;
-    drawRocketPlane(ctx, P.x + sx, P.y + sy, P.ang + jit, { flame: true, thr: P.thr, t: now / 1000 });
+    const fl = rocketPhase === 'flying';
+    const jit = Math.sin(now * 0.071) * P.shake * 0.012 + Math.sin(now * 0.0042) * (fl ? 0.17 : 0.06) + Math.sin(now * 0.0097) * (fl ? 0.05 : 0.0);
+    drawRocketPlane(ctx, P.x + sx, P.y + sy + bob, P.ang + jit, { flame: false, thr: P.thr, t: now / 1000 });
 }
 
+const rocketImg = new Image();
+rocketImg.src = 'rocket.webp';
+rocketImg.onerror = () => { if (!rocketImg.dataset.png) { rocketImg.dataset.png = '1'; rocketImg.src = 'rocket.png'; } };
 function drawRocketPlane(ctx, x, y, angle, opt) {
     opt = opt || {};
     const sc = rkClamp((RK.w || 390) / 390, 0.8, 1.3);
+    if (rocketImg.complete && rocketImg.naturalWidth > 0) {
+        const dw = 130 * sc, dh = dw * rocketImg.naturalHeight / rocketImg.naturalWidth;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+        ctx.shadowColor = 'rgba(124,92,240,0.55)'; ctx.shadowBlur = 16;
+        ctx.drawImage(rocketImg, -dw / 2, -dh / 2, dw, dh);
+        ctx.restore();
+        return;
+    }
     const thr = opt.flame ? (opt.thr || 0) : 0;
     const t = opt.t || performance.now() / 1000;
     const OUT = '#151833';
@@ -10601,7 +10614,7 @@ function drawRocketScene(now) {
 
     rkStepPhysics(frameDt, now, w, h);
     rkDrawSmoke(ctx, frameDt);
-    drawRocketExhaustStars(ctx, frameDt, rocketPlanePos, false);
+    drawRocketExhaustStars(ctx, frameDt, rocketPlanePos, rocketPhase === 'flying' || rocketPhase === 'waiting');
 
     if (rocketPhase === 'crashed' && rocketCrashFx.active) {
         const fx = rocketCrashFx;
