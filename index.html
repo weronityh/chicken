@@ -8783,7 +8783,8 @@ async function spinWheel() {
             const prizeText = sector.type === 'stars'
                 ? `Вы выиграли ${sector.label}!`
                 : `Вы выиграли ${sector.label}!`;
-            resultEl.textContent = prizeText;
+            const resultEl = document.getElementById('wheelResult');
+            if (resultEl) resultEl.textContent = prizeText;
             showAppToast(prizeText);
             sfxWin();
             hapticNotify('success');
@@ -9162,6 +9163,59 @@ function renderLobbyWins() {
     }).join('');
 }
 
+/* ===== Lobby banner carousel state ===== */
+let bannerSlideEls = [];
+let bannerDotsEls = [];
+let bannerActiveIdx = 0;
+let bannerTimer = null;
+
+function updateBannerVisibility() {
+    const firstDep = document.getElementById('bannerSlideFirstDep');
+    const hh = document.getElementById('bannerSlideHappyHour');
+    const quest = document.getElementById('bannerSlideQuest');
+    const ref = document.getElementById('bannerSlideRef');
+
+    if (firstDep) firstDep.style.display = firstDepositBonusAvailable ? 'block' : 'none';
+    if (hh) hh.style.display = happyHourPct > 0 ? 'block' : 'none';
+    if (quest) quest.style.display = !dailyQuestClaimed ? 'block' : 'none';
+    if (ref) ref.style.display = 'block';
+
+    buildBannerSlides();
+}
+
+function buildBannerSlides() {
+    const track = document.getElementById('bannerTrack');
+    const dots = document.getElementById('bannerDots');
+    const carousel = document.getElementById('bannerCarousel');
+
+    if (!track || !dots) return;
+
+    bannerSlideEls = Array.from(track.querySelectorAll('.banner-slide'));
+    const visible = bannerSlideEls.filter(s => s.style.display !== 'none');
+
+    dots.innerHTML = '';
+    bannerDotsEls = visible.map((_, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'banner-dot';
+        btn.type = 'button';
+        btn.setAttribute('aria-label', `Слайд ${i + 1}`);
+        dots.appendChild(btn);
+        return btn;
+    });
+
+    if (visible.length === 0) {
+        if (carousel) carousel.style.display = 'none';
+        stopBannerTimer();
+        bannerActiveIdx = 0;
+        return;
+    }
+
+    if (carousel) carousel.style.display = 'block';
+
+    if (bannerActiveIdx >= visible.length) bannerActiveIdx = visible.length - 1;
+    bannerGoTo(bannerActiveIdx, false);
+}
+
 function bannerGoTo(idx, resetTimer = true) {
     if (bannerSlideEls.length === 0) return;
     idx = ((idx % bannerSlideEls.length) + bannerSlideEls.length) % bannerSlideEls.length;
@@ -9234,32 +9288,6 @@ function updateBannerQuest() {
     }, { passive: true });
     track.addEventListener('pointercancel', () => { isDown = false; hasMoved = false; track.style.transition = ''; bannerGoTo(bannerActiveIdx); });
 })();
-
-function renderLobbyWins() {
-    const box = document.getElementById('lobbyWinsList');
-    if (!box) return;
-    const items = recentWinsList.filter(it => it && Number(it.win) >= 70).slice(0, 5);
-    if (!items.length) {
-        box.innerHTML = '<div class="lobby-wins-empty">Пока нет заносов — стань первым 🔥</div>';
-        return;
-    }
-    box.innerHTML = items.map((it) => {
-        const rawName = it.username ? String(it.username) : (it.firstName || (it.userId ? `Игрок ${it.userId}` : 'Игрок'));
-        const name = it.username && !rawName.startsWith('@') ? `@${rawName}` : rawName;
-        const initial = (rawName.replace(/^@+/, '') || 'И')[0].toUpperCase();
-        const isHighMult = Number.isFinite(it.mult) && it.mult >= 10;
-        const multHtml = isHighMult ? `<span class="win-mult-badge">x${Number(it.mult).toFixed(2)}</span>` : '';
-        return `<div class="lobby-win-row${isHighMult ? ' win-row-mega' : ''}">
-            <span class="lobby-win-avatar">${escapeHtml(initial)}</span>
-            <span class="lobby-win-info">
-                <span class="lobby-win-name">${escapeHtml(name)}</span>
-                <span class="lobby-win-sub">${isHighMult ? 'Мега-занос' : ''}</span>
-            </span>
-            <span class="lobby-win-amount${isHighMult ? ' high-mult' : ''}">+${formatStars(it.win)} <img class="inline-star" src="goldstar.webp" alt="⭐"></span>
-            ${multHtml}
-        </div>`;
-    }).join('');
-}
 
 function updateLobbyUI() {
     const promoStatus = document.getElementById('lobbyPromoStatus');
@@ -14835,6 +14863,11 @@ syncNavChrome();
 
 setInterval(() => { if (!document.hidden && currentView === 'lobby') fetchLiveWins(); }, 20000);
 
+/* ---- Локальная статистика за 30 дней (хранится на устройстве) ---- */
+const RP_DAYS = 30;
+let rpMem = [];
+const rpPending = {};
+
 renderRoad(); updateActionButtons(); syncQuickBetHighlight(); updateDailyQuestUI(); updateLobbyUI(); showView('lobby'); renderRocketHistory(); syncRocketBetUI(); renderRocketParticipants(); authUser(); preloadFireFrames(); preloadWalkFrames();
 buildBannerSlides();
 window.closeModals = closeModals; window.buyStars = buyStars; window.changeAutoRounds = changeAutoRounds;
@@ -14880,9 +14913,6 @@ const INFO_PAGES = {
 };
 
 /* ---- Локальная статистика за 30 дней (хранится на устройстве) ---- */
-const RP_DAYS = 30;
-let rpMem = [];
-const rpPending = {};
 function rpKey() { const u = tg?.initDataUnsafe?.user; return 'rp_stats_v1_' + (u && u.id ? u.id : 'guest'); }
 function rpLoad() {
     try {
@@ -15093,10 +15123,16 @@ window.rcFit = rcFit;
             img.src = src;
             return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
         });
-    const bannerLoaded = Promise.race([bannerImages, new Promise(r => setTimeout(r, 1500))]);
+    const bannerLoaded = Promise.all(bannerImages).then(() => {}, () => {});
 
-    Promise.all([pageLoaded, authCompletePromise, bannerLoaded]).then(hideLoader).catch(hideLoader);
-    setTimeout(hideLoader, 4000);
+    let mainDone = false;
+    const mainReady = new Promise(resolve => {
+        Promise.all([pageLoaded, authCompletePromise, bannerLoaded]).then(resolve, resolve);
+    });
+    mainReady.then(() => { mainDone = true; hideLoader(); }).catch(() => { mainDone = true; hideLoader(); });
+
+    // Аварийный фолбэк: лоадер скроется в любом случае даже при ошибке в основном скрипте
+    setTimeout(() => { if (!mainDone) hideLoader(); }, 8000);
 })();
 
 function rcSyncTabs(tab) {
