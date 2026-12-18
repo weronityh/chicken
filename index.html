@@ -7083,7 +7083,7 @@ div.adm-user-row:active { transform: none; }
                 <div class="plinko-bet-card">
                     <div class="plinko-bet-left">
                         <img class="plinko-bet-star" src="goldstar.webp" alt="⭐" onerror="this.onerror=null;this.src='goldstar.png'">
-                        <input type="number" id="plinkoBetInput" class="plinko-bet-input" value="10" min="10" max="500" step="1" inputmode="numeric" aria-label="Ставка">
+                        <input type="number" id="plinkoBetInput" class="plinko-bet-input" value="10" min="10" max="150" step="1" inputmode="numeric" aria-label="Ставка">
                     </div>
                     <div class="plinko-bet-right">
                         <button class="plinko-bet-btn" id="plinkoHalfBtn" type="button">½</button>
@@ -7290,9 +7290,9 @@ div.adm-user-row:active { transform: none; }
 
                     <section class="bonus-art-card" id="bonusCashbackCard" onclick="openCashbackBanner()">
                         <img src="bonus_cashback.png" alt="Кэшбэк 10%">
+                        <span id="hubCashbackTimer" class="bonus-art-timer">Через 0 ч 0 мин</span>
                         <div class="bonus-art-overlay">
                             <button class="rp-btn primary" id="hubCashbackBannerBtn" type="button" onclick="event.stopPropagation(); openCashbackBanner()">Забрать ⭐</button>
-                            <span id="hubCashbackTimer" class="bonus-art-timer">Через 0 ч 0 мин</span>
                         </div>
                     </section>
 
@@ -7451,7 +7451,7 @@ div.adm-user-row:active { transform: none; }
                     <div class="ref-row">
                         <div class="ref-row-info">
                             <div class="ref-row-label">Моя ссылка</div>
-                            <div class="ref-row-value" id="refLinkText">https://t.me/ChickenRoadStar_bot?startapp=ref_</div>
+                            <div class="ref-row-value" id="refLinkText"></div>
                         </div>
                         <button class="ref-copy-btn" id="copyRefBtnHub" type="button" onclick="copyReferralLink()">Копировать</button>
                     </div>
@@ -7548,16 +7548,6 @@ div.adm-user-row:active { transform: none; }
             <div class="modal-title"><span>🏆 Топ выигрышей</span><button class="close-x" onclick="closeModals()">✕</button></div>
             <div style="display:flex; flex-direction:column; gap:6px;" id="topListBox">
                 <div class="top-row" style="justify-content:center; color:var(--muted);">Пока нет выигрышей</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal-bg" id="statsModal">
-        <div class="modal-card">
-            <div class="modal-title"><span>📊 Статистика за всё время</span><button class="close-x" onclick="closeModals()">✕</button></div>
-            <div class="stats-grid">
-                <div class="stat-box"><small>Выиграно всего</small><b id="stTotalWon" style="color:#3ee27a;">0 <img class="inline-star" src="goldstar.webp" alt="⭐"></b></div>
-                <div class="stat-box"><small>Проиграно всего</small><b id="stTotalLost" style="color:#ff6b6b;">0 <img class="inline-star" src="goldstar.webp" alt="⭐"></b></div>
             </div>
         </div>
     </div>
@@ -8103,19 +8093,13 @@ div.adm-user-row:active { transform: none; }
         </div>
     </div>
 
-    <div class="modal-bg" id="firstDepPromoModal">
-        <div style="max-width:370px; width:100%; position:relative; border-radius:22px; overflow:hidden;">
-            <img src="perviydep.jpg" style="width:100%; display:block;" alt="">
-            <button type="button" onclick="closeModals()" style="position:absolute; top:2%; right:2%; width:13%; height:13%; background:transparent; border:none; cursor:pointer; z-index:10;" aria-label="Закрыть"></button>
-            <button id="promoGoDepositBtn" type="button" style="position:absolute; left:4%; right:4%; bottom:13%; height:15%; border-radius:99px; background:transparent; border:none; cursor:pointer; z-index:5;" aria-label="Перейти к пополнению"></button>
-            <button type="button" onclick="closeModals()" style="position:absolute; left:30%; right:30%; bottom:2%; height:9%; background:transparent; border:none; cursor:pointer; z-index:10;" aria-label="Закрыть"></button>
-        </div>
-    </div>
 </div>
 
 <script>
 (function () {
 'use strict';
+const BOT_USERNAME = 'ChickenRoadStar_bot';
+const BOT_LINK = `https://t.me/${BOT_USERNAME}`;
 const chickenRoot = document.getElementById('chickenScreen');
 const API_URL = 'https://chicken-api.reghot21.workers.dev';
 const tg = window.Telegram?.WebApp;
@@ -8162,6 +8146,7 @@ const SOUND_FILES = {
 };
 
 let balance = 0, currentDiff = 'medium', gameActive = false, currentGameId = null;
+let pendingPlinkoVisualWin = 0;
 let currentStep = 0, currentBet = 10, isBusy = false, soundOn = true;
 let autoRunning = false, autoLeft = 0, autoTarget = 2, cfgAutoRounds = 25, cfgAutoStep = 2, lastOutcome = null;
 let playLockedUntil = 0;
@@ -8172,6 +8157,7 @@ let topWinsList = [];
 let myWithdraws = [];
 let firstDepositBonusAvailable = false, userWagered = 0, userRequiredWager = 0, bonusTargetBalance = 0;
 let userTotalDonated = 0, minDonatedToWithdraw = 0, pendingDepositPromoPct = 0, pendingDepositPromoCode = '';
+let happyHourPct = 0;
 let dailyWagered = 0, dailyQuestTarget = 200, dailyQuestReward = 15, dailyQuestClaimed = false;
 let isAdminUser = false, adminPromosCache = [], adminPromoTab = 'stats';
 let navLocks = { cashier: false, home: false, bonuses: false, profile: false };
@@ -8539,15 +8525,23 @@ function updateFirstDepositPreview() {
     const input = document.getElementById('customDepositInput');
     if (!preview) return;
     const pct = getDepositBonusPct();
-    if (!input || pct <= 0) {
+    const hhPct = Math.max(0, Number(happyHourPct) || 0);
+    if (!input || (pct <= 0 && hhPct <= 0)) {
         preview.style.display = 'none';
         return;
     }
     const amount = Math.floor(Number(input.value) || 0);
     if (amount >= 100 && amount <= 500) {
-        const bonus = Math.floor(amount * pct / 100);
-        const total = amount + bonus;
-        preview.innerHTML = withGoldStars(`Оплата ${amount} ⭐ → получите ${total} ⭐ (+${bonus} ⭐ бонус ${pct}%)`);
+        // Точная копия расчёта из worker.js (successful_payment):
+        // счастливый час начисляется на сумму пополнения, бонус/промокод — отдельно от неё.
+        const starsWithHappyHour = +(amount + amount * (hhPct / 100)).toFixed(2);
+        const bonus = +(amount * (pct / 100)).toFixed(2);
+        const total = +(starsWithHappyHour + bonus).toFixed(2);
+        const parts = [];
+        if (hhPct > 0) parts.push(`+${formatStars(+(starsWithHappyHour - amount).toFixed(2))} ⭐ счастливый час ${hhPct}%`);
+        if (pct > 0) parts.push(`+${formatStars(bonus)} ⭐ бонус ${pct}%`);
+        const details = parts.length ? ` (${parts.join(', ')})` : '';
+        preview.innerHTML = withGoldStars(`Оплата ${formatStars(amount)} ⭐ → получите ${formatStars(total)} ⭐${details}`);
         preview.style.display = 'block';
     } else {
         preview.style.display = 'none';
@@ -8927,6 +8921,12 @@ function updateBalanceUI(newBal, animate = false) {
     } else { shownBalance = balance; setBalanceText(balance); }
     updateProfileStats();
 }
+// Серверный баланс уже включает выигрыши по ещё летящим шарикам Plinko.
+// Вычитаем ожидаемые визуальные начисления, чтобы не задвоить их при приземлении.
+function applyServerBalance(serverBal, animate = false) {
+    const adjusted = (Number(serverBal) || 0) - pendingPlinkoVisualWin;
+    updateBalanceUI(Math.max(0, adjusted), animate);
+}
 
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
 let audioCtx = null, masterGain = null;
@@ -9131,8 +9131,7 @@ function handlePlinkoInsurance(res) {
     if (!res || !res.insurance) return;
     const ins = res.insurance;
     if (ins.newBalance !== undefined) {
-        balance = Number(ins.newBalance);
-        updateBalanceUI(balance, true);
+        applyServerBalance(ins.newBalance, true);
     }
     if (ins.requiredWager !== undefined) {
         userWagered = Number(ins.requiredWager);
@@ -9162,8 +9161,8 @@ function getReferralUserId() {
 function getReferralLink() {
     const userId = getReferralUserId();
     return userId
-        ? `https://t.me/ChickenRoadStar_bot?startapp=ref_${userId}`
-        : 'https://t.me/ChickenRoadStar_bot?startapp=1';
+        ? `${BOT_LINK}?startapp=ref_${userId}`
+        : `${BOT_LINK}?startapp=1`;
 }
 function getReferralCode() {
     const userId = getReferralUserId();
@@ -9316,7 +9315,7 @@ async function authUserRequest() {
         const startParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param || '';
         const data = await api('/api/auth', startParam ? { refBy: startParam } : {});
         if (data.ok) {
-            updateBalanceUI(data.balance);
+            applyServerBalance(data.balance);
             allTimeWon = data.totalWon || 0; allTimeLost = data.totalLost || 0;
             refCount = Number(data.refCount) || 0;
             if (Array.isArray(data.withdraws)) { myWithdraws = data.withdraws; renderWithdrawHistory(); }
@@ -9341,9 +9340,9 @@ async function authUserRequest() {
                 updateNavLocksUI();
             }
             firstDepositBonusAvailable = !!data.firstDepositBonusAvailable;
-            const hhPct = Number(data.happyHourPct || 0);
-            document.querySelectorAll('.hh-pct-num').forEach(el => el.textContent = String(hhPct));
-            document.querySelectorAll('.hh-img-banner').forEach(el => el.style.display = hhPct > 0 ? 'flex' : 'none');
+            happyHourPct = Number(data.happyHourPct || 0);
+            document.querySelectorAll('.hh-pct-num').forEach(el => el.textContent = String(happyHourPct));
+            document.querySelectorAll('.hh-img-banner').forEach(el => el.style.display = happyHourPct > 0 ? 'flex' : 'none');
             userWagered = Number(data.totalWagered) || 0;
             userRequiredWager = Number(data.requiredWager) || 0;
             bonusTargetBalance = Number(data.bonusTargetBalance) || 0;
@@ -9362,32 +9361,6 @@ async function authUserRequest() {
             updateLobbyUI();
         }
     } catch (e) { console.error(e); }
-}
-
-let firstDepPromoOpened = false;
-function showFirstDepositPromo() {
-    if (firstDepPromoOpened) return;
-    const intro = document.getElementById('crIntro');
-    const openPromo = () => {
-        firstDepPromoOpened = true;
-        const promo = document.getElementById('firstDepPromoModal');
-        if (promo) promo.classList.add('open');
-    };
-    if (intro && intro.isConnected && !intro.classList.contains('is-out')) {
-        const checkIntro = setInterval(() => {
-            if (!intro.isConnected || intro.classList.contains('is-out')) {
-                clearInterval(checkIntro);
-                setTimeout(openPromo, 300);
-            }
-        }, 100);
-    } else {
-        openPromo();
-    }
-}
-
-function firstDepositPromoToDeposit() {
-    closeModals();
-    openCashierTab('deposit');
 }
 
 function triggerBetBump() {
@@ -9736,11 +9709,6 @@ function showWinPop(amount) {
     void winPop.offsetWidth;
     winPop.classList.add('show');
 }
-function updateStatsModal() {
-    document.getElementById('stTotalWon').innerHTML = `${+allTimeWon.toFixed(2)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
-    document.getElementById('stTotalLost').innerHTML = `${+allTimeLost.toFixed(2)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
-}
-
 async function startGame() {
     if (isBusy || gameActive) return;
     if (!tg?.initData) { showBanner('Откройте игру в Telegram', 'lose'); return; }
@@ -9763,7 +9731,7 @@ async function startGame() {
     try {
         const data = await api('/api/game/start', { bet: currentBet, difficulty: currentDiff });
         if (!data.ok) { if (!isSuppressedError(data.error)) showBanner(data.error || 'Ошибка старта', 'lose'); autoRunning = false; updateActionButtons(); return; }
-        updateBalanceUI(data.balance); currentGameId = data.gameId;
+        applyServerBalance(data.balance); currentGameId = data.gameId;
         userWagered = Number(data.totalWagered ?? userWagered);
         dailyWagered = Number(data.dailyWagered ?? dailyWagered);
         updateDailyQuestUI();
@@ -9852,7 +9820,12 @@ async function makeStep() {
             }, greenDelay + 250);
             roadTrack.querySelectorAll('.lane').forEach(l => l.classList.remove('current'));
             lane.classList.add('current');
-            if (currentStep >= DIFFICULTIES[currentDiff].mults.length) { isBusy = false; await cashOut(); return; }
+            if (currentStep >= DIFFICULTIES[currentDiff].mults.length) {
+                await new Promise(resolve => setTimeout(resolve, greenDelay + 260));
+                isBusy = false;
+                await cashOut();
+                return;
+            }
             roadTrack.querySelector(`.lane[data-step="${currentStep + 1}"]`)?.classList.add('next-target');
             updateActionButtons();
             if (autoRunning) setTimeout(currentStep >= autoTarget ? cashOut : makeStep, currentStep >= autoTarget ? 260 : 340);
@@ -9867,7 +9840,7 @@ async function cashOut() {
         if (!data.ok) { if (!isSuppressedError(data.error)) showBanner(data.error || 'Ошибка', 'lose'); return; }
         allTimeWon = +(allTimeWon + (data.win || 0)).toFixed(2);
         updateProfileStats();
-        updateBalanceUI(data.balance, true); gameActive = false; lastOutcome = 'won';
+        applyServerBalance(data.balance, true); gameActive = false; lastOutcome = 'won';
         currentStep = 0;
         roadTrack.querySelectorAll('.lane').forEach(l => l.classList.remove('next-target'));
         handleLiveWinsPayload(data);
@@ -9940,7 +9913,7 @@ async function buyStars(amount) {
     }
 }
 
-function openStats() { closeModals(); updateStatsModal(); document.getElementById('statsModal').classList.add('open'); }
+
 
 function buildDeduplicatedTop(list) {
     const normName = (n) => String(n || '').replace(/^@+/, '').trim().toLowerCase();
@@ -10261,11 +10234,15 @@ async function toggleAdminPromo(p) {
 async function saveAdminPromoConfig() {
     const hh = document.getElementById('admHappyHourPct');
     const fi = document.getElementById('admFirstBetInsurance');
-    const happyHourPct = hh ? Number(hh.value) || 0 : 0;
+    const hhPct = hh ? Number(hh.value) || 0 : 0;
     const firstBetInsurance = fi ? fi.checked : false;
     try {
-        const res = await api('/api/admin/promo-config', { happyHourPct, firstBetInsurance });
+        const res = await api('/api/admin/promo-config', { happyHourPct: hhPct, firstBetInsurance });
         if (res.ok) {
+            happyHourPct = Number(res.happyHourPct ?? hhPct) || 0;
+            document.querySelectorAll('.hh-pct-num').forEach(el => el.textContent = String(happyHourPct));
+            document.querySelectorAll('.hh-img-banner').forEach(el => el.style.display = happyHourPct > 0 ? 'flex' : 'none');
+            updateFirstDepositPreview();
             showBanner('Акции сохранены', 'win');
         } else {
             showBanner(res.error || 'Ошибка сохранения', 'lose');
@@ -10383,7 +10360,7 @@ async function adminChangePlayerBalance(sign) {
             const myUn = (tg?.initDataUnsafe?.user?.username || '').toLowerCase();
             const myId = tg?.initDataUnsafe?.user?.id;
             if ((myId && String(selectedAdminPlayer.id) === String(myId)) || (myUn && res.username === myUn)) {
-                updateBalanceUI(res.newBalance, true);
+                applyServerBalance(res.newBalance, true);
             }
         } else {
             showBanner(res.error || 'Ошибка', 'lose');
@@ -10415,7 +10392,7 @@ async function adminResetPlayerCycle() {
             showBanner('Баланс и круг игрока обнулены', 'win');
             const myTgId = tg?.initDataUnsafe?.user?.id;
             if (myTgId && String(userId) === String(myTgId)) {
-                updateBalanceUI(newBalance, true);
+                applyServerBalance(newBalance, true);
             }
         } else {
             showBanner(res.error || 'Ошибка сброса', 'lose');
@@ -10451,15 +10428,6 @@ betInput.addEventListener('input', syncQuickBetHighlight);
 document.getElementById('minBetBtn').onclick = () => { if (!gameActive) { betInput.value = 10; syncQuickBetHighlight(); triggerBetBump(); } };
 document.getElementById('maxBetBtn').onclick = () => { if (!gameActive) { betInput.value = Math.min(150, Math.max(10, Math.floor(balance))); syncQuickBetHighlight(); triggerBetBump(); } };
 
-document.getElementById('promoGoDepositBtn')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    closeModals();
-    if (depositBalanceEl) depositBalanceEl.textContent = formatStars(balance);
-    if (typeof updateFirstDepositUI === 'function') updateFirstDepositUI();
-    openCashierTab('deposit');
-});
-
-
 /* ===== Вывод звёзд ===== */
 const WITHDRAW_MIN = 250;
 const withdrawInput = document.getElementById('withdrawInput');
@@ -10485,7 +10453,7 @@ async function submitWithdraw() {
     try {
         const data = await api('/api/withdraw', { amount });
         if (data && data.ok) {
-            if (data.balance !== undefined) updateBalanceUI(data.balance, true);
+            if (data.balance !== undefined) applyServerBalance(data.balance, true);
             if (data.bonusTargetBalance !== undefined) bonusTargetBalance = Number(data.bonusTargetBalance) || 0;
             if (Array.isArray(data.withdraws)) { myWithdraws = data.withdraws; renderWithdrawHistory(); }
             closeModals();
@@ -10708,7 +10676,7 @@ async function claimCashback() {
     try {
         const data = await api('/api/bonus/cashback');
         if (data && data.ok) {
-            if (data.balance !== undefined) updateBalanceUI(data.balance, true);
+            if (data.balance !== undefined) applyServerBalance(data.balance, true);
             const got = Number(data.cashback) || 0;
             cashbackAmountAvail = Number(data.cashbackAmount ?? 0) || 0;
             if (data.nextCashbackAt !== undefined) nextCashbackAt = Number(data.nextCashbackAt) || 0;
@@ -10739,7 +10707,6 @@ const lobbyViewEl = document.getElementById('lobbyView');
 const chickenViewEl = document.getElementById('chickenView');
 const rocketViewEl = document.getElementById('rocketView');
 const sportViewEl = document.getElementById('sportView');
-const hdrBrandEl = document.getElementById('hdrBrand');
 const hdrBackBtn = document.getElementById('hdrBackBtn');
 
 /* ================= НАВИГАЦИЯ «НАЗАД» ================= */
@@ -10910,7 +10877,6 @@ function showView(view, opts) {
     const plinkoViewEl = document.getElementById('plinkoView');
     if (plinkoViewEl) plinkoViewEl.style.display = view === 'plinko' ? 'flex' : 'none';
 
-    if (hdrBrandEl) hdrBrandEl.style.display = view === 'lobby' ? 'flex' : 'none';
     const gameNav = document.getElementById('navGameBtn');
     if (gameNav) gameNav.classList.toggle('active', view === 'lobby');
 
@@ -11049,7 +11015,7 @@ function updateRocketMultUI() {
 
 function rocketBetFromInput() {
     const raw = Math.floor(Number(rocketBetInput && rocketBetInput.value) || 0);
-    return Math.max(10, raw);
+    return Math.min(150, Math.max(10, raw));
 }
 
 function syncRocketBetUI(forceValue) {
@@ -12271,8 +12237,7 @@ async function pollRocketStatus() {
             }
         }
 
-        if (data.balance !== undefined) updateBalanceUI(data.balance, false);
-        if (data.autoTriggered && rocketBetActive && !rocketCashedOut) cashoutRocket(true);
+        if (data.balance !== undefined) applyServerBalance(data.balance, false);
 
         updateRocketMultUI();
         syncRocketBetUI();
@@ -12328,7 +12293,7 @@ async function startRocketRound() {
         if (myBet.bet === undefined && myBet.amount === undefined) myBet.bet = bet;
         rocketMyBet = myBet;
         rocketBetActive = String(myBet.status || 'active').toLowerCase() === 'active';
-        if (data.balance !== undefined) updateBalanceUI(data.balance, true);
+        if (data.balance !== undefined) applyServerBalance(data.balance, true);
         if (data.totalWagered !== undefined) userWagered = Number(data.totalWagered) || userWagered;
         if (data.dailyWagered !== undefined) { dailyWagered = Number(data.dailyWagered) || 0; updateDailyQuestUI(); }
         if (data.requiredWager !== undefined) userRequiredWager = Number(data.requiredWager) || 0;
@@ -12464,14 +12429,19 @@ async function cashoutRocket(auto = false) {
 
     try {
         const data = await api('/api/rocket/cashout', {
-            roundId: rocketRoundId
+            roundId: rocketRoundId,
+            isAuto: Boolean(auto)
         });
 
-        if (data && data.ok && !data.crashed) {
-            // Успех: тихо уточняем серверные значения без повторного тоста/звука/анимации.
+        if (data && (data.ok !== false || data.alreadyWon === true) && (data.alreadyWon === true || !data.crashed)) {
+            // Успех (в т.ч. alreadyWon): тихо уточняем серверные значения без отката оптимистичного выигрыша.
             const serverBet = data.myBet && typeof data.myBet === 'object' ? data.myBet : null;
-            const finalMult = Number(data.mult ?? data.multiplier ?? (serverBet && (serverBet.mult ?? serverBet.multiplier)) ?? optimistic.currentMult) || optimistic.currentMult;
-            const win = Number(data.win ?? data.amount ?? data.payout ?? (serverBet && (serverBet.win ?? serverBet.payout)) ?? (bet * finalMult)) || 0;
+            const finalMultRaw = data.mult ?? data.multiplier ?? (serverBet && (serverBet.mult ?? serverBet.multiplier));
+            const finalMult = finalMultRaw !== undefined && finalMultRaw !== null && Number(finalMultRaw) > 0 ? Number(finalMultRaw) : optimistic.currentMult;
+            const winRaw = data.win ?? data.amount ?? data.payout ?? (serverBet && (serverBet.win ?? serverBet.payout));
+            const win = winRaw !== undefined && winRaw !== null && winRaw !== ''
+                ? (Number(winRaw) || 0)
+                : (data.alreadyWon === true ? optimistic.estimatedWin : +(bet * finalMult).toFixed(2));
 
             rocketCashedOut = true;
             rocketBetActive = false;
@@ -12493,7 +12463,7 @@ async function cashoutRocket(auto = false) {
                 ));
             }
 
-            if (data.balance !== undefined && data.balance !== null) updateBalanceUI(data.balance, false);
+            if (data.balance !== undefined && data.balance !== null) applyServerBalance(data.balance, false);
             else updateBalanceUI(optimistic.prevBalance + win, false);
             if (data.totalWagered !== undefined) userWagered = Number(data.totalWagered) || userWagered;
             if (data.dailyWagered !== undefined) { dailyWagered = Number(data.dailyWagered) || 0; updateDailyQuestUI(); }
@@ -12633,7 +12603,13 @@ rocketBetInput?.addEventListener('input', () => {
 rocketBetInput?.addEventListener('blur', () => syncRocketBetUI(true));
 rocketAutoToggle?.addEventListener('change', () => { rocketAutoEnabled = !!rocketAutoToggle.checked; });
 rocketAutoInput?.addEventListener('input', () => {
-    rocketAutoCashout = Math.max(1.1, Number(rocketAutoInput.value) || 2);
+    const normalized = String(rocketAutoInput.value || '').replace(',', '.');
+    rocketAutoCashout = Math.max(1.1, Number(normalized) || 2);
+});
+rocketAutoInput?.addEventListener('blur', () => {
+    const normalized = String(rocketAutoInput.value || '').replace(',', '.');
+    rocketAutoCashout = Math.max(1.1, Number(normalized) || 2);
+    rocketAutoInput.value = rocketAutoCashout.toFixed(2);
 });
 rocketActionBtn?.addEventListener('click', () => {
     if (rocketPhase === 'flying' && rocketBetActive && !rocketCashedOut) cashoutRocket(false);
@@ -13165,6 +13141,7 @@ function onPlinkoBallLanded(ball) {
     plinkoParticles.push({ t: Date.now(), slot: ball.targetSlot, win: winAmount });
     if (plinkoParticles.length > 80) plinkoParticles.splice(0, plinkoParticles.length - 80);
 
+    pendingPlinkoVisualWin = Math.max(0, +(pendingPlinkoVisualWin - winAmount).toFixed(2));
     balance += winAmount;
     updateBalanceUI(balance, true);
     rpPush({ t: Date.now(), k: 'w', g: 'plinko', b: Number(ball.betAmount) || plinkoBet, w: winAmount });
@@ -13190,7 +13167,14 @@ function onPlinkoBallLanded(ball) {
 }
 
 function startPlinkoAnimation(targetSlot, winAmount, betAmount) {
-    if (!plinkoCanvas || !plinkoBucketPositions.length) return;
+    if (!plinkoCanvas || !plinkoBucketPositions.length) {
+        const fallbackWin = Number(winAmount) || 0;
+        balance += fallbackWin;
+        updateBalanceUI(balance, true);
+        if (fallbackWin > 0) rpPush({ t: Date.now(), k: 'w', g: 'plinko', b: Number(betAmount) || plinkoBet, w: fallbackWin });
+        rpRenderStats();
+        return;
+    }
     const rows = plinkoRows;
     const slot = Math.max(0, Math.min(rows, Math.floor(Number(targetSlot) || 0)));
     const w = plinkoCanvas.width / plinkoDpr;
@@ -13250,7 +13234,12 @@ function startPlinkoAnimation(targetSlot, winAmount, betAmount) {
         elapsed: 0,
         totalDuration: elapsed
     };
-    if (plinkoBalls.length >= 25) plinkoBalls.shift();
+    if (plinkoBalls.length >= 25) {
+        const dropped = plinkoBalls.shift();
+        pendingPlinkoVisualWin = Math.max(0, +(pendingPlinkoVisualWin - (Number(dropped.winAmount) || 0)).toFixed(2));
+        plinkoInFlight = Math.max(0, plinkoInFlight - 1);
+    }
+    pendingPlinkoVisualWin = +(pendingPlinkoVisualWin + ball.winAmount).toFixed(2);
     plinkoBalls.push(ball);
     plinkoInFlight++;
     plinkoAnimating = true;
@@ -13297,8 +13286,8 @@ async function dropPlinkoBall() {
     let bet;
     if (inputVal !== '') {
         bet = Math.floor(Number(inputVal));
-        if (!Number.isFinite(bet) || bet < 10 || bet > 500) {
-            showAppToast('Ставка от 10 до 500 ⭐');
+        if (!Number.isFinite(bet) || bet < 10 || bet > 150) {
+            showAppToast('Ставка от 10 до 150 ⭐');
             hapticNotify('error');
             if (plinkoAutoRunning) stopPlinkoAuto();
             return false;
@@ -13318,13 +13307,13 @@ async function dropPlinkoBall() {
 
     balance -= bet;
     updateBalanceUI(balance, false);
-    rpPush({ t: Date.now(), k: 's', g: 'plinko', b: bet });
 
     let ok = false;
     try {
         const res = await api('/api/plinko/drop', { bet, rows: rowsSnap, risk: riskSnap });
         if (res && res.ok) {
             ok = true;
+            rpPush({ t: Date.now(), k: 's', g: 'plinko', b: bet });
             const slot = Number(res.slot) || 0;
             const win = Number(res.win) || 0;
             if (res.totalWagered !== undefined) {
@@ -13336,8 +13325,8 @@ async function dropPlinkoBall() {
                 updateDailyQuestUI();
             }
             handleLiveWinsPayload(res);
-            handlePlinkoInsurance(res);
             startPlinkoAnimation(slot, win, bet);
+            handlePlinkoInsurance(res);
 
             if (plinkoMode === 'auto' && plinkoAutoRunning) schedulePlinkoAuto();
         } else {
@@ -13426,13 +13415,13 @@ plinkoBetInput?.addEventListener('input', () => {
 });
 plinkoBetInput?.addEventListener('blur', () => {
     const v = Math.floor(Number(plinkoBetInput.value) || 0);
-    plinkoBet = Math.max(10, Math.min(500, v));
+    plinkoBet = Math.max(10, Math.min(150, v));
     updatePlinkoBetUI();
 });
 plinkoHalfBtn?.addEventListener('click', () => { plinkoBet = Math.max(10, Math.floor(plinkoBet / 2)); updatePlinkoBetUI(); });
-plinkoDoubleBtn?.addEventListener('click', () => { plinkoBet = Math.min(500, plinkoBet * 2); updatePlinkoBetUI(); });
-plinkoMaxBtn?.addEventListener('click', () => { plinkoBet = Math.max(10, Math.min(500, Math.floor(balance))); updatePlinkoBetUI(); });
+plinkoDoubleBtn?.addEventListener('click', () => { plinkoBet = Math.min(150, plinkoBet * 2); updatePlinkoBetUI(); });
 
+plinkoMaxBtn?.addEventListener('click', () => { plinkoBet = Math.max(10, Math.min(150, Math.floor(balance))); updatePlinkoBetUI(); });
 plinkoModeManual?.addEventListener('click', () => {
     if (plinkoMode !== 'manual') {
         plinkoMode = 'manual';
@@ -13513,7 +13502,7 @@ plinkoHelpBtn?.addEventListener('click', () => {
             <div style="padding: 16px; color: #d1f0dc; line-height: 1.6; font-size: 13px;">
                 <h4 style="color: #fff; margin-bottom: 8px;">Как играть</h4>
                 <ul style="margin-left: 16px;">
-                    <li>Выберите ставку (10–500 ⭐)</li>
+                    <li>Выберите ставку (10–150 ⭐)</li>
                     <li>Выберите количество рядов (8–16)</li>
                     <li>Выберите уровень риска: Низкий, Средний, Высокий</li>
                     <li>Нажмите «Бросить»</li>
@@ -13767,7 +13756,7 @@ async function submitSportBet() {
             if (errorEl) errorEl.textContent = res?.error || 'Не удалось поставить';
             return;
         }
-        if (res.balance !== undefined) updateBalanceUI(res.balance, true);
+        if (res.balance !== undefined) applyServerBalance(res.balance, true);
         else updateBalanceUI(Math.max(0, balance - amount), true);
         userWagered = res.totalWagered !== undefined ? Number(res.totalWagered) || 0 : userWagered + amount;
         dailyWagered = res.dailyWagered !== undefined ? Number(res.dailyWagered) || 0 : dailyWagered + amount;
@@ -14106,7 +14095,7 @@ document.getElementById('claimDailyQuestBtn').onclick = async () => {
     try {
         const res = await api('/api/bonus/daily-quest');
         if (res.ok) {
-            if (res.balance !== undefined) updateBalanceUI(res.balance, true);
+            if (res.balance !== undefined) applyServerBalance(res.balance, true);
             userRequiredWager = Number(res.requiredWager ?? userRequiredWager);
             if (res.bonusTargetBalance !== undefined) bonusTargetBalance = Number(res.bonusTargetBalance) || 0;
             dailyQuestClaimed = true;
@@ -14290,27 +14279,6 @@ function openBonusesHub() {
     setActiveNav('navBonusBtn');
 }
 
-document.getElementById('hubCashbackBtn')?.addEventListener('click', () => {
-    closeBonusModals();
-    updateCashbackTimer();
-    document.getElementById('bonusCashbackModal').classList.add('open');
-});
-document.getElementById('hubQuestBtn')?.addEventListener('click', () => {
-    closeBonusModals();
-    updateDailyQuestUI();
-    document.getElementById('bonusQuestModal').classList.add('open');
-});
-document.getElementById('hubPromoBtn')?.addEventListener('click', () => {
-    closeBonusModals();
-    updateFirstDepositUI();
-    document.getElementById('bonusPromoModal').classList.add('open');
-});
-document.getElementById('hubRefBtn')?.addEventListener('click', () => {
-    closeBonusModals();
-    updateReferralCard();
-    document.getElementById('bonusRefModal').classList.add('open');
-});
-
 const promoRedeemBtn = document.getElementById('promoRedeemBtn');
 promoRedeemBtn.onclick = async () => {
     const input = document.getElementById('promoCodeInput');
@@ -14321,7 +14289,7 @@ promoRedeemBtn.onclick = async () => {
         const res = await api('/api/promo/redeem', { code });
         if (!res.ok) { showBanner(res.error || 'Промокод не активирован', 'lose'); return; }
         if (res.type === 'stars') {
-            updateBalanceUI(res.balance, true);
+            applyServerBalance(res.balance, true);
             userRequiredWager = Number(res.requiredWager ?? userRequiredWager);
             if (res.bonusTargetBalance !== undefined) bonusTargetBalance = Number(res.bonusTargetBalance) || 0;
             updateWithdrawWagerBox();
@@ -14567,7 +14535,7 @@ rpRenderProfile();
             const res = await api('/api/promo/redeem', { code });
             if (!res.ok) { showAppToast(res.error || 'Промокод не активирован'); hapticNotify('error'); return; }
             if (res.type === 'stars') {
-                updateBalanceUI(res.balance, true);
+                applyServerBalance(res.balance, true);
                 userRequiredWager = Number(res.requiredWager ?? userRequiredWager);
                 if (res.bonusTargetBalance !== undefined) bonusTargetBalance = Number(res.bonusTargetBalance) || 0;
                 updateWithdrawWagerBox();
