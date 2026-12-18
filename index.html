@@ -4569,14 +4569,12 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .ref-body { display: flex; flex-direction: column; gap: 12px; padding-top: 2px; }
         .ref-body > * { flex-shrink: 0; }
         .ref-card { border-radius: 22px; padding: 16px; background: linear-gradient(180deg, #111B17 0%, #0B120F 100%); border: 1px solid rgba(0, 230, 138, 0.16); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.04); }
-        .ref-rules { position: relative; overflow: hidden; padding-right: 86px; }
-        .ref-rules::after { content: '🎁'; position: absolute; right: 14px; top: 14px; width: 64px; height: 64px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 34px; background: radial-gradient(circle at 35% 25%, rgba(0, 230, 138, 0.28), rgba(0, 230, 138, 0.06) 70%); border: 1px solid rgba(0, 230, 138, 0.25); }
-        .ref-rules-badge { display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border-radius: 99px; background: rgba(0, 230, 138, 0.14); border: 1px solid rgba(0, 230, 138, 0.35); color: #00E68A; font-size: 13px; font-weight: 900; }
-        .ref-rules-title { margin-top: 10px; font-size: 17px; font-weight: 900; color: #fff; line-height: 1.25; }
-        .ref-rules-desc { margin-top: 5px; font-size: 12.5px; font-weight: 600; color: #8B94A5; line-height: 1.45; }
-        .ref-rules-desc b { color: #00E68A; }
-        .ref-rules-note { margin-top: 11px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.06); display: flex; align-items: flex-start; gap: 7px; font-size: 11.5px; font-weight: 600; color: #8B94A5; line-height: 1.4; }
-        .ref-rules-note svg { width: 15px; height: 15px; flex-shrink: 0; color: #00E68A; margin-top: 1px; }
+        .ref-rules { position: relative; overflow: hidden; padding: 0; height: auto; min-height: 0; border-radius: 22px; border: 1px solid rgba(0, 230, 138, 0.16); margin: 0; }
+        .ref-rules img { width: 100%; height: auto; display: block; user-select: none; -webkit-user-drag: none; -webkit-user-select: none; }
+        .ref-rules-badge { display: none; }
+        .ref-rules-title { display: none; }
+        .ref-rules-desc { display: none; }
+        .ref-rules-note { display: none; }
         .ref-invite-card { padding: 6px 14px 14px; }
         .ref-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; }
         .ref-row + .ref-row { border-top: 1px solid rgba(255, 255, 255, 0.06); }
@@ -7601,13 +7599,7 @@ div.adm-user-row:active { transform: none; }
             </div>
             <div class="rc-body ref-body">
                 <section class="ref-card ref-rules">
-                    <div class="ref-rules-badge">+5%</div>
-                    <div class="ref-rules-title">Доход с пополнений друга</div>
-                    <div class="ref-rules-desc">Получайте <b>+5%</b> с каждого пополнения приглашённого друга.</div>
-                    <div class="ref-rules-note">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-                        <span>Только новые игроки — второй аккаунт не засчитывается</span>
-                    </div>
+                    <img src="assets/img/friend.webp" alt="Доход с друга" draggable="false">
                 </section>
 
                 <section class="ref-card ref-invite-card">
