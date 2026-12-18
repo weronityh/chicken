@@ -4217,7 +4217,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 .hh-title { font-size: 12.5px; font-weight: 900; color: #ffffff; letter-spacing: 0.4px; text-transform: uppercase; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85); white-space: nowrap; }
 .hh-sub { font-size: 11.5px; font-weight: 800; color: #ffcf54; margin-top: 2px; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85); white-space: nowrap; }
 .hh-pct-num { font-size: 13px; font-weight: 900; color: #ffe07d; }
-.hh-btn { position: relative; background: linear-gradient(180deg, #2ce680 0%, #159c52 100%); color: #04170d; font-size: 11px; font-weight: 900; padding: 6px 10px; border-radius: 999px; flex-shrink: 0; z-index: 2; box-shadow: 0 2px 10px rgba(37, 211, 117, 0.5); white-space: nowrap; }
+.hh-btn { position: relative; background: linear-gradient(180deg, #2ce680 0%, #159c52 100%); color: #04170d; font-size: 11px; font-weight: 900; padding: 6px 10px; border-radius: 999px; flex-shrink: 0; z-index: 2; box-shadow: 0 2px 10px rgba(37, 211, 117, 0.5); white-space: nowrap; border: none; cursor: pointer; font-family: inherit; }
         @keyframes hhShimmer { 0% { transform: translateX(-100%); } 40% { transform: translateX(130%); } 100% { transform: translateX(130%); } }
         @keyframes hhPulse { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(255, 200, 55, 0.6)); } 50% { transform: scale(1.15); filter: drop-shadow(0 0 14px rgba(255, 220, 80, 0.9)); } }
         .rc-hist { border-radius: 20px; background: #0C1310; border: 1px solid var(--rp-line); padding: 6px 14px; }
@@ -4892,22 +4892,24 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar .hdr-glass-img,
         #chickenScreen #chickenApp[data-view="rocket"] > .header .top-wallet-bar .hdr-glass-img,
         #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar .hdr-glass-img {
-            position: static; flex: 0 0 auto; height: 26px; width: auto; flex-shrink: 0;
+            position: static; flex: 0 0 auto; height: 31px; width: auto; flex-shrink: 0;
             object-fit: contain; object-position: center; pointer-events: auto; z-index: 2;
             opacity: 1; border-radius: 0;
+            transform: scaleX(1.06); transform-origin: left center;
         }
         #chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar,
         #chickenScreen #chickenApp[data-view="rocket"] > .header .top-wallet-bar,
-        #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar { position: relative; display: flex; align-items: center; gap: 8px; }
+        #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar { position: relative; display: flex; align-items: center; gap: 6px; }
 
         #chickenScreen #chickenApp[data-view="lobby"] > .header .top-wallet-bar {
             position: relative;
-            display: flex; align-items: center; gap: 8px;
+            display: flex; align-items: center; gap: 6px;
         }
         #chickenScreen #chickenApp[data-view="lobby"] > .header .top-wallet-bar .hdr-glass-img {
-            position: static; flex: 0 0 auto; height: 26px; width: auto; flex-shrink: 0;
+            position: static; flex: 0 0 auto; height: 31px; width: auto; flex-shrink: 0;
             object-fit: contain; object-position: center; pointer-events: auto; z-index: 2;
             opacity: 1; border-radius: 0;
+            transform: scaleX(1.06); transform-origin: left center;
         }
 
         @keyframes gameGlassFlow {
@@ -4954,7 +4956,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-balance {
             height: 34px;
             padding: 0 9px;
-            margin: 0;
+            margin: 0 0 0 auto;
             background: rgba(5, 18, 14, 0.66);
             border: 1px solid rgba(255, 255, 255, 0.22);
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
@@ -6619,7 +6621,7 @@ div.adm-user-row:active { transform: none; }
         </header>
 
         <section id="lobbyView" class="lobby-view" aria-label="Главная">
-            <div class="hh-img-banner" style="display:none;margin-top:8px;margin-bottom:10px;" onclick="openTopupModal()">
+            <div class="hh-img-banner" style="display:none;margin-top:8px;margin-bottom:10px;" onclick="openCashierTab('deposit')">
               <div class="hh-stars-layer" aria-hidden="true">
                 <img src="goldstar.webp" class="hh-star s1" alt="">
                 <img src="goldstar.webp" class="hh-star s2" alt="">
@@ -6631,7 +6633,7 @@ div.adm-user-row:active { transform: none; }
                 <div class="hh-title">⚡ СЧАСТЛИВЫЙ ЧАС</div>
                 <div class="hh-sub">+<span class="hh-pct-num">10</span>% К ПОПОЛНЕНИЮ</div>
               </div>
-              <div class="hh-btn">Забрать →</div>
+              <button type="button" class="hh-btn" onclick="event.stopPropagation(); openCashierTab('deposit')">Забрать →</button>
             </div>
 
             <div class="lobby-hero" id="lobbyHeroBanner">
@@ -7123,20 +7125,6 @@ div.adm-user-row:active { transform: none; }
                     </div>
 
                     <div id="depositNeedBanner" class="rc-banner" style="display:none;"></div>
-                    <div class="hh-img-banner" style="display:none;" onclick="openTopupModal()">
-                      <div class="hh-stars-layer" aria-hidden="true">
-                        <img src="goldstar.webp" class="hh-star s1" alt="">
-                        <img src="goldstar.webp" class="hh-star s2" alt="">
-                        <img src="goldstar.webp" class="hh-star s3" alt="">
-                        <img src="goldstar.webp" class="hh-star s4" alt="">
-                        <img src="goldstar.webp" class="hh-star s5" alt="">
-                      </div>
-                      <div class="hh-center-text">
-                        <div class="hh-title">⚡ СЧАСТЛИВЫЙ ЧАС</div>
-                        <div class="hh-sub">+<span class="hh-pct-num">10</span>% К ПОПОЛНЕНИЮ</div>
-                      </div>
-                      <div class="hh-btn">Забрать →</div>
-                    </div>
                     <div id="firstDepBanner" class="rc-banner good" style="display:none;">Бонус на первый депозит: <b>+25%</b> <img src="goldstar.webp" alt="⭐"></div>
                     <div id="depositPromoBanner" class="rc-banner good" style="display:none;"></div>
 
@@ -14444,6 +14432,8 @@ window.rcFit = rcFit;
         btn.addEventListener('click', () => {
             const add = parseInt(btn.dataset.add, 10) || 0;
             dep.value = add;
+            document.querySelectorAll('#depositChips .rc-add').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
             rcFit(dep);
             updateDepositSubmitBtn();
             updateFirstDepositPreview();
