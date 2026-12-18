@@ -3490,6 +3490,98 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .lobby-hero-copy { position: relative; z-index: 2; max-width: 58%; width: 100%; }
         .lobby-hero-btn { position: relative; z-index: 2; }
 
+        /* ================= BANNER CAROUSEL ================= */
+        .banner-carousel {
+            position: relative; overflow: hidden; border-radius: 22px;
+            min-height: 150px; margin-bottom: 10px;
+            background: var(--rp-card); border: 1px solid var(--rp-line);
+            box-shadow: 0 10px 26px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.04);
+        }
+        .banner-track {
+            display: flex; width: max-content; height: 100%;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+        .banner-slide {
+            flex: 0 0 100%; width: 100%; height: 100%; position: relative;
+            overflow: hidden; border-radius: 22px; display: flex;
+            align-items: center; justify-content: center;
+        }
+        .banner-slide-content {
+            position: relative; z-index: 3; width: 100%; height: 100%;
+            padding: 16px; display: flex; flex-direction: column; gap: 8px;
+            color: #fff; box-sizing: border-box;
+        }
+        .banner-slot {
+            position: absolute; inset: 0; z-index: 1;
+            background: #0A100D; border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.6);
+        }
+        .banner-slot img {
+            width: 100%; height: 100%; object-fit: cover; object-position: right center;
+            display: block;
+        }
+        .banner-tag {
+            display: inline-flex; align-items: center; gap: 6px;
+            height: 24px; padding: 0 10px; border-radius: 99px;
+            background: rgba(16,242,150,0.14); border: 1px solid rgba(16,242,150,0.35);
+            color: #3ee27a; font-size: 10px; font-weight: 900;
+        }
+        .banner-tag.gold { background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.35); color: #f5b83d; }
+        .banner-title { font-size: 16px; font-weight: 900; line-height: 1.25; letter-spacing: -0.2px; }
+        .banner-sub { font-size: 11.5px; font-weight: 600; color: #8B94A5; line-height: 1.4; }
+        .banner-btn {
+            margin-top: 6px; height: 36px; padding: 0 18px; border-radius: 10px;
+            border: none; background: var(--rp-green-grad); color: #031A10;
+            font-weight: 800; cursor: pointer; align-self: flex-start;
+            box-shadow: 0 4px 14px rgba(0,230,138,0.28), inset 0 1px 0 rgba(255,255,255,0.3);
+            transition: transform 0.1s ease;
+        }
+        .banner-btn:active { transform: scale(0.96); }
+        .banner-progress-wrap {
+            position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+            background: rgba(255,255,255,0.06); overflow: hidden; z-index: 4;
+        }
+        .banner-progress {
+            height: 100%; width: 0%; background: #00E68A;
+            border-radius: 3px; box-shadow: 0 0 10px rgba(0,230,138,0.6);
+            transition: width 5s linear;
+        }
+        .banner-dots {
+            position: absolute; left: 50%; bottom: 9px; transform: translateX(-50%);
+            display: flex; gap: 6px; z-index: 5;
+        }
+        .banner-dot {
+            width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.25);
+            border: none; padding: 0; cursor: pointer; transition: all 0.2s ease;
+        }
+        .banner-dot.active { background: #00E68A; width: 24px; border-radius: 4px; box-shadow: 0 0 8px rgba(0,230,138,0.7); }
+
+        /* wins tabs */
+        .wins-tabs {
+            display: flex; gap: 4px; border-radius: 12px;
+            background: #0A100D; border: 1px solid var(--rp-line);
+            padding: 3px; margin-bottom: 2px;
+        }
+        .wins-tab {
+            flex: 1; min-width: 0; padding: 7px 4px; border-radius: 9px;
+            border: none; background: transparent; color: #8B94A5;
+            font-size: 11px; font-weight: 800; cursor: pointer; transition: all 0.15s;
+        }
+        .wins-tab.active { background: #121A17; color: #00E68A; box-shadow: inset 0 0 8px rgba(0,230,138,0.15); }
+        .wins-tab.megawin::after { content: ' 🔥'; }
+        .win-row-mega {
+            border: 2px solid rgba(245,158,11,0.7) !important;
+            box-shadow: 0 0 20px rgba(245,158,11,0.25), 0 0 0 1px rgba(245,158,11,0.5) inset !important;
+            position: relative;
+        }
+        .win-row-mega::before { content: '🔥'; position: absolute; top:-8px; left:10px; font-size:12px; line-height:1; }
+        .win-mult-badge {
+            margin-left: auto; font-size: 11px; font-weight: 900; color: #fff;
+            padding: 2px 8px; border-radius: 9px; background: rgba(245,158,11,0.9);
+            color: #2a1200; white-space: nowrap;
+        }
+
         .lobby-mini-row {
             display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
             margin-top: 12px;
@@ -6689,14 +6781,55 @@ div.adm-user-row:active { transform: none; }
               <button type="button" class="hh-btn" onclick="event.stopPropagation(); openCashierTab('deposit')">Забрать →</button>
             </div>
 
-            <div class="lobby-hero" id="lobbyHeroBanner">
-                <div class="lobby-hero-glow" aria-hidden="true"></div>
-                <div class="lobby-hero-copy">
-                    <div class="lobby-hero-title" id="lobbyHeroTitle"><span class="gold-gradient">БОНУС +25%</span> к первому депозиту <img class="inline-star" src="goldstar.webp" alt="⭐" style="vertical-align:-2px;"></div>
-                    <div class="lobby-hero-sub" id="lobbyHeroSub">Пополни от 100 <img class="inline-star" src="goldstar.webp" alt="⭐"> и забери больше шансов на занос</div>
+            <div class="banner-carousel" id="bannerCarousel">
+                <div class="banner-track" id="bannerTrack">
+                    <div class="banner-slide" id="bannerSlideFirstDep" style="display:none;">
+                        <div class="banner-slot">
+                            <img src="banner_1.webp" alt="Бонус" onerror="this.style.display='none'">
+                        </div>
+                        <div class="banner-slide-content">
+                            <span class="banner-tag gold">🎁 БОНУС</span>
+                            <div class="banner-title">БОНУС +25% к первому депозиту <img class="inline-star" src="goldstar.webp" alt="⭐" style="vertical-align:-2px;"></div>
+                            <div class="banner-sub">Пополни от 100 <img class="inline-star" src="goldstar.webp" alt="⭐" style="vertical-align:-2px;"> и забери больше шансов на занос</div>
+                            <button class="banner-btn" type="button" onclick="openCashierTab('deposit')">Пополнить →</button>
+                        </div>
+                    </div>
+                    <div class="banner-slide" id="bannerSlideHappyHour" style="display:none;">
+                        <div class="banner-slot">
+                            <img src="banner_2.webp" alt="Счастливый час" onerror="this.style.display='none'">
+                        </div>
+                        <div class="banner-slide-content">
+                            <span class="banner-tag">⚡ СЧАСТЛИВЫЙ ЧАС</span>
+                            <div class="banner-title">Счастливый час +<span id="bannerHappyHourPct">10</span>% к пополнению ⭐</div>
+                            <div class="banner-sub">Бонус на любое пополнение баланса</div>
+                            <button class="banner-btn" type="button" onclick="openCashierTab('deposit')">Забрать →</button>
+                        </div>
+                    </div>
+                    <div class="banner-slide" id="bannerSlideQuest">
+                        <div class="banner-slot">
+                            <img src="banner_3.webp" alt="Квест" onerror="this.style.display='none'">
+                        </div>
+                        <div class="banner-slide-content">
+                            <span class="banner-tag gold">⭐ КВЕСТ</span>
+                            <div class="banner-title">Ежедневный квест: <span id="bannerQuestProgress">0</span> / 200 ⭐</div>
+                            <div class="banner-sub">Делай ставки и забирай бонусные звёзды каждый день</div>
+                            <button class="banner-btn" type="button" onclick="closeModals(); document.getElementById('bonusQuestModal')?.classList.add('open');">Открыть →</button>
+                        </div>
+                    </div>
+                    <div class="banner-slide" id="bannerSlideRef">
+                        <div class="banner-slot">
+                            <img src="banner_4.webp" alt="Рефералка" onerror="this.style.display='none'">
+                        </div>
+                        <div class="banner-slide-content">
+                            <span class="banner-tag">👥 РЕФЕРАЛКА</span>
+                            <div class="banner-title">Друзья +5% с каждого пополнения ⭐</div>
+                            <div class="banner-sub">Приглашайте друзей и получайте доход с их пополнений</div>
+                            <button class="banner-btn" type="button" onclick="openRefBanner()">Пригласить →</button>
+                        </div>
+                    </div>
                 </div>
-                <button class="lobby-hero-btn" id="lobbyHeroBtn" type="button" data-action="deposit">Пополнить →</button>
-                <div class="lobby-hero-image" aria-label="Бонус фон"><img src="25proczel.webp" alt=""></div>
+                <div class="banner-progress-wrap"><div class="banner-progress" id="bannerProgress"></div></div>
+                <div class="banner-dots" id="bannerDots"></div>
             </div>
 
             <div class="lobby-section-head">
@@ -6729,6 +6862,10 @@ div.adm-user-row:active { transform: none; }
             <div class="lobby-section-head">
                 <span class="lobby-section-emoji">⚡</span>
                 <h2>Последние заносы</h2>
+                <div class="wins-tabs" id="winsTabs">
+                    <button class="wins-tab active" id="winsTabRecent" type="button">⚡ Последние</button>
+                    <button class="wins-tab" id="winsTabTop" type="button">🏆 Топ</button>
+                </div>
                 <span class="lobby-live-pill"><i></i> LIVE</span>
             </div>
             <div class="lobby-wins-list" id="lobbyWinsList">
@@ -7813,6 +7950,7 @@ div.adm-user-row:active { transform: none; }
                         <span class="adm-search-ico">🔍</span>
                         <input type="text" class="adm-search-input" id="admSearchInput" placeholder="Поиск по @username или Telegram ID..." autocomplete="off" spellcheck="false">
                     </div>
+                    <button class="adm-btn ghost" id="adminMigrateD1Btn" type="button" style="width:100%; height:38px; margin-bottom:10px; font-size:12px;">🔄 Перенести игроков из старой базы (Firebase)</button>
                     <div class="adm-section-label">Все игроки <span id="adminPlayersCount">нажмите на игрока</span></div>
                     <div class="adm-users-list" id="adminUsersList">
                         <div class="adm-empty">Загрузка списка игроков...</div>
@@ -8817,36 +8955,154 @@ function renderLobbyWins() {
     }).join('');
 }
 
-function updateLobbyUI() {
-    const title = document.getElementById('lobbyHeroTitle');
-    const sub = document.getElementById('lobbyHeroSub');
-    const progress = document.getElementById('lobbyHeroProgress');
-    const fill = document.getElementById('lobbyHeroProgressFill');
-    const btn = document.getElementById('lobbyHeroBtn');
-    const hero = document.getElementById('lobbyHeroBanner');
-    if (!title || !sub || !btn || !hero) return;
+/* ================= BANNER CAROUSEL ================= */
+const BANNER_SLIDES = [
+    { id: 'bannerSlideFirstDep', cond: () => firstDepositBonusAvailable === true },
+    { id: 'bannerSlideHappyHour', cond: () => Number(happyHourPct || 0) > 0 },
+    { id: 'bannerSlideQuest', cond: () => true },
+    { id: 'bannerSlideRef', cond: () => true }
+];
+let bannerActiveIdx = 0;
+let bannerTimer = null;
+let bannerSlideEls = [];
+let bannerDotsEls = [];
 
-        if (firstDepositBonusAvailable) {
-        title.innerHTML = '<span class="gold-gradient">БОНУС +25%</span><span class="second-line">к первому депозиту <img class="inline-star" src="goldstar.webp" alt="⭐"></span>';
-        sub.innerHTML = 'Пополни от 100 <img class="inline-star" src="goldstar.webp" alt="⭐"> и забери больше шансов на занос';
-        if (progress && fill) progress.style.display = 'none';
-        btn.textContent = 'Пополнить →';
-        btn.dataset.action = 'deposit';
-    } else {
-        const target = Math.max(1, Number(dailyQuestTarget) || 200);
-        const done = Math.max(0, Number(dailyWagered) || 0);
-        title.innerHTML = `Ежедневный квест: ${formatStars(done)} / ${formatStars(target)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
-        sub.textContent = dailyQuestClaimed
-            ? 'Награда за сегодня уже получена. Возвращайся завтра!'
-            : 'Делай ставки и забирай бонусные звёзды каждый день';
-        if (progress && fill) {
-            progress.style.display = 'block';
-            fill.style.width = `${Math.max(0, Math.min(100, (done / target) * 100)).toFixed(1)}%`;
-        }
-        btn.textContent = dailyQuestClaimed ? 'Получено' : 'Открыть →';
-        btn.dataset.action = 'quest';
+function buildBannerSlides() {
+    const track = document.getElementById('bannerTrack');
+    const dotsBox = document.getElementById('bannerDots');
+    if (!track || !dotsBox) return;
+    bannerSlideEls = BANNER_SLIDES.map(s => document.getElementById(s.id)).filter(Boolean);
+    dotsBox.innerHTML = '';
+    bannerDotsEls = bannerSlideEls.map(() => {
+        const d = document.createElement('button');
+        d.className = 'banner-dot'; d.type = 'button';
+        d.addEventListener('click', () => { bannerGoTo(bannerSlideEls.indexOf(d)); });
+        dotsBox.appendChild(d);
+        return d;
+    });
+    updateBannerVisibility();
+    bannerGoTo(0, false);
+    startBannerTimer();
+}
+
+function updateBannerVisibility() {
+    BANNER_SLIDES.forEach((s, i) => {
+        const el = document.getElementById(s.id);
+        if (el) el.style.display = s.cond() ? 'flex' : 'none';
+    });
+    bannerSlideEls = BANNER_SLIDES.map(s => document.getElementById(s.id)).filter(Boolean);
+    bannerDotsEls.forEach(d => d.remove());
+    bannerDotsEls = [];
+    const dotsBox = document.getElementById('bannerDots');
+    bannerSlideEls.forEach(() => {
+        const d = document.createElement('button');
+        d.className = 'banner-dot'; d.type = 'button';
+        d.addEventListener('click', () => { bannerGoTo(bannerSlideEls.indexOf(d)); });
+        dotsBox.appendChild(d);
+        bannerDotsEls.push(d);
+    });
+}
+
+function bannerGoTo(idx, resetTimer = true) {
+    if (bannerSlideEls.length === 0) return;
+    idx = ((idx % bannerSlideEls.length) + bannerSlideEls.length) % bannerSlideEls.length;
+    bannerActiveIdx = idx;
+    const track = document.getElementById('bannerTrack');
+    if (track) track.style.transform = `translateX(-${bannerActiveIdx * 100}%)`;
+    bannerDotsEls.forEach((d, i) => d.classList.toggle('active', i === bannerActiveIdx));
+    const prog = document.getElementById('bannerProgress');
+    if (prog) {
+        prog.style.transition = 'none';
+        prog.style.width = '0%';
+        void prog.offsetWidth;
+        prog.style.transition = 'width 5s linear';
+        prog.style.width = '100%';
     }
+    updateBannerHappyHour();
+    updateBannerQuest();
+    if (resetTimer) startBannerTimer();
+}
 
+function bannerNext() { bannerGoTo(bannerActiveIdx + 1); }
+function startBannerTimer() {
+    stopBannerTimer();
+    bannerTimer = setInterval(bannerNext, 5000);
+}
+function stopBannerTimer() { if (bannerTimer) { clearInterval(bannerTimer); bannerTimer = null; } }
+
+function updateBannerHappyHour() {
+    const el = document.getElementById('bannerHappyHourPct');
+    if (el) el.textContent = String(Number(happyHourPct || 0));
+}
+function updateBannerQuest() {
+    const el = document.getElementById('bannerQuestProgress');
+    if (el) el.textContent = formatStars(dailyWagered);
+}
+
+/* swipe support */
+(function bannerSwipe() {
+    const track = document.getElementById('bannerTrack');
+    if (!track) return;
+    let startX = 0, startTime = 0, isDown = false;
+    track.addEventListener('pointerdown', (e) => {
+        isDown = true; startX = e.clientX; startTime = Date.now();
+        track.style.transition = 'none';
+        stopBannerTimer();
+    }, { passive: true });
+    track.addEventListener('pointermove', (e) => {
+        if (!isDown) return;
+        const dx = e.clientX - startX;
+        track.style.transform = `translateX(${-bannerActiveIdx * 100 + dx / track.parentElement.clientWidth * 100}%)`;
+    }, { passive: true });
+    track.addEventListener('pointerup', (e) => {
+        if (!isDown) { isDown = false; return; }
+        isDown = false;
+        const dx = e.clientX - startX;
+        const dt = Date.now() - startTime;
+        track.style.transition = '';
+        if (Math.abs(dx) > track.parentElement.clientWidth * 0.25 || (Math.abs(dx) > 30 && dt < 300)) {
+            bannerGoTo(dx > 0 ? bannerActiveIdx - 1 : bannerActiveIdx + 1);
+        } else {
+            bannerGoTo(bannerActiveIdx);
+        }
+    }, { passive: true });
+    track.addEventListener('pointercancel', () => { isDown = false; track.style.transition = ''; bannerGoTo(bannerActiveIdx); });
+})();
+
+function renderLobbyWins() {
+    const box = document.getElementById('lobbyWinsList');
+    if (!box) return;
+    const activeTab = document.getElementById('winsTabRecent');
+    const showRecent = !activeTab || activeTab.classList.contains('active');
+    let items;
+    if (showRecent) {
+        items = recentWinsList.filter(it => it && Number(it.win) >= 70).slice(0, 5);
+    } else {
+        items = buildDeduplicatedTop(topWinsList).slice(0, 5);
+    }
+    if (!items.length) {
+        box.innerHTML = '<div class="lobby-wins-empty">Пока нет заносов — стань первым 🔥</div>';
+        return;
+    }
+    box.innerHTML = items.map((it) => {
+        const rawName = it.username ? String(it.username) : (it.firstName || (it.userId ? `Игрок ${it.userId}` : 'Игрок'));
+        const name = it.username && !rawName.startsWith('@') ? `@${rawName}` : rawName;
+        const initial = (rawName.replace(/^@+/, '') || 'И')[0].toUpperCase();
+        const isHighMult = Number.isFinite(it.mult) && it.mult >= 10;
+        const multHtml = isHighMult ? `<span class="win-mult-badge">x${Number(it.mult).toFixed(2)}</span>` : '';
+        return `<div class="lobby-win-row${isHighMult ? ' win-row-mega' : ''}">
+            <span class="lobby-win-avatar">${escapeHtml(initial)}</span>
+            <span class="lobby-win-info">
+                <span class="lobby-win-name">${escapeHtml(name)}</span>
+                <span class="lobby-win-sub">${isHighMult ? 'Мега-занос' : ''}</span>
+            </span>
+            <span class="lobby-win-amount${isHighMult ? ' high-mult' : ''}">+${formatStars(it.win)} <img class="inline-star" src="goldstar.webp" alt="⭐"></span>
+            ${multHtml}
+        </div>`;
+    }).join('');
+}
+
+function updateLobbyUI() {
     const promoStatus = document.getElementById('lobbyPromoStatus');
     if (promoStatus) {
         if (pendingDepositPromoPct > 0) {
@@ -8857,6 +9113,9 @@ function updateLobbyUI() {
             promoStatus.style.color = '#8b95a7';
         }
     }
+    updateBannerVisibility();
+    updateBannerHappyHour();
+    updateBannerQuest();
     updateLobbyCashbackCard();
     renderLobbyWins();
 }
@@ -9719,6 +9978,8 @@ async function startGame() {
     if (currentBet > balance) {
         autoRunning = false; updateActionButtons();
         openCashierTab('deposit');
+        showAppToast('Недостаточно звёзд — пополните баланс');
+        hapticNotify('error');
         const needBanner = document.getElementById('depositNeedBanner');
         if (needBanner) {
             needBanner.textContent = firstDepositBonusAvailable
@@ -12573,6 +12834,7 @@ function blackHapticCrash() {
 
 document.querySelectorAll('.rocket-bet-chip[data-rocket-bet]').forEach(btn => {
     btn.onclick = () => {
+        haptic('light');
         if (rocketPhase !== 'waiting' || rocketBetActive || rocketStarting || rocketCashing) return;
         rocketBetAmount = Math.max(10, Math.floor(Number(btn.dataset.rocketBet)));
         syncRocketBetUI(true);
@@ -12669,6 +12931,7 @@ document.getElementById('rkGrab')?.addEventListener('click', rkCloseSheet);
 })();
 document.getElementById('rkTabGift')?.addEventListener('click', () => { showAppToast('Ставка подарком скоро появится'); });
 document.getElementById('rkPlaceBtn')?.addEventListener('click', () => {
+    haptic('light');
     rkCloseSheet();
     startRocketRound();
 });
@@ -13274,7 +13537,8 @@ function schedulePlinkoAuto() {
         if (currentView !== 'plinko') { stopPlinkoAuto(); return; }
         if (balance < plinkoBet) {
             stopPlinkoAuto();
-            showAppToast('Недостаточно средств');
+            openCashierTab('deposit');
+            showAppToast('Недостаточно звёзд — пополните баланс');
             hapticNotify('error');
             return;
         }
@@ -13297,7 +13561,8 @@ async function dropPlinkoBall() {
         bet = plinkoBet;
     }
     if (balance < bet) {
-        showAppToast('Недостаточно средств');
+        openCashierTab('deposit');
+        showAppToast('Недостаточно звёзд — пополните баланс');
         hapticNotify('error');
         if (plinkoAutoRunning) stopPlinkoAuto();
         return false;
@@ -13419,10 +13684,10 @@ plinkoBetInput?.addEventListener('blur', () => {
     plinkoBet = Math.max(10, Math.min(150, v));
     updatePlinkoBetUI();
 });
-plinkoHalfBtn?.addEventListener('click', () => { plinkoBet = Math.max(10, Math.floor(plinkoBet / 2)); updatePlinkoBetUI(); });
-plinkoDoubleBtn?.addEventListener('click', () => { plinkoBet = Math.min(150, plinkoBet * 2); updatePlinkoBetUI(); });
+plinkoHalfBtn?.addEventListener('click', () => { haptic('light'); plinkoBet = Math.max(10, Math.floor(plinkoBet / 2)); updatePlinkoBetUI(); });
+plinkoDoubleBtn?.addEventListener('click', () => { haptic('light'); plinkoBet = Math.min(150, plinkoBet * 2); updatePlinkoBetUI(); });
 
-plinkoMaxBtn?.addEventListener('click', () => { plinkoBet = Math.max(10, Math.min(150, Math.floor(balance))); updatePlinkoBetUI(); });
+plinkoMaxBtn?.addEventListener('click', () => { haptic('light'); plinkoBet = Math.max(10, Math.min(150, Math.floor(balance))); updatePlinkoBetUI(); });
 plinkoModeManual?.addEventListener('click', () => {
     if (plinkoMode !== 'manual') {
         plinkoMode = 'manual';
@@ -13454,7 +13719,8 @@ plinkoDropBtn?.addEventListener('click', () => {
             return;
         }
         if (balance < plinkoBet) {
-            showAppToast('Недостаточно средств');
+            openCashierTab('deposit');
+            showAppToast('Недостаточно звёзд — пополните баланс');
             hapticNotify('error');
             return;
         }
@@ -14053,6 +14319,17 @@ document.getElementById('lobbyHeroBtn')?.addEventListener('click', (e) => {
         document.getElementById('bonusQuestModal')?.classList.add('open');
     }
 });
+
+document.getElementById('winsTabRecent')?.addEventListener('click', () => {
+    document.getElementById('winsTabRecent').classList.add('active');
+    document.getElementById('winsTabTop').classList.remove('active');
+    renderLobbyWins();
+});
+document.getElementById('winsTabTop')?.addEventListener('click', () => {
+    document.getElementById('winsTabTop').classList.add('active');
+    document.getElementById('winsTabRecent').classList.remove('active');
+    renderLobbyWins();
+});
 document.getElementById('lobbyGameChicken')?.addEventListener('click', () => showView('chicken'));
 document.getElementById('lobbyGameRocket')?.addEventListener('click', () => showView('rocket'));
 document.getElementById('lobbyGameSport')?.addEventListener('click', () => { showAppToast('⏳ Режим «Ставки на спорт» временно недоступен'); });
@@ -14103,6 +14380,7 @@ document.getElementById('claimDailyQuestBtn').onclick = async () => {
             updateDailyQuestUI();
             updateWithdrawWagerBox();
             showBanner(`+${formatStars(res.reward ?? dailyQuestReward)} ⭐ за квест!`, 'win', 2600);
+            hapticNotify('success');
         } else {
             showBanner(res.error || 'Квест пока не выполнен', 'lose');
             updateDailyQuestUI();
@@ -14223,6 +14501,33 @@ document.getElementById('customDepositInput')?.addEventListener('input', updateF
         }
     }
 document.getElementById('admSearchInput').addEventListener('input', renderAdminUsersList);
+document.getElementById('adminMigrateD1Btn')?.addEventListener('click', async () => {
+    const btn = document.getElementById('adminMigrateD1Btn');
+    if (!btn || btn.disabled) return;
+    const originalText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '⏳ Переносим игроков...';
+    try {
+        const res = await api('/api/admin/migrate-d1', {}, 60000);
+        if (res && res.ok) {
+            const migrated = res.migrated && typeof res.migrated === 'object' ? res.migrated : {};
+            const usersCount = Number(migrated.chicken_users || 0) || 0;
+            const totalCount = Object.values(migrated).reduce((sum, v) => sum + (Number(v) || 0), 0);
+            const details = Object.entries(migrated)
+                .map(([col, count]) => `${col.replace(/^chicken_/, '')}: ${formatStars(count || 0)}`)
+                .join(', ');
+            showBanner(`Перенос завершён: игроков ${formatStars(usersCount)}, всего записей ${formatStars(totalCount)}${details ? ` (${details})` : ''}`, 'win', 4000);
+            await loadAdminPanelData();
+        } else {
+            showBanner((res && res.error) || 'Ошибка переноса игроков', 'lose', 2600);
+        }
+    } catch (e) {
+        showBanner('Ошибка сети при переносе игроков', 'lose', 2600);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+    }
+});
 document.getElementById('admBackToListBtn').onclick = () => {
     closeModals();
     renderAdminUsersList();
@@ -14379,6 +14684,7 @@ syncNavChrome();
 setInterval(() => { if (!document.hidden && currentView === 'lobby') fetchLiveWins(); }, 20000);
 
 renderRoad(); updateActionButtons(); syncQuickBetHighlight(); updateDailyQuestUI(); updateLobbyUI(); showView('lobby'); renderRocketHistory(); syncRocketBetUI(); renderRocketParticipants(); authUser(); preloadFireFrames(); preloadWalkFrames();
+buildBannerSlides();
 window.closeModals = closeModals; window.buyStars = buyStars; window.changeAutoRounds = changeAutoRounds;
 window.closeBonusModals = closeBonusModals; window.openBonusesHub = openBonusesHub;
 window.setAutoRounds = setAutoRounds; window.changeAutoStep = changeAutoStep; window.chickenAuth = authUser;
