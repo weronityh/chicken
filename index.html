@@ -4463,6 +4463,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .ref-invite-btn:active { transform: scale(0.975); }
         .ref-invite-btn svg { width: 18px; height: 18px; }
         .ref-copy-status { min-height: 0; margin-top: 6px; text-align: center; font-size: 12px; font-weight: 800; color: #00E68A; opacity: 0; transition: opacity 0.2s ease; }
+        .ref-copy-status:empty { display: none; }
         .ref-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
         .ref-stat-tile { min-width: 0; padding: 12px 10px; border-radius: 18px; background: #0E1713; border: 1px solid rgba(0, 230, 138, 0.13); }
         .ref-stat-val { display: flex; align-items: center; gap: 3px; font-size: 22px; font-weight: 900; color: #fff; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -13283,6 +13284,8 @@ async function dropPlinkoBall() {
             handleLiveWinsPayload(res);
 
             startPlinkoAnimation(slot, win, bet);
+
+            if (plinkoMode === 'auto' && plinkoAutoRunning) schedulePlinkoAuto();
         } else {
             balance += bet;
             updateBalanceUI(balance, false);
