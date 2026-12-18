@@ -3590,19 +3590,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         }
         .banner-dot.active { background: #00E68A; width: 24px; border-radius: 4px; box-shadow: 0 0 8px rgba(0,230,138,0.7); }
 
-        /* wins tabs */
-        .wins-tabs {
-            display: flex; gap: 4px; border-radius: 12px;
-            background: #0A100D; border: 1px solid var(--rp-line);
-            padding: 3px; margin-bottom: 2px;
-        }
-        .wins-tab {
-            flex: 1; min-width: 0; padding: 7px 4px; border-radius: 9px;
-            border: none; background: transparent; color: #8B94A5;
-            font-size: 11px; font-weight: 800; cursor: pointer; transition: all 0.15s;
-        }
-        .wins-tab.active { background: #121A17; color: #00E68A; box-shadow: inset 0 0 8px rgba(0,230,138,0.15); }
-        .wins-tab.megawin::after { content: ' 🔥'; }
         .win-row-mega {
             border: 2px solid rgba(245,158,11,0.7) !important;
             box-shadow: 0 0 20px rgba(245,158,11,0.25), 0 0 0 1px rgba(245,158,11,0.5) inset !important;
@@ -3654,7 +3641,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             margin: 18px 2px 10px;
         }
         .lobby-section-head h2 {
-            font-size: clamp(15px, 4vw, 17px); font-weight: 800; letter-spacing: -0.4px; color: #fff; text-transform: uppercase;
+            font-size: clamp(15px, 4vw, 17px); font-weight: 800; letter-spacing: -0.4px; color: #fff; text-transform: uppercase; white-space: nowrap;
         }
         .lobby-section-emoji { font-size: 17px; line-height: 1; }
         .lobby-live-pill {
@@ -4542,6 +4529,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .bonus-rp-status { margin-top: 5px; font-size: 12px; font-weight: 800; color: #00E68A; display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
         .bonus-rp-status img { width: 14px; height: 14px; object-fit: contain; }
         .bonus-rp-btn { height: 42px; padding: 0 16px; flex-shrink: 0; border-radius: 99px; font-size: 13px; }
+        #bonusWheelModal .rc-sheet { max-height: calc(100dvh - var(--rp-top) - 6px); height: auto; }
+        #bonusWheelModal #wheelSpinBtn:disabled { opacity: 0.6; filter: grayscale(0.6); }
         .bonus-rp-detail { display: flex; flex-direction: column; gap: 8px; }
         .bonus-rp-detail-title { font-size: 18px; font-weight: 900; color: #fff; }
         .bonus-rp-detail-desc { font-size: 13px; font-weight: 600; color: #8B94A5; line-height: 1.5; }
@@ -6886,10 +6875,6 @@ div.adm-user-row:active { transform: none; }
             <div class="lobby-section-head">
                 <span class="lobby-section-emoji">⚡</span>
                 <h2>Последние заносы</h2>
-                <div class="wins-tabs" id="winsTabs">
-                    <button class="wins-tab active" id="winsTabRecent" type="button">⚡ Последние</button>
-                    <button class="wins-tab" id="winsTabTop" type="button">🏆 Топ</button>
-                </div>
                 <span class="lobby-live-pill"><i></i> LIVE</span>
             </div>
             <div class="lobby-wins-list" id="lobbyWinsList">
@@ -7449,6 +7434,16 @@ div.adm-user-row:active { transform: none; }
                         <button class="rp-btn primary bonus-rp-btn" type="button" onclick="closeModals(); openCashierTab('deposit')">Получить +25%</button>
                     </section>
 
+                    <section class="rp-card bonus-rp-card" id="bonusWheelCard" onclick="openBonusWheel()">
+                        <span class="bonus-rp-ico">🎰</span>
+                        <div class="bonus-rp-info">
+                            <div class="bonus-rp-title">Колесо фортуны</div>
+                            <div class="bonus-rp-desc">1 раз в 24 часа — крути и выиграй ⭐ или бонус к депозиту</div>
+                            <div id="hubWheelTimer" class="bonus-rp-status" style="margin-top:6px;color:#ffd23a;">Через 0 ч 0 мин</div>
+                        </div>
+                        <button class="rp-btn primary bonus-rp-btn" id="hubWheelBtn" type="button" onclick="event.stopPropagation(); openBonusWheel()">Крутить</button>
+                    </section>
+
                     <section class="bonus-art-card" id="bonusCashbackCard" onclick="openCashbackBanner()">
                         <img src="bonus_cashback.png" alt="Кэшбэк 10%">
                         <span id="hubCashbackTimer" class="bonus-art-timer">Через 0 ч 0 мин</span>
@@ -7510,6 +7505,29 @@ div.adm-user-row:active { transform: none; }
                 <div class="sp-potential">Возможный выигрыш: <b id="sportPotential">10</b> <img src="goldstar.webp" alt="⭐"></div>
                 <div class="rc-err" id="sportBetError" aria-live="polite"></div>
                 <button class="rc-submit" id="sportBetSubmit" type="button">Поставить</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-bg" id="bonusWheelModal">
+        <div class="rc-sheet" style="background: linear-gradient(180deg, #0F1F18 0%, #0A140D 60%, #070B07 100%); border-top: 1px solid #05C476;">
+            <div class="rc-head">
+                <button class="rc-circle" type="button" onclick="closeBonusWheel()" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+                <h2 class="rc-title">Колесо фортуны</h2>
+                <button class="rc-circle" type="button" onclick="closeBonusWheel()" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+            </div>
+            <div class="rc-body" style="display:flex;flex-direction:column;gap:14px;align-items:center;padding:10px 14px 22px;">
+                <div style="position:relative;width:270px;height:270px;">
+                    <canvas id="wheelCanvas" width="540" height="540" style="width:270px;height:270px;display:block;border-radius:50%;box-shadow:0 0 40px rgba(0,0,0,0.6),inset 0 0 30px rgba(5,196,118,0.15);background:#0F1F18;"></canvas>
+                    <div id="wheelPointer" style="position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-bottom:28px solid #F59E0B;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.5));z-index:10;"></div>
+                </div>
+                <div id="wheelResult" style="font-size:17px;font-weight:900;color:#fff;text-align:center;min-height:22px;"></div>
+                <button id="wheelSpinBtn" class="rp-btn primary" style="width:210px;height:52px;font-size:16px;font-weight:800;border-radius:14px;background:linear-gradient(180deg,#05C476,#04A05C);border:none;color:#fff;box-shadow:0 0 20px rgba(5,196,118,0.45);">Крутить</button>
+                <div id="wheelTimer" style="font-size:12px;font-weight:800;color:#8B94A5;margin-top:6px;">Крутить можно раз в 24 часа</div>
             </div>
         </div>
     </div>
@@ -8308,6 +8326,7 @@ let autoRunning = false, autoLeft = 0, autoTarget = 2, cfgAutoRounds = 25, cfgAu
 let playLockedUntil = 0;
 let allTimeWon = 0, allTimeLost = 0;
 let nextCashbackAt = 0, cashbackAmountAvail = 0, canCashback = false;
+let nextWheelAt = 0, canWheel = false;
 let refCount = 0, refEarned = 0, refList = [];
 let topWinsList = [];
 let myWithdraws = [];
@@ -8612,20 +8631,187 @@ function updateCashbackTimer() {
     }
     if (bonusDot) {
         const questReady = dailyWagered >= dailyQuestTarget && !dailyQuestClaimed;
-        bonusDot.style.display = (canClaim || questReady) ? 'block' : 'none';
+        bonusDot.style.display = (canClaim || questReady || canWheel) ? 'block' : 'none';
     }
     updateLobbyCashbackCard();
     updateBonusBannerCards();
 }
 
+/* ===== КОЛЕСО ФОРТУНЫ ===== */
+let wheelSpinning = false;
+let wheelRotation = 0;
+const WHEEL_SECTORS = [
+    { index: 0, label: '+2 ⭐', color: '#05C476', value: 2, type: 'stars' },
+    { index: 1, label: '+5 ⭐', color: '#05C476', value: 5, type: 'stars' },
+    { index: 2, label: '+10 ⭐', color: '#05C476', value: 10, type: 'stars' },
+    { index: 3, label: '+15 ⭐', color: '#05C476', value: 15, type: 'stars' },
+    { index: 4, label: '+25 ⭐', color: '#F59E0B', value: 25, type: 'stars' },
+    { index: 5, label: '+50 ⭐', color: '#F59E0B', value: 50, type: 'stars' },
+    { index: 6, label: '+15% деп', color: '#F59E0B', value: 15, type: 'deposit_pct' },
+    { index: 7, label: '+25% деп', color: '#F59E0B', value: 25, type: 'deposit_pct' }
+];
+const WHEEL_CENTER = 270;
+const WHEEL_RADIUS = 255;
+const SECTOR_ANGLE = (2 * Math.PI) / WHEEL_SECTORS.length;
+
+function drawWheel(rotation = 0) {
+    const canvas = document.getElementById('wheelCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.translate(WHEEL_CENTER, WHEEL_CENTER);
+    ctx.rotate(rotation);
+    WHEEL_SECTORS.forEach((s, i) => {
+        const start = i * SECTOR_ANGLE;
+        const end = start + SECTOR_ANGLE;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, WHEEL_RADIUS, start, end);
+        ctx.closePath();
+        ctx.fillStyle = i % 2 === 0 ? '#0F1F18' : '#0A140D';
+        ctx.fill();
+        ctx.strokeStyle = '#05C476';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        const mid = start + SECTOR_ANGLE / 2;
+        const tx = Math.cos(mid) * (WHEEL_RADIUS * 0.62);
+        const ty = Math.sin(mid) * (WHEEL_RADIUS * 0.62);
+        ctx.save();
+        ctx.translate(tx, ty);
+        ctx.rotate(mid + Math.PI / 2);
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 18px ' + (window.getComputedStyle ? window.getComputedStyle(document.body).fontFamily : 'sans-serif');
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = '#000';
+        ctx.shadowBlur = 4;
+        ctx.fillText(s.label, 0, 0);
+        ctx.restore();
+    });
+    ctx.restore();
+    // центральная точка
+    ctx.beginPath();
+    ctx.arc(WHEEL_CENTER, WHEEL_CENTER, 12, 0, 2 * Math.PI);
+    ctx.fillStyle = '#05C476';
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+}
+
+function updateWheelUI() {
+    const btn = document.getElementById('wheelSpinBtn');
+    const timer = document.getElementById('wheelTimer');
+    const hubTimer = document.getElementById('hubWheelTimer');
+    const hubBtn = document.getElementById('hubWheelBtn');
+    const now = Date.now();
+    const diff = Math.max(0, Number(nextWheelAt || 0) - now);
+    const ready = diff <= 0 || canWheel === true;
+    if (btn) {
+        btn.disabled = wheelSpinning || !ready;
+        if (!ready) btn.textContent = 'Крутить можно раз в 24 часа';
+        else btn.textContent = 'Крутить';
+    }
+    if (hubBtn) {
+        hubBtn.disabled = wheelSpinning || !ready;
+        if (!ready) hubBtn.textContent = 'Крутить можно раз в 24 часа';
+        else hubBtn.textContent = 'Крутить';
+    }
+    if (timer) {
+        if (ready) timer.textContent = 'Крутить можно сейчас';
+        else timer.textContent = `Через ${formatCashbackClock(diff)}`;
+    }
+    if (hubTimer) {
+        if (ready) hubTimer.textContent = 'Крутить можно сейчас';
+        else hubTimer.textContent = `Через ${formatCashbackClock(diff)}`;
+    }
+    const resultEl = document.getElementById('wheelResult');
+    if (resultEl) resultEl.textContent = '';
+}
+
+function openBonusWheel() {
+    const modal = document.getElementById('bonusWheelModal');
+    if (!modal) return;
+    modal.classList.add('open');
+    drawWheel();
+    updateWheelUI();
+}
+
+function closeBonusWheel() {
+    const modal = document.getElementById('bonusWheelModal');
+    if (!modal) return;
+    modal.classList.remove('open');
+}
+
+async function spinWheel() {
+    if (wheelSpinning) return;
+    wheelSpinning = true;
+    updateWheelUI();
+    const res = await api('/api/bonus/wheel');
+    if (!res.ok) {
+        showAppToast(res.error || 'Колесо пока недоступно');
+        hapticNotify('error');
+        wheelSpinning = false;
+        updateWheelUI();
+        return;
+    }
+    const sectorIndex = res.sectorIndex;
+    const sector = WHEEL_SECTORS[sectorIndex];
+    // целевой угол: сектор должен оказаться сверху (указатель сверху = угол -PI/2)
+    const sectorCenter = sectorIndex * SECTOR_ANGLE + SECTOR_ANGLE / 2;
+    const targetTopAngle = -Math.PI / 2;
+    const turns = 5 + Math.random();
+    const targetRotation = targetTopAngle - sectorCenter + turns * 2 * Math.PI;
+    const start = performance.now();
+    const duration = 4200;
+    const ease = (t) => t < 1 ? 1 - Math.pow(1 - t, 3) : 1;
+    function frame(nowTs) {
+        const t = Math.min(1, (nowTs - start) / duration);
+        const eased = ease(t);
+        // cubic-bezier(0.15, 0.85, 0.2, 1)approx через easing выше
+        wheelRotation = (startRotation + (targetRotation - startRotation) * eased) % (2 * Math.PI);
+        drawWheel(wheelRotation);
+        if (t < 1) {
+            requestAnimationFrame(frame);
+        } else {
+            wheelRotation = targetRotation % (2 * Math.PI);
+            drawWheel(wheelRotation);
+            wheelSpinning = false;
+            updateWheelUI();
+            if (res.balance !== undefined) { applyServerBalance(res.balance, true); updateWithdrawWagerBox(); updateFirstDepositUI(); }
+            const prizeText = sector.type === 'stars'
+                ? `Вы выиграли ${sector.label}!`
+                : `Вы выиграли ${sector.label}!`;
+            resultEl.textContent = prizeText;
+            showAppToast(prizeText);
+            sfxWin();
+            hapticNotify('success');
+            nextWheelAt = res.nextWheelAt;
+            canWheel = false;
+            updateWheelUI();
+            updateCashbackTimer();
+        }
+    }
+    const startRotation = wheelRotation;
+    requestAnimationFrame(frame);
+}
+
+const wheelCanvasEl = document.getElementById('wheelCanvas');
+const wheelSpinBtnEl = document.getElementById('wheelSpinBtn');
+if (wheelSpinBtnEl) wheelSpinBtnEl.addEventListener('click', spinWheel);
+if (wheelCanvasEl) wheelCanvasEl.addEventListener('click', () => { openBonusWheel(); });
+
 // Секундный таймер с паузой при сворачивании вкладки.
 let cashbackTickerId = null;
 function startCashbackTicker() {
     updateCashbackTimer();
+    updateWheelUI();
     if (cashbackTickerId !== null) return;
     cashbackTickerId = setInterval(() => {
         if (document.hidden) return;
         updateCashbackTimer();
+        updateWheelUI();
     }, 60000);
 }
 function stopCashbackTicker() {
@@ -8963,74 +9149,17 @@ function renderLobbyWins() {
         const name = it.username && !rawName.startsWith('@') ? `@${rawName}` : rawName;
         const initial = (rawName.replace(/^@+/, '') || 'И')[0].toUpperCase();
         const isHighMult = Number.isFinite(it.mult) && it.mult >= 10;
-        return `<div class="lobby-win-row">
+        const multHtml = isHighMult ? `<span class="win-mult-badge">x${Number(it.mult).toFixed(2)}</span>` : '';
+        return `<div class="lobby-win-row${isHighMult ? ' win-row-mega' : ''}">
             <span class="lobby-win-avatar">${escapeHtml(initial)}</span>
             <span class="lobby-win-info">
                 <span class="lobby-win-name">${escapeHtml(name)}</span>
+                <span class="lobby-win-sub">${isHighMult ? 'Мега-занос' : ''}</span>
             </span>
             <span class="lobby-win-amount${isHighMult ? ' high-mult' : ''}">+${formatStars(it.win)} <img class="inline-star" src="goldstar.webp" alt="⭐"></span>
+            ${multHtml}
         </div>`;
     }).join('');
-}
-
-/* ================= BANNER CAROUSEL ================= */
-const BANNER_SLIDES = [
-    { id: 'bannerSlideFirstDep', cond: () => firstDepositBonusAvailable === true },
-    { id: 'bannerSlideHappyHour', cond: () => Number(happyHourPct || 0) > 0 },
-    { id: 'bannerSlideQuest', cond: () => true },
-    { id: 'bannerSlideRef', cond: () => true }
-];
-let bannerActiveIdx = 0;
-let bannerTimer = null;
-let bannerSlideEls = [];
-let bannerDotsEls = [];
-
-function buildBannerSlides() {
-    const track = document.getElementById('bannerTrack');
-    const dotsBox = document.getElementById('bannerDots');
-    if (!track || !dotsBox) return;
-    updateBannerVisibility();
-    bannerGoTo(0, false);
-    startBannerTimer();
-}
-
-function updateBannerVisibility() {
-    const visible = BANNER_SLIDES.filter(s => s.cond());
-    visible.forEach((s, i) => {
-        const el = document.getElementById(s.id);
-        if (el) el.style.display = 'flex';
-    });
-    BANNER_SLIDES.forEach(s => {
-        if (!visible.includes(s)) {
-            const el = document.getElementById(s.id);
-            if (el) el.style.display = 'none';
-        }
-    });
-    bannerSlideEls = visible.map(s => document.getElementById(s.id)).filter(Boolean);
-    const dotsBox = document.getElementById('bannerDots');
-    const needRedraw = bannerDotsEls.length !== bannerSlideEls.length;
-    if (needRedraw) {
-        bannerDotsEls.forEach(d => d.remove());
-        bannerDotsEls = [];
-        bannerSlideEls.forEach((_, i) => {
-            const d = document.createElement('button');
-            d.className = 'banner-dot'; d.type = 'button';
-            d.addEventListener('click', () => { bannerGoTo(i); });
-            dotsBox.appendChild(d);
-            bannerDotsEls.push(d);
-        });
-    }
-    if (bannerSlideEls.length <= 1) {
-        dotsBox.style.display = 'none';
-        stopBannerTimer();
-    } else {
-        dotsBox.style.display = 'flex';
-        if (!bannerTimer) startBannerTimer();
-    }
-    if (bannerSlideEls.length > 0) {
-        bannerActiveIdx = ((bannerActiveIdx % bannerSlideEls.length) + bannerSlideEls.length) % bannerSlideEls.length;
-        bannerGoTo(bannerActiveIdx, false);
-    }
 }
 
 function bannerGoTo(idx, resetTimer = true) {
@@ -9109,14 +9238,7 @@ function updateBannerQuest() {
 function renderLobbyWins() {
     const box = document.getElementById('lobbyWinsList');
     if (!box) return;
-    const activeTab = document.getElementById('winsTabRecent');
-    const showRecent = !activeTab || activeTab.classList.contains('active');
-    let items;
-    if (showRecent) {
-        items = recentWinsList.filter(it => it && Number(it.win) >= 70).slice(0, 5);
-    } else {
-        items = buildDeduplicatedTop(topWinsList).slice(0, 5);
-    }
+    const items = recentWinsList.filter(it => it && Number(it.win) >= 70).slice(0, 5);
     if (!items.length) {
         box.innerHTML = '<div class="lobby-wins-empty">Пока нет заносов — стань первым 🔥</div>';
         return;
@@ -9625,7 +9747,10 @@ async function authUserRequest() {
             nextCashbackAt = Number(data.nextCashbackAt) || 0;
             canCashback = !!data.canCashback;
             cashbackAmountAvail = Number(data.cashbackAmount) || 0;
+            nextWheelAt = Number(data.nextWheelAt) || 0;
+            canWheel = !!data.canWheel;
             updateCashbackTimer();
+            updateWheelUI();
             isAdminUser = !!data.isAdmin;
             if (isAdminUser) { 
                 document.getElementById('adminOpenBtn').style.display = 'flex'; 
@@ -14357,16 +14482,6 @@ document.getElementById('lobbyHeroBtn')?.addEventListener('click', (e) => {
     }
 });
 
-document.getElementById('winsTabRecent')?.addEventListener('click', () => {
-    document.getElementById('winsTabRecent').classList.add('active');
-    document.getElementById('winsTabTop').classList.remove('active');
-    renderLobbyWins();
-});
-document.getElementById('winsTabTop')?.addEventListener('click', () => {
-    document.getElementById('winsTabTop').classList.add('active');
-    document.getElementById('winsTabRecent').classList.remove('active');
-    renderLobbyWins();
-});
 document.getElementById('lobbyGameChicken')?.addEventListener('click', () => showView('chicken'));
 document.getElementById('lobbyGameRocket')?.addEventListener('click', () => showView('rocket'));
 document.getElementById('lobbyGameSport')?.addEventListener('click', () => { showAppToast('⏳ Режим «Ставки на спорт» временно недоступен'); });
