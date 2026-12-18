@@ -8675,24 +8675,29 @@ function updateWheelUI() {
     const hubBtn = document.getElementById('hubWheelBtn');
     const now = Date.now();
     const diff = Math.max(0, Number(nextWheelAt || 0) - now);
-    const ready = diff <= 0 || canWheel === true;
+    const adminBypass = isAdminUser === true;
+    const ready = adminBypass || diff <= 0 || canWheel === true;
     if (btn) {
         btn.disabled = wheelSpinning || !ready;
-        if (!ready) btn.textContent = 'Крутить можно раз в 24 часа';
+        if (adminBypass) btn.textContent = 'Крутить (админ)';
+        else if (!ready) btn.textContent = 'Крутить можно раз в 24 часа';
         else btn.textContent = 'Крутить';
     }
     if (hubBtn) {
         hubBtn.disabled = wheelSpinning || !ready;
-        if (!ready) hubBtn.textContent = 'Таймер';
+        if (adminBypass) hubBtn.textContent = 'Крутить (админ)';
+        else if (!ready) hubBtn.textContent = 'Таймер';
         else hubBtn.textContent = 'Крутить';
     }
     if (timer) {
-        if (ready) timer.textContent = 'Крутить можно сейчас';
+        if (adminBypass) timer.textContent = 'Режим админа: без лимита';
+        else if (ready) timer.textContent = 'Крутить можно сейчас';
         else timer.textContent = `Через ${formatCashbackClock(diff)}`;
     }
     if (hubTimer) {
-        if (ready) hubTimer.textContent = 'Крутить можно сейчас';
-        else timer.textContent = `Через ${formatCashbackClock(diff)}`;
+        if (adminBypass) hubTimer.textContent = 'Режим админа: без лимита';
+        else if (ready) hubTimer.textContent = 'Крутить можно сейчас';
+        else hubTimer.textContent = `Через ${formatCashbackClock(diff)}`;
     }
     const resultEl = document.getElementById('wheelResult');
     if (resultEl) resultEl.textContent = '';
