@@ -16,6 +16,7 @@
     <link rel="preload" as="image" href="promo_slide_2.webp">
     <link rel="preload" as="image" href="promo_slide_3.webp">
     <link rel="preload" as="image" href="promo_slide_4.webp">
+    <link rel="preload" as="image" href="promo_slide_5.webp">
     <link rel="preload" as="image" href="sermatplay_logo.png?v=1">
     <link rel="preload" as="image" href="goldstar.webp">
     <link rel="preload" as="image" href="rocket_spin_1.webp">
@@ -2690,7 +2691,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         }
 
         /* z-index for cashier & bonus modals to sit above bottom nav (z-index: 110) */
-        #cashierModal, #topUpModal, #bonusCashbackModal, #bonusQuestModal, #bonusPromoModal, #bonusRefModal, #howModal, #topModal, #adminModal, #adminPlayerModal { z-index: 120 !important; }
+        #cashierModal, #topUpModal, #bonusWheelModal, #bonusCashbackModal, #bonusQuestModal, #bonusPromoModal, #bonusRefModal, #howModal, #topModal, #adminModal, #adminPlayerModal { z-index: 120 !important; }
+        #bonusWheelModal { z-index: 125 !important; }
 
         /* ---------- Cashier Bottom Sheet ---------- */
         #cashierModal.modal-bg {
@@ -3527,6 +3529,12 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             width: 100%; height: 100%; object-fit: cover; object-position: center;
             display: block;
         }
+        .wheel-banner-slot {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 10px; background: radial-gradient(circle at 50% 50%, #1a2a20 0%, #0A100D 100%);
+        }
+        .wheel-banner-icon { font-size: 56px; line-height: 1; }
+        .wheel-banner-label { font-size: 16px; font-weight: 900; color: #fff; text-align: center; }
         .banner-tag {
             display: inline-flex; align-items: center; gap: 6px;
             height: 24px; padding: 0 10px; border-radius: 99px;
@@ -4463,6 +4471,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
            BONUSES / CASHBACK / SPORT
            ===================================================================== */
         #chickenScreen #topUpModal.modal-bg,
+        #chickenScreen #bonusWheelModal.modal-bg,
         #chickenScreen #bonusCashbackModal.modal-bg,
         #chickenScreen #bonusQuestModal.modal-bg,
         #chickenScreen #bonusPromoModal.modal-bg,
@@ -6840,6 +6849,15 @@ div.adm-user-row:active { transform: none; }
                             <button class="banner-btn" type="button" onclick="event.stopPropagation(); openRefBanner()">Открыть →</button>
                         </div>
                     </div>
+                    <div class="banner-slide" id="bannerSlideWheel" style="display:none;">
+                        <div class="banner-slot wheel-banner-slot">
+                            <div class="wheel-banner-icon">🎰</div>
+                            <div class="wheel-banner-label">Колесо фортуны</div>
+                        </div>
+                        <div class="banner-slide-content">
+                            <button class="banner-btn" type="button" onclick="event.stopPropagation(); openBonusWheel()">Крутить →</button>
+                        </div>
+                    </div>
                 </div>
                 <div class="banner-progress-wrap"><div class="banner-progress" id="bannerProgress"></div></div>
                 <div class="banner-dots" id="bannerDots"></div>
@@ -8715,7 +8733,7 @@ function updateWheelUI() {
     }
     if (hubBtn) {
         hubBtn.disabled = wheelSpinning || !ready;
-        if (!ready) hubBtn.textContent = 'Крутить можно раз в 24 часа';
+        if (!ready) hubBtn.textContent = 'Таймер';
         else hubBtn.textContent = 'Крутить';
     }
     if (timer) {
@@ -8734,7 +8752,7 @@ function openBonusWheel() {
     const modal = document.getElementById('bonusWheelModal');
     if (!modal) return;
     modal.classList.add('open');
-    drawWheel();
+    drawWheel(wheelRotation);
     updateWheelUI();
 }
 
@@ -8780,6 +8798,9 @@ async function spinWheel() {
             wheelSpinning = false;
             updateWheelUI();
             if (res.balance !== undefined) { applyServerBalance(res.balance, true); updateWithdrawWagerBox(); updateFirstDepositUI(); }
+            if (res.pendingDepositPromoPct !== undefined) pendingDepositPromoPct = Number(res.pendingDepositPromoPct) || 0;
+            if (res.pendingDepositPromoCode !== undefined) pendingDepositPromoCode = String(res.pendingDepositPromoCode || '');
+            updateFirstDepositUI();
             const prizeText = sector.type === 'stars'
                 ? `Вы выиграли ${sector.label}!`
                 : `Вы выиграли ${sector.label}!`;
@@ -9179,6 +9200,8 @@ function updateBannerVisibility() {
     if (hh) hh.style.display = happyHourPct > 0 ? 'block' : 'none';
     if (quest) quest.style.display = !dailyQuestClaimed ? 'block' : 'none';
     if (ref) ref.style.display = 'block';
+    const wheel = document.getElementById('bannerSlideWheel');
+    if (wheel) wheel.style.display = 'block';
 
     buildBannerSlides();
 }
@@ -9190,8 +9213,8 @@ function buildBannerSlides() {
 
     if (!track || !dots) return;
 
-    bannerSlideEls = Array.from(track.querySelectorAll('.banner-slide'));
-    const visible = bannerSlideEls.filter(s => s.style.display !== 'none');
+    bannerSlideEls = visible;
+    const visibleLen = visible.length;
 
     dots.innerHTML = '';
     bannerDotsEls = visible.map((_, i) => {
@@ -9199,11 +9222,12 @@ function buildBannerSlides() {
         btn.className = 'banner-dot';
         btn.type = 'button';
         btn.setAttribute('aria-label', `Слайд ${i + 1}`);
+        btn.onclick = (e) => { e.stopPropagation(); bannerGoTo(i, true); };
         dots.appendChild(btn);
         return btn;
     });
 
-    if (visible.length === 0) {
+    if (visibleLen === 0) {
         if (carousel) carousel.style.display = 'none';
         stopBannerTimer();
         bannerActiveIdx = 0;
@@ -9212,8 +9236,8 @@ function buildBannerSlides() {
 
     if (carousel) carousel.style.display = 'block';
 
-    if (bannerActiveIdx >= visible.length) bannerActiveIdx = visible.length - 1;
-    bannerGoTo(bannerActiveIdx, false);
+    if (bannerActiveIdx >= visibleLen) bannerActiveIdx = visibleLen - 1;
+    bannerGoTo(bannerActiveIdx, true);
 }
 
 function bannerGoTo(idx, resetTimer = true) {
@@ -14749,6 +14773,7 @@ document.querySelectorAll('.rtp-mode-btn').forEach(btn => {
 });
 
 function closeBonusModals() {
+    document.getElementById('bonusWheelModal')?.classList.remove('open');
     document.getElementById('bonusCashbackModal')?.classList.remove('open');
     document.getElementById('bonusQuestModal')?.classList.remove('open');
     document.getElementById('bonusPromoModal')?.classList.remove('open');
@@ -14881,6 +14906,8 @@ window.openCashbackBanner = openCashbackBanner;
 window.openQuestBanner = openQuestBanner;
 window.openPromoBanner = openPromoBanner;
 window.openRefBonusFromCard = openRefBonusFromCard;
+window.openBonusWheel = openBonusWheel;
+window.closeBonusWheel = closeBonusWheel;
 
 window.openRefBanner = openRefBanner;
 window.updateReferralCard = updateReferralCard;
