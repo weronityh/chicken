@@ -16,6 +16,8 @@
     <link rel="preload" as="image" href="promo_slide_2.webp">
     <link rel="preload" as="image" href="promo_slide_3.webp">
     <link rel="preload" as="image" href="promo_slide_4.webp">
+    <link rel="preload" as="image" href="promo_slide_5.webp">
+    <link rel="preload" as="image" href="wheel_prizes.webp">
     <link rel="preload" as="image" href="sermatplay_logo.png?v=1">
     <link rel="preload" as="image" href="goldstar.webp">
     <link rel="preload" as="image" href="rocket_spin_1.webp">
@@ -3528,12 +3530,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             width: 100%; height: 100%; object-fit: cover; object-position: center;
             display: block;
         }
-        .wheel-banner-slot {
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            gap: 10px; background: radial-gradient(circle at 50% 50%, #1a2a20 0%, #0A100D 100%);
-        }
-        .wheel-banner-icon { font-size: 56px; line-height: 1; }
-        .wheel-banner-label { font-size: 16px; font-weight: 900; color: #fff; text-align: center; }
         .banner-tag {
             display: inline-flex; align-items: center; gap: 6px;
             height: 24px; padding: 0 10px; border-radius: 99px;
@@ -6849,9 +6845,8 @@ div.adm-user-row:active { transform: none; }
                         </div>
                     </div>
                     <div class="banner-slide" id="bannerSlideWheel" style="display:none;">
-                        <div class="banner-slot wheel-banner-slot">
-                            <div class="wheel-banner-icon">🎰</div>
-                            <div class="wheel-banner-label">Колесо фортуны</div>
+                        <div class="banner-slot">
+                            <img src="promo_slide_5.webp" alt="Колесо фортуны" onerror="this.style.display='none'">
                         </div>
                         <div class="banner-slide-content">
                             <button class="banner-btn" type="button" onclick="event.stopPropagation(); openBonusWheel()">Крутить →</button>
@@ -7539,8 +7534,8 @@ div.adm-user-row:active { transform: none; }
             </div>
             <div class="rc-body" style="display:flex;flex-direction:column;gap:14px;align-items:center;padding:10px 14px 22px;">
                 <div style="position:relative;width:270px;height:270px;">
-                    <canvas id="wheelCanvas" width="540" height="540" style="width:270px;height:270px;display:block;border-radius:50%;box-shadow:0 0 40px rgba(0,0,0,0.6),inset 0 0 30px rgba(5,196,118,0.15);background:#0F1F18;"></canvas>
-                    <div id="wheelPointer" style="position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-bottom:28px solid #F59E0B;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.5));z-index:10;"></div>
+                    <img id="wheelImg" src="wheel_prizes.webp" alt="Колесо фортуны" style="width:270px;height:270px;display:block;border-radius:50%;will-change:transform;user-select:none;pointer-events:none;">
+                    <div id="wheelPointer" style="position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(0deg);transform-origin:50% 0%;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-bottom:28px solid #F59E0B;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.5));z-index:10;transition:transform 0.09s ease-out;"></div>
                 </div>
                 <div id="wheelResult" style="font-size:17px;font-weight:900;color:#fff;text-align:center;min-height:22px;"></div>
                 <button id="wheelSpinBtn" class="rp-btn primary" style="width:210px;height:52px;font-size:16px;font-weight:800;border-radius:14px;background:linear-gradient(180deg,#05C476,#04A05C);border:none;color:#fff;box-shadow:0 0 20px rgba(5,196,118,0.45);">Крутить</button>
@@ -8672,55 +8667,6 @@ const WHEEL_SECTORS = [
     { index: 6, label: '+15% деп', color: '#F59E0B', value: 15, type: 'deposit_pct' },
     { index: 7, label: '+25% деп', color: '#F59E0B', value: 25, type: 'deposit_pct' }
 ];
-const WHEEL_CENTER = 270;
-const WHEEL_RADIUS = 255;
-const SECTOR_ANGLE = (2 * Math.PI) / WHEEL_SECTORS.length;
-
-function drawWheel(rotation = 0) {
-    const canvas = document.getElementById('wheelCanvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.save();
-    ctx.translate(WHEEL_CENTER, WHEEL_CENTER);
-    ctx.rotate(rotation);
-    WHEEL_SECTORS.forEach((s, i) => {
-        const start = i * SECTOR_ANGLE;
-        const end = start + SECTOR_ANGLE;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.arc(0, 0, WHEEL_RADIUS, start, end);
-        ctx.closePath();
-        ctx.fillStyle = i % 2 === 0 ? '#0F1F18' : '#0A140D';
-        ctx.fill();
-        ctx.strokeStyle = '#05C476';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        const mid = start + SECTOR_ANGLE / 2;
-        const tx = Math.cos(mid) * (WHEEL_RADIUS * 0.62);
-        const ty = Math.sin(mid) * (WHEEL_RADIUS * 0.62);
-        ctx.save();
-        ctx.translate(tx, ty);
-        ctx.rotate(mid + Math.PI / 2);
-        ctx.fillStyle = '#fff';
-        ctx.font = 'bold 18px ' + (window.getComputedStyle ? window.getComputedStyle(document.body).fontFamily : 'sans-serif');
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.shadowColor = '#000';
-        ctx.shadowBlur = 4;
-        ctx.fillText(s.label, 0, 0);
-        ctx.restore();
-    });
-    ctx.restore();
-    // центральная точка
-    ctx.beginPath();
-    ctx.arc(WHEEL_CENTER, WHEEL_CENTER, 12, 0, 2 * Math.PI);
-    ctx.fillStyle = '#05C476';
-    ctx.fill();
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-}
 
 function updateWheelUI() {
     const btn = document.getElementById('wheelSpinBtn');
@@ -8746,7 +8692,7 @@ function updateWheelUI() {
     }
     if (hubTimer) {
         if (ready) hubTimer.textContent = 'Крутить можно сейчас';
-        else hubTimer.textContent = `Через ${formatCashbackClock(diff)}`;
+        else timer.textContent = `Через ${formatCashbackClock(diff)}`;
     }
     const resultEl = document.getElementById('wheelResult');
     if (resultEl) resultEl.textContent = '';
@@ -8756,7 +8702,6 @@ function openBonusWheel() {
     const modal = document.getElementById('bonusWheelModal');
     if (!modal) return;
     modal.classList.add('open');
-    drawWheel(wheelRotation);
     updateWheelUI();
 }
 
@@ -8780,25 +8725,37 @@ async function spinWheel() {
     }
     const sectorIndex = res.sectorIndex;
     const sector = WHEEL_SECTORS[sectorIndex];
-    // целевой угол: сектор должен оказаться сверху (указатель сверху = угол -PI/2)
-    const sectorCenter = sectorIndex * SECTOR_ANGLE + SECTOR_ANGLE / 2;
-    const targetTopAngle = -Math.PI / 2;
-    const turns = 5 + Math.random();
-    const targetRotation = targetTopAngle - sectorCenter + turns * 2 * Math.PI;
-    const start = performance.now();
+    // целевой угол: сектор под верхнюю стрелку (0: +2⭐ … 7: +25% деп, по 45° по часовой от 12 часов)
+    const targetDeg = 360 - (sectorIndex * 45 + 22.5) + 5 * 360;
+    const startDeg = wheelRotation;
     const duration = 4200;
     const ease = (t) => t < 1 ? 1 - Math.pow(1 - t, 3) : 1;
+    const wheelImgEl = document.getElementById('wheelImg');
+    const wheelPtrEl = document.getElementById('wheelPointer');
+    let lastBoundary = null;
+    let rafId = null;
     function frame(nowTs) {
-        const t = Math.min(1, (nowTs - start) / duration);
+        const t = Math.min(1, (nowTs - startTime) / duration);
         const eased = ease(t);
-        // cubic-bezier(0.15, 0.85, 0.2, 1)approx через easing выше
-        wheelRotation = (startRotation + (targetRotation - startRotation) * eased) % (2 * Math.PI);
-        drawWheel(wheelRotation);
+        const currentDeg = startDeg + (targetDeg - startDeg) * eased;
+        wheelRotation = currentDeg % 360;
+        if (wheelImgEl) wheelImgEl.style.transform = `rotate(${wheelRotation}deg)`;
+        // отслеживаем пересечение границ секторов под стрелкой
+        const boundary = Math.floor(currentDeg / 45);
+        if (lastBoundary !== null && boundary !== lastBoundary) {
+            if (wheelPtrEl) {
+                wheelPtrEl.style.transform = 'translateX(-50%) rotate(-24deg)';
+                setTimeout(() => { if (wheelPtrEl) wheelPtrEl.style.transform = 'translateX(-50%) rotate(0deg)'; }, 70);
+            }
+            haptic('light');
+            if (soundOn) tone(950, 0.025, 'triangle', 0.03);
+        }
+        lastBoundary = boundary;
         if (t < 1) {
-            requestAnimationFrame(frame);
+            rafId = requestAnimationFrame(frame);
         } else {
-            wheelRotation = targetRotation % (2 * Math.PI);
-            drawWheel(wheelRotation);
+            wheelRotation = targetDeg % 360;
+            if (wheelImgEl) wheelImgEl.style.transform = `rotate(${wheelRotation}deg)`;
             wheelSpinning = false;
             updateWheelUI();
             if (res.balance !== undefined) { applyServerBalance(res.balance, true); updateWithdrawWagerBox(); updateFirstDepositUI(); }
@@ -8819,14 +8776,14 @@ async function spinWheel() {
             updateCashbackTimer();
         }
     }
-    const startRotation = wheelRotation;
+    const startTime = performance.now();
     requestAnimationFrame(frame);
 }
 
-const wheelCanvasEl = document.getElementById('wheelCanvas');
+const wheelImgEl = document.getElementById('wheelImg');
 const wheelSpinBtnEl = document.getElementById('wheelSpinBtn');
 if (wheelSpinBtnEl) wheelSpinBtnEl.addEventListener('click', spinWheel);
-if (wheelCanvasEl) wheelCanvasEl.addEventListener('click', () => { openBonusWheel(); });
+if (wheelImgEl) wheelImgEl.addEventListener('click', () => { openBonusWheel(); });
 
 // Секундный таймер с паузой при сворачивании вкладки.
 let cashbackTickerId = null;
