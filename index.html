@@ -16,7 +16,6 @@
     <link rel="preload" as="image" href="promo_slide_2.webp">
     <link rel="preload" as="image" href="promo_slide_3.webp">
     <link rel="preload" as="image" href="promo_slide_4.webp">
-    <link rel="preload" as="image" href="promo_slide_5.webp">
     <link rel="preload" as="image" href="sermatplay_logo.png?v=1">
     <link rel="preload" as="image" href="goldstar.webp">
     <link rel="preload" as="image" href="rocket_spin_1.webp">
@@ -9213,6 +9212,9 @@ function buildBannerSlides() {
 
     if (!track || !dots) return;
 
+    const visible = Array.from(track.querySelectorAll('.banner-slide'))
+        .filter(s => s.style.display !== 'none');
+
     bannerSlideEls = visible;
     const visibleLen = visible.length;
 
@@ -9237,7 +9239,11 @@ function buildBannerSlides() {
     if (carousel) carousel.style.display = 'block';
 
     if (bannerActiveIdx >= visibleLen) bannerActiveIdx = visibleLen - 1;
-    bannerGoTo(bannerActiveIdx, true);
+    if (visibleLen <= 1) {
+        stopBannerTimer();
+    } else {
+        bannerGoTo(bannerActiveIdx, true);
+    }
 }
 
 function bannerGoTo(idx, resetTimer = true) {
@@ -15174,5 +15180,21 @@ window.rcSyncTabs = rcSyncTabs;
 })();
 </script>
 <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));</script>
+<script>
+/* ================= APP LOADER EMERGENCY HIDE (outside main IIFE) ================= */
+/* Гарантированно скроет и удалит #appLoader даже если в основном скрипте произошла ошибка. */
+(function () {
+    const loader = document.getElementById('appLoader');
+    if (!loader) return;
+    let loaderHidden = false;
+    const hideLoader = () => {
+        if (loaderHidden) return;
+        loaderHidden = true;
+        loader.classList.add('hide');
+        setTimeout(() => { try { loader.remove(); } catch (e) {} }, 400);
+    };
+    setTimeout(() => hideLoader(), 5000);
+})();
+</script>
 </body>
 </html>
