@@ -4438,6 +4438,58 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .ref-list-name { color: #E8F5EC; }
         .ref-list-stars { color: #00E68A; }
         .ref-list-empty { font-size: 13px; color: #8B94A5; padding: 10px; text-align: center; border-radius: 10px; background: #0A100D; border: 1px dashed rgba(34, 211, 118, 0.18); }
+        /* ===== Друзья (5%) — реферальный экран в тёмно-зелёной теме ===== */
+        #bonusRefModal .rc-sheet { background: linear-gradient(180deg, #0C1411 0%, #070C0A 100%); }
+        .ref-body { display: flex; flex-direction: column; gap: 12px; padding-top: 2px; }
+        .ref-card { border-radius: 22px; padding: 16px; background: linear-gradient(180deg, #111B17 0%, #0B120F 100%); border: 1px solid rgba(0, 230, 138, 0.16); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.04); }
+        .ref-rules { position: relative; overflow: hidden; padding-right: 86px; }
+        .ref-rules::after { content: '🎁'; position: absolute; right: 14px; top: 14px; width: 64px; height: 64px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 34px; background: radial-gradient(circle at 35% 25%, rgba(0, 230, 138, 0.28), rgba(0, 230, 138, 0.06) 70%); border: 1px solid rgba(0, 230, 138, 0.25); }
+        .ref-rules-badge { display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border-radius: 99px; background: rgba(0, 230, 138, 0.14); border: 1px solid rgba(0, 230, 138, 0.35); color: #00E68A; font-size: 13px; font-weight: 900; }
+        .ref-rules-title { margin-top: 10px; font-size: 17px; font-weight: 900; color: #fff; line-height: 1.25; }
+        .ref-rules-desc { margin-top: 5px; font-size: 12.5px; font-weight: 600; color: #8B94A5; line-height: 1.45; }
+        .ref-rules-desc b { color: #00E68A; }
+        .ref-rules-note { margin-top: 11px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.06); display: flex; align-items: flex-start; gap: 7px; font-size: 11.5px; font-weight: 600; color: #8B94A5; line-height: 1.4; }
+        .ref-rules-note svg { width: 15px; height: 15px; flex-shrink: 0; color: #00E68A; margin-top: 1px; }
+        .ref-invite-card { padding: 6px 14px 14px; }
+        .ref-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; }
+        .ref-row + .ref-row { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+        .ref-row-info { flex: 1; min-width: 0; }
+        .ref-row-label { font-size: 11.5px; font-weight: 700; color: #8B94A5; }
+        .ref-row-value { margin-top: 3px; font-size: 12.5px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ref-row-value.ref-code { font-size: 17px; letter-spacing: 0.5px; color: #00E68A; }
+        .ref-copy-btn { flex-shrink: 0; height: 36px; padding: 0 12px; border-radius: 99px; border: 1px solid rgba(0, 230, 138, 0.28); background: rgba(0, 230, 138, 0.1); color: #D5DEDA; font-family: var(--rp-font); font-size: 11.5px; font-weight: 800; cursor: pointer; transition: transform 0.1s ease, background 0.15s ease; }
+        .ref-copy-btn:active { transform: scale(0.95); background: rgba(0, 230, 138, 0.18); }
+        .ref-invite-btn { width: 100%; height: 48px; margin-top: 5px; border-radius: 99px; border: none; background: var(--rp-green-grad); color: #031A10; font-family: var(--rp-font); font-size: 15px; font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 8px 24px rgba(0, 230, 138, 0.28), inset 0 1.5px 0 rgba(255, 255, 255, 0.3); cursor: pointer; transition: transform 0.1s ease; }
+        .ref-invite-btn:active { transform: scale(0.975); }
+        .ref-invite-btn svg { width: 18px; height: 18px; }
+        .ref-copy-status { min-height: 0; margin-top: 6px; text-align: center; font-size: 12px; font-weight: 800; color: #00E68A; opacity: 0; transition: opacity 0.2s ease; }
+        .ref-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .ref-stat-tile { min-width: 0; padding: 12px 10px; border-radius: 18px; background: #0E1713; border: 1px solid rgba(0, 230, 138, 0.13); }
+        .ref-stat-val { display: flex; align-items: center; gap: 3px; font-size: 22px; font-weight: 900; color: #fff; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .ref-stat-val img { width: 16px; height: 16px; object-fit: contain; }
+        .ref-stat-lbl { margin-top: 4px; font-size: 11px; font-weight: 700; color: #8B94A5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ref-income-card { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-radius: 22px; background: linear-gradient(135deg, #111B17 0%, #0A1310 100%); border: 1px solid rgba(0, 230, 138, 0.16); }
+        .ref-income-left { flex: 1; min-width: 0; }
+        .ref-income-val { display: flex; align-items: center; gap: 5px; font-size: 22px; font-weight: 900; color: #fff; line-height: 1.1; }
+        .ref-income-val img { width: 18px; height: 18px; object-fit: contain; }
+        .ref-income-pct { margin-left: 4px; padding: 3px 8px; border-radius: 99px; background: rgba(0, 230, 138, 0.14); color: #00E68A; font-size: 11px; font-weight: 900; }
+        .ref-income-title { margin-top: 5px; font-size: 14px; font-weight: 800; color: #fff; }
+        .ref-income-sub { margin-top: 3px; font-size: 11.5px; font-weight: 600; color: #8B94A5; line-height: 1.35; }
+        .ref-income-state { flex-shrink: 0; padding: 8px 12px; border-radius: 99px; background: #0C1310; border: 1px solid rgba(255, 255, 255, 0.08); color: #8B94A5; font-size: 12px; font-weight: 800; }
+        .ref-income-state.earned { color: #00E68A; border-color: rgba(0, 230, 138, 0.3); background: rgba(0, 230, 138, 0.08); }
+        .ref-friends-head { margin-top: 2px; font-size: 20px; font-weight: 900; color: #fff; letter-spacing: -0.2px; }
+        .ref-list-box .ref-list-item { padding: 10px 12px; border-radius: 14px; background: #0E1713; border: 1px solid rgba(0, 230, 138, 0.12); gap: 10px; }
+        .ref-list-user { display: flex; align-items: center; gap: 9px; min-width: 0; }
+        .ref-list-avatar { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(0, 230, 138, 0.12); border: 1px solid rgba(0, 230, 138, 0.25); color: #00E68A; font-size: 13px; font-weight: 900; }
+        .ref-list-name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ref-list-meta { margin-top: 2px; font-size: 10.5px; font-weight: 700; color: #6B7C74; }
+        .ref-list-item.is-active .ref-list-meta { color: #00E68A; }
+        .ref-empty-card { padding: 24px 16px 20px; border-radius: 22px; text-align: center; background: linear-gradient(180deg, #111B17 0%, #0B120F 100%); border: 1px solid rgba(0, 230, 138, 0.14); }
+        .ref-empty-ico { width: 58px; height: 58px; margin: 0 auto 12px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 30px; background: radial-gradient(circle at 35% 25%, rgba(0, 230, 138, 0.26), rgba(0, 230, 138, 0.05) 70%); border: 1px solid rgba(0, 230, 138, 0.24); }
+        .ref-empty-title { font-size: 18px; font-weight: 900; color: #fff; }
+        .ref-empty-text { margin: 6px auto 14px; max-width: 250px; font-size: 12.5px; font-weight: 600; color: #8B94A5; line-height: 1.45; }
+        .ref-empty-btn { height: 40px; padding: 0 18px; border-radius: 99px; border: 1px solid rgba(0, 230, 138, 0.3); background: rgba(0, 230, 138, 0.1); color: #D5DEDA; font-family: var(--rp-font); font-size: 12.5px; font-weight: 800; cursor: pointer; }
+        .ref-empty-btn:active { transform: scale(0.96); }
         /* profile cashback */
         .rp-cashback { display: flex; flex-direction: column; gap: 12px; }
         .rp-cash-head { display: flex; align-items: center; gap: 12px; }
@@ -7237,22 +7289,22 @@ div.adm-user-row:active { transform: none; }
                     <section class="bonus-art-card" id="bonusCashbackCard" onclick="openCashbackBanner()">
                         <img src="bonus_cashback.png" alt="Кэшбэк 10%">
                         <div class="bonus-art-overlay">
-                            <button class="rp-btn primary" id="hubCashbackBannerBtn" type="button" onclick="openCashbackBanner()">Забрать ⭐</button>
-                            <span id="hubCashbackTimer" class="bonus-art-timer">⏳ 00:00</span>
+                            <button class="rp-btn primary" id="hubCashbackBannerBtn" type="button" onclick="event.stopPropagation(); openCashbackBanner()">Забрать ⭐</button>
+                            <span id="hubCashbackTimer" class="bonus-art-timer">Через 0 ч 0 мин</span>
                         </div>
                     </section>
 
                     <section class="bonus-art-card" id="bonusQuestCard" onclick="openQuestBanner()">
                         <img src="bonus_quest.png" alt="Ежедневный квест">
                         <div class="bonus-art-overlay">
-                            <button class="rp-btn primary" id="hubQuestBannerBtn" type="button" onclick="openQuestBanner()">0 / 200 ⭐</button>
+                            <button class="rp-btn primary" id="hubQuestBannerBtn" type="button" onclick="event.stopPropagation(); openQuestBanner()">Открыть</button>
                         </div>
                     </section>
 
                     <section class="bonus-art-card" id="bonusPromoCard" onclick="openPromoBanner()">
                         <img src="bonus_promo.png" alt="Промокод">
                         <div class="bonus-art-overlay">
-                            <button class="rp-btn primary" id="hubPromoBannerBtn" type="button" onclick="openPromoBanner()">Ввести код</button>
+                            <button class="rp-btn primary" id="hubPromoBannerBtn" type="button" onclick="event.stopPropagation(); openPromoBanner()">Ввести код</button>
                         </div>
                     </section>
 
@@ -7335,10 +7387,11 @@ div.adm-user-row:active { transform: none; }
             </div>
             <div class="rc-body">
                 <section class="rp-card bonus-rp-detail">
-                    <div class="bonus-rp-detail-title">Ставки на 200 <img class="inline-star" src="goldstar.webp" alt="⭐"> за день</div>
-                    <div class="bonus-rp-detail-desc">Сделайте любых ставок суммарно на 200 <img class="inline-star" src="goldstar.webp" alt="⭐"> за день (UTC) и заберите +15 <img class="inline-star" src="goldstar.webp" alt="⭐">. Вейджер на награду x3.</div>
+                    <div class="bonus-rp-detail-title">Ежедневный квест</div>
+                    <div class="bonus-rp-detail-desc" id="dailyQuestDesc">Вам необходимо совершить ставок на 200 <img class="inline-star" src="goldstar.webp" alt="⭐"> для получения бонуса</div>
                     <div class="rp-progress"><div id="dailyQuestFill"></div></div>
-                    <div id="dailyQuestProgressText" class="bonus-rp-progress-text">0 / 200 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+                    <div id="dailyQuestProgressText" class="bonus-rp-progress-text">0 / 200 ⭐</div>
+                    <div class="bonus-rp-detail-desc" style="font-size:11.5px; color:#6B7C74;">Прогресс сбрасывается каждый день в 00:00 UTC</div>
                     <button class="rp-btn primary bonus-rp-submit" id="claimDailyQuestBtn" type="button">Забрать +15 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
                 </section>
             </div>
@@ -7376,30 +7429,61 @@ div.adm-user-row:active { transform: none; }
                 <button class="rc-circle" type="button" onclick="closeBonusModals(); openBonusesHub()" aria-label="Назад">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
                 </button>
-                <h2 class="rc-title">Друзья (5%)</h2>
+                <h2 class="rc-title">Друзья</h2>
                 <button class="rc-circle" type="button" onclick="closeModals()" aria-label="Закрыть">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
                 </button>
             </div>
-            <div class="rc-body">
-                <section class="rp-card bonus-rp-detail">
-                    <div class="bonus-rp-detail-title">Приглашайте друзей</div>
-                    <div class="bonus-rp-detail-desc">Получайте 5% от каждого пополнения друга навсегда. Заработок неограничен.</div>
-                    <div class="rp-grid" style="margin-top:12px;">
-                        <div class="rp-stat"><div class="lbl">Друзей</div><div class="val" id="refCount">0</div></div>
-                        <div class="rp-stat"><div class="lbl">Заработано</div><div class="val" id="refEarned">0 <img src="goldstar.webp" alt="⭐"></div></div>
-                    </div>
-                    <input id="refLinkText" class="rp-input" readonly value="https://weronityh.github.io/chicken/">
-                    <div class="rp-btn-row" style="margin-top:10px;">
-                        <button class="rp-btn" id="copyRefBtnHub" type="button" onclick="copyReferralLink()">Скопировать</button>
-                        <button class="rp-btn primary" id="shareRefBtnHub" type="button" onclick="shareReferral()">Поделиться</button>
-                    </div>
-                    <div class="ref-copy-status" id="refCopyStatus" aria-live="polite"></div>
-                    <div class="ref-list-block" style="margin-top:14px;">
-                        <div style="font-size:13px; font-weight:800; color:#fff; margin-bottom:8px;">Приглашённые друзья</div>
-                        <div id="refListBox" class="ref-list-box">Загрузка…</div>
+            <div class="rc-body ref-body">
+                <section class="ref-card ref-rules">
+                    <div class="ref-rules-badge">+5%</div>
+                    <div class="ref-rules-title">Доход с пополнений друга</div>
+                    <div class="ref-rules-desc">Получайте <b>+5%</b> с каждого пополнения приглашённого друга.</div>
+                    <div class="ref-rules-note">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                        <span>Только новые игроки — второй аккаунт не засчитывается</span>
                     </div>
                 </section>
+
+                <section class="ref-card ref-invite-card">
+                    <div class="ref-row">
+                        <div class="ref-row-info">
+                            <div class="ref-row-label">Моя ссылка</div>
+                            <div class="ref-row-value" id="refLinkText">https://t.me/ChickenRoadStar_bot?startapp=ref_</div>
+                        </div>
+                        <button class="ref-copy-btn" id="copyRefBtnHub" type="button" onclick="copyReferralLink()">Копировать</button>
+                    </div>
+                    <div class="ref-row">
+                        <div class="ref-row-info">
+                            <div class="ref-row-label">Промокод</div>
+                            <div class="ref-row-value ref-code" id="refPromoCode">REF</div>
+                        </div>
+                        <button class="ref-copy-btn" id="copyRefCodeBtn" type="button" onclick="copyReferralCode()">Копировать</button>
+                    </div>
+                    <button class="ref-invite-btn" id="shareRefBtnHub" type="button" onclick="shareReferral()">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 3.2L2.8 10.4c-1.1.4-1.1 1.9 0 2.3l4.7 1.6 1.7 5.3c.3 1 1.6 1.2 2.2.4l2.5-2.8 4.7 3.4c.9.6 2.1.1 2.3-.9l3-15.1c.2-1.1-.9-1.9-1.9-1.4zM9.4 14.5l8.4-7.3-6.7 8.6-.3 3.1-1.4-4.4z"/></svg>
+                        Пригласить
+                    </button>
+                    <div class="ref-copy-status" id="refCopyStatus" aria-live="polite"></div>
+                </section>
+
+                <div class="ref-stats-grid">
+                    <div class="ref-stat-tile"><div class="ref-stat-val" id="refCount">0</div><div class="ref-stat-lbl">Друзей</div></div>
+                    <div class="ref-stat-tile"><div class="ref-stat-val" id="refActive">0</div><div class="ref-stat-lbl">С бонусом</div></div>
+                    <div class="ref-stat-tile"><div class="ref-stat-val" id="refEarned">0 <img src="goldstar.webp" alt="⭐"></div><div class="ref-stat-lbl">Заработано</div></div>
+                </div>
+
+                <section class="ref-income-card">
+                    <div class="ref-income-left">
+                        <div class="ref-income-val"><span id="refEarnedBig">0</span> <img src="goldstar.webp" alt="⭐"> <span class="ref-income-pct">5%</span></div>
+                        <div class="ref-income-title">Доход с друзей</div>
+                        <div class="ref-income-sub">Начисляется на баланс после пополнения друга</div>
+                    </div>
+                    <div class="ref-income-state" id="refIncomeState">Копится</div>
+                </section>
+
+                <div class="ref-friends-head">Ваши друзья</div>
+                <div id="refListBox" class="ref-list-box">Загрузка…</div>
             </div>
         </div>
     </div>
@@ -8281,11 +8365,10 @@ function playFireFrames(lane) {
 }
 
 function formatCashbackClock(ms) {
-    const totalSec = Math.max(0, Math.ceil(Number(ms) / 1000));
-    const h = Math.floor(totalSec / 3600);
-    const m = Math.floor((totalSec % 3600) / 60);
-    const s = totalSec % 60;
-    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    const totalMin = Math.max(0, Math.ceil(Number(ms) / 60000));
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    return `${h} ч ${m} мин`;
 }
 function isCashbackReady() {
     return (canCashback === true || Date.now() >= Number(nextCashbackAt || 0)) && Number(cashbackAmountAvail) > 0;
@@ -8312,17 +8395,17 @@ function updateCashbackTimer() {
 
     if (!canClaim && diff > 0) {
         const clock = formatCashbackClock(diff);
-        cbInfo.textContent = `Забрать через ⏳ ${clock}`;
+        cbInfo.textContent = `Через ${clock}`;
         cbBtn.disabled = true;
         cbBtn.style.opacity = '0.5';
         if (cbBtnOld) { cbBtnOld.disabled = true; cbBtnOld.style.opacity = '0.5'; }
         if (hubStatus) {
-            hubStatus.textContent = `через ⏳ ${clock}`;
+            hubStatus.textContent = `Через ${clock}`;
             hubStatus.style.color = '#8b95a7';
         }
         // Живой таймер на верхней плитке кэшбэка
         if (hubCashbackTimer) {
-            hubCashbackTimer.textContent = `⏳ ${clock}`;
+            hubCashbackTimer.textContent = `Через ${clock}`;
             hubCashbackTimer.style.display = 'block';
         }
         if (hubCashbackBannerBtn) {
@@ -8331,9 +8414,9 @@ function updateCashbackTimer() {
             hubCashbackBannerBtn.onclick = null;
         }
         // Таймер внутри блока кэшбэка
-        if (cbModalTimer) cbModalTimer.textContent = `Доступно через ⏳ ${clock}`;
+        if (cbModalTimer) cbModalTimer.textContent = `Через ${clock}`;
         if (profileCashbackAmount) profileCashbackAmount.textContent = formatStars(cashbackAmountAvail);
-        if (profileCashbackTimer) profileCashbackTimer.textContent = `Доступно через ⏳ ${clock}`;
+        if (profileCashbackTimer) profileCashbackTimer.textContent = `Через ${clock}`;
         if (profileClaimBtn) {
             profileClaimBtn.classList.remove('active');
             profileClaimBtn.classList.add('inactive');
@@ -8399,7 +8482,7 @@ function startCashbackTicker() {
     cashbackTickerId = setInterval(() => {
         if (document.hidden) return;
         updateCashbackTimer();
-    }, 1000);
+    }, 60000);
 }
 function stopCashbackTicker() {
     if (cashbackTickerId === null) return;
@@ -8440,7 +8523,7 @@ function updateCashbackBtn() {
         btn.textContent = 'Забрать кэшбэк';
         btn.onclick = null;
         if (timerEl) timerEl.textContent = (remaining > 0 && !canCashback)
-            ? `Доступно через ⏳ ${formatCashbackClock(remaining)}`
+            ? `Через ${formatCashbackClock(remaining)}`
             : 'Пока нет начислений';
     }
 }
@@ -8579,8 +8662,8 @@ function updateDailyQuestUI() {
     const bonusDot = document.getElementById('bonusNavDot');
     const ready = dailyWagered >= dailyQuestTarget && !dailyQuestClaimed;
     if (title) title.innerHTML = `Ежедневный квест (+${formatStars(dailyQuestReward)} <img class="inline-star" src="goldstar.webp" alt="⭐">)`;
-    if (desc) desc.innerHTML = `Сделайте ставок на ${formatStars(dailyQuestTarget)} <img class="inline-star" src="goldstar.webp" alt="⭐"> за сегодня`;
-    if (progressText) progressText.innerHTML = withGoldStars(`${formatStars(dailyWagered)} / ${formatStars(dailyQuestTarget)} ★`);
+    if (desc) desc.innerHTML = withGoldStars(`Вам необходимо совершить ставок на ${formatStars(dailyQuestTarget)} ⭐ для получения бонуса`);
+    if (progressText) progressText.innerHTML = withGoldStars(`${formatStars(dailyWagered)} / ${formatStars(dailyQuestTarget)} ⭐`);
     if (fill) fill.style.width = `${Math.max(0, Math.min(100, dailyQuestTarget > 0 ? (dailyWagered / dailyQuestTarget) * 100 : 0)).toFixed(1)}%`;
     if (!btn) return;
     btn.disabled = false;
@@ -8592,7 +8675,7 @@ function updateDailyQuestUI() {
     } else if (dailyWagered < dailyQuestTarget) {
         btn.disabled = true;
         btn.style.opacity = '0.5';
-        btn.innerHTML = `Осталось ${formatStars(dailyQuestTarget - dailyWagered)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
+        btn.innerHTML = `Забрать +${formatStars(dailyQuestReward)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
     } else {
         btn.innerHTML = `Забрать +${formatStars(dailyQuestReward)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
     }
@@ -8623,15 +8706,15 @@ function updateBonusBannerCards() {
         const canCb = (canCashback === true || nextCashbackAt <= Date.now()) && cashbackAmountAvail > 0;
         if (canCb) {
             cbBtn.textContent = `Забрать +${formatStars(cashbackAmountAvail)} ⭐`;
-            cbBtn.disabled = false; cbBtn.style.opacity = '1'; cbBtn.onclick = claimCashback;
+            cbBtn.disabled = false; cbBtn.style.opacity = '1'; cbBtn.onclick = (e) => { e.stopPropagation(); claimCashback(); };
             if (cbTimer) cbTimer.style.display = 'none';
         } else {
             const diff = Math.max(0, Number(nextCashbackAt || 0) - Date.now());
             if (diff > 0 && !canCashback) {
-                cbBtn.textContent = '';
+                cbBtn.textContent = 'Недоступно';
                 cbBtn.disabled = true; cbBtn.style.opacity = '0.85'; cbBtn.onclick = null;
                 if (cbTimer) {
-                    cbTimer.textContent = `⏳ ${formatCashbackClock(diff)}`;
+                    cbTimer.textContent = `Через ${formatCashbackClock(diff)}`;
                     cbTimer.style.display = 'block';
                 }
             } else {
@@ -8643,10 +8726,8 @@ function updateBonusBannerCards() {
     }
     const qBtn = document.getElementById('hubQuestBannerBtn');
     if (qBtn) {
-        const ready = dailyWagered >= dailyQuestTarget && !dailyQuestClaimed;
-        if (dailyQuestClaimed) { qBtn.textContent = 'Получено'; qBtn.disabled = true; qBtn.style.opacity='0.5'; }
-        else if (ready) { qBtn.textContent = `Забрать +${formatStars(dailyQuestReward)} ⭐`; qBtn.disabled=false; qBtn.style.opacity='1'; qBtn.onclick = claimDailyQuest; }
-        else { qBtn.textContent = `${formatStars(dailyWagered)} / ${formatStars(dailyQuestTarget)} ⭐`; qBtn.disabled=true; qBtn.style.opacity='0.85'; qBtn.onclick=null; }
+        if (dailyQuestClaimed) { qBtn.textContent = 'Получено'; qBtn.disabled = true; qBtn.style.opacity='0.5'; qBtn.onclick = null; }
+        else { qBtn.textContent = 'Открыть'; qBtn.disabled=false; qBtn.style.opacity='1'; qBtn.onclick = (e) => { e.stopPropagation(); openQuestBanner(); }; }
     }
     const rBtn = document.getElementById('hubRefBannerBtn');
     if (rBtn) rBtn.textContent = `Друзья (${refCount})`;
@@ -8706,7 +8787,7 @@ function updateLobbyCashbackCard() {
     if (!status) return;
     const diff = Number(nextCashbackAt || 0) - Date.now();
     if (diff > 0 && canCashback !== true) {
-        status.textContent = `через ⏳ ${formatCashbackClock(diff)}`;
+        status.textContent = `Через ${formatCashbackClock(diff)}`;
         status.style.color = '#8b95a7';
     } else if (cashbackAmountAvail > 0) {
         status.innerHTML = `Доступно: +${formatStars(cashbackAmountAvail)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
@@ -8766,7 +8847,7 @@ function updateLobbyUI() {
             progress.style.display = 'block';
             fill.style.width = `${Math.max(0, Math.min(100, (done / target) * 100)).toFixed(1)}%`;
         }
-        btn.textContent = dailyQuestClaimed ? 'Открыть →' : 'Открыть →';
+        btn.textContent = dailyQuestClaimed ? 'Получено' : 'Открыть →';
         btn.dataset.action = 'quest';
     }
 
@@ -9062,36 +9143,66 @@ async function fetchLiveWins() {
         } catch (e) {}
     }
 }
+function getReferralUserId() {
+    return String(tg?.initDataUnsafe?.user?.id || '');
+}
 function getReferralLink() {
-    const userId = tg?.initDataUnsafe?.user?.id;
+    const userId = getReferralUserId();
     return userId
         ? `https://t.me/ChickenRoadStar_bot?startapp=ref_${userId}`
         : 'https://t.me/ChickenRoadStar_bot?startapp=1';
 }
+function getReferralCode() {
+    const userId = getReferralUserId();
+    return `REF${userId || '1'}`;
+}
 function updateReferralCard() {
     const countEl = document.getElementById('refCount');
     const earnedEl = document.getElementById('refEarned');
+    const activeEl = document.getElementById('refActive');
+    const earnedBigEl = document.getElementById('refEarnedBig');
+    const incomeStateEl = document.getElementById('refIncomeState');
     const linkEl = document.getElementById('refLinkText');
+    const codeEl = document.getElementById('refPromoCode');
     const hubRefStatus = document.getElementById('hubRefStatus');
+    const activeCount = (refList || []).filter(r => Number(r.earned || r.stars || 0) > 0).length;
     if (countEl) countEl.textContent = String(refCount);
+    if (activeEl) activeEl.textContent = String(activeCount);
     if (earnedEl) earnedEl.innerHTML = `${formatStars(refEarned)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
+    if (earnedBigEl) earnedBigEl.textContent = formatStars(refEarned);
+    if (incomeStateEl) {
+        incomeStateEl.textContent = Number(refEarned) > 0 ? 'Начислено' : 'Копится';
+        incomeStateEl.classList.toggle('earned', Number(refEarned) > 0);
+    }
     if (linkEl) {
         if ('value' in linkEl) linkEl.value = getReferralLink();
         else linkEl.textContent = getReferralLink();
     }
+    if (codeEl) codeEl.textContent = getReferralCode();
     if (hubRefStatus) hubRefStatus.innerHTML = `${refCount} • ${formatStars(refEarned)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
 }
 function renderRefList() {
     const box = document.getElementById('refListBox');
     if (!box) return;
     if (!refList || refList.length === 0) {
-        box.innerHTML = '<div class="ref-list-empty">Вы ещё никого не пригласили — поделитесь ссылкой выше</div>';
+        box.innerHTML = `<div class="ref-empty-card">
+            <div class="ref-empty-ico">🎁</div>
+            <div class="ref-empty-title">Пока никого</div>
+            <div class="ref-empty-text">Отправьте ссылку или промокод — приглашённые друзья появятся здесь.</div>
+            <button class="ref-empty-btn" type="button" onclick="copyReferralLink()">Скопировать ссылку</button>
+        </div>`;
         return;
     }
     box.innerHTML = refList.map(r => {
-        const name = (r.username ? '@' + r.username : (r.name || 'Друг'));
-        const stars = formatStars(Number(r.stars || r.earned || 0));
-        return `<div class="ref-list-item"><div class="ref-list-name">${name}</div><div class="ref-list-stars">+${stars} ⭐</div></div>`;
+        const rawName = r.username ? String(r.username) : (r.name || 'Друг');
+        const name = escapeHtml(rawName);
+        const earned = Number(r.stars || r.earned || 0);
+        const initial = escapeHtml((String(rawName).replace(/^@+/, '') || 'Д')[0].toUpperCase());
+        const meta = earned > 0 ? 'С бонусом' : 'Приглашён · пока без пополнений';
+        return `<div class="ref-list-item${earned > 0 ? ' is-active' : ''}">
+            <div class="ref-list-user"><span class="ref-list-avatar">${initial}</span><div style="min-width:0;"><div class="ref-list-name">${name}</div><div class="ref-list-meta">${meta}</div></div></div>
+            <div class="ref-list-stars">+${formatStars(earned)} ⭐</div>
+        </div>`;
     }).join('');
 }
 function updateProfileStats() {
@@ -9112,19 +9223,18 @@ function updateProfileStats() {
     if (statsWonEl) statsWonEl.innerHTML = `${formatStars(allTimeWon)} <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:16px;height:16px;">`;
     if (statsLostEl) statsLostEl.innerHTML = `${formatStars(allTimeLost)} <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:16px;height:16px;">`;
 }
-async function copyReferralLink() {
-    const link = getReferralLink();
+async function refCopyText(text, btnId) {
     let copied = false;
     try {
         if (navigator.clipboard?.writeText) {
-            await navigator.clipboard.writeText(link);
+            await navigator.clipboard.writeText(text);
             copied = true;
         }
     } catch (e) {}
     if (!copied) {
         try {
             const ta = document.createElement('textarea');
-            ta.value = link;
+            ta.value = text;
             ta.setAttribute('readonly', '');
             ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
             document.body.appendChild(ta);
@@ -9143,21 +9253,37 @@ async function copyReferralLink() {
         clearTimeout(status._statusTimer);
         status._statusTimer = setTimeout(() => status.classList.remove('show'), 1600);
     }
-    const btn = document.getElementById('copyRefBtn');
+    const btn = document.getElementById(btnId || 'copyRefBtn');
     if (copied && btn) {
         const original = btn.textContent;
         btn.textContent = 'Скопировано!';
         clearTimeout(btn._copyTimer);
         btn._copyTimer = setTimeout(() => { btn.textContent = original; }, 1400);
     }
+    return copied;
+}
+function copyReferralLink() {
+    return refCopyText(getReferralLink(), 'copyRefBtnHub');
+}
+function copyReferralCode() {
+    return refCopyText(getReferralCode(), 'copyRefCodeBtn');
 }
 function shareReferral() {
+    const link = getReferralLink();
+    const text = 'Играй в SermatPlay ⭐ Бонус +25% к первому пополнению!';
+    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
     const webApp = window.Telegram?.WebApp;
-    if (webApp?.switchInlineQuery) {
-        webApp.switchInlineQuery('invite', ['users', 'groups', 'channels']);
-        return;
-    }
-    showBanner('Откройте игру в Telegram', 'lose');
+    try {
+        if (webApp?.openTelegramLink) {
+            webApp.openTelegramLink(shareUrl);
+            return;
+        }
+        if (webApp?.switchInlineQuery) {
+            webApp.switchInlineQuery('invite', ['users', 'groups', 'channels']);
+            return;
+        }
+    } catch (e) {}
+    try { window.open(shareUrl, '_blank'); } catch (e) {}
 }
 let authCompleteResolve = null;
 const authCompletePromise = new Promise(resolve => { authCompleteResolve = resolve; });
@@ -10575,8 +10701,9 @@ async function claimCashback() {
         showBanner('Ошибка соединения', 'lose');
     } finally {
         btn.disabled = false;
-        if (btnOld) btnOld.disabled = false;
+        if (btnOld) { btnOld.disabled = false; btnOld.textContent = 'Забрать кэшбэк'; }
         updateCashbackBtn();
+        updateCashbackTimer();
     }
 }
 
@@ -14148,6 +14275,8 @@ document.getElementById('promoRedeemBtn').onclick = async () => {
             pendingDepositPromoCode = String(res.code || code);
             updateFirstDepositUI();
             showBanner(`Активирован +${res.pct}% к следующему депозиту!`, 'win', 2600);
+        } else if (res.type === 'referral') {
+            showBanner('Реферальный код активирован!', 'win', 2600);
         } else {
             showBanner('Промокод активирован!', 'win');
         }
@@ -14229,6 +14358,11 @@ window.setAutoRounds = setAutoRounds; window.changeAutoStep = changeAutoStep; wi
 window.copyReferralLink = copyReferralLink; window.shareReferral = shareReferral;
 window.switchCashierTab = switchCashierTab; window.openCashierTab = openCashierTab;
 window.openSettingsPanel = openSettingsPanel; window.closeSettingsPanel = closeSettingsPanel; window.openCashbackInfo = openCashbackInfo; window.switchStatsTab = switchStatsTab; window.claimCashback = claimCashback;
+window.copyReferralCode = copyReferralCode;
+window.openCashbackBanner = openCashbackBanner;
+window.openQuestBanner = openQuestBanner;
+window.openPromoBanner = openPromoBanner;
+window.openRefBonusFromCard = openRefBonusFromCard;
 
 /* ============================================================
    NEW UI: профиль (rp-*) и касса (rc-*)
@@ -14385,6 +14519,8 @@ rpRenderProfile();
                 pendingDepositPromoCode = String(res.code || code);
                 updateFirstDepositUI();
                 showAppToast(`Активирован +${res.pct}% к следующему депозиту!`);
+            } else if (res.type === 'referral') {
+                showAppToast('Реферальный код активирован!');
             } else {
                 showAppToast('Промокод активирован!');
             }
