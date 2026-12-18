@@ -12,10 +12,10 @@
     <meta name="twitter:description" content="Быстрые и честные игры на Stars с мгновенным выводом">
     <meta name="twitter:image" content="https://raw.githubusercontent.com/weronityh/chicken/main/newtgimage.jpg">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="preload" as="image" href="home_banner_1.webp">
-    <link rel="preload" as="image" href="home_banner_2.webp">
-    <link rel="preload" as="image" href="home_banner_3.webp">
-    <link rel="preload" as="image" href="home_banner_4.webp">
+    <link rel="preload" as="image" href="promo_slide_1.webp">
+    <link rel="preload" as="image" href="promo_slide_2.webp">
+    <link rel="preload" as="image" href="promo_slide_3.webp">
+    <link rel="preload" as="image" href="promo_slide_4.webp">
     <link rel="preload" as="image" href="sermatplay_logo.png?v=1">
     <link rel="preload" as="image" href="goldstar.webp">
     <link rel="preload" as="image" href="rocket_spin_1.webp">
@@ -3512,14 +3512,11 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         }
         .banner-slide-content {
             position: absolute; inset: 0; z-index: 3;
-            padding: 14px 16px 30px; box-sizing: border-box;
+            padding: 12px 16px 28px; box-sizing: border-box;
             display: flex; flex-direction: column;
             justify-content: flex-end;
             pointer-events: none;
             color: #fff;
-        }
-        #bannerSlideHappyHour .banner-slide-content {
-            justify-content: flex-end;
         }
         .banner-slot {
             position: absolute; inset: 0; z-index: 1;
@@ -3558,9 +3555,11 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             pointer-events: auto;
         }
         .banner-hh-live {
-            position: absolute; left: 16px; top: 51%; z-index: 4; pointer-events: none;
-            font-size: 15px; font-weight: 800; line-height: 1.2;
-            color: #fff;
+            position: absolute; left: 6%; top: 43.5%; width: 16.8%; height: 9.2%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: clamp(12px, 3.5vw, 16px); font-weight: 900;
+            color: #00E68A; line-height: 1; white-space: nowrap; z-index: 4;
+            pointer-events: none;
         }
         .banner-hh-live span {
             color: #00E68A;
@@ -6819,7 +6818,7 @@ div.adm-user-row:active { transform: none; }
                 <div class="banner-track" id="bannerTrack">
                     <div class="banner-slide" id="bannerSlideFirstDep" style="display:none;">
                         <div class="banner-slot">
-                            <img src="home_banner_1.webp" alt="Бонус" onerror="this.style.display='none'">
+                            <img src="promo_slide_1.webp" alt="Бонус" onerror="this.style.display='none'">
                         </div>
                         <div class="banner-slide-content">
                             <button class="banner-btn" type="button" onclick="event.stopPropagation(); openCashierTab('deposit')">Пополнить →</button>
@@ -6827,16 +6826,16 @@ div.adm-user-row:active { transform: none; }
                     </div>
                     <div class="banner-slide" id="bannerSlideHappyHour" style="display:none;">
                         <div class="banner-slot">
-                            <img src="home_banner_2.webp" alt="Счастливый час" onerror="this.style.display='none'">
+                            <img src="promo_slide_2.webp" alt="Счастливый час" onerror="this.style.display='none'">
                         </div>
                         <div class="banner-slide-content">
-                            <div class="banner-hh-live">+<span id="bannerHappyHourPct">10</span>% к пополнению</div>
+                            <div class="banner-hh-live">+<span id="bannerHappyHourPct">10</span>%</div>
                             <button class="banner-btn" type="button" onclick="event.stopPropagation(); openCashierTab('deposit')">Пополнить →</button>
                         </div>
                     </div>
                     <div class="banner-slide" id="bannerSlideQuest" style="display:none;">
                         <div class="banner-slot">
-                            <img src="home_banner_3.webp" alt="Квест" onerror="this.style.display='none'">
+                            <img src="promo_slide_3.webp" alt="Квест" onerror="this.style.display='none'">
                         </div>
                         <div class="banner-slide-content">
                             <div class="banner-actions">
@@ -6847,10 +6846,10 @@ div.adm-user-row:active { transform: none; }
                     </div>
                     <div class="banner-slide" id="bannerSlideRef" style="display:none;">
                         <div class="banner-slot">
-                            <img src="home_banner_4.webp" alt="Рефералка" onerror="this.style.display='none'">
+                            <img src="promo_slide_4.webp" alt="Рефералка" onerror="this.style.display='none'">
                         </div>
                         <div class="banner-slide-content">
-                            <button class="banner-btn" type="button" onclick="event.stopPropagation(); openRefBanner()">Открыть →</button>
+                            <button class="banner-btn" type="button" onclick="event.stopPropagation(); updateReferralCard(); renderRefList(); openRefBanner()">Открыть →</button>
                         </div>
                     </div>
                 </div>
@@ -14976,7 +14975,7 @@ window.rcFit = rcFit;
         else window.addEventListener('load', resolve, { once: true });
     });
 
-    const bannerImages = ['home_banner_1.webp','home_banner_2.webp','home_banner_3.webp','home_banner_4.webp']
+    const bannerImages = ['promo_slide_1.webp','promo_slide_2.webp','promo_slide_3.webp','promo_slide_4.webp']
         .map(src => {
             const img = new Image();
             img.src = src;
