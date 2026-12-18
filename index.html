@@ -3519,8 +3519,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             color: #fff;
         }
         #bannerSlideHappyHour .banner-slide-content {
-            padding-top: 64px;
-            justify-content: space-between;
+            justify-content: flex-end;
         }
         .banner-slot {
             position: absolute; inset: 0; z-index: 1;
@@ -3559,6 +3558,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             pointer-events: auto;
         }
         .banner-hh-live {
+            position: absolute; left: 16px; top: 51%; z-index: 4; pointer-events: none;
             font-size: 15px; font-weight: 800; line-height: 1.2;
             color: #fff;
         }
@@ -6850,7 +6850,7 @@ div.adm-user-row:active { transform: none; }
                             <img src="home_banner_4.webp" alt="Рефералка" onerror="this.style.display='none'">
                         </div>
                         <div class="banner-slide-content">
-                            <button class="banner-btn" type="button" onclick="event.stopPropagation(); openRefBanner()">Пригласить →</button>
+                            <button class="banner-btn" type="button" onclick="event.stopPropagation(); openRefBanner()">Открыть →</button>
                         </div>
                     </div>
                 </div>
@@ -8896,7 +8896,7 @@ function updateBonusBannerCards() {
 function openCashbackBanner() { openBonusesHub(); document.getElementById('bonusCashbackModal')?.classList.add('open'); }
 function openQuestBanner() { openBonusesHub(); document.getElementById('bonusQuestModal')?.classList.add('open'); }
 function openPromoBanner() { openBonusesHub(); document.getElementById('bonusPromoModal')?.classList.add('open'); }
-function openRefBanner() { openBonusesHub(); document.getElementById('bonusRefModal')?.classList.add('open'); renderRefList(); }
+function openRefBanner() { openBonusesHub(); document.getElementById('bonusRefModal')?.classList.add('open'); updateReferralCard(); renderRefList(); }
 function highlightReferralFrame(el) {
     if (!el) return;
     el.classList.remove('ref-highlight', 'ref-scroll-highlight');
