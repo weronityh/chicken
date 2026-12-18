@@ -8304,7 +8304,10 @@ if (tg) {
     const requestFs = () => {
         try {
             if (tg.isVersionAtLeast?.('8.0') && tg.requestFullscreen) {
-                tg.requestFullscreen().catch(() => { safeTg(() => tg.expand()); });
+                const p = tg.requestFullscreen();
+                if (p && typeof p.catch === 'function') {
+                    p.catch(() => { safeTg(() => tg.expand()); });
+                }
             }
         } catch (e) {}
     };
@@ -8312,7 +8315,8 @@ if (tg) {
     const onFsFailed = () => { safeTg(() => tg.expand()); };
     tg.onEvent?.('fullscreenFailed', onFsFailed);
     const syncViewport = () => {
-        const vh = tg.viewportStableHeight ?? tg.viewportHeight ?? window.innerHeight;
+        const rawVh = Number(tg.viewportStableHeight) || Number(tg.viewportHeight) || window.innerHeight || document.documentElement.clientHeight;
+        const vh = rawVh > 100 ? rawVh : (window.innerHeight || document.documentElement.clientHeight);
         document.documentElement.style.setProperty('--app-vh', `${vh}px`);
         const safeTop = tg.safeAreaInset?.top ?? 0;
         const contentSafeTop = tg.contentSafeAreaInset?.top ?? 0;
@@ -8454,6 +8458,7 @@ let fireFramesReady = false;
 
 const walkFrameCache = [];
 let walkFramesReady = false;
+let chickenFramesPreloaded = false;
 
 function preloadFireFrames() {
     const promises = FIRE_FRAMES.map((src, i) => {
@@ -11370,6 +11375,11 @@ function showView(view, opts) {
         loadSportEvents();
         updateSportTimers();
     } else if (view === 'chicken') {
+        if (!chickenFramesPreloaded) {
+            chickenFramesPreloaded = true;
+            preloadFireFrames();
+            preloadWalkFrames();
+        }
         requestAnimationFrame(() => {
             if (!gameActive) {
                 currentStep = 0;
@@ -14899,7 +14909,7 @@ const RP_DAYS = 30;
 let rpMem = [];
 const rpPending = {};
 
-renderRoad(); updateActionButtons(); syncQuickBetHighlight(); updateDailyQuestUI(); updateLobbyUI(); showView('lobby'); renderRocketHistory(); syncRocketBetUI(); renderRocketParticipants(); authUser(); preloadFireFrames(); preloadWalkFrames();
+renderRoad(); updateActionButtons(); syncQuickBetHighlight(); updateDailyQuestUI(); updateLobbyUI(); showView('lobby'); renderRocketHistory(); syncRocketBetUI(); renderRocketParticipants(); authUser();
 buildBannerSlides();
 window.closeModals = closeModals; window.buyStars = buyStars; window.changeAutoRounds = changeAutoRounds;
 window.closeBonusModals = closeBonusModals; window.openBonusesHub = openBonusesHub;
@@ -15144,28 +15154,10 @@ window.rcFit = rcFit;
         loader.classList.add('hide');
         setTimeout(() => loader.remove(), 400);
     };
-
-    const pageLoaded = new Promise(resolve => {
-        if (document.readyState === 'complete') resolve();
-        else window.addEventListener('load', resolve, { once: true });
-    });
-
-    const bannerImages = ['promo_slide_1.webp','promo_slide_2.webp','promo_slide_3.webp','promo_slide_4.webp']
-        .map(src => {
-            const img = new Image();
-            img.src = src;
-            return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
-        });
-    const bannerLoaded = Promise.all(bannerImages).then(() => {}, () => {});
-
-    let mainDone = false;
-    const mainReady = new Promise(resolve => {
-        Promise.all([pageLoaded, authCompletePromise, bannerLoaded]).then(resolve, resolve);
-    });
-    mainReady.then(() => { mainDone = true; hideLoader(); }).catch(() => { mainDone = true; hideLoader(); });
-
-    // Аварийный фолбэк: лоадер скроется в любом случае даже при ошибке в основном скрипте
-    setTimeout(() => { if (!mainDone) hideLoader(); }, 8000);
+    document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => hideLoader(), 300);
+    }, { once: true });
+    setTimeout(() => hideLoader(), 2500);
 })();
 
 function rcSyncTabs(tab) {
@@ -15179,7 +15171,8 @@ window.rcSyncTabs = rcSyncTabs;
 
 })();
 </script>
-<script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));</script>
+<!-- Service Worker отключён, чтобы Telegram WebView не отдавал старый закэшированный HTML -->
+<!-- <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));</script> -->
 <script>
 /* ================= APP LOADER EMERGENCY HIDE (outside main IIFE) ================= */
 /* Гарантированно скроет и удалит #appLoader даже если в основном скрипте произошла ошибка. */
