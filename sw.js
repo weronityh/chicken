@@ -1,5 +1,5 @@
-const HTML_CACHE = 'sermatplay-html-v4';
-const ASSET_CACHE = 'sermatplay-assets-v3';
+const HTML_CACHE = 'sermatplay-html-v6';
+const ASSET_CACHE = 'sermatplay-assets-v4';
 
 const ASSET_PRELOAD = [
     'sermatplay_logo.png?v=1',
@@ -8,9 +8,9 @@ const ASSET_PRELOAD = [
     './promo_slide_2.webp',
     './promo_slide_3.webp',
     './promo_slide_4.webp',
-    'plinko.webp',
-    'Chickenplaykyrica.webp',
-    'RocketChikPlay.webp',
+    'plinkookeyglavnaya.webp',
+    'Chickenokeyglavnaya.webp',
+    'Raketkaglavnayaokey.webp',
     'sport.webp',
     'playzel.webp',
     'bet_glass_green.png',
