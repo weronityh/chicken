@@ -8797,7 +8797,7 @@ function updateLobbyCashbackCard() {
 function renderLobbyWins() {
     const box = document.getElementById('lobbyWinsList');
     if (!box) return;
-    const items = recentWinsList.slice(0, 5);
+    const items = recentWinsList.filter(it => it && Number(it.win) >= 70).slice(0, 5);
     if (!items.length) {
         box.innerHTML = '<div class="lobby-wins-empty">Пока нет заносов — стань первым 🔥</div>';
         return;
@@ -9092,7 +9092,8 @@ function processLiveQueue() {
 function handleLiveWinsPayload(data) {
     if (!data) return;
     if (Array.isArray(data.topWins)) topWinsList = data.topWins;
-    const items = Array.isArray(data.liveWins) ? data.liveWins : (Array.isArray(data.items) ? data.items : []);
+    const rawItems = Array.isArray(data.liveWins) ? data.liveWins : (Array.isArray(data.items) ? data.items : []);
+    const items = rawItems.filter(it => it && Number(it.win) >= 70);
     const serverNow = Number(data.serverNow) || Date.now();
     if (items.length) {
         recentWinsList = items.slice(0, 5);
@@ -12124,7 +12125,7 @@ function startRocketPolling() {
             if (document.hidden) return;
             if (currentView === 'rocket' || rocketBetActive) pollRocketStatus();
             else stopRocketPolling();
-        }, 600);
+        }, 2000);
     }
     pollRocketStatus();
 }
@@ -14375,7 +14376,7 @@ document.querySelectorAll('#chickenScreen .modal-bg').forEach(m => {
 });
 syncNavChrome();
 
-setInterval(() => { if (!document.hidden && (currentView === 'lobby' || currentView === 'chicken')) fetchLiveWins(); }, 5000);
+setInterval(() => { if (!document.hidden && currentView === 'lobby') fetchLiveWins(); }, 20000);
 
 renderRoad(); updateActionButtons(); syncQuickBetHighlight(); updateDailyQuestUI(); updateLobbyUI(); showView('lobby'); renderRocketHistory(); syncRocketBetUI(); renderRocketParticipants(); authUser(); preloadFireFrames(); preloadWalkFrames();
 window.closeModals = closeModals; window.buyStars = buyStars; window.changeAutoRounds = changeAutoRounds;
