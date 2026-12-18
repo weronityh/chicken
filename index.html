@@ -73,10 +73,10 @@
         }
         .top-wallet-bar {
             position: relative;
-            height: 54px;
-            border-radius: 16px;
-            padding: 0 8px 0 14px;
-            display: flex; align-items: center; gap: 12px;
+            height: clamp(48px, 11vw, 54px);
+            border-radius: clamp(12px, 3vw, 16px);
+            padding: 0 clamp(4px, 1vw, 8px) 0 clamp(7px, 2vw, 14px);
+            display: flex; align-items: center; gap: clamp(6px, 1.5vw, 12px);
             background: #101715;
             border: 1px solid rgba(255, 255, 255, 0.08);
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
@@ -120,11 +120,11 @@
         }
         .topup-pill-btn {
             position: relative; flex-shrink: 0;
-            height: 34px; padding: 0 16px; border-radius: 10px;
+            height: clamp(30px, 7vw, 34px); padding: 0 clamp(10px, 2.5vw, 16px); border-radius: clamp(8px, 2vw, 10px);
             border: none;
             background: linear-gradient(180deg, #10F296 0%, #05C476 100%);
-            color: #031A10; font-size: 14px; font-weight: 700; letter-spacing: 0.1px;
-            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+            color: #031A10; font-size: clamp(12px, 3vw, 14px); font-weight: 700; letter-spacing: 0.1px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: clamp(4px, 1vw, 6px);
             box-shadow:
                 0 4px 18px rgba(0, 230, 138, 0.3), inset 0 1.5px 0 rgba(255, 255, 255, 0.3);
             overflow: hidden;
@@ -1186,20 +1186,20 @@ animation: smokePuff 1.1s ease-out forwards;
         /* ================= BOTTOM NAV ================= */
         .cr-bottom-nav {
             position: relative; z-index: 110; flex-shrink: 0;
-            margin: 0 14px 6px;
+            margin: 0 clamp(10px, 3vw, 14px) clamp(6px, 1.5vw, 6px);
             display: grid; grid-template-columns: repeat(4, 1fr);
-            border-radius: 26px;
+            border-radius: clamp(18px, 5vw, 26px);
             background: rgba(12, 19, 16, 0.92);
              
             border: 1px solid rgba(255, 255, 255, 0.09);
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-            padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+            padding: clamp(6px, 1.5vw, 8px) clamp(3px, 1vw, 4px) clamp(8px, 2vw, 8px);
         }
         .cr-nav-item {
             position: relative; background: none; border: none; cursor: pointer;
-            color: #8B94A5; padding: 7px 4px; border-radius: 20px;
-            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-            font-size: 10px; font-weight: 700;
+            color: #8B94A5; padding: clamp(5px, 1.2vw, 7px) clamp(2px, 0.5vw, 4px); border-radius: clamp(14px, 3.5vw, 20px);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(2px, 0.5vw, 3px);
+            font-size: clamp(8.5px, 2vw, 10px); font-weight: 700;
             transition: color 0.12s, transform 0.1s;
         }
         .cr-nav-item::after { display: none !important; }
@@ -2599,9 +2599,9 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         }
         .hdr-balance {
             flex: 0 0 auto; min-width: 0; max-width: none;
-            height: 34px; padding: 6px 12px; margin: 0 0 0 auto;
+            height: clamp(32px, 8vw, 34px); padding: 4px clamp(6px, 1.5vw, 12px); margin: 0 0 0 auto;
             display: flex; align-items: center; justify-content: center;
-            border-radius: 99px;
+            border-radius: clamp(16px, 4vw, 99px);
             background: #0D1017;
             border: 1px solid rgba(255, 255, 255, 0.1);
             color: #fff; cursor: pointer;
@@ -2612,7 +2612,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .hdr-balance:active { transform: scale(0.97); border-color: rgba(255, 255, 255, 0.2); }
         .wallet-bal-val {
             display: flex; align-items: center; gap: 5px;
-            font-size: 15px; font-weight: 800; color: #fff; line-height: 1;
+            font-size: clamp(13px, 3vw, 15px); font-weight: 800; color: #fff; line-height: 1;
             white-space: nowrap; overflow: visible;
         }
         .wallet-bal-val .bal-star {
@@ -3654,7 +3654,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             margin: 18px 2px 10px;
         }
         .lobby-section-head h2 {
-            font-size: 17px; font-weight: 800; letter-spacing: -0.4px; color: #fff; text-transform: uppercase;
+            font-size: clamp(15px, 4vw, 17px); font-weight: 800; letter-spacing: -0.4px; color: #fff; text-transform: uppercase;
         }
         .lobby-section-emoji { font-size: 17px; line-height: 1; }
         .lobby-live-pill {
@@ -3848,7 +3848,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             position: absolute; z-index: 4; top: 38%; left: 50%;
             transform: translate(-50%, -50%);
             text-align: center; pointer-events: none;
-            font-size: 34px; line-height: 1; font-weight: 900; letter-spacing: -1px;
+            font-size: clamp(28px, 8vw, 34px); line-height: 1; font-weight: 900; letter-spacing: -1px;
             color: #fff;
             text-shadow: 0 0 24px rgba(24, 201, 138, 0.5), 0 6px 20px rgba(0, 0, 0, 0.55);
             transition: color 0.18s ease;
@@ -3907,10 +3907,10 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 
         /* Main action button */
         .rocket-action-btn {
-            width: 100%; height: 54px; border-radius: 16px;
+            width: 100%; height: clamp(48px, 13vw, 54px); border-radius: clamp(12px, 3vw, 16px);
             border: none;
             background: linear-gradient(180deg, #25d375 0%, #159c52 100%);
-            color: #04170d; font-size: 17px; font-weight: 800; letter-spacing: 0.1px;
+            color: #04170d; font-size: clamp(15px, 4vw, 17px); font-weight: 800; letter-spacing: 0.1px;
             cursor: pointer;
             box-shadow: 0 8px 22px rgba(0, 230, 138, 0.35), inset 0 1.5px 0 rgba(255, 255, 255, 0.3);
             transition: transform 0.1s ease, filter 0.12s ease, background 0.18s ease;
@@ -3974,7 +3974,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             color: #fff; font-size: 13px; font-weight: 800;
         }
         .rocket-participants-stats b { color: #10F296; }
-        .rocket-participants-list { display: flex; flex-direction: column; gap: 6px; }
+        .rocket-participants-list { display: flex; flex-direction: column; gap: 6px; max-height: clamp(160px, 28vh, 320px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: 12px; }
         .rocket-part-row {
             display: flex; align-items: center; gap: 10px;
             padding: 9px 10px;
@@ -3990,7 +3990,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             color: #04170d; font-size: 13px; font-weight: 900;
         }
         .rocket-part-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-        .rocket-part-name { color: #fff; font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rocket-part-name { color: #fff; font-size: clamp(11px, 3vw, 13px); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .rocket-part-sub { color: #8aa694; font-size: 10.5px; font-weight: 600; }
         .rocket-part-right { display: flex; align-items: center; gap: 6px; }
         .rocket-part-win-badge {
@@ -4443,7 +4443,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         }
 
         #lobbyView .lobby-section-head h2 {
-            font-size: 21px;
+            font-size: clamp(17px, 5vw, 21px);
             font-weight: 900;
             text-transform: none;
             letter-spacing: 0;
@@ -5662,7 +5662,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-state {
     top: 90px; left: 50%; transform: translateX(-50%);
     z-index: 6;
-    display: inline-flex; align-items: center; justify-content: center;
+    display: none !important;
     max-width: calc(100% - 44px);
     padding: 5px 13px; border-radius: 999px;
     background: rgba(58, 38, 140, 0.66);
@@ -5907,8 +5907,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 /* шторка «Ставка в Ракетке» */
 .rk-sheet-backdrop { position: fixed; left: 0; right: 0; top: 0; bottom: 0; background: rgba(3,4,14,.58); opacity: 0; pointer-events: none; transition: opacity .22s; z-index: 70; }
 .rk-sheet-backdrop.open { opacity: 1; pointer-events: auto; }
-.rk-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 71; box-sizing: border-box; max-height: calc(100% - 110px); overflow-y: auto; padding: 10px 16px 18px; background: linear-gradient(180deg,#1b1d34,#171a2e); border-radius: 28px 28px 0 0; border: 1px solid rgba(255,255,255,.07); border-bottom: 0; box-shadow: 0 -16px 40px rgba(0,0,0,.45); transform: translateY(110%); transition: transform .3s cubic-bezier(.2,.8,.2,1); color: #fff; }
-.rk-sheet.open { transform: none; }
+        .rk-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 71; box-sizing: border-box; max-height: calc(100% - 110px); overflow-y: auto; padding: 10px 16px 18px; background: linear-gradient(180deg,#1b1d34,#171a2e); border-radius: 28px 28px 0 0; border: 1px solid rgba(255,255,255,.07); border-bottom: 0; box-shadow: 0 -16px 40px rgba(0,0,0,.45); transform: translateY(calc(100% + 140px)); visibility: hidden; pointer-events: none; transition: transform .3s cubic-bezier(.2,.8,.2,1), visibility .3s; color: #fff; }
+        .rk-sheet.open { transform: none; visibility: visible; pointer-events: auto; }
 .rk-grab { width: 60px; height: 5px; border-radius: 3px; background: #3a3e5c; margin: 2px auto 16px; touch-action: none; }
 .rk-sheet h3 { margin: 0 0 14px; font-size: 24px; font-weight: 900; letter-spacing: -.3px; color: #fff; }
 .rk-seg { display: flex; gap: 4px; padding: 5px; border-radius: 20px; background: #22253b; border: 1px solid rgba(255,255,255,.07); }
@@ -6850,7 +6850,7 @@ div.adm-user-row:active { transform: none; }
                             <img src="promo_slide_4.webp" alt="Рефералка" onerror="this.style.display='none'">
                         </div>
                         <div class="banner-slide-content">
-                            <button class="banner-btn" type="button" onclick="event.stopPropagation(); updateReferralCard(); renderRefList(); openRefBanner()">Открыть →</button>
+                            <button class="banner-btn" type="button" onclick="event.stopPropagation(); openRefBanner()">Открыть →</button>
                         </div>
                     </div>
                 </div>
@@ -11446,7 +11446,7 @@ function renderRocketParticipants() {
         return;
     }
 
-    rocketParticipantsEl.innerHTML = rows.slice(0, 10).map(r => `<div class="rocket-part-row">
+    rocketParticipantsEl.innerHTML = rows.map(r => `<div class="rocket-part-row">
         <span class="rocket-part-ava">${escapeHtml(r.initial)}</span>
         <span class="rocket-part-info">
             <span class="rocket-part-name">${escapeHtml(r.name)}</span>
@@ -14741,6 +14741,10 @@ window.openCashbackBanner = openCashbackBanner;
 window.openQuestBanner = openQuestBanner;
 window.openPromoBanner = openPromoBanner;
 window.openRefBonusFromCard = openRefBonusFromCard;
+
+window.openRefBanner = openRefBanner;
+window.updateReferralCard = updateReferralCard;
+window.renderRefList = renderRefList;
 
 /* ============================================================
    NEW UI: профиль (rp-*) и касса (rc-*)
