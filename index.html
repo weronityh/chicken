@@ -12,6 +12,10 @@
     <meta name="twitter:description" content="Быстрые и честные игры на Stars с мгновенным выводом">
     <meta name="twitter:image" content="https://raw.githubusercontent.com/weronityh/chicken/main/newtgimage.jpg">
     <meta name="twitter:card" content="summary_large_image">
+    <link rel="preload" as="image" href="home_banner_1.webp">
+    <link rel="preload" as="image" href="home_banner_2.webp">
+    <link rel="preload" as="image" href="home_banner_3.webp">
+    <link rel="preload" as="image" href="home_banner_4.webp">
     <link rel="preload" as="image" href="sermatplay_logo.png?v=1">
     <link rel="preload" as="image" href="goldstar.webp">
     <link rel="preload" as="image" href="rocket_spin_1.webp">
@@ -3493,7 +3497,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         /* ================= BANNER CAROUSEL ================= */
         .banner-carousel {
             position: relative; overflow: hidden; border-radius: 22px;
-            aspect-ratio: 21 / 9; margin-bottom: 10px;
+            aspect-ratio: 16 / 9; width: 100%; margin-bottom: 10px;
             background: var(--rp-card); border: 1px solid var(--rp-line);
             box-shadow: 0 10px 26px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.04);
         }
@@ -3508,9 +3512,15 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         }
         .banner-slide-content {
             position: absolute; inset: 0; z-index: 3;
-            padding: 12px 14px; box-sizing: border-box;
-            display: flex; flex-direction: column; justify-content: flex-end;
+            padding: 14px 16px 30px; box-sizing: border-box;
+            display: flex; flex-direction: column;
+            justify-content: flex-end;
+            pointer-events: none;
             color: #fff;
+        }
+        #bannerSlideHappyHour .banner-slide-content {
+            padding-top: 64px;
+            justify-content: space-between;
         }
         .banner-slot {
             position: absolute; inset: 0; z-index: 1;
@@ -3527,21 +3537,33 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             background: rgba(16,242,150,0.14); border: 1px solid rgba(16,242,150,0.35);
             color: #3ee27a; font-size: 10px; font-weight: 900;
             align-self: flex-start;
+            pointer-events: auto;
         }
         .banner-btn {
-            height: 34px; padding: 0 16px; border-radius: 10px;
+            height: 36px; padding: 0 16px; border-radius: 12px;
             border: none; background: var(--rp-green-grad); color: #031A10;
             font-weight: 800; font-size: 13px; cursor: pointer; align-self: flex-start;
+            pointer-events: auto;
             box-shadow: 0 4px 14px rgba(0,230,138,0.28), inset 0 1px 0 rgba(255,255,255,0.3);
             transition: transform 0.1s ease;
         }
         .banner-btn:active { transform: scale(0.96); }
+        .banner-actions {
+            display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
+        }
         .banner-quest-pill {
             display: inline-flex; align-items: center; gap: 4px;
-            height: 26px; padding: 0 10px; border-radius: 99px;
-            background: rgba(16,242,150,0.14); border: 1px solid rgba(16,242,150,0.35);
-            color: #3ee27a; font-size: 11px; font-weight: 800;
-            align-self: flex-start;
+            height: 24px; padding: 0 10px; border-radius: 99px;
+            background: rgba(0,0,0,0.55); border: 1px solid rgba(245,158,11,0.45);
+            color: #f5b83d; font-size: 11px; font-weight: 800;
+            pointer-events: auto;
+        }
+        .banner-hh-live {
+            font-size: 15px; font-weight: 800; line-height: 1.2;
+            color: #fff;
+        }
+        .banner-hh-live span {
+            color: #00E68A;
         }
         .inline-star {
             width: 1.35em;
@@ -3560,7 +3582,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             transition: width 5s linear;
         }
         .banner-dots {
-            position: absolute; left: 50%; bottom: 9px; transform: translateX(-50%);
+            position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
             display: flex; gap: 6px; z-index: 5;
         }
         .banner-dot {
@@ -6797,36 +6819,38 @@ div.adm-user-row:active { transform: none; }
                 <div class="banner-track" id="bannerTrack">
                     <div class="banner-slide" id="bannerSlideFirstDep" style="display:none;">
                         <div class="banner-slot">
-                            <img src="banner_1.webp" alt="Бонус" onerror="this.style.display='none'">
+                            <img src="home_banner_1.webp" alt="Бонус" onerror="this.style.display='none'">
                         </div>
                         <div class="banner-slide-content">
-                            <button class="banner-btn" type="button" onclick="openCashierTab('deposit')">Пополнить →</button>
+                            <button class="banner-btn" type="button" onclick="event.stopPropagation(); openCashierTab('deposit')">Пополнить →</button>
                         </div>
                     </div>
                     <div class="banner-slide" id="bannerSlideHappyHour" style="display:none;">
                         <div class="banner-slot">
-                            <img src="banner_2.webp" alt="Счастливый час" onerror="this.style.display='none'">
+                            <img src="home_banner_2.webp" alt="Счастливый час" onerror="this.style.display='none'">
                         </div>
                         <div class="banner-slide-content">
-                            <span class="banner-tag">⚡ +<span id="bannerHappyHourPct">10</span>%</span>
-                            <button class="banner-btn" type="button" onclick="openCashierTab('deposit')">Забрать →</button>
+                            <div class="banner-hh-live">+<span id="bannerHappyHourPct">10</span>% к пополнению</div>
+                            <button class="banner-btn" type="button" onclick="event.stopPropagation(); openCashierTab('deposit')">Пополнить →</button>
                         </div>
                     </div>
-                    <div class="banner-slide" id="bannerSlideQuest">
+                    <div class="banner-slide" id="bannerSlideQuest" style="display:none;">
                         <div class="banner-slot">
-                            <img src="banner_3.webp" alt="Квест" onerror="this.style.display='none'">
+                            <img src="home_banner_3.webp" alt="Квест" onerror="this.style.display='none'">
                         </div>
                         <div class="banner-slide-content">
-                            <button class="banner-btn" type="button" onclick="closeModals(); document.getElementById('bonusQuestModal')?.classList.add('open');">Открыть →</button>
-                            <span class="banner-quest-pill"><img class="inline-star" src="goldstar.webp" alt="⭐" style="width:12px;height:12px;vertical-align:-1px;margin-right:2px;"><span id="bannerQuestProgress">0</span> / 200 ⭐</span>
+                            <div class="banner-actions">
+                                <button class="banner-btn" type="button" onclick="event.stopPropagation(); closeModals(); document.getElementById('bonusQuestModal')?.classList.add('open');">Открыть →</button>
+                                <span class="banner-quest-pill"><span id="bannerQuestProgress">0</span> / 200 <img class="inline-star" src="goldstar.webp" alt="⭐"></span>
+                            </div>
                         </div>
                     </div>
-                    <div class="banner-slide" id="bannerSlideRef">
+                    <div class="banner-slide" id="bannerSlideRef" style="display:none;">
                         <div class="banner-slot">
-                            <img src="banner_4.webp" alt="Рефералка" onerror="this.style.display='none'">
+                            <img src="home_banner_4.webp" alt="Рефералка" onerror="this.style.display='none'">
                         </div>
                         <div class="banner-slide-content">
-                            <button class="banner-btn" type="button" onclick="openRefBanner()">Пригласить →</button>
+                            <button class="banner-btn" type="button" onclick="event.stopPropagation(); openRefBanner()">Пригласить →</button>
                         </div>
                     </div>
                 </div>
@@ -8973,46 +8997,46 @@ function buildBannerSlides() {
     const track = document.getElementById('bannerTrack');
     const dotsBox = document.getElementById('bannerDots');
     if (!track || !dotsBox) return;
-    bannerSlideEls = BANNER_SLIDES.map(s => document.getElementById(s.id)).filter(Boolean);
-    dotsBox.innerHTML = '';
-    bannerDotsEls = bannerSlideEls.map(() => {
-        const d = document.createElement('button');
-        d.className = 'banner-dot'; d.type = 'button';
-        d.addEventListener('click', () => { bannerGoTo(i); });
-        dotsBox.appendChild(d);
-        return d;
-    });
     updateBannerVisibility();
     bannerGoTo(0, false);
     startBannerTimer();
 }
 
 function updateBannerVisibility() {
-    BANNER_SLIDES.forEach((s, i) => {
+    const visible = BANNER_SLIDES.filter(s => s.cond());
+    visible.forEach((s, i) => {
         const el = document.getElementById(s.id);
-        if (el) el.style.display = s.cond() ? 'flex' : 'none';
+        if (el) el.style.display = 'flex';
     });
-    bannerSlideEls = BANNER_SLIDES.map(s => document.getElementById(s.id)).filter(Boolean);
-    const visibleEls = bannerSlideEls.filter(el => el && el.style.display !== 'none');
-    if (bannerSlideEls.length > 0 && visibleEls.length === 0) {
-        bannerSlideEls.forEach(el => { if (el) el.style.display = 'flex'; });
-        visibleEls.push(...bannerSlideEls);
-    }
-    bannerDotsEls.forEach(d => d.remove());
-    bannerDotsEls = [];
+    BANNER_SLIDES.forEach(s => {
+        if (!visible.includes(s)) {
+            const el = document.getElementById(s.id);
+            if (el) el.style.display = 'none';
+        }
+    });
+    bannerSlideEls = visible.map(s => document.getElementById(s.id)).filter(Boolean);
     const dotsBox = document.getElementById('bannerDots');
-    visibleEls.forEach((el, i) => {
-        const d = document.createElement('button');
-        d.className = 'banner-dot'; d.type = 'button';
-        d.addEventListener('click', () => { bannerGoTo(i); });
-        dotsBox.appendChild(d);
-        bannerDotsEls.push(d);
-    });
-    if (visibleEls.length <= 1 && bannerTimer) { stopBannerTimer(); }
-    else if (visibleEls.length > 1 && !bannerTimer) { startBannerTimer(); }
-    if (bannerSlideEls.length > 0 && !visibleEls.includes(bannerSlideEls[bannerActiveIdx])) {
-        bannerGoTo(0, false);
-    } else if (bannerSlideEls.length > 0) {
+    const needRedraw = bannerDotsEls.length !== bannerSlideEls.length;
+    if (needRedraw) {
+        bannerDotsEls.forEach(d => d.remove());
+        bannerDotsEls = [];
+        bannerSlideEls.forEach((_, i) => {
+            const d = document.createElement('button');
+            d.className = 'banner-dot'; d.type = 'button';
+            d.addEventListener('click', () => { bannerGoTo(i); });
+            dotsBox.appendChild(d);
+            bannerDotsEls.push(d);
+        });
+    }
+    if (bannerSlideEls.length <= 1) {
+        dotsBox.style.display = 'none';
+        stopBannerTimer();
+    } else {
+        dotsBox.style.display = 'flex';
+        if (!bannerTimer) startBannerTimer();
+    }
+    if (bannerSlideEls.length > 0) {
+        bannerActiveIdx = ((bannerActiveIdx % bannerSlideEls.length) + bannerSlideEls.length) % bannerSlideEls.length;
         bannerGoTo(bannerActiveIdx, false);
     }
 }
@@ -9066,7 +9090,7 @@ function updateBannerQuest() {
     track.addEventListener('pointermove', (e) => {
         if (!isDown) return;
         const dx = e.clientX - startX;
-        if (Math.abs(dx) > 5) hasMoved = true;
+        if (Math.abs(dx) > 8) hasMoved = true;
         track.style.transform = `translateX(${-bannerActiveIdx * 100 + dx / track.parentElement.clientWidth * 100}%)`;
     }, { passive: true });
     track.addEventListener('pointerup', (e) => {
@@ -14952,7 +14976,15 @@ window.rcFit = rcFit;
         else window.addEventListener('load', resolve, { once: true });
     });
 
-    Promise.all([pageLoaded, authCompletePromise]).then(hideLoader).catch(hideLoader);
+    const bannerImages = ['home_banner_1.webp','home_banner_2.webp','home_banner_3.webp','home_banner_4.webp']
+        .map(src => {
+            const img = new Image();
+            img.src = src;
+            return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+        });
+    const bannerLoaded = Promise.race([bannerImages, new Promise(r => setTimeout(r, 1500))]);
+
+    Promise.all([pageLoaded, authCompletePromise, bannerLoaded]).then(hideLoader).catch(hideLoader);
     setTimeout(hideLoader, 4000);
 })();
 
