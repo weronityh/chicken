@@ -1196,31 +1196,51 @@ animation: smokePuff 1.1s ease-out forwards;
         .cr-bottom-nav {
             position: relative; z-index: 110; flex-shrink: 0;
             margin: 0 clamp(10px, 3vw, 14px) clamp(6px, 1.5vw, 6px);
-            display: grid; grid-template-columns: repeat(4, 1fr);
-            border-radius: clamp(18px, 5vw, 26px);
-            background: rgba(12, 19, 16, 0.92);
-             
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-            padding: clamp(6px, 1.5vw, 8px) clamp(3px, 1vw, 4px) clamp(8px, 2vw, 8px);
+            height: 68px; padding: 6px 8px;
+            display: grid; grid-template-columns: repeat(5, 1fr); align-items: stretch; overflow: visible;
+            border-radius: 26px;
+            background: #08090c;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: none;
+        }
+        .cr-bottom-nav::before {
+            content: ''; position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+            width: 88px; height: 14px; background: #08090c;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+            z-index: 0; pointer-events: none;
         }
         .cr-nav-item {
-            position: relative; background: none; border: none; cursor: pointer;
-            color: #8B94A5; padding: clamp(5px, 1.2vw, 7px) clamp(2px, 0.5vw, 4px); border-radius: clamp(14px, 3.5vw, 20px);
-            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(2px, 0.5vw, 3px);
-            font-size: clamp(8.5px, 2vw, 10px); font-weight: 700;
-            transition: color 0.12s, transform 0.1s;
+            position: relative; background: transparent; border: none; cursor: pointer;
+            color: #8B94A5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+            font-size: 11px; font-weight: 700; border-radius: 18px; padding: 0;
         }
         .cr-nav-item::after { display: none !important; }
         .cr-nav-item.active {
-            color: #00E68A;
-            background: rgba(0, 230, 138, 0.16);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.08); color: #ffffff;
         }
-        .cr-nav-item.active .cr-nav-ico { color: #00E68A; }
-        .cr-nav-ico { color: #8B94A5; position: relative; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
-        .cr-nav-item:active { transform: scale(0.94); color: #fff; }
+        .cr-nav-item.active .cr-nav-ico { color: #ffffff; }
+        .cr-nav-ico { color: #8B94A5; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
+        .cr-nav-item:active { transform: scale(0.94); }
         .cr-nav-ico svg { width: 22px; height: 22px; }
+        #navWheelBtn {
+            position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+            padding: 0; background: none; border: none; cursor: pointer;
+        }
+        .nav-wheel-label {
+            margin-top: -14px; line-height: 0.92; text-align: center; white-space: nowrap;
+            font-family: 'Luckiest Guy', 'Montserrat', sans-serif; font-size: 13px; font-weight: 900; letter-spacing: 0.3px;
+            color: #10F296; -webkit-text-stroke: 3px #ffffff; paint-order: stroke fill;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+        }
+        .wheel-mask {
+            width: 62px; height: 36px; overflow: hidden; display: flex; align-items: flex-start; justify-content: center; margin-top: 2px;
+        }
+        .wheel-mask img {
+            width: 58px; height: 58px; border-radius: 50%; flex-shrink: 0; object-fit: cover;
+            animation: navWheelSpin 12s linear infinite;
+        }
+        @keyframes navWheelSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         .cr-nav-dot {
             position: absolute; top: -3px; right: -4px;
             width: 9px; height: 9px; border-radius: 50%;
@@ -1427,7 +1447,7 @@ animation: smokePuff 1.1s ease-out forwards;
             .action-row, .auto-btn, #chickenScreen .play-btn, .cashout-btn { height: 54px; }
             #chickenScreen .play-btn { font-size: 20px; }
             .cr-bottom-nav { padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
-            .cr-nav-item { font-size: 9.5px; }
+            .cr-nav-item { font-size: 10px; }
         }
         @media (max-height: 720px) {
             #chickenScreen .header { padding-top: calc(5px + env(safe-area-inset-top)); padding-bottom: 4px; }
@@ -8307,6 +8327,10 @@ div.adm-user-row:active { transform: none; }
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.4 12 3.5l8.5 6.9"/><path d="M5.5 9.2V20h13V9.2"/><path d="M9.7 20v-5.6h4.6V20"/></svg>
                 </span>
                 <span>Главная</span>
+            </button>
+            <button class="cr-nav-item" id="navWheelBtn" type="button" onclick="openBonusWheel()">
+                <span class="nav-wheel-label">Daily<br>Wheel</span>
+                <div class="wheel-mask"><img src="wheel_prizes.webp" alt="Wheel"></div>
             </button>
             <button class="cr-nav-item" id="navBonusBtn" type="button">
                 <span class="cr-nav-ico">
@@ -15574,6 +15598,7 @@ if (window.visualViewport) {
 
 document.getElementById('navCashierBtn').onclick = () => { if (!checkNavLock('cashier')) return; setActiveNav('navCashierBtn'); openCashierTab('deposit'); };
 document.getElementById('navGameBtn').onclick = () => { if (!checkNavLock('home')) return; setActiveNav('navGameBtn'); closeModals(); goLobby(); };
+document.getElementById('navWheelBtn').onclick = () => { openBonusWheel(); };
 document.getElementById('navBonusBtn').onclick = () => { if (!checkNavLock('bonuses')) return; closeModals(); openBonusesHub(); };
 document.getElementById('menuBtn').onclick = () => { if (!checkNavLock('profile')) return; closeModals(); setActiveNav('menuBtn'); document.getElementById('menuModal').classList.add('open'); renderStatsWithdrawList(); updateProfileStats(); updateCashbackTimer(); rpRenderProfile(); };
 
