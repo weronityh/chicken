@@ -16112,7 +16112,6 @@ function diceStartRollingFx() {
     const token = diceFx.token;
     const startPos = diceFx.u || 0;
     const start = performance.now();
-    let prevWall = Math.floor(startPos / 100);
     const tick = (now) => {
         if (token !== diceFx.token) return;
         const elapsed = now - start;
@@ -16122,11 +16121,6 @@ function diceStartRollingFx() {
         diceFx.u = u;
         const mod = ((u % 200) + 200) % 200;
         const pos = mod <= 100 ? mod : 200 - mod;
-        const wall = Math.floor(u / 100);
-        if (wall !== prevWall && wall > prevWall) {
-            haptic('light');
-            prevWall = wall;
-        }
         if (valEl) valEl.textContent = pos.toFixed(2);
         if (marker) marker.style.transform = `translate3d(${(pos / 100) * trackW}px, 0, 0)`;
         diceFx.raf = requestAnimationFrame(tick);
