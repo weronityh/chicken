@@ -8437,18 +8437,16 @@ div.adm-user-row:active { transform: none; }
                         <button class="rp-btn primary bonus-rp-btn" type="button" onclick="closeModals(); openCashierTab('deposit')">Получить +25%</button>
                     </section>
 
-                    <section class="rp-card bonus-rp-card" id="bonusWheelCard" onclick="openBonusWheel()">
-                        <span class="bonus-rp-ico">🎰</span>
-                        <div class="bonus-rp-info">
-                            <div class="bonus-rp-title">Колесо фортуны</div>
-                            <div class="bonus-rp-desc">1 раз в 24 часа — крути и выиграй ⭐ или бонус к депозиту</div>
-                            <div id="hubWheelTimer" class="bonus-rp-status" style="margin-top:6px;color:#ffd23a;">Через 0 ч 0 мин</div>
+                    <section class="bonus-art-card" id="bonusWheelCard" onclick="openBonusWheel()">
+                        <img src="bonus_wheel.png" alt="Колесо фортуны">
+                        <span id="hubWheelTimer" class="bonus-art-timer">Через 0 ч 0 мин</span>
+                        <div class="bonus-art-overlay">
+                            <button class="rp-btn primary" id="hubWheelBtn" type="button" onclick="event.stopPropagation(); openBonusWheel()">Крутить</button>
                         </div>
-                        <button class="rp-btn primary bonus-rp-btn" id="hubWheelBtn" type="button" onclick="event.stopPropagation(); openBonusWheel()">Крутить</button>
                     </section>
 
                     <section class="bonus-art-card" id="bonusCashbackCard" onclick="openCashbackBanner()">
-                        <img src="bonus_cashback.png" alt="Кэшбэк 10%">
+                        <img src="bonus_cashback (2).png" alt="Кэшбэк 10%">
                         <span id="hubCashbackTimer" class="bonus-art-timer">Через 0 ч 0 мин</span>
                         <div class="bonus-art-overlay">
                             <button class="rp-btn primary" id="hubCashbackBannerBtn" type="button" onclick="event.stopPropagation(); openCashbackBanner()">Забрать ⭐</button>
@@ -8456,21 +8454,21 @@ div.adm-user-row:active { transform: none; }
                     </section>
 
                     <section class="bonus-art-card" id="bonusQuestCard" onclick="openQuestBanner()">
-                        <img src="bonus_quest.png" alt="Ежедневный квест">
+                        <img src="bonus_quest (2).png" alt="Ежедневный квест">
                         <div class="bonus-art-overlay">
                             <button class="rp-btn primary" id="hubQuestBannerBtn" type="button" onclick="event.stopPropagation(); openQuestBanner()">Открыть</button>
                         </div>
                     </section>
 
                     <section class="bonus-art-card" id="bonusPromoCard" onclick="openPromoBanner()">
-                        <img src="bonus_promo.png" alt="Промокод">
+                        <img src="bonus_promo (2).png" alt="Промокод">
                         <div class="bonus-art-overlay">
                             <button class="rp-btn primary" id="hubPromoBannerBtn" type="button" onclick="event.stopPropagation(); openPromoBanner()">Ввести код</button>
                         </div>
                     </section>
 
                     <section class="bonus-art-card" id="bonusRefCard" onclick="openRefBonusFromCard()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRefBonusFromCard();}">
-                        <img src="bonus_ref.png" alt="Друзья 5%">
+                        <img src="bonus_ref (2).png" alt="Друзья 5%">
                         <div class="bonus-art-overlay">
                             <button class="rp-btn primary" id="hubRefBannerBtn" type="button" onclick="event.stopPropagation(); openRefBonusFromCard();">Друзья (0)</button>
                         </div>
@@ -9686,9 +9684,9 @@ function updateWheelUI() {
         else timer.textContent = `Через ${formatCashbackClock(diff)}`;
     }
     if (hubTimer) {
-        if (adminBypass) hubTimer.textContent = 'Режим админа: без лимита';
-        else if (ready) hubTimer.textContent = 'Крутить можно сейчас';
-        else hubTimer.textContent = `Через ${formatCashbackClock(diff)}`;
+        if (adminBypass) { hubTimer.textContent = 'Режим админа: без лимита'; hubTimer.style.display = 'none'; }
+        else if (ready) { hubTimer.textContent = 'Крутить можно сейчас'; hubTimer.style.display = 'none'; }
+        else { hubTimer.textContent = `Через ${formatCashbackClock(diff)}`; hubTimer.style.display = 'block'; }
     }
     const resultEl = document.getElementById('wheelResult');
     if (resultEl) resultEl.textContent = '';
@@ -9877,7 +9875,7 @@ function updateFirstDepositUI() {
     const bonusPromoActiveBanner = document.getElementById('bonusPromoActiveBanner');
 
     if (banner) banner.style.display = firstDepositBonusAvailable ? 'block' : 'none';
-    if (card) card.style.display = 'flex';
+    if (card) card.style.display = firstDepositBonusAvailable ? 'flex' : 'none';
     const firstDepDesc = card?.querySelector('.bonus-rp-desc');
     if (firstDepDesc) {
         firstDepDesc.innerHTML = firstDepositBonusAvailable
@@ -16088,7 +16086,7 @@ const DICE_PIPS = {
     6: [[1, 1], [1, 3], [2, 1], [2, 3], [3, 1], [3, 3]]
 };
 const DICE_FACE_ROT = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] };
-const diceFx = { token: 0, raf: 0, lastRoll: 0 };
+const diceFx = { token: 0, raf: 0, lastRoll: 0, u: 0 };
 function diceBuildCubes() {
     const wrap = document.getElementById('diceCubes');
     if (!wrap || wrap.childElementCount) return;
@@ -16107,15 +16105,30 @@ function diceStartRollingFx() {
     if (valEl) { valEl.classList.remove('is-win', 'is-lose', 'is-idle'); valEl.classList.add('is-rolling'); }
     const trail = document.getElementById('diceTrail');
     if (trail) trail.style.opacity = '0';
+    const marker = document.getElementById('diceMarker');
+    const track = document.getElementById('diceTrack');
+    const trackW = (track && track.getBoundingClientRect().width) || 280;
+    if (marker) { marker.style.opacity = '1'; }
     const token = diceFx.token;
+    const startPos = diceFx.u || 0;
     const start = performance.now();
-    let last = 0;
+    let prevWall = Math.floor(startPos / 100);
     const tick = (now) => {
         if (token !== diceFx.token) return;
-        if (now - last > 52) {
-            last = now;
-            if (valEl) valEl.textContent = (Math.random() * 99.99).toFixed(2);
+        const elapsed = now - start;
+        const cycleDur = 4000;
+        const k = (elapsed % cycleDur) / cycleDur;
+        const u = startPos + k * 200;
+        diceFx.u = u;
+        const mod = ((u % 200) + 200) % 200;
+        const pos = mod <= 100 ? mod : 200 - mod;
+        const wall = Math.floor(u / 100);
+        if (wall !== prevWall && wall > prevWall) {
+            haptic('light');
+            prevWall = wall;
         }
+        if (valEl) valEl.textContent = pos.toFixed(2);
+        if (marker) marker.style.transform = `translate3d(${(pos / 100) * trackW}px, 0, 0)`;
         diceFx.raf = requestAnimationFrame(tick);
     };
     diceFx.raf = requestAnimationFrame(tick);
@@ -16148,20 +16161,31 @@ function diceRunRollFx(fromRoll, roll, won) {
         const marker = document.getElementById('diceMarker');
         const trail = document.getElementById('diceTrail');
         const start = performance.now();
-        const dur = 3500;
+        const dur = 2800 + Math.random() * 400;
         const track = document.getElementById('diceTrack');
         const trackW = (track && track.getBoundingClientRect().width) || 280;
-        const from = Math.min(100, Math.max(0, fromRoll));
         const to = Math.min(100, Math.max(0, roll));
         const st = SG.dice;
         const chance = Math.min(95, Math.max(2, Math.round(Number(st && st.chance) || 50)));
         const direction = st && st.direction === 'over' ? 'over' : 'under';
         const edge = direction === 'under' ? chance : 100 - chance;
         if (trail) { trail.style.opacity = '0'; }
-        if (marker) { marker.style.opacity = '1'; marker.style.transform = 'translate3d(0,0,0)'; }
+        if (marker) { marker.style.opacity = '1'; }
         if (valEl) { valEl.classList.remove('is-win', 'is-lose', 'is-idle'); valEl.classList.add('is-rolling'); }
-        const bounces = 4;
-        const startPos = from;
+        const startPos = diceFx.u || 0;
+        const bounces = 2 + Math.floor(Math.random() * 2);
+        let bait = false;
+        let baitEndU = startPos;
+        let phase1Dur = 0;
+        if (!won && Math.random() < 0.5) {
+            bait = true;
+            const baitOffset = 2 + Math.random() * 2;
+            const baitPos = direction === 'under'
+                ? Math.min(100, edge + baitOffset)
+                : Math.max(0, edge - baitOffset);
+            baitEndU = bounces * 100 + baitPos;
+            phase1Dur = dur * 0.6;
+        }
         const endU = bounces % 2 === 0 ? bounces * 100 + to : bounces * 100 + (100 - to);
         let prevWall = Math.floor(startPos / 100);
         let landed = false;
@@ -16169,8 +16193,20 @@ function diceRunRollFx(fromRoll, roll, won) {
             if (token !== diceFx.token) { resolve(); return; }
             const elapsed = now - start;
             const k = Math.min(1, elapsed / dur);
-            const eased = 1 - Math.pow(1 - k, 4);
-            const u = startPos + (endU - startPos) * eased;
+            let u;
+            if (bait && elapsed < phase1Dur) {
+                const k1 = Math.min(1, elapsed / phase1Dur);
+                const eased1 = 1 - Math.pow(1 - k1, 3);
+                u = startPos + (baitEndU - startPos) * eased1;
+            } else {
+                const phaseStart = bait ? baitEndU : startPos;
+                const phaseElapsed = bait ? (elapsed - phase1Dur) : elapsed;
+                const phaseDur = bait ? (dur - phase1Dur) : dur;
+                const k2 = Math.min(1, phaseElapsed / phaseDur);
+                const eased2 = 1 - Math.pow(1 - k2, 4);
+                u = phaseStart + (endU - phaseStart) * eased2;
+            }
+            diceFx.u = u;
             const mod = ((u % 200) + 200) % 200;
             const pos = mod <= 100 ? mod : 200 - mod;
             const wall = Math.floor(u / 100);
@@ -16197,13 +16233,6 @@ function diceRunRollFx(fromRoll, roll, won) {
                     SGFx.pulse(valEl, 1.15);
                 }
                 diceLandCubes(to);
-                if (marker && marker.animate) {
-                    marker.animate([
-                        { transform: 'scale(1)' },
-                        { transform: 'scale(1.45)' },
-                        { transform: 'scale(1)' }
-                    ], { duration: 320, easing: 'cubic-bezier(.2,.8,.25,1)' });
-                }
                 resolve();
                 return;
             }
