@@ -30,8 +30,6 @@
     <link rel="preload" as="image" href="mine_bomb.webp">
     <link rel="preload" as="image" href="coin_heads.webp">
     <link rel="preload" as="image" href="coin_tails.webp">
-    <link rel="preload" as="image" href="dice_cube.webp">
-    <link rel="preload" as="image" href="limbo_rocket.webp">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
@@ -4491,6 +4489,30 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         @media (max-width: 380px) {
             #lobbyView .lobby-game-sport { height: 88px; min-height: 88px; }
         }
+        #lobbyView .lobby-game-cashboost {
+            grid-column: 1 / -1;
+            height: 108px;
+            min-height: 108px;
+            aspect-ratio: auto;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, #0b2a1e 0%, #051810 100%);
+            border: 1px solid rgba(37, 211, 117, 0.3);
+            box-shadow: 0 0 20px rgba(37, 211, 117, 0.15), inset 0 0 20px rgba(37, 211, 117, 0.05);
+        }
+        #lobbyView .lobby-game-cashboost .lobby-game-name {
+            font-size: 17px; font-weight: 900; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+        }
+        #lobbyView .lobby-game-cashboost .lobby-game-sub {
+            font-size: 11px; font-weight: 700; color: #ffd166; margin-top: 2px; text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+        }
+        #lobbyView .lobby-game-cashboost .lobby-game-badge {
+            background: linear-gradient(135deg, #8A6BFF, #6F4EFF); border-color: rgba(138, 107, 255, 0.5); color: #fff;
+        }
 
         /* =====================================================================
            BONUSES / CASHBACK / SPORT
@@ -5028,9 +5050,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="rocket"],
         #chickenScreen #chickenApp[data-view="plinko"],
         #chickenScreen #chickenApp[data-view="mines"],
-        #chickenScreen #chickenApp[data-view="dice"],
-        #chickenScreen #chickenApp[data-view="limbo"],
-        #chickenScreen #chickenApp[data-view="coinflip"] {
+        #chickenScreen #chickenApp[data-view="coinflip"],
+        #chickenScreen #chickenApp[data-view="cashboost"] {
             --game-header-clearance: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px) + 58px);
         }
 
@@ -5038,9 +5059,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="rocket"] > .header,
         #chickenScreen #chickenApp[data-view="plinko"] > .header,
         #chickenScreen #chickenApp[data-view="mines"] > .header,
-        #chickenScreen #chickenApp[data-view="dice"] > .header,
-        #chickenScreen #chickenApp[data-view="limbo"] > .header,
-        #chickenScreen #chickenApp[data-view="coinflip"] > .header {
+        #chickenScreen #chickenApp[data-view="coinflip"] > .header,
+        #chickenScreen #chickenApp[data-view="cashboost"] > .header {
             position: absolute;
             top: 0;
             left: 0;
@@ -5072,9 +5092,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             --glass-glow: rgba(16, 242, 150, 0.20);
         }
         #chickenScreen #chickenApp[data-view="mines"] > .header,
-        #chickenScreen #chickenApp[data-view="dice"] > .header,
-        #chickenScreen #chickenApp[data-view="limbo"] > .header,
-        #chickenScreen #chickenApp[data-view="coinflip"] > .header {
+        #chickenScreen #chickenApp[data-view="coinflip"] > .header,
+        #chickenScreen #chickenApp[data-view="cashboost"] > .header {
             --glass-a: rgba(7, 62, 47, 0.62);
             --glass-b: rgba(4, 17, 20, 0.58);
             --glass-edge: rgba(52, 211, 153, 0.38);
@@ -5085,9 +5104,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="rocket"] > .header .top-wallet-bar,
         #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar,
         #chickenScreen #chickenApp[data-view="mines"] > .header .top-wallet-bar,
-        #chickenScreen #chickenApp[data-view="dice"] > .header .top-wallet-bar,
-        #chickenScreen #chickenApp[data-view="limbo"] > .header .top-wallet-bar,
         #chickenScreen #chickenApp[data-view="coinflip"] > .header .top-wallet-bar,
+        #chickenScreen #chickenApp[data-view="cashboost"] > .header .top-wallet-bar,
         #chickenScreen #chickenApp[data-view="lobby"] > .header .top-wallet-bar {
             pointer-events: auto;
             height: 46px;
@@ -5115,9 +5133,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="rocket"] > .header .top-wallet-bar .hdr-glass-img,
         #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar .hdr-glass-img,
         #chickenScreen #chickenApp[data-view="mines"] > .header .top-wallet-bar .hdr-glass-img,
-        #chickenScreen #chickenApp[data-view="dice"] > .header .top-wallet-bar .hdr-glass-img,
-        #chickenScreen #chickenApp[data-view="limbo"] > .header .top-wallet-bar .hdr-glass-img,
-        #chickenScreen #chickenApp[data-view="coinflip"] > .header .top-wallet-bar .hdr-glass-img {
+        #chickenScreen #chickenApp[data-view="coinflip"] > .header .top-wallet-bar .hdr-glass-img,
+        #chickenScreen #chickenApp[data-view="cashboost"] > .header .top-wallet-bar .hdr-glass-img {
             position: static; flex: 0 0 auto; height: 31px; width: auto; flex-shrink: 0;
             object-fit: contain; object-position: center; pointer-events: auto; z-index: 2;
             opacity: 1; border-radius: 0;
@@ -5127,9 +5144,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="rocket"] > .header .top-wallet-bar,
         #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar { position: relative; display: flex; align-items: center; gap: 6px; }
         #chickenScreen #chickenApp[data-view="mines"] > .header .top-wallet-bar { position: relative; display: flex; align-items: center; gap: 6px; }
-        #chickenScreen #chickenApp[data-view="dice"] > .header .top-wallet-bar { position: relative; display: flex; align-items: center; gap: 6px; }
-        #chickenScreen #chickenApp[data-view="limbo"] > .header .top-wallet-bar { position: relative; display: flex; align-items: center; gap: 6px; }
         #chickenScreen #chickenApp[data-view="coinflip"] > .header .top-wallet-bar { position: relative; display: flex; align-items: center; gap: 6px; }
+        #chickenScreen #chickenApp[data-view="cashboost"] > .header .top-wallet-bar { position: relative; display: flex; align-items: center; gap: 6px; }
 
         #chickenScreen #chickenApp[data-view="lobby"] > .header .top-wallet-bar {
             position: relative;
@@ -5152,8 +5168,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             #chickenScreen #chickenApp[data-view="rocket"] > .header .top-wallet-bar,
             #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar,
             #chickenScreen #chickenApp[data-view="mines"] > .header .top-wallet-bar,
-            #chickenScreen #chickenApp[data-view="dice"] > .header .top-wallet-bar,
-            #chickenScreen #chickenApp[data-view="limbo"] > .header .top-wallet-bar,
             #chickenScreen #chickenApp[data-view="coinflip"] > .header .top-wallet-bar,
             #chickenScreen #chickenApp[data-view="lobby"] > .header .top-wallet-bar {
                 animation: none;
@@ -5164,9 +5178,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-brand,
         #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-brand,
         #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-brand,
-        #chickenScreen #chickenApp[data-view="dice"] > .header .hdr-brand,
-        #chickenScreen #chickenApp[data-view="limbo"] > .header .hdr-brand,
         #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-brand,
+        #chickenScreen #chickenApp[data-view="cashboost"] > .header .hdr-brand,
         #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-brand {
             display: none !important;
         }
@@ -5175,9 +5188,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-back-btn,
         #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-back-btn,
         #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-back-btn,
-        #chickenScreen #chickenApp[data-view="dice"] > .header .hdr-back-btn,
-        #chickenScreen #chickenApp[data-view="limbo"] > .header .hdr-back-btn,
         #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-back-btn,
+        #chickenScreen #chickenApp[data-view="cashboost"] > .header .hdr-back-btn,
         #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-back-btn {
             flex: 0 0 auto;
             width: 32px;
@@ -5196,9 +5208,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance,
         #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance,
         #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-balance,
-        #chickenScreen #chickenApp[data-view="dice"] > .header .hdr-balance,
-        #chickenScreen #chickenApp[data-view="limbo"] > .header .hdr-balance,
         #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance,
+        #chickenScreen #chickenApp[data-view="cashboost"] > .header .hdr-balance,
         #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-balance {
             height: 34px;
             padding: 0 9px;
@@ -5214,9 +5225,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance .wallet-bal-val,
         #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance .wallet-bal-val,
         #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-balance .wallet-bal-val,
-        #chickenScreen #chickenApp[data-view="dice"] > .header .hdr-balance .wallet-bal-val,
-        #chickenScreen #chickenApp[data-view="limbo"] > .header .hdr-balance .wallet-bal-val,
         #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance .wallet-bal-val,
+        #chickenScreen #chickenApp[data-view="cashboost"] > .header .hdr-balance .wallet-bal-val,
         #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-balance .wallet-bal-val {
             font-size: 15px;
         }
@@ -5225,9 +5235,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance .bal-star,
         #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance .bal-star,
         #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-balance .bal-star,
-        #chickenScreen #chickenApp[data-view="dice"] > .header .hdr-balance .bal-star,
-        #chickenScreen #chickenApp[data-view="limbo"] > .header .hdr-balance .bal-star,
         #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance .bal-star,
+        #chickenScreen #chickenApp[data-view="cashboost"] > .header .hdr-balance .bal-star,
         #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-balance .bal-star {
             width: 14px;
             height: 14px;
@@ -5237,9 +5246,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="rocket"] > .header .topup-pill-btn,
         #chickenScreen #chickenApp[data-view="plinko"] > .header .topup-pill-btn,
         #chickenScreen #chickenApp[data-view="mines"] > .header .topup-pill-btn,
-        #chickenScreen #chickenApp[data-view="dice"] > .header .topup-pill-btn,
-        #chickenScreen #chickenApp[data-view="limbo"] > .header .topup-pill-btn,
         #chickenScreen #chickenApp[data-view="coinflip"] > .header .topup-pill-btn,
+        #chickenScreen #chickenApp[data-view="cashboost"] > .header .topup-pill-btn,
         #chickenScreen #chickenApp[data-view="lobby"] > .header .topup-pill-btn {
             height: 34px;
             padding: 0 11px;
@@ -5258,13 +5266,9 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         }
 
         @media (max-width: 350px) {
-            #chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar,
-            #chickenScreen #chickenApp[data-view="rocket"] > .header .top-wallet-bar,
-            #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar,
             #chickenScreen #chickenApp[data-view="mines"] > .header .top-wallet-bar,
-            #chickenScreen #chickenApp[data-view="dice"] > .header .top-wallet-bar,
-            #chickenScreen #chickenApp[data-view="limbo"] > .header .top-wallet-bar,
-            #chickenScreen #chickenApp[data-view="coinflip"] > .header .top-wallet-bar {
+            #chickenScreen #chickenApp[data-view="coinflip"] > .header .top-wallet-bar,
+            #chickenScreen #chickenApp[data-view="cashboost"] > .header .top-wallet-bar {
                 padding: 0 6px;
                 gap: 3px;
             }
@@ -5272,9 +5276,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-back-btn,
             #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-back-btn,
             #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-back-btn,
-            #chickenScreen #chickenApp[data-view="dice"] > .header .hdr-back-btn,
-            #chickenScreen #chickenApp[data-view="limbo"] > .header .hdr-back-btn,
-            #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-back-btn {
+            #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-back-btn,
+            #chickenScreen #chickenApp[data-view="cashboost"] > .header .hdr-back-btn {
                 width: 28px;
                 height: 28px;
             }
@@ -5282,27 +5285,24 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance,
             #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance,
             #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-balance,
-            #chickenScreen #chickenApp[data-view="dice"] > .header .hdr-balance,
-            #chickenScreen #chickenApp[data-view="limbo"] > .header .hdr-balance,
-            #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance {
+            #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance,
+            #chickenScreen #chickenApp[data-view="cashboost"] > .header .hdr-balance {
                 padding: 0 6px;
             }
             #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance .wallet-bal-val,
             #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance .wallet-bal-val,
             #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance .wallet-bal-val,
             #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-balance .wallet-bal-val,
-            #chickenScreen #chickenApp[data-view="dice"] > .header .hdr-balance .wallet-bal-val,
-            #chickenScreen #chickenApp[data-view="limbo"] > .header .hdr-balance .wallet-bal-val,
-            #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance .wallet-bal-val {
+            #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance .wallet-bal-val,
+            #chickenScreen #chickenApp[data-view="cashboost"] > .header .hdr-balance .wallet-bal-val {
                 font-size: 13px;
             }
             #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance .bal-star,
             #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance .bal-star,
             #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance .bal-star,
             #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-balance .bal-star,
-            #chickenScreen #chickenApp[data-view="dice"] > .header .hdr-balance .bal-star,
-            #chickenScreen #chickenApp[data-view="limbo"] > .header .hdr-balance .bal-star,
-            #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance .bal-star {
+            #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance .bal-star,
+            #chickenScreen #chickenApp[data-view="cashboost"] > .header .hdr-balance .bal-star {
                 width: 13px;
                 height: 13px;
             }
@@ -5310,9 +5310,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             #chickenScreen #chickenApp[data-view="rocket"] > .header .topup-pill-btn,
             #chickenScreen #chickenApp[data-view="plinko"] > .header .topup-pill-btn,
             #chickenScreen #chickenApp[data-view="mines"] > .header .topup-pill-btn,
-            #chickenScreen #chickenApp[data-view="dice"] > .header .topup-pill-btn,
-            #chickenScreen #chickenApp[data-view="limbo"] > .header .topup-pill-btn,
-            #chickenScreen #chickenApp[data-view="coinflip"] > .header .topup-pill-btn {
+            #chickenScreen #chickenApp[data-view="coinflip"] > .header .topup-pill-btn,
+            #chickenScreen #chickenApp[data-view="cashboost"] > .header .topup-pill-btn {
                 padding: 0 8px;
                 font-size: 11px;
             }
@@ -6082,14 +6081,10 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 /* ===== Новые игры (Mines / Dice / Limbo / Coinflip) — единый стиль с Ракеткой ===== */
 .lobby-game-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px; box-sizing: border-box; text-align: center; font-size: 26px; font-weight: 900; letter-spacing: -.5px; color: #eafff4; text-shadow: 0 2px 12px rgba(0,0,0,.5); }
 .lobby-game-fallback small { font-size: 11px; font-weight: 700; letter-spacing: 0; color: rgba(234,255,244,.72); }
-.lobby-game-fallback.mines { background: radial-gradient(circle at 30% 20%, #1a6b45 0%, #072216 72%); }
-.lobby-game-fallback.dice { background: radial-gradient(circle at 70% 20%, #1a5c78 0%, #061e2a 72%); }
-.lobby-game-fallback.limbo { background: radial-gradient(circle at 30% 20%, #5a3590 0%, #180d2c 72%); }
-.lobby-game-fallback.coinflip { background: radial-gradient(circle at 70% 20%, #8a6616 0%, #2a1c04 72%); }
-.lobby-game-mines .lobby-game-art-inner img,
-.lobby-game-dice .lobby-game-art-inner img,
-.lobby-game-limbo .lobby-game-art-inner img,
-.lobby-game-coinflip .lobby-game-art-inner img { position: relative; z-index: 1; }
+        .lobby-game-fallback.mines { background: radial-gradient(circle at 30% 20%, #1a6b45 0%, #072216 72%); }
+        .lobby-game-fallback.coinflip { background: radial-gradient(circle at 70% 20%, #8a6616 0%, #2a1c04 72%); }
+        .lobby-game-mines .lobby-game-art-inner img,
+        .lobby-game-coinflip .lobby-game-art-inner img { position: relative; z-index: 1; }
 
 .sg-view.rocket-view { background: linear-gradient(180deg,#020a06 0%,#04120b 55%,#03100a 100%) !important; padding-top: calc(var(--game-header-clearance, 58px) + 4px) !important; }
 .sg-view .rocket-toolbar { padding: 6px 14px 10px; gap: 6px; }
@@ -6170,16 +6165,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 .mine-cell.is-dim { opacity: .55; }
 @keyframes sgMineHit { 0% { transform: scale(.8); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
 
-/* Dice */
-.dice-value { font-size: clamp(56px, 18vw, 80px); font-weight: 900; line-height: 1; color: #fff; letter-spacing: -2px; font-variant-numeric: tabular-nums; text-shadow: 0 0 24px rgba(16,242,150,.45), 0 4px 0 rgba(2,30,16,.75); }
-.dice-value.is-win { color: #7dffc0; text-shadow: 0 0 22px rgba(25,245,138,.7), 0 4px 0 rgba(2,30,16,.75); }
-.dice-value.is-lose { color: #ff8a9a; text-shadow: 0 0 22px rgba(255,80,110,.45), 0 4px 0 rgba(40,6,12,.7); }
-.dice-track { position: relative; width: 100%; height: 22px; border-radius: 11px; background: linear-gradient(90deg,#3a1220,#2a0d18); border: 1px solid rgba(255,255,255,.07); margin-top: 8px; }
-.dice-zone { position: absolute; top: 0; bottom: 0; border-radius: 11px; background: linear-gradient(90deg,#25d375,#159c52); box-shadow: inset 0 1px 0 rgba(255,255,255,.25); transition: left .15s ease, width .15s ease; }
-.dice-marker { position: absolute; top: -7px; width: 4px; height: 36px; margin-left: -2px; border-radius: 3px; background: #fff; box-shadow: 0 0 12px rgba(255,255,255,.75); transition: left .3s cubic-bezier(.2,.8,.2,1), opacity .15s ease; z-index: 2; }
-.dice-scale { width: 100%; display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; font-weight: 700; color: #6f8a7a; }
-.dice-stats { display: flex; gap: 8px; width: 100%; margin-top: 4px; }
-
 /* Coinflip */
 .cf-stage { perspective: 800px; width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; }
 .cf-coin { width: 128px; height: 128px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: radial-gradient(circle at 35% 28%, #fff3b0 0%, #ffd24a 38%, #e59a12 78%, #9c6307 100%); border: 5px solid #b9790c; box-shadow: 0 12px 30px rgba(0,0,0,.45), inset 0 3px 0 rgba(255,255,255,.55), 0 0 30px rgba(255,201,60,.28); color: #4a2c00; font-weight: 900; font-size: 20px; letter-spacing: .5px; text-align: center; line-height: 1.05; box-sizing: border-box; }
@@ -6197,7 +6182,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
   .mine-cell.is-mine.is-hit { animation: none; }
 }
 /* ============================================================
-   НОВЫЕ ИГРЫ — премиальный визуал (mines / dice / limbo / coinflip)
+   НОВЫЕ ИГРЫ — премиальный визуал (mines / cashboost / coinflip)
    ============================================================ */
 
 /* ---- общие FX (частицы, вспышки, тряска) ---- */
@@ -6229,12 +6214,12 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 }
 
 /* ================= MINES ================= */
-#minesView.sg-view, #diceView.sg-view, #limboView.sg-view, #coinflipView.sg-view { overflow-y: auto; }
-#minesView .sg-scene, #diceView .sg-scene, #limboView .sg-scene, #coinflipView .sg-scene,
-#minesView .sg-content, #diceView .sg-content, #limboView .sg-content, #coinflipView .sg-content { flex: 0 0 auto; }
+#minesView.sg-view, #cashboostView.sg-view, #coinflipView.sg-view { overflow-y: auto; }
+#minesView .sg-scene, #cashboostView .sg-scene, #coinflipView .sg-scene,
+#minesView .sg-content, #cashboostView .sg-content, #coinflipView .sg-content { flex: 0 0 auto; }
 /* На высоких экранах центрируем сцену и блок ставки по вертикали; при нехватке высоты auto-отступы схлопываются в 0 и работает прокрутка */
-#minesView > .sg-scene, #diceView > .sg-scene, #limboView > .sg-scene, #coinflipView > .sg-scene { margin-top: auto; }
-#minesView > .sg-content, #diceView > .sg-content, #limboView > .sg-content, #coinflipView > .sg-content { margin-bottom: auto; }
+#minesView > .sg-scene, #cashboostView > .sg-scene, #coinflipView > .sg-scene { margin-top: auto; }
+#minesView > .sg-content, #cashboostView > .sg-content, #coinflipView > .sg-content { margin-bottom: auto; }
 #minesView.sg-view { background: linear-gradient(180deg,#020a06 0%,#04120b 55%,#03100a 100%) !important; }
 #minesView .sg-scene {
     justify-content: flex-start;
@@ -6352,169 +6337,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 }
 #minesView .sg-sub { min-height: 18px; line-height: 1.2; }
 
-/* ================= DICE ================= */
-#diceView.sg-view { background: linear-gradient(180deg,#020a06 0%,#04120b 55%,#03100a 100%) !important; }
-#diceView .sg-scene {
-    justify-content: center;
-    gap: 4px;
-    padding: 10px 14px 12px;
-    min-height: clamp(276px, 40vh, 320px);
-    border: 1px solid rgba(52,235,140,.18);
-    background:
-        radial-gradient(ellipse 84% 54% at 50% 0%, rgba(25,245,138,.16) 0%, transparent 70%),
-        radial-gradient(ellipse 78% 48% at 50% 106%, rgba(25,245,138,.10) 0%, transparent 72%),
-        linear-gradient(180deg, #06150f 0%, #040e0a 60%, #030b08 100%);
-    box-shadow: 0 14px 34px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.05);
-}
-#diceView .dice-cubes {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
-    height: 46px;
-    margin-top: 0;
-    perspective: 560px;
-    flex: none;
-}
-#diceView .dice-cube-img { width: 48px; height: 48px; object-fit: contain; mix-blend-mode: screen; filter: contrast(1.15); display: block; pointer-events: none; -webkit-mask-image: radial-gradient(circle, #000 52%, transparent 74%); mask-image: radial-gradient(circle, #000 52%, transparent 74%); }
-#diceView .dice-face, #diceView .dice-pip { display: none; }
-#diceView .dice-cube-img.is-rolling { animation: diceTumble2D .6s linear infinite; }
-#diceView .dice-cube-img.is-landed { animation: diceLand2D .5s cubic-bezier(.22,.72,.25,1) both; }
-#diceView .dice-cube-img:nth-child(2).is-landed { animation-delay: .07s; }
-@keyframes diceTumble2D {
-    0% { transform: rotate(0deg) scale(1); }
-    25% { transform: rotate(90deg) scale(1.05); }
-    50% { transform: rotate(180deg) scale(1); }
-    75% { transform: rotate(270deg) scale(1.05); }
-    100% { transform: rotate(360deg) scale(1); }
-}
-@keyframes diceLand2D {
-    0% { transform: scale(1.2); }
-    60% { transform: scale(0.95); }
-    100% { transform: scale(1); }
-}
-#diceView .dice-value {
-    font-size: clamp(48px, 15.5vw, 72px);
-    line-height: 1.02;
-    letter-spacing: -2px;
-    transition: color .2s ease;
-    will-change: transform;
-}
-#diceView .dice-value.is-rolling { color: #d8ffec; opacity: .92; text-shadow: 0 0 26px rgba(25,245,138,.65), 0 4px 0 rgba(2,30,16,.75); }
-#diceView .dice-value.is-idle { color: #628675; opacity: .85; text-shadow: 0 4px 0 rgba(2,30,16,.65); }
-#diceView .dice-track {
-    height: 20px;
-    margin-top: 6px;
-    border-radius: 10px;
-    background: linear-gradient(90deg, #37101d 0%, #240b14 100%);
-    border: 1px solid rgba(255,255,255,.08);
-    box-shadow: inset 0 2px 5px rgba(0,0,0,.5);
-    overflow: visible;
-}
-#diceView .dice-zone {
-    top: 0; bottom: 0;
-    border-radius: 10px;
-    background: linear-gradient(90deg, #1fbf6b 0%, #2ee085 55%, #62f7ab 100%);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 0 16px rgba(37,211,117,.35);
-    transition: left .18s ease, width .18s ease;
-}
-#diceView .dice-trail {
-    position: absolute;
-    top: 7px;
-    height: 6px;
-    width: 100%;
-    left: 0;
-    border-radius: 6px;
-    pointer-events: none;
-    opacity: 0;
-    z-index: 3;
-    transform-origin: 0% 50%;
-    background: linear-gradient(90deg, rgba(37,211,117,0) 0%, rgba(37,211,117,.65) 55%, #d9ffef 100%);
-    box-shadow: 0 0 12px rgba(37,211,117,.75), 0 0 22px rgba(37,211,117,.4);
-    will-change: transform, opacity;
-}
-#diceView .dice-trail.dir-left {
-    background: linear-gradient(270deg, rgba(37,211,117,0) 0%, rgba(37,211,117,.65) 55%, #d9ffef 100%);
-}
-#diceView .dice-marker {
-    top: -8px;
-    width: 5px;
-    height: 36px;
-    margin-left: -2.5px;
-    border-radius: 4px;
-    background: linear-gradient(180deg, #ffffff 0%, #d9ffef 55%, #7dffc0 100%);
-    box-shadow: 0 0 10px rgba(255,255,255,.9), 0 0 20px rgba(37,211,117,.75);
-    transition: none;
-    will-change: left, opacity, transform;
-    z-index: 4;
-}
-#diceView .dice-marker::before {
-    content: '';
-    position: absolute;
-    left: 50%; top: 50%;
-    width: 13px; height: 13px;
-    margin: -6.5px 0 0 -6.5px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #c8ffe4 45%, #25d375 100%);
-    box-shadow: 0 0 12px rgba(125,255,192,.9), 0 0 24px rgba(37,211,117,.55);
-}
-#diceView .dice-scale { margin-top: 6px; font-size: 11.5px; color: #6f8a7a; }
-#diceView .dice-stats { margin-top: 2px; gap: 8px; }
-#diceView .dice-stats .mines-stat { padding: 6px 10px; background: linear-gradient(180deg, rgba(14,44,31,.9), rgba(7,24,17,.9)); border: 1px solid rgba(52,235,140,.16); }
-#diceView .dice-stats .mines-stat b { font-size: 18px; }
-#diceView .sg-sub { line-height: 1.2; }
-
-/* ================= LIMBO ================= */
-#limboView.sg-view { background: linear-gradient(180deg,#020617 0%,#040b1c 55%,#02060f 100%) !important; }
-#limboView .sg-scene {
-    justify-content: center;
-    gap: 6px;
-    min-height: clamp(282px, 43vh, 336px);
-    padding: 12px 14px;
-    overflow: hidden;
-    border: 1px solid rgba(74,222,160,.2);
-    background:
-        radial-gradient(ellipse 84% 56% at 50% 112%, rgba(22,163,120,.34) 0%, rgba(8,60,68,.16) 46%, transparent 74%),
-        radial-gradient(ellipse 70% 46% at 50% -8%, rgba(72,120,255,.22) 0%, transparent 72%),
-        linear-gradient(180deg, #040a1c 0%, #061228 48%, #041321 100%);
-    box-shadow: 0 14px 36px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
-    isolation: isolate;
-}
-#limboView .limbo-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; pointer-events: none; will-change: transform; }
-#limboView .limbo-aurora {
-    position: absolute; left: -10%; right: -10%; bottom: -34%; height: 76%;
-    z-index: 1; pointer-events: none;
-    background: radial-gradient(ellipse 52% 58% at 50% 100%, rgba(30,240,160,.34) 0%, rgba(20,180,140,.12) 46%, transparent 74%);
-    animation: limboAurora 4.6s ease-in-out infinite alternate;
-    will-change: transform, opacity;
-}
-@keyframes limboAurora {
-    0% { transform: translate3d(0, 6px, 0) scale(.96); opacity: .72; }
-    100% { transform: translate3d(0, -4px, 0) scale(1.05); opacity: 1; }
-}
-#limboView .sg-scene > *:not(.limbo-canvas):not(.limbo-aurora):not(.sg-flash) { position: relative; z-index: 2; }
-#limboView .sg-scene-title { color: #9ad9c4; text-shadow: 0 0 14px rgba(25,245,138,.35); }
-#limboView .limbo-result {
-    font-size: clamp(46px, 15vw, 68px);
-    letter-spacing: -2px;
-    text-shadow: 0 0 28px rgba(25,245,138,.6), 0 4px 0 rgba(2,26,18,.85), 0 12px 26px rgba(0,0,0,.5);
-    will-change: transform;
-}
-#limboView .limbo-result.is-win { color: #a6ffd0; text-shadow: 0 0 30px rgba(25,245,138,.95), 0 0 60px rgba(255,214,90,.35), 0 4px 0 rgba(2,38,22,.85); }
-#limboView .limbo-result.is-lose { color: #ff9aab; text-shadow: 0 0 26px rgba(255,80,110,.6), 0 4px 0 rgba(44,6,14,.8); }
-#limboView .sg-sub { color: #b7d9cc; }
-#limboView .limbo-stats { margin-top: 4px; }
-#limboView .limbo-stats .mines-stat {
-    padding: 6px 10px;
-    border-radius: 14px;
-    background: linear-gradient(180deg, rgba(10,34,44,.86) 0%, rgba(5,20,28,.86) 100%);
-    border: 1px solid rgba(74,222,160,.2);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
-}
-#limboView .limbo-stats .mines-stat b { font-size: 18px; }
-#limboView.limbo-flight #limboStatus,
-#limboView.limbo-flight .limbo-stats { opacity: 0; pointer-events: none; transition: opacity .35s ease; }
-
 /* ================= COINFLIP ================= */
 #coinflipView.sg-view { background: linear-gradient(180deg,#020a06 0%,#04120b 55%,#03100a 100%) !important; }
 #coinflipView .sg-scene {
@@ -6617,17 +6439,67 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 #coinflipView .dice-stats .mines-stat b { font-size: 18px; }
 #coinflipView .sg-sub { line-height: 1.2; }
 
+/* ================= CASH BOOST ================= */
+#cashboostView.sg-view { background: linear-gradient(180deg,#020a06 0%,#04120b 55%,#03100a 100%) !important; }
+#cashboostView .sg-scene {
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 14px;
+    min-height: clamp(260px, 40vh, 340px);
+    border: 1px solid rgba(52,235,140,.18);
+    background:
+        radial-gradient(ellipse 90% 60% at 50% 0%, rgba(25,245,138,.12) 0%, transparent 70%),
+        radial-gradient(ellipse 80% 50% at 50% 110%, rgba(0,230,138,.08) 0%, transparent 72%),
+        linear-gradient(180deg, #06150f 0%, #040e0a 60%, #030b08 100%);
+    box-shadow: 0 14px 34px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.05);
+    display: flex; flex-direction: column; align-items: center;
+}
+.cb-wheel {
+    width: clamp(180px, 55vw, 240px);
+    height: clamp(180px, 55vw, 240px);
+    flex: none;
+}
+.cb-wheel-ring { stroke: #143022; }
+.cb-wheel-arc {
+    stroke-dasharray: 565.49;
+    stroke-dashoffset: 565.49;
+    transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cb-wheel-pointer {
+    transform-origin: 50% 0;
+    transform: translateY(-8px) rotate(0deg);
+    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cb-center {
+    text-align: center;
+    margin-top: 10px;
+}
+.cb-prize { font-size: clamp(34px, 11vw, 46px); font-weight: 900; color: #fff; letter-spacing: -1px; font-variant-numeric: tabular-nums; text-shadow: 0 0 24px rgba(16,242,150,.5); }
+.cb-mult { font-size: clamp(20px, 6vw, 24px); font-weight: 800; color: #ffd166; margin-top: 4px; text-shadow: 0 0 16px rgba(255,209,102,.4); }
+.cb-chance { font-size: clamp(13px, 3.5vw, 15px); font-weight: 700; color: #a9cdb9; margin-top: 2px; }
+.cb-presets {
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 8px 0;
+}
+.cb-preset {
+    height: 36px; padding: 0 12px; border-radius: 10px;
+    border: 1px solid rgba(52,235,140,.14);
+    background: #0f2a1e; color: #9bc4ad; font: inherit; font-size: 14px; font-weight: 800;
+    cursor: pointer; transition: all 0.15s ease;
+}
+.cb-preset:active { transform: scale(0.95); }
+.cb-preset.on {
+    background: linear-gradient(180deg,#25d375,#159c52);
+    border-color: transparent; color: #04170d;
+    box-shadow: 0 6px 16px rgba(0,230,138,.28);
+}
+
 @media (max-width: 360px) {
     #minesView .mines-grid { gap: 5px; }
     #minesView .mines-stat b { font-size: 18px; }
-    #diceView .dice-cube-img { width: 36px; height: 36px; }
     #coinflipView .cf-coin3d { width: 116px; height: 116px; }
 }
 @media (prefers-reduced-motion: reduce) {
-    #diceView .dice-cube-img.is-rolling,
-    #diceView .dice-cube-img.is-landed,
-    #coinflipView .cf-face::after,
-    #limboView .limbo-aurora { animation: none !important; }
+    #coinflipView .cf-face::after { animation: none !important; }
 }
 </style>
 <style id="perfLite">
@@ -7347,134 +7219,6 @@ div.adm-user-row:active { transform: none; }
     .adm-preset { font-size: 11px; }
 }
 </style>
-<style id="gamesPolish">
-/* ===== GAMES POLISH: единый премиум-слой для Dice/Plinko/Rocket/Mines/Limbo/Coinflip ===== */
-:root{--gp-ease:cubic-bezier(.2,.8,.2,1);--gp-spring:cubic-bezier(.34,1.56,.64,1)}
-.sg-view,.plinko-view,.rocket-view{-webkit-font-smoothing:antialiased}
-/* сцены: аккуратная глубина и мягкое «дыхание» свечения */
-.sg-scene{animation:gpSceneIn .5s var(--gp-ease) both;box-shadow:0 18px 40px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.06),inset 0 0 40px rgba(25,245,138,.05)}
-.sg-scene::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.05) 50%,transparent 60%);background-size:250% 100%;animation:gpSheen 6s linear infinite;z-index:1}
-@keyframes gpSceneIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
-@keyframes gpSheen{from{background-position:150% 0}to{background-position:-100% 0}}
-/* статы */
-.mines-stat{transition:transform .25s var(--gp-ease),border-color .25s,box-shadow .25s}
-.mines-stat b{display:inline-block;transition:color .25s}
-.gp-pop{animation:gpPop .42s var(--gp-spring)}
-@keyframes gpPop{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
-/* главные кнопки: градиент, блик, нажатие */
-.sg-action-btn,.rk-place-btn,.plinko-drop-btn,.rocket-action-btn{position:relative;overflow:hidden;transition:transform .16s var(--gp-ease),filter .2s,box-shadow .25s;-webkit-tap-highlight-color:transparent;will-change:transform}
-.sg-action-btn::before,.rk-place-btn::before,.plinko-drop-btn::before,.rocket-action-btn::before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:gpBtnShine 3.6s ease-in-out infinite;pointer-events:none}
-@keyframes gpBtnShine{0%,55%{left:-60%}100%{left:130%}}
-.sg-action-btn:active,.rk-place-btn:active,.plinko-drop-btn:active,.rocket-action-btn:active{transform:scale(.965)}
-.sg-action-btn:disabled::before,.rk-place-btn:disabled::before,.plinko-drop-btn:disabled::before,.rocket-action-btn:disabled::before{display:none}
-.gp-ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.4);transform:scale(0);animation:gpRipple .55s ease-out forwards;pointer-events:none}
-@keyframes gpRipple{to{transform:scale(1);opacity:0}}
-/* чипы и опции */
-.sg-bet-chip,.sg-opt-btn,.rocket-bet-chip,.plinko-bet-btn,.plinko-mode-btn,.plinko-risk-btn,.plinko-rows-btn{transition:transform .15s var(--gp-ease),background .2s,border-color .2s,box-shadow .25s,color .2s}
-.sg-bet-chip:active,.sg-opt-btn:active{transform:scale(.93)}
-.sg-opt-btn.on{box-shadow:0 0 0 1px rgba(25,245,138,.5),0 6px 16px rgba(25,245,138,.25);animation:gpPop .35s var(--gp-spring)}
-/* шторка ставок */
-.rk-sheet{transition:transform .42s var(--gp-ease),opacity .3s!important}
-.rk-sheet-backdrop{transition:opacity .35s ease!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-/* история-чипы */
-.rocket-hist-chip{animation:gpChipIn .45s var(--gp-spring) both}
-@keyframes gpChipIn{from{opacity:0;transform:translateX(-14px) scale(.7)}to{opacity:1;transform:none}}
-/* MINES */
-#minesView .mine-cell{transition:transform .15s var(--gp-ease)}
-#minesView .mines-grid:not(.is-locked) .mine-cell:not(.is-safe):not(.is-mine):active{transform:scale(.9)}
-#minesView .mines-grid:not(.is-locked) .mine-face-front{animation:gpTileIdle 3.2s ease-in-out infinite;animation-delay:calc(var(--gp-i,0)*70ms)}
-@keyframes gpTileIdle{0%,100%{box-shadow:0 0 0 rgba(25,245,138,0)}50%{box-shadow:0 0 14px rgba(25,245,138,.22)}}
-#minesView .mine-cell.is-safe .mine-face-back{animation:gpSafeGlow 1.2s ease-out both}
-@keyframes gpSafeGlow{0%{filter:brightness(1.9) saturate(1.4)}100%{filter:none}}
-#minesView .mine-cell.is-mine.is-dim .mine-inner{transition-delay:calc(var(--gp-d,0)*55ms)}
-#minesView .mine-cell.is-hit{z-index:3}
-/* DICE */
-#diceView .dice-marker{filter:drop-shadow(0 0 8px rgba(255,255,255,.8))}
-#diceView .dice-value.is-win{animation:gpPop .5s var(--gp-spring)}
-#diceView .dice-value.is-lose{animation:gpNope .45s ease}
-@keyframes gpNope{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}60%{transform:translateX(6px)}}
-#diceView .dice-zone{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 16px rgba(25,245,138,.35)}
-/* LIMBO */
-#limboView .limbo-result{will-change:transform,text-shadow}
-#limboView .limbo-result.is-win{animation:gpPop .55s var(--gp-spring)}
-#limboView .limbo-result.is-lose{animation:gpNope .45s ease}
-/* COINFLIP */
-#coinflipView .cf-coin3d{filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}
-#coinflipView .cf-coin3d.is-win{filter:drop-shadow(0 0 22px rgba(25,245,138,.65)) drop-shadow(0 14px 18px rgba(0,0,0,.4))}
-#coinflipView .cf-coin3d.is-lose{filter:grayscale(.4) brightness(.85) drop-shadow(0 14px 18px rgba(0,0,0,.45))}
-/* PLINKO */
-.plinko-bucket{transition:transform .2s var(--gp-ease),filter .25s}
-.plinko-bucket.hit{animation:gpBucket .5s var(--gp-spring)}
-@keyframes gpBucket{0%{transform:translateY(0) scale(1)}35%{transform:translateY(6px) scale(.93)}70%{transform:translateY(-3px) scale(1.08)}100%{transform:none}}
-.plinko-win-pop.show{animation:gpWinPop .9s var(--gp-ease) both}
-@keyframes gpWinPop{0%{transform:translate(-50%,0) scale(.5);opacity:0}25%{transform:translate(-50%,-14px) scale(1.18);opacity:1}100%{transform:translate(-50%,-46px) scale(1);opacity:0}}
-/* ROCKET */
-.rocket-mult{transition:color .25s,text-shadow .3s,transform .2s var(--gp-ease);will-change:transform}
-.rocket-mult.crashed{animation:gpNope .5s ease}
-.rocket-crash-badge.show{animation:gpPop .5s var(--gp-spring)}
-.rocket-part-row{animation:gpRowIn .35s var(--gp-ease) both}
-@keyframes gpRowIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.sg-scene,.sg-scene::after,.sg-action-btn::before,.rk-place-btn::before,.plinko-drop-btn::before,.rocket-action-btn::before,#minesView .mine-face-front{animation:none!important}}
-</style>
-
-<style id="uiSystem">
-/* ===== UI SYSTEM: как в профиле — единые радиусы, поверхности, отступы ===== */
-:root{--r-card:28px;--r-in:20px;--surf:linear-gradient(180deg,#121a17,#0d1412);--line:rgba(52,235,140,.14);--g:#10f296}
-/* ГЛАВНАЯ */
-#lobbyView{padding-bottom:128px!important}
-#lobbyView .lobby-games-grid{gap:12px}
-#lobbyView .lobby-game-card{border-radius:var(--r-card)!important;border:1px solid var(--line)!important;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.4);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
-#lobbyView .lobby-game-card:active{transform:scale(.97)}
-#lobbyView .lobby-game-limbo .lobby-game-art img,#lobbyView .lobby-game-coinflip .lobby-game-art img,#lobbyView .lobby-game-dice .lobby-game-art img,#lobbyView .lobby-game-mines .lobby-game-art img{filter:saturate(.82) brightness(.92) contrast(1.04)}
-#lobbyView .lobby-game-limbo::after,#lobbyView .lobby-game-coinflip::after,#lobbyView .lobby-game-dice::after,#lobbyView .lobby-game-mines::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(4,40,24,.18),rgba(4,40,24,.42));mix-blend-mode:multiply}
-/* ЗАНОСЫ */
-#lobbyView .lobby-win-row{border-radius:var(--r-in)!important;background:var(--surf)!important;border:1px solid var(--line)!important;animation:uiRow .4s cubic-bezier(.2,.8,.2,1) both}
-#lobbyView .lobby-win-row:nth-child(2){animation-delay:.05s}#lobbyView .lobby-win-row:nth-child(3){animation-delay:.1s}#lobbyView .lobby-win-row:nth-child(4){animation-delay:.15s}#lobbyView .lobby-win-row:nth-child(5){animation-delay:.2s}
-@keyframes uiRow{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.lobby-win-game{display:inline-flex;align-items:center;gap:6px;color:#8aa694;font-size:11px;font-weight:700}
-.lobby-win-mult{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;background:rgba(16,242,150,.14);color:var(--g);font-size:11px;font-weight:800}
-/* БОНУСЫ */
-.bonus-rp-title{font-size:clamp(16px,4.6vw,19px)!important;line-height:1.15!important}
-.bonus-rp-desc{font-size:12.5px!important;line-height:1.3!important}
-.bonus-art-card{border-radius:var(--r-card)!important;overflow:hidden}
-.bonus-art-timer{top:auto!important;bottom:14px!important;right:14px!important;left:auto!important;padding:5px 11px!important;border-radius:999px!important;font-size:12px!important;background:rgba(4,23,13,.78)!important;border:1px solid var(--line)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:3}
-.bonus-art-overlay .rp-btn{border-radius:999px!important}
-/* КАССА */
-.rc-chips,.cashier-chips{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
-.cashier-chip{border-radius:var(--r-in)!important;min-height:52px;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:transform .15s cubic-bezier(.2,.8,.2,1),border-color .2s,background .2s}
-.cashier-chip:active{transform:scale(.94)}
-.cashier-chip.active,.cashier-chip.selected,.cashier-chip.on{border-color:rgba(16,242,150,.6)!important;box-shadow:0 0 0 1px rgba(16,242,150,.35),0 6px 16px rgba(16,242,150,.18)}
-.rc-amount{border-radius:var(--r-card)!important;min-height:92px!important;padding:12px 16px!important;gap:8px}
-.rc-amount input{min-width:0;text-align:center}
-.rc-amount input::placeholder{font-size:.62em!important;letter-spacing:0;opacity:.55}
-.rc-max{flex:none;border-radius:999px!important;padding:8px 14px!important}
-.rc-bonus{border-radius:var(--r-in)!important;line-height:1.45!important;text-wrap:balance;text-align:center;padding:12px 14px!important}
-.rc-hint{text-wrap:balance}
-#firstDepPreview b,#firstDepPreview strong{color:var(--g)}
-@media (prefers-reduced-motion:reduce){#lobbyView .lobby-win-row{animation:none}}
-</style>
-
-<style id="uiSystem3">
-/* ПРОФИЛЬ: шапка без дублей баланса и кнопки пополнения (они уже в карточке) */
-#menuModal .rp-top{justify-content:space-between!important;padding-top:6px}
-#menuModal .rp-top .rp-pill,#menuModal .rp-top .rp-topup{display:none!important}
-#menuModal .rp-top .rp-logo{height:34px!important;width:auto!important;max-width:60%}
-#menuModal .rp-top .rp-avatar-sm{margin-left:auto}
-/* КОЛЕСО и БОНУСЫ: один крестик справа, «назад» слева не дублируем */
-#bonusWheelModal .rc-head>.rc-circle:first-child,.rc-head.gp-one-close>.rc-circle:first-child{display:none!important}
-.rc-head.gp-one-close{justify-content:space-between}
-.rc-head.gp-one-close .rc-title{margin-right:auto;padding-left:6px;text-align:left}
-#bonusWheelModal .rc-head .rc-title{margin-right:auto;padding-left:6px;text-align:left}
-#hubWheelBtn{white-space:nowrap}
-/* CHICKEN ROAD: зелёное стекло шапки как на остальных экранах, панель во всю ширину */
-#chickenScreen #chickenApp[data-view="chicken"]>.header{--glass-a:rgba(10,40,26,.62)!important;--glass-b:rgba(4,20,13,.6)!important;--glass-edge:rgba(52,235,140,.38)!important;--glass-glow:rgba(16,242,150,.22)!important}
-#chickenView .diff-box{gap:8px}
-#chickenView .diff-trigger{width:100%!important;border-radius:var(--r-in,20px)!important;border-color:rgba(52,235,140,.2)!important}
-#chickenView .action-row{gap:10px}
-#chickenView .auto-btn{border-radius:var(--r-in,20px)!important}
-#chickenView .play-btn{border-radius:var(--r-in,20px)!important}
-</style>
-
 </head>
 <body>
 <div id="appLoader" class="app-loader">
@@ -7682,22 +7426,11 @@ div.adm-user-row:active { transform: none; }
                         </span>
                     </span>
                 </button>
-                <button class="lobby-game-card lobby-game-dice" id="lobbyGameDice" type="button">
+                <button class="lobby-game-card lobby-game-cashboost" id="lobbyGameCashboost" type="button">
                     <span class="lobby-game-badge new">NEW</span>
-                    <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner">
-                            <span class="lobby-game-fallback dice">DICE<small>Кости 2–95%</small></span>
-                            <img src="dice_card (2).webp" alt="Dice" loading="lazy" onerror="this.style.display='none'">
-                        </span>
-                    </span>
-                </button>
-                <button class="lobby-game-card lobby-game-limbo" id="lobbyGameLimbo" type="button">
-                    <span class="lobby-game-badge new">NEW</span>
-                    <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner">
-                            <span class="lobby-game-fallback limbo">LIMBO<small>Цель до x100</small></span>
-                            <img src="limbo_card (2).webp" alt="Limbo" loading="lazy" onerror="this.style.display='none'">
-                        </span>
+                    <span class="lobby-game-copy">
+                        <div class="lobby-game-name">CASH BOOST</div>
+                        <div class="lobby-game-sub">Выбери свой X и забери приз</div>
                     </span>
                 </button>
                 <button class="lobby-game-card lobby-game-coinflip" id="lobbyGameCoinflip" type="button">
@@ -8100,154 +7833,99 @@ div.adm-user-row:active { transform: none; }
             </div>
         </section>
 
-        <!-- ==================== DICE ==================== -->
-        <section id="diceView" class="rocket-view sg-view" style="display:none;" aria-label="Кости">
+        <!-- ==================== CASH BOOST ==================== -->
+        <section id="cashboostView" class="rocket-view sg-view" style="display:none;" aria-label="Cash Boost">
             <div class="rocket-toolbar">
                 <div class="rocket-toolbar-left">
                     <button class="rocket-sound-btn sg-sound-btn" type="button" aria-label="Звук">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
                     </button>
-                    <div class="rocket-history-strip" id="diceHistoryStrip"></div>
+                    <div class="rocket-history-strip" id="cashboostHistoryStrip"></div>
                 </div>
                 <div class="rocket-toolbar-right">
                     <button class="rocket-icon-btn sg-info-btn" data-sg-info="fair" type="button" aria-label="Честная игра">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
                     </button>
-                    <button class="rocket-icon-btn sg-info-btn" data-sg-info="dice" type="button" aria-label="Правила">
+                    <button class="rocket-icon-btn sg-info-btn" data-sg-info="cashboost" type="button" aria-label="Правила">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
                     </button>
                 </div>
             </div>
 
             <div class="sg-scene">
-                <div class="sg-scene-title">Выпавшее число</div>
-                <div class="dice-cubes" id="diceCubes" aria-hidden="true"></div>
-                <div class="dice-value is-idle" id="diceValue">0.00</div>
-                <div class="dice-track" id="diceTrack">
-                    <div class="dice-zone" id="diceZone"></div>
-                    <div class="dice-trail" id="diceTrail" aria-hidden="true"></div>
-                    <div class="dice-marker" id="diceMarker" style="left:0%;opacity:0"></div>
+                <div class="sg-scene-title">Cash Boost</div>
+                <svg class="cb-wheel" id="cbWheel" viewBox="0 0 200 200" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="cbWheelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#059669"/>
+                            <stop offset="100%" stop-color="#00E68A"/>
+                        </linearGradient>
+                    </defs>
+                    <circle class="cb-wheel-ring" cx="100" cy="100" r="90" fill="none" stroke="#1a3a2e" stroke-width="12"/>
+                    <path class="cb-wheel-arc" id="cbWheelArc" d="M100 10 A90 90 0 0 1 190 100" fill="none" stroke="url(#cbWheelGrad)" stroke-width="12" stroke-linecap="round"/>
+                    <path class="cb-wheel-pointer" d="M100 10 L100 0 L110 10 Z" fill="#25d375"/>
+                </svg>
+                <div class="cb-center">
+                    <div class="cb-prize" id="cbPrizeView">0 ⭐</div>
+                    <div class="cb-mult" id="cbMultView">x1.00</div>
+                    <div class="cb-chance" id="cbChanceView">Шанс 91.00%</div>
                 </div>
-                <div class="dice-scale"><span>0.00</span><span>25</span><span>50</span><span>75</span><span>99.99</span></div>
-                <div class="dice-stats">
-                    <div class="mines-stat"><span>Шанс победы</span><b id="diceChanceView">50%</b></div>
-                    <div class="mines-stat"><span>Выплата</span><b class="gold" id="diceMultView">x2.00</b></div>
-                </div>
-                <div class="sg-sub" id="diceStatus">Выберите шанс и направление</div>
-                <div class="sg-flash" id="diceFlash" aria-hidden="true"></div>
+                <div class="sg-sub" id="cbStatus">Выбери ставку и цель</div>
+                <div class="sg-flash" id="cbFlash" aria-hidden="true"></div>
             </div>
 
             <div class="sg-content">
-                <button class="sg-settings-btn" id="diceSettingsBtn" type="button">
-                    <span>Ставка и параметры</span>
-                    <span class="sg-settings-val" id="diceSettingsVal">10 ⭐</span>
-                </button>
-                <button class="sg-action-btn" id="diceActionBtn" type="button">Играть</button>
-            </div>
-
-            <div class="rk-sheet-backdrop" id="diceSheetBackdrop"></div>
-            <div class="rk-sheet" id="diceSheet" role="dialog" aria-label="Ставка в Костях">
-                <div class="rk-grab" data-sg-close="dice"></div>
-                <h3>Кости</h3>
-                <div class="rk-label">Сумма, <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
-                <div class="rk-input-wrap">
-                    <input class="sg-amount-input" id="diceBetInput" type="number" min="10" max="150" step="1" value="10" inputmode="numeric" aria-label="Сумма ставки">
+                <div class="cb-presets">
+                    <button type="button" class="cb-preset" data-cb-mult="1.5">1.5x</button>
+                    <button type="button" class="cb-preset" data-cb-mult="2">2x</button>
+                    <button type="button" class="cb-preset" data-cb-mult="3">3x</button>
+                    <button type="button" class="cb-preset" data-cb-mult="6">6x</button>
+                    <button type="button" class="cb-preset" data-cb-mult="10">10x</button>
                 </div>
-                <div class="sg-chips">
-                    <button type="button" class="sg-bet-chip" data-game="dice" data-sg-bet="10">10 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
-                    <button type="button" class="sg-bet-chip" data-game="dice" data-sg-bet="25">25 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
-                    <button type="button" class="sg-bet-chip" data-game="dice" data-sg-bet="50">50 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
-                    <button type="button" class="sg-bet-chip" data-game="dice" data-sg-bet="100">100 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
-                    <button type="button" class="sg-bet-chip sg-all" data-game="dice" data-sg-bet="all">Всё</button>
-                </div>
-                <div class="sg-label-row"><span>Направление</span><b id="diceDirLabel">Меньше</b></div>
-                <div class="sg-opt-row sg-opt-row-2" id="diceDirRow">
-                    <button type="button" class="sg-opt-btn on" data-dice-dir="under">Меньше</button>
-                    <button type="button" class="sg-opt-btn" data-dice-dir="over">Больше</button>
-                </div>
-                <div class="sg-label-row"><span>Шанс победы</span><b id="diceChanceLabel">50%</b></div>
-                <input class="sg-range" id="diceChanceRange" type="range" min="2" max="95" step="1" value="50" aria-label="Шанс победы">
-                <div class="sg-opt-row" id="diceChanceRow">
-                    <button type="button" class="sg-opt-btn" data-dice-chance="10">10%</button>
-                    <button type="button" class="sg-opt-btn" data-dice-chance="25">25%</button>
-                    <button type="button" class="sg-opt-btn on" data-dice-chance="50">50%</button>
-                    <button type="button" class="sg-opt-btn" data-dice-chance="75">75%</button>
-                    <button type="button" class="sg-opt-btn" data-dice-chance="95">95%</button>
-                </div>
-                <button class="rk-place-btn" id="dicePlaceBtn" type="button">Играть</button>
-            </div>
-        </section>
-
-        <!-- ==================== LIMBO ==================== -->
-        <section id="limboView" class="rocket-view sg-view" style="display:none;" aria-label="Limbo">
-            <div class="rocket-toolbar">
-                <div class="rocket-toolbar-left">
-                    <button class="rocket-sound-btn sg-sound-btn" type="button" aria-label="Звук">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                    </button>
-                    <div class="rocket-history-strip" id="limboHistoryStrip"></div>
-                </div>
-                <div class="rocket-toolbar-right">
-                    <button class="rocket-icon-btn sg-info-btn" data-sg-info="fair" type="button" aria-label="Честная игра">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                    </button>
-                    <button class="rocket-icon-btn sg-info-btn" data-sg-info="limbo" type="button" aria-label="Правила">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
-                    </button>
-                </div>
-            </div>
-
-            <div class="sg-scene">
-                <canvas id="limboCanvas" class="limbo-canvas" aria-hidden="true"></canvas>
-                <div class="limbo-aurora" aria-hidden="true"></div>
-                <div class="sg-scene-title">Множитель раунда</div>
-                <div class="sg-big limbo-result" id="limboResult">x1.00</div>
-                <div class="sg-sub" id="limboStatus">Цель: <b id="limboTargetView">x2.00</b></div>
-                <div class="dice-stats limbo-stats">
-                    <div class="mines-stat"><span>Цель</span><b id="limboTargetStat">x2.00</b></div>
-                    <div class="mines-stat"><span>Потенциал</span><b class="gold" id="limboPotential">20 ⭐</b></div>
-                </div>
-                <div class="sg-flash" id="limboFlash" aria-hidden="true"></div>
-            </div>
-
-            <div class="sg-content">
-                <button class="sg-settings-btn" id="limboSettingsBtn" type="button">
+                <button class="sg-settings-btn" id="cashboostSettingsBtn" type="button">
                     <span>Ставка и цель</span>
-                    <span class="sg-settings-val" id="limboSettingsVal">10 ⭐</span>
+                    <span class="sg-settings-val" id="cashboostSettingsVal">10 ⭐ → 10 ⭐</span>
                 </button>
-                <button class="sg-action-btn" id="limboActionBtn" type="button">Играть</button>
+                <button class="sg-action-btn" id="cashboostActionBtn" type="button">Играть</button>
             </div>
 
-            <div class="rk-sheet-backdrop" id="limboSheetBackdrop"></div>
-            <div class="rk-sheet" id="limboSheet" role="dialog" aria-label="Ставка в Limbo">
-                <div class="rk-grab" data-sg-close="limbo"></div>
-                <h3>Limbo</h3>
-                <div class="rk-label">Сумма, <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+            <div class="rk-sheet-backdrop" id="cashboostSheetBackdrop"></div>
+            <div class="rk-sheet" id="cashboostSheet" role="dialog" aria-label="Ставка в Cash Boost">
+                <div class="rk-grab" data-sg-close="cashboost"></div>
+                <h3>Cash Boost</h3>
+                <div class="rk-label">Ставка, <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
                 <div class="rk-input-wrap">
-                    <input class="sg-amount-input" id="limboBetInput" type="number" min="10" max="150" step="1" value="10" inputmode="numeric" aria-label="Сумма ставки">
+                    <input class="sg-amount-input" id="cashboostBetInput" type="number" min="10" max="150" step="1" value="10" inputmode="numeric" aria-label="Сумма ставки">
                 </div>
                 <div class="sg-chips">
-                    <button type="button" class="sg-bet-chip" data-game="limbo" data-sg-bet="10">10 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
-                    <button type="button" class="sg-bet-chip" data-game="limbo" data-sg-bet="25">25 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
-                    <button type="button" class="sg-bet-chip" data-game="limbo" data-sg-bet="50">50 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
-                    <button type="button" class="sg-bet-chip" data-game="limbo" data-sg-bet="100">100 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
-                    <button type="button" class="sg-bet-chip sg-all" data-game="limbo" data-sg-bet="all">Всё</button>
+                    <button type="button" class="sg-bet-chip" data-game="cashboost" data-sg-bet="10">10 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                    <button type="button" class="sg-bet-chip" data-game="cashboost" data-sg-bet="25">25 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                    <button type="button" class="sg-bet-chip" data-game="cashboost" data-sg-bet="50">50 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                    <button type="button" class="sg-bet-chip" data-game="cashboost" data-sg-bet="100">100 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                    <button type="button" class="sg-bet-chip sg-all" data-game="cashboost" data-sg-bet="all">Всё</button>
+                </div>
+                <div class="rk-label">Сколько хочу выиграть, <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+                <div class="rk-input-wrap">
+                    <input class="sg-amount-input" id="cashboostPrizeInput" type="number" step="0.01" value="10" inputmode="decimal" aria-label="Желаемый выигрыш">
+                </div>
+                <div class="rk-label">Множитель X</div>
+                <div class="rk-input-wrap">
+                    <input class="sg-amount-input" id="cashboostMultInput" type="number" step="0.01" value="1.00" inputmode="decimal" aria-label="Множитель">
+                </div>
+                <div class="sg-opt-row" id="cashboostMultRow">
+                    <button type="button" class="sg-opt-btn" data-cb-mult="1.5">x1.5</button>
+                    <button type="button" class="sg-opt-btn" data-cb-mult="2">x2</button>
+                    <button type="button" class="sg-opt-btn" data-cb-mult="3">x3</button>
+                    <button type="button" class="sg-opt-btn" data-cb-mult="6">x6</button>
+                    <button type="button" class="sg-opt-btn" data-cb-mult="10">x10</button>
                 </div>
                 <div class="sg-param-line">
                     <div class="sg-param-txt">
-                        <b>Целевой множитель</b>
-                        <span>от x1.01 до x100</span>
+                        <b>Шанс захода</b>
+                        <span id="cashboostChanceText">91.00%</span>
                     </div>
-                    <input class="sg-num-input" id="limboTargetInput" type="number" min="1.01" max="100" step="0.01" value="2.00" inputmode="decimal" aria-label="Целевой множитель">
                 </div>
-                <div class="sg-opt-row" id="limboTargetRow">
-                    <button type="button" class="sg-opt-btn" data-limbo-target="1.5">x1.5</button>
-                    <button type="button" class="sg-opt-btn on" data-limbo-target="2">x2</button>
-                    <button type="button" class="sg-opt-btn" data-limbo-target="3">x3</button>
-                    <button type="button" class="sg-opt-btn" data-limbo-target="5">x5</button>
-                    <button type="button" class="sg-opt-btn" data-limbo-target="10">x10</button>
-                </div>
-                <button class="rk-place-btn" id="limboPlaceBtn" type="button">Играть</button>
+                <button class="rk-place-btn" id="cashboostPlaceBtn" type="button">Играть</button>
             </div>
         </section>
 
@@ -12405,7 +12083,7 @@ function goLobby() {
 }
 
 function showView(view, opts) {
-    if (view !== 'lobby' && view !== 'chicken' && view !== 'rocket' && view !== 'sport' && view !== 'plinko' && view !== 'mines' && view !== 'dice' && view !== 'limbo' && view !== 'coinflip') return;
+    if (view !== 'lobby' && view !== 'chicken' && view !== 'rocket' && view !== 'sport' && view !== 'plinko' && view !== 'mines' && view !== 'cashboost' && view !== 'coinflip') return;
     if (view === 'lobby' && (isBusy || rocketStarting || rocketCashing || gameActive || plinkoAnimating || minesGameActive)) {
         showAppToast('Сначала завершите активный раунд');
         hapticNotify('warning');
@@ -12435,7 +12113,7 @@ function showView(view, opts) {
     closeModals();
     try { sgCloseAllSheets(); } catch (e) {}
     const prevView = currentView;
-    if (prevView !== view && (prevView === 'mines' || prevView === 'dice' || prevView === 'limbo' || prevView === 'coinflip')) {
+    if (prevView !== view && (prevView === 'mines' || prevView === 'cashboost' || prevView === 'coinflip')) {
         try { sgOnLeaveView(prevView); } catch (e) {}
     }
     currentView = view;
@@ -12447,7 +12125,7 @@ function showView(view, opts) {
     if (sportViewEl) sportViewEl.style.display = view === 'sport' ? 'flex' : 'none';
     const plinkoViewEl = document.getElementById('plinkoView');
     if (plinkoViewEl) plinkoViewEl.style.display = view === 'plinko' ? 'flex' : 'none';
-    ['mines', 'dice', 'limbo', 'coinflip'].forEach(name => {
+    ['mines', 'cashboost', 'coinflip'].forEach(name => {
         const el = document.getElementById(name + 'View');
         if (el) el.style.display = view === name ? 'flex' : 'none';
     });
@@ -12501,7 +12179,7 @@ function showView(view, opts) {
         });
     } else if (view === 'plinko') {
         initPlinkoView();
-    } else if (view === 'mines' || view === 'dice' || view === 'limbo' || view === 'coinflip') {
+    } else if (view === 'mines' || view === 'cashboost' || view === 'coinflip') {
         sgOnEnterView(view);
     }
 
@@ -15644,8 +15322,7 @@ document.getElementById('lobbyGameRocket')?.addEventListener('click', () => show
 document.getElementById('lobbyGameSport')?.addEventListener('click', () => { showAppToast('⏳ Режим «Ставки на спорт» временно недоступен'); });
 document.getElementById('lobbyGamePlinko')?.addEventListener('click', () => showView('plinko'));
 document.getElementById('lobbyGameMines')?.addEventListener('click', () => showView('mines'));
-document.getElementById('lobbyGameDice')?.addEventListener('click', () => showView('dice'));
-document.getElementById('lobbyGameLimbo')?.addEventListener('click', () => showView('limbo'));
+document.getElementById('lobbyGameCashboost')?.addEventListener('click', () => showView('cashboost'));
 document.getElementById('lobbyGameCoinflip')?.addEventListener('click', () => showView('coinflip'));
 hdrBackBtn?.addEventListener('click', handleBackNavigation);
 window.addEventListener('resize', () => {
@@ -16009,11 +15686,10 @@ const rpPending = {};
 let minesGameActive = false;
 const SG = {
     mines: { bet: 10, minesCount: 3, gameId: null, active: false, opened: [], mineSet: [], mult: 1, nextMult: null, busy: false, revealed: false, lastWin: 0, history: [] },
-    dice: { bet: 10, chance: 50, direction: 'under', busy: false, history: [] },
-    limbo: { bet: 10, target: 2, busy: false, history: [], animToken: 0 },
+    cashboost: { bet: 10, targetMult: 2, prize: 20, busy: false, history: [], animToken: 0 },
     coinflip: { bet: 10, side: 'heads', faceSide: 'heads', busy: false, history: [], animTimer: null }
 };
-const SG_GAMES = ['mines', 'dice', 'limbo', 'coinflip'];
+const SG_GAMES = ['mines', 'cashboost', 'coinflip'];
 
 /* ===== FX-хелперы для новых игр (только GPU: transform / opacity) ===== */
 const SG_BOMB_SVG = '<svg class="mine-bomb" viewBox="0 0 64 64" aria-hidden="true">' +
@@ -16204,444 +15880,8 @@ function minesPlayWinFx() {
     }
 }
 
-/* ===== DICE: 3D-кубики, плавный бегунок и неоновый след ===== */
-const DICE_PIPS = {
-    1: [[2, 2]],
-    2: [[1, 1], [3, 3]],
-    3: [[1, 1], [2, 2], [3, 3]],
-    4: [[1, 1], [1, 3], [3, 1], [3, 3]],
-    5: [[1, 1], [1, 3], [2, 2], [3, 1], [3, 3]],
-    6: [[1, 1], [1, 3], [2, 1], [2, 3], [3, 1], [3, 3]]
-};
-const DICE_FACE_ROT = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] };
-const diceFx = { token: 0, raf: 0, lastRoll: 0, u: 0 };
-function diceBuildCubes() {
-    const wrap = document.getElementById('diceCubes');
-    if (!wrap || wrap.childElementCount) return;
-    wrap.innerHTML = `<img class="dice-cube-img" src="dice_cube.webp" alt=""><img class="dice-cube-img" src="dice_cube.webp" alt="">`;
-}
-function diceStartRollingFx() {
-    diceFx.token++;
-    cancelAnimationFrame(diceFx.raf);
-    const cubes = document.querySelectorAll('#diceCubes .dice-cube-img');
-    cubes.forEach(c => {
-        c.classList.remove('is-landed', 'is-rolling');
-        void c.offsetWidth;
-        c.classList.add('is-rolling');
-    });
-    const valEl = document.getElementById('diceValue');
-    if (valEl) { valEl.classList.remove('is-win', 'is-lose', 'is-idle'); valEl.classList.add('is-rolling'); }
-    const trail = document.getElementById('diceTrail');
-    if (trail) trail.style.opacity = '0';
-    const marker = document.getElementById('diceMarker');
-    const track = document.getElementById('diceTrack');
-    const trackW = (track && track.getBoundingClientRect().width) || 280;
-    if (marker) { marker.style.opacity = '1'; }
-    const token = diceFx.token;
-    const startPos = diceFx.u || 0;
-    const start = performance.now();
-    const tick = (now) => {
-        if (token !== diceFx.token) return;
-        const elapsed = now - start;
-        const cycleDur = 4000;
-        const k = (elapsed % cycleDur) / cycleDur;
-        const u = startPos + k * 200;
-        diceFx.u = u;
-        const mod = ((u % 200) + 200) % 200;
-        const pos = mod <= 100 ? mod : 200 - mod;
-        if (valEl) valEl.textContent = pos.toFixed(2);
-        if (marker) marker.style.transform = `translate3d(${(pos / 100) * trackW}px, 0, 0)`;
-        diceFx.raf = requestAnimationFrame(tick);
-    };
-    diceFx.raf = requestAnimationFrame(tick);
-}
-function diceStopRollingFx() {
-    diceFx.token++;
-    cancelAnimationFrame(diceFx.raf);
-    diceFx.raf = 0;
-    document.querySelectorAll('#diceCubes .dice-cube-img').forEach(c => c.classList.remove('is-rolling'));
-    const valEl = document.getElementById('diceValue');
-    if (valEl) valEl.classList.remove('is-rolling');
-    const trail = document.getElementById('diceTrail');
-    if (trail) trail.style.opacity = '0';
-}
-function diceLandCubes(roll) {
-    const cubes = Array.from(document.querySelectorAll('#diceCubes .dice-cube-img'));
-    if (!cubes.length) return;
-    cubes.forEach(cube => {
-        cube.classList.remove('is-rolling');
-        void cube.offsetWidth;
-        cube.classList.add('is-landed');
-    });
-}
-function diceRunRollFx(fromRoll, roll, won) {
-    return new Promise(resolve => {
-        diceFx.token++;
-        cancelAnimationFrame(diceFx.raf);
-        const token = diceFx.token;
-        const valEl = document.getElementById('diceValue');
-        const marker = document.getElementById('diceMarker');
-        const trail = document.getElementById('diceTrail');
-        const start = performance.now();
-        const dur = 2800 + Math.random() * 400;
-        const track = document.getElementById('diceTrack');
-        const trackW = (track && track.getBoundingClientRect().width) || 280;
-        const to = Math.min(100, Math.max(0, roll));
-        const st = SG.dice;
-        const chance = Math.min(95, Math.max(2, Math.round(Number(st && st.chance) || 50)));
-        const direction = st && st.direction === 'over' ? 'over' : 'under';
-        const edge = direction === 'under' ? chance : 100 - chance;
-        if (trail) { trail.style.opacity = '0'; }
-        if (marker) { marker.style.opacity = '1'; }
-        if (valEl) { valEl.classList.remove('is-win', 'is-lose', 'is-idle'); valEl.classList.add('is-rolling'); }
-        const startPos = diceFx.u || 0;
-        const bounces = 2 + Math.floor(Math.random() * 2);
-        let bait = false;
-        let baitEndU = startPos;
-        let phase1Dur = 0;
-        if (!won && Math.random() < 0.5) {
-            bait = true;
-            const baitOffset = 2 + Math.random() * 2;
-            const baitPos = direction === 'under'
-                ? Math.min(100, edge + baitOffset)
-                : Math.max(0, edge - baitOffset);
-            baitEndU = bounces * 100 + baitPos;
-            phase1Dur = dur * 0.6;
-        }
-        const endU = bounces % 2 === 0 ? bounces * 100 + to : bounces * 100 + (100 - to);
-        let prevWall = Math.floor(startPos / 100);
-        let landed = false;
-        const tick = (now) => {
-            if (token !== diceFx.token) { resolve(); return; }
-            const elapsed = now - start;
-            const k = Math.min(1, elapsed / dur);
-            let u;
-            if (bait && elapsed < phase1Dur) {
-                const k1 = Math.min(1, elapsed / phase1Dur);
-                const eased1 = 1 - Math.pow(1 - k1, 3);
-                u = startPos + (baitEndU - startPos) * eased1;
-            } else {
-                const phaseStart = bait ? baitEndU : startPos;
-                const phaseElapsed = bait ? (elapsed - phase1Dur) : elapsed;
-                const phaseDur = bait ? (dur - phase1Dur) : dur;
-                const k2 = Math.min(1, phaseElapsed / phaseDur);
-                const eased2 = 1 - Math.pow(1 - k2, 4);
-                u = phaseStart + (endU - phaseStart) * eased2;
-            }
-            diceFx.u = u;
-            const mod = ((u % 200) + 200) % 200;
-            const pos = mod <= 100 ? mod : 200 - mod;
-            const wall = Math.floor(u / 100);
-            if (wall !== prevWall && wall > prevWall) {
-                haptic('light');
-                prevWall = wall;
-            }
-            if (valEl) valEl.textContent = k >= 1 ? to.toFixed(2) : pos.toFixed(2);
-            if (marker) marker.style.transform = `translate3d(${(pos / 100) * trackW}px, 0, 0)`;
-            if (trail) {
-                trail.style.transform = `translate3d(${(pos / 100) * trackW}px, 0, 0) scaleX(${Math.min(1, 24 / trackW)})`;
-                trail.style.opacity = k >= 1 ? '0' : '1';
-            }
-            if (k >= 1 && !landed) {
-                landed = true;
-                diceFx.lastRoll = to;
-                diceFx.raf = 0;
-                if (trail) { trail.style.opacity = '0'; trail.style.transform = 'scaleX(0)'; }
-                if (valEl) {
-                    valEl.textContent = to.toFixed(2);
-                    valEl.classList.remove('is-rolling');
-                    valEl.classList.toggle('is-win', !!won);
-                    valEl.classList.toggle('is-lose', !won);
-                    SGFx.pulse(valEl, 1.15);
-                }
-                diceLandCubes(to);
-                resolve();
-                return;
-            }
-            diceFx.raf = requestAnimationFrame(tick);
-        };
-        diceFx.raf = requestAnimationFrame(tick);
-    });
-}
-function dicePlayResultFx(won) {
-    const flashEl = document.getElementById('diceFlash');
-    const scene = document.querySelector('#diceView .sg-scene');
-    const marker = document.getElementById('diceMarker');
-    SGFx.flash(flashEl, won ? 'win' : 'lose');
-    if (marker) {
-        SGFx.burstAt(marker, won
-            ? { count: 26, spread: 88, colors: ['#7dffc0', '#ffd166', '#fff3b0', '#ffffff', '#25f58a'], shape: 'star', minSize: 4.5, sizeVar: 5, duration: 880, gravity: 120, lift: 10, ring: { color: '#7dffc0', from: 8, to: 78, duration: 560, width: 2.5, opacity: .85 } }
-            : { count: 16, spread: 70, colors: ['#ff6b85', '#ff9aab', '#ffd166'], shape: 'dot', minSize: 3.5, sizeVar: 4, duration: 700, gravity: 150 });
-    }
-    if (!won) SGFx.shake(scene);
-    SGFx.pulse(document.getElementById('diceValue'), 1.1);
-}
+/* ===== LIMBO: removed ===== */
 
-/* ===== LIMBO: космический Canvas ===== */
-const LimboFx = (() => {
-    let canvas = null, ctx = null, raf = 0, w = 0, h = 0, dpr = 1, inited = false;
-    const stars = [], streaks = [];
-    let rocketImg = null;
-    let lbFrameIdx = 0, lbFrameAcc = 0;
-    let lastNow = 0, clock = 0, round = null;
-    function ensure() {
-        if (canvas && ctx) {
-            if (!rocketImg) {
-                rocketImg = new Image();
-                rocketImg.src = 'limbo_rocket.webp';
-            }
-            return true;
-        }
-        canvas = document.getElementById('limboCanvas');
-        if (!canvas) return false;
-        ctx = canvas.getContext('2d');
-        return !!ctx;
-    }
-    function resize() {
-        if (!ensure()) return;
-        const scene = canvas.parentElement;
-        const r = scene.getBoundingClientRect();
-        if (!r.width || !r.height) return;
-        w = r.width; h = r.height;
-        dpr = Math.min(2, window.devicePixelRatio || 1);
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-        canvas.style.width = w + 'px';
-        canvas.style.height = h + 'px';
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        if (!inited) {
-            inited = true;
-            for (let i = 0; i < 64; i++) {
-                stars.push({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.6, z: 0.35 + Math.random() * 0.85, tw: Math.random() * Math.PI * 2, tws: 0.8 + Math.random() * 2.2 });
-            }
-            for (let i = 0; i < 18; i++) {
-                streaks.push({ x: Math.random(), y: Math.random(), len: 0.06 + Math.random() * 0.16, sp: 0.75 + Math.random() * 0.9, a: 0.25 + Math.random() * 0.5 });
-            }
-        }
-    }
-    function start() {
-        if (!ensure()) return;
-        resize();
-        if (!raf) { lastNow = 0; raf = requestAnimationFrame(frame); }
-    }
-    function stop() {
-        if (raf) cancelAnimationFrame(raf);
-        raf = 0;
-    }
-    function beginRound(target, crash, won) {
-        round = { start: performance.now(), dur: 3200, target: Math.max(1.01, target), crash: Math.max(1, crash), won: !!won, finished: 0 };
-        resize();
-        start();
-    }
-    function clearRound() { round = null; lbFrameIdx = 0; lbFrameAcc = 0; }
-    function frame(now) {
-        if (currentView !== 'limbo' || document.hidden || !ensure()) { raf = 0; return; }
-        if (!w || !h) { resize(); if (!w || !h) { raf = requestAnimationFrame(frame); return; } }
-        const dt = Math.min(0.05, lastNow ? (now - lastNow) / 1000 : 0.016);
-        lastNow = now;
-        clock += dt;
-        ctx.clearRect(0, 0, w, h);
-        const active = !!round;
-        const prog = active ? Math.min(1, Math.max(0, (now - round.start) / round.dur)) : 0;
-        // звёзды
-        for (const s of stars) {
-            s.y += (0.016 * s.z + (active ? 0.46 * s.z * (0.45 + prog) : 0)) * dt;
-            if (s.y > 1.08) { s.y = -0.08; s.x = Math.random(); }
-            const tw = 0.55 + 0.45 * Math.sin(clock * s.tws + s.tw);
-            const px = s.x * w, py = s.y * h;
-            const rad = s.r * (active ? 1 + prog * 0.45 : 1);
-            ctx.globalAlpha = Math.max(0.08, tw * (0.5 + s.z * 0.5));
-            ctx.fillStyle = s.z > 0.78 ? '#d9fff0' : (s.z > 0.52 ? '#9fd8ff' : '#ffffff');
-            if (s.z > 0.84) {
-                ctx.fillRect(px - rad * 2.4, py - 0.5, rad * 4.8, 1);
-                ctx.fillRect(px - 0.5, py - rad * 2.4, 1, rad * 4.8);
-            }
-            ctx.beginPath();
-            ctx.arc(px, py, rad, 0, Math.PI * 2);
-            ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-        // полосы скорости
-        if (active) {
-            ctx.save();
-            ctx.lineCap = 'round';
-            for (const st of streaks) {
-                st.y += (0.55 + prog * 1.6) * st.sp * dt * 1.85;
-                if (st.y - st.len > 1.06) { st.y = -0.08 - Math.random() * 0.2; st.x = Math.random(); }
-                const x = st.x * w;
-                const y1 = st.y * h;
-                const y2 = (st.y - st.len * (0.62 + prog * 0.95)) * h;
-                const grad = ctx.createLinearGradient(x, y2, x, y1);
-                grad.addColorStop(0, 'rgba(125,255,192,0)');
-                grad.addColorStop(1, `rgba(160,255,220,${(st.a * (0.35 + prog * 0.5)).toFixed(3)})`);
-                ctx.strokeStyle = grad;
-                ctx.lineWidth = 1 + st.sp * 0.7;
-                ctx.beginPath();
-                ctx.moveTo(x, y2);
-                ctx.lineTo(x, y1);
-                ctx.stroke();
-            }
-            ctx.restore();
-        }
-        // линия цели
-        const goalY = h * 0.27;
-        const pulse = 0.5 + 0.5 * Math.sin(clock * 3.1);
-        ctx.save();
-        ctx.strokeStyle = `rgba(125,255,192,${(0.2 + 0.16 * pulse + (active ? 0.26 : 0)).toFixed(3)})`;
-        ctx.lineWidth = 1.4;
-        ctx.setLineDash([7, 7]);
-        ctx.beginPath();
-        ctx.moveTo(w * 0.12, goalY);
-        ctx.lineTo(w * 0.88, goalY);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = `rgba(125,255,192,${(0.45 + 0.35 * pulse).toFixed(3)})`;
-        for (const gx of [w * 0.12, w * 0.88]) {
-            ctx.save();
-            ctx.translate(gx, goalY);
-            ctx.rotate(Math.PI / 4);
-            ctx.fillRect(-3, -3, 6, 6);
-            ctx.restore();
-        }
-        ctx.restore();
-        // комета / стрела
-        if (round) {
-            lbFrameAcc += dt * 1000;
-            const spf = 55;
-            while (lbFrameAcc >= spf) { lbFrameAcc -= spf; lbFrameIdx = (lbFrameIdx + 1) % 7; }
-            const elapsed = Math.max(0, now - round.start);
-            const p = Math.min(1, elapsed / round.dur);
-            const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-            const startY = h * 0.85;
-            const frac = round.won ? 1 : Math.min(0.9, Math.max(0.18, Math.log(Math.max(1.05, round.crash)) / Math.log(Math.max(1.08, round.target))));
-            const endY = round.won ? goalY - 26 : startY - (startY - goalY) * frac;
-            const headX = w * 0.5 + Math.sin(elapsed * 0.006) * w * 0.09 * (1 - p);
-            const headY = startY + (endY - startY) * eased;
-            const tailLen = 70 + 110 * eased + Math.sin(elapsed * 0.02) * 8;
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            const tg = ctx.createLinearGradient(headX, headY, headX, headY + tailLen);
-            tg.addColorStop(0, 'rgba(185,255,230,.78)');
-            tg.addColorStop(0.28, 'rgba(37,245,154,.48)');
-            tg.addColorStop(0.66, 'rgba(20,180,130,.16)');
-            tg.addColorStop(1, 'rgba(10,120,100,0)');
-            ctx.strokeStyle = tg;
-            ctx.lineCap = 'round';
-            ctx.lineWidth = 12;
-            ctx.beginPath();
-            ctx.moveTo(headX, headY + 4);
-            ctx.lineTo(headX - 4 * Math.sin(elapsed * 0.012), headY + tailLen);
-            ctx.stroke();
-            ctx.lineWidth = 5;
-            ctx.strokeStyle = 'rgba(215,255,240,.62)';
-            ctx.beginPath();
-            ctx.moveTo(headX, headY + 2);
-            ctx.lineTo(headX, headY + tailLen * 0.66);
-            ctx.stroke();
-            const gr = 34 + 15 * Math.sin(elapsed * 0.02);
-            const hg = ctx.createRadialGradient(headX, headY, 0, headX, headY, gr);
-            hg.addColorStop(0, 'rgba(255,255,235,.96)');
-            hg.addColorStop(0.26, 'rgba(125,255,192,.8)');
-            hg.addColorStop(0.62, 'rgba(25,245,138,.28)');
-            hg.addColorStop(1, 'rgba(25,245,138,0)');
-            ctx.fillStyle = hg;
-            ctx.beginPath();
-            ctx.arc(headX, headY, gr, 0, Math.PI * 2);
-            ctx.fill();
-            const fImg = rocketSpinFrames[lbFrameIdx];
-            if (fImg && fImg.complete && fImg.naturalWidth > 0) {
-                const aspect = fImg.naturalHeight / Math.max(1, fImg.naturalWidth);
-                const rw = 18 + 50 * eased;
-                ctx.save();
-                ctx.translate(headX, headY);
-                ctx.rotate(-Math.PI / 2);
-                ctx.drawImage(fImg, -rw / 2, -(rw * aspect) / 2, rw, rw * aspect);
-                ctx.restore();
-            } else if (rocketImg && rocketImg.complete) {
-                ctx.save();
-                ctx.translate(headX, headY);
-                ctx.rotate(-Math.PI / 2);
-                const rw = 24 + 10 * eased;
-                ctx.drawImage(rocketImg, -rw / 2, -rw / 2, rw, rw);
-                ctx.restore();
-            }
-            ctx.fillStyle = 'rgba(220,255,240,.85)';
-            for (let i = 0; i < 7; i++) {
-                const seed = elapsed * 0.012 + i * 1.7;
-                const sy = headY + 18 + ((seed * 67) % (tailLen * 0.9));
-                const sx = headX + Math.sin(seed * 3.1) * (7 + (i % 3) * 4);
-                const sr = 1.1 + (i % 3) * 0.55;
-                ctx.globalAlpha = 0.35 + 0.4 * ((i + Math.floor(elapsed * 0.01)) % 2);
-                ctx.beginPath();
-                ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-                ctx.fill();
-            }
-            ctx.restore();
-            if (p >= 1 && !round.finished) {
-                round.finished = now;
-                round.x = headX;
-                round.y = round.won ? goalY : headY;
-            }
-            if (round.finished) {
-                const post = Math.min(1, (now - round.finished) / 580);
-                const fade = 1 - post;
-                ctx.save();
-                ctx.globalCompositeOperation = 'lighter';
-                if (round.won) {
-                    for (let rI = 0; rI < 2; rI++) {
-                        const rr = 16 + (110 + rI * 60) * post;
-                        ctx.strokeStyle = `rgba(${rI ? '255,214,90' : '125,255,192'},${(0.75 * fade).toFixed(3)})`;
-                        ctx.lineWidth = rI ? 2 : 3.5;
-                        ctx.beginPath();
-                        ctx.ellipse(w * 0.5, goalY, rr * 1.5, rr * 0.55, 0, 0, Math.PI * 2);
-                        ctx.stroke();
-                    }
-                    const g2 = ctx.createRadialGradient(w * .5, goalY, 0, w * .5, goalY, 120 * (0.5 + post));
-                    g2.addColorStop(0, `rgba(255,247,200,${(0.8 * fade).toFixed(3)})`);
-                    g2.addColorStop(0.4, `rgba(125,255,192,${(0.45 * fade).toFixed(3)})`);
-                    g2.addColorStop(1, 'rgba(125,255,192,0)');
-                    ctx.fillStyle = g2;
-                    ctx.beginPath();
-                    ctx.arc(w * .5, goalY, 120 * (0.5 + post), 0, Math.PI * 2);
-                    ctx.fill();
-                } else {
-                    const g3 = ctx.createRadialGradient(round.x, round.y, 0, round.x, round.y, 70 * (0.4 + post));
-                    g3.addColorStop(0, `rgba(255,220,225,${(0.8 * fade).toFixed(3)})`);
-                    g3.addColorStop(0.5, `rgba(255,90,120,${(0.45 * fade).toFixed(3)})`);
-                    g3.addColorStop(1, 'rgba(255,60,100,0)');
-                    ctx.fillStyle = g3;
-                    ctx.beginPath();
-                    ctx.arc(round.x, round.y, 70 * (0.4 + post), 0, Math.PI * 2);
-                    ctx.fill();
-                }
-                ctx.restore();
-                if (post >= 1) round = null;
-            }
-        }
-        raf = requestAnimationFrame(frame);
-    }
-    return { resize, start, stop, beginRound, clearRound };
-})();
-function limboPlayResultFx(won) {
-    const scene = document.querySelector('#limboView .sg-scene');
-    const resEl = document.getElementById('limboResult');
-    SGFx.flash(document.getElementById('limboFlash'), won ? 'win' : 'lose');
-    SGFx.pulse(resEl, 1.15);
-    if (!scene) return;
-    const r = scene.getBoundingClientRect();
-    const gx = r.left + r.width / 2;
-    const gy = r.top + r.height * (won ? 0.27 : 0.5);
-    if (won) {
-        SGFx.ring(gx, gy, { color: '#7dffc0', from: 14, to: Math.max(r.width, r.height) * 0.64, duration: 640, width: 3 });
-        SGFx.ring(gx, gy, { color: '#ffd166', from: 10, to: Math.max(r.width, r.height) * 0.44, duration: 520, width: 2, opacity: .85 });
-        SGFx.burst(gx, gy, { count: 26, spread: 122, colors: ['#7dffc0', '#ffd166', '#fff3b0', '#ffffff', '#25f58a'], shape: 'star', minSize: 4.5, sizeVar: 5.5, duration: 880, gravity: 130 });
-        SGFx.burst(gx, gy, { count: 18, spread: 92, colors: ['#ffe08a', '#ffd166', '#7dffc0'], shape: 'dot', minSize: 3, sizeVar: 4.5, duration: 760, gravity: 100 });
-    } else {
-        SGFx.burst(gx, gy, { count: 20, spread: 100, colors: ['#ff6b85', '#ff9aab', '#ffd166'], shape: 'dot', minSize: 4, sizeVar: 5, duration: 700, gravity: 170 });
-    }
-}
-
-/* ===== COINFLIP: 3D-подброс монеты ===== */
 const cfFx = { raf: 0, token: 0, ay: 0, ax: 0, lift: 0, startedAt: 0 };
 function cfCancelToss() {
     cfFx.token++;
@@ -16842,8 +16082,7 @@ function sgSyncAll(game, forceInput) {
         else place.innerHTML = `Играть · ${formatStars(st.bet)} ${sgStar()}`;
     }
     if (game === 'mines') minesSyncUI();
-    else if (game === 'dice') diceSyncUI();
-    else if (game === 'limbo') limboSyncUI();
+    else if (game === 'cashboost') cashboostSyncUI();
     else cfSyncUI();
 }
 
@@ -17045,197 +16284,174 @@ document.getElementById('minesActionBtn')?.addEventListener('click', () => {
     if (SG.mines.active) minesCashout(); else minesStart();
 });
 
-/* ===== DICE ===== */
-function diceMult(chance) { return Math.floor(10000 / Math.max(2, Number(chance) || 2)) / 100; }
-function diceSyncUI() {
-    const st = SG.dice;
-    const chance = Math.min(95, Math.max(2, Math.round(Number(st.chance) || 50)));
-    const mult = diceMult(chance);
-    const dirLabel = st.direction === 'over' ? 'Больше' : 'Меньше';
-    const setEl = document.getElementById('diceSettingsVal');
-    if (setEl) setEl.innerHTML = `${formatStars(st.bet)} ${sgStar()} · ${chance}% ${dirLabel.toLowerCase()}`;
-    const cv = document.getElementById('diceChanceView');
-    if (cv) cv.textContent = `${chance}%`;
-    const mv = document.getElementById('diceMultView');
-    if (mv) mv.textContent = `x${mult.toFixed(2)}`;
-    const zone = document.getElementById('diceZone');
-    if (zone) {
-        if (st.direction === 'under') { zone.style.left = '0%'; zone.style.width = `${chance}%`; }
-        else { zone.style.left = `${100 - chance}%`; zone.style.width = `${chance}%`; }
-    }
-    const cl = document.getElementById('diceChanceLabel');
-    if (cl) cl.textContent = `${chance}%`;
-    const dl = document.getElementById('diceDirLabel');
-    if (dl) dl.textContent = dirLabel;
-    const range = document.getElementById('diceChanceRange');
-    if (range && document.activeElement !== range) range.value = String(chance);
-    document.querySelectorAll('#diceDirRow [data-dice-dir]').forEach(b => {
-        b.classList.toggle('on', b.dataset.diceDir === st.direction);
+/* ===== CASH BOOST ===== */
+function cashboostSyncUI() {
+    const st = SG.cashboost;
+    const targetMult = Math.min(50, Math.max(1.20, Number(st.targetMult) || 2));
+    const bet = Math.floor(Number(st.bet) || 10);
+    const prize = +(bet * targetMult).toFixed(2);
+    const chance = Math.min(75.83, Math.max(1.82, (0.91 / targetMult) * 100));
+    const setEl = document.getElementById('cashboostSettingsVal');
+    if (setEl) setEl.innerHTML = `${formatStars(bet)} ${sgStar()} → ${formatStars(prize)} ${sgStar()} (x${targetMult.toFixed(2)})`;
+    const mv = document.getElementById('cbMultView');
+    if (mv) mv.textContent = `x${targetMult.toFixed(2)}`;
+    const cv = document.getElementById('cbChanceView');
+    if (cv) cv.textContent = `Шанс ${chance.toFixed(2)}%`;
+    const pv = document.getElementById('cbPrizeView');
+    if (pv) pv.textContent = `${formatStars(prize)} ${sgStar()}`;
+    const inp = document.getElementById('cashboostMultInput');
+    if (inp && document.activeElement !== inp && !st.busy) inp.value = targetMult.toFixed(2);
+    const pinp = document.getElementById('cashboostPrizeInput');
+    if (pinp && document.activeElement !== pinp && !st.busy) pinp.value = prize.toFixed(2);
+    const binp = document.getElementById('cashboostBetInput');
+    if (binp && document.activeElement !== binp && !st.busy) binp.value = String(bet);
+    document.querySelectorAll('#cashboostMultRow [data-cb-mult]').forEach(b => {
+        b.classList.toggle('on', Math.abs(Number(b.dataset.cbMult) - targetMult) < 0.005);
         b.disabled = !!st.busy;
     });
-    document.querySelectorAll('#diceChanceRow [data-dice-chance]').forEach(b => b.classList.toggle('on', Number(b.dataset.diceChance) === chance));
-    const btn = document.getElementById('diceActionBtn');
-    if (btn) { btn.disabled = !!st.busy; btn.innerHTML = st.busy ? 'Бросок…' : `Играть · ${formatStars(st.bet)} ${sgStar()}`; }
-}
-async function dicePlay() {
-    const st = SG.dice;
-    if (st.busy) return;
-    if (!sgRequireAuth()) return;
-    const bet = Math.floor(Number(st.bet) || 0);
-    if (!sgCheckBet(bet)) return;
-    const chance = Math.min(95, Math.max(2, Math.round(Number(st.chance) || 50)));
-    st.busy = true;
-    sgCloseSheet('dice');
-    diceStartRollingFx();
-    sgSyncAll('dice', true);
-    try {
-        const data = await api('/api/dice/roll', { bet, chance, direction: st.direction });
-        if (!data || !data.ok) {
-            diceStopRollingFx();
-            const valueEl = document.getElementById('diceValue');
-            if (valueEl) { valueEl.textContent = '0.00'; valueEl.classList.remove('is-win', 'is-lose', 'is-rolling'); valueEl.classList.add('is-idle'); }
-            showAppToast((data && data.error) || 'Ошибка броска');
-            return;
-        }
-        const won = !!data.won || Number(data.win) > 0;
-        const roll = Math.min(99.99, Math.max(0, Number(data.roll) || 0));
-        const multShown = Number(data.potentialMult) || diceMult(chance);
-        sgApplyUserData(data, true);
-        sgApplyInsurance(data);
-        // Быстрый перебор чисел -> плавный бегунок с неоновым следом -> 3D-кости приземляются с отскоком.
-        await diceRunRollFx(diceFx.lastRoll || 0, roll, won);
-        const statusEl = document.getElementById('diceStatus');
-        if (statusEl) {
-            statusEl.innerHTML = won
-                ? `Победа! <b>+${sgFmtNum(data.win)} ${sgStar()}</b> · x${multShown.toFixed(2)}`
-                : `Мимо · выпало ${roll.toFixed(2)} при цели ${st.direction === 'under' ? '&lt; ' + chance : '&gt; ' + (100 - chance)}`;
-        }
-        dicePlayResultFx(won);
-        if (won) { sfxWin(); hapticNotify('success'); } else { sfxLoss(); hapticNotify('error'); }
-        sgPushHistory('dice', won ? { label: `x${multShown.toFixed(2)}`, mult: multShown } : { label: roll.toFixed(2), cls: 'sg-loss', mult: 0 });
-    } catch (e) {
-        diceStopRollingFx();
-        showAppToast('Ошибка сети, попробуйте ещё раз');
-    } finally {
-        st.busy = false;
-        sgSyncAll('dice', true);
+    const btn = document.getElementById('cashboostActionBtn');
+    if (btn) { btn.disabled = !!st.busy; btn.innerHTML = st.busy ? 'Раскрутка…' : `Увеличить ${formatStars(bet)} → ${formatStars(prize)} ${sgStar()}`; }
+    const wheel = document.getElementById('cbWheelArc');
+    if (wheel) {
+        const pct = Math.min(100, chance);
+        const dash = 565.49;
+        wheel.style.strokeDashoffset = `${dash * (1 - pct / 100)}`;
     }
 }
-document.getElementById('diceActionBtn')?.addEventListener('click', dicePlay);
-document.getElementById('diceChanceRange')?.addEventListener('input', (e) => {
-    SG.dice.chance = Math.min(95, Math.max(2, Math.round(Number(e.target.value) || 50)));
-    sgSyncAll('dice', false);
-});
-document.querySelectorAll('#diceChanceRow [data-dice-chance]').forEach(b => b.addEventListener('click', () => {
-    SG.dice.chance = Math.min(95, Math.max(2, Number(b.dataset.diceChance) || 50));
-    sgSyncAll('dice', true);
-    haptic('light');
-}));
-document.querySelectorAll('#diceDirRow [data-dice-dir]').forEach(b => b.addEventListener('click', () => {
-    SG.dice.direction = b.dataset.diceDir === 'over' ? 'over' : 'under';
-    sgSyncAll('dice', false);
-    haptic('light');
-}));
-
-/* ===== LIMBO ===== */
-function limboSyncUI() {
-    const st = SG.limbo;
-    const target = Math.min(100, Math.max(1.01, Number(st.target) || 2));
-    const setEl = document.getElementById('limboSettingsVal');
-    if (setEl) setEl.innerHTML = `${formatStars(st.bet)} ${sgStar()} · цель x${target.toFixed(2)}`;
-    const tv = document.getElementById('limboTargetView');
-    if (tv && !st.busy) tv.textContent = `x${target.toFixed(2)}`;
-    const ts = document.getElementById('limboTargetStat');
-    if (ts) ts.textContent = `x${target.toFixed(2)}`;
-    const pot = document.getElementById('limboPotential');
-    if (pot) pot.innerHTML = `${sgFmtNum(Number(st.bet || 0) * target)} ${sgStar()}`;
-    const inp = document.getElementById('limboTargetInput');
-    if (inp && document.activeElement !== inp && !st.busy) inp.value = target.toFixed(2);
-    document.querySelectorAll('#limboTargetRow [data-limbo-target]').forEach(b => b.classList.toggle('on', Math.abs(Number(b.dataset.limboTarget) - target) < 0.005));
-    const btn = document.getElementById('limboActionBtn');
-    if (btn) { btn.disabled = !!st.busy; btn.innerHTML = st.busy ? 'Полёт…' : `Играть · ${formatStars(st.bet)} ${sgStar()}`; }
-}
-function limboPlay() {
-    const st = SG.limbo;
+function cashboostPlay() {
+    const st = SG.cashboost;
     if (st.busy) return;
     if (!sgRequireAuth()) return;
     const bet = Math.floor(Number(st.bet) || 0);
     if (!sgCheckBet(bet)) return;
-    const target = Math.min(100, Math.max(1.01, Math.round((Number(st.target) || 2) * 100) / 100));
-    st.target = target;
+    const targetMult = Math.min(50, Math.max(1.20, Math.round((Number(st.targetMult) || 2) * 100) / 100));
+    st.targetMult = targetMult;
+    st.prize = +(bet * targetMult).toFixed(2);
     st.busy = true;
     st.animToken = (st.animToken || 0) + 1;
     const token = st.animToken;
-    sgCloseSheet('limbo');
-    sgSyncAll('limbo', true);
-    const resEl = document.getElementById('limboResult');
-    const stEl = document.getElementById('limboStatus');
-    if (resEl) { resEl.classList.remove('is-win', 'is-lose'); resEl.textContent = 'x1.00'; }
-    if (stEl) stEl.innerHTML = `Цель: <b>x${target.toFixed(2)}</b>`;
-    LimboFx.clearRound();
-    LimboFx.start();
-    api('/api/limbo/play', { bet, targetMult: target }).then(data => {
+    sgCloseSheet('cashboost');
+    sgSyncAll('cashboost', true);
+    const prizeEl = document.getElementById('cbPrizeView');
+    const multEl = document.getElementById('cbMultView');
+    const statusEl = document.getElementById('cbStatus');
+    const arc = document.getElementById('cbWheelArc');
+    const pointer = document.querySelector('.cb-wheel-pointer');
+    const flashEl = document.getElementById('cbFlash');
+    if (prizeEl) prizeEl.textContent = '0 ⭐';
+    if (multEl) multEl.textContent = 'x1.00';
+    if (statusEl) statusEl.textContent = 'Раскрутка…';
+    if (arc) arc.style.strokeDashoffset = '565.49';
+    if (pointer) pointer.style.transform = 'translateY(-8px) rotate(0deg)';
+    SGFx.flash(flashEl, 'none');
+    api('/api/cashboost/play', { bet, targetMult }).then(data => {
         if (token !== st.animToken) return;
         if (!data || !data.ok) {
             showAppToast((data && data.error) || 'Ошибка раунда');
             st.busy = false;
-            sgSyncAll('limbo', true);
+            sgSyncAll('cashboost', true);
             return;
         }
         const won = !!data.won || Number(data.win) > 0;
-        const crash = Math.max(1, Number(data.crashPoint) || 1);
+        const rollDeg = Number(data.rollDeg || 0);
         sgApplyUserData(data, true);
         sgApplyInsurance(data);
+        const dur = 1200;
         const start = performance.now();
-        const dur = 3200;
-        const limboEl = document.getElementById('limboView');
-        limboEl?.classList.add('limbo-flight');
-        LimboFx.beginRound(target, crash, won);
-        const step = (now) => {
+        const startDeg = 0;
+        const endDeg = startDeg + 1440 + rollDeg;
+        const tick = (now) => {
             if (token !== st.animToken) return;
             const k = Math.min(1, (now - start) / dur);
-            const eased = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-            const cur = 1 + (crash - 1) * eased;
-            if (resEl) resEl.textContent = `x${cur.toFixed(2)}`;
-            if (k < 1) { requestAnimationFrame(step); return; }
-            if (resEl) {
-                resEl.textContent = `x${crash.toFixed(2)}`;
-                resEl.classList.add(won ? 'is-win' : 'is-lose');
+            const eased = 1 - Math.pow(1 - k, 3);
+            const curDeg = startDeg + (endDeg - startDeg) * eased;
+            if (pointer) pointer.style.transform = `translateY(-8px) rotate(${curDeg}deg)`;
+            if (k < 1) { requestAnimationFrame(tick); return; }
+            if (pointer) pointer.style.transform = `translateY(-8px) rotate(${endDeg}deg)`;
+            if (prizeEl) {
+                prizeEl.textContent = won ? `+${sgFmtNum(data.win)} ${sgStar()}` : `Мимо`;
+                prizeEl.className = 'cb-prize' + (won ? ' is-win' : ' is-lose');
             }
-            if (stEl) {
-                stEl.innerHTML = won
-                    ? `Победа! <b>+${sgFmtNum(data.win)} ${sgStar()}</b> · цель x${target.toFixed(2)}`
-                    : `Не повезло · цель x${target.toFixed(2)}`;
+            if (multEl) multEl.textContent = `x${targetMult.toFixed(2)}`;
+            if (statusEl) {
+                statusEl.innerHTML = won
+                    ? `Победа! <b>+${sgFmtNum(data.win)} ${sgStar()}</b> · x${targetMult.toFixed(2)}`
+                    : `Мимо · цель x${targetMult.toFixed(2)}`;
             }
-            limboPlayResultFx(won);
-            limboEl?.classList.remove('limbo-flight');
+            if (won) { SGFx.burst(window.innerWidth / 2, window.innerHeight / 2, { count: 26, spread: 120, colors: ['#7dffc0', '#ffd166', '#fff3b0', '#ffffff', '#25f58a'], shape: 'star', minSize: 4.5, sizeVar: 5, duration: 880, gravity: 120 }); }
+            else { SGFx.shake(document.querySelector('#cashboostView .sg-scene')); }
             if (won) { sfxWin(); hapticNotify('success'); } else { sfxLoss(); hapticNotify('error'); }
-            sgPushHistory('limbo', won
-                ? { label: `x${crash.toFixed(2)}`, mult: crash }
-                : { label: `x${crash.toFixed(2)}`, cls: 'sg-loss', mult: 0 });
+            sgPushHistory('cashboost', won ? { label: `x${targetMult.toFixed(2)}`, mult: targetMult } : { label: '0', cls: 'sg-loss', mult: 0 });
             st.busy = false;
-            sgSyncAll('limbo', true);
+            sgSyncAll('cashboost', true);
         };
-        requestAnimationFrame(step);
+        requestAnimationFrame(tick);
     }).catch(() => {
         if (token !== st.animToken) return;
         showAppToast('Ошибка сети, попробуйте ещё раз');
         st.busy = false;
-        sgSyncAll('limbo', true);
+        sgSyncAll('cashboost', true);
     });
 }
-document.getElementById('limboActionBtn')?.addEventListener('click', limboPlay);
-document.getElementById('limboTargetInput')?.addEventListener('input', (e) => {
-    const v = Number(String(e.target.value || '').replace(',', '.'));
-    if (Number.isFinite(v)) {
-        SG.limbo.target = Math.min(100, Math.max(1.01, v));
-        limboSyncUI();
+document.getElementById('cashboostActionBtn')?.addEventListener('click', cashboostPlay);
+document.getElementById('cashboostPlaceBtn')?.addEventListener('click', cashboostPlay);
+document.getElementById('cashboostBetInput')?.addEventListener('input', (e) => {
+    const v = Math.floor(Number(e.target.value) || 0);
+    if (v > 0) {
+        SG.cashboost.bet = v;
+        const targetMult = Math.min(50, Math.max(1.20, Number(SG.cashboost.targetMult) || 2));
+        SG.cashboost.prize = +(v * targetMult).toFixed(2);
+        document.getElementById('cashboostPrizeInput')?.dispatchEvent(new Event('input'));
+        cashboostSyncUI();
     }
 });
-document.getElementById('limboTargetInput')?.addEventListener('blur', () => { sgSyncAll('limbo', true); });
-document.querySelectorAll('#limboTargetRow [data-limbo-target]').forEach(b => b.addEventListener('click', () => {
-    SG.limbo.target = Math.min(100, Math.max(1.01, Number(b.dataset.limboTarget) || 2));
-    sgSyncAll('limbo', true);
+document.getElementById('cashboostPrizeInput')?.addEventListener('input', (e) => {
+    const v = Number(String(e.target.value || '').replace(',', '.'));
+    const bet = Math.floor(Number(SG.cashboost.bet) || 10);
+    if (Number.isFinite(v) && v > 0) {
+        let targetMult = +(v / bet).toFixed(2);
+        targetMult = Math.min(50, Math.max(1.20, targetMult));
+        SG.cashboost.targetMult = targetMult;
+        SG.cashboost.prize = +(bet * targetMult).toFixed(2);
+        document.getElementById('cashboostMultInput')?.dispatchEvent(new Event('input'));
+        cashboostSyncUI();
+    }
+});
+document.getElementById('cashboostMultInput')?.addEventListener('input', (e) => {
+    const v = Number(String(e.target.value || '').replace(',', '.'));
+    const bet = Math.floor(Number(SG.cashboost.bet) || 10);
+    if (Number.isFinite(v)) {
+        const targetMult = Math.min(50, Math.max(1.20, v));
+        SG.cashboost.targetMult = targetMult;
+        SG.cashboost.prize = +(bet * targetMult).toFixed(2);
+        document.getElementById('cashboostPrizeInput')?.dispatchEvent(new Event('input'));
+        cashboostSyncUI();
+    }
+});
+document.querySelectorAll('#cashboostMultRow [data-cb-mult]').forEach(b => b.addEventListener('click', () => {
+    const v = Number(b.dataset.cbMult);
+    const bet = Math.floor(Number(SG.cashboost.bet) || 10);
+    SG.cashboost.targetMult = v;
+    SG.cashboost.prize = +(bet * v).toFixed(2);
+    sgSyncAll('cashboost', true);
+    haptic('light');
+}));
+document.querySelectorAll('.cb-preset').forEach(b => b.addEventListener('click', () => {
+    const v = Number(b.dataset.cbMult);
+    const bet = Math.floor(Number(SG.cashboost.bet) || 10);
+    SG.cashboost.targetMult = v;
+    SG.cashboost.prize = +(bet * v).toFixed(2);
+    sgSyncAll('cashboost', true);
+    haptic('light');
+}));
+document.querySelectorAll('#cashboostSheet .sg-bet-chip').forEach(btn => btn.addEventListener('click', () => {
+    const st = SG.cashboost;
+    if (st.active || st.busy) return;
+    const bet = btn.dataset.sgBet === 'all' ? Number(document.getElementById('balanceVal')?.textContent.replace(/[^\d.]/g, '') || 0) : Number(btn.dataset.sgBet);
+    st.bet = Math.min(150, Math.max(10, bet));
+    const targetMult = Math.min(50, Math.max(1.20, Number(st.targetMult) || 2));
+    st.prize = +(st.bet * targetMult).toFixed(2);
+    sgSyncAll('cashboost', true);
     haptic('light');
 }));
 
@@ -17369,8 +16585,7 @@ SG_GAMES.forEach(game => {
     document.querySelectorAll(`[data-sg-close="${game}"]`).forEach(el => el.addEventListener('click', () => sgCloseSheet(game)));
     document.getElementById(game + 'PlaceBtn')?.addEventListener('click', () => {
         if (game === 'mines') minesStart();
-        else if (game === 'dice') dicePlay();
-        else if (game === 'limbo') limboPlay();
+        else if (game === 'cashboost') cashboostPlay();
         else cfPlay();
     });
 });
@@ -17385,28 +16600,21 @@ document.querySelectorAll('.sg-info-btn').forEach(btn => btn.addEventListener('c
     try { rpOpenInfo(btn.dataset.sgInfo); } catch (e) {}
 }));
 window.addEventListener('resize', sgPositionSheets);
-window.addEventListener('resize', () => { if (currentView === 'limbo') LimboFx.resize(); });
-if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { if (currentView === 'limbo') LimboFx.resize(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && currentView === 'limbo') LimboFx.start(); });
 
 function sgOnLeaveView(view) {
-    if (view === 'limbo') { LimboFx.stop(); document.getElementById('limboView')?.classList.remove('limbo-flight'); }
+    if (view === 'cashboost') {
+        const st = SG.cashboost;
+        st.busy = false;
+        st.animToken = (st.animToken || 0) + 1;
+    }
 }
 function sgOnEnterView(view) {
     sgCloseAllSheets();
     if (view === 'mines') minesBuildGrid();
-    if (view === 'dice') diceBuildCubes();
-    if (view === 'limbo') {
-        requestAnimationFrame(() => {
-            if (currentView !== 'limbo') return;
-            LimboFx.resize();
-            LimboFx.start();
-        });
-    }
+    if (view === 'cashboost') cashboostSyncUI();
     sgSyncAll(view, true);
     sgRenderHistory(view);
 }
-diceBuildCubes();
 SG_GAMES.forEach(game => {
     sgSyncAll(game, true);
     sgRenderHistory(game);
@@ -17462,17 +16670,17 @@ const INFO_PAGES = {
               '<div>Мины расставляются на сервере случайно. Каждая безопасная ячейка повышает множитель.</div>' +
               '<div>Забрать выигрыш можно после <b>первой открытой</b> безопасной ячейки. Попадание на мину забирает ставку.</div>'
     },
-    dice: {
-        title: 'Кости',
-        html: '<div>Выберите шанс победы от <b>2% до 95%</b> и направление: «Меньше» или «Больше».</div>' +
-              '<div>Сервер генерирует число от <b>0.00 до 99.99</b>. При «Меньше» победа, если число меньше вашего шанса, при «Больше» — если больше 100 − шанс.</div>' +
-              '<div>Выплата = 100 / шанс (например, при 50% — x2.00).</div>'
+    cashboost: {
+        title: 'Cash Boost',
+        html: '<div>Выберите ставку от <b>10 до 150 ⭐</b> и желаемый выигрыш или множитель X от <b>1.20x до 50x</b>.</div>' +
+              '<div>Вы видите точный шанс захода, рассчитанный по базовому RTP 91%.</div>' +
+              '<div>Нажмите «Играть» — колесо раскрутится и остановится на выигрышном или проигрышном секторе.</div>'
     },
-    limbo: {
-        title: 'Limbo',
-        html: '<div>Укажите целевой множитель от <b>x1.01 до x100</b> и сделайте ставку.</div>' +
-              '<div>Сервер мгновенно определяет выпавший множитель. Если он <b>больше или равен</b> целевому — выигрыш = ставка × цель.</div>' +
-              '<div>Иначе ставка сгорает.</div>'
+    mines: {
+        title: 'Сапёр 5×5',
+        html: '<div>Выберите ставку и количество мин от <b>1 до 24</b> на поле 5×5, затем нажмите «Начать игру».</div>' +
+              '<div>Мины расставляются на сервере случайно. Каждая безопасная ячейка повышает множитель.</div>' +
+              '<div>Забрать выигрыш можно после <b>первой открытой</b> безопасной ячейки. Попадание на мину забирает ставку.</div>'
     },
     coinflip: {
         title: 'Орёл и Решка',
@@ -17530,16 +16738,11 @@ function rpTrack(path, payload, data) {
         const win = Number(data.win) || 0;
         const bet = Number(payload && payload.bet) || rpPending['m' + (payload && payload.gameId)] || 0;
         if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'mines', b: bet, w: win });
-    } else if (path === '/api/dice/roll') {
+    } else if (path === '/api/cashboost/play') {
         const bet = Number(payload && payload.bet) || 0;
-        rpPush({ t: Date.now(), k: 's', g: 'dice', b: bet });
+        rpPush({ t: Date.now(), k: 's', g: 'cashboost', b: bet });
         const win = Number(data.win) || 0;
-        if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'dice', b: bet, w: win });
-    } else if (path === '/api/limbo/play') {
-        const bet = Number(payload && payload.bet) || 0;
-        rpPush({ t: Date.now(), k: 's', g: 'limbo', b: bet });
-        const win = Number(data.win) || 0;
-        if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'limbo', b: bet, w: win });
+        if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'cashboost', b: bet, w: win });
     } else if (path === '/api/coinflip/play') {
         const bet = Number(payload && payload.bet) || 0;
         rpPush({ t: Date.now(), k: 's', g: 'coinflip', b: bet });
@@ -17550,7 +16753,7 @@ function rpTrack(path, payload, data) {
     }
     rpRenderStats();
 }
-const RP_GAME_NAMES = { chicken: 'Дорога', rocket: 'Ракетка', sport: 'Спорт', plinko: 'Plinko', mines: 'Сапёр', dice: 'Кости', limbo: 'Limbo', coinflip: 'Орёл/Решка' };
+const RP_GAME_NAMES = { chicken: 'Дорога', rocket: 'Ракетка', sport: 'Спорт', plinko: 'Plinko', mines: 'Сапёр', cashboost: 'Cash Boost', coinflip: 'Орёл/Решка' };
 function rpStar(px) { return `<img src="goldstar.webp" alt="⭐" style="width:${px}px;height:${px}px;object-fit:contain;">`; }
 function rpRenderStats() {
     const cut = Date.now() - RP_DAYS * 86400000;
@@ -17739,106 +16942,5 @@ window.rcSyncTabs = rcSyncTabs;
     setTimeout(() => hideLoader(), 5000);
 })();
 </script>
-<script id="gamesPolishJs">
-(function(){
-  /* ripple на главных кнопках */
-  document.addEventListener('pointerdown',function(e){
-    var b=e.target.closest&&e.target.closest('.sg-action-btn,.rk-place-btn,.plinko-drop-btn,.rocket-action-btn');
-    if(!b||b.disabled)return;
-    var r=b.getBoundingClientRect(),s=Math.max(r.width,r.height)*2,d=document.createElement('span');
-    d.className='gp-ripple';d.style.cssText='width:'+s+'px;height:'+s+'px;left:'+(e.clientX-r.left-s/2)+'px;top:'+(e.clientY-r.top-s/2)+'px';
-    b.appendChild(d);setTimeout(function(){d.remove()},600);
-  },{passive:true});
-  /* pop при смене значений */
-  var popIds=['minesMultView','minesWinView','diceChanceView','diceMultView','limboTargetView','limboPotential'];
-  function pop(el){el.classList.remove('gp-pop');void el.offsetWidth;el.classList.add('gp-pop')}
-  popIds.forEach(function(id){
-    var el=document.getElementById(id);if(!el)return;
-    var last=el.textContent;
-    new MutationObserver(function(){if(el.textContent!==last){last=el.textContent;pop(el)}}).observe(el,{childList:true,characterData:true,subtree:true});
-  });
-  /* Mines: каскад индексов для idle-мерцания и раскрытия мин */
-  var grid=document.getElementById('minesGrid');
-  if(grid){
-    function index(){
-      var cells=grid.querySelectorAll('.mine-cell'),k=0;
-      cells.forEach(function(c,i){
-        c.style.setProperty('--gp-i',((i%5)+Math.floor(i/5))%7);
-        if(c.classList.contains('is-mine')&&c.classList.contains('is-dim')){c.style.setProperty('--gp-d',k++)}
-      });
-    }
-    new MutationObserver(index).observe(grid,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
-    index();
-  }
-  /* пульс кнопки и вибро-отклик на выборе опций */
-  document.addEventListener('click',function(e){
-    if(e.target.closest&&e.target.closest('.sg-opt-btn,.sg-bet-chip,.plinko-mode-btn,.plinko-risk-btn')){
-      try{window.Telegram&&Telegram.WebApp&&Telegram.WebApp.HapticFeedback&&Telegram.WebApp.HapticFeedback.selectionChanged()}catch(_){}
-    }
-  },true);
-})();
-</script>
-
-<script id="uiSystemJs">
-(function(){
-  function mask(n){n=String(n||'');var h=n[0]==='@'?'@':'';var b=n.replace(/^@/,'');return b.length<=6?n:h+b.slice(0,3)+'…'+b.slice(-2)}
-  window.renderLobbyWins=function(){
-    var box=document.getElementById('lobbyWinsList');if(!box)return;
-    var src=(typeof recentWinsList!=='undefined'&&recentWinsList)||[];
-    var seen={},items=[];
-    src.filter(function(it){return it&&Number(it.win)>=70}).forEach(function(it){
-      var k=(it.userId||it.username||'')+'|'+Math.round(Number(it.win));
-      if(!seen[k]&&items.length<5){seen[k]=1;items.push(it)}
-    });
-    if(!items.length){box.innerHTML='<div class="lobby-wins-empty">Пока нет заносов — стань первым 🔥</div>';return}
-    var G={plinko:'Plinko',mines:'Mines',dice:'Dice',limbo:'Limbo',coinflip:'Coinflip',rocket:'Rocket',chicken:'Chicken Road'};
-    box.innerHTML=items.map(function(it){
-      var raw=it.username?String(it.username):(it.firstName||'Игрок');
-      var name=it.username&&raw[0]!=='@'?'@'+raw:raw;
-      var ini=(raw.replace(/^@+/,'')||'И')[0].toUpperCase();
-      var m=Number(it.mult),hi=isFinite(m)&&m>=10;
-      var g=G[String(it.game||'').toLowerCase()]||'';
-      var sub=(hi?'Мега-занос':g)+(isFinite(m)&&m>1?'<span class="lobby-win-mult">x'+(m>=100?m.toFixed(0):m.toFixed(2))+'</span>':'');
-      return '<div class="lobby-win-row'+(hi?' win-row-mega':'')+'"><span class="lobby-win-avatar">'+escapeHtml(ini)+'</span><span class="lobby-win-info"><span class="lobby-win-name">'+escapeHtml(mask(name))+'</span><span class="lobby-win-sub">'+sub+'</span></span><span class="lobby-win-amount'+(hi?' high-mult':'')+'">+'+formatStars(it.win)+' <img class="inline-star" src="goldstar.webp" alt="⭐"></span></div>';
-    }).join('');
-  };
-  try{renderLobbyWins()}catch(e){}
-  /* выбор суммы в кассе: подсветка активного чипа */
-  document.addEventListener('click',function(e){
-    var c=e.target.closest&&e.target.closest('.cashier-chip');if(!c)return;
-    c.parentNode.querySelectorAll('.cashier-chip.on').forEach(function(x){x.classList.remove('on')});
-    c.classList.add('on');
-  },true);
-})();
-</script>
-
-<script id="uiSystem3Js">
-(function(){
-  var X='<path d="M18 6L6 18M6 6l12 12"/>';
-  function fixHeads(){
-    document.querySelectorAll('.rc-head').forEach(function(h){
-      if(h.dataset.gpDone)return;
-      var t=h.querySelector('.rc-title'),b=h.querySelectorAll('.rc-circle');
-      if(!t||b.length!==2)return;
-      var name=t.textContent.trim();
-      if(name==='Бонусы'){h.classList.add('gp-one-close');h.dataset.gpDone='1'}
-      if(name==='Колесо фортуны'){var s=b[1].querySelector('svg');if(s)s.innerHTML=X;h.dataset.gpDone='1'}
-    });
-  }
-  fixHeads();
-  /* «Таймер» -> понятное «Через N ч» */
-  function fixTimer(){
-    var btn=document.getElementById('hubWheelBtn'),tm=document.getElementById('hubWheelTimer');
-    if(!btn||!tm||btn.textContent.trim()!=='Таймер')return;
-    var m=(tm.textContent||'').match(/(\d+)\s*ч\s*(\d+)\s*мин/);
-    if(m)btn.textContent=Number(m[1])>0?'Через '+m[1]+' ч':'Через '+m[2]+' мин';
-  }
-  var btn=document.getElementById('hubWheelBtn');
-  if(btn)new MutationObserver(fixTimer).observe(btn,{childList:true,characterData:true,subtree:true});
-  setInterval(function(){fixTimer();fixHeads()},1500);
-  fixTimer();
-})();
-</script>
-
 </body>
 </html>
