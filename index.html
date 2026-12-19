@@ -7712,6 +7712,193 @@ div.adm-user-row:active { transform: none; }
     .adm-preset { font-size: 11px; }
 }
 </style>
+<style id="casesUpgraderStyles">
+/* ---------- Апгрейдер подарков ---------- */
+.upg-panel {
+    padding: 4px 0 4px; min-width: 0;
+}
+.upg-stage {
+    display: flex; align-items: center; gap: 10px; padding: 8px 12px 10px;
+    border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.08);
+    background: radial-gradient(ellipse 100% 60% at 50% 0%, rgba(0, 230, 138, 0.10) 0%, transparent 70%), #0E1713;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 24px rgba(0, 0, 0, 0.3);
+    margin-bottom: 10px;
+}
+.upg-stage > * { min-width: 0; }
+.upg-slot {
+    flex: 1 1 140px; min-width: 0; min-height: 132px; border-radius: 16px;
+    border: 2px dashed rgba(255, 255, 255, 0.1); background: #0A100D;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 8px; padding: 8px; overflow: hidden; position: relative;
+}
+.upg-slot.selected { border-style: solid; border-color: #10F296; background: #101B16; box-shadow: 0 0 24px rgba(16, 242, 150, 0.25); }
+.upg-slot .slot-img {
+    width: 72px; height: 72px; flex: none; border-radius: 14px; background-size: contain; background-position: center; background-repeat: no-repeat;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+}
+.upg-slot .slot-name { font-size: 12px; font-weight: 900; color: #fff; line-height: 1.15; text-align: center; overflow-wrap: anywhere; min-height: 2.3em; }
+.upg-slot .slot-val { font-size: 11px; font-weight: 900; color: #F59E0B; line-height: 1.1; }
+.upg-slot .slot-empty { font-size: 10px; color: #8B94A5; font-weight: 800; }
+.upg-wheel-box {
+    flex: none; width: 128px; height: 128px; position: relative; border-radius: 50%;
+    background: #0A100D; border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.6), 0 0 30px rgba(0, 230, 138, 0.12);
+    display: flex; align-items: center; justify-content: center;
+}
+.upg-wheel-arc {
+    width: 100%; height: 100%; transform: rotate(-90deg);
+    overflow: hidden; pointer-events: none;
+}
+#upgWheelArc {
+    fill: none; stroke: #0E1713; stroke-width: 12; stroke-dasharray: 314.16; stroke-dashoffset: 0;
+    transform-origin: 50% 50%;
+}
+.upg-wheel-arc .arc-fill {
+    fill: none; stroke: #10F296; stroke-width: 10; stroke-linecap: round;
+    stroke-dasharray: 314.16; stroke-dashoffset: 314.16;
+    filter: drop-shadow(0 0 10px rgba(16, 242, 150, 0.6));
+}
+.upg-wheel-box .wheel-inner {
+    position: absolute; inset: 20%; border-radius: 50%; background: #0A100D;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.upg-wheel-box .wheel-center {
+    width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle, #10F296, #00C97A);
+    box-shadow: 0 0 14px rgba(16, 242, 150, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    border: 2px solid #031A10;
+}
+#upgPointerWrap {
+    position: absolute; top: -10px; left: 50%; transform: translateX(-50%); z-index: 5;
+    width: 20px; height: 20px; pointer-events: none;
+}
+.upg-pointer {
+    width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 18px solid #10F296;
+    filter: drop-shadow(0 2px 4px rgba(16, 242, 150, 0.9));
+}
+.upg-wheel-info {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    pointer-events: none; z-index: 4;
+}
+#upgChanceView { font-size: 10px; font-weight: 900; color: #10F296; line-height: 1; letter-spacing: 0.5px; text-shadow: 0 0 8px rgba(16, 242, 150, 0.6); }
+#upgMultView { font-size: 13px; font-weight: 900; color: #fff; line-height: 1; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
+
+.upg-boost-card {
+    border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.08); background: #0E1713;
+    padding: 10px 12px; margin-bottom: 10px; min-width: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 18px rgba(0, 0, 0, 0.28);
+}
+.upg-boost-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 8px; min-width: 0; }
+.upg-boost-title { font-size: 14px; font-weight: 900; color: #fff; line-height: 1.1; }
+.upg-boost-added { font-size: 13px; font-weight: 900; color: #10F296; min-width: 64px; text-align: right; }
+#upgAddedLabel { font-size: 11px; font-weight: 800; color: #8B94A5; }
+#upgAddedRange { width: 100%; height: 6px; border-radius: 3px; background: #101B16; border: none; outline: none; appearance: none; margin-top: 4px; }
+#upgAddedRange::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #10F296;
+    cursor: pointer; border: 2px solid #031A10; box-shadow: 0 0 10px rgba(16, 242, 150, 0.5);
+}
+#upgAddedRange::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%; background: #10F296; cursor: pointer; border: 2px solid #031A10;
+}
+.upg-added-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; min-width: 0; }
+.upg-added-chip {
+    flex: none; height: 28px; padding: 0 10px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #0A100D; color: #D6E7DE; font-size: 11px; font-weight: 800; cursor: pointer;
+    white-space: nowrap; transition: transform 0.1s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+.upg-added-chip:active { transform: scale(0.96); }
+.upg-added-chip.active {
+    border-color: rgba(16, 242, 150, 0.7); background: linear-gradient(180deg, #10F296 0%, #00C97A 100%);
+    color: #031A10; box-shadow: 0 4px 12px rgba(16, 242, 150, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.upg-added-chip.max { font-size: 10px; padding: 0 8px; }
+
+.upg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 12px 8px; min-width: 0; }
+.upg-pick-card {
+    position: relative; overflow: hidden; min-width: 0;
+    border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.09);
+    background: #0E1713; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 6px 14px rgba(0, 0, 0, 0.26);
+    cursor: pointer; transition: border-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+}
+.upg-pick-card:active { transform: scale(0.97); }
+.upg-pick-card.active {
+    border-color: #10F296; background: #101B16; box-shadow: 0 0 22px rgba(16, 242, 150, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.upg-pick-img {
+    width: 56px; height: 56px; flex: none; border-radius: 12px; background-size: contain; background-position: center; background-repeat: no-repeat;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+.upg-pick-name { font-size: 10px; font-weight: 800; color: #fff; text-align: center; line-height: 1.15; overflow-wrap: anywhere; min-height: 2em; }
+.upg-pick-value { font-size: 10.5px; font-weight: 900; color: #F59E0B; line-height: 1.1; }
+.upg-pick-check { position: absolute; right: 6px; top: 6px; width: 16px; height: 16px; border-radius: 50%;
+    background: #10F296; color: #031A10; font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+    opacity: 0; transform: scale(0); transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.upg-pick-card.active .upg-pick-check { opacity: 1; transform: scale(1); }
+
+.upg-filters { display: flex; gap: 6px; padding: 4px 12px 8px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.upg-filters::-webkit-scrollbar { display: none; }
+.upg-filter {
+    flex: none; height: 28px; padding: 0 10px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, 0.09);
+    background: #0A100D; color: #9AB3A7; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    transition: transform 0.1s ease, border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+.upg-filter:active { transform: scale(0.96); }
+.upg-filter.active {
+    border-color: rgba(16, 242, 150, 0.65); color: #031A10;
+    background: linear-gradient(180deg, #10F296 0%, #00C97A 100%);
+    box-shadow: 0 4px 12px rgba(16, 242, 150, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.upg-play-wrap { padding: 8px 12px 12px; min-width: 0; }
+#upgPlayBtn { width: 100%; height: 46px; border-radius: 13px; border: none; cursor: pointer;
+    font-size: 16px; font-weight: 900; color: #031A10;
+    background: linear-gradient(180deg, #10F296 0%, #00C97A 100%);
+    box-shadow: 0 6px 18px rgba(0, 230, 138, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    transition: transform 0.1s ease, opacity 0.15s ease, filter 0.15s ease;
+}
+#upgPlayBtn:active { transform: scale(0.96); }
+#upgPlayBtn:disabled { opacity: 0.6; cursor: default; filter: grayscale(0.5); }
+
+.cases-inv-btn.upg {
+    background: #101B16; border: 1px solid rgba(245, 158, 11, 0.35); color: #F59E0B;
+    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.cases-inv-btn.upg:active { transform: scale(0.96); border-color: #F59E0B; color: #ffd36a; }
+
+.upg-section { min-width: 0; }
+.upg-section-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    padding: 4px 12px 6px; min-width: 0;
+}
+.upg-section-head span { font-size: 13px; font-weight: 900; color: #fff; line-height: 1.1; }
+
+/* ---------- Адаптив для узких экранов ---------- */
+@media (max-width: 375px) {
+    .upg-stage { gap: 8px; padding: 6px 8px 8px; }
+    .upg-slot { min-height: 116px; padding: 6px; }
+    .upg-slot .slot-img { width: 56px; height: 56px; }
+    .upg-slot .slot-name { font-size: 11px; min-height: 2em; }
+    .upg-slot .slot-val { font-size: 10px; }
+    .upg-wheel-box { width: 110px; height: 110px; }
+    .upg-boost-card { padding: 8px 10px; }
+    .upg-boost-head { margin-bottom: 6px; }
+    #upgAddedRange::-webkit-slider-thumb { width: 16px; height: 16px; }
+    #upgAddedRange::-moz-range-thumb { width: 16px; height: 16px; }
+    .upg-grid { gap: 6px; padding: 0 10px 6px; }
+    .upg-pick-card { padding: 6px 4px; gap: 3px; }
+    .upg-pick-img { width: 48px; height: 48px; }
+    .upg-pick-name { font-size: 9.5px; min-height: 1.8em; }
+    .upg-pick-value { font-size: 10px; }
+    .upg-filter { font-size: 10px; padding: 0 8px; height: 26px; }
+    #upgPlayBtn { height: 42px; font-size: 15px; }
+    .upg-panel { min-width: 0; overflow: hidden; }
+    .upg-stage, .upg-boost-card, .upg-grid, .upg-pick-card { min-width: 0; overflow: hidden; }
+    .upg-slot .slot-name, .upg-pick-name { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; }
+    .upg-slot .slot-name { -webkit-line-clamp: 2; }
+    .upg-pick-name { -webkit-line-clamp: 2; }
+}
+</style>
 </head>
 <body>
 <div id="appLoader" class="app-loader">
@@ -8524,6 +8711,7 @@ div.adm-user-row:active { transform: none; }
                 <div class="cases-toolbar">
                     <div class="cases-tabs" role="tablist">
                         <button class="cases-tab active" type="button" role="tab" data-tab="cases" aria-selected="true">Все кейсы</button>
+                        <button class="cases-tab" type="button" role="tab" data-tab="upgrade" aria-selected="false">⚡ Апгрейд</button>
                         <button class="cases-tab" type="button" role="tab" data-tab="inventory" aria-selected="false">Инвентарь <span class="cases-inv-count">(0)</span></button>
                     </div>
                 </div>
@@ -8540,6 +8728,74 @@ div.adm-user-row:active { transform: none; }
                         <div class="cases-inv-hint" id="casesInvHint"></div>
                     </div>
                     <div class="cases-inv-grid" id="casesInvGrid"></div>
+                </div>
+
+                <!-- Экран «Апгрейд подарков» -->
+                <div id="casesUpgradePanel" class="upg-panel" style="display:none;">
+                    <div class="upg-stage">
+                        <div class="upg-slot" id="upgSourceSlot">
+                            <div class="slot-img" id="upgSourceImg" aria-hidden="true" style="background-image:none;"></div>
+                            <div class="slot-empty">Ваш подарок</div>
+                            <div class="slot-name" id="upgSourceName"></div>
+                            <div class="slot-val" id="upgSourceVal"></div>
+                        </div>
+                        <div class="upg-wheel-box" id="upgWheelBox" aria-hidden="true">
+                            <div class="upg-wheel-arc" id="upgWheelArcWrap">
+                                <svg id="upgWheelArc" width="128" height="128" viewBox="0 0 128 128">
+                                    <circle cx="64" cy="64" r="50" class="arc-bg" />
+                                    <path id="upgWheelArcFill" class="arc-fill" />
+                                </svg>
+                            </div>
+                            <div id="upgPointerWrap"><div class="upg-pointer" aria-hidden="true"></div></div>
+                            <div class="upg-wheel-info">
+                                <div id="upgChanceView">0%</div>
+                                <div id="upgMultView">x0.00</div>
+                            </div>
+                        </div>
+                        <div class="upg-slot" id="upgTargetSlot">
+                            <div class="slot-img" id="upgTargetImg" aria-hidden="true" style="background-image:none;"></div>
+                            <div class="slot-empty">Цель</div>
+                            <div class="slot-name" id="upgTargetName"></div>
+                            <div class="slot-val" id="upgTargetVal"></div>
+                        </div>
+                    </div>
+
+                    <div class="upg-boost-card">
+                        <div class="upg-boost-head">
+                            <div class="upg-boost-title">Докинуть звёздами</div>
+                            <div class="upg-boost-added" id="upgAddedLabel">+0 ⭐</div>
+                        </div>
+                        <input type="range" id="upgAddedRange" min="0" max="500" step="1" value="0">
+                        <div class="upg-added-chips" id="upgAddedChips">
+                            <button type="button" class="upg-added-chip active" data-upg-add="0">+0</button>
+                            <button type="button" class="upg-added-chip" data-upg-add="10">+10 ⭐</button>
+                            <button type="button" class="upg-added-chip" data-upg-add="25">+25 ⭐</button>
+                            <button type="button" class="upg-added-chip" data-upg-add="50">+50 ⭐</button>
+                            <button type="button" class="upg-added-chip max" data-upg-add="max">Макс</button>
+                        </div>
+                    </div>
+
+                    <div class="upg-play-wrap">
+                        <button class="cases-open-btn" id="upgPlayBtn" type="button">Улучшить</button>
+                    </div>
+
+                    <div class="upg-section">
+                        <div class="upg-section-head">Ваш инвентарь</div>
+                        <div class="upg-grid" id="upgMyGiftsGrid"></div>
+                    </div>
+
+                    <div class="upg-section">
+                        <div class="upg-section-head">
+                            <span>На что улучшить</span>
+                            <div class="upg-filters" id="upgTargetFilters">
+                                <button type="button" class="upg-filter active" data-upg-f="all">Все</button>
+                                <button type="button" class="upg-filter" data-upg-f="low">1.2–2x</button>
+                                <button type="button" class="upg-filter" data-upg-f="mid">2–5x</button>
+                                <button type="button" class="upg-filter" data-upg-f="high">5x+</button>
+                            </div>
+                        </div>
+                        <div class="upg-grid" id="upgTargetsGrid"></div>
+                    </div>
                 </div>
 
                 <!-- Экран открытого кейса -->
@@ -12827,6 +13083,7 @@ function showView(view, opts) {
         sgOnEnterView(view);
     } else if (view === 'cases') {
         casesInit();
+        if (casesTab === 'upgrade' && !upgSpinning) upgSyncUI();
     }
 
     syncNavChrome();
@@ -17597,6 +17854,7 @@ function casesSyncInvCount() {
 }
 
 function casesSetTab(tab) {
+  if (upgSpinning) return;
   casesTab = tab;
   casesCloseDetail();
   document.querySelectorAll('.cases-tab').forEach(b => {
@@ -17606,8 +17864,10 @@ function casesSetTab(tab) {
   });
   if (casesCasesPanel) casesCasesPanel.style.display = tab === 'cases' ? 'block' : 'none';
   if (casesInventoryPanel) casesInventoryPanel.style.display = tab === 'inventory' ? 'block' : 'none';
+  if (casesUpgradePanel) casesUpgradePanel.style.display = tab === 'upgrade' ? 'flex' : 'none';
   casesSyncInvCount();
   if (tab === 'inventory') casesRenderInventory();
+  if (tab === 'upgrade') upgSyncUI();
   if (casesScrollEl) casesScrollEl.scrollTop = 0;
 }
 
@@ -17620,6 +17880,7 @@ function casesShowDetail(id) {
   casesSelectedId = id;
   if (casesCasesPanel) casesCasesPanel.style.display = 'none';
   if (casesInventoryPanel) casesInventoryPanel.style.display = 'none';
+  if (casesUpgradePanel) casesUpgradePanel.style.display = 'none';
   if (casesCaseDetailPanel) casesCaseDetailPanel.style.display = 'flex';
   casesRenderCaseCards();
   casesRenderContent();
@@ -17632,6 +17893,7 @@ function casesCloseDetail() {
   if (casesCaseDetailPanel) casesCaseDetailPanel.style.display = 'none';
   if (casesCasesPanel) casesCasesPanel.style.display = casesTab === 'cases' ? 'block' : 'none';
   if (casesInventoryPanel) casesInventoryPanel.style.display = casesTab === 'inventory' ? 'block' : 'none';
+  if (casesUpgradePanel) casesUpgradePanel.style.display = casesTab === 'upgrade' ? 'flex' : 'none';
   casesRenderCaseCards();
   if (wasOpen && casesScrollEl) casesScrollEl.scrollTop = casesListScroll;
 }
@@ -17656,6 +17918,7 @@ function casesRenderInventory() {
       <div class="cases-inv-actions">
         <button type="button" class="cases-inv-btn sell" data-id="${id}">Продать</button>
         <button type="button" class="cases-inv-btn wd" data-id="${id}">Вывести</button>
+        <button type="button" class="cases-inv-btn upg" data-id="${id}">Улучшить</button>
       </div>
     </div>`;
   }).join('');
@@ -17761,6 +18024,7 @@ function casesWireOnce() {
     const btn = e.target.closest('.cases-inv-btn');
     if (!btn || btn.disabled) return;
     const id = btn.dataset.id;
+    if (btn.classList.contains('upg')) { upgSourceId = id; upgAddedStars = 0; casesSetTab('upgrade'); return; }
     if (btn.classList.contains('sell')) await casesSellItem(id, btn);
     else await casesWithdrawItem(id, btn);
   });
@@ -17919,6 +18183,275 @@ function casesInit() {
   }
 }
 
+/* ================= АПГРЕЙДЕР ПОДАРКОВ ================= */
+let upgSourceId = null, upgTargetGiftId = null, upgAddedStars = 0, upgFilter = 'all', upgSpinning = false, upgPointerDeg = 0, upgMaxAdd = 0;
+
+const casesUpgradePanel = document.getElementById('casesUpgradePanel');
+const upgSourceSlot = document.getElementById('upgSourceSlot');
+const upgTargetSlot = document.getElementById('upgTargetSlot');
+const upgSourceImg = document.getElementById('upgSourceImg');
+const upgTargetImg = document.getElementById('upgTargetImg');
+const upgSourceName = document.getElementById('upgSourceName');
+const upgTargetName = document.getElementById('upgTargetName');
+const upgSourceVal = document.getElementById('upgSourceVal');
+const upgTargetVal = document.getElementById('upgTargetVal');
+const upgWheelArcFill = document.getElementById('upgWheelArcFill');
+const upgPointerWrap = document.getElementById('upgPointerWrap');
+const upgChanceView = document.getElementById('upgChanceView');
+const upgMultView = document.getElementById('upgMultView');
+const upgAddedLabel = document.getElementById('upgAddedLabel');
+const upgAddedRange = document.getElementById('upgAddedRange');
+const upgAddedChips = document.getElementById('upgAddedChips');
+const upgPlayBtn = document.getElementById('upgPlayBtn');
+const upgMyGiftsGrid = document.getElementById('upgMyGiftsGrid');
+const upgTargetsGrid = document.getElementById('upgTargetsGrid');
+const upgTargetFilters = document.getElementById('upgTargetFilters');
+
+function upgApproxRtp(mult, stake) {
+  let rtp = mult <= 2 ? 0.92 : mult <= 5 ? 0.88 : 0.84;
+  if (stake >= 300) rtp = Math.min(rtp, 0.87);
+  return rtp;
+}
+
+function upgValidTargets(sourceVal) {
+  const min = Math.ceil(sourceVal * 1.20);
+  const max = sourceVal * 35;
+  return CASE_GIFTS.filter(g => g.type !== 'stars' && g.value >= min && g.value <= max);
+}
+
+function upgRenderMyGifts() {
+  if (!upgMyGiftsGrid) return;
+  if (!casesInventory.length) {
+    upgMyGiftsGrid.innerHTML = `<div class="upg-empty" style="grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 8px;color:#8B94A5;text-align:center;gap:6px;">
+      <div style="font-size:28px;">🎁</div>
+      <div style="font-weight:800;color:#fff;">Инвентарь пуст</div>
+      <div style="font-size:11px;">Откройте кейс, чтобы получить первый подарок</div>
+    </div>`;
+    return;
+  }
+  upgMyGiftsGrid.innerHTML = casesInventory.map(item => {
+    const g = GIFT_BY_ID[item.giftId] || { name: item.name || 'Подарок', value: item.value || 0, img: 'goldstar.webp' };
+    const active = item.id === upgSourceId ? ' active' : '';
+    return `<div class="upg-pick-card${active}" data-id="${escapeHtml(String(item.id))}">
+      <div class="upg-pick-img" style="background-image:url('${g.img || ''}')"></div>
+      <div class="upg-pick-name">${escapeHtml(g.name)}</div>
+      <div class="upg-pick-value">${Number(item.value || 0)} ⭐</div>
+      <div class="upg-pick-check">✓</div>
+    </div>`;
+  }).join('');
+}
+
+function upgRenderTargets() {
+  if (!upgTargetsGrid) return;
+  const src = casesInventory.find(i => i.id === upgSourceId);
+  const srcVal = src ? Number(src.value || 0) : 0;
+  const valid = upgValidTargets(srcVal);
+  let list = valid;
+  if (upgFilter === 'low') list = valid.filter(g => g.value <= srcVal * 2);
+  else if (upgFilter === 'mid') list = valid.filter(g => g.value > srcVal * 2 && g.value <= srcVal * 5);
+  else if (upgFilter === 'high') list = valid.filter(g => g.value > srcVal * 5);
+  if (!list.length) {
+    upgTargetsGrid.innerHTML = `<div class="upg-empty" style="grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 8px;color:#8B94A5;text-align:center;gap:6px;">
+      <div style="font-weight:800;color:#fff;">Нет доступных целей</div>
+      <div style="font-size:11px;">Выберите другой подарок или сумму докидки</div>
+    </div>`;
+    return;
+  }
+  upgTargetsGrid.innerHTML = list.map(g => {
+    const active = g.id === upgTargetGiftId ? ' active' : '';
+    return `<div class="upg-pick-card${active}" data-id="${escapeHtml(g.id)}">
+      <div class="upg-pick-img" style="background-image:url('${g.img || ''}')"></div>
+      <div class="upg-pick-name">${escapeHtml(g.name)}</div>
+      <div class="upg-pick-value">${g.value} ⭐</div>
+      <div class="upg-pick-check">✓</div>
+    </div>`;
+  }).join('');
+}
+
+function upgSyncUI() {
+  let src = casesInventory.find(i => i.id === upgSourceId);
+  if (!src) {
+    src = casesInventory[0] || null;
+    upgSourceId = src ? src.id : null;
+  }
+  const srcVal = src ? Number(src.value || 0) : 0;
+  const gSrc = GIFT_BY_ID[src?.giftId] || { name: src?.name || 'Подарок', value: src?.value || 0, img: src?.img || '' };
+
+  const valid = upgValidTargets(srcVal);
+  let tgt = valid.find(g => g.id === upgTargetGiftId) || (valid.length ? valid[0] : null);
+  upgTargetGiftId = tgt ? tgt.id : null;
+
+  let maxAdd = 0;
+  if (tgt) maxAdd = Math.min(500, Math.floor(balance), Math.max(0, Math.floor(tgt.value / 1.20) - srcVal));
+  upgAddedStars = Math.max(0, Math.min(upgAddedStars, maxAdd));
+  upgMaxAdd = maxAdd;
+
+  const stake = srcVal + upgAddedStars;
+  let prob = 0;
+  if (tgt) {
+    const mult = tgt.value / Math.max(1, stake);
+    prob = Math.max(0, Math.min(1, upgApproxRtp(mult, stake) * stake / tgt.value));
+  }
+  const chance = Math.round(prob * 100);
+
+  if (upgSourceImg) upgSourceImg.style.backgroundImage = gSrc.img ? `url('${gSrc.img}')` : 'none';
+  if (upgSourceName) upgSourceName.textContent = src ? gSrc.name : '—';
+  if (upgSourceVal) upgSourceVal.textContent = src ? `${srcVal} ⭐` : '—';
+  if (upgSourceSlot) upgSourceSlot.classList.toggle('selected', !!src);
+
+  if (tgt) {
+    if (upgTargetImg) upgTargetImg.style.backgroundImage = `url('${tgt.img}')`;
+    if (upgTargetName) upgTargetName.textContent = tgt.name;
+    if (upgTargetVal) upgTargetVal.textContent = `${tgt.value} ⭐`;
+    if (upgTargetSlot) upgTargetSlot.classList.add('selected');
+  } else {
+    if (upgTargetName) upgTargetName.textContent = '—';
+    if (upgTargetVal) upgTargetVal.textContent = '—';
+    if (upgTargetSlot) upgTargetSlot.classList.remove('selected');
+  }
+
+  if (upgWheelArcFill) upgWheelArcFill.style.strokeDashoffset = 314.16 * (1 - prob);
+  if (upgChanceView) upgChanceView.textContent = `${chance}%`;
+  if (upgMultView) upgMultView.textContent = tgt ? `x${(tgt.value / Math.max(1, stake)).toFixed(2)}` : 'x0.00';
+
+  if (upgAddedRange) {
+    upgAddedRange.disabled = upgSpinning || !tgt;
+    upgAddedRange.value = upgAddedStars;
+  }
+  if (upgAddedLabel) upgAddedLabel.textContent = `+${upgAddedStars} ⭐`;
+
+  const bal = Math.floor(balance);
+  if (upgAddedChips) {
+    upgAddedChips.querySelectorAll('.upg-added-chip').forEach(btn => {
+      const add = btn.dataset.upgAdd === 'max' ? maxAdd : (Number(btn.dataset.upgAdd) || 0);
+      const disabled = upgSpinning || !tgt || add > maxAdd || add > bal;
+      btn.disabled = disabled;
+      btn.classList.toggle('active', !disabled && add === upgAddedStars);
+    });
+  }
+
+  const ready = !upgSpinning && !!src && !!tgt && upgAddedStars <= bal;
+  if (upgPlayBtn) {
+    upgPlayBtn.disabled = !ready;
+    upgPlayBtn.textContent = `Улучшить${upgAddedStars > 0 ? ` (+${upgAddedStars} ⭐)` : ''}`;
+  }
+
+  upgRenderMyGifts();
+  upgRenderTargets();
+}
+
+function upgSpin(res) {
+  return new Promise(resolve => {
+    const wrap = upgPointerWrap;
+    const arc = upgWheelArcFill;
+    const startDeg = upgPointerDeg;
+    const endDeg = startDeg + 4 * 360 + (Number(res.rollDeg) || 0);
+    const dur = casesFast ? 1100 : 2800;
+    const t0 = performance.now();
+    let raf = 0;
+    function frame(ts) {
+      const k = Math.min(1, (ts - t0) / dur);
+      const deg = startDeg + (endDeg - startDeg) * k;
+      wrap.style.transform = `translateX(-50%) rotate(${deg}deg)`;
+      if (arc) arc.style.strokeDashoffset = 314.16 * (1 - ((deg % 360) / 360));
+      if (k < 1) raf = requestAnimationFrame(frame);
+      else {
+        cancelAnimationFrame(raf);
+        upgPointerDeg = deg;
+        if (arc) arc.style.strokeDashoffset = 314.16 * (1 - (Number(res.winDeg) || 0) / 360);
+        resolve();
+      }
+    }
+    raf = requestAnimationFrame(frame);
+  });
+}
+
+async function upgPlay() {
+  if (upgSpinning || casesSpinning) return;
+  const src = casesInventory.find(i => i.id === upgSourceId);
+  const tgt = GIFT_BY_ID[upgTargetGiftId];
+  if (!src || !tgt) return;
+  if (upgAddedStars > balance) { openCashierTab('deposit'); return; }
+  upgSpinning = true;
+  upgSyncUI();
+  try {
+    const res = await api('/api/upgrade/play', { itemId: upgSourceId, targetGiftId: upgTargetGiftId, addedStars: upgAddedStars });
+    await upgSpin(res);
+    applyServerBalance(res.balance, true);
+    casesInventory = res.casesInventory || casesInventory;
+    casesSyncInvCount();
+    casesRenderInventory();
+    if (res.userWagered !== undefined) { userWagered = Number(res.userWagered); updateWithdrawWagerBox(); }
+    if (res.dailyWagered !== undefined) { dailyWagered = Number(res.dailyWagered); updateDailyQuestUI(); }
+    handleLiveWinsPayload(res);
+    handlePlinkoInsurance(res);
+    const won = res.ok && res.newItem;
+    if (won) {
+      upgSourceId = res.newItem.id;
+      upgAddedStars = 0;
+      casesAddDrop(res.newItem.giftId, res.newItem.value);
+      sfxWin(); hapticNotify('success');
+      SGFx.burstAt(upgTargetSlot);
+      showAppToast(`Подарок улучшен: ${res.newItem.name} ${res.newItem.value} ⭐`);
+    } else {
+      upgAddedStars = 0;
+      sfxLoss(); hapticNotify('error');
+      SGFx.shake(document.querySelector('.upg-stage'));
+      showAppToast(res.error || 'Улучшение не удалось');
+    }
+  } catch (e) {
+    upgAddedStars = 0;
+    showAppToast('Ошибка сети');
+  } finally {
+    upgSpinning = false;
+    upgSyncUI();
+  }
+}
+
+let upgWired = false;
+function upgWire() {
+  if (upgWired) return;
+  upgWired = true;
+  upgPlayBtn?.addEventListener('click', () => { if (upgSpinning) return; upgPlay(); });
+  upgAddedRange?.addEventListener('input', () => {
+    if (upgSpinning) return;
+    upgAddedStars = Math.floor(Number(upgAddedRange.value) || 0);
+    upgSyncUI();
+  });
+  upgAddedChips?.addEventListener('click', e => {
+    if (upgSpinning) return;
+    const btn = e.target.closest('.upg-added-chip');
+    if (!btn || btn.disabled) return;
+    upgAddedStars = btn.dataset.upgAdd === 'max' ? upgMaxAdd : (Number(btn.dataset.upgAdd) || 0);
+    upgSyncUI();
+  });
+  upgMyGiftsGrid?.addEventListener('click', e => {
+    if (upgSpinning) return;
+    const card = e.target.closest('.upg-pick-card[data-id]');
+    if (!card) return;
+    upgSourceId = card.dataset.id;
+    upgAddedStars = 0;
+    upgSyncUI();
+  });
+  upgTargetsGrid?.addEventListener('click', e => {
+    if (upgSpinning) return;
+    const card = e.target.closest('.upg-pick-card[data-id]');
+    if (!card) return;
+    upgTargetGiftId = card.dataset.id;
+    upgSyncUI();
+  });
+  upgTargetFilters?.addEventListener('click', e => {
+    if (upgSpinning) return;
+    const btn = e.target.closest('.upg-filter[data-upg-f]');
+    if (!btn) return;
+    upgTargetFilters.querySelectorAll('.upg-filter').forEach(b => b.classList.toggle('active', b === btn));
+    upgFilter = btn.dataset.upgF;
+    upgSyncUI();
+  });
+}
+
+upgWire();
+
 
 renderRoad(); updateActionButtons(); syncQuickBetHighlight(); updateDailyQuestUI(); updateLobbyUI(); showView('lobby'); renderRocketHistory(); syncRocketBetUI(); renderRocketParticipants(); authUser();
 buildBannerSlides();
@@ -18053,12 +18586,17 @@ function rpTrack(path, payload, data) {
         rpPush({ t: Date.now(), k: 's', g: 'cases', b: price });
         const win = Number(data.item && data.item.value) || 0;
         if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'cases', b: price, w: win });
+    } else if (path === '/api/upgrade/play' && data.ok) {
+        const stake = Number(payload && payload.addedStars) || 0;
+        rpPush({ t: Date.now(), k: 's', g: 'upgrade', b: stake });
+        const win = Number(data.newItem && data.newItem.value) || 0;
+        if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'upgrade', b: stake, w: win });
     } else {
         return;
     }
     rpRenderStats();
 }
-const RP_GAME_NAMES = { chicken: 'Дорога', rocket: 'Ракетка', sport: 'Спорт', plinko: 'Plinko', mines: 'Сапёр', cashboost: 'Cash Boost', coinflip: 'Орёл/Решка', cases: 'Кейсы' };
+const RP_GAME_NAMES = { chicken: 'Дорога', rocket: 'Ракетка', sport: 'Спорт', plinko: 'Plinko', mines: 'Сапёр', cashboost: 'Cash Boost', coinflip: 'Орёл/Решка', upgrade: 'Апгрейд', cases: 'Кейсы' };
 function rpStar(px) { return `<img src="goldstar.webp" alt="⭐" style="width:${px}px;height:${px}px;object-fit:contain;">`; }
 function rpRenderStats() {
     const cut = Date.now() - RP_DAYS * 86400000;
