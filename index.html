@@ -8587,13 +8587,14 @@ div.adm-user-row:active { transform: none; }
                 <div class="cases-win-card" id="casesWinCard">
                     <button type="button" class="cases-win-close" id="casesWinClose" aria-label="Закрыть">×</button>
                     <div class="cases-win-fx" id="casesWinFx" aria-hidden="true"></div>
-                    <div class="cases-win-kicker">🎉 Поздравляем!</div>
+                    <div class="cases-win-kicker" id="casesWinKicker">🎉 Поздравляем!</div>
                     <div class="cases-win-img" id="casesWinImg" style="background-image:none" aria-hidden="true"></div>
                     <div class="cases-win-name" id="casesWinName">Подарок</div>
                     <div class="cases-win-value" id="casesWinValue">0 ⭐</div>
                     <div class="cases-win-actions">
                         <button class="cases-win-btn sell" id="casesWinSell" type="button">Продать за <span id="casesWinSellPrice">0</span> ⭐</button>
                         <button class="cases-win-btn keep" id="casesWinKeep" type="button">В инвентарь</button>
+                        <button class="cases-win-btn take" id="casesWinTake" type="button" style="display:none">Забрать</button>
                     </div>
                 </div>
             </div>
@@ -17241,7 +17242,11 @@ const CASE_GIFTS = [
   { id: 'gift_signet', name: 'Печать', img: 'gift_signet.webp', value: 500 },
   { id: 'gift_crystal', name: 'Кристалл', img: 'gift_crystal.webp', value: 800 },
   { id: 'gift_cap', name: 'Кепка', img: 'gift_cap.webp', value: 1500 },
-  { id: 'gift_pepe', name: 'Pepe', img: 'gift_pepe.webp', value: 3000 }
+  { id: 'gift_pepe', name: 'Pepe', img: 'gift_pepe.webp', value: 3000 },
+  { id: 'stars_5', name: '5 звёзд', img: 'goldstar.webp', value: 5, type: 'stars' },
+  { id: 'stars_10', name: '10 звёзд', img: 'goldstar.webp', value: 10, type: 'stars' },
+  { id: 'stars_20', name: '20 звёзд', img: 'goldstar.webp', value: 20, type: 'stars' },
+  { id: 'stars_35', name: '35 звёзд', img: 'goldstar.webp', value: 35, type: 'stars' }
 ];
 const GIFT_BY_ID = Object.fromEntries(CASE_GIFTS.map(g => [g.id, g]));
 
@@ -17262,8 +17267,8 @@ const CASE_LIVE_AVA = [
   'linear-gradient(135deg,#34D399,#0EA5E9)'
 ];
 const CASE_SLOTS = {
-  case_1: ['gift_bear', 'gift_heart', 'gift_rose', 'gift_box', 'gift_cake', 'gift_bouquet', 'gift_diamond', 'gift_lolpop', 'gift_signet'],
-  case_2: ['gift_rose', 'gift_box', 'gift_cake', 'gift_rocket', 'gift_bouquet', 'gift_ring', 'gift_trophy', 'gift_lolpop', 'gift_calendar', 'gift_signet', 'gift_crystal'],
+  case_1: ['stars_5', 'stars_10', 'gift_bear', 'gift_heart', 'gift_rose', 'gift_box', 'gift_cake', 'gift_bouquet', 'gift_diamond', 'gift_lolpop', 'gift_signet'],
+  case_2: ['stars_20', 'stars_35', 'gift_rose', 'gift_box', 'gift_cake', 'gift_rocket', 'gift_bouquet', 'gift_ring', 'gift_trophy', 'gift_lolpop', 'gift_calendar', 'gift_signet', 'gift_crystal'],
   case_3: ['gift_cake', 'gift_rocket', 'gift_diamond', 'gift_champagne', 'gift_ring', 'gift_lolpop', 'gift_calendar', 'gift_signet', 'gift_crystal', 'gift_cap'],
   case_4: ['gift_trophy', 'gift_champagne', 'gift_lolpop', 'gift_calendar', 'gift_signet', 'gift_crystal', 'gift_cap', 'gift_pepe'],
   case_5: ['gift_diamond', 'gift_lolpop', 'gift_calendar', 'gift_signet', 'gift_crystal', 'gift_cap', 'gift_pepe']
@@ -17318,6 +17323,8 @@ const casesWinSell = document.getElementById('casesWinSell');
 const casesWinSellPrice = document.getElementById('casesWinSellPrice');
 const casesWinKeep = document.getElementById('casesWinKeep');
 const casesWinClose = document.getElementById('casesWinClose');
+const casesWinTake = document.getElementById('casesWinTake');
+const casesWinKicker = document.getElementById('casesWinKicker');
 const casesLiveTape = document.getElementById('casesLiveTape');
 const casesFastBtn = document.getElementById('casesFastBtn');
 const casesSoundBtn = document.getElementById('casesSoundBtn');
@@ -17682,6 +17689,7 @@ function casesWireOnce() {
     showAppToast('🛡️ Честная игра: подарок определяется на сервере случайно, по весам кейса');
   });
   casesWinClose?.addEventListener('click', casesCloseWinPopup);
+  casesWinTake?.addEventListener('click', casesCloseWinPopup);
   casesWinKeep?.addEventListener('click', () => {
     showAppToast('🎁 Подарок добавлен в инвентарь');
     casesCloseWinPopup();
@@ -17722,6 +17730,10 @@ function casesCloseWinPopup() {
   casesWinPopup.setAttribute('aria-hidden', 'true');
   casesWinPopup.style.display = 'none';
   if (casesWinSell) casesWinSell.disabled = false;
+  casesWinSell.style.display = 'block';
+  casesWinKeep.style.display = 'block';
+  casesWinTake.style.display = 'none';
+  casesWinKicker.textContent = '🎉 Поздравляем!';
   casesPendingItem = null;
   casesSpinning = false;
   if (casesOpenBtn) casesOpenBtn.disabled = false;
@@ -17749,6 +17761,7 @@ function casesWinFx() {
 }
 
 function casesOpenWinPopup(item) {
+  const isStars = item.type === 'stars';
   const g = GIFT_BY_ID[item.giftId] || { name: item.name || 'Подарок', value: item.value || 0, img: item.img || '' };
   const r = casesRarity(item.value ?? g.value);
   if (casesWinCard) casesWinCard.style.setProperty('--win-rgb', r.rgb);
@@ -17756,6 +17769,17 @@ function casesOpenWinPopup(item) {
   casesWinName.textContent = g.name;
   casesWinValue.textContent = `${Number(item.value || 0)} ⭐`;
   casesWinSellPrice.textContent = Number(item.value || 0);
+  if (isStars) {
+    casesWinKicker.textContent = 'Зачислено на баланс!';
+    casesWinSell.style.display = 'none';
+    casesWinKeep.style.display = 'none';
+    casesWinTake.style.display = 'block';
+  } else {
+    casesWinKicker.textContent = '🎉 Поздравляем!';
+    casesWinSell.style.display = 'block';
+    casesWinKeep.style.display = 'block';
+    casesWinTake.style.display = 'none';
+  }
   casesWinSell.disabled = false;
   casesWinPopup.setAttribute('aria-hidden', 'false');
   casesWinPopup.style.display = 'flex';
