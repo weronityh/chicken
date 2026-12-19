@@ -5352,7 +5352,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         }
     </style>
     <style>
-/* ================= КЕЙСЫ / ПОДАРКИ ТЕЛЕГРАМ ================= */
+/* ================= КЕЙСЫ / ПОДАРКИ ТЕЛЕГРАМ — SermatPlay emerald ================= */
 #chickenScreen #chickenApp[data-view="cases"] > .header {
     --glass-a: rgba(6, 46, 30, 0.64);
     --glass-b: rgba(2, 12, 9, 0.6);
@@ -5360,130 +5360,442 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     --glass-glow: rgba(16, 242, 150, 0.24);
 }
 
-.cases-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding-bottom: 90px; scrollbar-width: none; }
+/* ---------- Лобби: карточка кейсов (справа от Ракетки) ---------- */
+#lobbyView .lobby-game-cases {
+    background:
+        radial-gradient(ellipse 88% 60% at 50% 40%, rgba(0, 230, 138, 0.30) 0%, rgba(0, 230, 138, 0.10) 42%, transparent 72%),
+        radial-gradient(ellipse 55% 38% at 14% 8%, rgba(16, 242, 150, 0.16) 0%, transparent 66%),
+        linear-gradient(165deg, #0F2019 0%, #0B1611 46%, #070C0A 100%);
+    border-color: rgba(0, 230, 138, 0.24);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 28px rgba(0, 230, 138, 0.10);
+}
+#lobbyView .lobby-game-cases::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; z-index: 2; pointer-events: none;
+    background: linear-gradient(180deg, transparent 0%, rgba(5, 11, 8, 0.78) 58%, #070C0A 100%);
+}
+#lobbyView .lobby-game-cases .lobby-game-badge {
+    background: linear-gradient(180deg, #10F296 0%, #00C97A 100%);
+    color: #031A10; border-color: rgba(255, 255, 255, 0.35);
+    box-shadow: 0 4px 14px rgba(0, 230, 138, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    z-index: 5;
+}
+#lobbyView .lobby-cases-stage {
+    position: absolute; z-index: 1; left: 0; right: 0; top: 0; bottom: 50px;
+    display: flex; align-items: center; justify-content: center; pointer-events: none;
+}
+#lobbyView .lobby-cases-stage::before {
+    content: ''; position: absolute; left: 50%; top: 50%; width: 74%; aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 230, 138, 0.30) 0%, rgba(0, 230, 138, 0.10) 40%, transparent 68%);
+    filter: blur(2px);
+}
+#lobbyView .lobby-cases-main {
+    position: relative; z-index: 3; width: 46%; max-width: 112px; aspect-ratio: 1 / 1; object-fit: contain; display: block;
+    filter: drop-shadow(0 0 16px rgba(0, 230, 138, 0.55)) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+    animation: lobbyCasesBob 4.4s ease-in-out infinite;
+}
+#lobbyView .lobby-cases-float {
+    position: absolute; z-index: 2; width: 27%; max-width: 62px; aspect-ratio: 1 / 1; object-fit: contain; display: block;
+    pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+}
+#lobbyView .lobby-cases-float.f1 { left: 7%; top: 13%; animation: lobbyCasesDriftA 5.2s ease-in-out infinite; }
+#lobbyView .lobby-cases-float.f2 { right: 6%; top: 9%; animation: lobbyCasesDriftB 4.6s ease-in-out infinite; }
+#lobbyView .lobby-cases-float.f3 { left: 9%; bottom: 9%; animation: lobbyCasesDriftC 5.6s ease-in-out infinite; }
+#lobbyView .lobby-cases-float.f4 { right: 7%; bottom: 13%; animation: lobbyCasesDriftB 5s ease-in-out -1.1s infinite; }
+@keyframes lobbyCasesBob { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.03); } }
+@keyframes lobbyCasesDriftA { 0%, 100% { transform: translateY(0) rotate(-12deg); } 50% { transform: translateY(-7px) rotate(-5deg); } }
+@keyframes lobbyCasesDriftB { 0%, 100% { transform: translateY(0) rotate(11deg); } 50% { transform: translateY(-6px) rotate(4deg); } }
+@keyframes lobbyCasesDriftC { 0%, 100% { transform: translateY(0) rotate(10deg); } 50% { transform: translateY(6px) rotate(15deg); } }
+#lobbyView .lobby-game-cases .lobby-game-copy { bottom: 12px; left: 14px; right: 12px; gap: 2px; z-index: 4; }
+#lobbyView .lobby-game-cases .lobby-game-name { font-size: clamp(17px, 4.9vw, 21px); letter-spacing: 0.2px; line-height: 1.05; }
+#lobbyView .lobby-game-cases .lobby-game-sub { font-size: clamp(10.5px, 2.9vw, 12px); font-weight: 800; color: #F59E0B; letter-spacing: 0.1px; }
+
+/* ---------- Экран кейсов ---------- */
+#casesView.sg-view.rocket-view {
+    background:
+        radial-gradient(ellipse 105% 34% at 50% 0%, rgba(0, 230, 138, 0.13) 0%, transparent 66%),
+        radial-gradient(ellipse 70% 30% at 100% 48%, rgba(16, 242, 150, 0.06) 0%, transparent 70%),
+        linear-gradient(180deg, #070C0A 0%, #08120D 48%, #070C0A 100%) !important;
+    padding-top: calc(var(--game-header-clearance, 58px) + 2px) !important;
+    overflow: hidden !important;
+}
+.cases-scroll {
+    flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+    padding-bottom: calc(104px + env(safe-area-inset-bottom));
+    scrollbar-width: none;
+}
 .cases-scroll::-webkit-scrollbar { display: none; }
 
-.cases-live { display: flex; flex-direction: column; gap: 8px; padding: 6px 12px 4px; }
-.cases-live-label { font-size: 10px; font-weight: 900; color: #00E68A; letter-spacing: 0.6px; text-transform: uppercase; padding-left: 2px; }
-.cases-live-tape { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 6px; }
+/* ---------- LIVE-лента дропов ---------- */
+.cases-live { display: flex; align-items: stretch; gap: 8px; padding: 6px 12px 4px; }
+.cases-live-label {
+    flex: none; width: 26px; border-radius: 10px;
+    background: #0E1713; border: 1px solid rgba(0, 230, 138, 0.28);
+    color: #10F296; font-size: 9.5px; font-weight: 900; letter-spacing: 1px;
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    box-shadow: 0 0 16px rgba(0, 230, 138, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    white-space: nowrap;
+}
+.cases-live-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: #00E68A; flex: none;
+    box-shadow: 0 0 8px #00E68A, 0 0 14px rgba(0, 230, 138, 0.8);
+    animation: casesLivePulse 1.4s ease-in-out infinite;
+}
+@keyframes casesLivePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.72); } }
+.cases-live-tape {
+    flex: 1; min-width: 0; display: flex; align-items: stretch; gap: 8px;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch; padding: 1px 2px;
+}
 .cases-live-tape::-webkit-scrollbar { display: none; }
-.cases-live-card { flex: none; width: 134px; height: 44px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); background: #0E1713; display: flex; align-items: center; gap: 8px; padding: 0 10px; position: relative; overflow: hidden; }
-.cases-live-card::before { content: ''; position: absolute; inset: 0; border-radius: 12px; padding: 1px; background: linear-gradient(135deg, #00E68A 0%, #F59E0B 100%); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) border-box; -webkit-mask-composite: destination-out; mask-composite: exclude; pointer-events: none; opacity: 0; }
-.cases-live-img { width: 30px; height: 30px; border-radius: 8px; flex: none; background-size: contain; background-position: center; background-repeat: no-repeat; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 4px 12px rgba(0,0,0,0.45); }
-.cases-live-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
-.cases-live-nick { font-size: 10.5px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
-.cases-live-val { font-size: 11px; font-weight: 900; color: #F59E0B; line-height: 1.1; }
-.cases-live-val .live-star { width: 11px; height: 11px; flex: none; vertical-align: -1px; }
+.cases-live-card {
+    flex: none; width: 148px; height: 50px; border-radius: 14px; position: relative; overflow: hidden;
+    background: #0E1713; border: 1px solid rgba(255, 255, 255, 0.07);
+    display: flex; align-items: center; gap: 8px; padding: 0 9px 0 10px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 6px 14px rgba(0, 0, 0, 0.25);
+    animation: casesLiveIn 0.32s ease both;
+}
+.cases-live-card::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+    background: linear-gradient(180deg, #10F296, #00C97A); opacity: 0.9;
+}
+@keyframes casesLiveIn { from { opacity: 0; transform: translateX(-10px) scale(0.94); } to { opacity: 1; transform: none; } }
+.cases-live-img {
+    width: 34px; height: 34px; flex: none; background-size: contain; background-position: center; background-repeat: no-repeat;
+    border: none; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+}
+.cases-live-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cases-live-user { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.cases-live-ava {
+    width: 17px; height: 17px; border-radius: 50%; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 8.5px; font-weight: 900; color: #031A10; line-height: 1;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.cases-live-nick { font-size: 11px; font-weight: 800; color: #fff; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cases-live-val { font-size: 11.5px; font-weight: 900; color: #F59E0B; line-height: 1.1; display: flex; align-items: center; gap: 2px; }
+.cases-live-val .live-star { width: 11px; height: 11px; flex: none; }
 
-.cases-toolbar { display: flex; flex-direction: column; gap: 10px; padding: 6px 12px 4px; }
-.cases-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+/* ---------- Вкладки-пилюли ---------- */
+.cases-toolbar { display: flex; align-items: center; padding: 8px 12px 2px; }
+.cases-tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
 .cases-tabs::-webkit-scrollbar { display: none; }
-.cases-tab { flex: none; height: 36px; padding: 0 14px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.08); background: #0A100D; color: #8B94A5; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.cases-tab {
+    flex: none; height: 38px; padding: 0 18px; border-radius: 99px;
+    border: 1px solid rgba(255, 255, 255, 0.09); background: #0E1713; color: #9AB3A7;
+    font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
+}
 .cases-tab:active { transform: scale(0.96); }
-.cases-tab.active { background: linear-gradient(180deg, #10F296 0%, #05C476 100%); color: #031A10; border-color: rgba(0, 230, 138, 0.5); box-shadow: 0 0 14px rgba(0, 230, 138, 0.35); }
-.cases-tab .cases-inv-count { font-size: 11px; opacity: 0.85; }
+.cases-tab.active {
+    color: #031A10; border-color: rgba(0, 230, 138, 0.65);
+    background: linear-gradient(180deg, #10F296 0%, #00C97A 100%);
+    box-shadow: 0 6px 18px rgba(0, 230, 138, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.cases-tab .cases-inv-count { font-size: 11.5px; font-weight: 900; opacity: 0.82; }
 
-.cases-list-panel { padding: 0 12px 12px; }
+/* ---------- Сетка кейсов (строго 2 колонки) ---------- */
+.cases-list-panel { padding: 10px 12px 12px; }
 .cases-case-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.cases-case-card { position: relative; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08); background: #0E1713; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; height: 320px; transition: transform .12s, border-color .2s, box-shadow .2s; }
-.cases-case-card:active { transform: scale(0.97); }
-.cases-case-card.selected { border-color: rgba(0, 230, 138, 0.5); box-shadow: 0 0 26px rgba(0, 230, 138, 0.3); }
+.cases-case-card {
+    position: relative; isolation: isolate; width: 100%; min-width: 0;
+    border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.07);
+    background: #0E1713; padding: 0; overflow: hidden; cursor: pointer;
+    display: flex; flex-direction: column; text-align: left; color: #fff; font-family: inherit;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.cases-case-card:active { transform: scale(0.975); }
+@media (hover: hover) {
+    .cases-case-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(var(--case-rgb, 0, 230, 138), 0.5);
+        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45), 0 0 24px rgba(var(--case-rgb, 0, 230, 138), 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+}
+.cases-case-glow {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(ellipse 88% 58% at 50% 0%, rgba(var(--case-rgb, 0, 230, 138), 0.34) 0%, rgba(var(--case-rgb, 0, 230, 138), 0.10) 44%, transparent 72%);
+}
+.cases-case-art { position: relative; z-index: 1; display: block; height: clamp(132px, 38vw, 186px); }
+.cases-case-main {
+    position: absolute; left: 50%; top: 48%; width: 72px; height: 72px; object-fit: contain;
+    transform: translate(-50%, -50%); border: none; background: transparent;
+    filter: drop-shadow(0 0 16px rgba(var(--case-rgb, 0, 230, 138), 0.6)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+}
+.cases-case-corner {
+    position: absolute; width: 34px; height: 34px; object-fit: contain;
+    border: none; background: transparent; box-shadow: none; pointer-events: none;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+    animation: casesCornerFloat 3.8s ease-in-out infinite;
+}
+.cases-case-corner.tl { left: 10%; top: 13%; transform: rotate(-12deg); animation-delay: -0.4s; }
+.cases-case-corner.tr { right: 10%; top: 10%; transform: rotate(11deg); animation-delay: -1.6s; }
+.cases-case-corner.bl { left: 12%; bottom: 9%; transform: rotate(10deg); animation-delay: -2.4s; }
+.cases-case-corner.br { right: 10%; bottom: 12%; transform: rotate(-12deg); animation-delay: -3.1s; }
+@keyframes casesCornerFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+.cases-case-body {
+    position: relative; z-index: 2;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 10px 12px;
+}
+.cases-case-name {
+    flex: 1 1 auto; min-width: 0; font-size: clamp(10.5px, 2.9vw, 13.5px); font-weight: 900; color: #fff;
+    letter-spacing: -0.2px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cases-case-price {
+    flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+    height: 32px; padding: 0 10px; border-radius: 99px; white-space: nowrap;
+    background: linear-gradient(180deg, #10F296 0%, #00C97A 100%); color: #031A10;
+    font-size: clamp(11px, 3vw, 13px); font-weight: 900; letter-spacing: -0.1px;
+    box-shadow: 0 4px 14px rgba(0, 230, 138, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.cases-case-price .case-star { width: 12px; height: 12px; flex: none; }
 
-.cases-case-glow { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at 50% 0%, rgba(0, 230, 138, 0.17) 0%, rgba(16, 185, 129, 0.07) 42%, transparent 66%); }
+/* ---------- Экран открытого кейса ---------- */
+.cases-detail-panel { padding: 10px 12px 14px; display: flex; flex-direction: column; gap: 12px; }
+.cases-detail-head { display: flex; flex-direction: column; gap: 10px; }
+.cases-detail-back {
+    align-self: flex-start; height: 36px; padding: 0 14px 0 11px; border-radius: 99px;
+    border: 1px solid rgba(255, 255, 255, 0.1); background: #0E1713; color: #D6E7DE;
+    font: inherit; font-size: 12.5px; font-weight: 800; display: inline-flex; align-items: center; gap: 5px;
+    cursor: pointer; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transition: transform 0.1s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.cases-detail-back:active { transform: scale(0.96); border-color: rgba(0, 230, 138, 0.45); color: #fff; }
+.cases-detail-hero { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.cases-detail-thumb {
+    width: 54px; height: 54px; flex: none; border-radius: 16px; background-color: #0E1713;
+    background-size: 76% 76%; background-position: center; background-repeat: no-repeat;
+    border: 1px solid rgba(var(--case-rgb, 0, 230, 138), 0.4);
+    box-shadow: 0 0 22px rgba(var(--case-rgb, 0, 230, 138), 0.28), inset 0 0 20px rgba(var(--case-rgb, 0, 230, 138), 0.22);
+}
+.cases-detail-hero-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cases-detail-title { font-size: clamp(22px, 6.2vw, 27px); font-weight: 900; color: #fff; letter-spacing: -0.5px; line-height: 1.08; }
+.cases-detail-sub { font-size: 11px; font-weight: 700; color: #7F9A8D; letter-spacing: 0.2px; }
 
-.cases-case-art { position: relative; z-index: 2; height: 64%; overflow: hidden; }
-        .cases-case-gift { position: absolute; border-radius: 14px; background-size: contain; background-position: center; background-repeat: no-repeat; border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
-        .cases-case-gift.accent { z-index: 4; width: 44%; height: 58%; left: 50%; top: 8%; transform: translate(-50%, 0); filter: drop-shadow(0 14px 40px rgba(0,0,0,0.7)); border: none; background: transparent; box-shadow: none; }
-        .cases-case-gift.corner { z-index: 3; width: 20%; height: 28%; border: none; background: transparent; box-shadow: none; filter: drop-shadow(0 6px 16px rgba(0,230,138,0.25)); }
+/* ---------- Рулетка в стиле CS2 ---------- */
+.cases-wheel-section { position: relative; margin-top: 2px; }
+.cases-wheel-stage { position: relative; padding: 12px 0; }
+.cases-wheel-wrap {
+    position: relative; height: 126px; overflow: hidden; border-radius: 18px;
+    background:
+        radial-gradient(ellipse 62% 130% at 50% 50%, rgba(var(--case-rgb, 0, 230, 138), 0.13) 0%, transparent 70%),
+        #0A100D;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.6), 0 12px 28px rgba(0, 0, 0, 0.3);
+}
+.cases-wheel-wrap::before {
+    content: ''; position: absolute; inset: 0; z-index: 6; pointer-events: none;
+    background: linear-gradient(90deg, #0A100D 0%, rgba(10, 16, 13, 0) 15%, rgba(10, 16, 13, 0) 85%, #0A100D 100%);
+}
+.cases-wheel { height: 100%; display: flex; align-items: center; gap: 14px; position: relative; will-change: transform; }
+.cases-wheel-card {
+    flex: 0 0 92px; width: 92px; height: calc(100% - 16px); box-sizing: border-box;
+    border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.07);
+    background: linear-gradient(180deg, #131E19 0%, #0E1713 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    position: relative; opacity: 0.72; transform: scale(0.92);
+    transition: transform 0.16s ease, opacity 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+.cases-wheel-card-img {
+    width: 42px; height: 42px; flex: none; background-size: contain; background-position: center; background-repeat: no-repeat;
+    border: none; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 8px rgba(var(--rarity-rgb, 0, 230, 138), 0.35));
+}
+.cases-wheel-card-name { font-size: 9px; font-weight: 800; color: #EAF5EF; line-height: 1.1; text-align: center; max-width: 80px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cases-wheel-card-value { font-size: 10.5px; font-weight: 900; color: #F59E0B; line-height: 1; }
+.cases-wheel-card.center {
+    opacity: 1; transform: scale(1.08); border-color: #00E68A; z-index: 3;
+    background: linear-gradient(180deg, rgba(0, 230, 138, 0.16) 0%, #0E1713 78%);
+    box-shadow: 0 0 0 1px rgba(0, 230, 138, 0.45), 0 0 24px rgba(0, 230, 138, 0.42), inset 0 0 18px rgba(0, 230, 138, 0.10);
+}
+.cases-wheel-card.winner {
+    opacity: 1; transform: scale(1.08); border-color: #10F296; z-index: 4;
+    background: linear-gradient(180deg, rgba(16, 242, 150, 0.22) 0%, #0E1713 78%);
+    box-shadow: 0 0 0 1px rgba(16, 242, 150, 0.6), 0 0 30px rgba(0, 230, 138, 0.55), inset 0 0 20px rgba(0, 230, 138, 0.14);
+}
+.cases-wheel-card.winner::after {
+    content: '✦'; position: absolute; top: 5px; right: 6px; color: #F59E0B; font-size: 12px; font-weight: 900;
+    filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.85));
+}
+.cases-wheel-pointer {
+    position: absolute; left: 50%; z-index: 25; width: 0; height: 0; pointer-events: none;
+    filter: drop-shadow(0 0 7px rgba(0, 230, 138, 0.95)) drop-shadow(0 0 16px rgba(0, 230, 138, 0.55));
+}
+.cases-wheel-pointer.top { top: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 12px solid #00E68A; animation: casesArrowTop 1.3s ease-in-out infinite; }
+.cases-wheel-pointer.bottom { bottom: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-bottom: 12px solid #00E68A; animation: casesArrowBottom 1.3s ease-in-out infinite; }
+@keyframes casesArrowTop { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 3px); } }
+@keyframes casesArrowBottom { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -3px); } }
 
-.cases-case-body { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 16px; flex: 1; }
-.cases-case-name { font-size: 18px; font-weight: 900; color: #fff; letter-spacing: 0.2px; }
-.cases-case-price-btn { height: 46px; border-radius: 14px; border: none; background: linear-gradient(180deg, #10F296 0%, #05C476 100%); color: #031A10; font-size: 17px; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 8px 22px rgba(0,230,138,0.4), inset 0 1.5px 0 rgba(255,255,255,0.4); }
-.cases-case-price-btn:active { transform: scale(0.96); }
-.cases-case-price-btn .case-star { width: 15px; height: 15px; flex: none; vertical-align: -1px; }
+/* ---------- Кнопка открытия и переключатели ---------- */
+.cases-open-wrap { display: flex; flex-direction: column; gap: 10px; }
+.cases-open-btn {
+    width: 100%; height: 54px; border-radius: 18px; border: none;
+    background: linear-gradient(180deg, #10F296 0%, #00C97A 100%); color: #031A10;
+    font: inherit; font-size: 18px; font-weight: 900; letter-spacing: -0.2px;
+    display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
+    box-shadow: 0 10px 26px rgba(0, 230, 138, 0.35), 0 2px 0 rgba(0, 0, 0, 0.35), inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+    transition: transform 0.1s ease, filter 0.15s ease, opacity 0.15s ease;
+}
+.cases-open-btn:active { transform: scale(0.975); filter: brightness(1.06); }
+.cases-open-btn:disabled { opacity: 0.62; cursor: default; transform: none; filter: none; }
+.cases-controls-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: nowrap; }
+.cases-ctrl-btn {
+    height: 36px; padding: 0 12px; border-radius: 99px;
+    border: 1px solid rgba(255, 255, 255, 0.1); background: #0E1713; color: #B9CBC2;
+    font: inherit; font-size: 11.5px; font-weight: 800; white-space: nowrap; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    transition: transform 0.1s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.cases-ctrl-btn:active { transform: scale(0.95); }
+.cases-ctrl-btn .cases-ctrl-ico { font-size: 12px; line-height: 1; }
+.cases-ctrl-btn.active {
+    background: rgba(0, 230, 138, 0.14); color: #10F296; border-color: rgba(0, 230, 138, 0.45);
+    box-shadow: 0 0 16px rgba(0, 230, 138, 0.22), inset 0 0 10px rgba(0, 230, 138, 0.08);
+}
 
-.cases-detail-panel { padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
-.cases-detail-back { align-self: flex-start; width: 116px; height: 36px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12); background: #0E1713; color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-.cases-detail-back:active { transform: scale(0.96); }
-.cases-detail-title { font-size: 19px; font-weight: 900; color: #fff; letter-spacing: 0.3px; }
-
-.cases-wheel-section { display: flex; flex-direction: column; gap: 8px; }
-.cases-wheel-title { font-size: 10px; font-weight: 800; color: #8B94A5; letter-spacing: 0.6px; text-transform: uppercase; padding-left: 2px; }
-.cases-wheel-wrap { position: relative; height: 118px; overflow: hidden; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); background: #0A100D; }
-.cases-wheel { height: 100%; display: flex; align-items: center; gap: 12px; position: relative; will-change: transform; }
-        .cases-wheel-card { flex: none; width: 92px; height: 100%; border-radius: 12px; border: 1px solid rgba(255,255,255,0.06); background: #0E1713; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; position: relative; opacity: 0.75; transition: transform .2s ease, opacity .2s ease, border-color .2s ease, box-shadow .2s ease; }
-        .cases-wheel-card-img { width: 44px; height: 44px; border-radius: 10px; flex: none; background-size: contain; background-position: center; background-repeat: no-repeat; border: 1px solid rgba(255,255,255,0.08); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.35); }
-        .cases-wheel-card-name { font-size: 9px; font-weight: 800; color: #fff; line-height: 1.12; text-align: center; max-width: 78px; }
-        .cases-wheel-card-value { font-size: 10px; font-weight: 900; color: #F59E0B; }
-        .cases-wheel-card.center,
-        .cases-wheel-card.winner { opacity: 1; transform: scale(1.14); border-color: #00E68A; box-shadow: 0 0 20px rgba(0,230,138,0.6); z-index: 3; }
-        .cases-wheel-card.winner::after { content: '✦'; position: absolute; top: 6px; right: 6px; color: #F59E0B; font-weight: 900; font-size: 14px; filter: drop-shadow(0 0 6px rgba(245,158,11,0.8)); }
-        .cases-wheel-section { position: relative; }
-        .cases-wheel-pointer { position: absolute; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; z-index: 25; filter: drop-shadow(0 2px 10px rgba(0,230,138,0.6)); pointer-events: none; }
-        .cases-wheel-pointer.top { top: -14px; border-top: 24px solid #00E68A; }
-        .cases-wheel-pointer.bottom { bottom: -14px; border-bottom: 24px solid #00E68A; }
-.cases-rarity-stripe { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px; background: #00E68A; box-shadow: 0 0 12px currentColor; pointer-events: none; z-index: 15; transition: background .2s ease, box-shadow .2s ease; }
-
-.cases-open-wrap { display: flex; flex-direction: column; gap: 8px; }
-.cases-controls-row { display: flex; gap: 8px; justify-content: center; }
-.cases-ctrl-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.12); background: #0E1713; color: #fff; font-size: 18px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: transform .1s ease; }
-.cases-ctrl-btn:active { transform: scale(0.92); }
-.cases-ctrl-btn.active { background: #00E68A; color: #031A10; border-color: rgba(0,230,138,0.5); box-shadow: 0 0 14px rgba(0,230,138,0.35); }
-.cases-fast { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 800; color: #8B94A5; }
-.cases-open-btn { width: 100%; height: 52px; border-radius: 16px; border: none; background: linear-gradient(180deg, #10F296 0%, #05C476 100%); color: #031A10; font-size: 17px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 8px 22px rgba(0, 230, 138, 0.35), inset 0 1.5px 0 rgba(255,255,255,0.4); transition: transform .1s, opacity .15s; }
-.cases-open-btn:active { transform: scale(0.96); }
-.cases-open-btn:disabled { opacity: 0.6; cursor: default; }
-
-.cases-content-card { border-radius: 16px; border: 1px solid rgba(255,255,255,0.08); background: #0E1713; padding: 10px 12px 12px; }
-.cases-content-title { font-size: 14px; font-weight: 900; color: #fff; margin-bottom: 8px; padding-left: 2px; }
+/* ---------- Что может выпасть / Ещё кейсы ---------- */
+.cases-content-card { padding: 2px 0 0; }
+.cases-content-title { font-size: clamp(17px, 4.8vw, 20px); font-weight: 900; color: #fff; letter-spacing: -0.3px; margin-bottom: 9px; padding-left: 1px; }
 .cases-content-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.cases-content-item { border-radius: 12px; border: 1px solid rgba(255,255,255,0.06); background: #0A100D; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 6px; position: relative; overflow: hidden; }
-.cases-content-item::before { content: ''; position: absolute; inset: 0; border-radius: 12px; pointer-events: none; background: radial-gradient(circle at 50% 50%, var(--glow, rgba(0,230,138,0.15)) 0%, transparent 60%); opacity: 0.7; }
-.cases-content-img { width: 56px; height: 56px; border-radius: 10px; flex: none; background-size: contain; background-position: center; background-repeat: no-repeat; border: none; box-shadow: none; position: relative; z-index: 1; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.6)); }
-.cases-content-name { font-size: 11px; font-weight: 800; color: #fff; line-height: 1.15; text-align: center; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cases-content-value { font-size: 10.5px; font-weight: 900; color: #F59E0B; }
+.cases-content-item {
+    position: relative; overflow: hidden; border-radius: 16px; min-width: 0;
+    border: 1px solid rgba(var(--rarity-rgb, 139, 148, 165), 0.34);
+    background: linear-gradient(180deg, rgba(var(--rarity-rgb, 139, 148, 165), 0.30) 0%, rgba(var(--rarity-rgb, 139, 148, 165), 0.10) 46%, #0E1713 82%);
+    display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 6px 9px;
+}
+.cases-content-item::before {
+    content: ''; position: absolute; left: 50%; top: 38px; width: 112px; height: 112px; transform: translate(-50%, -50%);
+    border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(var(--rarity-rgb, 139, 148, 165), 0.42) 0%, transparent 68%);
+}
+.cases-content-img {
+    position: relative; z-index: 1; width: 62px; height: 62px; flex: none;
+    background-size: contain; background-position: center; background-repeat: no-repeat; border: none;
+    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 10px rgba(var(--rarity-rgb, 139, 148, 165), 0.45));
+}
+.cases-content-name {
+    position: relative; z-index: 1; font-size: 11px; font-weight: 800; color: #fff; line-height: 1.2;
+    text-align: center; max-width: 100%; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere;
+}
+.cases-content-value { position: relative; z-index: 1; font-size: 11px; font-weight: 900; color: #F59E0B; line-height: 1.1; }
+.cases-more { display: flex; flex-direction: column; }
 
-.cases-panel { display: flex; flex-direction: column; gap: 10px; }
-.cases-inv-title { font-size: 13px; font-weight: 900; color: #fff; padding: 0 12px 4px; }
-.cases-inv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 6px 12px 12px; }
-.cases-inv-card { border-radius: 14px; border: 1px solid rgba(255,255,255,0.08); background: #0E1713; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; position: relative; }
-.cases-inv-img { width: 64px; height: 64px; border-radius: 12px; flex: none; background-size: contain; background-position: center; background-repeat: no-repeat; border: 1px solid rgba(255,255,255,0.08); }
-.cases-inv-info { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.cases-inv-name { font-size: 11px; font-weight: 800; color: #fff; text-align: center; line-height: 1.2; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cases-inv-value { font-size: 11px; font-weight: 900; color: #F59E0B; }
-.cases-inv-actions { display: flex; gap: 6px; margin-top: 5px; }
-.cases-inv-btn { flex: 1; height: 32px; border-radius: 10px; border: none; font-size: 11.5px; font-weight: 800; cursor: pointer; transition: transform .1s; }
+/* ---------- Инвентарь ---------- */
+.cases-panel { padding: 4px 0 4px; }
+.cases-inv-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 4px 12px 8px; }
+.cases-inv-title { font-size: clamp(16px, 4.6vw, 19px); font-weight: 900; color: #fff; letter-spacing: -0.2px; }
+.cases-inv-hint { font-size: 11px; font-weight: 800; color: #7F9A8D; }
+.cases-inv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 12px 12px; }
+.cases-inv-card {
+    position: relative; overflow: hidden; min-width: 0;
+    border-radius: 16px; border: 1px solid rgba(var(--rarity-rgb, 139, 148, 165), 0.28);
+    background:
+        radial-gradient(ellipse 84% 46% at 50% 0%, rgba(var(--rarity-rgb, 139, 148, 165), 0.24) 0%, transparent 72%),
+        #0E1713;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 6px 8px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 18px rgba(0, 0, 0, 0.28);
+}
+.cases-inv-img {
+    width: 58px; height: 58px; flex: none; background-size: contain; background-position: center; background-repeat: no-repeat;
+    border: none; filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 8px rgba(var(--rarity-rgb, 139, 148, 165), 0.4));
+}
+.cases-inv-name { font-size: 11px; font-weight: 800; color: #fff; text-align: center; line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; justify-content: center; overflow-wrap: anywhere; }
+.cases-inv-value { font-size: 11.5px; font-weight: 900; color: #F59E0B; line-height: 1.1; }
+.cases-inv-actions { width: 100%; display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
+.cases-inv-btn {
+    width: 100%; height: 30px; border-radius: 10px; border: none; font: inherit; font-size: 11px; font-weight: 900;
+    cursor: pointer; transition: transform 0.1s ease, filter 0.15s ease, opacity 0.15s ease;
+}
 .cases-inv-btn:active { transform: scale(0.96); }
-.cases-inv-btn.sell { background: linear-gradient(180deg, #F59E0B 0%, #d97706 100%); color: #1a1200; }
-.cases-inv-btn.wd { background: #121A17; border: 1px solid rgba(255,255,255,0.1); color: #8B94A5; }
-.cases-inv-empty { grid-column: 1/-1; text-align: center; padding: 26px 12px; color: #8B94A5; font-size: 13px; font-weight: 800; border-radius: 16px; background: #0A100D; border: 1px dashed rgba(255,255,255,0.08); }
+.cases-inv-btn:disabled { opacity: 0.55; cursor: default; }
+.cases-inv-btn.sell { background: linear-gradient(180deg, #10F296 0%, #00C97A 100%); color: #031A10; box-shadow: 0 4px 12px rgba(0, 230, 138, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.cases-inv-btn.wd { background: #101B16; border: 1px solid rgba(0, 230, 138, 0.26); color: #9FE8C4; }
+.cases-inv-empty {
+    grid-column: 1 / -1; text-align: center; padding: 28px 14px; color: #8B94A5; font-size: 13px; font-weight: 800;
+    border-radius: 16px; background: #0E1713; border: 1px dashed rgba(255, 255, 255, 0.1);
+}
 
-.cases-win-popup { position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center; background: rgba(3,6,5,0.8); padding: 24px; overscroll-behavior: contain; }
+/* ---------- Окно выигрыша ---------- */
+.cases-win-popup {
+    position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center;
+    padding: 24px; background: rgba(2, 7, 4, 0.84);
+    -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); overscroll-behavior: contain;
+}
 .cases-win-popup[aria-hidden="false"] { display: flex; }
-.cases-win-close { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; border: none; background: rgba(255,255,255,0.08); color: #8B94A5; font-size: 22px; line-height: 1; cursor: pointer; z-index: 3; display: flex; align-items: center; justify-content: center; }
-.cases-win-close:active { background: rgba(255,255,255,0.16); color: #fff; }
-.cases-win-card { width: 100%; max-width: 310px; border-radius: 22px; background: #0E1713; border: 1px solid rgba(255,255,255,0.1); padding: 20px 16px 22px; text-align: center; position: relative; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.85); animation: casesWinPop .34s cubic-bezier(.2,1.2,.4,1) both; }
-.cases-win-fx { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-@keyframes casesWinPop { from { opacity: 0; transform: translate3d(0,22px,0) scale(0.94); } to { opacity: 1; transform: none; } }
-.cases-win-img { width: 92px; height: 92px; border-radius: 16px; background-size: contain; background-position: center; background-repeat: no-repeat; margin: 0 auto 12px; border: 1px solid rgba(255,255,255,0.12); position: relative; z-index: 2; box-shadow: 0 0 0 5px rgba(0,0,0,0.35); }
-.cases-win-name { font-size: 17px; font-weight: 900; color: #fff; margin: 0 0 3px; position: relative; z-index: 2; }
-.cases-win-value { font-size: 24px; font-weight: 900; color: #F59E0B; margin-bottom: 16px; position: relative; z-index: 2; }
-.cases-win-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; position: relative; z-index: 2; }
-.cases-win-btn { height: 44px; border-radius: 12px; border: none; font-size: 14px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: transform .1s; }
+.cases-win-card {
+    --win-rgb: 0, 230, 138;
+    position: relative; width: 100%; max-width: 320px; border-radius: 26px; padding: 26px 18px 20px;
+    text-align: center; overflow: hidden;
+    background:
+        radial-gradient(ellipse 90% 52% at 50% 0%, rgba(var(--win-rgb), 0.26) 0%, transparent 68%),
+        linear-gradient(180deg, #101B16 0%, #0A110E 100%);
+    border: 1px solid rgba(var(--win-rgb), 0.34);
+    box-shadow: 0 26px 70px rgba(0, 0, 0, 0.85), 0 0 54px rgba(var(--win-rgb), 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    animation: casesWinPop 0.38s cubic-bezier(0.2, 1.25, 0.4, 1) both;
+}
+.cases-win-card::before {
+    content: ''; position: absolute; left: 50%; top: 26px; width: 250px; height: 250px; transform: translateX(-50%);
+    border-radius: 50%; pointer-events: none; z-index: 0;
+    background: radial-gradient(circle, rgba(var(--win-rgb), 0.34) 0%, rgba(var(--win-rgb), 0.08) 42%, transparent 70%);
+}
+@keyframes casesWinPop { from { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.9); } to { opacity: 1; transform: none; } }
+.cases-win-close {
+    position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; border: none;
+    background: rgba(255, 255, 255, 0.07); color: #9AB3A7; font: inherit; font-size: 21px; line-height: 1; cursor: pointer;
+    z-index: 5; display: flex; align-items: center; justify-content: center;
+}
+.cases-win-close:active { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.cases-win-fx {
+    position: absolute; inset: -40%; z-index: 0; pointer-events: none; opacity: 0.55;
+    background: repeating-conic-gradient(from 0deg at 50% 47%, rgba(var(--win-rgb), 0.13) 0deg 9deg, transparent 9deg 24deg);
+    animation: casesWinRays 16s linear infinite;
+}
+@keyframes casesWinRays { to { transform: rotate(360deg); } }
+.cases-win-kicker {
+    position: relative; z-index: 2; font-size: 11px; font-weight: 900; letter-spacing: 1.1px; text-transform: uppercase;
+    color: #10F296; margin-bottom: 8px;
+}
+.cases-win-img {
+    position: relative; z-index: 2; width: 122px; height: 122px; margin: 0 auto 8px;
+    background-size: contain; background-position: center; background-repeat: no-repeat;
+    animation: casesWinFloat 2.8s ease-in-out infinite;
+}
+@keyframes casesWinFloat { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.03); } }
+.cases-win-name { position: relative; z-index: 2; font-size: 19px; font-weight: 900; color: #fff; margin: 0 0 2px; letter-spacing: -0.2px; }
+.cases-win-value { position: relative; z-index: 2; font-size: 27px; font-weight: 900; color: #F59E0B; margin-bottom: 16px; line-height: 1.15; text-shadow: 0 0 18px rgba(245, 158, 11, 0.35); }
+.cases-win-actions { position: relative; z-index: 2; display: grid; grid-template-columns: 1.06fr 1fr; gap: 8px; }
+.cases-win-btn {
+    height: 48px; border-radius: 14px; border: none; font: inherit; font-size: clamp(12px, 3.4vw, 13.5px); font-weight: 900;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap;
+    transition: transform 0.1s ease, filter 0.15s ease, opacity 0.15s ease;
+}
 .cases-win-btn:active { transform: scale(0.96); }
-.cases-win-btn.sell { background: linear-gradient(180deg, #F59E0B 0%, #d97706 100%); color: #1a1200; box-shadow: 0 4px 14px rgba(245,158,11,0.4), inset 0 1px 0 rgba(255,255,255,0.35); }
-.cases-win-btn.keep { background: #121A17; border: 1px solid rgba(255,255,255,0.1); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.08); }
+.cases-win-btn:disabled { opacity: 0.6; cursor: default; }
+.cases-win-btn.sell {
+    background: linear-gradient(180deg, #FBBF24 0%, #F59E0B 58%, #D97706 100%); color: #241500;
+    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35), inset 0 1.5px 0 rgba(255, 255, 255, 0.4);
+}
+.cases-win-btn.keep {
+    background: linear-gradient(180deg, #123426 0%, #0C2319 100%); color: #10F296;
+    border: 1px solid rgba(0, 230, 138, 0.4);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 18px rgba(0, 230, 138, 0.12);
+}
 
-@media (max-width: 380px) {
-    .cases-case-card { height: 280px; }
-    .cases-case-gift.accent { width: 48%; height: 56%; }
-    .cases-case-gift.corner { width: 18%; height: 26%; }
-    .cases-content-grid { grid-template-columns: repeat(3, 1fr); }
-    .cases-wheel-card { width: 84px; }
-    .cases-live-card { width: 124px; height: 42px; }
-    .cases-case-body { padding: 10px 12px 14px; }
+@media (max-width: 360px) {
+    .cases-ctrl-btn { padding: 0 9px; font-size: 10.5px; gap: 4px; }
+    .cases-live-card { width: 140px; }
+    .cases-content-name { font-size: 10.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lobby-cases-main, .lobby-cases-float, .cases-case-corner, .cases-wheel-pointer.top, .cases-wheel-pointer.bottom,
+    .cases-win-fx, .cases-win-img, .cases-live-dot, .cases-live-card { animation: none !important; }
 }
 </style>
+    <style id="crFieldFarmStyles"></style>
     <style id="crFieldFarmStyles">
 /* =====================================================================
    CHICKEN ROAD — поле «зелёная ферма» (только оформление, без механики)
@@ -7587,6 +7899,20 @@ div.adm-user-row:active { transform: none; }
                         <span class="lobby-game-art-inner"><img src="Raketkaglavnayaokey.webp" alt="Rocket" fetchpriority="high"></span>
                     </span>
                 </button>
+                <button class="lobby-game-card lobby-game-cases" id="lobbyGameCases" type="button">
+                    <span class="lobby-game-badge new">NEW</span>
+                    <span class="lobby-cases-stage" aria-hidden="true">
+                        <img class="lobby-cases-float f1" src="gift_rose.webp" alt="" draggable="false">
+                        <img class="lobby-cases-float f2" src="gift_diamond.webp" alt="" draggable="false">
+                        <img class="lobby-cases-float f3" src="gift_cap.webp" alt="" draggable="false">
+                        <img class="lobby-cases-float f4" src="gift_crystal.webp" alt="" draggable="false">
+                        <img class="lobby-cases-main" src="gift_pepe.webp" alt="Кейсы" draggable="false">
+                    </span>
+                    <span class="lobby-game-copy">
+                        <span class="lobby-game-name">КЕЙСЫ</span>
+                        <span class="lobby-game-sub">Подарки Telegram</span>
+                    </span>
+                </button>
                 <button class="lobby-game-card lobby-game-sport" id="lobbyGameSport" type="button">
                     <img src="sport.webp" alt="Ставки на спорт" fetchpriority="high">
                 </button>
@@ -7613,16 +7939,6 @@ div.adm-user-row:active { transform: none; }
                             <span class="lobby-game-fallback coinflip">COINFLIP<small>Орёл или Решка</small></span>
                             <img src="coinflip_card (2).webp" alt="Coinflip" loading="lazy" onerror="this.style.display='none'">
                         </span>
-                    </span>
-                </button>
-                <button class="lobby-game-card lobby-game-cases" id="lobbyGameCases" type="button">
-                    <span class="lobby-game-badge new">NEW</span>
-                    <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner cases-art"><span class="cases-emoji">🎁</span></span>
-                    </span>
-                    <span class="lobby-game-copy">
-                        <div class="lobby-game-name">КЕЙСЫ / Подарки Telegram</div>
-                        <div class="lobby-game-sub">Открывай кейсы и забирай подарки</div>
                     </span>
                 </button>
             </div>
@@ -8189,79 +8505,100 @@ div.adm-user-row:active { transform: none; }
 
         <!-- ==================== КЕЙСЫ / ПОДАРКИ ТЕЛЕГРАМ ==================== -->
         <section id="casesView" class="rocket-view sg-view" style="display:none;" aria-label="Кейсы и подарки Telegram">
-            <div class="rocket-toolbar">
-                <div class="rocket-toolbar-left">
-                    <button class="rocket-sound-btn cases-sound-btn sg-sound-btn" type="button" aria-label="Звук">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                    </button>
-                </div>
-                <div class="rocket-toolbar-right">
-                    <button class="rocket-icon-btn cases-rules-btn" type="button" aria-label="Правилы">?</button>
-                </div>
-            </div>
-
-            <div class="cases-scroll">
+            <div class="cases-scroll" id="casesScroll">
+                <!-- LIVE-лента дропов -->
                 <div class="cases-live">
-                    <div class="cases-live-label">• LIVE</div>
+                    <div class="cases-live-label" aria-hidden="true"><i class="cases-live-dot"></i>LIVE</div>
                     <div class="cases-live-tape" id="casesLiveTape"></div>
                 </div>
 
+                <!-- Вкладки-пилюли -->
                 <div class="cases-toolbar">
-                    <div class="cases-tabs">
-                        <button class="cases-tab active" data-tab="cases">Все кейсы</button>
-                        <button class="cases-tab" data-tab="inventory">Инвентарь <span class="cases-inv-count">(0)</span></button>
+                    <div class="cases-tabs" role="tablist">
+                        <button class="cases-tab active" type="button" role="tab" data-tab="cases" aria-selected="true">Все кейсы</button>
+                        <button class="cases-tab" type="button" role="tab" data-tab="inventory" aria-selected="false">Инвентарь <span class="cases-inv-count">(0)</span></button>
                     </div>
                 </div>
 
+                <!-- Экран «Все кейсы» -->
                 <div id="casesCasesPanel" class="cases-list-panel">
                     <div class="cases-case-grid" id="casesCaseGrid"></div>
                 </div>
 
-                <div id="casesCaseDetailPanel" class="cases-detail-panel" style="display:none;">
-                    <button type="button" class="cases-detail-back" id="casesDetailBack">← Все кейсы</button>
-                    <div class="cases-detail-title" id="casesDetailTitle">Стартовый</div>
-                    <div class="cases-wheel-section">
-                        <div class="cases-wheel-title">Рулетка подарков</div>
-                        <div class="cases-wheel-wrap" id="casesWheelWrap">
-                            <div class="cases-rarity-stripe" id="casesRarityStripe" aria-hidden="true"></div>
-                            <div class="cases-wheel" id="casesWheel"></div>
-                        </div>
-                        <div class="cases-wheel-pointer cases-wheel-pointer-top" id="casesWheelPtrTop" aria-hidden="true"></div>
-                        <div class="cases-wheel-pointer cases-wheel-pointer-bottom" id="casesWheelPtrBottom" aria-hidden="true"></div>
+                <!-- Экран «Инвентарь» -->
+                <div id="casesInventoryPanel" class="cases-panel" style="display:none;">
+                    <div class="cases-inv-head">
+                        <div class="cases-inv-title">Инвентарь подарков</div>
+                        <div class="cases-inv-hint" id="casesInvHint"></div>
                     </div>
+                    <div class="cases-inv-grid" id="casesInvGrid"></div>
+                </div>
+
+                <!-- Экран открытого кейса -->
+                <div id="casesCaseDetailPanel" class="cases-detail-panel" style="display:none;">
+                    <div class="cases-detail-head">
+                        <button type="button" class="cases-detail-back" id="casesDetailBack">← Все кейсы</button>
+                        <div class="cases-detail-hero">
+                            <div class="cases-detail-thumb" id="casesDetailThumb" aria-hidden="true"></div>
+                            <div class="cases-detail-hero-copy">
+                                <div class="cases-detail-title" id="casesDetailTitle">Стартовый</div>
+                                <div class="cases-detail-sub" id="casesDetailSub">Кейс подарков Telegram</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Рулетка в стиле CS2 -->
+                    <div class="cases-wheel-section">
+                        <div class="cases-wheel-stage">
+                            <div class="cases-wheel-pointer top" aria-hidden="true"></div>
+                            <div class="cases-wheel-wrap" id="casesWheelWrap">
+                                <div class="cases-wheel" id="casesWheel"></div>
+                            </div>
+                            <div class="cases-wheel-pointer bottom" aria-hidden="true"></div>
+                        </div>
+                    </div>
+
+                    <!-- Управление -->
                     <div class="cases-open-wrap">
                         <button class="cases-open-btn" id="casesOpenBtn" type="button">Открыть за <span id="casesOpenPrice">50</span> ⭐</button>
                         <div class="cases-controls-row">
-                            <button class="cases-ctrl-btn" id="casesFastBtn" type="button" aria-label="Быстрый запуск">⚡</button>
-                            <button class="cases-ctrl-btn" id="casesSoundBtn" type="button" aria-label="Звук">🔊</button>
+                            <button class="cases-ctrl-btn" id="casesFastBtn" type="button" aria-pressed="false"><span class="cases-ctrl-ico">⚡</span>Быстро</button>
+                            <button class="cases-ctrl-btn active sg-sound-btn" id="casesSoundBtn" type="button" aria-pressed="true"><span class="cases-ctrl-ico">🔊</span>Звук</button>
+                            <button class="cases-ctrl-btn" id="casesFairBtn" type="button"><span class="cases-ctrl-ico">🛡️</span>Честная игра</button>
                         </div>
                     </div>
+
+                    <!-- Что может выпасть -->
                     <div class="cases-content-card">
                         <div class="cases-content-title">Что может выпасть</div>
                         <div class="cases-content-grid" id="casesContentGrid"></div>
                     </div>
-                </div>
 
-                <div id="casesInventoryPanel" class="cases-panel" style="display:none;">
-                    <div class="cases-inv-title">Инвентарь подарков</div>
-                    <div class="cases-inv-grid" id="casesInvGrid"></div>
+                    <!-- Ещё кейсы -->
+                    <div class="cases-more">
+                        <div class="cases-content-title">Ещё кейсы</div>
+                        <div class="cases-case-grid" id="casesMoreGrid"></div>
+                    </div>
                 </div>
+            </div>
 
-                <div class="cases-win-popup" id="casesWinPopup" aria-hidden="true">
-                    <div class="cases-win-card">
-                        <div class="cases-win-close" id="casesWinClose" aria-label="Закрыть">×</div>
-                        <div class="cases-win-fx" id="casesWinFx" aria-hidden="true"></div>
-                        <div class="cases-win-img" id="casesWinImg" style="background-image:none" aria-hidden="true"></div>
-                        <div class="cases-win-name" id="casesWinName">Подарок</div>
-                        <div class="cases-win-value" id="casesWinValue">0 ⭐</div>
-                        <div class="cases-win-actions">
-                            <button class="cases-win-btn sell" id="casesWinSell" type="button">Продать за <span id="casesWinSellPrice">0</span> ⭐</button>
-                            <button class="cases-win-btn keep" id="casesWinKeep" type="button">В инвентарь</button>
-                        </div>
+            <!-- Окно выигрыша -->
+            <div class="cases-win-popup" id="casesWinPopup" aria-hidden="true">
+                <div class="cases-win-card" id="casesWinCard">
+                    <button type="button" class="cases-win-close" id="casesWinClose" aria-label="Закрыть">×</button>
+                    <div class="cases-win-fx" id="casesWinFx" aria-hidden="true"></div>
+                    <div class="cases-win-kicker">🎉 Поздравляем!</div>
+                    <div class="cases-win-img" id="casesWinImg" style="background-image:none" aria-hidden="true"></div>
+                    <div class="cases-win-name" id="casesWinName">Подарок</div>
+                    <div class="cases-win-value" id="casesWinValue">0 ⭐</div>
+                    <div class="cases-win-actions">
+                        <button class="cases-win-btn sell" id="casesWinSell" type="button">Продать за <span id="casesWinSellPrice">0</span> ⭐</button>
+                        <button class="cases-win-btn keep" id="casesWinKeep" type="button">В инвентарь</button>
                     </div>
                 </div>
             </div>
         </section>
+
 
         <section id="plinkoView" class="plinko-view" style="display:none;" aria-label="Plinko">
             <div class="plinko-toolbar">
@@ -15602,6 +15939,7 @@ window.addEventListener('resize', () => {
         if (!gameActive) roadViewport.scrollLeft = 0;
     }
     if (currentView === 'plinko') resizePlinkoCanvas();
+    if (currentView === 'cases') casesRecenterWheel();
 });
 if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', () => {
@@ -15614,6 +15952,7 @@ if (window.visualViewport) {
             if (!gameActive) roadViewport.scrollLeft = 0;
         }
         if (currentView === 'plinko') resizePlinkoCanvas();
+        if (currentView === 'cases') casesRecenterWheel();
     });
 }
 
@@ -16905,23 +17244,42 @@ const CASE_GIFTS = [
   { id: 'gift_pepe', name: 'Pepe', img: 'gift_pepe.webp', value: 3000 }
 ];
 const GIFT_BY_ID = Object.fromEntries(CASE_GIFTS.map(g => [g.id, g]));
+
+/* Главный подарок и 4 угловых — строго из подарков этого же кейса */
 const CASES_LIST = [
-  { id: 'case_1', name: 'Стартовый', price: 50, accent: 'gift_rose', corners: ['gift_bear','gift_heart','gift_box','gift_cake'] },
-  { id: 'case_2', name: 'Удачный', price: 100, accent: 'gift_trophy', corners: ['gift_rocket','gift_bouquet','gift_ring','gift_lolpop'] },
-  { id: 'case_3', name: 'Золотой', price: 200, accent: 'gift_champagne', corners: ['gift_cake','gift_diamond','gift_ring','gift_lolpop'] },
-  { id: 'case_4', name: 'Коллекционный', price: 350, accent: 'gift_cap', corners: ['gift_trophy','gift_champagne','gift_lolpop','gift_calendar'] },
-  { id: 'case_5', name: 'Легендарный', price: 500, accent: 'gift_pepe', corners: ['gift_diamond','gift_lolpop','gift_calendar','gift_signet'] }
+  { id: 'case_1', name: 'Стартовый', price: 50, accent: '#00E68A', accentRgb: '0,230,138', main: 'gift_rose', corners: ['gift_bear', 'gift_heart', 'gift_box', 'gift_cake'] },
+  { id: 'case_2', name: 'Удачный', price: 100, accent: '#10F296', accentRgb: '16,242,150', main: 'gift_cake', corners: ['gift_rocket', 'gift_bouquet', 'gift_ring', 'gift_trophy'] },
+  { id: 'case_3', name: 'Золотой', price: 200, accent: '#F59E0B', accentRgb: '245,158,11', main: 'gift_diamond', corners: ['gift_champagne', 'gift_lolpop', 'gift_calendar', 'gift_cap'] },
+  { id: 'case_4', name: 'Коллекционный', price: 350, accent: '#C084FC', accentRgb: '192,132,252', main: 'gift_crystal', corners: ['gift_trophy', 'gift_champagne', 'gift_lolpop', 'gift_calendar'] },
+  { id: 'case_5', name: 'Легендарный', price: 500, accent: '#F59E0B', accentRgb: '245,158,11', main: 'gift_pepe', corners: ['gift_diamond', 'gift_lolpop', 'gift_calendar', 'gift_signet'] }
 ];
-const CASE_LIVE_NICKS = ['Алексей','Мария','Дмитрий','Анна','Иван','Ольга','Сергей','Елена','Максим','Виктория','Денис','Наталья'];
-const CASE_PRICE = Object.fromEntries(CASES_LIST.map(c => [c.id, c.price]));
+const CASE_BY_ID = Object.fromEntries(CASES_LIST.map(c => [c.id, c]));
+const CASE_LIVE_NICKS = ['Алексей', 'Мария', 'Дмитрий', 'Анна', 'Иван', 'Ольга', 'Сергей', 'Елена', 'Максим', 'Виктория', 'Денис', 'Наталья', 'Кирилл', 'Полина'];
+const CASE_LIVE_AVA = [
+  'linear-gradient(135deg,#10F296,#059669)',
+  'linear-gradient(135deg,#FBBF24,#D97706)',
+  'linear-gradient(135deg,#C084FC,#7C3AED)',
+  'linear-gradient(135deg,#34D399,#0EA5E9)'
+];
 const CASE_SLOTS = {
-  case_1: ['gift_bear','gift_heart','gift_rose','gift_box','gift_cake','gift_bouquet','gift_diamond','gift_lolpop','gift_signet'],
-  case_2: ['gift_rose','gift_box','gift_cake','gift_rocket','gift_bouquet','gift_ring','gift_trophy','gift_lolpop','gift_calendar','gift_signet','gift_crystal'],
-  case_3: ['gift_cake','gift_rocket','gift_diamond','gift_champagne','gift_ring','gift_lolpop','gift_calendar','gift_signet','gift_crystal','gift_cap'],
-  case_4: ['gift_trophy','gift_champagne','gift_lolpop','gift_calendar','gift_signet','gift_crystal','gift_cap','gift_pepe'],
-  case_5: ['gift_diamond','gift_lolpop','gift_calendar','gift_signet','gift_crystal','gift_cap','gift_pepe']
+  case_1: ['gift_bear', 'gift_heart', 'gift_rose', 'gift_box', 'gift_cake', 'gift_bouquet', 'gift_diamond', 'gift_lolpop', 'gift_signet'],
+  case_2: ['gift_rose', 'gift_box', 'gift_cake', 'gift_rocket', 'gift_bouquet', 'gift_ring', 'gift_trophy', 'gift_lolpop', 'gift_calendar', 'gift_signet', 'gift_crystal'],
+  case_3: ['gift_cake', 'gift_rocket', 'gift_diamond', 'gift_champagne', 'gift_ring', 'gift_lolpop', 'gift_calendar', 'gift_signet', 'gift_crystal', 'gift_cap'],
+  case_4: ['gift_trophy', 'gift_champagne', 'gift_lolpop', 'gift_calendar', 'gift_signet', 'gift_crystal', 'gift_cap', 'gift_pepe'],
+  case_5: ['gift_diamond', 'gift_lolpop', 'gift_calendar', 'gift_signet', 'gift_crystal', 'gift_cap', 'gift_pepe']
 };
-const RARITY_COLOR = v => v >= 200 ? '#C084FC' : v >= 100 ? '#F59E0B' : v >= 50 ? '#00E68A' : '#8B94A5';
+
+/* Редкость подарка: серый → зелёный → золотой → фиолетовый */
+const RARITY_TIERS = [
+  { min: 1000, c: '#C084FC', rgb: '192,132,252' },
+  { min: 250, c: '#F59E0B', rgb: '245,158,11' },
+  { min: 100, c: '#00E68A', rgb: '0,230,138' },
+  { min: 0, c: '#8B94A5', rgb: '139,148,165' }
+];
+function casesRarity(value) {
+  const v = Number(value) || 0;
+  return RARITY_TIERS.find(t => v >= t.min) || RARITY_TIERS[RARITY_TIERS.length - 1];
+}
 
 let casesSelectedId = 'case_1';
 let casesTab = 'cases';
@@ -16930,21 +17288,29 @@ let casesSpinning = false;
 let casesTx = 0;
 let casesPendingItem = null;
 let casesFast = false;
+let casesSeeded = false;
+let casesListScroll = 0;
+let casesLiveTimer = null;
 
 const casesViewEl = document.getElementById('casesView');
+const casesScrollEl = document.getElementById('casesScroll');
 const casesCaseGrid = document.getElementById('casesCaseGrid');
+const casesMoreGrid = document.getElementById('casesMoreGrid');
 const casesContentGrid = document.getElementById('casesContentGrid');
 const casesDetailTitle = document.getElementById('casesDetailTitle');
+const casesDetailSub = document.getElementById('casesDetailSub');
+const casesDetailThumb = document.getElementById('casesDetailThumb');
 const casesCasesPanel = document.getElementById('casesCasesPanel');
 const casesCaseDetailPanel = document.getElementById('casesCaseDetailPanel');
 const casesInventoryPanel = document.getElementById('casesInventoryPanel');
 const casesInvGrid = document.getElementById('casesInvGrid');
+const casesInvHint = document.getElementById('casesInvHint');
 const casesOpenBtn = document.getElementById('casesOpenBtn');
 const casesOpenPrice = document.getElementById('casesOpenPrice');
 const casesWheelWrap = document.getElementById('casesWheelWrap');
 const casesWheel = document.getElementById('casesWheel');
-const casesRarityStripe = document.getElementById('casesRarityStripe');
 const casesWinPopup = document.getElementById('casesWinPopup');
+const casesWinCard = document.getElementById('casesWinCard');
 const casesWinImg = document.getElementById('casesWinImg');
 const casesWinName = document.getElementById('casesWinName');
 const casesWinValue = document.getElementById('casesWinValue');
@@ -16953,227 +17319,102 @@ const casesWinSellPrice = document.getElementById('casesWinSellPrice');
 const casesWinKeep = document.getElementById('casesWinKeep');
 const casesWinClose = document.getElementById('casesWinClose');
 const casesLiveTape = document.getElementById('casesLiveTape');
+const casesFastBtn = document.getElementById('casesFastBtn');
+const casesSoundBtn = document.getElementById('casesSoundBtn');
+const casesFairBtn = document.getElementById('casesFairBtn');
 
-const CARD_W = 92, CARD_GAP = 14, CARD_STEP = CARD_W + CARD_GAP;
-const WHEEL_PERIOD = CASE_GIFTS.length;
-const WHEEL_CARDS = WHEEL_PERIOD * 15;
-const ROTATIONS_FAST = 2;
-const ROTATIONS_NORMAL = 6;
+/* Ширина карточки, зазор и шаг ленты — строго совпадают с CSS .cases-wheel (flex: 0 0 92px; gap: 14px) */
+const CARD_W = 92, CARD_GAP = 14, CARD_STEP = 106;
+const WHEEL_PERIODS = 4;
+const WHEEL_CARDS = CASE_GIFTS.length * WHEEL_PERIODS; // 68 карточек (~60–75)
+const ROTATIONS_NORMAL = 4;
+const WHEEL_DUR_NORMAL = 4200;
+const WHEEL_DUR_FAST = 1200;
 
-function casesGiftImg(giftId) { return GIFT_BY_ID[giftId]?.img || ''; }
-
-function casesBuildWheel() {
-  let html = '';
-  for (let i = 0; i < WHEEL_CARDS; i++) {
-    const g = CASE_GIFTS[i % CASE_GIFTS.length];
-    const r = RARITY_COLOR(g.value);
-    html += `<div class="cases-wheel-card" data-gift="${g.id}" style="--rarity:${r}">
+/* ================== РУЛЕТКА ================== */
+function casesWheelCardHtml(g, i) {
+  const r = casesRarity(g.value);
+  return `<div class="cases-wheel-card" data-gift="${g.id}" data-idx="${i}" style="--rarity:${r.c};--rarity-rgb:${r.rgb}">
       <div class="cases-wheel-card-img" style="background-image:url('${g.img}')"></div>
-      <div class="cases-wheel-card-name">${g.name}</div>
+      <div class="cases-wheel-card-name">${escapeHtml(g.name)}</div>
       <div class="cases-wheel-card-value">${g.value} ⭐</div>
     </div>`;
+}
+
+/* Последнее вхождение подарка во второй половине ленты (чтобы справа осталось 3 карточки) */
+function casesPickTargetIndex(giftId) {
+  const half = Math.floor(WHEEL_CARDS / 2);
+  for (let i = WHEEL_CARDS - 4; i >= half; i--) {
+    if (CASE_GIFTS[i % CASE_GIFTS.length].id === giftId) return i;
   }
-  casesWheel.innerHTML = html;
+  return half;
+}
+
+function casesBuildWheel(winnerGiftId) {
+  const n = CASE_GIFTS.length;
+  const cards = [];
+  for (let i = 0; i < WHEEL_CARDS; i++) cards.push(CASE_GIFTS[i % n]);
+  if (winnerGiftId) {
+    const targetIdx = casesPickTargetIndex(winnerGiftId);
+    // «Почти докрут»: рядом с победителем иногда ставим дорогие NFT (Pepe / Кепка)
+    const nft = winnerGiftId === 'gift_pepe' ? 'gift_cap' : (Math.random() < 0.5 ? 'gift_pepe' : 'gift_cap');
+    const nft2 = nft === 'gift_pepe' ? 'gift_cap' : 'gift_pepe';
+    if (Math.random() < 0.85 && targetIdx + 1 < WHEEL_CARDS) cards[targetIdx + 1] = GIFT_BY_ID[nft];
+    if (Math.random() < 0.5 && targetIdx - 1 > Math.floor(WHEEL_CARDS / 2)) cards[targetIdx - 1] = GIFT_BY_ID[nft2];
+  }
+  casesWheel.innerHTML = cards.map((g, i) => casesWheelCardHtml(g, i)).join('');
   casesCenterWheel();
 }
 
+function casesSetWheelCenter(index) {
+  const cards = casesWheel.children;
+  for (let i = 0; i < cards.length; i++) cards[i].classList.toggle('center', i === index);
+}
+
+function casesMarkWinner(winnerIdx, winnerCard) {
+  const cards = Array.from(casesWheel.children);
+  cards.forEach((c, i) => {
+    c.classList.remove('winner');
+    c.classList.toggle('center', i === winnerIdx);
+  });
+  const card = winnerCard || cards[winnerIdx];
+  if (card) { card.classList.add('center'); card.classList.add('winner'); }
+}
+
+/* Базовая центровка ленты (карточка в середине DOM) */
 function casesCenterWheel() {
-  const wrap = casesWheelWrap;
-  const strip = casesWheel;
-  const cards = Array.from(strip.children);
-  if (!cards.length || !wrap) return;
+  const wrap = casesWheelWrap, strip = casesWheel;
+  if (!wrap || !strip) return;
+  const cards = strip.children;
+  if (!cards.length) return;
   const centerIdx = Math.floor(cards.length / 2);
   const centerCard = cards[centerIdx];
+  if (!wrap.clientWidth) { casesSetWheelCenter(centerIdx); return; }
   const targetTx = wrap.clientWidth / 2 - (centerCard.offsetLeft + centerCard.offsetWidth / 2);
+  strip.style.transition = 'none';
   strip.style.transform = `translate3d(${targetTx}px, 0, 0)`;
   casesTx = targetTx;
-  casesMarkWinner(centerIdx);
+  casesSetWheelCenter(centerIdx);
 }
 
-function casesRenderCaseCards() {
-  casesCaseGrid.innerHTML = CASES_LIST.map(c => {
-    const sel = c.id === casesSelectedId;
-    const accent = GIFT_BY_ID[c.accent];
-    const corners = c.corners.map(id => GIFT_BY_ID[id]).filter(Boolean);
-    const cornerPos = [
-      'left:6%;top:8%;transform:rotate(-8deg)',
-      'right:8%;top:10%;transform:rotate(10deg)',
-      'left:8%;bottom:8%;transform:rotate(6deg)',
-      'right:6%;bottom:10%;transform:rotate(-8deg)'
-    ];
-    const cornerHtml = corners.map((g, i) => {
-      const pos = cornerPos[i] || '';
-      return `<div class="cases-case-gift corner" style="background-image:url('${g.img}');${pos}"></div>`;
-    }).join('');
-    return `<button type="button" class="cases-case-card${sel ? ' selected' : ''}" data-id="${c.id}" aria-label="${escapeHtml(c.name)} ${c.price} ⭐">
-      <div class="cases-case-glow"></div>
-      <div class="cases-case-art">
-        <div class="cases-case-gift accent" style="background-image:url('${accent ? accent.img : ''}')"></div>
-        ${cornerHtml}
-      </div>
-      <div class="cases-case-body">
-        <div class="cases-case-name">${escapeHtml(c.name)}</div>
-        <button type="button" class="cases-case-price-btn" onclick="event.stopPropagation()">${c.price} <img class="case-star" src="goldstar.webp" alt="⭐"></button>
-      </div>
-    </button>`;
-  }).join('');
-  if (casesOpenPrice) casesOpenPrice.textContent = CASES_LIST.find(x => x.id === casesSelectedId)?.price ?? 0;
-}
-
-function casesRenderContent() {
-  const c = CASES_LIST.find(x => x.id === casesSelectedId);
-  if (!c || !casesContentGrid) return;
-  casesDetailTitle.textContent = escapeHtml(c.name);
-  const slots = CASE_SLOTS[c.id] || [];
-  casesContentGrid.innerHTML = slots.map(giftId => {
-    const g = GIFT_BY_ID[giftId];
-    return `<div class="cases-content-item">
-      <div class="cases-content-img" style="background-image:url('${g.img}')"></div>
-      <div class="cases-content-name">${escapeHtml(g.name)}</div>
-      <div class="cases-content-value">${g.value} ⭐</div>
-    </div>`;
-  }).join('');
-}
-
-function casesSetTab(tab) {
-  casesTab = tab;
-  casesCloseDetail();
-  document.querySelectorAll('.cases-tab').forEach(b => {
-    b.classList.toggle('active', b.dataset.tab === tab);
-  });
-  if (casesCasesPanel) casesCasesPanel.style.display = tab === 'cases' ? 'block' : 'none';
-  if (casesInventoryPanel) casesInventoryPanel.style.display = tab === 'inventory' ? 'block' : 'none';
-  const invCount = document.querySelector('.cases-inv-count');
-  if (invCount) invCount.textContent = `(${casesInventory.length})`;
-  if (tab === 'inventory') casesRenderInventory();
-}
-
-function casesShowDetail(id) {
-  const c = CASES_LIST.find(x => x.id === id);
-  if (!c) return;
-  casesSelectedId = id;
-  if (casesCasesPanel) casesCasesPanel.style.display = 'none';
-  if (casesInventoryPanel) casesInventoryPanel.style.display = 'none';
-  if (casesCaseDetailPanel) casesCaseDetailPanel.style.display = 'block';
-  casesRenderCaseCards();
-  casesRenderContent();
-  casesCenterWheel();
-  if (casesOpenPrice) casesOpenPrice.textContent = c.price;
-}
-
-function casesCloseDetail() {
-  if (casesCaseDetailPanel) casesCaseDetailPanel.style.display = 'none';
-  if (casesCasesPanel) casesCasesPanel.style.display = casesTab === 'cases' ? 'block' : 'none';
-  if (casesInventoryPanel) casesInventoryPanel.style.display = casesTab === 'inventory' ? 'block' : 'none';
-  casesRenderCaseCards();
-}
-
-function casesRenderInventory() {
-  if (!casesInvGrid) return;
-  if (!casesInventory || casesInventory.length === 0) {
-    casesInvGrid.innerHTML = `<div class="cases-inv-empty">Инвентарь пуст — откройте кейсы, чтобы собирать подарки 🎁</div>`;
-    return;
-  }
-  casesInvGrid.innerHTML = casesInventory.map(item => {
-    const g = GIFT_BY_ID[item.giftId] || { name: item.name || 'Подарок', value: item.value || 0, img: '' };
-    return `<div class="cases-inv-card" data-id="${item.id}">
-      <div class="cases-inv-img" style="background-image:url('${g.img || ''}')"></div>
-      <div class="cases-inv-info">
-        <div class="cases-inv-name">${escapeHtml(g.name)}</div>
-        <div class="cases-inv-value">${Number(item.value || 0)} ⭐</div>
-      </div>
-      <div class="cases-inv-actions">
-        <button type="button" class="cases-inv-btn sell" data-id="${item.id}">Продать ${Number(item.value || 0)}</button>
-        <button type="button" class="cases-inv-btn wd" data-id="${item.id}">Вывести</button>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-function casesAddDrop(name, value) {
-  if (!casesLiveTape) return;
-  const g = Object.values(GIFT_BY_ID).find(x => x.name === name);
-  const nick = CASE_LIVE_NICKS[Math.floor(Math.random() * CASE_LIVE_NICKS.length)];
-  const el = document.createElement('div');
-  el.className = 'cases-live-card';
-  el.innerHTML = `<div class="cases-live-img" style="background-image:url('${g ? g.img : ''}')"></div>
-    <div class="cases-live-info">
-      <div class="cases-live-nick">${escapeHtml(nick)}</div>
-      <div class="cases-live-val">${Number(value)} <img class="live-star" src="goldstar.webp" alt="⭐"></div>
-    </div>`;
-  casesLiveTape.insertBefore(el, casesLiveTape.firstChild);
-  while (casesLiveTape.children.length > 10) casesLiveTape.lastChild.remove();
-}
-
-let casesWired = false;
-function casesWireOnce() {
-  if (casesWired) return;
-  casesWired = true;
-  casesCaseGrid.addEventListener('click', e => {
-    const btn = e.target.closest('.cases-case-card');
-    if (btn) casesShowDetail(btn.dataset.id);
-  });
-  document.getElementById('casesDetailBack')?.addEventListener('click', casesCloseDetail);
-  document.querySelectorAll('.cases-tab').forEach(b => {
-    b.addEventListener('click', () => casesSetTab(b.dataset.tab));
-  });
-  casesOpenBtn.addEventListener('click', casesOpen);
-  const casesFastBtn = document.getElementById('casesFastBtn');
-  const casesSoundBtn = document.getElementById('casesSoundBtn');
-  if (casesFastBtn) casesFastBtn.addEventListener('click', () => {
-    casesFast = !casesFast;
-    casesFastBtn.classList.toggle('active', casesFast);
-  });
-  if (casesSoundBtn) casesSoundBtn.addEventListener('click', () => {
-    soundOn = !soundOn;
-    document.querySelectorAll('.sg-sound-btn, #casesSoundBtn').forEach(b => b.classList.toggle('active', soundOn));
-    try { window.Telegram?.WebApp?.HapticFeedback?.impactOccurred?.('light'); } catch (e) {}
-  });
-  casesWinClose.addEventListener('click', casesCloseWinPopup);
-  casesWinKeep.addEventListener('click', casesCloseWinPopup);
-  casesWinSell.addEventListener('click', async () => {
-    if (!casesPendingItem) return;
-    casesWinSell.disabled = true;
-    const res = await api('/api/cases/sell', { itemId: casesPendingItem.id });
-    if (res.ok) {
-      applyServerBalance(res.balance, true);
-      casesInventory = res.casesInventory || [];
-      casesRenderInventory();
-      casesSetTab(casesTab);
-      casesCloseWinPopup();
-      showAppToast(`Продано за ${casesPendingItem.value} ⭐`);
-    } else {
-      casesWinSell.disabled = false;
-      showAppToast(res.error || 'Ошибка продажи');
-    }
-  });
-  casesInvGrid.addEventListener('click', async e => {
-    const btn = e.target.closest('.cases-inv-btn');
-    if (!btn) return;
-    const id = btn.dataset.id;
-    if (btn.classList.contains('sell')) await casesSellItem(id);
-    else await casesWithdrawItem(id);
-  });
-}
-
-function casesCloseWinPopup() {
-  casesWinPopup.setAttribute('aria-hidden', 'true');
-  casesWinPopup.style.display = 'none';
-  casesPendingItem = null;
-  casesSpinning = false;
-  if (casesOpenBtn) casesOpenBtn.disabled = false;
-}
-
-function casesTick() {
-  if (!soundOn) return;
-  tone(660, 0.025, 'sine', 0.03);
+/* Перецентровка после resize (если лента стоит на победителе — держим его под стрелками) */
+function casesRecenterWheel() {
+  if (!casesWheelWrap || !casesCaseDetailPanel || casesCaseDetailPanel.style.display === 'none') return;
+  if (casesSpinning || !casesWheelWrap.clientWidth) return;
+  const winner = casesWheel.querySelector('.cases-wheel-card.winner');
+  const anchor = winner || casesWheel.children[Math.floor(casesWheel.children.length / 2)];
+  if (!anchor) return;
+  const tx = casesWheelWrap.clientWidth / 2 - (anchor.offsetLeft + anchor.offsetWidth / 2);
+  casesWheel.style.transition = 'none';
+  casesWheel.style.transform = `translate3d(${tx}px, 0, 0)`;
+  casesTx = tx;
 }
 
 function casesCbY(x, p1x, p1y, p2x, p2y) {
   const cx = 3 * p1x, bx = 3 * (p2x - p1x) - cx, ax = 1 - cx - bx;
   const cy = 3 * p1y, by = 3 * (p2y - p1y) - cy, ay = 1 - cy - by;
   let lo = 0, hi = 1, t = x;
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 14; i++) {
     t = (lo + hi) / 2;
     const xt = ((ax * t + bx) * t + cx) * t;
     if (xt < x) lo = t; else hi = t;
@@ -17181,74 +17422,352 @@ function casesCbY(x, p1x, p1y, p2x, p2y) {
   return ((ay * t + by) * t + cy) * t;
 }
 
+function casesTick(progress = 0) {
+  if (!soundOn) return;
+  tone(680 + Math.max(0, Math.min(1, progress)) * 220, 0.022, 'triangle', 0.026);
+}
+
 function casesAnimateTo(winnerGiftId, fast) {
   return new Promise(resolve => {
     const wrap = casesWheelWrap;
     const strip = casesWheel;
     const cards = Array.from(strip.children);
-    const V = wrap.clientWidth;
-    const W = WHEEL_CARDS * CARD_STEP;
-    const P = WHEEL_PERIOD * CARD_STEP;
-    const rotations = fast ? ROTATIONS_FAST : ROTATIONS_NORMAL;
-    const Ptotal = rotations * P;
-
-    const m = /translate3d\((-?\d+(?:\.\d+)?)px/.exec(strip.style.transform || '');
-    let tx0 = m ? Number(m[1]) : 0;
-    tx0 = Math.min(0, Math.max(V - W, tx0));
-
     const half = Math.floor(cards.length / 2);
-    let winnerIdx = cards.findIndex((c, i) => i >= half && c.dataset.gift === winnerGiftId);
-    if (winnerIdx < 0) winnerIdx = half;
-    const winnerCard = cards[winnerIdx];
-    const targetTx = V / 2 - (winnerCard.offsetLeft + winnerCard.offsetWidth / 2);
 
-    const dur = fast ? 1100 : 3400;
+    // Конкретный DOM-элемент winnerCard во второй половине ленты (data-gift === item.giftId)
+    const matches = cards.filter((c, i) => i >= half && i <= cards.length - 4 && c.dataset.gift === winnerGiftId);
+    const winnerCard = matches[matches.length - 1] || cards[Math.min(cards.length - 1, half)];
+    const winnerIdx = cards.indexOf(winnerCard);
+    const V = wrap.clientWidth;
+
+    // Старт — с базовой центровки ленты
+    const startCard = cards[half];
+    const startTx = V / 2 - (startCard.offsetLeft + startCard.offsetWidth / 2);
+    strip.style.transition = 'none';
+    strip.style.transform = `translate3d(${startTx}px, 0, 0)`;
+    casesTx = startTx;
+    void strip.offsetWidth;
+
+    // Цель — строго по реальному offsetLeft карточки-победителя + случайное смещение внутри карточки (±18px)
+    const jitter = (Math.random() * 2 - 1) * 18;
+    const targetTx = V / 2 - (winnerCard.offsetLeft + winnerCard.offsetWidth / 2) + jitter;
+
+    const dur = fast ? WHEEL_DUR_FAST : WHEEL_DUR_NORMAL;
     const t0 = performance.now();
     let raf = 0;
+    let lastIdx = half;
+    let lastTickAt = 0;
+
+    casesSetWheelCenter(half);
 
     function frame(ts) {
-      const k = Math.min(1, (ts - t0) / dur);
-      const ease = casesCbY(k, 0.1, 0.85, 0.2, 1);
-      const tx = tx0 + (targetTx - tx0) * ease;
+      const k = Math.max(0, Math.min(1, (ts - t0) / dur));
+      // CS2-кривая: быстрый старт и долгое плавное торможение
+      const ease = casesCbY(k, 0.08, 0.88, 0.18, 1);
+      const tx = startTx + (targetTx - startTx) * ease;
       strip.style.transform = `translate3d(${tx}px, 0, 0)`;
       casesTx = tx;
-      if (k < 1) { raf = requestAnimationFrame(frame); }
-      else { cancelAnimationFrame(raf); resolve(winnerIdx); }
+
+      const idx = Math.max(0, Math.min(cards.length - 1, Math.round((V / 2 - tx - CARD_W / 2) / CARD_STEP)));
+      if (idx !== lastIdx) {
+        lastIdx = idx;
+        casesSetWheelCenter(idx);
+        if (ts - lastTickAt >= 42) {
+          lastTickAt = ts;
+          casesTick(k); // тик при прохождении очередной карточки через центр
+        }
+      }
+
+      if (k < 1) {
+        raf = requestAnimationFrame(frame);
+      } else {
+        cancelAnimationFrame(raf);
+        strip.style.transform = `translate3d(${targetTx}px, 0, 0)`;
+        casesTx = targetTx;
+        casesMarkWinner(winnerIdx, winnerCard);
+        resolve(winnerCard);
+      }
     }
     raf = requestAnimationFrame(frame);
   });
 }
 
-function casesMarkWinner(centerIdx) {
-  const cards = Array.from(casesWheel.children);
-  cards.forEach((c, i) => c.classList.toggle('winner', i === centerIdx));
+/* ================== КАРТОЧКИ КЕЙСОВ ================== */
+function casesCaseCardHtml(c) {
+  const main = GIFT_BY_ID[c.main] || { img: '' };
+  const cornerPos = ['tl', 'tr', 'bl', 'br'];
+  const cornerHtml = c.corners.map((id, i) => {
+    const g = GIFT_BY_ID[id];
+    if (!g) return '';
+    return `<img class="cases-case-corner ${cornerPos[i] || ''}" src="${g.img}" alt="" loading="lazy" draggable="false">`;
+  }).join('');
+  return `<button type="button" class="cases-case-card" data-id="${c.id}" style="--case:${c.accent};--case-rgb:${c.accentRgb}" aria-label="${escapeHtml(c.name)} — открыть за ${c.price} ⭐">
+      <span class="cases-case-glow" aria-hidden="true"></span>
+      <span class="cases-case-art" aria-hidden="true">
+        ${cornerHtml}
+        <img class="cases-case-main" src="${main.img}" alt="" loading="lazy" draggable="false">
+      </span>
+      <span class="cases-case-body">
+        <span class="cases-case-name">${escapeHtml(c.name)}</span>
+        <span class="cases-case-price">${c.price} <img class="case-star" src="goldstar.webp" alt="⭐" draggable="false"></span>
+      </span>
+    </button>`;
 }
 
+function casesRenderCaseCards() {
+  if (casesCaseGrid) casesCaseGrid.innerHTML = CASES_LIST.map(casesCaseCardHtml).join('');
+  if (casesMoreGrid) casesMoreGrid.innerHTML = CASES_LIST.filter(c => c.id !== casesSelectedId).map(casesCaseCardHtml).join('');
+  if (casesOpenPrice) casesOpenPrice.textContent = CASE_BY_ID[casesSelectedId]?.price ?? 0;
+}
+
+function casesRenderContent() {
+  const c = CASE_BY_ID[casesSelectedId];
+  if (!c || !casesContentGrid) return;
+  if (casesDetailTitle) casesDetailTitle.textContent = c.name;
+  if (casesDetailSub) casesDetailSub.textContent = `Кейс · ${(CASE_SLOTS[c.id] || []).length} подарков`;
+  if (casesDetailThumb) casesDetailThumb.style.backgroundImage = `url('${(GIFT_BY_ID[c.main] || {}).img || ''}')`;
+  if (casesCaseDetailPanel) casesCaseDetailPanel.style.setProperty('--case-rgb', c.accentRgb);
+  const slots = CASE_SLOTS[c.id] || [];
+  casesContentGrid.innerHTML = slots.map(giftId => {
+    const g = GIFT_BY_ID[giftId];
+    if (!g) return '';
+    const r = casesRarity(g.value);
+    return `<div class="cases-content-item" style="--rarity:${r.c};--rarity-rgb:${r.rgb}">
+      <div class="cases-content-img" style="background-image:url('${g.img}')"></div>
+      <div class="cases-content-name">${escapeHtml(g.name)}</div>
+      <div class="cases-content-value">${g.value} ⭐</div>
+    </div>`;
+  }).join('');
+  if (casesOpenPrice) casesOpenPrice.textContent = c.price;
+}
+
+/* ================== ВКЛАДКИ / ЭКРАНЫ ================== */
+function casesSyncInvCount() {
+  const invCount = document.querySelector('.cases-inv-count');
+  if (invCount) invCount.textContent = `(${casesInventory.length})`;
+}
+
+function casesSetTab(tab) {
+  casesTab = tab;
+  casesCloseDetail();
+  document.querySelectorAll('.cases-tab').forEach(b => {
+    const on = b.dataset.tab === tab;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  if (casesCasesPanel) casesCasesPanel.style.display = tab === 'cases' ? 'block' : 'none';
+  if (casesInventoryPanel) casesInventoryPanel.style.display = tab === 'inventory' ? 'block' : 'none';
+  casesSyncInvCount();
+  if (tab === 'inventory') casesRenderInventory();
+  if (casesScrollEl) casesScrollEl.scrollTop = 0;
+}
+
+function casesShowDetail(id) {
+  const c = CASE_BY_ID[id];
+  if (!c) return;
+  if (casesScrollEl && casesCaseDetailPanel && casesCaseDetailPanel.style.display === 'none') {
+    casesListScroll = casesScrollEl.scrollTop;
+  }
+  casesSelectedId = id;
+  if (casesCasesPanel) casesCasesPanel.style.display = 'none';
+  if (casesInventoryPanel) casesInventoryPanel.style.display = 'none';
+  if (casesCaseDetailPanel) casesCaseDetailPanel.style.display = 'flex';
+  casesRenderCaseCards();
+  casesRenderContent();
+  casesBuildWheel();
+  if (casesScrollEl) casesScrollEl.scrollTop = 0;
+}
+
+function casesCloseDetail() {
+  const wasOpen = !!casesCaseDetailPanel && casesCaseDetailPanel.style.display !== 'none';
+  if (casesCaseDetailPanel) casesCaseDetailPanel.style.display = 'none';
+  if (casesCasesPanel) casesCasesPanel.style.display = casesTab === 'cases' ? 'block' : 'none';
+  if (casesInventoryPanel) casesInventoryPanel.style.display = casesTab === 'inventory' ? 'block' : 'none';
+  casesRenderCaseCards();
+  if (wasOpen && casesScrollEl) casesScrollEl.scrollTop = casesListScroll;
+}
+
+/* ================== ИНВЕНТАРЬ ================== */
+function casesRenderInventory() {
+  if (!casesInvGrid) return;
+  if (casesInvHint) casesInvHint.textContent = casesInventory.length ? `${casesInventory.length} шт.` : '';
+  if (!casesInventory || casesInventory.length === 0) {
+    casesInvGrid.innerHTML = `<div class="cases-inv-empty">Инвентарь пуст — откройте кейс, чтобы получить первый подарок 🎁</div>`;
+    return;
+  }
+  casesInvGrid.innerHTML = casesInventory.map(item => {
+    const g = GIFT_BY_ID[item.giftId] || { name: item.name || 'Подарок', value: item.value || 0, img: item.img || '' };
+    const r = casesRarity(item.value ?? g.value);
+    const img = g.img || item.img || '';
+    const id = escapeHtml(String(item.id || ''));
+    return `<div class="cases-inv-card" data-id="${id}" style="--rarity:${r.c};--rarity-rgb:${r.rgb}">
+      <div class="cases-inv-img" style="background-image:url('${img}')"></div>
+      <div class="cases-inv-name">${escapeHtml(g.name)}</div>
+      <div class="cases-inv-value">${Number(item.value || 0)} ⭐</div>
+      <div class="cases-inv-actions">
+        <button type="button" class="cases-inv-btn sell" data-id="${id}">Продать</button>
+        <button type="button" class="cases-inv-btn wd" data-id="${id}">Вывести</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ================== LIVE-ЛЕНТА ================== */
+function casesAddDrop(giftId, value, nick) {
+  if (!casesLiveTape) return;
+  const g = GIFT_BY_ID[giftId] || Object.values(GIFT_BY_ID).find(x => x.name === giftId) || { img: '', name: '' };
+  const name = nick || CASE_LIVE_NICKS[Math.floor(Math.random() * CASE_LIVE_NICKS.length)];
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  const ava = CASE_LIVE_AVA[h % CASE_LIVE_AVA.length];
+  const el = document.createElement('div');
+  el.className = 'cases-live-card';
+  el.innerHTML = `<div class="cases-live-img" style="background-image:url('${g.img}')"></div>
+    <div class="cases-live-body">
+      <div class="cases-live-user"><span class="cases-live-ava" style="background:${ava}">${escapeHtml(name.charAt(0).toUpperCase())}</span><span class="cases-live-nick">${escapeHtml(name)}</span></div>
+      <div class="cases-live-val">${Number(value)} <img class="live-star" src="goldstar.webp" alt="⭐"></div>
+    </div>`;
+  casesLiveTape.insertBefore(el, casesLiveTape.firstChild);
+  while (casesLiveTape.children.length > 10) casesLiveTape.lastChild.remove();
+}
+
+function casesPushRandomDrop() {
+  const pool = ['gift_rose', 'gift_box', 'gift_cake', 'gift_rocket', 'gift_bouquet', 'gift_trophy', 'gift_diamond', 'gift_ring', 'gift_champagne', 'gift_lolpop', 'gift_calendar', 'gift_crystal'];
+  const g = GIFT_BY_ID[pool[Math.floor(Math.random() * pool.length)]];
+  if (g) casesAddDrop(g.id, g.value);
+}
+
+/* ================== УПРАВЛЕНИЕ / СОБЫТИЯ ================== */
+function casesSyncControls() {
+  if (casesFastBtn) {
+    casesFastBtn.classList.toggle('active', casesFast);
+    casesFastBtn.setAttribute('aria-pressed', casesFast ? 'true' : 'false');
+  }
+  if (casesSoundBtn) {
+    casesSoundBtn.classList.toggle('active', soundOn);
+    casesSoundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    const ico = casesSoundBtn.querySelector('.cases-ctrl-ico');
+    if (ico) ico.textContent = soundOn ? '🔊' : '🔇';
+  }
+}
+
+let casesWired = false;
+function casesWireOnce() {
+  if (casesWired) return;
+  casesWired = true;
+  const openFromCard = e => {
+    const btn = e.target.closest('.cases-case-card');
+    if (btn && btn.dataset.id) {
+      haptic('light');
+      casesShowDetail(btn.dataset.id);
+    }
+  };
+  casesCaseGrid?.addEventListener('click', openFromCard);
+  casesMoreGrid?.addEventListener('click', openFromCard);
+  document.getElementById('casesDetailBack')?.addEventListener('click', casesCloseDetail);
+  document.querySelectorAll('.cases-tab').forEach(b => {
+    b.addEventListener('click', () => casesSetTab(b.dataset.tab));
+  });
+  casesOpenBtn?.addEventListener('click', casesOpen);
+  casesFastBtn?.addEventListener('click', () => {
+    casesFast = !casesFast;
+    casesSyncControls();
+  });
+  casesSoundBtn?.addEventListener('click', () => {
+    soundOn = !soundOn;
+    document.querySelectorAll('.sg-sound-btn, #casesSoundBtn').forEach(b => b.classList.toggle('active', soundOn));
+    casesSyncControls();
+  });
+  casesFairBtn?.addEventListener('click', () => {
+    showAppToast('🛡️ Честная игра: подарок определяется на сервере случайно, по весам кейса');
+  });
+  casesWinClose?.addEventListener('click', casesCloseWinPopup);
+  casesWinKeep?.addEventListener('click', () => {
+    showAppToast('🎁 Подарок добавлен в инвентарь');
+    casesCloseWinPopup();
+  });
+  casesWinPopup?.addEventListener('click', e => {
+    if (e.target === casesWinPopup) casesCloseWinPopup();
+  });
+  casesWinSell?.addEventListener('click', async () => {
+    if (!casesPendingItem || casesWinSell.disabled) return;
+    const item = casesPendingItem;
+    casesWinSell.disabled = true;
+    const res = await api('/api/cases/sell', { itemId: item.id });
+    if (res.ok) {
+      applyServerBalance(res.balance, true);
+      casesInventory = res.casesInventory || [];
+      casesSyncInvCount();
+      casesRenderInventory();
+      casesPendingItem = null;
+      casesCloseWinPopup();
+      showAppToast(`Продано за ${Number(res.soldValue ?? item.value ?? 0)} ⭐`);
+    } else {
+      casesWinSell.disabled = false;
+      showAppToast(res.error || 'Ошибка продажи');
+    }
+  });
+  casesInvGrid?.addEventListener('click', async e => {
+    const btn = e.target.closest('.cases-inv-btn');
+    if (!btn || btn.disabled) return;
+    const id = btn.dataset.id;
+    if (btn.classList.contains('sell')) await casesSellItem(id, btn);
+    else await casesWithdrawItem(id, btn);
+  });
+}
+
+function casesCloseWinPopup() {
+  if (!casesWinPopup) return;
+  const wasOpen = casesWinPopup.getAttribute('aria-hidden') === 'false' || casesWinPopup.style.display === 'flex';
+  casesWinPopup.setAttribute('aria-hidden', 'true');
+  casesWinPopup.style.display = 'none';
+  if (casesWinSell) casesWinSell.disabled = false;
+  casesPendingItem = null;
+  casesSpinning = false;
+  if (casesOpenBtn) casesOpenBtn.disabled = false;
+  if (wasOpen) casesBuildWheel(); // возвращаем ленту в исходную позицию под закрытым попапом
+}
+
+/* ================== ОТКРЫТИЕ КЕЙСА / ВЫИГРЫШ ================== */
 function casesWinFx() {
-  const cx = window.innerWidth / 2;
-  const cy = window.innerHeight / 2 - 30;
-  SGFx.burst(cx, cy, { count: 40, spread: 150, colors: ['#00E68A', '#10F296', '#F59E0B', '#ffe066', '#ffffff'], shape: 'star', minSize: 4, sizeVar: 6, duration: 950, gravity: 140 });
-  SGFx.ring(cx, cy, { color: '#00E68A', from: 20, to: 250, duration: 800, width: 3 });
-  SGFx.ring(cx, cy, { color: '#F59E0B', from: 10, to: 210, duration: 650, width: 2, opacity: 0.8 });
-  [520, 780, 1040, 1560].forEach((f, i) => setTimeout(() => tone(f, 0.15, 'triangle', 0.12), i * 130));
+  const r = casesWinImg.getBoundingClientRect();
+  const cx = r.width ? r.left + r.width / 2 : window.innerWidth / 2;
+  const cy = r.height ? r.top + r.height / 2 : window.innerHeight / 2;
+  const colors = ['#00E68A', '#10F296', '#F59E0B', '#FFD166', '#ffffff', '#C084FC'];
+  SGFx.ring(cx, cy, { color: '#00E68A', from: 24, to: 250, duration: 820, width: 4 });
+  SGFx.ring(cx, cy, { color: '#F59E0B', from: 12, to: 200, duration: 680, width: 2, opacity: 0.85 });
+  SGFx.burst(cx, cy, { count: 52, spread: 185, colors, shape: 'star', minSize: 4, sizeVar: 7, duration: 1050, gravity: 160 });
+  SGFx.burst(cx, cy, { count: 26, spread: 130, colors, shape: 'dot', minSize: 4, sizeVar: 5, duration: 900, gravity: 210 });
+  const isOpen = () => casesWinPopup && casesWinPopup.getAttribute('aria-hidden') === 'false';
+  setTimeout(() => {
+    if (isOpen()) SGFx.burst(window.innerWidth * 0.12, window.innerHeight * 0.3, { count: 22, spread: 120, colors, shape: 'star', minSize: 4, sizeVar: 5, duration: 950, gravity: 150, up: 0.6 });
+  }, 240);
+  setTimeout(() => {
+    if (isOpen()) SGFx.burst(window.innerWidth * 0.88, window.innerHeight * 0.28, { count: 22, spread: 120, colors, shape: 'star', minSize: 4, sizeVar: 5, duration: 950, gravity: 150, up: 0.6 });
+  }, 430);
+  [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => { if (isOpen()) tone(f, 0.16, 'triangle', 0.06); }, i * 90));
 }
 
 function casesOpenWinPopup(item) {
-  const g = GIFT_BY_ID[item.giftId] || { name: item.name || 'Подарок', value: item.value || 0, img: '' };
-  casesWinImg.style.backgroundImage = `url('${g.img}')`;
-  casesWinName.textContent = escapeHtml(g.name);
+  const g = GIFT_BY_ID[item.giftId] || { name: item.name || 'Подарок', value: item.value || 0, img: item.img || '' };
+  const r = casesRarity(item.value ?? g.value);
+  if (casesWinCard) casesWinCard.style.setProperty('--win-rgb', r.rgb);
+  casesWinImg.style.backgroundImage = `url('${g.img || item.img || ''}')`;
+  casesWinName.textContent = g.name;
   casesWinValue.textContent = `${Number(item.value || 0)} ⭐`;
   casesWinSellPrice.textContent = Number(item.value || 0);
+  casesWinSell.disabled = false;
   casesWinPopup.setAttribute('aria-hidden', 'false');
   casesWinPopup.style.display = 'flex';
-  casesWinFx();
+  requestAnimationFrame(() => casesWinFx());
 }
 
 async function casesOpen() {
   if (casesSpinning) return;
-  const c = CASES_LIST.find(x => x.id === casesSelectedId);
+  const c = CASE_BY_ID[casesSelectedId];
   if (!c) return;
   if (balance < c.price) { openCashierTab('deposit'); return; }
+  haptic('light');
   casesWinPopup.style.display = 'none';
   casesWinPopup.setAttribute('aria-hidden', 'true');
   casesPendingItem = null;
@@ -17264,15 +17783,19 @@ async function casesOpen() {
     }
     applyServerBalance(res.balance, true);
     casesInventory = res.casesInventory || [];
+    casesSyncInvCount();
     if (casesTab === 'inventory') casesRenderInventory();
     const item = res.item;
     casesPendingItem = item;
-    casesAddDrop(item.name, item.value);
-    const m = /translate3d\((-?\d+(?:\.\d+)?)px/.exec(casesWheel.style.transform || '');
-    casesTx = m ? Number(m[1]) : 0;
-    const centerIdx = await casesAnimateTo(item.giftId, casesFast);
-    casesMarkWinner(centerIdx);
-    setTimeout(() => casesOpenWinPopup(item), 150);
+    casesAddDrop(item.giftId, item.value);
+    casesBuildWheel(item.giftId); // лента с «почти докрутом» рядом с победителем
+    const winnerCard = await casesAnimateTo(item.giftId, casesFast);
+    // подсветка именно winnerCard под стрелками
+    const cards = Array.from(casesWheel.children);
+    casesMarkWinner(cards.indexOf(winnerCard), winnerCard);
+    setTimeout(() => {
+      if (casesSpinning && casesPendingItem === item) casesOpenWinPopup(item);
+    }, 170);
   } catch (e) {
     showAppToast('Ошибка сети');
     casesSpinning = false;
@@ -17280,42 +17803,56 @@ async function casesOpen() {
   }
 }
 
-async function casesSellItem(itemId) {
+async function casesSellItem(itemId, btn) {
+  if (btn) btn.disabled = true;
   const res = await api('/api/cases/sell', { itemId });
   if (res.ok) {
     applyServerBalance(res.balance, true);
     casesInventory = res.casesInventory || [];
+    casesSyncInvCount();
     casesRenderInventory();
-    casesSetTab(casesTab);
-    showAppToast(`Продано за ${res.soldValue} ⭐`);
+    showAppToast(`Продано за ${Number(res.soldValue ?? 0)} ⭐`);
   } else {
+    if (btn) btn.disabled = false;
     showAppToast(res.error || 'Ошибка продажи');
   }
 }
 
-async function casesWithdrawItem(itemId) {
+async function casesWithdrawItem(itemId, btn) {
+  if (btn) btn.disabled = true;
   const res = await api('/api/cases/withdraw', { itemId });
   if (res.ok) {
     casesInventory = res.casesInventory || [];
+    casesSyncInvCount();
     casesRenderInventory();
-    casesSetTab(casesTab);
     showAppToast('Заявка на вывод подарка отправлена');
   } else {
+    if (btn) btn.disabled = false;
     showAppToast(res.error || 'Ошибка');
   }
 }
 
 function casesInit() {
   if (!casesViewEl) return;
-  casesBuildWheel();
+  casesWireOnce();
+  if (!casesWheel.children.length) casesBuildWheel();
   casesRenderCaseCards();
   casesRenderContent();
   casesSetTab(casesTab);
+  casesSyncControls();
   casesRenderInventory();
-  casesWireOnce();
-  const starter = [['gift_rocket', 450], ['gift_lolpop', 200], ['gift_diamond', 100], ['gift_rose', 25]];
-  starter.forEach(([id, v]) => casesAddDrop(GIFT_BY_ID[id].name, v));
+  if (!casesSeeded) {
+    casesSeeded = true;
+    [['gift_rocket', 450], ['gift_lolpop', 200], ['gift_diamond', 100], ['gift_cake', 50], ['gift_rose', 25]].forEach(([id, v]) => casesAddDrop(id, v));
+  }
+  if (!casesLiveTimer) {
+    casesLiveTimer = setInterval(() => {
+      if (document.hidden || currentView !== 'cases' || casesSpinning) return;
+      if (Math.random() < 0.75) casesPushRandomDrop();
+    }, 3800);
+  }
 }
+
 
 renderRoad(); updateActionButtons(); syncQuickBetHighlight(); updateDailyQuestUI(); updateLobbyUI(); showView('lobby'); renderRocketHistory(); syncRocketBetUI(); renderRocketParticipants(); authUser();
 buildBannerSlides();
