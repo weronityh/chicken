@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>SermatPlay ⭐</title>
     <meta property="og:title" content="SermatPlay ⭐">
     <meta property="og:description" content="Быстрые и честные игры на Stars с мгновенным выводом">
@@ -12,8 +12,41 @@
     <meta name="twitter:description" content="Быстрые и честные игры на Stars с мгновенным выводом">
     <meta name="twitter:image" content="https://raw.githubusercontent.com/weronityh/chicken/main/newtgimage.jpg">
     <meta name="twitter:card" content="summary_large_image">
+    <link rel="preload" as="image" href="promo_slide_1.webp">
+    <link rel="preload" as="image" href="promo_slide_2.webp">
+    <link rel="preload" as="image" href="promo_slide_3.webp">
+    <link rel="preload" as="image" href="promo_slide_4.webp">
+    <link rel="preload" as="image" href="promo_slide_5.webp">
+    <link rel="preload" as="image" href="wheel_prizes.webp">
     <link rel="preload" as="image" href="sermatplay_logo.png?v=1">
     <link rel="preload" as="image" href="goldstar.webp">
+    <link rel="preload" as="image" href="gift_bear.webp">
+    <link rel="preload" as="image" href="gift_heart.webp">
+    <link rel="preload" as="image" href="gift_rose.webp">
+    <link rel="preload" as="image" href="gift_box.webp">
+    <link rel="preload" as="image" href="gift_cake.webp">
+    <link rel="preload" as="image" href="gift_rocket.webp">
+    <link rel="preload" as="image" href="gift_bouquet.webp">
+    <link rel="preload" as="image" href="gift_trophy.webp">
+    <link rel="preload" as="image" href="gift_diamond.webp">
+    <link rel="preload" as="image" href="gift_ring.webp">
+    <link rel="preload" as="image" href="gift_champagne.webp">
+    <link rel="preload" as="image" href="gift_lolpop.webp">
+    <link rel="preload" as="image" href="gift_calendar.webp">
+    <link rel="preload" as="image" href="gift_signet.webp">
+    <link rel="preload" as="image" href="gift_crystal.webp">
+    <link rel="preload" as="image" href="gift_cap.webp">
+    <link rel="preload" as="image" href="gift_pepe.webp">
+    <link rel="preload" as="image" href="rocket_spin_1.webp">
+    <link rel="preload" as="image" href="Chickenokeyglavnaya.webp">
+    <link rel="preload" as="image" href="plinkookeyglavnaya.webp">
+    <link rel="preload" as="image" href="Raketkaglavnayaokey.webp">
+    <link rel="preload" as="image" href="sport.webp">
+    <link rel="preload" as="image" href="mine_tile.webp">
+    <link rel="preload" as="image" href="mine_gem.webp">
+    <link rel="preload" as="image" href="mine_bomb.webp">
+    <link rel="preload" as="image" href="coin_heads.webp">
+    <link rel="preload" as="image" href="coin_tails.webp">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
@@ -30,35 +63,12 @@
             --blue-bright: #10F296;
             --blue-light: #34D399;
             --green: #10B981;
-            --green-light: #34D399;
-            --green-bright: #059669;
+--green-light: #34D399;
+--green-bright: #059669;
             --gold: #F59E0B;
             --red: #EF4444;
             --text: #FFFFFF;
             --muted: #8B94A5;
-            --cr-bg: #070C0A;
-            --cr-panel: #101715;
-            --cr-card: #121A17;
-            --cr-hair: rgba(255, 255, 255, 0.08);
-            --cr-accent: #00E68A;
-            --cr-accent-soft: rgba(0, 230, 138, 0.16);
-            --cr-muted: #8B94A5;
-            --rocket-bg: #0a1913;
-            --rocket-panel: #18c964;
-            --rocket-panel-2: #25d375;
-            --rocket-deep: #04170d;
-            --rocket-glass: rgba(16, 36, 27, 0.85);
-            --rocket-border: rgba(52, 235, 140, 0.15);
-            --rocket-border-bright: rgba(52, 235, 140, 0.45);
-            --rocket-text: #fff;
-            --rocket-muted: #8aa694;
-            --rocket-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
-            --rp-top: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px) + 6px);
-            --rp-card: linear-gradient(180deg, #151F1B 0%, #0F1613 100%);
-            --rp-inner: #0C1310;
-            --rp-line: rgba(255, 255, 255, 0.08);
-            --rp-green-grad: linear-gradient(180deg, #10F296 0%, #05C476 100%);
-            --rp-font: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         }
         html, body {
             height: 100%; height: var(--app-vh, 100dvh); overflow: hidden;
@@ -87,14 +97,14 @@
         }
         .top-wallet-bar {
             position: relative;
-            height: 54px;
-            border-radius: 16px;
-            padding: 0 8px 0 14px;
-            display: flex; align-items: center; gap: 6px;
+            height: clamp(48px, 11vw, 54px);
+            border-radius: clamp(12px, 3vw, 16px);
+            padding: 0 clamp(4px, 1vw, 8px) 0 clamp(7px, 2vw, 14px);
+            display: flex; align-items: center; gap: clamp(6px, 1.5vw, 12px);
             background: #101715;
             border: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-            overflow: visible;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
             contain: layout style;
         }
         .top-wallet-bar::after { display: none; }
@@ -116,8 +126,8 @@
         }
         .wallet-bal-val {
             display: flex; align-items: center; gap: 5px;
-            font-size: clamp(13px, 3vw, 15px); font-weight: 800; color: #fff; line-height: 1;
-            white-space: nowrap; overflow: visible;
+            font-size: 20px; font-weight: 800; color: #fff; line-height: 1.15;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
         .wallet-bal-val .bal-star {
             width: 19px; height: 19px; flex-shrink: 0;
@@ -134,17 +144,17 @@
         }
         .topup-pill-btn {
             position: relative; flex-shrink: 0;
-            height: 34px; padding: 0 16px; border-radius: 10px;
+            height: clamp(30px, 7vw, 34px); padding: 0 clamp(10px, 2.5vw, 16px); border-radius: clamp(8px, 2vw, 10px);
             border: none;
             background: linear-gradient(180deg, #10F296 0%, #05C476 100%);
-            color: #031A10; font-size: 12.5px; font-weight: 800; letter-spacing: 0.1px;
-            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            color: #031A10; font-size: clamp(12px, 3vw, 14px); font-weight: 700; letter-spacing: 0.1px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: clamp(4px, 1vw, 6px);
             box-shadow:
-                0 4px 14px rgba(0, 230, 138, 0.4), inset 0 1.5px 0 rgba(255, 255, 255, 0.3);
+                0 4px 18px rgba(0, 230, 138, 0.3), inset 0 1.5px 0 rgba(255, 255, 255, 0.3);
             overflow: hidden;
-            transition: transform 0.1s ease, filter 0.12s ease;
+            transition: transform 0.1s ease;
         }
-        .topup-pill-btn:active { transform: scale(0.95); filter: brightness(1.06); }
+        .topup-pill-btn:active { transform: scale(0.94); }
         .topup-pill-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
 
 
@@ -215,27 +225,15 @@
         .road-viewport::-webkit-scrollbar { display: none; }
         .road-track {
             display: flex; height: 100%; min-width: max-content; position: relative;
-            --lane-w: clamp(118px, 36.7vw, 176px);
-            --u: calc(var(--lane-w) / 100);
-            --start-w: calc(var(--u) * 101.5);
-            --chicken-w: calc(var(--u) * 88);
-            --floor-h: calc(var(--u) * 19);
-            --arch-w: calc(var(--u) * 60);
-            --arch-ring: calc(var(--u) * 2.6);
-            --arch-band: calc(var(--u) * 2.8);
-            --green-accent: #10B981;
-            --green-accent-soft: rgba(16, 185, 129, 0.16);
-            background: #05100d;
-            padding-bottom: var(--floor-h);
+            --lane-w: clamp(118px, 33vw, 166px);
+            --start-w: clamp(126px, 34vw, 176px);
+            --chicken-w: clamp(297px, 81vw, 351px);
+            background: #0E1713;
+            padding-bottom: 22px;
         }
         .road-track::after {
-            content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: var(--floor-h);
-            background:
-                linear-gradient(180deg, #0a0f0d 0, #0a0f0d calc(var(--u) * 2.4), transparent calc(var(--u) * 2.4)),
-                linear-gradient(0deg, #070a08 0, #070a08 calc(var(--u) * 1.6), transparent calc(var(--u) * 1.6)),
-                linear-gradient(90deg, #0f1511 0, #0f1511 var(--start-w), transparent var(--start-w)),
-                repeating-linear-gradient(90deg, #0a0f10 0, #0a0f10 var(--lane-w), #0f1511 var(--lane-w), #0f1511 calc(var(--lane-w) * 2));
-            background-position: 0 0, 0 0, 0 0, var(--start-w) 0;
+            content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 22px;
+            background: linear-gradient(180deg, #1b1e2e 0%, #1b1e2e 3px, #34394f 3px, #34394f 19px, #181b29 19px, #181b29 22px);
             pointer-events: none; z-index: 45;
         }
 
@@ -337,13 +335,8 @@
 
         .lane {
             width: var(--lane-w); flex-shrink: 0; position: relative;
-            border-right: none;
-            background:
-                repeating-linear-gradient(180deg,
-                    #0a0f10 0, #0a0f10 calc(var(--u) * 11.4),
-                    transparent calc(var(--u) * 11.4), transparent calc(var(--u) * 22.7))
-                right 0 top calc(var(--u) * 5.6) / calc(var(--u) * 2.6) 100% no-repeat,
-                linear-gradient(180deg, #050a08 0%, #070f0c 100%);
+            border-right: 4px dashed rgba(215, 224, 248, 0.45);
+            background: linear-gradient(180deg, #17221E 0%, #121A17 55%, #0E1713 100%);
         }
         .lane::after {
             content: ''; position: absolute; inset: 0; background: transparent;
@@ -504,14 +497,14 @@
         }
 
         .manhole {
-            position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
-            width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
+            position: absolute; bottom: 9px; left: 50%; transform: translateX(-50%);
+            width: 78%; height: clamp(64px, 16vw, 82px);
             border-radius: 999px 999px 0 0;
-            background: #0a0f10;
-            border: calc(var(--u) * 3) solid #0f1511; border-bottom: none;
-            box-shadow: inset 0 0 0 calc(var(--u) * 1.2) #1a2028;
-            display: flex; justify-content: center; align-items: flex-end;
-            padding: 0 0 calc(var(--u) * 4.9); gap: calc(var(--u) * 1.8); z-index: 3;
+            background: #0E1713;
+            border: 3px solid #343a66; border-bottom: none;
+            box-shadow: inset 0 -2px 0 rgba(74, 82, 112, 0.5);
+            display: flex; justify-content: space-evenly; align-items: flex-end;
+            padding: 8px 12px 0; z-index: 3;
             transition: transform 0.22s ease, opacity 0.25s ease;
         }
         .manhole::after {
@@ -616,17 +609,13 @@
         .fire-glow-soft {
             position: absolute; left: 50%; bottom: -4%; width: 220%; height: 140%;
             transform: translateX(-50%);
-            background: radial-gradient(ellipse 55% 65% at 50% 100%,
-                rgba(255, 240, 170, 0.6) 0%, rgba(255, 180, 50, 0.35) 30%,
-                rgba(255, 100, 20, 0.15) 60%, rgba(255, 40, 0, 0) 100%);
+            background: url(#fireGlowSoft);
             animation: glowPulse 1.8s ease-in-out infinite reverse;
         }
         .fire-glow-inner {
             position: absolute; left: 50%; bottom: -2%; width: 180%; height: 120%;
             transform: translateX(-50%);
-            background: radial-gradient(ellipse 55% 65% at 50% 100%,
-                rgba(255, 255, 220, 0.4) 0%, rgba(255, 200, 60, 0.2) 40%,
-                rgba(255, 80, 10, 0.08) 75%, rgba(255, 20, 0, 0) 100%);
+            background: url(#fireGlowOuter);
             animation: glowPulse 2.1s ease-in-out infinite;
         }
         @keyframes glowPulse {
@@ -1220,17 +1209,14 @@ animation: smokePuff 1.1s ease-out forwards;
 
         /* ================= BOTTOM NAV ================= */
         .cr-bottom-nav {
-            position: fixed; z-index: 110; flex-shrink: 0;
-            left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
-            width: auto; max-width: 456px; margin: 0 auto;
-            height: 68px; padding: 6px;
+            position: relative; z-index: 110; flex-shrink: 0;
+            margin: 0 clamp(10px, 3vw, 14px) clamp(6px, 1.5vw, 6px);
+            height: 68px; padding: 6px 8px;
             display: grid; grid-template-columns: repeat(5, 1fr); align-items: stretch; overflow: visible;
             border-radius: 26px;
-            background: rgba(12, 19, 16, 0.92);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            background: #08090c;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: none;
         }
         .cr-bottom-nav::before {
             content: ''; position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
@@ -1288,8 +1274,6 @@ animation: smokePuff 1.1s ease-out forwards;
         #chickenScreen .modal-bg {
             position: fixed; inset: 0; z-index: 120 !important;
             background: rgba(3, 6, 5, 0.72);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
              
             display: none; align-items: flex-end; justify-content: center; padding: 0;
         }
@@ -1317,7 +1301,7 @@ animation: smokePuff 1.1s ease-out forwards;
         .fin-card .modal-title { padding: 0 0 6px; }
         .close-x {
             width: 32px; height: 32px; border-radius: 50%; border: none;
-            background: #101715; color: #8aa694; font-size: 18px; cursor: pointer;
+            background: rgba(255, 255, 255, 0.08); color: #8B94A5; font-size: 18px; cursor: pointer;
             display: flex; align-items: center; justify-content: center; flex-shrink: 0;
             transition: background 0.15s, color 0.15s, transform 0.1s;
         }
@@ -1332,10 +1316,9 @@ animation: smokePuff 1.1s ease-out forwards;
         /* ===== referral card ===== */
         .ref-card {
             display: flex; flex-direction: column; gap: 10px;
-            padding: 16px; border-radius: 22px;
-            background: linear-gradient(180deg, #111B17 0%, #0B120F 100%);
-            border: 1px solid rgba(0, 230, 138, 0.16);
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+            padding: 16px; border-radius: 14px;
+            background: #101715;
+            border: 1px solid rgba(255, 255, 255, 0.07);
         }
         .ref-card-header {
             display: flex; align-items: center; gap: 12px;
@@ -1834,26 +1817,26 @@ animation: smokePuff 1.1s ease-out forwards;
         }
 
         .cashier-tabs {
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
-            padding: 8px 14px;
-            background: #101715;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 12px;
-            margin: 10px 14px 0;
-            flex-shrink: 0;
+            display: flex; gap: 6px; margin-bottom: 8px;
         }
         .cashier-tab {
-            height: 38px; border-radius: 9px;
-            border: none; background: transparent;
-            color: #8B94A5; font-size: 13.5px; font-weight: 700;
-            cursor: pointer;
-            transition: background 0.15s, color 0.15s, transform 0.1s;
+            flex: 1; height: 40px; border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: #1c1c21;
+            color: #8e8e98; font-size: 13.5px; font-weight: 700;
+            cursor: pointer; transition: all 0.15s ease;
         }
-        .cashier-tab:active { transform: scale(0.97); }
         .cashier-tab.active {
-            background: #00E68A;
-            color: #031A10;
+            border-color: #ffc83d;
+            background: rgba(255, 200, 61, 0.12);
+            color: #ffd04a;
         }
+        .cashier-tab:hover:not(.active) {
+            border-color: rgba(255, 255, 255, 0.12);
+            background: #24242a;
+            color: #b0b0ba;
+        }
+        .cashier-tab:active { transform: scale(0.98); }
         .cashier-tab-content { display: flex; flex-direction: column; gap: 12px; animation: fadeIn 0.15s ease; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -2458,6 +2441,37 @@ animation: smokePuff 1.1s ease-out forwards;
             .cri-card { padding: 17px 18px 13px; }
         }
 
+/* =====================================================================
+   ПОЛЕ 1в1 КАК НА ЭТАЛОНЕ (v137) — ЗЕЛЕНЫЙ СТИЛЬ
+   Все размеры считаются от ширины полосы: --u = 1% ширины полосы.
+   Подкрутить масштаб всего поля = поменять только --lane-w ниже.
+   ===================================================================== */
+.road-track {
+--lane-w: clamp(118px, 36.7vw, 176px);
+--u: calc(var(--lane-w) / 100);
+--start-w: calc(var(--u) * 101.5);
+--chicken-w: calc(var(--u) * 88);
+--floor-h: calc(var(--u) * 19);
+--arch-w: calc(var(--u) * 60);
+--arch-ring: calc(var(--u) * 2.6);
+--arch-band: calc(var(--u) * 2.8);
+--green-accent: #10B981;
+--green-accent-soft: rgba(16, 185, 129, 0.16);
+background: #05100d;
+padding-bottom: var(--floor-h);
+}
+
+/* ---- пол: тёмная линия сверху и снизу, плитки чередуются по полосам ---- */
+.road-track::after {
+height: var(--floor-h);
+background:
+    linear-gradient(180deg, #0a0f0d 0, #0a0f0d calc(var(--u) * 2.4), transparent calc(var(--u) * 2.4)),
+    linear-gradient(0deg, #070a08 0, #070a08 calc(var(--u) * 1.6), transparent calc(var(--u) * 1.6)),
+    linear-gradient(90deg, #0f1511 0, #0f1511 var(--start-w), transparent var(--start-w)),
+    repeating-linear-gradient(90deg, #0a0f10 0, #0a0f10 var(--lane-w), #0f1511 var(--lane-w), #0f1511 calc(var(--lane-w) * 2));
+background-position: 0 0, 0 0, 0 0, var(--start-w) 0;
+}
+
 /* ---- старт: тёмнее полос, без шва-тени ---- */
 .start-zone {
 background: #0a0f0d;
@@ -2482,6 +2496,15 @@ box-shadow: none;
         }
 
 /* ---- полосы ---- */
+.lane {
+border-right: none;
+background:
+    repeating-linear-gradient(180deg,
+        #0a0f10 0, #0a0f10 calc(var(--u) * 11.4),
+        transparent calc(var(--u) * 11.4), transparent calc(var(--u) * 22.7))
+        right 0 top calc(var(--u) * 5.6) / calc(var(--u) * 2.6) 100% no-repeat,
+    linear-gradient(180deg, #050a08 0%, #070f0c 100%);
+}
 /* кирпичи: на нечётных полосах снизу-слева, на чётных сверху-слева */
 .lane .road-brick {
 display: none; opacity: 1;
@@ -2512,6 +2535,17 @@ text-shadow: calc(var(--u) * 1.1) calc(var(--u) * 1.1) 0 #1a2430;
 }
 
 /* ---- решётка: двойная арка, палки разной высоты, широкая плита ---- */
+.manhole {
+bottom: 0;
+width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
+border: calc(var(--u) * 3) solid #0f1511; border-bottom: none;
+border-radius: 999px 999px 0 0;
+background: #0a0f10;
+box-shadow: inset 0 0 0 calc(var(--u) * 1.2) #1a2028;
+padding: 0 0 calc(var(--u) * 4.9);
+justify-content: center; align-items: flex-end;
+gap: calc(var(--u) * 1.8);
+}
 .manhole::after {
 width: calc(var(--u) * 70.7); height: calc(var(--u) * 4.9);
 border-radius: calc(var(--u) * 2.5) calc(var(--u) * 2.5) 0 0;
@@ -2545,6 +2579,15 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         /* ============================================================
            CRYPTO DARK UI OVERRIDES — header / cashier / nav / menu
            ============================================================ */
+        :root {
+            --cr-bg: #070C0A;
+            --cr-panel: #101715;
+            --cr-card: #121A17;
+            --cr-hair: rgba(255, 255, 255, 0.08);
+            --cr-accent: #00E68A;
+            --cr-accent-soft: rgba(0, 230, 138, 0.16);
+            --cr-muted: #8B94A5;
+        }
 
          /* ---------- Header ---------- */
         #chickenScreen .header {
@@ -2553,6 +2596,18 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
                 8px 8px;
             background: linear-gradient(180deg, #070C0A 0%, #070C0A 76%, rgba(13, 16, 23, 0) 100%);
         }
+        .top-wallet-bar {
+            height: 54px;
+            border-radius: 16px;
+            padding: 0 8px 0 14px;
+            gap: 6px;
+            background: #101715;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            overflow: visible;
+            contain: layout style;
+        }
+        .top-wallet-bar::after { display: none; }
         .hdr-brand {
             display: flex; align-items: center; gap: 7px;
             flex: 1 1 auto; min-width: 0; height: 100%;
@@ -2602,12 +2657,28 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             transition: border-color 0.15s ease, transform 0.1s ease;
         }
         .hdr-balance:active { transform: scale(0.97); border-color: rgba(255, 255, 255, 0.2); }
+        .wallet-bal-val {
+            display: flex; align-items: center; gap: 5px;
+            font-size: clamp(13px, 3vw, 15px); font-weight: 800; color: #fff; line-height: 1;
+            white-space: nowrap; overflow: visible;
+        }
         .wallet-bal-val .bal-star {
             width: 14px; height: 14px; flex-shrink: 0;
             filter: drop-shadow(0 0 6px rgba(255, 200, 61, 0.5));
         }
         .top-wallet-bar.bump .wallet-bal-val { animation: balanceBump 0.35s ease-out; }
         .hdr-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+        .topup-pill-btn {
+            height: 34px; padding: 0 16px; border-radius: 10px;
+            border: none;
+            background: linear-gradient(180deg, #10F296 0%, #05C476 100%);
+            color: #031A10 !important; font-size: 12.5px; font-weight: 800; letter-spacing: 0.1px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            box-shadow:
+                0 4px 14px rgba(0, 230, 138, 0.4), inset 0 1.5px 0 rgba(255, 255, 255, 0.3);
+            transition: transform 0.1s ease, filter 0.12s ease;
+        }
+        .topup-pill-btn:active { transform: scale(0.95); filter: brightness(1.06); }
         .hdr-avatar {
             width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
             padding: 0; overflow: hidden;
@@ -2621,6 +2692,17 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .hdr-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
         /* ---------- Bottom navigation ---------- */
+        .cr-bottom-nav {
+            position: fixed; z-index: 110; flex-shrink: 0;
+            left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
+            width: auto; max-width: 456px; margin: 0 auto;
+            display: grid; grid-template-columns: repeat(5, 1fr);
+            border-radius: 26px; padding: 6px;
+            background: rgba(12, 19, 16, 0.92);
+             
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        }
         .cr-nav-item {
             position: relative;
             color: #8B94A5; padding: 7px 4px; border-radius: 20px;
@@ -2647,6 +2729,12 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             border: 1px solid rgba(255, 255, 255, 0.06) !important;
             border-radius: 20px;
         }
+        .close-x {
+            border-radius: 50%;
+            border-color: rgba(255, 255, 255, 0.07);
+            background: #101715;
+            color: #8aa694;
+        }
 
         /* z-index for cashier & bonus modals to sit above bottom nav (z-index: 110) */
         #cashierModal, #topUpModal, #bonusWheelModal, #bonusCashbackModal, #bonusQuestModal, #bonusPromoModal, #bonusRefModal, #howModal, #topModal, #adminModal, #adminPlayerModal { z-index: 120 !important; }
@@ -2657,8 +2745,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             align-items: flex-end; justify-content: center;
             padding: 0;
             background: rgba(3, 6, 5, 0.72);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
              
         }
         #cashierModal .modal-card.cashier-fullscreen {
@@ -2724,6 +2810,29 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         }
         .cashier-profile-btn:active { transform: scale(0.95); background: #121A17; color: #FFFFFF; border-color: rgba(255,255,255,0.15); }
         .cashier-profile-btn svg { width: 20px; height: 20px; }
+
+        /* Tab Switcher */
+        .cashier-tabs {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+            padding: 8px 14px;
+            background: #101715;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            margin: 10px 14px 0;
+            flex-shrink: 0;
+        }
+        .cashier-tab {
+            height: 38px; border-radius: 9px;
+            border: none; background: transparent;
+            color: #8B94A5; font-size: 13.5px; font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s, transform 0.1s;
+        }
+        .cashier-tab:active { transform: scale(0.97); }
+        .cashier-tab.active {
+            background: #00E68A;
+            color: #031A10;
+        }
 
         /* Body */
         .cashier-body {
@@ -2948,8 +3057,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             align-items: flex-end; justify-content: center;
             padding: 0;
             background: rgba(3, 6, 5, 0.72);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
              
         }
         #menuModal .modal-card.profile-card {
@@ -3232,8 +3339,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .settings-panel-overlay {
             position: fixed; inset: 0; z-index: 199;
             background: rgba(3, 6, 5, 0.72);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+             
             opacity: 0; pointer-events: none;
             transition: opacity 0.25s;
         }
@@ -3295,6 +3401,24 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .settings-link-btn:active { background: #17221E; border-color: rgba(255,255,255,0.12); }
         .settings-link-btn.admin { color: #00E68A; }
         .settings-divider { height: 1px; background: rgba(255,255,255,0.05); margin: 4px 0; }
+        .settings-panel-overlay {
+            position: fixed; inset: 0; z-index: 199;
+            background: rgba(0,0,0,0.5); opacity: 0; pointer-events: none;
+            transition: opacity 0.25s;
+        }
+        .settings-panel-overlay.open { opacity: 1; pointer-events: auto; }
+
+        /* Switch (global) */
+        .switch {
+            position: relative; width: 44px; height: 24px; border-radius: 99px;
+            background: #17221E; cursor: pointer; transition: 0.2s; border: none;
+        }
+        .switch::after {
+            content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+            border-radius: 50%; background: #fff; transition: 0.2s;
+        }
+        .switch.on { background: #00E68A; }
+        .switch.on::after { transform: translateX(20px); }
 
         @media (max-width: 400px) {
             .hdr-brand-name { font-size: 11.5px; }
@@ -3665,6 +3789,18 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         }
 
         /* ---------- Rocket ---------- */
+        :root {
+            --rocket-bg: #0a1913;
+            --rocket-panel: #18c964;
+            --rocket-panel-2: #25d375;
+            --rocket-deep: #04170d;
+            --rocket-glass: rgba(16, 36, 27, 0.85);
+            --rocket-border: rgba(52, 235, 140, 0.15);
+            --rocket-border-bright: rgba(52, 235, 140, 0.45);
+            --rocket-text: #fff;
+            --rocket-muted: #8aa694;
+            --rocket-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+        }
         .rocket-view {
             flex: 1; min-height: 0;
             display: flex; flex-direction: column;
@@ -3935,15 +4071,21 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
            NEW UI: PROFILE PAGE (rp-*) + CASHIER SHEET (rc-*)
            Цвета сайта сохранены (зелёный акцент #00E68A, тёмные панели).
            ===================================================================== */
+        :root {
+            --rp-top: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px) + 6px);
+            --rp-card: linear-gradient(180deg, #151F1B 0%, #0F1613 100%);
+            --rp-inner: #0C1310;
+            --rp-line: rgba(255, 255, 255, 0.08);
+            --rp-green-grad: linear-gradient(180deg, #10F296 0%, #05C476 100%);
+            --rp-font: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
         #menuModal input, #cashierModal input { -webkit-user-select: text; user-select: text; }
         :where(#menuModal, #cashierModal, #infoModal) button { cursor: pointer; border: none; font-family: var(--rp-font); }
 
         /* ---------- PROFILE (full page, bottom nav stays visible) ---------- */
         #chickenScreen #menuModal.modal-bg {
             z-index: 105 !important; padding: 0; align-items: stretch; justify-content: center;
-            background: #070C0A;
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            background: #070C0A;  
         }
         #menuModal .rp-page {
             width: 100%; max-width: 480px; height: 100%; margin: 0 auto;
@@ -4488,6 +4630,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #bonusRefModal .rc-sheet { background: linear-gradient(180deg, #0C1411 0%, #070C0A 100%); }
         .ref-body { display: flex; flex-direction: column; gap: 12px; padding-top: 2px; }
         .ref-body > * { flex-shrink: 0; }
+        .ref-card { border-radius: 22px; padding: 16px; background: linear-gradient(180deg, #111B17 0%, #0B120F 100%); border: 1px solid rgba(0, 230, 138, 0.16); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.04); }
         .ref-rules { position: relative; overflow: hidden; padding: 0; height: auto; min-height: 0; border-radius: 22px; border: 1px solid rgba(0, 230, 138, 0.16); margin: 0; }
         .ref-rules img { width: 100%; height: auto; display: block; user-select: none; -webkit-user-drag: none; -webkit-user-select: none; }
         .ref-rules-badge { display: none; }
@@ -5650,217 +5793,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 @media (prefers-reduced-motion: reduce) {
     .lobby-cases-main, .lobby-cases-float, .cases-case-corner, .cases-wheel-pointer.top, .cases-wheel-pointer.bottom,
     .cases-win-fx, .cases-win-img, .cases-live-dot, .cases-live-card { animation: none !important; }
-    .upgrade-view .upgrade-chance-marker { transition: none !important; }
-    .upgrade-view .upgrade-chance-sector { transition: none !important; }
-}
-
-/* ================= АПГРЕЙД ПОДАРКОВ — стиль ================= */
-#chickenScreen #chickenApp[data-view="upgrade"] > .header {
-    --glass-a: rgba(6, 46, 30, 0.64);
-    --glass-b: rgba(2, 12, 9, 0.6);
-    --glass-edge: rgba(0, 230, 138, 0.38);
-    --glass-glow: rgba(16, 242, 150, 0.24);
-}
-#chickenScreen #chickenApp[data-view="upgrade"] > .header .top-wallet-bar {
-    pointer-events: auto; height: 46px; min-height: 46px; padding: 0 8px; gap: 4px;
-    border-radius: 18px;
-    background-color: rgba(5, 14, 12, 0.66);
-    background-image: radial-gradient(120% 180% at 10% 0%, rgba(255, 255, 255, 0.24), transparent 46%),
-        radial-gradient(95% 140% at 92% 110%, var(--glass-glow), transparent 60%),
-        linear-gradient(135deg, var(--glass-a), var(--glass-b));
-    background-size: 160% 170%, 160% 170%, 100% 100%;
-    background-position: 0% 0%, 100% 100%, 0 0;
-    background-repeat: no-repeat;
-    border: 1px solid var(--glass-edge);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), 0 2px 10px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.34);
-}
-#lobbyView .lobby-game-upgrade {
-    background:
-        radial-gradient(ellipse 88% 60% at 50% 40%, rgba(0, 230, 138, 0.30) 0%, rgba(0, 230, 138, 0.10) 42%, transparent 72%),
-        linear-gradient(165deg, #0F2019 0%, #0B1611 46%, #070C0A 100%);
-    border-color: rgba(0, 230, 138, 0.24);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 28px rgba(0, 230, 138, 0.10);
-}
-#lobbyView .lobby-game-upgrade::after {
-    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; z-index: 2; pointer-events: none;
-    background: linear-gradient(180deg, transparent 0%, rgba(5, 11, 8, 0.78) 58%, #070C0A 100%);
-}
-#lobbyView .lobby-game-upgrade .lobby-game-badge {
-    background: linear-gradient(180deg, #10F296 0%, #00C97A 100%);
-    color: #031A10; border-color: rgba(255, 255, 255, 0.35);
-    box-shadow: 0 4px 14px rgba(0, 230, 138, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-    z-index: 5;
-}
-.cases-inv-btn.upgrade {
-    background: linear-gradient(180deg, #C084FC 0%, #7C3AED 100%);
-    color: #fff; box-shadow: 0 4px 12px rgba(192, 132, 252, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-view {
-    flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
-    background: linear-gradient(180deg, #070C0A 0%, #08120D 48%, #070C0A 100%);
-    padding-top: calc(var(--game-header-clearance, 58px) + 2px);
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-header {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 10px 12px 6px; flex-shrink: 0;
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-balance {
-    display: flex; align-items: center; gap: 6px;
-    height: 34px; padding: 0 12px; border-radius: 99px;
-    background: #101715; border: 1px solid rgba(255,255,255,0.1);
-    color: #fff; font-size: 15px; font-weight: 800;
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-balance .bal-star { width: 14px; height: 14px; }
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-content {
-    flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px;
-    padding: 10px 12px; overflow-y: auto; overscroll-behavior: contain;
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-slots {
-    display: flex; gap: 10px; align-items: stretch;
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-slot {
-    flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 8px;
-    border-radius: 20px; border: 1px solid rgba(255,255,255,0.08);
-    background: #0E1713; padding: 14px 10px 12px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 8px 18px rgba(0,0,0,0.28);
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-slot-empty {
-    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 8px; text-align: center; color: #8B94A5;
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-empty-ico { font-size: 34px; line-height: 1; }
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-empty-label { font-size: 13px; font-weight: 800; color: #fff; }
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-empty-btn {
-    margin-top: 6px; height: 34px; padding: 0 14px; border-radius: 10px;
-    border: 1px solid rgba(0,230,138,0.45); background: transparent;
-    color: #10F296; font-size: 12px; font-weight: 800; cursor: pointer;
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-empty-btn:active { background: rgba(0,230,138,0.12); }
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-slot-filled { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-slot-img {
-    width: 72px; height: 72px; border-radius: 18px; background-size: contain; background-position: center; background-repeat: no-repeat;
-    border: none; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.6));
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-slot-name { font-size: 13px; font-weight: 900; color: #fff; text-align: center; line-height: 1.2; }
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-slot-value { font-size: 11.5px; font-weight: 900; color: #F59E0B; }
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-slot-change {
-    margin-top: 6px; height: 28px; padding: 0 10px; border-radius: 9px;
-    border: 1px solid rgba(255,255,255,0.1); background: transparent;
-    color: #8B94A5; font-size: 10.5px; font-weight: 700; cursor: pointer;
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-slot-change:active { background: rgba(255,255,255,0.06); }
-
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-chance-wrap {
-    display: flex; flex-direction: column; align-items: center; gap: 8px;
-    border-radius: 20px; border: 1px solid rgba(255,255,255,0.08);
-    background: #0E1713; padding: 14px 10px 12px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 8px 18px rgba(0,0,0,0.28);
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-chance-svg {
-    width: 150px; height: 150px; transform: rotate(-90deg);
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-chance-bg {
-    fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 10;
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-chance-sector {
-    fill: none; stroke: #10F296; stroke-width: 10; stroke-linecap: round;
-    stroke-dasharray: 0 471; transition: stroke-dasharray 0.5s ease;
-    filter: drop-shadow(0 0 10px rgba(16,242,150,0.5));
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-chance-marker {
-    fill: #00E68A; stroke: #fff; stroke-width: 2; transform-origin: 90px 90px;
-    transition: transform 3.2s cubic-bezier(0.16, 1, 0.3, 1);
-    filter: drop-shadow(0 0 8px rgba(0,230,138,0.8));
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-chance-text { text-align: center; }
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-chance-pct {
-    font-size: 30px; font-weight: 900; color: #fff; line-height: 1;
-    font-variant-numeric: tabular-nums;
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-chance-mult {
-    font-size: 14px; font-weight: 800; color: #10F296; margin-top: 2px;
-}
-
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-panel {
-    border-radius: 20px; border: 1px solid rgba(255,255,255,0.08);
-    background: #0E1713; padding: 10px 12px 12px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 8px 18px rgba(0,0,0,0.28);
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    margin-bottom: 8px;
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-title { font-size: 14px; font-weight: 900; color: #fff; }
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-filters { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-filters::-webkit-scrollbar { display: none; }
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-filter {
-    height: 30px; padding: 0 12px; border-radius: 15px; flex-shrink: 0;
-    border: 1px solid rgba(255,255,255,0.1); background: transparent;
-    color: #8B94A5; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-filter:active { transform: scale(0.95); }
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-filter.active {
-    background: linear-gradient(180deg, #10F296 0%, #00C97A 100%);
-    color: #031A10; border-color: rgba(0,230,138,0.45);
-    box-shadow: 0 4px 12px rgba(0,230,138,0.25), inset 0 1px 0 rgba(255,255,255,0.35);
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; overscroll-behavior: contain; }
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-item {
-    display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px;
-    border: 1px solid rgba(255,255,255,0.08); background: #0A100D;
-    color: #fff; cursor: pointer; transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-item:active { transform: scale(0.97); }
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-item.selected {
-    border-color: rgba(0,230,138,0.55); background: rgba(0,230,138,0.10);
-    box-shadow: 0 0 14px rgba(0,230,138,0.15), inset 0 1px 0 rgba(0,230,138,0.2);
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-item-img {
-    width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; background-size: contain; background-position: center; background-repeat: no-repeat;
-    border: none; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-item-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-item-name { font-size: 12.5px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-item-row { display: flex; align-items: baseline; gap: 4px; font-size: 11px; font-weight: 700; }
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-item-value { color: #F59E0B; }
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-item-chance { color: #10F296; margin-left: auto; }
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-empty { text-align: center; padding: 24px 14px; color: #8B94A5; font-size: 13px; font-weight: 800; border-radius: 16px; background: #0E1713; border: 1px dashed rgba(255,255,255,0.1); }
-
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-bonus-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    border-radius: 16px; border: 1px solid rgba(255,255,255,0.08);
-    background: #0E1713; padding: 8px 12px;
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-bonus-label { font-size: 12px; font-weight: 800; color: #8B94A5; }
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-bonus-btn {
-    height: 28px; padding: 0 12px; border-radius: 10px; flex-shrink: 0;
-    border: 1px solid rgba(255,255,255,0.1); background: transparent;
-    color: #8B94A5; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-bonus-btn:active { transform: scale(0.95); }
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-bonus-btn.active {
-    background: linear-gradient(180deg, #10F296 0%, #00C97A 100%);
-    color: #031A10; border-color: rgba(0,230,138,0.45);
-    box-shadow: 0 4px 12px rgba(0,230,138,0.25), inset 0 1px 0 rgba(255,255,255,0.35);
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-bonus-cost { font-size: 11.5px; font-weight: 900; color: #F59E0B; white-space: nowrap; }
-
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-action-btn {
-    width: 100%; height: 52px; border-radius: 18px; border: none;
-    background: linear-gradient(180deg, #10F296 0%, #00C97A 100%);
-    color: #031A10; font-size: 17px; font-weight: 900; letter-spacing: -0.2px;
-    cursor: pointer; display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 10px 26px rgba(0,230,138,0.35), inset 0 1.5px 0 rgba(255,255,255,0.45);
-    transition: transform 0.1s ease, filter 0.15s ease, opacity 0.15s ease;
-    margin-top: 6px;
-}
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-action-btn:active { transform: scale(0.975); filter: brightness(1.06); }
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-action-btn:disabled { opacity: 0.62; cursor: default; transform: none; filter: none; }
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-action-btn.upgrading { pointer-events: none; }
-
-#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-hint {
-    margin-top: 6px; font-size: 11.5px; font-weight: 700; color: #8B94A5;
-    text-align: center; min-height: 16px;
 }
 </style>
     <style id="crFieldFarmStyles"></style>
@@ -7975,16 +7907,6 @@ div.adm-user-row:active { transform: none; }
                         <span class="lobby-game-art-inner"><img src="Raketkaglavnayaokey.webp" alt="Rocket" fetchpriority="high"></span>
                     </span>
                 </button>
-                <button class="lobby-game-card lobby-game-upgrade" id="lobbyGameUpgrade" type="button">
-                    <span class="lobby-game-badge new">UP</span>
-                    <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner"><img src="gift_pepe.webp" alt="Апгрейд" loading="lazy"></span>
-                    </span>
-                    <span class="lobby-game-copy">
-                        <span class="lobby-game-name">АПГРЕЙД</span>
-                        <span class="lobby-game-sub">Улучшай подарки из инвентаря</span>
-                    </span>
-                </button>
                 <button class="lobby-game-card lobby-game-cases" id="lobbyGameCases" type="button">
                     <span class="lobby-game-badge new">NEW</span>
                     <span class="lobby-cases-stage" aria-hidden="true">
@@ -8683,95 +8605,6 @@ div.adm-user-row:active { transform: none; }
                         <button class="cases-win-btn take" id="casesWinTake" type="button" style="display:none">Забрать</button>
                     </div>
                 </div>
-            </div>
-        </section>
-
-        <!-- ==================== АПГРЕЙД ПОДАРКОВ ==================== -->
-        <section id="upgradeView" class="game-view" style="display:none;" aria-label="Апгрейд подарков">
-            <div class="upgrade-header">
-                <button class="hdr-back-btn" id="upgradeBackBtn" type="button" aria-label="Назад в лобби">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-                </button>
-                <div class="hdr-game-title">Апгрейд</div>
-                <div class="upgrade-balance">
-                    <span id="upgradeBalanceVal">0</span>
-                    <img class="bal-star" src="goldstar.webp" alt="⭐" onerror="this.onerror=null;this.src='goldstar.png'">
-                </div>
-            </div>
-
-            <div class="upgrade-content">
-                <div class="upgrade-slots">
-                    <!-- Левый слот: текущий подарок из инвентаря -->
-                    <div class="upgrade-slot" id="upgradeSlotLeft">
-                        <div class="upgrade-slot-empty" id="upgradeSlotLeftEmpty">
-                            <div class="upgrade-empty-ico">🎁</div>
-                            <div class="upgrade-empty-label">Инвентарь пуст</div>
-                            <button class="upgrade-empty-btn" id="upgradeEmptyLeftBtn" type="button">К кейсам / инвентарю</button>
-                        </div>
-                        <div class="upgrade-slot-filled" id="upgradeSlotLeftFilled" style="display:none;">
-                            <div class="upgrade-slot-img" id="upgradeLeftImg" style="background-image:url('')"></div>
-                            <div class="upgrade-slot-name" id="upgradeLeftName">Подарок</div>
-                            <div class="upgrade-slot-value" id="upgradeLeftValue">0 ⭐</div>
-                            <button class="upgrade-slot-change" id="upgradeChangeLeft" type="button">Сменить</button>
-                        </div>
-                    </div>
-
-                    <!-- Центр: круговой индикатор шанса -->
-                    <div class="upgrade-chance-wrap" id="upgradeChanceWrap">
-                        <svg class="upgrade-chance-svg" id="upgradeChanceSvg" viewBox="0 0 180 180" aria-hidden="true">
-                            <circle class="upgrade-chance-bg" cx="90" cy="90" r="78"></circle>
-                            <circle class="upgrade-chance-sector" id="upgradeChanceSector" cx="90" cy="90" r="78" stroke-dasharray="0 471"></circle>
-                            <circle class="upgrade-chance-marker" id="upgradeChanceMarker" cx="90" cy="12" r="6"></circle>
-                        </svg>
-                        <div class="upgrade-chance-text">
-                            <div class="upgrade-chance-pct" id="upgradeChancePct">0%</div>
-                            <div class="upgrade-chance-mult" id="upgradeChanceMult">x1.00</div>
-                        </div>
-                    </div>
-
-                    <!-- Правый слот: целевой подарок (строго дороже) -->
-                    <div class="upgrade-slot" id="upgradeSlotRight">
-                        <div class="upgrade-slot-empty" id="upgradeSlotRightEmpty">
-                            <div class="upgrade-empty-ico">🎯</div>
-                            <div class="upgrade-empty-label">Выберите цель</div>
-                        </div>
-                        <div class="upgrade-slot-filled" id="upgradeSlotRightFilled" style="display:none;">
-                            <div class="upgrade-slot-img" id="upgradeRightImg" style="background-image:url('')"></div>
-                            <div class="upgrade-slot-name" id="upgradeRightName">Цель</div>
-                            <div class="upgrade-slot-value" id="upgradeRightValue">0 ⭐</div>
-                            <button class="upgrade-slot-change" id="upgradeChangeRight" type="button">Сменить</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Панель выбора цели с фильтрами множителя -->
-                <div class="upgrade-target-panel" id="upgradeTargetPanel" style="display:none;">
-                    <div class="upgrade-target-head">
-                        <div class="upgrade-target-title">Целевой подарок</div>
-                        <div class="upgrade-filters">
-                            <button class="upgrade-filter active" type="button" data-filter="all">Все</button>
-                            <button class="upgrade-filter" type="button" data-filter="1.5">x1.5+</button>
-                            <button class="upgrade-filter" type="button" data-filter="2">x2+</button>
-                            <button class="upgrade-filter" type="button" data-filter="5">x5+</button>
-                        </div>
-                    </div>
-                    <div class="upgrade-target-list" id="upgradeTargetList"></div>
-                    <div class="upgrade-target-empty" id="upgradeTargetEmpty" style="display:none;">
-                        Нет доступных целей дороже выбранного
-                    </div>
-                </div>
-
-                <!-- Доплата звёздами к шансу -->
-                <div class="upgrade-bonus-row">
-                    <div class="upgrade-bonus-label">Доплата к шансу:</div>
-                    <button class="upgrade-bonus-btn active" type="button" data-bonus="0">0%</button>
-                    <button class="upgrade-bonus-btn" type="button" data-bonus="10">+10%</button>
-                    <button class="upgrade-bonus-btn" type="button" data-bonus="25">+25%</button>
-                    <div class="upgrade-bonus-cost" id="upgradeBonusCost">0 ⭐</div>
-                </div>
-
-                <button class="upgrade-action-btn" id="upgradeActionBtn" type="button">Апгрейднуть</button>
-                <div class="upgrade-hint" id="upgradeHint">Выберите подарок из инвентаря и цель дороже его</div>
             </div>
         </section>
 
@@ -12891,8 +12724,8 @@ function goLobby() {
 }
 
 function showView(view, opts) {
-    if (view !== 'lobby' && view !== 'chicken' && view !== 'rocket' && view !== 'sport' && view !== 'plinko' && view !== 'mines' && view !== 'cashboost' && view !== 'coinflip' && view !== 'cases' && view !== 'upgrade') return;
-    if (view === 'lobby' && (isBusy || rocketStarting || rocketCashing || gameActive || plinkoAnimating || minesGameActive || upgradeSpinning)) {
+    if (view !== 'lobby' && view !== 'chicken' && view !== 'rocket' && view !== 'sport' && view !== 'plinko' && view !== 'mines' && view !== 'cashboost' && view !== 'coinflip' && view !== 'cases') return;
+    if (view === 'lobby' && (isBusy || rocketStarting || rocketCashing || gameActive || plinkoAnimating || minesGameActive)) {
         showAppToast('Сначала завершите активный раунд');
         hapticNotify('warning');
         return;
@@ -12922,7 +12755,6 @@ function showView(view, opts) {
     try { sgCloseAllSheets(); } catch (e) {}
     const prevView = currentView;
     if (prevView === 'cases') casesCloseWinPopup();
-    if (prevView === 'upgrade') { upgradeSpinning = false; }
     if (prevView !== view && (prevView === 'mines' || prevView === 'cashboost' || prevView === 'coinflip')) {
         try { sgOnLeaveView(prevView); } catch (e) {}
     }
@@ -12941,8 +12773,6 @@ function showView(view, opts) {
     });
     const casesViewEl = document.getElementById('casesView');
     if (casesViewEl) casesViewEl.style.display = view === 'cases' ? 'flex' : 'none';
-    const upgradeViewEl = document.getElementById('upgradeView');
-    if (upgradeViewEl) upgradeViewEl.style.display = view === 'upgrade' ? 'flex' : 'none';
 
     const gameNav = document.getElementById('navGameBtn');
     if (gameNav) gameNav.classList.toggle('active', view === 'lobby');
@@ -12997,9 +12827,6 @@ function showView(view, opts) {
         sgOnEnterView(view);
     } else if (view === 'cases') {
         casesInit();
-    } else if (view === 'upgrade') {
-        upgradeRenderSlots();
-        upgradeRenderTargets();
     }
 
     syncNavChrome();
@@ -17465,15 +17292,6 @@ const CASE_GIFTS = [
 ];
 const GIFT_BY_ID = Object.fromEntries(CASE_GIFTS.map(g => [g.id, g]));
 
-/* Редкость для каждого подарка из единого каталога (используется кейсами, инвентарем и апгрейдом) */
-Object.values(GIFT_BY_ID).forEach(g => {
-  if (!g.rarityRgb) {
-    const r = casesRarity(g.value);
-    g.rarity = r.c;
-    g.rarityRgb = r.rgb;
-  }
-});
-
 /* Главный подарок и 4 угловых — строго из подарков этого же кейса */
 const CASES_LIST = [
   { id: 'case_1', name: 'Стартовый', price: 50, accent: '#00E68A', accentRgb: '0,230,138', main: 'gift_rose', corners: ['gift_bear', 'gift_heart', 'gift_box', 'gift_cake'] },
@@ -17838,7 +17656,6 @@ function casesRenderInventory() {
       <div class="cases-inv-actions">
         <button type="button" class="cases-inv-btn sell" data-id="${id}">Продать</button>
         <button type="button" class="cases-inv-btn wd" data-id="${id}">Вывести</button>
-        <button type="button" class="cases-inv-btn upgrade" data-id="${id}" data-giftid="${escapeHtml(item.giftId || '')}">Апгрейд</button>
       </div>
     </div>`;
   }).join('');
@@ -18102,342 +17919,8 @@ function casesInit() {
   }
 }
 
-/* ================= АПГРЕЙД ПОДАРКОВ — логика ================= */
-let upgradeCurrent = null;   // подарок в левом слоте (из инвентаря)
-let upgradeTarget = null;    // целевой подарок (строго дороже)
-let upgradeBonus = 0;        // 0 | 10 | 25 — бонус к шансу в %
-let upgradeFilter = 'all';   // фильтр множителя цели
-let upgradeSpinning = false;
 
-const upgradeViewEl = document.getElementById('upgradeView');
-const upgradeBackBtn = document.getElementById('upgradeBackBtn');
-const upgradeBalanceEl = document.getElementById('upgradeBalanceVal');
-const upgradeSlotLeft = document.getElementById('upgradeSlotLeft');
-const upgradeSlotLeftEmpty = document.getElementById('upgradeSlotLeftEmpty');
-const upgradeSlotLeftFilled = document.getElementById('upgradeSlotLeftFilled');
-const upgradeLeftImg = document.getElementById('upgradeLeftImg');
-const upgradeLeftName = document.getElementById('upgradeLeftName');
-const upgradeLeftValue = document.getElementById('upgradeLeftValue');
-const upgradeChangeLeft = document.getElementById('upgradeChangeLeft');
-const upgradeSlotRight = document.getElementById('upgradeSlotRight');
-const upgradeSlotRightEmpty = document.getElementById('upgradeSlotRightEmpty');
-const upgradeSlotRightFilled = document.getElementById('upgradeSlotRightFilled');
-const upgradeRightImg = document.getElementById('upgradeRightImg');
-const upgradeRightName = document.getElementById('upgradeRightName');
-const upgradeRightValue = document.getElementById('upgradeRightValue');
-const upgradeChangeRight = document.getElementById('upgradeChangeRight');
-const upgradeChanceSector = document.getElementById('upgradeChanceSector');
-const upgradeChanceMarker = document.getElementById('upgradeChanceMarker');
-const upgradeChancePct = document.getElementById('upgradeChancePct');
-const upgradeChanceMult = document.getElementById('upgradeChanceMult');
-const upgradeTargetPanel = document.getElementById('upgradeTargetPanel');
-const upgradeTargetList = document.getElementById('upgradeTargetList');
-const upgradeTargetEmpty = document.getElementById('upgradeTargetEmpty');
-const upgradeFilterBtns = document.querySelectorAll('#upgradeTargetPanel .upgrade-filter');
-const upgradeBonusBtns = document.querySelectorAll('.upgrade-bonus-btn');
-const upgradeBonusCostEl = document.getElementById('upgradeBonusCost');
-const upgradeActionBtn = document.getElementById('upgradeActionBtn');
-const upgradeHint = document.getElementById('upgradeHint');
-const upgradeEmptyLeftBtn = document.getElementById('upgradeEmptyLeftBtn');
-
-/* Ease-out кубик для плавного торможения маркера */
-function upgradeEaseOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
-function _clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-
-/* Базовый шанс с house edge + бонус за доплату, потолок 0.85 */
-function upgradeChance(basePrice, targetPrice, bonusPct) {
-  const base = _clamp((basePrice / targetPrice) * 0.92, 0.05, 0.80);
-  const bonus = (bonusPct || 0) / 100;
-  return _clamp(base + bonus, 0.05, 0.85);
-}
-
-/* Стоимость доплаты звёздами */
-function upgradeBonusCost(bonusPct, targetPrice) {
-  if (!bonusPct) return 0;
-  return Math.ceil(targetPrice * (bonusPct / 100));
-}
-
-function upgradeRenderSlots() {
-  const totalCost = (upgradeTarget ? Number(upgradeTarget.value) : 0) + upgradeBonusCost(upgradeBonus, upgradeTarget ? Number(upgradeTarget.value) : 0);
-  const enoughStars = balance >= totalCost;
-  const canUpgrade = !!upgradeCurrent && !!upgradeTarget && !upgradeSpinning && enoughStars;
-
-  // Левый слот
-  if (upgradeCurrent) {
-    upgradeSlotLeftEmpty.style.display = 'none';
-    upgradeSlotLeftFilled.style.display = 'flex';
-    upgradeLeftImg.style.backgroundImage = `url('${upgradeCurrent.img || ''}')`;
-    upgradeLeftName.textContent = escapeHtml(upgradeCurrent.name);
-    upgradeLeftValue.textContent = `${Number(upgradeCurrent.value)} ⭐`;
-  } else {
-    upgradeSlotLeftEmpty.style.display = 'flex';
-    upgradeSlotLeftFilled.style.display = 'none';
-    const emptyInv = !casesInventory || casesInventory.length === 0;
-    upgradeSlotLeftEmpty.querySelector('.upgrade-empty-ico').textContent = emptyInv ? '📭' : '🎁';
-    upgradeSlotLeftEmpty.querySelector('.upgrade-empty-label').textContent = emptyInv
-      ? 'Инвентарь пуст'
-      : 'Выберите подарок';
-    upgradeSlotLeftEmpty.querySelector('.upgrade-empty-btn').textContent = emptyInv
-      ? 'К кейсам / инвентарю'
-      : 'Открыть инвентарь';
-  }
-  if (upgradeEmptyLeftBtn) {
-    upgradeEmptyLeftBtn.onclick = () => { showView('cases'); casesSetTab('inventory'); };
-  }
-
-  // Правый слот
-  if (upgradeTarget) {
-    upgradeSlotRightEmpty.style.display = 'none';
-    upgradeSlotRightFilled.style.display = 'flex';
-    upgradeRightImg.style.backgroundImage = `url('${upgradeTarget.img || ''}')`;
-    upgradeRightName.textContent = escapeHtml(upgradeTarget.name);
-    upgradeRightValue.textContent = `${Number(upgradeTarget.value)} ⭐`;
-  } else {
-    upgradeSlotRightEmpty.style.display = 'flex';
-    upgradeSlotRightFilled.style.display = 'none';
-  }
-
-  // Кнопка действия
-  upgradeActionBtn.disabled = !canUpgrade;
-
-  // Шанс и множитель
-  const ch = upgradeCurrent && upgradeTarget ? upgradeChance(Number(upgradeCurrent.value), Number(upgradeTarget.value), upgradeBonus) : 0;
-  upgradeChancePct.textContent = (ch * 100).toFixed(0) + '%';
-  const mult = upgradeCurrent && upgradeTarget ? (Number(upgradeTarget.value) / Number(upgradeCurrent.value)).toFixed(2) : '1.00';
-  upgradeChanceMult.textContent = 'x' + mult;
-  upgradeChanceSector.style.strokeDasharray = `${(ch * 471).toFixed(2)} 471`;
-  const markerDeg = upgradeCurrent && upgradeTarget ? 270 + ch * 180 : 270;
-  upgradeChanceMarker.style.transform = `rotate(${markerDeg}deg)`;
-
-  // Стоимость бонуса
-  if (upgradeBonusCostEl) upgradeBonusCostEl.textContent = `${upgradeBonusCost(upgradeBonus, upgradeTarget ? Number(upgradeTarget.value) : 0)} ⭐`;
-
-  // Подсказка
-  if (!upgradeCurrent) {
-    upgradeHint.textContent = emptyInv ? 'Инвентарь пуст — откройте кейс, чтобы получить подарок' : 'Выберите подарок из инвентаря';
-  } else if (!upgradeTarget) {
-    upgradeHint.textContent = 'Выберите целевой подарок строго дороже текущего';
-  } else {
-    upgradeHint.textContent = `Шанс: ${(ch * 100).toFixed(0)}% · множитель x${mult} · оплата: ${upgradeBonusCost(upgradeBonus, Number(upgradeTarget.value))} ⭐`;
-  }
-}
-
-function upgradeRenderTargets() {
-  if (!upgradeCurrent || !upgradeTargetPanel) {
-    upgradeTargetPanel.style.display = 'none';
-    return;
-  }
-  upgradeTargetPanel.style.display = 'block';
-  const multFilter = Number(upgradeFilter.replace(/[^\d.]/g, '') || 1);
-  const minPrice = Number(upgradeCurrent.value) * multFilter;
-  const targets = Object.values(GIFT_BY_ID)
-    .filter(g => (g.type || '') !== 'stars' && Number(g.value) > Number(upgradeCurrent.value) && Number(g.value) >= minPrice)
-    .sort((a, b) => Number(a.value) - Number(b.value));
-  if (upgradeTargetEmpty) upgradeTargetEmpty.style.display = targets.length ? 'none' : 'block';
-  upgradeTargetList.innerHTML = targets.map(g => {
-    const r = casesRarity(Number(g.value));
-    const ch = upgradeChance(Number(upgradeCurrent.value), Number(g.value), upgradeBonus);
-    const isSel = upgradeTarget && upgradeTarget.id === g.id;
-    return `<div class="upgrade-target-item${isSel ? ' selected' : ''}" data-id="${escapeHtml(g.id)}" style="--rarity:${r.c};--rarity-rgb:${r.rgb}">
-      <div class="upgrade-target-item-img" style="background-image:url('${g.img || ''}')"></div>
-      <div class="upgrade-target-item-info">
-        <div class="upgrade-target-item-name">${escapeHtml(g.name)}</div>
-        <div class="upgrade-target-item-row">
-          <span class="upgrade-target-item-value">${Number(g.value)} ⭐</span>
-          <span class="upgrade-target-item-chance">${(ch * 100).toFixed(0)}%</span>
-        </div>
-      </div>
-    </div>`;
-  }).join('');
-  upgradeTargetList.querySelectorAll('.upgrade-target-item').forEach(el => {
-    el.onclick = () => {
-      const id = el.dataset.id;
-      if (upgradeTarget && upgradeTarget.id === id) { upgradeTarget = null; }
-      else { upgradeTarget = GIFT_BY_ID[id] || null; }
-      upgradeRenderSlots();
-      upgradeRenderTargets();
-      try { haptic('light'); } catch (e) {}
-    };
-  });
-}
-
-function upgradeSetFilter(btn) {
-  document.querySelectorAll('#upgradeTargetPanel .upgrade-filter').forEach(b => b.classList.toggle('active', b === btn));
-  upgradeFilter = btn.dataset.filter || 'all';
-  upgradeRenderTargets();
-}
-
-function upgradeSetBonus(btn) {
-  document.querySelectorAll('.upgrade-bonus-btn').forEach(b => b.classList.toggle('active', b === btn));
-  upgradeBonus = Number(btn.dataset.bonus) || 0;
-  upgradeRenderSlots();
-  upgradeRenderTargets();
-}
-
-function upgradeOpen(giftId) {
-  const item = casesInventory.find(it => String(it.id) === String(giftId)) || null;
-  if (!item) return;
-  const g = GIFT_BY_ID[item.giftId] || { name: item.name || 'Подарок', img: item.img || '', value: Number(item.value || 0) };
-  upgradeCurrent = { id: item.id, name: g.name, img: g.img, value: Number(g.value) };
-  upgradeTarget = null;
-  upgradeBonus = 0;
-  upgradeFilter = 'all';
-  upgradeBonusBtns.forEach(b => b.classList.toggle('active', String(b.dataset.bonus) === '0'));
-  showView('upgrade');
-  upgradeRenderSlots();
-  upgradeRenderTargets();
-}
-
-function upgradeClose() {
-  upgradeCurrent = null; upgradeTarget = null; upgradeBonus = 0; upgradeSpinning = false;
-  upgradeFilter = 'all';
-  upgradeBonusBtns.forEach(b => b.classList.toggle('active', String(b.dataset.bonus) === '0'));
-  upgradeRenderSlots();
-  upgradeRenderTargets();
-  showView('lobby');
-}
-
-async function upgradeRun() {
-  if (upgradeSpinning || !upgradeCurrent || !upgradeTarget) return;
-  const targetValue = Number(upgradeTarget.value);
-  const cost = targetValue + upgradeBonusCost(upgradeBonus, targetValue);
-  if (balance < cost) { showAppToast('Недостаточно ⭐', 'lose'); return; }
-  upgradeSpinning = true;
-  upgradeActionBtn.disabled = true;
-  upgradeRenderSlots();
-  try {
-    // Исход определяется ДО анимации через crypto.getRandomValues
-    const chance = upgradeChance(Number(upgradeCurrent.value), targetValue, upgradeBonus);
-    const roll = crypto.getRandomValues(new Uint32Array(1))[0] / 0xFFFFFFFF;
-    const won = roll < chance;
-
-    // Угол остановки маркера строго по исходу:
-    // зелёный сектор центрирован на 270° (верх), ширина = chance * 360°
-    const sectorHalf = chance * 180;
-    const centerDeg = 270;
-    let stopDeg;
-    if (won) {
-      stopDeg = centerDeg + (Math.random() * 2 - 1) * sectorHalf * 0.85;
-    } else {
-      const edge = sectorHalf + 18 + Math.random() * 90;
-      const side = Math.random() < 0.5 ? -1 : 1;
-      stopDeg = centerDeg + side * edge;
-      stopDeg = ((stopDeg % 360) + 360) % 360;
-    }
-
-    // Плавное вращение маркера ~3.2 сек ease-out с тиками звука
-    const dur = 3200;
-    const start = performance.now();
-    const rotations = 5;
-    const curMatch = String(upgradeChanceMarker.style.transform || '').match(/rotate\((-?\d+(?:\.\d+)?)deg\)/);
-    const startDeg = curMatch ? Number(curMatch[1]) : centerDeg;
-    let raf;
-    const totalTicks = 26;
-    const tickDone = new Array(totalTicks).fill(false);
-    function frame(now) {
-      const k = Math.min(1, (now - start) / dur);
-      const eased = upgradeEaseOutCubic(k);
-      const deg = startDeg + (rotations * 360 + (stopDeg - startDeg)) * eased;
-      upgradeChanceMarker.style.transform = `rotate(${deg}deg)`;
-      if (soundOn) {
-        const tickIdx = Math.min(totalTicks - 1, Math.floor(eased * totalTicks));
-        if (!tickDone[tickIdx]) {
-          tickDone[tickIdx] = true;
-          try { tone(700 + tickIdx * 35, 0.02, 'triangle', 0.02); } catch (e) {}
-        }
-      }
-      if (k < 1) raf = requestAnimationFrame(frame);
-      else finish(won);
-    }
-    raf = requestAnimationFrame(frame);
-
-    function finish(win) {
-      upgradeSpinning = false;
-      upgradeActionBtn.disabled = false;
-
-      // Списываем старый подарок и стоимость
-      casesInventory = casesInventory.filter(it => String(it.id) !== String(upgradeCurrent.id));
-      balance = Math.max(0, balance - cost);
-      try { updateBalanceUI(balance, true); } catch (e) {}
-
-      if (win) {
-        // Добавляем целевой подарок в инвентарь
-        casesInventory.push({
-          id: 'u_' + Date.now(),
-          giftId: upgradeTarget.id,
-          name: upgradeTarget.name,
-          img: upgradeTarget.img,
-          value: targetValue
-        });
-        casesSyncInvCount();
-        if (casesTab === 'inventory') casesRenderInventory();
-        showAppToast(`Апгрейд удался: ${escapeHtml(upgradeTarget.name)}`, 'win');
-        try { sfxWin(); } catch (e) {}
-        try { hapticNotify('success'); } catch (e) {}
-        openUpgradeWinPopup(upgradeTarget);
-      } else {
-        casesSyncInvCount();
-        if (casesTab === 'inventory') casesRenderInventory();
-        showAppToast('Подарок сгорел 🔥', 'lose');
-        try { sfxLoss(); } catch (e) {}
-        try { hapticNotify('error'); } catch (e) {}
-      }
-
-      upgradeCurrent = null; upgradeTarget = null; upgradeBonus = 0;
-      upgradeFilter = 'all';
-      upgradeBonusBtns.forEach(b => b.classList.toggle('active', String(b.dataset.bonus) === '0'));
-      upgradeRenderSlots();
-      upgradeRenderTargets();
-    }
-  } catch (e) {
-    upgradeSpinning = false;
-    upgradeActionBtn.disabled = false;
-    upgradeRenderSlots();
-    showAppToast('Ошибка сети', 'lose');
-  }
-}
-
-function openUpgradeWinPopup(gift) {
-  const r = casesRarity(Number(gift.value));
-  if (casesWinCard) casesWinCard.style.setProperty('--win-rgb', r.rgb);
-  casesWinImg.style.backgroundImage = `url('${gift.img || ''}')`;
-  casesWinName.textContent = escapeHtml(gift.name);
-  casesWinValue.textContent = `${Number(gift.value)} ⭐`;
-  casesWinKicker.textContent = '🎉 Апгрейд удался!';
-  casesWinSell.style.display = 'none';
-  casesWinKeep.style.display = 'block';
-  casesWinTake.style.display = 'none';
-  casesWinPopup.setAttribute('aria-hidden', 'false');
-  casesWinPopup.style.display = 'flex';
-  requestAnimationFrame(() => { if (typeof casesWinFx === 'function') casesWinFx(); });
-}
-
-/* Подключение к существующей инфраструктуре сохранения / Firestore:
-   upgradeRun() выше мутирует локальный casesInventory и balance, а в production
-   endpoint /api/upgrade должен синхронизировать инвентарь и баланс на сервере.
-   Здесь оставлены хуки для подключения (см. ответ api в casesOpen / casesSellItem). */
-
-/* Обработчики */
-upgradeBackBtn?.addEventListener('click', () => { upgradeClose(); });
-upgradeChangeLeft?.addEventListener('click', () => { showView('cases'); casesSetTab('inventory'); });
-upgradeChangeRight?.addEventListener('click', () => { upgradeTarget = null; upgradeRenderSlots(); upgradeRenderTargets(); try { haptic('light'); } catch (e) {} });
-upgradeFilterBtns.forEach(b => b.addEventListener('click', () => upgradeSetFilter(b)));
-upgradeBonusBtns.forEach(b => b.addEventListener('click', () => upgradeSetBonus(b)));
-upgradeActionBtn?.addEventListener('click', () => { upgradeRun(); });
-
-document.getElementById('lobbyGameUpgrade')?.addEventListener('click', () => {
-  showView('upgrade');
-  upgradeRenderSlots();
-  upgradeRenderTargets();
-});
-
-/* Кнопка «Апгрейд» в карточке инвентаря (.cases-inv-card) */
-document.getElementById('casesInvGrid')?.addEventListener('click', e => {
-  const btn = e.target.closest('.cases-inv-btn.upgrade');
-  if (!btn || btn.disabled) return;
-  const giftId = btn.dataset.giftid || btn.dataset.id;
-  if (giftId) upgradeOpen(giftId);
-});
+renderRoad(); updateActionButtons(); syncQuickBetHighlight(); updateDailyQuestUI(); updateLobbyUI(); showView('lobby'); renderRocketHistory(); syncRocketBetUI(); renderRocketParticipants(); authUser();
 buildBannerSlides();
 window.closeModals = closeModals; window.buyStars = buyStars; window.changeAutoRounds = changeAutoRounds;
 window.closeBonusModals = closeBonusModals; window.openBonusesHub = openBonusesHub;
