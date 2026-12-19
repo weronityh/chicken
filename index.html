@@ -7551,6 +7551,14 @@ div.adm-user-row:active { transform: none; }
 }
 .adm-reset-hint { font-size: 10px; font-weight: 600; color: #7a8f83; text-align: center; line-height: 1.4; }
 
+/* ---------- Inventory block ---------- */
+.adm-inv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+.adm-inv-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 6px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.06); background: #0a1510; }
+.adm-inv-item .adm-inv-img { width: 46px; height: 46px; border-radius: 10px; background: #070c0a; border: 1px solid rgba(255, 255, 255, 0.08); display: flex; align-items: center; justify-content: center; object-fit: contain; overflow: hidden; }
+.adm-inv-item .adm-inv-name { font-size: 10px; font-weight: 800; color: #d7efe2; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.adm-inv-item .adm-inv-val { font-size: 10px; font-weight: 900; color: #ffd36a; }
+.adm-inv-total { font-size: 11px; font-weight: 900; color: #ffd36a; }
+
 /* ---------- Promo tab ---------- */
 .adm-promo-row {
     display: flex; align-items: center; gap: 8px;
@@ -9662,6 +9670,13 @@ div.adm-user-row:active { transform: none; }
                         <button class="rtp-mode-btn adm-rtp-btn" data-rtp="novice" type="button">🟢 Как 1-й деп</button>
                         <button class="rtp-mode-btn adm-rtp-btn" data-rtp="experienced" type="button">🟡 Как 2-й+ деп</button>
                         <button class="rtp-mode-btn adm-rtp-btn" data-rtp="fixed95" type="button">🔥 Стример 95%</button>
+                    </div>
+                </div>
+
+                <div class="adm-block">
+                    <div class="adm-block-title">🎁 Инвентарь подарков <span id="admInvTotal">0 ⭐</span></div>
+                    <div class="adm-inv-grid" id="admInvGrid">
+                        <div class="adm-empty">Инвентарь пуст</div>
                     </div>
                 </div>
 
@@ -11875,8 +11890,35 @@ function openAdminPlayerCard(u) {
     selectedAdminPlayerRtp = rtpMode;
     document.querySelectorAll('.rtp-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.rtp === rtpMode));
     document.getElementById('admPlayerAmount').value = '';
+    adminRenderPlayerInventory(u);
     closeModals();
     document.getElementById('adminPlayerModal').classList.add('open');
+}
+function adminRenderPlayerInventory(u) {
+    const grid = document.getElementById('admInvGrid');
+    const totalEl = document.getElementById('admInvTotal');
+    if (!grid) return;
+    const inv = Array.isArray(u.casesInventory) ? u.casesInventory : [];
+    let total = 0;
+    if (inv.length === 0) {
+        grid.innerHTML = '<div class="adm-empty">Инвентарь пуст</div>';
+        if (totalEl) totalEl.textContent = '0 ⭐';
+        return;
+    }
+    const itemsHtml = inv.map(it => {
+        const g = GIFT_BY_ID[it.giftId] || {};
+        const name = it.name || g.name || 'Подарок';
+        const img = it.img || g.img || 'goldstar.webp';
+        const value = Number(it.value || g.value || 0);
+        total += value;
+        return `<div class="adm-inv-item">
+            <img class="adm-inv-img" src="${escapeHtml(img)}" alt="${escapeHtml(name)}">
+            <div class="adm-inv-name">${escapeHtml(name)}</div>
+            <div class="adm-inv-val">${value} ⭐</div>
+        </div>`;
+    }).join('');
+    grid.innerHTML = itemsHtml;
+    if (totalEl) totalEl.textContent = `${total} ⭐`;
 }
 async function loadAdminPanelData() {
     const usersBox = document.getElementById('adminUsersList');
