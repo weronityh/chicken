@@ -6443,9 +6443,9 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 #cashboostView.sg-view { background: linear-gradient(180deg,#020a06 0%,#04120b 55%,#03100a 100%) !important; }
 #cashboostView .sg-scene {
     justify-content: center;
-    gap: 8px;
+    gap: 6px;
     padding: 12px 14px;
-    min-height: clamp(260px, 40vh, 340px);
+    min-height: 0;
     border: 1px solid rgba(52,235,140,.18);
     background:
         radial-gradient(ellipse 90% 60% at 50% 0%, rgba(25,245,138,.12) 0%, transparent 70%),
@@ -6454,29 +6454,35 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     box-shadow: 0 14px 34px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.05);
     display: flex; flex-direction: column; align-items: center;
 }
-.cb-wheel {
-    width: clamp(180px, 55vw, 240px);
-    height: clamp(180px, 55vw, 240px);
+.cb-wheel-wrap {
+    position: relative;
+    width: clamp(170px, 48vw, 210px);
+    height: clamp(170px, 48vw, 210px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex: none;
 }
-.cb-wheel-ring { stroke: #143022; }
-.cb-wheel-arc {
-    stroke-dasharray: 565.49;
-    stroke-dashoffset: 565.49;
-    transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.cb-wheel-pointer {
-    transform-origin: 50% 0;
-    transform: translateY(-8px) rotate(0deg);
-    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+.cb-wheel {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
 }
 .cb-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    pointer-events: none;
     text-align: center;
-    margin-top: 10px;
 }
-.cb-prize { font-size: clamp(34px, 11vw, 46px); font-weight: 900; color: #fff; letter-spacing: -1px; font-variant-numeric: tabular-nums; text-shadow: 0 0 24px rgba(16,242,150,.5); }
-.cb-mult { font-size: clamp(20px, 6vw, 24px); font-weight: 800; color: #ffd166; margin-top: 4px; text-shadow: 0 0 16px rgba(255,209,102,.4); }
-.cb-chance { font-size: clamp(13px, 3.5vw, 15px); font-weight: 700; color: #a9cdb9; margin-top: 2px; }
+.cb-prize { font-size: clamp(22px, 6.5vw, 30px); font-weight: 900; color: #fff; letter-spacing: -1px; font-variant-numeric: tabular-nums; text-shadow: 0 0 24px rgba(16,242,150,.5); }
+.cb-mult { font-size: clamp(15px, 4.5vw, 18px); font-weight: 800; color: #ffd166; margin-top: 4px; text-shadow: 0 0 16px rgba(255,209,102,.4); }
+.cb-chance { font-size: 12px; font-weight: 700; color: #a9cdb9; margin-top: 2px; }
 .cb-presets {
     display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 8px 0;
 }
@@ -7854,6 +7860,7 @@ div.adm-user-row:active { transform: none; }
 
             <div class="sg-scene">
                 <div class="sg-scene-title">Cash Boost</div>
+                <div class="cb-wheel-wrap">
                 <svg class="cb-wheel" id="cbWheel" viewBox="0 0 200 200" aria-hidden="true">
                     <defs>
                         <linearGradient id="cbWheelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -7862,13 +7869,14 @@ div.adm-user-row:active { transform: none; }
                         </linearGradient>
                     </defs>
                     <circle class="cb-wheel-ring" cx="100" cy="100" r="90" fill="none" stroke="#1a3a2e" stroke-width="12"/>
-                    <path class="cb-wheel-arc" id="cbWheelArc" d="M100 10 A90 90 0 0 1 190 100" fill="none" stroke="url(#cbWheelGrad)" stroke-width="12" stroke-linecap="round"/>
+                    <circle class="cb-wheel-arc" id="cbWheelArc" cx="100" cy="100" r="90" fill="none" stroke="url(#cbWheelGrad)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 100 100)"/>
                     <path class="cb-wheel-pointer" d="M100 10 L100 0 L110 10 Z" fill="#25d375"/>
                 </svg>
                 <div class="cb-center">
                     <div class="cb-prize" id="cbPrizeView">0 ⭐</div>
                     <div class="cb-mult" id="cbMultView">x1.00</div>
                     <div class="cb-chance" id="cbChanceView">Шанс 91.00%</div>
+                </div>
                 </div>
                 <div class="sg-sub" id="cbStatus">Выбери ставку и цель</div>
                 <div class="sg-flash" id="cbFlash" aria-hidden="true"></div>
@@ -16298,7 +16306,7 @@ function cashboostSyncUI() {
     const cv = document.getElementById('cbChanceView');
     if (cv) cv.textContent = `Шанс ${chance.toFixed(2)}%`;
     const pv = document.getElementById('cbPrizeView');
-    if (pv) pv.textContent = `${formatStars(prize)} ${sgStar()}`;
+    if (pv) pv.innerHTML = `${formatStars(prize)} ${sgStar()}`;
     const inp = document.getElementById('cashboostMultInput');
     if (inp && document.activeElement !== inp && !st.busy) inp.value = targetMult.toFixed(2);
     const pinp = document.getElementById('cashboostPrizeInput');
@@ -16338,7 +16346,7 @@ function cashboostPlay() {
     const arc = document.getElementById('cbWheelArc');
     const pointer = document.querySelector('.cb-wheel-pointer');
     const flashEl = document.getElementById('cbFlash');
-    if (prizeEl) prizeEl.textContent = '0 ⭐';
+    if (prizeEl) prizeEl.innerHTML = '0 ⭐';
     if (multEl) multEl.textContent = 'x1.00';
     if (statusEl) statusEl.textContent = 'Раскрутка…';
     if (arc) arc.style.strokeDashoffset = '565.49';
@@ -16369,7 +16377,7 @@ function cashboostPlay() {
             if (k < 1) { requestAnimationFrame(tick); return; }
             if (pointer) pointer.style.transform = `translateY(-8px) rotate(${endDeg}deg)`;
             if (prizeEl) {
-                prizeEl.textContent = won ? `+${sgFmtNum(data.win)} ${sgStar()}` : `Мимо`;
+                prizeEl.innerHTML = won ? `+${sgFmtNum(data.win)} ${sgStar()}` : `Мимо`;
                 prizeEl.className = 'cb-prize' + (won ? ' is-win' : ' is-lose');
             }
             if (multEl) multEl.textContent = `x${targetMult.toFixed(2)}`;
@@ -16401,7 +16409,6 @@ document.getElementById('cashboostBetInput')?.addEventListener('input', (e) => {
         SG.cashboost.bet = v;
         const targetMult = Math.min(50, Math.max(1.20, Number(SG.cashboost.targetMult) || 2));
         SG.cashboost.prize = +(v * targetMult).toFixed(2);
-        document.getElementById('cashboostPrizeInput')?.dispatchEvent(new Event('input'));
         cashboostSyncUI();
     }
 });
@@ -16413,7 +16420,6 @@ document.getElementById('cashboostPrizeInput')?.addEventListener('input', (e) =>
         targetMult = Math.min(50, Math.max(1.20, targetMult));
         SG.cashboost.targetMult = targetMult;
         SG.cashboost.prize = +(bet * targetMult).toFixed(2);
-        document.getElementById('cashboostMultInput')?.dispatchEvent(new Event('input'));
         cashboostSyncUI();
     }
 });
@@ -16424,7 +16430,6 @@ document.getElementById('cashboostMultInput')?.addEventListener('input', (e) => 
         const targetMult = Math.min(50, Math.max(1.20, v));
         SG.cashboost.targetMult = targetMult;
         SG.cashboost.prize = +(bet * targetMult).toFixed(2);
-        document.getElementById('cashboostPrizeInput')?.dispatchEvent(new Event('input'));
         cashboostSyncUI();
     }
 });
