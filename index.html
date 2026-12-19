@@ -6294,31 +6294,17 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     box-sizing: border-box;
 }
 #minesView .mine-face-front {
-    background: #0b1a12;
-    border: 1px solid rgba(95,240,170,.18);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -4px 7px rgba(0,0,0,.38), 0 2px 3px rgba(0,0,0,.3);
+    overflow: hidden;
+    background: transparent;
+    border: 1px solid rgba(52, 235, 140, 0.25);
+    box-shadow: none;
 }
 #minesView .mine-tile-img {
-    width: 100%; height: 100%; object-fit: cover; border-radius: 12px; display: block;
+    width: 100%; height: 100%; object-fit: cover; border-radius: 0; display: block;
+    transform: scale(1.42);
 }
-#minesView .mine-face-front::before {
-    content: '';
-    position: absolute;
-    left: 12%; right: 12%; top: 12%; height: 42%;
-    border-radius: 50%;
-    background: linear-gradient(180deg, rgba(255,255,255,.17), rgba(255,255,255,0));
-    transform: rotate(-8deg);
-    pointer-events: none;
-}
-#minesView .mine-face-front::after {
-    content: '';
-    position: absolute;
-    width: 30%; height: 7%;
-    top: 14%; left: 11%;
-    border-radius: 50%;
-    background: rgba(255,255,255,.22);
-    transform: rotate(-32deg);
-}
+#minesView .mine-face-front::before,
+#minesView .mine-face-front::after { display: none; }
 #minesView .mine-face-back { transform: rotateY(180deg); }
 #minesView .mine-face-back.is-safe {
     background: #12301f;
@@ -6383,10 +6369,10 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 #diceView .dice-cube.is-landed { animation: diceLand .58s cubic-bezier(.22,.72,.25,1) both; }
 #diceView .dice-cube-wrap:nth-child(2) .dice-cube.is-landed { animation-delay: .07s; }
 #diceView .dice-cube-img {
-    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 9px;
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
     mix-blend-mode: screen; display: block; pointer-events: none;
-    backface-visibility: hidden; -webkit-backface-visibility: hidden;
 }
+#diceView .dice-face, #diceView .dice-pip { display: none; }
 #diceView .dice-face {
     position: absolute;
     inset: 0;
@@ -6417,11 +6403,11 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 #diceView .dice-face[data-face="3"] { transform: rotateX(90deg) translateZ(20px); }
 #diceView .dice-face[data-face="4"] { transform: rotateX(-90deg) translateZ(20px); }
 @keyframes diceTumble {
-    0% { transform: rotateX(0deg) rotateY(0deg) translateY(0); }
-    25% { transform: rotateX(115deg) rotateY(85deg) translateY(-7px); }
-    50% { transform: rotateX(235deg) rotateY(190deg) translateY(0); }
-    75% { transform: rotateX(320deg) rotateY(290deg) translateY(-6px); }
-    100% { transform: rotateX(360deg) rotateY(360deg) translateY(0); }
+    0% { transform: rotateX(var(--rx, -16deg)) rotateY(var(--ry, 24deg)) translateY(0); }
+    25% { transform: rotateX(calc(var(--rx, -16deg) + 115deg)) rotateY(calc(var(--ry, 24deg) + 85deg)) translateY(-7px); }
+    50% { transform: rotateX(calc(var(--rx, -16deg) + 235deg)) rotateY(calc(var(--ry, 24deg) + 190deg)) translateY(0); }
+    75% { transform: rotateX(calc(var(--rx, -16deg) + 320deg)) rotateY(calc(var(--ry, 24deg) + 290deg)) translateY(-6px); }
+    100% { transform: rotateX(calc(var(--rx, -16deg) + 360deg)) rotateY(calc(var(--ry, 24deg) + 360deg)) translateY(0); }
 }
 @keyframes diceLand {
     0% { transform: rotateX(0deg) rotateY(0deg) translateY(-18px) scale(1.08); }
@@ -6549,6 +6535,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
 }
 #limboView .limbo-stats .mines-stat b { font-size: 18px; }
+#limboView.limbo-flight #limboStatus,
+#limboView.limbo-flight .limbo-stats { opacity: 0; pointer-events: none; transition: opacity .35s ease; }
 
 /* ================= COINFLIP ================= */
 #coinflipView.sg-view { background: linear-gradient(180deg,#020a06 0%,#04120b 55%,#03100a 100%) !important; }
@@ -6624,71 +6612,19 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     overflow: hidden;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    background:
-        radial-gradient(circle at 33% 25%, #fff8cf 0%, #ffe07a 20%, #f2b22a 48%, #c47e0e 76%, #7d4c05 100%);
-    border: 5px solid #a86a08;
-    box-shadow:
-        0 14px 28px rgba(0,0,0,.45),
-        inset 0 4px 0 rgba(255,255,255,.62),
-        inset 0 -6px 10px rgba(92,52,0,.55),
-        inset 0 0 0 2px rgba(255,236,160,.5),
-        0 0 30px rgba(255,201,60,.28);
+    background: transparent;
+    border: none;
+    box-shadow: none;
 }
 #coinflipView .cf-face-heads { transform: translateZ(4px); }
 #coinflipView .cf-face-tails { transform: rotateY(180deg) translateZ(4px); }
-#coinflipView .cf-face::before {
-    content: '';
-    position: absolute;
-    inset: 8px;
-    border-radius: 50%;
-    border: 2px dashed rgba(122,74,4,.44);
-    box-shadow: inset 0 0 0 2px rgba(255,241,190,.35);
-    pointer-events: none;
-}
-#coinflipView .cf-face::after {
-    content: '';
-    position: absolute;
-    left: -30%; top: -62%;
-    width: 70%; height: 170%;
-    background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.38), rgba(255,255,255,0));
-    transform: rotate(22deg);
-    animation: cfShine 3.2s ease-in-out infinite;
-    pointer-events: none;
-    will-change: transform;
-}
-@keyframes cfShine {
-    0%, 55% { transform: translate3d(-40%, 0, 0) rotate(22deg); opacity: 0; }
-    70% { opacity: 1; }
-    100% { transform: translate3d(260%, 0, 0) rotate(22deg); opacity: 0; }
-}
-#coinflipView .cf-edge {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    transform: rotateY(90deg);
-    background: repeating-linear-gradient(90deg, #8f5a06 0 3px, #ffe08a 3px 5px, #a86a08 5px 8px);
-    backface-visibility: visible;
-}
-#coinflipView .cf-medallion {
-    width: 54px; height: 54px;
-    display: block;
-    filter: drop-shadow(0 2px 2px rgba(70,38,0,.55));
-    position: relative;
-    z-index: 1;
-}
-#coinflipView .cf-face-label {
-    position: relative;
-    z-index: 1;
-    font-size: 15px;
-    line-height: 1;
-    font-weight: 900;
-    letter-spacing: 1.6px;
-    color: #573200;
-    text-shadow: 0 1px 0 rgba(255,244,190,.65);
-}
+#coinflipView .cf-face::before,
+#coinflipView .cf-face::after { display: none; }
+#coinflipView .cf-face-label { display: none; }
+#coinflipView .cf-edge, #coinflipView .cf-medallion { display: none; }
 #coinflipView .cf-face-img {
     width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
-    transform: scale(1.06); display: block; pointer-events: none;
+    transform: scale(1.22); display: block; pointer-events: none;
 }
 #coinflipView .cf-coin3d.is-win .cf-face {
     box-shadow:
@@ -7643,7 +7579,7 @@ div.adm-user-row:active { transform: none; }
                     <span class="lobby-game-art">
                         <span class="lobby-game-art-inner">
                             <span class="lobby-game-fallback mines">MINES<small>Сапёр 5×5</small></span>
-                            <img src="mines_card.webp" alt="Mines" loading="lazy" onerror="this.style.display='none'">
+                            <img src="mines_card (2).webp" alt="Mines" loading="lazy" onerror="this.style.display='none'">
                         </span>
                     </span>
                 </button>
@@ -7652,7 +7588,7 @@ div.adm-user-row:active { transform: none; }
                     <span class="lobby-game-art">
                         <span class="lobby-game-art-inner">
                             <span class="lobby-game-fallback dice">DICE<small>Кости 2–95%</small></span>
-                            <img src="dice_card.webp" alt="Dice" loading="lazy" onerror="this.style.display='none'">
+                            <img src="dice_card (2).webp" alt="Dice" loading="lazy" onerror="this.style.display='none'">
                         </span>
                     </span>
                 </button>
@@ -7661,7 +7597,7 @@ div.adm-user-row:active { transform: none; }
                     <span class="lobby-game-art">
                         <span class="lobby-game-art-inner">
                             <span class="lobby-game-fallback limbo">LIMBO<small>Цель до x100</small></span>
-                            <img src="limbo_card.webp" alt="Limbo" loading="lazy" onerror="this.style.display='none'">
+                            <img src="limbo_card (2).webp" alt="Limbo" loading="lazy" onerror="this.style.display='none'">
                         </span>
                     </span>
                 </button>
@@ -7670,7 +7606,7 @@ div.adm-user-row:active { transform: none; }
                     <span class="lobby-game-art">
                         <span class="lobby-game-art-inner">
                             <span class="lobby-game-fallback coinflip">COINFLIP<small>Орёл или Решка</small></span>
-                            <img src="coinflip_card.webp" alt="Coinflip" loading="lazy" onerror="this.style.display='none'">
+                            <img src="coinflip_card (2).webp" alt="Coinflip" loading="lazy" onerror="this.style.display='none'">
                         </span>
                     </span>
                 </button>
@@ -8243,11 +8179,9 @@ div.adm-user-row:active { transform: none; }
                     <div class="cf-coin3d" id="cfCoin">
                     <div class="cf-face cf-face-heads">
                         <img class="cf-face-img" src="coin_heads.webp" alt="" aria-hidden="true" decoding="async">
-                        <span class="cf-face-label">ОРЁЛ</span>
                     </div>
                     <div class="cf-face cf-face-tails">
                         <img class="cf-face-img" src="coin_tails.webp" alt="" aria-hidden="true" decoding="async">
-                        <span class="cf-face-label">РЕШКА</span>
                     </div>
                     </div>
                 </div>
@@ -16255,29 +16189,47 @@ function diceRunRollFx(fromRoll, roll, won) {
         const marker = document.getElementById('diceMarker');
         const trail = document.getElementById('diceTrail');
         const start = performance.now();
-        const moveDur = 680;
-        const finalAt = 300;
-        const total = 980;
+        const JITTER_MS = 1200;
+        const FEINT_MS = 300;
+        const SETTLE_MS = 200;
+        const TOTAL = JITTER_MS + FEINT_MS + SETTLE_MS;
         const track = document.getElementById('diceTrack');
         const trackW = (track && track.getBoundingClientRect().width) || 280;
-        const dir = roll >= fromRoll ? 1 : -1;
         const from = Math.min(100, Math.max(0, fromRoll));
         const to = Math.min(100, Math.max(0, roll));
-        if (trail) { trail.classList.toggle('dir-left', dir < 0); trail.style.opacity = '0'; }
-        if (marker) marker.style.opacity = '1';
+        const st = SG.dice;
+        const chance = Math.min(95, Math.max(2, Math.round(Number(st && st.chance) || 50)));
+        const direction = st && st.direction === 'over' ? 'over' : 'under';
+        const edge = direction === 'under' ? chance : 100 - chance;
+        if (trail) { trail.style.opacity = '0'; }
+        if (marker) { marker.style.opacity = '1'; marker.style.transform = 'translate3d(0,0,0)'; }
         if (valEl) { valEl.classList.remove('is-win', 'is-lose', 'is-idle'); valEl.classList.add('is-rolling'); }
         let finalShown = false;
         let lastScramble = 0;
+        let jitterEnd = from;
+        let feintTarget = edge + (won ? -4 : 4);
         let landed = false;
+        const clampP = (v) => Math.min(100, Math.max(0, v));
         const tick = (now) => {
             if (token !== diceFx.token) { resolve(); return; }
             const t = now - start;
-            if (t < finalAt) {
-                if (valEl && t - lastScramble > 44) {
-                    lastScramble = t;
-                    valEl.textContent = (Math.random() * 99.99).toFixed(2);
-                }
-            } else if (!finalShown) {
+            let pos;
+            if (t < JITTER_MS) {
+                const j = Math.sin(t * 0.026) * 0.42 + Math.sin(t * 0.058 + 1.6) * 0.34 + Math.sin(t * 0.012) * 0.22;
+                const target = clampP(50 + j * 46);
+                const k = Math.min(1, t / 220);
+                pos = from + (target - from) * k;
+                jitterEnd = pos;
+            } else if (t < JITTER_MS + FEINT_MS) {
+                const k = (t - JITTER_MS) / FEINT_MS;
+                const e = 1 - Math.pow(1 - k, 3);
+                pos = jitterEnd + (feintTarget - jitterEnd) * e;
+            } else {
+                const k = Math.min(1, (t - JITTER_MS - FEINT_MS) / SETTLE_MS);
+                const e = 1 - Math.pow(1 - k, 3);
+                pos = feintTarget + (to - feintTarget) * e;
+            }
+            if (!finalShown && t >= JITTER_MS + FEINT_MS) {
                 finalShown = true;
                 if (valEl) {
                     valEl.textContent = roll.toFixed(2);
@@ -16287,23 +16239,17 @@ function diceRunRollFx(fromRoll, roll, won) {
                     SGFx.pulse(valEl, 1.15);
                 }
                 diceLandCubes(roll);
+            } else if (valEl && t - lastScramble > 44) {
+                lastScramble = t;
+                valEl.textContent = (Math.random() * 99.99).toFixed(2);
             }
-            const k = Math.min(1, t / moveDur);
-            const e = 1 - Math.pow(1 - k, 3);
-            const pos = from + (to - from) * e;
             if (marker) marker.style.transform = `translate3d(${(pos / 100) * trackW}px, 0, 0)`;
             if (trail) {
-                if (k < 1) {
-                    const len = Math.max(16, Math.min(74, 24 + Math.abs(to - from) * 0.62)) * Math.sin(Math.PI * k);
-                    const alpha = k > 0.78 ? Math.max(0, 1 - (k - 0.78) / 0.22) : 1;
-                    trail.style.transform = `translate3d(${(pos / 100) * trackW}px, 0, 0) scaleX(${Math.min(1, len / trackW)})`;
-                    trail.style.opacity = alpha.toFixed(2);
-                } else {
-                    trail.style.opacity = '0';
-                    trail.style.transform = 'scaleX(0)';
-                }
+                const len = t >= TOTAL ? 0 : (t < JITTER_MS + FEINT_MS ? 44 : 24);
+                trail.style.transform = `translate3d(${(pos / 100) * trackW}px, 0, 0) scaleX(${Math.min(1, len / trackW)})`;
+                trail.style.opacity = t >= TOTAL ? '0' : '1';
             }
-            if (t >= total && !landed) {
+            if (t >= TOTAL && !landed) {
                 landed = true;
                 diceFx.lastRoll = roll;
                 diceFx.raf = 0;
@@ -16342,6 +16288,7 @@ const LimboFx = (() => {
     let canvas = null, ctx = null, raf = 0, w = 0, h = 0, dpr = 1, inited = false;
     const stars = [], streaks = [];
     let rocketImg = null;
+    let lbFrameIdx = 0, lbFrameAcc = 0;
     let lastNow = 0, clock = 0, round = null;
     function ensure() {
         if (canvas && ctx) {
@@ -16388,11 +16335,11 @@ const LimboFx = (() => {
         raf = 0;
     }
     function beginRound(target, crash, won) {
-        round = { start: performance.now(), dur: 700, target: Math.max(1.01, target), crash: Math.max(1, crash), won: !!won, finished: 0 };
+        round = { start: performance.now(), dur: 3200, target: Math.max(1.01, target), crash: Math.max(1, crash), won: !!won, finished: 0 };
         resize();
         start();
     }
-    function clearRound() { round = null; }
+    function clearRound() { round = null; lbFrameIdx = 0; lbFrameAcc = 0; }
     function frame(now) {
         if (currentView !== 'limbo' || document.hidden || !ensure()) { raf = 0; return; }
         if (!w || !h) { resize(); if (!w || !h) { raf = requestAnimationFrame(frame); return; } }
@@ -16465,9 +16412,12 @@ const LimboFx = (() => {
         ctx.restore();
         // комета / стрела
         if (round) {
+            lbFrameAcc += dt * 1000;
+            const spf = 55;
+            while (lbFrameAcc >= spf) { lbFrameAcc -= spf; lbFrameIdx = (lbFrameIdx + 1) % 7; }
             const elapsed = Math.max(0, now - round.start);
             const p = Math.min(1, elapsed / round.dur);
-            const eased = 1 - Math.pow(1 - p, 2);
+            const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
             const startY = h * 0.85;
             const frac = round.won ? 1 : Math.min(0.9, Math.max(0.18, Math.log(Math.max(1.05, round.crash)) / Math.log(Math.max(1.08, round.target))));
             const endY = round.won ? goalY - 26 : startY - (startY - goalY) * frac;
@@ -16504,7 +16454,16 @@ const LimboFx = (() => {
             ctx.beginPath();
             ctx.arc(headX, headY, gr, 0, Math.PI * 2);
             ctx.fill();
-            if (rocketImg && rocketImg.complete) {
+            const fImg = rocketSpinFrames[lbFrameIdx];
+            if (fImg && fImg.complete && fImg.naturalWidth > 0) {
+                const aspect = fImg.naturalHeight / Math.max(1, fImg.naturalWidth);
+                const rw = 18 + 50 * eased;
+                ctx.save();
+                ctx.translate(headX, headY);
+                ctx.rotate(-Math.PI / 2);
+                ctx.drawImage(fImg, -rw / 2, -(rw * aspect) / 2, rw, rw * aspect);
+                ctx.restore();
+            } else if (rocketImg && rocketImg.complete) {
                 ctx.save();
                 ctx.translate(headX, headY);
                 ctx.rotate(-Math.PI / 2);
@@ -17134,12 +17093,14 @@ function limboPlay() {
         sgApplyUserData(data, true);
         sgApplyInsurance(data);
         const start = performance.now();
-        const dur = 650;
+        const dur = 3200;
+        const limboEl = document.getElementById('limboView');
+        limboEl?.classList.add('limbo-flight');
         LimboFx.beginRound(target, crash, won);
         const step = (now) => {
             if (token !== st.animToken) return;
             const k = Math.min(1, (now - start) / dur);
-            const eased = 1 - Math.pow(1 - k, 2);
+            const eased = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
             const cur = 1 + (crash - 1) * eased;
             if (resEl) resEl.textContent = `x${cur.toFixed(2)}`;
             if (k < 1) { requestAnimationFrame(step); return; }
@@ -17153,6 +17114,7 @@ function limboPlay() {
                     : `Не повезло · цель x${target.toFixed(2)}`;
             }
             limboPlayResultFx(won);
+            limboEl?.classList.remove('limbo-flight');
             if (won) { sfxWin(); hapticNotify('success'); } else { sfxLoss(); hapticNotify('error'); }
             sgPushHistory('limbo', won
                 ? { label: `x${crash.toFixed(2)}`, mult: crash }
@@ -17334,7 +17296,7 @@ if (window.visualViewport) window.visualViewport.addEventListener('resize', () =
 document.addEventListener('visibilitychange', () => { if (!document.hidden && currentView === 'limbo') LimboFx.start(); });
 
 function sgOnLeaveView(view) {
-    if (view === 'limbo') LimboFx.stop();
+    if (view === 'limbo') { LimboFx.stop(); document.getElementById('limboView')?.classList.remove('limbo-flight'); }
 }
 function sgOnEnterView(view) {
     sgCloseAllSheets();
