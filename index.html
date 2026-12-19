@@ -5793,6 +5793,217 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 @media (prefers-reduced-motion: reduce) {
     .lobby-cases-main, .lobby-cases-float, .cases-case-corner, .cases-wheel-pointer.top, .cases-wheel-pointer.bottom,
     .cases-win-fx, .cases-win-img, .cases-live-dot, .cases-live-card { animation: none !important; }
+    .upgrade-view .upgrade-chance-marker { transition: none !important; }
+    .upgrade-view .upgrade-chance-sector { transition: none !important; }
+}
+
+/* ================= АПГРЕЙД ПОДАРКОВ — стиль ================= */
+#chickenScreen #chickenApp[data-view="upgrade"] > .header {
+    --glass-a: rgba(6, 46, 30, 0.64);
+    --glass-b: rgba(2, 12, 9, 0.6);
+    --glass-edge: rgba(0, 230, 138, 0.38);
+    --glass-glow: rgba(16, 242, 150, 0.24);
+}
+#chickenScreen #chickenApp[data-view="upgrade"] > .header .top-wallet-bar {
+    pointer-events: auto; height: 46px; min-height: 46px; padding: 0 8px; gap: 4px;
+    border-radius: 18px;
+    background-color: rgba(5, 14, 12, 0.66);
+    background-image: radial-gradient(120% 180% at 10% 0%, rgba(255, 255, 255, 0.24), transparent 46%),
+        radial-gradient(95% 140% at 92% 110%, var(--glass-glow), transparent 60%),
+        linear-gradient(135deg, var(--glass-a), var(--glass-b));
+    background-size: 160% 170%, 160% 170%, 100% 100%;
+    background-position: 0% 0%, 100% 100%, 0 0;
+    background-repeat: no-repeat;
+    border: 1px solid var(--glass-edge);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), 0 2px 10px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+#lobbyView .lobby-game-upgrade {
+    background:
+        radial-gradient(ellipse 88% 60% at 50% 40%, rgba(0, 230, 138, 0.30) 0%, rgba(0, 230, 138, 0.10) 42%, transparent 72%),
+        linear-gradient(165deg, #0F2019 0%, #0B1611 46%, #070C0A 100%);
+    border-color: rgba(0, 230, 138, 0.24);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 28px rgba(0, 230, 138, 0.10);
+}
+#lobbyView .lobby-game-upgrade::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; z-index: 2; pointer-events: none;
+    background: linear-gradient(180deg, transparent 0%, rgba(5, 11, 8, 0.78) 58%, #070C0A 100%);
+}
+#lobbyView .lobby-game-upgrade .lobby-game-badge {
+    background: linear-gradient(180deg, #10F296 0%, #00C97A 100%);
+    color: #031A10; border-color: rgba(255, 255, 255, 0.35);
+    box-shadow: 0 4px 14px rgba(0, 230, 138, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    z-index: 5;
+}
+.cases-inv-btn.upgrade {
+    background: linear-gradient(180deg, #C084FC 0%, #7C3AED 100%);
+    color: #fff; box-shadow: 0 4px 12px rgba(192, 132, 252, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-view {
+    flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+    background: linear-gradient(180deg, #070C0A 0%, #08120D 48%, #070C0A 100%);
+    padding-top: calc(var(--game-header-clearance, 58px) + 2px);
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px 6px; flex-shrink: 0;
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-balance {
+    display: flex; align-items: center; gap: 6px;
+    height: 34px; padding: 0 12px; border-radius: 99px;
+    background: #101715; border: 1px solid rgba(255,255,255,0.1);
+    color: #fff; font-size: 15px; font-weight: 800;
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-balance .bal-star { width: 14px; height: 14px; }
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-content {
+    flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px;
+    padding: 10px 12px; overflow-y: auto; overscroll-behavior: contain;
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-slots {
+    display: flex; gap: 10px; align-items: stretch;
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-slot {
+    flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    border-radius: 20px; border: 1px solid rgba(255,255,255,0.08);
+    background: #0E1713; padding: 14px 10px 12px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 8px 18px rgba(0,0,0,0.28);
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-slot-empty {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 8px; text-align: center; color: #8B94A5;
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-empty-ico { font-size: 34px; line-height: 1; }
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-empty-label { font-size: 13px; font-weight: 800; color: #fff; }
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-empty-btn {
+    margin-top: 6px; height: 34px; padding: 0 14px; border-radius: 10px;
+    border: 1px solid rgba(0,230,138,0.45); background: transparent;
+    color: #10F296; font-size: 12px; font-weight: 800; cursor: pointer;
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-empty-btn:active { background: rgba(0,230,138,0.12); }
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-slot-filled { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-slot-img {
+    width: 72px; height: 72px; border-radius: 18px; background-size: contain; background-position: center; background-repeat: no-repeat;
+    border: none; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.6));
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-slot-name { font-size: 13px; font-weight: 900; color: #fff; text-align: center; line-height: 1.2; }
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-slot-value { font-size: 11.5px; font-weight: 900; color: #F59E0B; }
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-slot-change {
+    margin-top: 6px; height: 28px; padding: 0 10px; border-radius: 9px;
+    border: 1px solid rgba(255,255,255,0.1); background: transparent;
+    color: #8B94A5; font-size: 10.5px; font-weight: 700; cursor: pointer;
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-slot-change:active { background: rgba(255,255,255,0.06); }
+
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-chance-wrap {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    border-radius: 20px; border: 1px solid rgba(255,255,255,0.08);
+    background: #0E1713; padding: 14px 10px 12px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 8px 18px rgba(0,0,0,0.28);
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-chance-svg {
+    width: 150px; height: 150px; transform: rotate(-90deg);
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-chance-bg {
+    fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 10;
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-chance-sector {
+    fill: none; stroke: #10F296; stroke-width: 10; stroke-linecap: round;
+    stroke-dasharray: 0 471; transition: stroke-dasharray 0.5s ease;
+    filter: drop-shadow(0 0 10px rgba(16,242,150,0.5));
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-chance-marker {
+    fill: #00E68A; stroke: #fff; stroke-width: 2; transform-origin: 90px 90px;
+    transition: transform 3.2s cubic-bezier(0.16, 1, 0.3, 1);
+    filter: drop-shadow(0 0 8px rgba(0,230,138,0.8));
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-chance-text { text-align: center; }
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-chance-pct {
+    font-size: 30px; font-weight: 900; color: #fff; line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-chance-mult {
+    font-size: 14px; font-weight: 800; color: #10F296; margin-top: 2px;
+}
+
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-panel {
+    border-radius: 20px; border: 1px solid rgba(255,255,255,0.08);
+    background: #0E1713; padding: 10px 12px 12px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 8px 18px rgba(0,0,0,0.28);
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 8px;
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-title { font-size: 14px; font-weight: 900; color: #fff; }
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-filters { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-filters::-webkit-scrollbar { display: none; }
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-filter {
+    height: 30px; padding: 0 12px; border-radius: 15px; flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.1); background: transparent;
+    color: #8B94A5; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-filter:active { transform: scale(0.95); }
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-filter.active {
+    background: linear-gradient(180deg, #10F296 0%, #00C97A 100%);
+    color: #031A10; border-color: rgba(0,230,138,0.45);
+    box-shadow: 0 4px 12px rgba(0,230,138,0.25), inset 0 1px 0 rgba(255,255,255,0.35);
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; overscroll-behavior: contain; }
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-item {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.08); background: #0A100D;
+    color: #fff; cursor: pointer; transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-item:active { transform: scale(0.97); }
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-item.selected {
+    border-color: rgba(0,230,138,0.55); background: rgba(0,230,138,0.10);
+    box-shadow: 0 0 14px rgba(0,230,138,0.15), inset 0 1px 0 rgba(0,230,138,0.2);
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-item-img {
+    width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; background-size: contain; background-position: center; background-repeat: no-repeat;
+    border: none; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-item-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-item-name { font-size: 12.5px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-item-row { display: flex; align-items: baseline; gap: 4px; font-size: 11px; font-weight: 700; }
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-item-value { color: #F59E0B; }
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-item-chance { color: #10F296; margin-left: auto; }
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-target-empty { text-align: center; padding: 24px 14px; color: #8B94A5; font-size: 13px; font-weight: 800; border-radius: 16px; background: #0E1713; border: 1px dashed rgba(255,255,255,0.1); }
+
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-bonus-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    border-radius: 16px; border: 1px solid rgba(255,255,255,0.08);
+    background: #0E1713; padding: 8px 12px;
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-bonus-label { font-size: 12px; font-weight: 800; color: #8B94A5; }
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-bonus-btn {
+    height: 28px; padding: 0 12px; border-radius: 10px; flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.1); background: transparent;
+    color: #8B94A5; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-bonus-btn:active { transform: scale(0.95); }
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-bonus-btn.active {
+    background: linear-gradient(180deg, #10F296 0%, #00C97A 100%);
+    color: #031A10; border-color: rgba(0,230,138,0.45);
+    box-shadow: 0 4px 12px rgba(0,230,138,0.25), inset 0 1px 0 rgba(255,255,255,0.35);
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-bonus-cost { font-size: 11.5px; font-weight: 900; color: #F59E0B; white-space: nowrap; }
+
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-action-btn {
+    width: 100%; height: 52px; border-radius: 18px; border: none;
+    background: linear-gradient(180deg, #10F296 0%, #00C97A 100%);
+    color: #031A10; font-size: 17px; font-weight: 900; letter-spacing: -0.2px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 10px 26px rgba(0,230,138,0.35), inset 0 1.5px 0 rgba(255,255,255,0.45);
+    transition: transform 0.1s ease, filter 0.15s ease, opacity 0.15s ease;
+    margin-top: 6px;
+}
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-action-btn:active { transform: scale(0.975); filter: brightness(1.06); }
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-action-btn:disabled { opacity: 0.62; cursor: default; transform: none; filter: none; }
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-action-btn.upgrading { pointer-events: none; }
+
+#chickenScreen #chickenApp[data-view="upgrade"] .upgrade-hint {
+    margin-top: 6px; font-size: 11.5px; font-weight: 700; color: #8B94A5;
+    text-align: center; min-height: 16px;
 }
 </style>
     <style id="crFieldFarmStyles"></style>
@@ -7907,6 +8118,16 @@ div.adm-user-row:active { transform: none; }
                         <span class="lobby-game-art-inner"><img src="Raketkaglavnayaokey.webp" alt="Rocket" fetchpriority="high"></span>
                     </span>
                 </button>
+                <button class="lobby-game-card lobby-game-upgrade" id="lobbyGameUpgrade" type="button">
+                    <span class="lobby-game-badge new">UP</span>
+                    <span class="lobby-game-art">
+                        <span class="lobby-game-art-inner"><img src="gift_pepe.webp" alt="Апгрейд" loading="lazy"></span>
+                    </span>
+                    <span class="lobby-game-copy">
+                        <span class="lobby-game-name">АПГРЕЙД</span>
+                        <span class="lobby-game-sub">Улучшай подарки из инвентаря</span>
+                    </span>
+                </button>
                 <button class="lobby-game-card lobby-game-cases" id="lobbyGameCases" type="button">
                     <span class="lobby-game-badge new">NEW</span>
                     <span class="lobby-cases-stage" aria-hidden="true">
@@ -8605,6 +8826,95 @@ div.adm-user-row:active { transform: none; }
                         <button class="cases-win-btn take" id="casesWinTake" type="button" style="display:none">Забрать</button>
                     </div>
                 </div>
+            </div>
+        </section>
+
+        <!-- ==================== АПГРЕЙД ПОДАРКОВ ==================== -->
+        <section id="upgradeView" class="game-view" style="display:none;" aria-label="Апгрейд подарков">
+            <div class="upgrade-header">
+                <button class="hdr-back-btn" id="upgradeBackBtn" type="button" aria-label="Назад в лобби">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <div class="hdr-game-title">Апгрейд</div>
+                <div class="upgrade-balance">
+                    <span id="upgradeBalanceVal">0</span>
+                    <img class="bal-star" src="goldstar.webp" alt="⭐" onerror="this.onerror=null;this.src='goldstar.png'">
+                </div>
+            </div>
+
+            <div class="upgrade-content">
+                <div class="upgrade-slots">
+                    <!-- Левый слот: текущий подарок из инвентаря -->
+                    <div class="upgrade-slot" id="upgradeSlotLeft">
+                        <div class="upgrade-slot-empty" id="upgradeSlotLeftEmpty">
+                            <div class="upgrade-empty-ico">🎁</div>
+                            <div class="upgrade-empty-label">Инвентарь пуст</div>
+                            <button class="upgrade-empty-btn" id="upgradeEmptyLeftBtn" type="button">К кейсам / инвентарю</button>
+                        </div>
+                        <div class="upgrade-slot-filled" id="upgradeSlotLeftFilled" style="display:none;">
+                            <div class="upgrade-slot-img" id="upgradeLeftImg" style="background-image:url('')"></div>
+                            <div class="upgrade-slot-name" id="upgradeLeftName">Подарок</div>
+                            <div class="upgrade-slot-value" id="upgradeLeftValue">0 ⭐</div>
+                            <button class="upgrade-slot-change" id="upgradeChangeLeft" type="button">Сменить</button>
+                        </div>
+                    </div>
+
+                    <!-- Центр: круговой индикатор шанса -->
+                    <div class="upgrade-chance-wrap" id="upgradeChanceWrap">
+                        <svg class="upgrade-chance-svg" id="upgradeChanceSvg" viewBox="0 0 180 180" aria-hidden="true">
+                            <circle class="upgrade-chance-bg" cx="90" cy="90" r="78"></circle>
+                            <circle class="upgrade-chance-sector" id="upgradeChanceSector" cx="90" cy="90" r="78" stroke-dasharray="0 471"></circle>
+                            <circle class="upgrade-chance-marker" id="upgradeChanceMarker" cx="90" cy="12" r="6"></circle>
+                        </svg>
+                        <div class="upgrade-chance-text">
+                            <div class="upgrade-chance-pct" id="upgradeChancePct">0%</div>
+                            <div class="upgrade-chance-mult" id="upgradeChanceMult">x1.00</div>
+                        </div>
+                    </div>
+
+                    <!-- Правый слот: целевой подарок (строго дороже) -->
+                    <div class="upgrade-slot" id="upgradeSlotRight">
+                        <div class="upgrade-slot-empty" id="upgradeSlotRightEmpty">
+                            <div class="upgrade-empty-ico">🎯</div>
+                            <div class="upgrade-empty-label">Выберите цель</div>
+                        </div>
+                        <div class="upgrade-slot-filled" id="upgradeSlotRightFilled" style="display:none;">
+                            <div class="upgrade-slot-img" id="upgradeRightImg" style="background-image:url('')"></div>
+                            <div class="upgrade-slot-name" id="upgradeRightName">Цель</div>
+                            <div class="upgrade-slot-value" id="upgradeRightValue">0 ⭐</div>
+                            <button class="upgrade-slot-change" id="upgradeChangeRight" type="button">Сменить</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Панель выбора цели с фильтрами множителя -->
+                <div class="upgrade-target-panel" id="upgradeTargetPanel" style="display:none;">
+                    <div class="upgrade-target-head">
+                        <div class="upgrade-target-title">Целевой подарок</div>
+                        <div class="upgrade-filters">
+                            <button class="upgrade-filter active" type="button" data-filter="all">Все</button>
+                            <button class="upgrade-filter" type="button" data-filter="1.5">x1.5+</button>
+                            <button class="upgrade-filter" type="button" data-filter="2">x2+</button>
+                            <button class="upgrade-filter" type="button" data-filter="5">x5+</button>
+                        </div>
+                    </div>
+                    <div class="upgrade-target-list" id="upgradeTargetList"></div>
+                    <div class="upgrade-target-empty" id="upgradeTargetEmpty" style="display:none;">
+                        Нет доступных целей дороже выбранного
+                    </div>
+                </div>
+
+                <!-- Доплата звёздами к шансу -->
+                <div class="upgrade-bonus-row">
+                    <div class="upgrade-bonus-label">Доплата к шансу:</div>
+                    <button class="upgrade-bonus-btn active" type="button" data-bonus="0">0%</button>
+                    <button class="upgrade-bonus-btn" type="button" data-bonus="10">+10%</button>
+                    <button class="upgrade-bonus-btn" type="button" data-bonus="25">+25%</button>
+                    <div class="upgrade-bonus-cost" id="upgradeBonusCost">0 ⭐</div>
+                </div>
+
+                <button class="upgrade-action-btn" id="upgradeActionBtn" type="button">Апгрейднуть</button>
+                <div class="upgrade-hint" id="upgradeHint">Выберите подарок из инвентаря и цель дороже его</div>
             </div>
         </section>
 
@@ -12724,8 +13034,8 @@ function goLobby() {
 }
 
 function showView(view, opts) {
-    if (view !== 'lobby' && view !== 'chicken' && view !== 'rocket' && view !== 'sport' && view !== 'plinko' && view !== 'mines' && view !== 'cashboost' && view !== 'coinflip' && view !== 'cases') return;
-    if (view === 'lobby' && (isBusy || rocketStarting || rocketCashing || gameActive || plinkoAnimating || minesGameActive)) {
+    if (view !== 'lobby' && view !== 'chicken' && view !== 'rocket' && view !== 'sport' && view !== 'plinko' && view !== 'mines' && view !== 'cashboost' && view !== 'coinflip' && view !== 'cases' && view !== 'upgrade') return;
+    if (view === 'lobby' && (isBusy || rocketStarting || rocketCashing || gameActive || plinkoAnimating || minesGameActive || upgradeSpinning)) {
         showAppToast('Сначала завершите активный раунд');
         hapticNotify('warning');
         return;
@@ -12755,6 +13065,7 @@ function showView(view, opts) {
     try { sgCloseAllSheets(); } catch (e) {}
     const prevView = currentView;
     if (prevView === 'cases') casesCloseWinPopup();
+    if (prevView === 'upgrade') { upgradeSpinning = false; }
     if (prevView !== view && (prevView === 'mines' || prevView === 'cashboost' || prevView === 'coinflip')) {
         try { sgOnLeaveView(prevView); } catch (e) {}
     }
@@ -12773,6 +13084,8 @@ function showView(view, opts) {
     });
     const casesViewEl = document.getElementById('casesView');
     if (casesViewEl) casesViewEl.style.display = view === 'cases' ? 'flex' : 'none';
+    const upgradeViewEl = document.getElementById('upgradeView');
+    if (upgradeViewEl) upgradeViewEl.style.display = view === 'upgrade' ? 'flex' : 'none';
 
     const gameNav = document.getElementById('navGameBtn');
     if (gameNav) gameNav.classList.toggle('active', view === 'lobby');
@@ -12827,6 +13140,9 @@ function showView(view, opts) {
         sgOnEnterView(view);
     } else if (view === 'cases') {
         casesInit();
+    } else if (view === 'upgrade') {
+        upgradeRenderSlots();
+        upgradeRenderTargets();
     }
 
     syncNavChrome();
@@ -17292,6 +17608,15 @@ const CASE_GIFTS = [
 ];
 const GIFT_BY_ID = Object.fromEntries(CASE_GIFTS.map(g => [g.id, g]));
 
+/* Редкость для каждого подарка из единого каталога (используется кейсами, инвентарем и апгрейдом) */
+Object.values(GIFT_BY_ID).forEach(g => {
+  if (!g.rarityRgb) {
+    const r = casesRarity(g.value);
+    g.rarity = r.c;
+    g.rarityRgb = r.rgb;
+  }
+});
+
 /* Главный подарок и 4 угловых — строго из подарков этого же кейса */
 const CASES_LIST = [
   { id: 'case_1', name: 'Стартовый', price: 50, accent: '#00E68A', accentRgb: '0,230,138', main: 'gift_rose', corners: ['gift_bear', 'gift_heart', 'gift_box', 'gift_cake'] },
@@ -17656,6 +17981,7 @@ function casesRenderInventory() {
       <div class="cases-inv-actions">
         <button type="button" class="cases-inv-btn sell" data-id="${id}">Продать</button>
         <button type="button" class="cases-inv-btn wd" data-id="${id}">Вывести</button>
+        <button type="button" class="cases-inv-btn upgrade" data-id="${id}" data-giftid="${escapeHtml(item.giftId || '')}">Апгрейд</button>
       </div>
     </div>`;
   }).join('');
@@ -17919,8 +18245,342 @@ function casesInit() {
   }
 }
 
+/* ================= АПГРЕЙД ПОДАРКОВ — логика ================= */
+let upgradeCurrent = null;   // подарок в левом слоте (из инвентаря)
+let upgradeTarget = null;    // целевой подарок (строго дороже)
+let upgradeBonus = 0;        // 0 | 10 | 25 — бонус к шансу в %
+let upgradeFilter = 'all';   // фильтр множителя цели
+let upgradeSpinning = false;
 
-renderRoad(); updateActionButtons(); syncQuickBetHighlight(); updateDailyQuestUI(); updateLobbyUI(); showView('lobby'); renderRocketHistory(); syncRocketBetUI(); renderRocketParticipants(); authUser();
+const upgradeViewEl = document.getElementById('upgradeView');
+const upgradeBackBtn = document.getElementById('upgradeBackBtn');
+const upgradeBalanceEl = document.getElementById('upgradeBalanceVal');
+const upgradeSlotLeft = document.getElementById('upgradeSlotLeft');
+const upgradeSlotLeftEmpty = document.getElementById('upgradeSlotLeftEmpty');
+const upgradeSlotLeftFilled = document.getElementById('upgradeSlotLeftFilled');
+const upgradeLeftImg = document.getElementById('upgradeLeftImg');
+const upgradeLeftName = document.getElementById('upgradeLeftName');
+const upgradeLeftValue = document.getElementById('upgradeLeftValue');
+const upgradeChangeLeft = document.getElementById('upgradeChangeLeft');
+const upgradeSlotRight = document.getElementById('upgradeSlotRight');
+const upgradeSlotRightEmpty = document.getElementById('upgradeSlotRightEmpty');
+const upgradeSlotRightFilled = document.getElementById('upgradeSlotRightFilled');
+const upgradeRightImg = document.getElementById('upgradeRightImg');
+const upgradeRightName = document.getElementById('upgradeRightName');
+const upgradeRightValue = document.getElementById('upgradeRightValue');
+const upgradeChangeRight = document.getElementById('upgradeChangeRight');
+const upgradeChanceSector = document.getElementById('upgradeChanceSector');
+const upgradeChanceMarker = document.getElementById('upgradeChanceMarker');
+const upgradeChancePct = document.getElementById('upgradeChancePct');
+const upgradeChanceMult = document.getElementById('upgradeChanceMult');
+const upgradeTargetPanel = document.getElementById('upgradeTargetPanel');
+const upgradeTargetList = document.getElementById('upgradeTargetList');
+const upgradeTargetEmpty = document.getElementById('upgradeTargetEmpty');
+const upgradeFilterBtns = document.querySelectorAll('#upgradeTargetPanel .upgrade-filter');
+const upgradeBonusBtns = document.querySelectorAll('.upgrade-bonus-btn');
+const upgradeBonusCostEl = document.getElementById('upgradeBonusCost');
+const upgradeActionBtn = document.getElementById('upgradeActionBtn');
+const upgradeHint = document.getElementById('upgradeHint');
+const upgradeEmptyLeftBtn = document.getElementById('upgradeEmptyLeftBtn');
+
+/* Ease-out кубик для плавного торможения маркера */
+function upgradeEaseOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+function _clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+/* Базовый шанс с house edge + бонус за доплату, потолок 0.85 */
+function upgradeChance(basePrice, targetPrice, bonusPct) {
+  const base = _clamp((basePrice / targetPrice) * 0.92, 0.05, 0.80);
+  const bonus = (bonusPct || 0) / 100;
+  return _clamp(base + bonus, 0.05, 0.85);
+}
+
+/* Стоимость доплаты звёздами */
+function upgradeBonusCost(bonusPct, targetPrice) {
+  if (!bonusPct) return 0;
+  return Math.ceil(targetPrice * (bonusPct / 100));
+}
+
+function upgradeRenderSlots() {
+  const totalCost = (upgradeTarget ? Number(upgradeTarget.value) : 0) + upgradeBonusCost(upgradeBonus, upgradeTarget ? Number(upgradeTarget.value) : 0);
+  const enoughStars = balance >= totalCost;
+  const canUpgrade = !!upgradeCurrent && !!upgradeTarget && !upgradeSpinning && enoughStars;
+
+  // Левый слот
+  if (upgradeCurrent) {
+    upgradeSlotLeftEmpty.style.display = 'none';
+    upgradeSlotLeftFilled.style.display = 'flex';
+    upgradeLeftImg.style.backgroundImage = `url('${upgradeCurrent.img || ''}')`;
+    upgradeLeftName.textContent = escapeHtml(upgradeCurrent.name);
+    upgradeLeftValue.textContent = `${Number(upgradeCurrent.value)} ⭐`;
+  } else {
+    upgradeSlotLeftEmpty.style.display = 'flex';
+    upgradeSlotLeftFilled.style.display = 'none';
+    const emptyInv = !casesInventory || casesInventory.length === 0;
+    upgradeSlotLeftEmpty.querySelector('.upgrade-empty-ico').textContent = emptyInv ? '📭' : '🎁';
+    upgradeSlotLeftEmpty.querySelector('.upgrade-empty-label').textContent = emptyInv
+      ? 'Инвентарь пуст'
+      : 'Выберите подарок';
+    upgradeSlotLeftEmpty.querySelector('.upgrade-empty-btn').textContent = emptyInv
+      ? 'К кейсам / инвентарю'
+      : 'Открыть инвентарь';
+  }
+  if (upgradeEmptyLeftBtn) {
+    upgradeEmptyLeftBtn.onclick = () => { showView('cases'); casesSetTab('inventory'); };
+  }
+
+  // Правый слот
+  if (upgradeTarget) {
+    upgradeSlotRightEmpty.style.display = 'none';
+    upgradeSlotRightFilled.style.display = 'flex';
+    upgradeRightImg.style.backgroundImage = `url('${upgradeTarget.img || ''}')`;
+    upgradeRightName.textContent = escapeHtml(upgradeTarget.name);
+    upgradeRightValue.textContent = `${Number(upgradeTarget.value)} ⭐`;
+  } else {
+    upgradeSlotRightEmpty.style.display = 'flex';
+    upgradeSlotRightFilled.style.display = 'none';
+  }
+
+  // Кнопка действия
+  upgradeActionBtn.disabled = !canUpgrade;
+
+  // Шанс и множитель
+  const ch = upgradeCurrent && upgradeTarget ? upgradeChance(Number(upgradeCurrent.value), Number(upgradeTarget.value), upgradeBonus) : 0;
+  upgradeChancePct.textContent = (ch * 100).toFixed(0) + '%';
+  const mult = upgradeCurrent && upgradeTarget ? (Number(upgradeTarget.value) / Number(upgradeCurrent.value)).toFixed(2) : '1.00';
+  upgradeChanceMult.textContent = 'x' + mult;
+  upgradeChanceSector.style.strokeDasharray = `${(ch * 471).toFixed(2)} 471`;
+  const markerDeg = upgradeCurrent && upgradeTarget ? 270 + ch * 180 : 270;
+  upgradeChanceMarker.style.transform = `rotate(${markerDeg}deg)`;
+
+  // Стоимость бонуса
+  if (upgradeBonusCostEl) upgradeBonusCostEl.textContent = `${upgradeBonusCost(upgradeBonus, upgradeTarget ? Number(upgradeTarget.value) : 0)} ⭐`;
+
+  // Подсказка
+  if (!upgradeCurrent) {
+    upgradeHint.textContent = emptyInv ? 'Инвентарь пуст — откройте кейс, чтобы получить подарок' : 'Выберите подарок из инвентаря';
+  } else if (!upgradeTarget) {
+    upgradeHint.textContent = 'Выберите целевой подарок строго дороже текущего';
+  } else {
+    upgradeHint.textContent = `Шанс: ${(ch * 100).toFixed(0)}% · множитель x${mult} · оплата: ${upgradeBonusCost(upgradeBonus, Number(upgradeTarget.value))} ⭐`;
+  }
+}
+
+function upgradeRenderTargets() {
+  if (!upgradeCurrent || !upgradeTargetPanel) {
+    upgradeTargetPanel.style.display = 'none';
+    return;
+  }
+  upgradeTargetPanel.style.display = 'block';
+  const multFilter = Number(upgradeFilter.replace(/[^\d.]/g, '') || 1);
+  const minPrice = Number(upgradeCurrent.value) * multFilter;
+  const targets = Object.values(GIFT_BY_ID)
+    .filter(g => (g.type || '') !== 'stars' && Number(g.value) > Number(upgradeCurrent.value) && Number(g.value) >= minPrice)
+    .sort((a, b) => Number(a.value) - Number(b.value));
+  if (upgradeTargetEmpty) upgradeTargetEmpty.style.display = targets.length ? 'none' : 'block';
+  upgradeTargetList.innerHTML = targets.map(g => {
+    const r = casesRarity(Number(g.value));
+    const ch = upgradeChance(Number(upgradeCurrent.value), Number(g.value), upgradeBonus);
+    const isSel = upgradeTarget && upgradeTarget.id === g.id;
+    return `<div class="upgrade-target-item${isSel ? ' selected' : ''}" data-id="${escapeHtml(g.id)}" style="--rarity:${r.c};--rarity-rgb:${r.rgb}">
+      <div class="upgrade-target-item-img" style="background-image:url('${g.img || ''}')"></div>
+      <div class="upgrade-target-item-info">
+        <div class="upgrade-target-item-name">${escapeHtml(g.name)}</div>
+        <div class="upgrade-target-item-row">
+          <span class="upgrade-target-item-value">${Number(g.value)} ⭐</span>
+          <span class="upgrade-target-item-chance">${(ch * 100).toFixed(0)}%</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  upgradeTargetList.querySelectorAll('.upgrade-target-item').forEach(el => {
+    el.onclick = () => {
+      const id = el.dataset.id;
+      if (upgradeTarget && upgradeTarget.id === id) { upgradeTarget = null; }
+      else { upgradeTarget = GIFT_BY_ID[id] || null; }
+      upgradeRenderSlots();
+      upgradeRenderTargets();
+      try { haptic('light'); } catch (e) {}
+    };
+  });
+}
+
+function upgradeSetFilter(btn) {
+  document.querySelectorAll('#upgradeTargetPanel .upgrade-filter').forEach(b => b.classList.toggle('active', b === btn));
+  upgradeFilter = btn.dataset.filter || 'all';
+  upgradeRenderTargets();
+}
+
+function upgradeSetBonus(btn) {
+  document.querySelectorAll('.upgrade-bonus-btn').forEach(b => b.classList.toggle('active', b === btn));
+  upgradeBonus = Number(btn.dataset.bonus) || 0;
+  upgradeRenderSlots();
+  upgradeRenderTargets();
+}
+
+function upgradeOpen(giftId) {
+  const item = casesInventory.find(it => String(it.id) === String(giftId)) || null;
+  if (!item) return;
+  const g = GIFT_BY_ID[item.giftId] || { name: item.name || 'Подарок', img: item.img || '', value: Number(item.value || 0) };
+  upgradeCurrent = { id: item.id, name: g.name, img: g.img, value: Number(g.value) };
+  upgradeTarget = null;
+  upgradeBonus = 0;
+  upgradeFilter = 'all';
+  upgradeBonusBtns.forEach(b => b.classList.toggle('active', String(b.dataset.bonus) === '0'));
+  showView('upgrade');
+  upgradeRenderSlots();
+  upgradeRenderTargets();
+}
+
+function upgradeClose() {
+  upgradeCurrent = null; upgradeTarget = null; upgradeBonus = 0; upgradeSpinning = false;
+  upgradeFilter = 'all';
+  upgradeBonusBtns.forEach(b => b.classList.toggle('active', String(b.dataset.bonus) === '0'));
+  upgradeRenderSlots();
+  upgradeRenderTargets();
+  showView('lobby');
+}
+
+async function upgradeRun() {
+  if (upgradeSpinning || !upgradeCurrent || !upgradeTarget) return;
+  const targetValue = Number(upgradeTarget.value);
+  const cost = targetValue + upgradeBonusCost(upgradeBonus, targetValue);
+  if (balance < cost) { showAppToast('Недостаточно ⭐', 'lose'); return; }
+  upgradeSpinning = true;
+  upgradeActionBtn.disabled = true;
+  upgradeRenderSlots();
+  try {
+    // Исход определяется ДО анимации через crypto.getRandomValues
+    const chance = upgradeChance(Number(upgradeCurrent.value), targetValue, upgradeBonus);
+    const roll = crypto.getRandomValues(new Uint32Array(1))[0] / 0xFFFFFFFF;
+    const won = roll < chance;
+
+    // Угол остановки маркера строго по исходу:
+    // зелёный сектор центрирован на 270° (верх), ширина = chance * 360°
+    const sectorHalf = chance * 180;
+    const centerDeg = 270;
+    let stopDeg;
+    if (won) {
+      stopDeg = centerDeg + (Math.random() * 2 - 1) * sectorHalf * 0.85;
+    } else {
+      const edge = sectorHalf + 18 + Math.random() * 90;
+      const side = Math.random() < 0.5 ? -1 : 1;
+      stopDeg = centerDeg + side * edge;
+      stopDeg = ((stopDeg % 360) + 360) % 360;
+    }
+
+    // Плавное вращение маркера ~3.2 сек ease-out с тиками звука
+    const dur = 3200;
+    const start = performance.now();
+    const rotations = 5;
+    const curMatch = String(upgradeChanceMarker.style.transform || '').match(/rotate\((-?\d+(?:\.\d+)?)deg\)/);
+    const startDeg = curMatch ? Number(curMatch[1]) : centerDeg;
+    let raf;
+    const totalTicks = 26;
+    const tickDone = new Array(totalTicks).fill(false);
+    function frame(now) {
+      const k = Math.min(1, (now - start) / dur);
+      const eased = upgradeEaseOutCubic(k);
+      const deg = startDeg + (rotations * 360 + (stopDeg - startDeg)) * eased;
+      upgradeChanceMarker.style.transform = `rotate(${deg}deg)`;
+      if (soundOn) {
+        const tickIdx = Math.min(totalTicks - 1, Math.floor(eased * totalTicks));
+        if (!tickDone[tickIdx]) {
+          tickDone[tickIdx] = true;
+          try { tone(700 + tickIdx * 35, 0.02, 'triangle', 0.02); } catch (e) {}
+        }
+      }
+      if (k < 1) raf = requestAnimationFrame(frame);
+      else finish(won);
+    }
+    raf = requestAnimationFrame(frame);
+
+    function finish(win) {
+      upgradeSpinning = false;
+      upgradeActionBtn.disabled = false;
+
+      // Списываем старый подарок и стоимость
+      casesInventory = casesInventory.filter(it => String(it.id) !== String(upgradeCurrent.id));
+      balance = Math.max(0, balance - cost);
+      try { updateBalanceUI(balance, true); } catch (e) {}
+
+      if (win) {
+        // Добавляем целевой подарок в инвентарь
+        casesInventory.push({
+          id: 'u_' + Date.now(),
+          giftId: upgradeTarget.id,
+          name: upgradeTarget.name,
+          img: upgradeTarget.img,
+          value: targetValue
+        });
+        casesSyncInvCount();
+        if (casesTab === 'inventory') casesRenderInventory();
+        showAppToast(`Апгрейд удался: ${escapeHtml(upgradeTarget.name)}`, 'win');
+        try { sfxWin(); } catch (e) {}
+        try { hapticNotify('success'); } catch (e) {}
+        openUpgradeWinPopup(upgradeTarget);
+      } else {
+        casesSyncInvCount();
+        if (casesTab === 'inventory') casesRenderInventory();
+        showAppToast('Подарок сгорел 🔥', 'lose');
+        try { sfxLoss(); } catch (e) {}
+        try { hapticNotify('error'); } catch (e) {}
+      }
+
+      upgradeCurrent = null; upgradeTarget = null; upgradeBonus = 0;
+      upgradeFilter = 'all';
+      upgradeBonusBtns.forEach(b => b.classList.toggle('active', String(b.dataset.bonus) === '0'));
+      upgradeRenderSlots();
+      upgradeRenderTargets();
+    }
+  } catch (e) {
+    upgradeSpinning = false;
+    upgradeActionBtn.disabled = false;
+    upgradeRenderSlots();
+    showAppToast('Ошибка сети', 'lose');
+  }
+}
+
+function openUpgradeWinPopup(gift) {
+  const r = casesRarity(Number(gift.value));
+  if (casesWinCard) casesWinCard.style.setProperty('--win-rgb', r.rgb);
+  casesWinImg.style.backgroundImage = `url('${gift.img || ''}')`;
+  casesWinName.textContent = escapeHtml(gift.name);
+  casesWinValue.textContent = `${Number(gift.value)} ⭐`;
+  casesWinKicker.textContent = '🎉 Апгрейд удался!';
+  casesWinSell.style.display = 'none';
+  casesWinKeep.style.display = 'block';
+  casesWinTake.style.display = 'none';
+  casesWinPopup.setAttribute('aria-hidden', 'false');
+  casesWinPopup.style.display = 'flex';
+  requestAnimationFrame(() => { if (typeof casesWinFx === 'function') casesWinFx(); });
+}
+
+/* Подключение к существующей инфраструктуре сохранения / Firestore:
+   upgradeRun() выше мутирует локальный casesInventory и balance, а в production
+   endpoint /api/upgrade должен синхронизировать инвентарь и баланс на сервере.
+   Здесь оставлены хуки для подключения (см. ответ api в casesOpen / casesSellItem). */
+
+/* Обработчики */
+upgradeBackBtn?.addEventListener('click', () => { upgradeClose(); });
+upgradeChangeLeft?.addEventListener('click', () => { showView('cases'); casesSetTab('inventory'); });
+upgradeChangeRight?.addEventListener('click', () => { upgradeTarget = null; upgradeRenderSlots(); upgradeRenderTargets(); try { haptic('light'); } catch (e) {} });
+upgradeFilterBtns.forEach(b => b.addEventListener('click', () => upgradeSetFilter(b)));
+upgradeBonusBtns.forEach(b => b.addEventListener('click', () => upgradeSetBonus(b)));
+upgradeActionBtn?.addEventListener('click', () => { upgradeRun(); });
+
+document.getElementById('lobbyGameUpgrade')?.addEventListener('click', () => {
+  showView('upgrade');
+  upgradeRenderSlots();
+  upgradeRenderTargets();
+});
+
+/* Кнопка «Апгрейд» в карточке инвентаря (.cases-inv-card) */
+document.getElementById('casesInvGrid')?.addEventListener('click', e => {
+  const btn = e.target.closest('.cases-inv-btn.upgrade');
+  if (!btn || btn.disabled) return;
+  const giftId = btn.dataset.giftid || btn.dataset.id;
+  if (giftId) upgradeOpen(giftId);
+});
 buildBannerSlides();
 window.closeModals = closeModals; window.buyStars = buyStars; window.changeAutoRounds = changeAutoRounds;
 window.closeBonusModals = closeBonusModals; window.openBonusesHub = openBonusesHub;
