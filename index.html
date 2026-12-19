@@ -1594,7 +1594,7 @@ animation: smokePuff 1.1s ease-out forwards;
         /* ================= MOBILE POLISH (GPU-only: transform/opacity) ================= */
         button, a, input, select, label, [role="button"], [onclick],
         .q-bet, .diff-btn, .pack-btn, .bet-edge-btn, .topup-pill-btn, .adm-q, .modal-bg,
-        .sg-action-btn, .rk-place-btn, #diceView .dice-cube-wrap, #coinflipView .cf-coin3d {
+        .sg-action-btn, .rk-place-btn, #coinflipView .cf-coin3d {
             touch-action: manipulation;
         }
         .sg-action-btn, .rk-place-btn { transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
@@ -2681,7 +2681,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             position: fixed; z-index: 110; flex-shrink: 0;
             left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
             width: auto; max-width: 456px; margin: 0 auto;
-            display: grid; grid-template-columns: repeat(4, 1fr);
+            display: grid; grid-template-columns: repeat(5, 1fr);
             border-radius: 26px; padding: 6px;
             background: rgba(12, 19, 16, 0.92);
              
@@ -6376,65 +6376,22 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     perspective: 560px;
     flex: none;
 }
-#diceView .dice-cube-wrap { width: 40px; height: 40px; transform-style: preserve-3d; }
-#diceView .dice-cube {
-    width: 100%; height: 100%;
-    position: relative;
-    transform-style: preserve-3d;
-    -webkit-transform-style: preserve-3d;
-    transform: rotateX(var(--rx, -16deg)) rotateY(var(--ry, 24deg));
-    will-change: transform;
-}
-#diceView .dice-cube.is-rolling { animation: diceTumble .42s linear infinite; }
-#diceView .dice-cube.is-landed { animation: diceLand .58s cubic-bezier(.22,.72,.25,1) both; }
-#diceView .dice-cube-wrap:nth-child(2) .dice-cube.is-landed { animation-delay: .07s; }
-#diceView .dice-cube-img {
-    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-    mix-blend-mode: screen; display: block; pointer-events: none;
-}
+#diceView .dice-cube-img { width: 48px; height: 48px; object-fit: contain; mix-blend-mode: screen; display: block; pointer-events: none; }
 #diceView .dice-face, #diceView .dice-pip { display: none; }
-#diceView .dice-face {
-    position: absolute;
-    inset: 0;
-    border-radius: 9px;
-    box-sizing: border-box;
-    padding: 5px;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(3, 1fr);
-    background: linear-gradient(145deg, #fbffff 0%, #dbe9ef 52%, #a7bdc8 100%);
-    border: 1px solid rgba(255,255,255,.8);
-    box-shadow: inset 0 0 0 1px rgba(8,30,20,.16), inset 0 -4px 6px rgba(20,55,38,.2);
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
+#diceView .dice-cube-img.is-rolling { animation: diceTumble2D .6s linear infinite; }
+#diceView .dice-cube-img.is-landed { animation: diceLand2D .5s cubic-bezier(.22,.72,.25,1) both; }
+#diceView .dice-cube-img:nth-child(2).is-landed { animation-delay: .07s; }
+@keyframes diceTumble2D {
+    0% { transform: rotate(0deg) scale(1); }
+    25% { transform: rotate(90deg) scale(1.05); }
+    50% { transform: rotate(180deg) scale(1); }
+    75% { transform: rotate(270deg) scale(1.05); }
+    100% { transform: rotate(360deg) scale(1); }
 }
-#diceView .dice-pip {
-    width: 7px; height: 7px;
-    border-radius: 50%;
-    align-self: center;
-    justify-self: center;
-    background: radial-gradient(circle at 35% 30%, #40544c, #08140f 78%);
-    box-shadow: inset 0 -1px 1px rgba(255,255,255,.22), 0 0 3px rgba(0,0,0,.25);
-}
-#diceView .dice-face[data-face="1"] { transform: translateZ(20px); }
-#diceView .dice-face[data-face="6"] { transform: rotateY(180deg) translateZ(20px); }
-#diceView .dice-face[data-face="2"] { transform: rotateY(90deg) translateZ(20px); }
-#diceView .dice-face[data-face="5"] { transform: rotateY(-90deg) translateZ(20px); }
-#diceView .dice-face[data-face="3"] { transform: rotateX(90deg) translateZ(20px); }
-#diceView .dice-face[data-face="4"] { transform: rotateX(-90deg) translateZ(20px); }
-@keyframes diceTumble {
-    0% { transform: rotateX(var(--rx, -16deg)) rotateY(var(--ry, 24deg)) translateY(0); }
-    25% { transform: rotateX(calc(var(--rx, -16deg) + 115deg)) rotateY(calc(var(--ry, 24deg) + 85deg)) translateY(-7px); }
-    50% { transform: rotateX(calc(var(--rx, -16deg) + 235deg)) rotateY(calc(var(--ry, 24deg) + 190deg)) translateY(0); }
-    75% { transform: rotateX(calc(var(--rx, -16deg) + 320deg)) rotateY(calc(var(--ry, 24deg) + 290deg)) translateY(-6px); }
-    100% { transform: rotateX(calc(var(--rx, -16deg) + 360deg)) rotateY(calc(var(--ry, 24deg) + 360deg)) translateY(0); }
-}
-@keyframes diceLand {
-    0% { transform: rotateX(0deg) rotateY(0deg) translateY(-18px) scale(1.08); }
-    52% { transform: rotateX(calc(var(--rx) - 180deg)) rotateY(calc(var(--ry) + 360deg)) translateY(-10px) scale(1.05); }
-    76% { transform: rotateX(var(--rx)) rotateY(var(--ry)) translateY(4px) scale(.95); }
-    89% { transform: rotateX(var(--rx)) rotateY(var(--ry)) translateY(-3px) scale(1.03); }
-    100% { transform: rotateX(var(--rx)) rotateY(var(--ry)) translateY(0) scale(1); }
+@keyframes diceLand2D {
+    0% { transform: scale(1.2); }
+    60% { transform: scale(0.95); }
+    100% { transform: scale(1); }
 }
 #diceView .dice-value {
     font-size: clamp(48px, 15.5vw, 72px);
@@ -6663,18 +6620,12 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 @media (max-width: 360px) {
     #minesView .mines-grid { gap: 5px; }
     #minesView .mines-stat b { font-size: 18px; }
-    #diceView .dice-cube-wrap { width: 36px; height: 36px; }
-    #diceView .dice-face[data-face="1"] { transform: translateZ(18px); }
-    #diceView .dice-face[data-face="6"] { transform: rotateY(180deg) translateZ(18px); }
-    #diceView .dice-face[data-face="2"] { transform: rotateY(90deg) translateZ(18px); }
-    #diceView .dice-face[data-face="5"] { transform: rotateY(-90deg) translateZ(18px); }
-    #diceView .dice-face[data-face="3"] { transform: rotateX(90deg) translateZ(18px); }
-    #diceView .dice-face[data-face="4"] { transform: rotateX(-90deg) translateZ(18px); }
+    #diceView .dice-cube-img { width: 36px; height: 36px; }
     #coinflipView .cf-coin3d { width: 116px; height: 116px; }
 }
 @media (prefers-reduced-motion: reduce) {
-    #diceView .dice-cube.is-rolling,
-    #diceView .dice-cube.is-landed,
+    #diceView .dice-cube-img.is-rolling,
+    #diceView .dice-cube-img.is-landed,
     #coinflipView .cf-face::after,
     #limboView .limbo-aurora { animation: none !important; }
 }
@@ -16141,25 +16092,14 @@ const diceFx = { token: 0, raf: 0, lastRoll: 0 };
 function diceBuildCubes() {
     const wrap = document.getElementById('diceCubes');
     if (!wrap || wrap.childElementCount) return;
-    let html = '';
-    for (let c = 0; c < 2; c++) {
-        let faces = '';
-        for (let f = 1; f <= 6; f++) {
-            const pips = DICE_PIPS[f].map(([r, col]) => `<i class="dice-pip" style="grid-row:${r};grid-column:${col}"></i>`).join('');
-            faces += `<div class="dice-face" data-face="${f}">${pips}</div>`;
-        }
-        html += `<div class="dice-cube-wrap"><div class="dice-cube" data-cube="${c}"><img class="dice-cube-img" src="dice_cube.webp" alt="" aria-hidden="true" decoding="async">${faces}</div></div>`;
-    }
-    wrap.innerHTML = html;
+    wrap.innerHTML = `<img class="dice-cube-img" src="dice_cube.webp" alt=""><img class="dice-cube-img" src="dice_cube.webp" alt="">`;
 }
 function diceStartRollingFx() {
     diceFx.token++;
     cancelAnimationFrame(diceFx.raf);
-    const cubes = document.querySelectorAll('#diceCubes .dice-cube');
+    const cubes = document.querySelectorAll('#diceCubes .dice-cube-img');
     cubes.forEach(c => {
         c.classList.remove('is-landed', 'is-rolling');
-        c.style.removeProperty('--rx');
-        c.style.removeProperty('--ry');
         void c.offsetWidth;
         c.classList.add('is-rolling');
     });
@@ -16184,23 +16124,17 @@ function diceStopRollingFx() {
     diceFx.token++;
     cancelAnimationFrame(diceFx.raf);
     diceFx.raf = 0;
-    document.querySelectorAll('#diceCubes .dice-cube').forEach(c => c.classList.remove('is-rolling'));
+    document.querySelectorAll('#diceCubes .dice-cube-img').forEach(c => c.classList.remove('is-rolling'));
     const valEl = document.getElementById('diceValue');
     if (valEl) valEl.classList.remove('is-rolling');
     const trail = document.getElementById('diceTrail');
     if (trail) trail.style.opacity = '0';
 }
 function diceLandCubes(roll) {
-    const cubes = Array.from(document.querySelectorAll('#diceCubes .dice-cube'));
+    const cubes = Array.from(document.querySelectorAll('#diceCubes .dice-cube-img'));
     if (!cubes.length) return;
-    const digits = roll.toFixed(2).replace('.', '');
-    const faces = [(Number(digits[0] || 0) % 6) + 1, (Number(digits[1] || 0) % 6) + 1];
-    cubes.forEach((cube, i) => {
-        const face = faces[i] || 1;
-        const rot = DICE_FACE_ROT[face] || [0, 0];
-        cube.classList.remove('is-rolling', 'is-landed');
-        cube.style.setProperty('--rx', `${rot[0] - 12}deg`);
-        cube.style.setProperty('--ry', `${rot[1] + 16}deg`);
+    cubes.forEach(cube => {
+        cube.classList.remove('is-rolling');
         void cube.offsetWidth;
         cube.classList.add('is-landed');
     });
@@ -16230,7 +16164,6 @@ function diceRunRollFx(fromRoll, roll, won) {
         if (marker) { marker.style.opacity = '1'; marker.style.transform = 'translate3d(0,0,0)'; }
         if (valEl) { valEl.classList.remove('is-win', 'is-lose', 'is-idle'); valEl.classList.add('is-rolling'); }
         let finalShown = false;
-        let lastScramble = 0;
         let jitterEnd = from;
         let feintTarget = edge + (won ? -4 : 4);
         let landed = false;
@@ -16240,7 +16173,7 @@ function diceRunRollFx(fromRoll, roll, won) {
             const t = now - start;
             let pos;
             if (t < JITTER_MS) {
-                const j = Math.sin(t * 0.026) * 0.42 + Math.sin(t * 0.058 + 1.6) * 0.34 + Math.sin(t * 0.012) * 0.22;
+                const j = Math.sin(t * 0.008) * 0.6 + Math.sin(t * 0.015) * 0.4;
                 const target = clampP(50 + j * 46);
                 const k = Math.min(1, t / 220);
                 pos = from + (target - from) * k;
@@ -16264,9 +16197,8 @@ function diceRunRollFx(fromRoll, roll, won) {
                     SGFx.pulse(valEl, 1.15);
                 }
                 diceLandCubes(roll);
-            } else if (valEl && t - lastScramble > 44) {
-                lastScramble = t;
-                valEl.textContent = (Math.random() * 99.99).toFixed(2);
+            } else if (valEl) {
+                valEl.textContent = pos.toFixed(2);
             }
             if (marker) marker.style.transform = `translate3d(${(pos / 100) * trackW}px, 0, 0)`;
             if (trail) {
