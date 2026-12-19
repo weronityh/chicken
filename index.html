@@ -7347,6 +7347,76 @@ div.adm-user-row:active { transform: none; }
     .adm-preset { font-size: 11px; }
 }
 </style>
+<style id="gamesPolish">
+/* ===== GAMES POLISH: единый премиум-слой для Dice/Plinko/Rocket/Mines/Limbo/Coinflip ===== */
+:root{--gp-ease:cubic-bezier(.2,.8,.2,1);--gp-spring:cubic-bezier(.34,1.56,.64,1)}
+.sg-view,.plinko-view,.rocket-view{-webkit-font-smoothing:antialiased}
+/* сцены: аккуратная глубина и мягкое «дыхание» свечения */
+.sg-scene{animation:gpSceneIn .5s var(--gp-ease) both;box-shadow:0 18px 40px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.06),inset 0 0 40px rgba(25,245,138,.05)}
+.sg-scene::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.05) 50%,transparent 60%);background-size:250% 100%;animation:gpSheen 6s linear infinite;z-index:1}
+@keyframes gpSceneIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes gpSheen{from{background-position:150% 0}to{background-position:-100% 0}}
+/* статы */
+.mines-stat{transition:transform .25s var(--gp-ease),border-color .25s,box-shadow .25s}
+.mines-stat b{display:inline-block;transition:color .25s}
+.gp-pop{animation:gpPop .42s var(--gp-spring)}
+@keyframes gpPop{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+/* главные кнопки: градиент, блик, нажатие */
+.sg-action-btn,.rk-place-btn,.plinko-drop-btn,.rocket-action-btn{position:relative;overflow:hidden;transition:transform .16s var(--gp-ease),filter .2s,box-shadow .25s;-webkit-tap-highlight-color:transparent;will-change:transform}
+.sg-action-btn::before,.rk-place-btn::before,.plinko-drop-btn::before,.rocket-action-btn::before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:gpBtnShine 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes gpBtnShine{0%,55%{left:-60%}100%{left:130%}}
+.sg-action-btn:active,.rk-place-btn:active,.plinko-drop-btn:active,.rocket-action-btn:active{transform:scale(.965)}
+.sg-action-btn:disabled::before,.rk-place-btn:disabled::before,.plinko-drop-btn:disabled::before,.rocket-action-btn:disabled::before{display:none}
+.gp-ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.4);transform:scale(0);animation:gpRipple .55s ease-out forwards;pointer-events:none}
+@keyframes gpRipple{to{transform:scale(1);opacity:0}}
+/* чипы и опции */
+.sg-bet-chip,.sg-opt-btn,.rocket-bet-chip,.plinko-bet-btn,.plinko-mode-btn,.plinko-risk-btn,.plinko-rows-btn{transition:transform .15s var(--gp-ease),background .2s,border-color .2s,box-shadow .25s,color .2s}
+.sg-bet-chip:active,.sg-opt-btn:active{transform:scale(.93)}
+.sg-opt-btn.on{box-shadow:0 0 0 1px rgba(25,245,138,.5),0 6px 16px rgba(25,245,138,.25);animation:gpPop .35s var(--gp-spring)}
+/* шторка ставок */
+.rk-sheet{transition:transform .42s var(--gp-ease),opacity .3s!important}
+.rk-sheet-backdrop{transition:opacity .35s ease!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+/* история-чипы */
+.rocket-hist-chip{animation:gpChipIn .45s var(--gp-spring) both}
+@keyframes gpChipIn{from{opacity:0;transform:translateX(-14px) scale(.7)}to{opacity:1;transform:none}}
+/* MINES */
+#minesView .mine-cell{transition:transform .15s var(--gp-ease)}
+#minesView .mines-grid:not(.is-locked) .mine-cell:not(.is-safe):not(.is-mine):active{transform:scale(.9)}
+#minesView .mines-grid:not(.is-locked) .mine-face-front{animation:gpTileIdle 3.2s ease-in-out infinite;animation-delay:calc(var(--gp-i,0)*70ms)}
+@keyframes gpTileIdle{0%,100%{box-shadow:0 0 0 rgba(25,245,138,0)}50%{box-shadow:0 0 14px rgba(25,245,138,.22)}}
+#minesView .mine-cell.is-safe .mine-face-back{animation:gpSafeGlow 1.2s ease-out both}
+@keyframes gpSafeGlow{0%{filter:brightness(1.9) saturate(1.4)}100%{filter:none}}
+#minesView .mine-cell.is-mine.is-dim .mine-inner{transition-delay:calc(var(--gp-d,0)*55ms)}
+#minesView .mine-cell.is-hit{z-index:3}
+/* DICE */
+#diceView .dice-marker{filter:drop-shadow(0 0 8px rgba(255,255,255,.8))}
+#diceView .dice-value.is-win{animation:gpPop .5s var(--gp-spring)}
+#diceView .dice-value.is-lose{animation:gpNope .45s ease}
+@keyframes gpNope{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}60%{transform:translateX(6px)}}
+#diceView .dice-zone{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 16px rgba(25,245,138,.35)}
+/* LIMBO */
+#limboView .limbo-result{will-change:transform,text-shadow}
+#limboView .limbo-result.is-win{animation:gpPop .55s var(--gp-spring)}
+#limboView .limbo-result.is-lose{animation:gpNope .45s ease}
+/* COINFLIP */
+#coinflipView .cf-coin3d{filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}
+#coinflipView .cf-coin3d.is-win{filter:drop-shadow(0 0 22px rgba(25,245,138,.65)) drop-shadow(0 14px 18px rgba(0,0,0,.4))}
+#coinflipView .cf-coin3d.is-lose{filter:grayscale(.4) brightness(.85) drop-shadow(0 14px 18px rgba(0,0,0,.45))}
+/* PLINKO */
+.plinko-bucket{transition:transform .2s var(--gp-ease),filter .25s}
+.plinko-bucket.hit{animation:gpBucket .5s var(--gp-spring)}
+@keyframes gpBucket{0%{transform:translateY(0) scale(1)}35%{transform:translateY(6px) scale(.93)}70%{transform:translateY(-3px) scale(1.08)}100%{transform:none}}
+.plinko-win-pop.show{animation:gpWinPop .9s var(--gp-ease) both}
+@keyframes gpWinPop{0%{transform:translate(-50%,0) scale(.5);opacity:0}25%{transform:translate(-50%,-14px) scale(1.18);opacity:1}100%{transform:translate(-50%,-46px) scale(1);opacity:0}}
+/* ROCKET */
+.rocket-mult{transition:color .25s,text-shadow .3s,transform .2s var(--gp-ease);will-change:transform}
+.rocket-mult.crashed{animation:gpNope .5s ease}
+.rocket-crash-badge.show{animation:gpPop .5s var(--gp-spring)}
+.rocket-part-row{animation:gpRowIn .35s var(--gp-ease) both}
+@keyframes gpRowIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sg-scene,.sg-scene::after,.sg-action-btn::before,.rk-place-btn::before,.plinko-drop-btn::before,.rocket-action-btn::before,#minesView .mine-face-front{animation:none!important}}
+</style>
+
 </head>
 <body>
 <div id="appLoader" class="app-loader">
@@ -17611,5 +17681,45 @@ window.rcSyncTabs = rcSyncTabs;
     setTimeout(() => hideLoader(), 5000);
 })();
 </script>
+<script id="gamesPolishJs">
+(function(){
+  /* ripple на главных кнопках */
+  document.addEventListener('pointerdown',function(e){
+    var b=e.target.closest&&e.target.closest('.sg-action-btn,.rk-place-btn,.plinko-drop-btn,.rocket-action-btn');
+    if(!b||b.disabled)return;
+    var r=b.getBoundingClientRect(),s=Math.max(r.width,r.height)*2,d=document.createElement('span');
+    d.className='gp-ripple';d.style.cssText='width:'+s+'px;height:'+s+'px;left:'+(e.clientX-r.left-s/2)+'px;top:'+(e.clientY-r.top-s/2)+'px';
+    b.appendChild(d);setTimeout(function(){d.remove()},600);
+  },{passive:true});
+  /* pop при смене значений */
+  var popIds=['minesMultView','minesWinView','diceChanceView','diceMultView','limboTargetView','limboPotential'];
+  function pop(el){el.classList.remove('gp-pop');void el.offsetWidth;el.classList.add('gp-pop')}
+  popIds.forEach(function(id){
+    var el=document.getElementById(id);if(!el)return;
+    var last=el.textContent;
+    new MutationObserver(function(){if(el.textContent!==last){last=el.textContent;pop(el)}}).observe(el,{childList:true,characterData:true,subtree:true});
+  });
+  /* Mines: каскад индексов для idle-мерцания и раскрытия мин */
+  var grid=document.getElementById('minesGrid');
+  if(grid){
+    function index(){
+      var cells=grid.querySelectorAll('.mine-cell'),k=0;
+      cells.forEach(function(c,i){
+        c.style.setProperty('--gp-i',((i%5)+Math.floor(i/5))%7);
+        if(c.classList.contains('is-mine')&&c.classList.contains('is-dim')){c.style.setProperty('--gp-d',k++)}
+      });
+    }
+    new MutationObserver(index).observe(grid,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+    index();
+  }
+  /* пульс кнопки и вибро-отклик на выборе опций */
+  document.addEventListener('click',function(e){
+    if(e.target.closest&&e.target.closest('.sg-opt-btn,.sg-bet-chip,.plinko-mode-btn,.plinko-risk-btn')){
+      try{window.Telegram&&Telegram.WebApp&&Telegram.WebApp.HapticFeedback&&Telegram.WebApp.HapticFeedback.selectionChanged()}catch(_){}
+    }
+  },true);
+})();
+</script>
+
 </body>
 </html>
