@@ -18447,7 +18447,7 @@ function upgSyncUI() {
   if (tgt) {
     const totalVal = tgt.value + upgBonusStars;
     const mult = totalVal / Math.max(1, stake);
-    prob = Math.min(0.70, Math.max(0.01, upgApproxRtp(mult, stake) / mult));
+    prob = Math.min(0.70, Math.max(0.01, 1 / mult));
   }
   const chance = prob > 0 && prob < 0.10 ? (prob * 100).toFixed(1) : Math.round(prob * 100);
 
