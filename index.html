@@ -7801,7 +7801,7 @@ div.adm-user-row:active { transform: none; }
     fill: none; stroke: #10F296; stroke-width: 9; stroke-linecap: butt;
     stroke-dasharray: 314.16; stroke-dashoffset: 314.16;
     filter: drop-shadow(0 0 7px rgba(16,242,150,0.75));
-    transition: stroke-dashoffset 0.35s ease;
+    transition: stroke-dashoffset 2.5s ease-out;
 }
 #upgPointerWrap { position: absolute; inset: 0; z-index: 3; pointer-events: none; transform-origin: 50% 50%; will-change: transform; }
 .upg-ray {
@@ -17722,7 +17722,6 @@ const casesFairBtn = document.getElementById('casesFairBtn');
 /* Ширина карточки и шаг ленты теперь адаптивные (clamp в CSS) — в анимации они измеряются из DOM */
 const CARD_W = 92, CARD_GAP = 14, CARD_STEP = 106; // запасные значения
 const WHEEL_PERIODS = 3;
-const WHEEL_CARDS = CASE_GIFTS.length * WHEEL_PERIODS; // 96 карточек
 const ROTATIONS_NORMAL = 4;
 const WHEEL_DUR_NORMAL = 6200;
 
@@ -17736,26 +17735,32 @@ function casesWheelCardHtml(g, i) {
     </div>`;
 }
 
-/* Последнее вхождение подарка во второй половине ленты (чтобы справа осталось 3 карточки) */
-function casesPickTargetIndex(giftId) {
-  const half = Math.floor(WHEEL_CARDS / 2);
-  for (let i = WHEEL_CARDS - 4; i >= half; i--) {
-    if (CASE_GIFTS[i % CASE_GIFTS.length].id === giftId) return i;
+/* Последнее вхождение подарка во второй половине ленты (чтобы справа осталось 3 карточки).
+   Использует слоты выбранного кейса (CASE_SLOTS), а не все подарки подряд. */
+function casesPickTargetIndex(giftId, slotList, totalCards) {
+  const n = slotList.length;
+  const half = Math.floor(totalCards / 2);
+  for (let i = totalCards - 4; i >= half; i--) {
+    if (slotList[i % n] === giftId) return i;
   }
   return half;
 }
 
 function casesBuildWheel(winnerGiftId) {
-  const n = CASE_GIFTS.length;
+  const slotList = CASE_SLOTS[casesSelectedId] || CASE_GIFTS.map(g => g.id);
+  const n = slotList.length;
+  const totalCards = n * WHEEL_PERIODS;
   const cards = [];
-  for (let i = 0; i < WHEEL_CARDS; i++) cards.push(CASE_GIFTS[i % n]);
+  for (let i = 0; i < totalCards; i++) {
+    cards.push(GIFT_BY_ID[slotList[i % n]]);
+  }
   if (winnerGiftId) {
-    const targetIdx = casesPickTargetIndex(winnerGiftId);
+    const targetIdx = casesPickTargetIndex(winnerGiftId, slotList, totalCards);
     // «Почти докрут»: рядом с победителем иногда ставим дорогие NFT (Pepe / Кепка)
     const nft = winnerGiftId === 'gift_pepe' ? 'gift_cap' : (Math.random() < 0.5 ? 'gift_pepe' : 'gift_cap');
     const nft2 = nft === 'gift_pepe' ? 'gift_cap' : 'gift_pepe';
-    if (Math.random() < 0.85 && targetIdx + 1 < WHEEL_CARDS) cards[targetIdx + 1] = GIFT_BY_ID[nft];
-    if (Math.random() < 0.5 && targetIdx - 1 > Math.floor(WHEEL_CARDS / 2)) cards[targetIdx - 1] = GIFT_BY_ID[nft2];
+    if (Math.random() < 0.85 && targetIdx + 1 < totalCards) cards[targetIdx + 1] = GIFT_BY_ID[nft];
+    if (Math.random() < 0.5 && targetIdx - 1 > Math.floor(totalCards / 2)) cards[targetIdx - 1] = GIFT_BY_ID[nft2];
   }
   casesWheel.innerHTML = cards.map((g, i) => casesWheelCardHtml(g, i)).join('');
   casesCenterWheel();
@@ -18499,22 +18504,21 @@ function upgSpin(res) {
     const cur = ((upgPointerDeg % 360) + 360) % 360;
     const target = (((Number(res.rollDeg) || 0) % 360) + 360) % 360;
     const startDeg = upgPointerDeg;
-    const dur = 5500 + Math.random() * 800;
+    const dur = 5000;
 
-    /* 3 фазы: k 0–0.42 → 6 оборотов, 0.42–0.82 → ещё 4, 0.82–1 → 1 оборот + дотяжка до rollDeg.
-       Угол — кубический сплайн Эрмита через узлы: положение и скорость непрерывны на стыках. */
-    const K1 = 0.42, K2 = 0.82;
-    const acc = Math.min(0.2, 250 / dur);                 // плавный разгон ~0.25 с
+    /* 2 фазы: k 0–0.6 → быстрое вращение (до 3 сек), 0.6–1 → плавное замедление и дотяжка до rollDeg (2 сек).
+       Угол — кубический сплайн Эрмита через узлы. */
+    const K1 = 0.6;
+    const acc = 0.1;
     const delta = (target - cur + 360) % 360;
-    const total = 11 * 360 + delta;
-    const P1 = 6 * 360, P2 = 10 * 360;
-    const V1 = P1 / (K1 - acc / 2);                       // крейсерская скорость (deg на единицу k)
-    const s2 = (P2 - P1) / (K2 - K1);
-    const s3 = (total - P2) / (1 - K2);
+    const total = 7 * 360 + delta;
+    const P1 = 5 * 360;
+    const V1 = P1 / (K1 - acc / 2);
+    const s2 = (total - P1) / (1 - K1);
     const harm = (x, y) => (x > 0 && y > 0) ? 2 * x * y / (x + y) : 0;
-    const T = [0, acc, K1, K2, 1];
-    const Pp = [0, V1 * acc / 2, P1, P2, total];
-    const M = [0, V1, harm(V1, s2), harm(s2, s3), 0];
+    const T = [0, acc, K1, 1];
+    const Pp = [0, V1 * acc / 2, P1, total];
+    const M = [0, V1, harm(V1, s2), 0];
     function angleAt(k) {
       let i = 0;
       while (i < 3 && k > T[i + 1]) i++;
