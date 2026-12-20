@@ -6786,6 +6786,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     cursor: pointer;
     transition: none;
     width: 100%;
+    height: auto;
     min-width: 0;
     min-height: 0;
 }
@@ -8320,7 +8321,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
 /* =====================================================================
    MINES — интерфейс по референсу (тёмно-изумрудная карточка, золотые звёзды)
    ===================================================================== */
-#minesView.sg-view { background: radial-gradient(ellipse 120% 38% at 50% 0%, rgba(16,120,70,.16), transparent 62%), linear-gradient(180deg,#030c08 0%,#020805 100%) !important; }
+#minesView.sg-view { overflow-y: auto; overflow-x: hidden; background: radial-gradient(ellipse 120% 38% at 50% 0%, rgba(16,120,70,.16), transparent 62%), linear-gradient(180deg,#030c08 0%,#020805 100%) !important; }
 #minesView .rocket-toolbar { padding: 4px 16px 12px; align-items: center; }
 #minesView .rocket-toolbar-left { gap: 10px; }
 #minesView .rocket-sound-btn, #minesView .rocket-icon-btn { width: 38px; height: 38px; color: #9dbfae; }
@@ -8340,20 +8341,20 @@ html, body { overflow-x: hidden; max-width: 100%; }
 }
 #minesView .mines-top { width: 100%; box-sizing: border-box; padding: 10px 12px; gap: 8px; border-bottom: 1px solid rgba(60,210,140,.15); }
 #minesView .mines-stat {
-    flex-direction: row; justify-content: center; align-items: center; gap: 5px; height: 42px; padding: 0 8px; border-radius: 14px; white-space: nowrap;
+    flex-direction: column; justify-content: center; align-items: center; gap: 3px; height: auto; padding: 7px 8px; border-radius: 14px;
     flex: 1 1 0; min-width: 0;
     background: linear-gradient(180deg, rgba(14,44,31,.78), rgba(9,30,21,.78)); border: 1px solid rgba(60,210,140,.2);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
 }
-#minesView .mines-stat span { font-size: clamp(11px, 3.1vw, 13.5px); font-weight: 700; color: #7fa591; white-space: nowrap; flex-shrink: 1; }
-#minesView .mines-stat b { font-size: clamp(13.5px, 4vw, 17px); font-weight: 900; color: #fff; text-shadow: none; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0; }
+#minesView .mines-stat span { font-size: clamp(10px, 2.8vw, 12px); font-weight: 700; color: #7fa591; }
+#minesView .mines-stat b { font-size: clamp(16px, 4.6vw, 20px); font-weight: 900; color: #fff; text-shadow: none; display: inline-flex; align-items: center; gap: 4px; }
 #minesView .mines-stat b.gold { color: #ffc93c; text-shadow: none; }
 #minesView .mines-stat b .inline-star { width: 16px; height: 16px; }
 #minesView .mines-meta, #minesView .sg-sub { display: none; }
 
 #minesView .mines-grid {
-    width: var(--mines-grid-size, 100%); max-width: 100%; box-sizing: border-box; aspect-ratio: 1 / 1; flex: none;
-    padding: 12px; gap: clamp(6px, 2vw, 8px);
+    width: 100%; max-width: 100%; box-sizing: border-box; aspect-ratio: 1 / 1; flex: none;
+    padding: 12px; gap: 8px;
     background: none; border: 0; border-radius: 0; box-shadow: none;
 }
 #minesView .mine-face { border-radius: clamp(10px, 3.2vw, 14px); }
@@ -8376,18 +8377,18 @@ html, body { overflow-x: hidden; max-width: 100%; }
     border: 1.5px solid #e8d36b;
     box-shadow: 0 0 14px rgba(255,214,90,.5), 0 0 4px rgba(255,230,140,.6), inset 0 0 12px rgba(255,214,90,.14);
 }
-#minesView .mine-safe-img { width: 72%; height: 72%; object-fit: contain; border-radius: 0; mix-blend-mode: normal; filter: drop-shadow(0 2px 5px rgba(255,190,40,.5)); }
+#minesView .mine-safe-img { width: 55%; height: 55%; object-fit: contain; border-radius: 0; mix-blend-mode: normal; filter: drop-shadow(0 2px 5px rgba(255,190,40,.5)); }
 #minesView .mine-face-back.is-mine {
     border-radius: clamp(10px, 3.2vw, 14px);
     background: radial-gradient(circle at 50% 45%, #2a1114 0%, #120708 82%);
     border: 1px solid rgba(255,100,90,.38);
     box-shadow: inset 0 0 14px rgba(255,60,60,.12), 0 3px 8px rgba(0,0,0,.5);
 }
-#minesView .mine-bomb-img { width: 76%; height: 76%; object-fit: contain; border-radius: 0; mix-blend-mode: normal; }
+#minesView .mine-bomb-img { width: 55%; height: 55%; object-fit: contain; border-radius: 0; mix-blend-mode: normal; }
 #minesView .mine-cell.is-mine.is-dim .mine-face-back { opacity: .85; }
 #minesView .mine-cell.is-mine.is-hit .mine-face-back { border-color: #ff6b5f; box-shadow: 0 0 16px rgba(255,70,70,.5), inset 0 0 14px rgba(255,60,60,.2); }
 
-#minesView .sg-content { padding: 8px 12px 8px; gap: 8px; }
+#minesView .sg-content { padding: 8px 12px calc(14px + env(safe-area-inset-bottom, 0px)); gap: 8px; }
 #minesView .mines-stepper { gap: 12px; }
 #minesView .mines-stepper .mines-step-btn {
     width: 44px; height: 44px; border-radius: 16px; padding: 0; font-size: 22px; font-weight: 700; color: #d4efe1;
