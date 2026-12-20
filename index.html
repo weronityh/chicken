@@ -6871,7 +6871,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 #coinflipView .cf-stage {
     position: relative;
     width: 100%;
-    height: 166px;
+    height: 196px;
+    overflow: visible;
     perspective: 1000px;
     display: flex;
     align-items: center;
@@ -6990,6 +6991,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 #coinflipView .sg-scene {
     min-height: 0; gap: 10px; padding: 14px 14px 14px; border-radius: 28px;
     border: 1px solid rgba(255,201,60,.32);
+    overflow: visible;
     background:
         radial-gradient(ellipse 80% 46% at 50% 0%, rgba(255,201,60,.22) 0%, transparent 70%),
         radial-gradient(ellipse 90% 50% at 50% 112%, rgba(25,245,138,.14) 0%, transparent 72%),
@@ -7004,7 +7006,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     border: 1px solid rgba(255,201,60,.35); text-shadow: 0 0 12px rgba(255,201,60,.55);
 }
 #coinflipView .sg-scene-title::before, #coinflipView .sg-scene-title::after { content: '✦'; font-size: 9px; color: #ffc936; }
-#coinflipView .cf-stage { height: 178px; }
+#coinflipView .cf-stage { height: 196px; overflow: visible; }
 #coinflipView .cf-aura { width: 230px; height: 230px; margin: -115px 0 0 -115px; top: 44%; background: radial-gradient(circle, rgba(255,214,90,.34) 0%, rgba(255,201,60,.10) 44%, transparent 70%); }
 #coinflipView .cf-stage.is-air .cf-aura { animation: cfAuraAir .5s ease-in-out infinite alternate; }
 @keyframes cfAuraAir { 0% { transform: scale(.95); opacity: .8; } 100% { transform: scale(1.25); opacity: 1; } }
@@ -16967,12 +16969,13 @@ function minesPlayWinFx() {
 
 /* ===== LIMBO: removed ===== */
 
-const cfFx = { raf: 0, token: 0, ay: 0, ax: 0, lift: 0, startedAt: 0 };
+const cfFx = { raf: 0, token: 0, ay: 0, ax: 0, y: 0, scale: 1, startedAt: 0 };
 function cfCancelToss() {
     cfFx.token++;
     cancelAnimationFrame(cfFx.raf);
     cfFx.raf = 0;
 }
+document.addEventListener('visibilitychange', () => { if (document.hidden) cfCancelToss(); });
 function cfApplyRest(side, clearResult = true) {
     cfCancelToss();
     const coin = document.getElementById('cfCoin');
@@ -16997,24 +17000,42 @@ function cfStartToss() {
     const token = cfFx.token;
     const start = performance.now();
     cfFx.startedAt = start;
-    cfFx.ay = 0; cfFx.ax = 0; cfFx.lift = 0;
+    cfFx.ay = 0; cfFx.ax = 0; cfFx.y = 0; cfFx.scale = 1;
+    const PHASE_UP = 450;      // 0.0–0.45 с: быстрый подлёт + ~2 оборота
+    const PHASE_CLOSE = 1050;  // 0.45–1.05 с: замедление вращения + крупный план
     const tick = (now) => {
         if (token !== cfFx.token) return;
         const el = now - start;
-        const t = el / 1000;
-        const hop = (t * 1.42) % 1;
-        const lift = Math.sin(Math.PI * hop);
-        const ay = el * 1.3;
-        const ax = Math.sin(t * 5.2) * 16;
-        cfFx.ay = ay;
-        cfFx.ax = ax;
-        cfFx.lift = lift;
-        const sc = 1 + 0.26 * lift;
-        coin.style.transform = `translate3d(0, ${(-88 * lift).toFixed(1)}px, 0) rotateX(${ax.toFixed(1)}deg) rotateY(${ay.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+        let ay, ax, y, sc;
+        if (el < PHASE_UP) {
+            const p = el / PHASE_UP;
+            const e = 1 - Math.pow(1 - p, 3);
+            ay = 720 * e;                 // энергичные обороты, затухают к концу фазы
+            ax = 12 * Math.sin(p * Math.PI / 2);
+            y = -48 * e;                  // подлёт вверх
+            sc = 1 + 0.06 * e;
+        } else if (el < PHASE_CLOSE) {
+            const p = (el - PHASE_UP) / (PHASE_CLOSE - PHASE_UP);
+            const e = 1 - Math.pow(1 - p, 3);
+            ay = 720;                     // вращение почти stopped — лицо к зрителю
+            ax = 12 * Math.cos(p * Math.PI / 2) * (1 - p);
+            y = -48 + 36 * e;             // -48 → -12 (центр, без обрезки)
+            sc = 1.06 + 0.34 * e;         // 1.06 → 1.40 (крупный план)
+        } else {
+            const h = (el - PHASE_CLOSE) / 900;
+            ay = 720 + 10 * Math.sin(h * 2);   // парение на крупном плане
+            ax = 6 * Math.sin(h * 1.5);
+            y = -12 + 1.5 * Math.sin(h * 1.7);
+            sc = 1.40 + 0.015 * Math.sin(h * 2.1);
+        }
+        cfFx.ay = ay; cfFx.ax = ax; cfFx.y = y; cfFx.scale = sc;
+        coin.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) rotateX(${ax.toFixed(2)}deg) rotateY(${ay.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
         if (shadow) {
-            const sh = 1 - 0.55 * lift;
-            shadow.style.transform = `scaleX(${sh.toFixed(3)}) scaleY(${(0.72 + 0.28 * sh).toFixed(3)})`;
-            shadow.style.opacity = Math.max(0.16, 0.82 - 0.56 * lift).toFixed(2);
+            const h = Math.max(0, Math.min(1, (y + 48) / 48));
+            const c = Math.max(0, Math.min(1, (sc - 1) / 0.42));
+            const s = 0.35 + 0.55 * h * (1 - 0.5 * c);
+            shadow.style.transform = `scaleX(${s.toFixed(3)}) scaleY(${(0.6 + 0.4 * s).toFixed(3)})`;
+            shadow.style.opacity = (0.18 + 0.62 * h * (1 - 0.5 * c)).toFixed(2);
         }
         cfFx.raf = requestAnimationFrame(tick);
     };
@@ -17029,62 +17050,67 @@ function cfLandCoin(result, won) {
         cancelAnimationFrame(cfFx.raf);
         cfFx.raf = 0;
         const token = cfFx.token;
+        const start = performance.now();
+        const TOTAL = 3000;   // 3 сек единая кривая
+        const TAIL = 1000;    // последняя секунда — доводка к результату
+        const AIR = TOTAL - TAIL;
         const startAy = cfFx.ay || 0;
         const startAx = cfFx.ax || 0;
-        const startLift = cfFx.lift || 0;
-        const target = result === 'tails' ? 180 : 0;
-        const endAy = Math.ceil((startAy + 560 - target) / 360) * 360 + target;
-        const startY = -88 * startLift;
-        const dur = 560;
-        const tf = (y, rx, ry, sc) => `translate3d(0, ${y.toFixed(1)}px, 0) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+        const startY = cfFx.y || 0;
+        const startSc = cfFx.scale || 1;
+        const targetMod = result === 'tails' ? 180 : 0;
+        const flips = 3.5;    // 3–4 плавных переворота в воздухе
+        const turnTarget = startAy + flips * 360;
+        const endAy = Math.ceil((turnTarget - targetMod) / 360) * 360 + targetMod;
+        const easeOut = p => 1 - Math.pow(1 - p, 3);
+        const easeOutQuart = p => 1 - Math.pow(1 - p, 4);
+        const tf = (y, rx, ry, sc) => `translate3d(0, ${y.toFixed(2)}px, 0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+        const applyShadow = (y, sc) => {
+            if (!shadow) return;
+            const h = Math.max(0, Math.min(1, (y + 48) / 48));
+            const c = Math.max(0, Math.min(1, (sc - 1) / 0.42));
+            const s = 0.35 + 0.55 * h * (1 - 0.5 * c);
+            shadow.style.transform = `scaleX(${s.toFixed(3)}) scaleY(${(0.6 + 0.4 * s).toFixed(3)})`;
+            shadow.style.opacity = (0.18 + 0.62 * h * (1 - 0.5 * c)).toFixed(2);
+        };
         coin.classList.add('is-tossing');
-        let anim = null, shAnim = null;
-        if (coin.animate) {
-            anim = coin.animate([
-                { transform: tf(startY, startAx, startAy, 1 + 0.2 * startLift) },
-                { transform: tf(-100, 8, startAy + (endAy - startAy) * 0.42, 1.3), offset: .34 },
-                { transform: tf(4, 0, endAy - 24, 1.06), offset: .76 },
-                { transform: tf(-9, -3, endAy - 8, 1.0), offset: .87 },
-                { transform: tf(0, -8, endAy, 1.0) }
-            ], { duration: dur, easing: 'cubic-bezier(.18,.72,.24,1)', fill: 'forwards' });
-        }
-        if (shadow && shadow.animate) {
-            const sOp = Number(shadow.style.opacity) || 0.82;
-            const sTr = shadow.style.transform || 'scaleX(1) scaleY(1)';
-            shAnim = shadow.animate([
-                { transform: sTr, opacity: sOp },
-                { transform: 'scaleX(0.42) scaleY(0.78)', opacity: .3, offset: .36 },
-                { transform: 'scaleX(1.06) scaleY(0.94)', opacity: .86, offset: .78 },
-                { transform: 'scaleX(0.96) scaleY(1.02)', opacity: .8, offset: .9 },
-                { transform: 'scaleX(1) scaleY(1)', opacity: .8 }
-            ], { duration: dur + 30, easing: 'cubic-bezier(.2,.7,.25,1)', fill: 'forwards' });
-        }
-        let done = false;
-        const finish = () => {
-            if (done) return;
-            done = true;
-            if (token !== cfFx.token) { resolve(); return; }
+        const applyFinal = () => {
+            coin.style.transform = `rotateX(-8deg) rotateY(${targetMod}deg) scale(1)`;
             coin.classList.toggle('show-tails', result === 'tails');
-            coin.style.transform = '';
-            try { if (anim) anim.cancel(); } catch (e) {}
-            try { if (shAnim) shAnim.cancel(); } catch (e) {}
             coin.classList.remove('is-tossing');
             coin.classList.remove('is-win', 'is-lose');
             coin.classList.add(won ? 'is-win' : 'is-lose');
             const stg = document.getElementById('cfStage');
             if (stg) { stg.classList.remove('is-air'); stg.classList.add('is-land'); setTimeout(() => stg.classList.remove('is-land'), 800); }
             if (shadow) { shadow.style.transform = ''; shadow.style.opacity = ''; }
-            if (coin.animate) {
-                coin.animate([
-                    { transform: `rotateX(-8deg) rotateY(${target}deg) scale(1)` },
-                    { transform: `rotateX(-8deg) rotateY(${target}deg) scale(1.07)` },
-                    { transform: `rotateX(-8deg) rotateY(${target}deg) scale(1)` }
-                ], { duration: 300, easing: 'cubic-bezier(.2,.8,.25,1)' });
-            }
-            resolve();
+            cfFx.ay = targetMod; cfFx.ax = -8; cfFx.y = 0; cfFx.scale = 1;
         };
-        if (anim) anim.onfinish = finish;
-        setTimeout(finish, dur + 140);
+        const tick = (now) => {
+            if (token !== cfFx.token) return;
+            const el = now - start;
+            if (el >= TOTAL) { applyFinal(); resolve(); return; }
+            let ay, ax, y, sc;
+            if (el < AIR) {
+                const p2 = el / AIR;
+                const e = easeOut(p2);
+                ay = startAy + (turnTarget - startAy) * e;   // отлёт + 3–4 переворота
+                sc = startSc + (1.06 - startSc) * e;         // 1.40 → 1.06
+                y = startY + (-34 - startY) * e;             // к -34px
+                ax = startAx + (-6 - startAx) * e;
+            } else {
+                const p2 = (el - AIR) / TAIL;
+                const e = easeOutQuart(p2);
+                ay = turnTarget + (endAy - turnTarget) * e;  // последний оборот к нужной стороне
+                sc = 1.06 + (1 - 1.06) * e;                  // на пьедестал
+                y = -34 + (0 - (-34)) * e;                   // y -> 0
+                ax = -6 + (-8 - (-6)) * e;                   // rotateX -> -8deg
+            }
+            cfFx.ay = ay; cfFx.ax = ax; cfFx.y = y; cfFx.scale = sc;
+            coin.style.transform = tf(y, ax, ay, sc);
+            applyShadow(y, sc);
+            cfFx.raf = requestAnimationFrame(tick);
+        };
+        cfFx.raf = requestAnimationFrame(tick);
     });
 }
 
@@ -17442,9 +17468,9 @@ async function cfPlay() {
         const won = !!data.won || Number(data.win) > 0;
         const result = data.result === 'tails' ? 'tails' : 'heads';
         sgApplyUserData(data, true);
-        // Немного держим монету в воздухе, затем приземляем точно на выпавшую сторону.
-        const airLeft = 640 - (performance.now() - cfFx.startedAt);
-        if (airLeft > 0) await new Promise(r => setTimeout(r, airLeft));
+        // Фаза 1 длится минимум 1050 мс от старта броска, прежде чем переходить к доводке результата
+        const elapsed = performance.now() - cfFx.startedAt;
+        if (elapsed < 1050) await new Promise(r => setTimeout(r, 1050 - elapsed));
         await cfLandCoin(result, won);
         st.faceSide = result;
         if (statusEl) {
