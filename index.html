@@ -8042,6 +8042,11 @@ div.adm-user-row:active { transform: none; }
     width: 30px; height: 30px; z-index: 2; border-radius: 50%; display: flex; align-items: center; justify-content: center;
     background: #070C0A; border: 1px solid rgba(16,242,150,0.35); color: #10F296; font-size: 15px; font-weight: 900; margin: 0 auto; pointer-events: none;
 }
+.upg-source-stack { display: flex; align-items: center; width: 44px; height: 44px; position: relative; }
+.upg-stack-icon { width: 28px; height: 28px; flex: none; border-radius: 8px; background-size: contain; background-position: center; background-repeat: no-repeat; filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); position: relative; z-index: 2; }
+.upg-stack-icon:not(:first-child) { margin-left: -10px; z-index: 1; }
+.upg-sheet-foot { display: flex; justify-content: center; padding: 10px; border-top: 1px solid rgba(255,255,255,0.08); background: #0E1713; }
+#upgMyCount { font-size: 12px; font-weight: 600; color: #10F296; margin-left: 8px; }
 
 /* докидка и быстрые кнопки */
 .upg-boost { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; background: #0E1713; border: 1px solid rgba(255,255,255,0.08); min-width: 0; }
@@ -9283,10 +9288,11 @@ html, body { overflow-x: hidden; max-width: 100%; }
             <div class="rk-sheet upg-sheet" id="upgMySheet" role="dialog" aria-label="Мои предметы">
                 <div class="rk-grab"></div>
                 <div class="upg-sheet-head">
-                    <h3>Мои предметы</h3>
+                    <h3>Мои предметы <span id="upgMyCount">(0/3)</span></h3>
                     <button class="upg-sheet-btn" id="upgMyClose" type="button" aria-label="Закрыть">✕</button>
                 </div>
                 <div class="upg-sheet-body"><div class="upg-grid" id="upgMyGiftsGrid"></div></div>
+                <div class="upg-sheet-foot"><button class="cases-open-btn" id="upgMyConfirmBtn" type="button">Закрыть</button></div>
             </div>
             <div class="rk-sheet upg-sheet" id="upgTargetSheet" role="dialog" aria-label="Хочу получить">
                 <div class="rk-grab"></div>
@@ -18492,7 +18498,7 @@ function casesWireOnce() {
     const btn = e.target.closest('.cases-inv-btn');
     if (!btn || btn.disabled) return;
     const id = btn.dataset.id;
-    if (btn.classList.contains('upg')) { upgSourceId = id; upgAddedStars = 0; upgBonusStars = 0; upgTargetGiftId = null; showView('upgrade'); return; }
+    if (btn.classList.contains('upg')) { upgSourceIds = [id]; upgAddedStars = 0; upgBonusStars = 0; upgTargetGiftId = null; showView('upgrade'); return; }
     if (btn.classList.contains('sell')) await casesSellItem(id, btn);
     else await casesWithdrawItem(id, btn);
   });
@@ -18654,7 +18660,7 @@ function casesInit() {
 }
 
 /* ================= АПГРЕЙДЕР ПОДАРКОВ ================= */
-let upgSourceId = null, upgTargetGiftId = null, upgAddedStars = 0, upgBonusStars = 0, upgSort = 'asc', upgSearch = '', upgSpinning = false, upgJustSpun = false, upgPointerDeg = 0, upgMaxAdd = 0;
+let upgSourceIds = [], upgTargetGiftId = null, upgAddedStars = 0, upgBonusStars = 0, upgSort = 'asc', upgSearch = '', upgSpinning = false, upgJustSpun = false, upgPointerDeg = 0, upgMaxAdd = 0;
 let upgVisualProb = 0;
 let upgFixed95 = false, upgCycleBank = 0;
 function syncUpgraderCtx(data) {
@@ -18688,6 +18694,7 @@ const upgMySheet = document.getElementById('upgMySheet');
 const upgTargetSheet = document.getElementById('upgTargetSheet');
 const upgSortBtn = document.getElementById('upgSortBtn');
 const upgSearchInput = document.getElementById('upgSearchInput');
+const upgMyConfirmBtn = document.getElementById('upgMyConfirmBtn');
 
 function upgApproxRtp(mult, stake) {
   if (upgFixed95) return 0.95;
@@ -18708,10 +18715,21 @@ function upgValidTargets(sourceVal) {
   return CASE_GIFTS.filter(g => g.type !== 'stars' && g.value >= min && g.value <= max);
 }
 
+function upgGetSelectedItems() {
+  const ids = upgSourceIds.slice(0, 3);
+  const items = [];
+  for (const id of ids) {
+    const it = casesInventory.find(i => i && i.id === id && i.type !== 'stars');
+    if (it) items.push(it);
+  }
+  upgSourceIds = items.map(i => i.id);
+  const totalValue = items.reduce((sum, it) => sum + Number(it.value || 0), 0);
+  return { items, totalValue };
+}
+
 function upgQuickPick(q) {
-  const src = casesInventory.find(i => i.id === upgSourceId);
-  if (!src) return;
-  const srcVal = Number(src.value || 0);
+  const { items: srcItems, totalValue: srcVal } = upgGetSelectedItems();
+  if (!srcItems.length) return;
   const stake = +(srcVal + upgAddedStars).toFixed(2);
   let desiredMult;
   if (q === 'x2') desiredMult = 2;
@@ -18754,6 +18772,7 @@ function upgCloseSheets() {
   upgMySheet?.classList.remove('open');
   upgTargetSheet?.classList.remove('open');
   upgSheetBackdrop?.classList.remove('open');
+  upgSyncUI();
 }
 function upgOpenSheet(which) {
   if (upgSpinning) return;
@@ -18778,7 +18797,7 @@ function upgRenderMyGifts() {
   }
   upgMyGiftsGrid.innerHTML = casesInventory.map(item => {
     const g = GIFT_BY_ID[item.giftId] || { name: item.name || 'Подарок', value: item.value || 0, img: 'goldstar.webp' };
-    const active = item.id === upgSourceId ? ' active' : '';
+    const active = upgSourceIds.includes(item.id) ? ' active' : '';
     return `<div class="upg-pick-card${active}" data-id="${escapeHtml(String(item.id))}">
       <div class="upg-pick-img" style="background-image:url('${g.img || ''}')"></div>
       <div class="upg-pick-name">${escapeHtml(g.name)}</div>
@@ -18790,12 +18809,11 @@ function upgRenderMyGifts() {
 
 function upgRenderTargets() {
   if (!upgTargetsGrid) return;
-  const src = casesInventory.find(i => i.id === upgSourceId);
-  if (!src) {
+  const { items: srcItems, totalValue: srcVal } = upgGetSelectedItems();
+  if (!srcItems.length) {
     upgTargetsGrid.innerHTML = upgEmptyHtml('🎯', 'Сначала выберите подарок', 'Цели подбираются под стоимость вашего подарка', 'upgPickSourceBtn', 'Выбрать подарок');
     return;
   }
-  const srcVal = Number(src.value || 0);
   let list = upgValidTargets(srcVal);
   const q = upgSearch.trim().toLowerCase();
   if (q) list = list.filter(g => String(g.name || '').toLowerCase().includes(q));
@@ -18816,9 +18834,8 @@ function upgRenderTargets() {
 }
 
 function upgSyncUI() {
-  const src = casesInventory.find(i => i.id === upgSourceId) || null;
-  if (!src) upgSourceId = null;
-  const srcVal = src ? Number(src.value || 0) : 0;
+  const { items: srcItems, totalValue: srcVal } = upgGetSelectedItems();
+  const src = srcItems[0] || null;
   const gSrc = src ? (GIFT_BY_ID[src.giftId] || { name: src.name || 'Подарок', value: src.value || 0, img: src.img || '' }) : null;
 
   const pool = CASE_GIFTS.filter(g => g.type !== 'stars');
@@ -18858,16 +18875,28 @@ function upgSyncUI() {
     prob = chance / 100;
   }
 
-  if (src) {
+  if (srcItems.length === 0) {
+    if (upgSourceImg) upgSourceImg.style.backgroundImage = 'none';
+    if (upgSourceImg) upgSourceImg.innerHTML = '';
+    if (upgSourceName) upgSourceName.textContent = '';
+    if (upgSourceVal) upgSourceVal.textContent = '';
+  } else if (srcItems.length === 1) {
     if (upgSourceImg) upgSourceImg.style.backgroundImage = gSrc.img ? `url('${gSrc.img}')` : 'none';
+    if (upgSourceImg) upgSourceImg.innerHTML = '';
     if (upgSourceName) upgSourceName.textContent = gSrc.name;
     if (upgSourceVal) upgSourceVal.innerHTML = `${formatStars(srcVal)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
   } else {
-    if (upgSourceImg) upgSourceImg.style.backgroundImage = 'none';
-    if (upgSourceName) upgSourceName.textContent = '';
-    if (upgSourceVal) upgSourceVal.textContent = '';
+    if (upgSourceImg) {
+      upgSourceImg.style.backgroundImage = 'none';
+      upgSourceImg.innerHTML = srcItems.map(it => {
+        const g = GIFT_BY_ID[it.giftId] || {};
+        return `<div class="upg-stack-icon" style="background-image:url('${g.img || ''}')"></div>`;
+      }).join('');
+    }
+    if (upgSourceName) upgSourceName.textContent = `${srcItems.length} подарка`;
+    if (upgSourceVal) upgSourceVal.innerHTML = `${formatStars(srcVal)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
   }
-  upgSourceSlot?.classList.toggle('selected', !!src);
+  upgSourceSlot?.classList.toggle('selected', srcItems.length > 0);
 
   if (tgt2) {
     if (upgTargetImg) upgTargetImg.style.backgroundImage = `url('${tgt2.img}')`;
@@ -18905,17 +18934,22 @@ function upgSyncUI() {
       btn.classList.toggle('active', !disabled && add === upgAddedStars);
     });
   }
-  upgQuickFilters?.querySelectorAll('.upg-quick-chip').forEach(b => { b.disabled = upgSpinning || !src; });
+  upgQuickFilters?.querySelectorAll('.upg-quick-chip').forEach(b => { b.disabled = upgSpinning || srcItems.length === 0; });
 
-  const ready = !upgSpinning && !!src && !!tgt && upgAddedStars <= bal;
+  const ready = !upgSpinning && srcItems.length > 0 && !!tgt && upgAddedStars <= bal;
   if (upgPlayBtn) {
     upgPlayBtn.disabled = !ready;
-    upgPlayBtn.textContent = upgSpinning ? 'Улучшаем…' : (src && tgt ? 'Улучшить' : 'Выберите подарок и цель');
+    upgPlayBtn.textContent = upgSpinning ? 'Улучшаем…' : (srcItems.length > 0 && tgt ? 'Улучшить' : 'Выберите подарок и цель');
   }
   if (upgSortBtn) upgSortBtn.textContent = upgSort === 'asc' ? '⇅ Дешевые' : '⇅ Дорогие';
 
   upgRenderMyGifts();
   upgRenderTargets();
+  if (upgMyCount) upgMyCount.textContent = `(${srcItems.length}/3)`;
+  if (upgMyConfirmBtn) {
+    if (srcItems.length === 0) upgMyConfirmBtn.textContent = 'Закрыть';
+    else upgMyConfirmBtn.textContent = `Выбрать (${srcItems.length} · ${formatStars(srcVal)} ⭐)`;
+  }
 }
 
 function upgSpin(res) {
@@ -18999,15 +19033,15 @@ function upgSpin(res) {
 
 async function upgPlay() {
   if (upgSpinning || casesSpinning) return;
-  const src = casesInventory.find(i => i.id === upgSourceId);
+  const { items: srcItems, totalValue: srcVal } = upgGetSelectedItems();
   const tgt = GIFT_BY_ID[upgTargetGiftId];
-  if (!src || !tgt) return;
+  if (!srcItems.length || !tgt) return;
   if (upgAddedStars > balance) { openCashierTab('deposit'); return; }
   upgCloseSheets();
   upgSpinning = true;
   upgSyncUI();
   try {
-    const res = await api('/api/upgrade/play', { itemId: upgSourceId, targetGiftId: upgTargetGiftId, addedStars: upgAddedStars, bonusStars: upgBonusStars });
+    const res = await api('/api/upgrade/play', { itemIds: srcItems.map(i => i.id), targetGiftId: upgTargetGiftId, addedStars: upgAddedStars, bonusStars: upgBonusStars });
     if (!res || !res.ok) {
       showAppToast((res && res.error) || 'Ошибка улучшения');
       return;
@@ -19037,13 +19071,13 @@ async function upgPlay() {
     upgBonusStars = 0;
     upgTargetGiftId = null;
     if (won) {
-      upgSourceId = res.newItem.id;
+      upgSourceIds = res.newItem ? [res.newItem.id] : [];
       casesAddDrop(res.newItem.giftId, res.newItem.value);
       sfxWin(); hapticNotify('success');
       SGFx.burstAt(document.getElementById('upgWheelBox'));
       showAppToast(`Подарок улучшен: ${res.newItem.name}${res.bonusStars > 0 ? ` + ${formatStars(res.bonusStars)} ⭐` : ''}`);
     } else {
-      upgSourceId = null;
+      upgSourceIds = [];
       sfxLoss(); hapticNotify('error');
       SGFx.shake(document.getElementById('upgWheelBox'));
       showAppToast(res.error || 'Улучшение не удалось');
@@ -19094,11 +19128,28 @@ function upgWire() {
     if (e.target.closest('#upgOpenCasesBtn')) { upgCloseSheets(); showView('cases'); return; }
     const card = e.target.closest('.upg-pick-card[data-id]');
     if (!card) return;
-    upgSourceId = card.dataset.id;
+    const id = card.dataset.id;
+    if (upgSourceIds.includes(id)) {
+      upgSourceIds = upgSourceIds.filter(x => x !== id);
+    } else if (upgSourceIds.length < 3) {
+      upgSourceIds.push(id);
+    } else {
+      showAppToast('Максимум 3 подарка за один апгрейд');
+      hapticNotify('warning');
+      return;
+    }
     upgAddedStars = 0;
     upgBonusStars = 0;
     upgClearQuickActive();
-    upgCloseSheets();
+    const { totalValue: srcVal } = upgGetSelectedItems();
+    if (upgTargetGiftId) {
+      const tgt = CASE_GIFTS.find(g => g.id === upgTargetGiftId);
+      const minTarget = Math.ceil((srcVal * 4) / 3);
+      const maxTotal = srcVal * 35;
+      if (!tgt || tgt.value < minTarget || tgt.value > maxTotal) {
+        upgTargetGiftId = null;
+      }
+    }
     upgSyncUI();
   });
   upgTargetsGrid?.addEventListener('click', e => {
@@ -19119,6 +19170,7 @@ function upgWire() {
     upgQuickPick(btn.dataset.upgQ);
     upgQuickFilters.querySelectorAll('.upg-quick-chip').forEach(b => b.classList.toggle('active', b === btn));
   });
+  upgMyConfirmBtn?.addEventListener('click', () => upgCloseSheets());
 }
 
 upgWire();
