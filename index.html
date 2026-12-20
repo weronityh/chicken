@@ -6963,6 +6963,204 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 @media (prefers-reduced-motion: reduce) {
     #coinflipView .cf-face::after { animation: none !important; }
 }
+
+/* =====================================================================
+   CASINO UPGRADE — Орёл и Решка + Сапёр
+   ===================================================================== */
+/* --- общее: быстрые ставки --- */
+.sg-quick-bets { display: flex; gap: 6px; width: 100%; }
+.sg-quick-bets .sg-bet-chip {
+    flex: 1 1 0; min-width: 0; height: 36px; padding: 0 4px; border-radius: 12px; cursor: pointer;
+    font: inherit; font-size: 13px; font-weight: 900; color: #b9d3c4; letter-spacing: -.1px;
+    background: linear-gradient(180deg, rgba(16,48,34,.9), rgba(7,24,17,.95));
+    border: 1px solid rgba(52,235,140,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+    transition: transform .1s ease, border-color .2s ease, color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+.sg-quick-bets .sg-bet-chip:active { transform: scale(.94); }
+.sg-quick-bets .sg-bet-chip.on {
+    color: #2a1900; border-color: rgba(255,226,122,.9);
+    background: linear-gradient(180deg, #ffe27a 0%, #ffc836 60%, #e58808 100%);
+    box-shadow: 0 4px 14px rgba(255,184,46,.35), inset 0 1px 0 rgba(255,255,255,.55);
+}
+.sg-quick-bets .sg-bet-chip.sg-all { color: #ffd166; }
+.sg-quick-bets .sg-bet-chip.sg-all.on { color: #2a1900; }
+#coinflipView .sg-content, #minesView .sg-content { gap: 8px; }
+
+/* ================= COINFLIP ================= */
+#coinflipView .sg-scene {
+    min-height: 0; gap: 10px; padding: 14px 14px 14px; border-radius: 28px;
+    border: 1px solid rgba(255,201,60,.32);
+    background:
+        radial-gradient(ellipse 80% 46% at 50% 0%, rgba(255,201,60,.22) 0%, transparent 70%),
+        radial-gradient(ellipse 90% 50% at 50% 112%, rgba(25,245,138,.14) 0%, transparent 72%),
+        repeating-linear-gradient(135deg, rgba(255,255,255,.012) 0 6px, transparent 6px 12px),
+        linear-gradient(180deg, #08160f 0%, #050e0b 58%, #030908 100%);
+    box-shadow: 0 18px 44px rgba(0,0,0,.5), 0 0 0 1px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,236,170,.14), inset 0 0 40px rgba(255,201,60,.05);
+}
+#coinflipView .sg-scene-title {
+    display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 99px;
+    font-size: 11.5px; letter-spacing: 1.6px; color: #ffe08a;
+    background: linear-gradient(180deg, rgba(255,201,60,.16), rgba(255,201,60,.05));
+    border: 1px solid rgba(255,201,60,.35); text-shadow: 0 0 12px rgba(255,201,60,.55);
+}
+#coinflipView .sg-scene-title::before, #coinflipView .sg-scene-title::after { content: '✦'; font-size: 9px; color: #ffc936; }
+#coinflipView .cf-stage { height: 178px; }
+#coinflipView .cf-aura { width: 230px; height: 230px; margin: -115px 0 0 -115px; top: 44%; background: radial-gradient(circle, rgba(255,214,90,.34) 0%, rgba(255,201,60,.10) 44%, transparent 70%); }
+#coinflipView .cf-stage.is-air .cf-aura { animation: cfAuraAir .5s ease-in-out infinite alternate; }
+@keyframes cfAuraAir { 0% { transform: scale(.95); opacity: .8; } 100% { transform: scale(1.25); opacity: 1; } }
+#coinflipView .cf-pedestal { position: absolute; left: 50%; bottom: 4px; width: 200px; height: 56px; margin-left: -100px; pointer-events: none; transition: opacity .3s ease; }
+#coinflipView .cf-pedestal i { position: absolute; border-radius: 50%; }
+#coinflipView .cf-pedestal i:nth-child(1) {
+    inset: 0; border: 1px solid rgba(255,201,60,.45);
+    background: radial-gradient(ellipse at 50% 50%, rgba(255,201,60,.20) 0%, rgba(255,201,60,.06) 55%, transparent 72%);
+    box-shadow: 0 0 26px rgba(255,201,60,.22), inset 0 0 22px rgba(255,201,60,.14);
+}
+#coinflipView .cf-pedestal i:nth-child(2) { inset: 9px 28px; border: 1px dashed rgba(255,226,122,.35); }
+#coinflipView .cf-stage.is-air .cf-pedestal { opacity: .45; }
+#coinflipView .cf-stage.is-land .cf-pedestal i:nth-child(1) { animation: cfPedPulse .75s ease-out; }
+@keyframes cfPedPulse { 0% { transform: scale(.92); box-shadow: 0 0 6px rgba(255,201,60,.9), inset 0 0 30px rgba(255,236,170,.7); } 100% { transform: scale(1); } }
+#coinflipView .cf-shadow { bottom: 24px; width: 110px; margin-left: -55px; }
+#coinflipView .cf-sparks { position: absolute; inset: 0; pointer-events: none; }
+#coinflipView .cf-sparks i {
+    position: absolute; width: 5px; height: 5px; background: #fff3b0; border-radius: 50%;
+    box-shadow: 0 0 8px 2px rgba(255,214,90,.85); opacity: 0; animation: cfTwinkle 3.2s ease-in-out infinite;
+}
+#coinflipView .cf-sparks i:nth-child(1) { left: 18%; top: 22%; animation-delay: 0s; }
+#coinflipView .cf-sparks i:nth-child(2) { left: 80%; top: 28%; animation-delay: .6s; width: 4px; height: 4px; }
+#coinflipView .cf-sparks i:nth-child(3) { left: 28%; top: 68%; animation-delay: 1.2s; width: 3px; height: 3px; }
+#coinflipView .cf-sparks i:nth-child(4) { left: 74%; top: 66%; animation-delay: 1.8s; }
+#coinflipView .cf-sparks i:nth-child(5) { left: 10%; top: 46%; animation-delay: 2.3s; width: 3px; height: 3px; }
+#coinflipView .cf-sparks i:nth-child(6) { left: 90%; top: 50%; animation-delay: .9s; width: 3px; height: 3px; }
+#coinflipView .cf-sparks i:nth-child(7) { left: 52%; top: 8%; animation-delay: 1.5s; width: 4px; height: 4px; }
+@keyframes cfTwinkle { 0%, 100% { opacity: 0; transform: scale(.3); } 45% { opacity: 1; transform: scale(1.2); } 70% { opacity: .2; transform: scale(.7); } }
+#coinflipView .cf-stage.is-air .cf-sparks i { animation-duration: .8s; }
+/* толщина монеты — слои ребра */
+#coinflipView .cf-coin3d { width: 134px; height: 134px; }
+#coinflipView .cf-coin3d.is-tossing { filter: drop-shadow(0 0 16px rgba(255,214,90,.55)); }
+#coinflipView .cf-rim {
+    position: absolute; inset: 0; border-radius: 50%; transform: translateZ(var(--z, 0px)); pointer-events: none;
+    background: conic-gradient(from 0deg, #fff4b8, #e3a41d, #8a5806, #f6c944, #fff4b8, #c98a10, #7a4c05, #f6c944, #fff4b8);
+}
+#coinflipView .cf-face::after {
+    display: block; content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; mix-blend-mode: overlay;
+    background: linear-gradient(115deg, transparent 34%, rgba(255,255,255,.7) 50%, transparent 66%);
+    transform: translateX(-130%); animation: cfShine 3.6s ease-in-out infinite;
+}
+#coinflipView .cf-coin3d.is-tossing .cf-face::after { animation-duration: .55s; }
+@keyframes cfShine { 0%, 55% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
+#coinflipView .cf-coin3d.is-win { animation: cfWinGlow 1.2s ease-out 1; }
+@keyframes cfWinGlow { 0% { filter: drop-shadow(0 0 34px rgba(255,236,150,1)) brightness(1.4); } 100% { filter: drop-shadow(0 0 0 rgba(255,214,90,0)) brightness(1); } }
+/* выбор стороны на главном экране */
+.cf-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.cf-pick-btn {
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 8px 9px; border-radius: 18px;
+    font: inherit; cursor: pointer; color: #b9d3c4;
+    background: linear-gradient(180deg, rgba(16,48,34,.85), rgba(7,24,17,.95));
+    border: 1px solid rgba(52,235,140,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 6px 14px rgba(0,0,0,.28);
+    transition: transform .12s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.cf-pick-btn:active { transform: scale(.96); }
+.cf-pick-btn:disabled { opacity: .6; cursor: default; }
+.cf-pick-ico { font-size: 22px; line-height: 1; filter: grayscale(.5); transition: filter .2s ease; }
+.cf-pick-name { font-size: 15px; font-weight: 900; color: #fff; letter-spacing: -.2px; }
+.cf-pick-x { font-size: 11px; font-weight: 800; color: #8aa694; }
+.cf-pick-btn.on {
+    border-color: rgba(255,214,90,.85);
+    background: radial-gradient(ellipse 90% 80% at 50% 0%, rgba(255,201,60,.30) 0%, transparent 70%), linear-gradient(180deg, rgba(60,44,8,.9), rgba(26,18,3,.95));
+    box-shadow: 0 0 22px rgba(255,201,60,.30), 0 6px 16px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,240,180,.35);
+}
+.cf-pick-btn.on .cf-pick-ico { filter: none; }
+.cf-pick-btn.on .cf-pick-x { color: #ffd166; }
+.cf-pick-btn.on::after {
+    content: '✓'; position: absolute; top: 6px; right: 8px; width: 17px; height: 17px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; color: #2a1900;
+    background: linear-gradient(180deg, #ffe27a, #e58808);
+}
+#coinflipView .dice-stats { display: flex; gap: 8px; width: 100%; margin-top: 0; }
+#coinflipView .dice-stats .mines-stat { flex: 1; align-items: center; text-align: center; border-radius: 16px; }
+#coinflipView .dice-stats .mines-stat span { font-size: 10px; }
+#coinflipView .sg-action-btn {
+    position: relative; overflow: hidden; height: 58px; border-radius: 20px; color: #2a1900; font-weight: 900; letter-spacing: .2px;
+    background: linear-gradient(180deg, #ffe27a 0%, #ffc836 55%, #e58808 100%);
+    box-shadow: 0 10px 26px rgba(255,184,46,.38), 0 2px 0 rgba(120,70,0,.6), inset 0 1.5px 0 rgba(255,255,255,.6);
+}
+#coinflipView .sg-action-btn::after {
+    content: ''; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); animation: cfBtnShine 3.4s ease-in-out infinite;
+}
+@keyframes cfBtnShine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+#coinflipView .sg-action-btn:disabled::after { animation: none; }
+
+/* ================= MINES ================= */
+#minesView .sg-scene {
+    gap: 9px; padding: 12px 12px 13px; border-radius: 28px;
+    border: 1px solid rgba(52,235,140,.28);
+    background:
+        radial-gradient(ellipse 90% 50% at 50% 0%, rgba(25,245,138,.20) 0%, transparent 70%),
+        radial-gradient(ellipse 80% 46% at 50% 110%, rgba(25,245,138,.12) 0%, transparent 72%),
+        linear-gradient(180deg, #07170f 0%, #040e0a 60%, #030b08 100%);
+    box-shadow: 0 18px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.07), inset 0 0 40px rgba(25,245,138,.04);
+}
+#minesView .mines-stat { border-radius: 16px; }
+.mines-meta { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 340px; margin: 0 auto; }
+.mines-pill {
+    flex: none; padding: 5px 10px; border-radius: 99px; font-size: 12px; font-weight: 900; color: #ffb3c0; white-space: nowrap;
+    background: rgba(60,10,22,.55); border: 1px solid rgba(255,107,133,.3);
+}
+.mines-pill.gem { color: #8dffc9; background: rgba(8,50,32,.6); border-color: rgba(52,235,140,.35); }
+.mines-progress { flex: 1; height: 7px; border-radius: 99px; overflow: hidden; background: rgba(255,255,255,.07); box-shadow: inset 0 1px 2px rgba(0,0,0,.5); }
+.mines-progress i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #19f58a, #ffd166); box-shadow: 0 0 10px rgba(255,209,102,.6); transition: width .35s cubic-bezier(.2,.8,.25,1); }
+#minesView .mines-grid {
+    gap: 7px; max-width: 340px;
+    width: min(340px, 100%, max(200px, calc(100vh - 540px)));
+    width: min(340px, 100%, max(200px, calc(100dvh - 540px)));
+    padding: 8px; border-radius: 22px; box-sizing: content-box;
+    background: linear-gradient(180deg, rgba(0,0,0,.32), rgba(0,0,0,.18)); border: 1px solid rgba(255,255,255,.05);
+    box-shadow: inset 0 2px 10px rgba(0,0,0,.55);
+}
+#minesView .mine-face { border-radius: 14px; }
+#minesView .mine-face-front { border: 1px solid rgba(52,235,140,.32); box-shadow: inset 0 0 0 1px rgba(255,255,255,.04), 0 3px 8px rgba(0,0,0,.4); transition: border-color .2s ease, box-shadow .2s ease, filter .2s ease; }
+#minesView .mine-face-front::after {
+    display: block; content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(160deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,0) 46%);
+}
+#minesView .mines-grid:not(.is-locked) .mine-cell:not(.is-safe):not(.is-mine) .mine-face-front {
+    border-color: rgba(52,235,140,.55); box-shadow: 0 0 12px rgba(25,245,138,.22), 0 3px 8px rgba(0,0,0,.4);
+}
+#minesView .mines-grid.is-locked .mine-cell:not(.is-safe):not(.is-mine) .mine-face-front { filter: saturate(.7) brightness(.82); }
+@media (hover: hover) {
+    #minesView .mines-grid:not(.is-locked) .mine-cell:not(.is-safe):not(.is-mine):hover .mine-face-front { filter: brightness(1.25); border-color: #7dffc0; }
+}
+#minesView .mine-cell:not(.is-safe):not(.is-mine):not(:disabled):active .mine-inner { transform: scale(.9); transition-duration: .08s; }
+#minesView .mine-face-back.is-safe {
+    border: 1px solid rgba(255,226,122,.85); background: radial-gradient(circle at 50% 40%, #1d4a31 0%, #0d2a1c 100%);
+    box-shadow: 0 0 18px rgba(25,245,138,.5), 0 0 6px rgba(255,214,90,.5), inset 0 2px 0 rgba(255,255,255,.4);
+}
+#minesView .mine-cell.is-safe .mine-safe-img { animation: minesGemPop .55s .22s cubic-bezier(.2,.9,.3,1.5) both; }
+@keyframes minesGemPop { 0% { transform: scale(.4) rotate(-14deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+#minesView .mine-cell.is-dim .mine-inner { transition-delay: calc(var(--i, 0) * 55ms + 260ms); }
+#minesView .mines-grid.is-intro .mine-cell { animation: minesCellIn .42s cubic-bezier(.2,.9,.3,1.3) both; animation-delay: calc(var(--n, 0) * 16ms); }
+@keyframes minesCellIn { 0% { opacity: 0; transform: scale(.55) translateY(10px); } 100% { opacity: 1; transform: none; } }
+#minesView .mines-quick { display: flex; align-items: center; gap: 10px; width: 100%; }
+#minesView .mines-quick-label { flex: none; font-size: 12px; font-weight: 900; color: #b9d3c4; letter-spacing: .2px; }
+#minesView .mines-quick-row { display: flex; gap: 6px; flex: 1; min-width: 0; }
+#minesView .mines-quick-row .sg-opt-btn {
+    flex: 1 1 0; min-width: 0; height: 36px; padding: 0; border-radius: 12px; font: inherit; font-size: 13px; font-weight: 900; cursor: pointer; color: #b9d3c4;
+    background: linear-gradient(180deg, rgba(16,48,34,.9), rgba(7,24,17,.95)); border: 1px solid rgba(52,235,140,.16);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06); transition: transform .1s ease, background .2s ease, color .2s ease, border-color .2s ease;
+}
+#minesView .mines-quick-row .sg-opt-btn:active { transform: scale(.94); }
+#minesView .mines-quick-row .sg-opt-btn.on {
+    color: #ffd0d8; border-color: rgba(255,107,133,.7);
+    background: linear-gradient(180deg, rgba(120,24,46,.9), rgba(60,10,24,.95)); box-shadow: 0 0 14px rgba(255,80,110,.28), inset 0 1px 0 rgba(255,255,255,.12);
+}
+#minesView .mines-quick-row .sg-opt-btn:disabled { opacity: .5; cursor: default; }
+#minesView .sg-action-btn.is-cashout { animation: minesCashPulse 1.4s ease-in-out infinite; }
+@keyframes minesCashPulse { 0%, 100% { box-shadow: 0 8px 22px rgba(255,184,46,.35), inset 0 1.5px 0 rgba(255,255,255,.6); } 50% { box-shadow: 0 8px 34px rgba(255,200,60,.7), inset 0 1.5px 0 rgba(255,255,255,.6); } }
+@media (max-width: 360px) { .sg-quick-bets .sg-bet-chip { font-size: 12px; } .cf-pick-name { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) {
+    #coinflipView .cf-sparks i, #coinflipView .sg-action-btn::after, #minesView .sg-action-btn.is-cashout { animation: none !important; }
+}
 </style>
 <style id="perfLite">
 html.perf-paused *, html.perf-paused *::before, html.perf-paused *::after { animation-play-state: paused !important; }
@@ -8464,12 +8662,22 @@ div.adm-user-row:active { transform: none; }
                     <div class="mines-stat"><span>Множитель</span><b id="minesMultView">x1.00</b></div>
                     <div class="mines-stat"><span>Выигрыш</span><b class="gold" id="minesWinView">0</b> <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
                 </div>
+                <div class="mines-meta">
+                    <span class="mines-pill" id="minesPillMines">💣 3</span>
+                    <div class="mines-progress" aria-hidden="true"><i id="minesProgressFill"></i></div>
+                    <span class="mines-pill gem" id="minesPillGems">💎 0/22</span>
+                </div>
                 <div class="mines-grid is-locked" id="minesGrid"></div>
                 <div class="sg-sub" id="minesStatus">Выберите количество мин и начните игру</div>
                 <div class="sg-flash" id="minesFlash" aria-hidden="true"></div>
             </div>
 
             <div class="sg-content">
+                <div class="mines-quick">
+                    <span class="mines-quick-label">💣 Мины</span>
+                    <div class="mines-quick-row"><button type="button" class="sg-opt-btn mq-btn" data-mines-count="1">1</button><button type="button" class="sg-opt-btn mq-btn on" data-mines-count="3">3</button><button type="button" class="sg-opt-btn mq-btn" data-mines-count="5">5</button><button type="button" class="sg-opt-btn mq-btn" data-mines-count="10">10</button><button type="button" class="sg-opt-btn mq-btn" data-mines-count="24">24</button></div>
+                </div>
+                <div class="sg-quick-bets" aria-label="Быстрая ставка"><button type="button" class="sg-bet-chip" data-game="mines" data-sg-bet="10">10</button><button type="button" class="sg-bet-chip" data-game="mines" data-sg-bet="25">25</button><button type="button" class="sg-bet-chip" data-game="mines" data-sg-bet="50">50</button><button type="button" class="sg-bet-chip" data-game="mines" data-sg-bet="100">100</button><button type="button" class="sg-bet-chip sg-all" data-game="mines" data-sg-bet="all">Всё</button></div>
                 <button class="sg-settings-btn" id="minesSettingsBtn" type="button">
                     <span>Ставка и мины</span>
                     <span class="sg-settings-val" id="minesSettingsVal">10 <img class="inline-star" src="goldstar.webp" alt="⭐"> · 3 мины</span>
@@ -8527,8 +8735,11 @@ div.adm-user-row:active { transform: none; }
                 <div class="sg-scene-title">Орёл или Решка</div>
                 <div class="cf-stage" id="cfStage">
                     <div class="cf-aura" aria-hidden="true"></div>
+                    <div class="cf-pedestal" aria-hidden="true"><i></i><i></i></div>
+                    <div class="cf-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                     <div class="cf-shadow" id="cfShadow" aria-hidden="true"></div>
                     <div class="cf-coin3d" id="cfCoin">
+                    <div class="cf-rim" style="--z:-3px"></div><div class="cf-rim" style="--z:-2px"></div><div class="cf-rim" style="--z:-1px"></div><div class="cf-rim" style="--z:0px"></div><div class="cf-rim" style="--z:1px"></div><div class="cf-rim" style="--z:2px"></div><div class="cf-rim" style="--z:3px"></div>
                     <div class="cf-face cf-face-heads">
                         <img class="cf-face-img" src="coin_heads.webp" alt="" aria-hidden="true" decoding="async">
                     </div>
@@ -8537,15 +8748,20 @@ div.adm-user-row:active { transform: none; }
                     </div>
                     </div>
                 </div>
-                <div class="dice-stats">
-                    <div class="mines-stat"><span>Ваш выбор</span><b id="cfPickView">Орёл</b></div>
-                    <div class="mines-stat"><span>Выплата</span><b class="gold">x1.92</b></div>
-                </div>
                 <div class="sg-sub" id="cfStatus">Угадайте сторону монеты</div>
+                <div class="cf-pick" id="cfQuickPick">
+                    <button type="button" class="cf-pick-btn on" data-cf-quick="heads"><span class="cf-pick-ico">🦅</span><span class="cf-pick-name">Орёл</span><span class="cf-pick-x">x1.92</span></button>
+                    <button type="button" class="cf-pick-btn" data-cf-quick="tails"><span class="cf-pick-ico">🪙</span><span class="cf-pick-name">Решка</span><span class="cf-pick-x">x1.92</span></button>
+                </div>
+                <div class="dice-stats">
+                    <div class="mines-stat"><span>Ставка</span><b id="cfBetView">10</b></div>
+                    <div class="mines-stat"><span>Возможный выигрыш</span><b class="gold" id="cfPotView">19.2</b></div>
+                </div>
                 <div class="sg-flash" id="cfFlash" aria-hidden="true"></div>
             </div>
 
             <div class="sg-content">
+                <div class="sg-quick-bets" aria-label="Быстрая ставка"><button type="button" class="sg-bet-chip" data-game="coinflip" data-sg-bet="10">10</button><button type="button" class="sg-bet-chip" data-game="coinflip" data-sg-bet="25">25</button><button type="button" class="sg-bet-chip" data-game="coinflip" data-sg-bet="50">50</button><button type="button" class="sg-bet-chip" data-game="coinflip" data-sg-bet="100">100</button><button type="button" class="sg-bet-chip sg-all" data-game="coinflip" data-sg-bet="all">Всё</button></div>
                 <button class="sg-settings-btn" id="coinflipSettingsBtn" type="button">
                     <span>Ставка и сторона</span>
                     <span class="sg-settings-val" id="coinflipSettingsVal">10 <img class="inline-star" src="goldstar.webp" alt="⭐"></span>
@@ -16674,6 +16890,7 @@ function cfApplyRest(side, clearResult = true) {
     cfCancelToss();
     const coin = document.getElementById('cfCoin');
     const shadow = document.getElementById('cfShadow');
+    document.getElementById('cfStage')?.classList.remove('is-air');
     if (coin) {
         coin.classList.remove('is-tossing');
         if (clearResult) coin.classList.remove('is-win', 'is-lose');
@@ -16688,6 +16905,8 @@ function cfStartToss() {
     if (!coin) return;
     cfCancelToss();
     coin.classList.add('is-tossing');
+    const cfStageEl = document.getElementById('cfStage');
+    if (cfStageEl) { cfStageEl.classList.remove('is-land'); cfStageEl.classList.add('is-air'); }
     const token = cfFx.token;
     const start = performance.now();
     cfFx.startedAt = start;
@@ -16698,13 +16917,13 @@ function cfStartToss() {
         const t = el / 1000;
         const hop = (t * 1.42) % 1;
         const lift = Math.sin(Math.PI * hop);
-        const ay = el * 1.02;
+        const ay = el * 1.3;
         const ax = Math.sin(t * 5.2) * 16;
         cfFx.ay = ay;
         cfFx.ax = ax;
         cfFx.lift = lift;
-        const sc = 1 + 0.2 * lift;
-        coin.style.transform = `translate3d(0, ${(-64 * lift).toFixed(1)}px, 0) rotateX(${ax.toFixed(1)}deg) rotateY(${ay.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+        const sc = 1 + 0.26 * lift;
+        coin.style.transform = `translate3d(0, ${(-88 * lift).toFixed(1)}px, 0) rotateX(${ax.toFixed(1)}deg) rotateY(${ay.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
         if (shadow) {
             const sh = 1 - 0.55 * lift;
             shadow.style.transform = `scaleX(${sh.toFixed(3)}) scaleY(${(0.72 + 0.28 * sh).toFixed(3)})`;
@@ -16728,7 +16947,7 @@ function cfLandCoin(result, won) {
         const startLift = cfFx.lift || 0;
         const target = result === 'tails' ? 180 : 0;
         const endAy = Math.ceil((startAy + 560 - target) / 360) * 360 + target;
-        const startY = -64 * startLift;
+        const startY = -88 * startLift;
         const dur = 560;
         const tf = (y, rx, ry, sc) => `translate3d(0, ${y.toFixed(1)}px, 0) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
         coin.classList.add('is-tossing');
@@ -16736,7 +16955,7 @@ function cfLandCoin(result, won) {
         if (coin.animate) {
             anim = coin.animate([
                 { transform: tf(startY, startAx, startAy, 1 + 0.2 * startLift) },
-                { transform: tf(-72, 8, startAy + (endAy - startAy) * 0.42, 1.24), offset: .34 },
+                { transform: tf(-100, 8, startAy + (endAy - startAy) * 0.42, 1.3), offset: .34 },
                 { transform: tf(4, 0, endAy - 24, 1.06), offset: .76 },
                 { transform: tf(-9, -3, endAy - 8, 1.0), offset: .87 },
                 { transform: tf(0, -8, endAy, 1.0) }
@@ -16765,6 +16984,8 @@ function cfLandCoin(result, won) {
             coin.classList.remove('is-tossing');
             coin.classList.remove('is-win', 'is-lose');
             coin.classList.add(won ? 'is-win' : 'is-lose');
+            const stg = document.getElementById('cfStage');
+            if (stg) { stg.classList.remove('is-air'); stg.classList.add('is-land'); setTimeout(() => stg.classList.remove('is-land'), 800); }
             if (shadow) { shadow.style.transform = ''; shadow.style.opacity = ''; }
             if (coin.animate) {
                 coin.animate([
@@ -16869,7 +17090,7 @@ function minesBuildGrid() {
     const grid = document.getElementById('minesGrid');
     if (!grid || grid.childElementCount) return;
     let html = '';
-    for (let i = 0; i < 25; i++) html += `<button type="button" class="mine-cell" data-cell="${i}" aria-label="Ячейка ${i + 1}">${MINES_CELL_INNER}</button>`;
+    for (let i = 0; i < 25; i++) html += `<button type="button" class="mine-cell" data-cell="${i}" style="--n:${i}" aria-label="Ячейка ${i + 1}">${MINES_CELL_INNER}</button>`;
     grid.innerHTML = html;
 }
 function minesSyncUI() {
@@ -16878,6 +17099,7 @@ function minesSyncUI() {
     const grid = document.getElementById('minesGrid');
     if (grid) {
         grid.classList.toggle('is-locked', !st.active || st.busy);
+        let dimN = 0;
         Array.from(grid.children).forEach((cell, idx) => {
             const isOpened = st.opened.includes(idx);
             const isMine = st.mineSet.includes(idx);
@@ -16896,12 +17118,20 @@ function minesSyncUI() {
                 back.innerHTML = '<img class="mine-safe-img" src="mine_gem.webp" alt="" aria-hidden="true" decoding="async">';
             } else if (st.revealed && isMine) {
                 cell.classList.add('is-mine');
-                if (isOpened) cell.classList.add('is-hit'); else cell.classList.add('is-dim');
+                if (isOpened) cell.classList.add('is-hit'); else { cell.classList.add('is-dim'); cell.style.setProperty('--i', dimN++); }
                 back.classList.add('is-mine');
                 back.innerHTML = '<img class="mine-bomb-img" src="mine_bomb.webp" alt="" aria-hidden="true" decoding="async">';
             }
         });
     }
+    const gemsTotal = 25 - Number(st.minesCount || 0);
+    const gemsFound = st.opened.filter(i => !st.mineSet.includes(i)).length;
+    const pm = document.getElementById('minesPillMines');
+    if (pm) pm.textContent = `💣 ${st.minesCount}`;
+    const pg = document.getElementById('minesPillGems');
+    if (pg) pg.textContent = `💎 ${gemsFound}/${gemsTotal}`;
+    const pf = document.getElementById('minesProgressFill');
+    if (pf) pf.style.width = `${gemsTotal > 0 ? Math.min(100, gemsFound / gemsTotal * 100) : 0}%`;
     const multEl = document.getElementById('minesMultView');
     if (multEl) multEl.textContent = `x${Number(st.mult || 1).toFixed(2)}`;
     const winEl = document.getElementById('minesWinView');
@@ -16924,7 +17154,7 @@ function minesSyncUI() {
     if (setEl) setEl.innerHTML = `${formatStars(st.bet)} ${sgStar()} · ${st.minesCount} ${st.minesCount === 1 ? 'мина' : (st.minesCount < 5 ? 'мины' : 'мин')}`;
     const cntLabel = document.getElementById('minesCountLabel');
     if (cntLabel) cntLabel.textContent = String(st.minesCount);
-    document.querySelectorAll('#minesCountRow [data-mines-count]').forEach(b => {
+    document.querySelectorAll('[data-mines-count]').forEach(b => {
         b.classList.toggle('on', Number(b.dataset.minesCount) === Number(st.minesCount));
         b.disabled = !!st.active;
     });
@@ -16968,6 +17198,8 @@ async function minesStart() {
         sfxStart();
         haptic('medium');
         sgCloseSheet('mines');
+        const mg = document.getElementById('minesGrid');
+        if (mg) { mg.classList.remove('is-intro'); void mg.offsetWidth; mg.classList.add('is-intro'); setTimeout(() => mg.classList.remove('is-intro'), 900); }
     } catch (e) {
         showAppToast('Ошибка сети, попробуйте ещё раз');
     } finally {
@@ -17050,7 +17282,7 @@ document.getElementById('minesGrid')?.addEventListener('click', (e) => {
     const idx = Number(cell.dataset.cell);
     if (Number.isInteger(idx)) minesStep(idx);
 });
-document.querySelectorAll('#minesCountRow [data-mines-count]').forEach(btn => btn.addEventListener('click', () => {
+document.querySelectorAll('[data-mines-count]').forEach(btn => btn.addEventListener('click', () => {
     const st = SG.mines;
     if (st.active || st.busy) return;
     st.minesCount = Math.min(24, Math.max(1, Number(btn.dataset.minesCount) || 3));
@@ -17072,6 +17304,14 @@ function cfSyncUI() {
     if (pick) pick.textContent = cfSideName(st.side);
     const sl = document.getElementById('cfSideLabel');
     if (sl) sl.textContent = cfSideName(st.side);
+    document.querySelectorAll('#cfQuickPick [data-cf-quick]').forEach(b => {
+        b.classList.toggle('on', b.dataset.cfQuick === st.side);
+        b.disabled = !!st.busy;
+    });
+    const betV = document.getElementById('cfBetView');
+    if (betV) betV.textContent = formatStars(st.bet);
+    const potV = document.getElementById('cfPotView');
+    if (potV) potV.textContent = sgFmtNum(Math.floor(Number(st.bet) * 1.92 * 100) / 100);
     document.querySelectorAll('#cfSideRow [data-cf-side]').forEach(b => {
         b.classList.toggle('on', b.dataset.cfSide === st.side);
         b.disabled = !!st.busy;
@@ -17150,10 +17390,10 @@ async function cfPlay() {
     }
 }
 document.getElementById('coinflipActionBtn')?.addEventListener('click', cfPlay);
-document.querySelectorAll('#cfSideRow [data-cf-side]').forEach(b => b.addEventListener('click', () => {
+document.querySelectorAll('#cfSideRow [data-cf-side], #cfQuickPick [data-cf-quick]').forEach(b => b.addEventListener('click', () => {
     const st = SG.coinflip;
     if (st.busy) return;
-    st.side = b.dataset.cfSide === 'tails' ? 'tails' : 'heads';
+    st.side = (b.dataset.cfSide || b.dataset.cfQuick) === 'tails' ? 'tails' : 'heads';
     st.faceSide = st.side;
     document.getElementById('cfCoin')?.classList.remove('is-win', 'is-lose');
     const statusEl = document.getElementById('cfStatus');
