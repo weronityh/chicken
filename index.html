@@ -17927,7 +17927,7 @@ function upgApproxRtp(mult, stake) {
 
 function upgValidTargets(sourceVal) {
   if (!(sourceVal > 0)) return [];
-  const min = Math.ceil(sourceVal * 1.20);
+  const min = Math.ceil((sourceVal * 4) / 3);
   const max = sourceVal * 35;
   return CASE_GIFTS.filter(g => g.type !== 'stars' && g.value >= min && g.value <= max);
 }
@@ -17942,9 +17942,9 @@ function upgQuickPick(q) {
   else if (q === 'x5') desiredMult = 5;
   else if (q === 'p25') desiredMult = 4;
   else if (q === 'p50') desiredMult = 2;
-  else if (q === 'p75') desiredMult = 100 / 75;
+  else if (q === 'p75') desiredMult = 4 / 3;
   else return;
-  const minTotal = Math.ceil(stake * 1.20);
+  const minTotal = Math.ceil((stake * 4) / 3);
   const maxTotal = Math.floor(stake * 35);
   const targetTotal = Math.max(minTotal, Math.min(maxTotal, Math.ceil(stake * desiredMult)));
   const pool = CASE_GIFTS.filter(g => g.type !== 'stars');
@@ -18052,7 +18052,7 @@ function upgSyncUI() {
 
   if (tgt && srcVal > 0) {
     const stakeLimit = (srcVal + upgAddedStars) * 35;
-    const minTarget = Math.ceil(srcVal * 1.20);
+    const minTarget = Math.ceil((srcVal * 4) / 3);
     if (tgt.value > stakeLimit || (tgt.value + upgBonusStars) < minTarget) {
       upgTargetGiftId = null;
       upgBonusStars = 0;
@@ -18066,8 +18066,8 @@ function upgSyncUI() {
   let maxAdd = 0;
   if (tgt2) {
     const totalGiftVal = tgt2.value + upgBonusStars;
-    maxAdd = Math.max(0, Math.min(500, Math.floor(balance), Math.floor(totalGiftVal / 1.20) - srcVal));
-    while (maxAdd > 0 && Math.ceil((srcVal + maxAdd) * 1.20) > totalGiftVal) maxAdd--;
+    maxAdd = Math.max(0, Math.min(500, Math.floor(balance), Math.floor((totalGiftVal * 3) / 4) - srcVal));
+    while (maxAdd > 0 && Math.ceil(((srcVal + maxAdd) * 4) / 3) > totalGiftVal) maxAdd--;
   }
   upgAddedStars = Math.max(0, Math.min(upgAddedStars, maxAdd));
   upgMaxAdd = maxAdd;
@@ -18078,7 +18078,7 @@ function upgSyncUI() {
     const totalVal = +(tgt2.value + upgBonusStars).toFixed(2);
     mult = totalVal / Math.max(1, stake);
     const rawPct = 100 / mult;
-    chance = Math.min(84, Math.max(1, Math.ceil(rawPct - 1e-9)));
+    chance = Math.min(75, Math.max(1, Math.ceil(rawPct - 1e-9)));
     prob = chance / 100;
   }
 
@@ -18148,7 +18148,7 @@ function upgSpin(res) {
     const arc = upgWheelArcFill;
     const box = document.getElementById('upgWheelBox');
     const cur = ((upgPointerDeg % 360) + 360) % 360;
-    const visualWinDeg = +(Math.max(0.01, Math.min(0.84, upgVisualProb || 0.5)) * 360).toFixed(2);
+    const visualWinDeg = +(Math.max(0.01, Math.min(0.75, upgVisualProb || 0.5)) * 360).toFixed(2);
     const won = !!(res && res.ok && res.newItem);
     const serverRollDeg = (((Number(res.rollDeg) || 0) % 360) + 360) % 360;
     let land;
