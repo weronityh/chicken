@@ -37,6 +37,17 @@
     <link rel="preload" as="image" href="gift_crystal.webp">
     <link rel="preload" as="image" href="gift_cap.webp">
     <link rel="preload" as="image" href="gift_pepe.webp">
+    <link rel="preload" as="image" href="gift_candy.webp">
+    <link rel="preload" as="image" href="liberty_gift.webp">
+    <link rel="preload" as="image" href="gift_cupcake.webp">
+    <link rel="preload" as="image" href="noski_gift.webp">
+    <link rel="preload" as="image" href="lightsword_gift.webp">
+    <link rel="preload" as="image" href="gift_bells.webp">
+    <link rel="preload" as="image" href="gift_voodoo.webp">
+    <link rel="preload" as="image" href="gift_cigar.webp">
+    <link rel="preload" as="image" href="gift_watch.webp">
+    <link rel="preload" as="image" href="gift_shard.webp">
+    <link rel="preload" as="image" href="gift_peach.webp">
     <link rel="preload" as="image" href="rocket_spin_1.webp">
     <link rel="preload" as="image" href="Chickenokeyglavnaya.webp">
     <link rel="preload" as="image" href="plinkookeyglavnaya.webp">
@@ -5768,8 +5779,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 .cases-win-value { position: relative; z-index: 2; font-size: 27px; font-weight: 900; color: #F59E0B; margin-bottom: 16px; line-height: 1.15; text-shadow: 0 0 18px rgba(245, 158, 11, 0.35); }
 .cases-win-actions { position: relative; z-index: 2; display: grid; grid-template-columns: 1.06fr 1fr; gap: 8px; }
 .cases-win-btn {
-    height: 48px; border-radius: 14px; border: none; font: inherit; font-size: clamp(12px, 3.4vw, 13.5px); font-weight: 900;
-    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap;
+    height: 48px; border-radius: 14px; border: none; font: inherit; font-size: clamp(10.5px, 2.9vw, 13px); font-weight: 900;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; padding: 0 8px;
     transition: transform 0.1s ease, filter 0.15s ease, opacity 0.15s ease;
 }
 .cases-win-btn:active { transform: scale(0.96); }
@@ -12170,11 +12181,11 @@ function adminRenderPlayerInventory(u) {
         return `<div class="adm-inv-item">
             <img class="adm-inv-img" src="${escapeHtml(img)}" alt="${escapeHtml(name)}">
             <div class="adm-inv-name">${escapeHtml(name)}</div>
-            <div class="adm-inv-val">${value} ⭐</div>
+            <div class="adm-inv-val">${formatStars(value)} ⭐</div>
         </div>`;
     }).join('');
     grid.innerHTML = itemsHtml;
-    if (totalEl) totalEl.textContent = `${total} ⭐`;
+    if (totalEl) totalEl.textContent = `${formatStars(total)} ⭐`;
 }
 async function loadAdminPanelData() {
     const usersBox = document.getElementById('adminUsersList');
@@ -17536,12 +17547,23 @@ const CASE_GIFTS = [
   { id: 'gift_diamond', name: 'Алмаз', img: 'gift_diamond.webp', value: 100 },
   { id: 'gift_ring', name: 'Кольцо', img: 'gift_ring.webp', value: 100 },
   { id: 'gift_champagne', name: 'Шампанское', img: 'gift_champagne.webp', value: 100 },
-  { id: 'gift_lolpop', name: 'Lollipop', img: 'gift_lolpop.webp', value: 200 },
-  { id: 'gift_calendar', name: 'Календарь', img: 'gift_calendar.webp', value: 250 },
-  { id: 'gift_signet', name: 'Печать', img: 'gift_signet.webp', value: 500 },
-  { id: 'gift_crystal', name: 'Кристалл', img: 'gift_crystal.webp', value: 800 },
-  { id: 'gift_cap', name: 'Кепка', img: 'gift_cap.webp', value: 1500 },
-  { id: 'gift_pepe', name: 'Pepe', img: 'gift_pepe.webp', value: 3000 },
+  { id: 'gift_candy', name: 'Candy Cane', img: 'gift_candy.webp', value: 370, nft: true },
+  { id: 'gift_liberty', name: 'Liberty Figure', img: 'liberty_gift.webp', value: 370, nft: true },
+  { id: 'gift_lolpop', name: 'Lollipop', img: 'gift_lolpop.webp', value: 380, nft: true },
+  { id: 'gift_cupcake', name: 'Whip Cupcake', img: 'gift_cupcake.webp', value: 380, nft: true },
+  { id: 'gift_socks', name: 'Fresh Socks', img: 'noski_gift.webp', value: 380, nft: true },
+  { id: 'gift_calendar', name: 'Календарь', img: 'gift_calendar.webp', value: 440, nft: true },
+  { id: 'gift_sword', name: 'Light Sword', img: 'lightsword_gift.webp', value: 520, nft: true },
+  { id: 'gift_bells', name: 'Jingle Bells', img: 'gift_bells.webp', value: 590, nft: true },
+  { id: 'gift_signet', name: 'Печать', img: 'gift_signet.webp', value: 640, nft: true },
+  { id: 'gift_crystal', name: 'Кристалл', img: 'gift_crystal.webp', value: 960, nft: true },
+  { id: 'gift_voodoo', name: 'Voodoo Doll', img: 'gift_voodoo.webp', value: 3500, nft: true },
+  { id: 'gift_cigar', name: 'Vintage Cigar', img: 'gift_cigar.webp', value: 3650, nft: true },
+  { id: 'gift_watch', name: 'Swiss Watch', img: 'gift_watch.webp', value: 4200, nft: true },
+  { id: 'gift_shard', name: 'Astral Shard', img: 'gift_shard.webp', value: 5700, nft: true },
+  { id: 'gift_peach', name: 'Precious Peach', img: 'gift_peach.webp', value: 18200, nft: true },
+  { id: 'gift_cap', name: 'Кепка', img: 'gift_cap.webp', value: 33000, nft: true },
+  { id: 'gift_pepe', name: 'Pepe', img: 'gift_pepe.webp', value: 757000, nft: true },
   { id: 'stars_5', name: '5 звёзд', img: 'goldstar.webp', value: 5, type: 'stars' },
   { id: 'stars_10', name: '10 звёзд', img: 'goldstar.webp', value: 10, type: 'stars' },
   { id: 'stars_20', name: '20 звёзд', img: 'goldstar.webp', value: 20, type: 'stars' },
@@ -17552,10 +17574,10 @@ const GIFT_BY_ID = Object.fromEntries(CASE_GIFTS.map(g => [g.id, g]));
 /* Главный подарок и 4 угловых — строго из подарков этого же кейса */
 const CASES_LIST = [
   { id: 'case_1', name: 'Стартовый', price: 50, accent: '#00E68A', accentRgb: '0,230,138', main: 'gift_rose', corners: ['gift_bear', 'gift_heart', 'gift_box', 'gift_cake'] },
-  { id: 'case_2', name: 'Удачный', price: 100, accent: '#10F296', accentRgb: '16,242,150', main: 'gift_cake', corners: ['gift_rocket', 'gift_bouquet', 'gift_ring', 'gift_trophy'] },
-  { id: 'case_3', name: 'Золотой', price: 200, accent: '#F59E0B', accentRgb: '245,158,11', main: 'gift_diamond', corners: ['gift_champagne', 'gift_lolpop', 'gift_calendar', 'gift_cap'] },
-  { id: 'case_4', name: 'Коллекционный', price: 350, accent: '#C084FC', accentRgb: '192,132,252', main: 'gift_crystal', corners: ['gift_trophy', 'gift_champagne', 'gift_lolpop', 'gift_calendar'] },
-  { id: 'case_5', name: 'Легендарный', price: 500, accent: '#F59E0B', accentRgb: '245,158,11', main: 'gift_pepe', corners: ['gift_diamond', 'gift_lolpop', 'gift_calendar', 'gift_signet'] }
+  { id: 'case_2', name: 'Удачный', price: 100, accent: '#10F296', accentRgb: '16,242,150', main: 'gift_cake', corners: ['gift_rocket', 'gift_ring', 'gift_trophy', 'gift_liberty'] },
+  { id: 'case_3', name: 'Золотой', price: 200, accent: '#F59E0B', accentRgb: '245,158,11', main: 'gift_diamond', corners: ['gift_champagne', 'gift_lolpop', 'gift_sword', 'gift_voodoo'] },
+  { id: 'case_4', name: 'Коллекционный', price: 350, accent: '#C084FC', accentRgb: '192,132,252', main: 'gift_crystal', corners: ['gift_trophy', 'gift_watch', 'gift_shard', 'gift_cap'] },
+  { id: 'case_5', name: 'Легендарный', price: 500, accent: '#F59E0B', accentRgb: '245,158,11', main: 'gift_pepe', corners: ['gift_cigar', 'gift_peach', 'gift_cap', 'gift_signet'] }
 ];
 const CASE_BY_ID = Object.fromEntries(CASES_LIST.map(c => [c.id, c]));
 const CASE_LIVE_NICKS = ['Алексей', 'Мария', 'Дмитрий', 'Анна', 'Иван', 'Ольга', 'Сергей', 'Елена', 'Максим', 'Виктория', 'Денис', 'Наталья', 'Кирилл', 'Полина'];
@@ -17566,11 +17588,11 @@ const CASE_LIVE_AVA = [
   'linear-gradient(135deg,#34D399,#0EA5E9)'
 ];
 const CASE_SLOTS = {
-  case_1: ['stars_5', 'stars_10', 'gift_bear', 'gift_heart', 'gift_rose', 'gift_box', 'gift_cake', 'gift_bouquet', 'gift_diamond', 'gift_lolpop', 'gift_signet'],
-  case_2: ['stars_20', 'stars_35', 'gift_rose', 'gift_box', 'gift_cake', 'gift_rocket', 'gift_bouquet', 'gift_ring', 'gift_trophy', 'gift_lolpop', 'gift_calendar', 'gift_signet', 'gift_crystal'],
-  case_3: ['gift_cake', 'gift_rocket', 'gift_diamond', 'gift_champagne', 'gift_ring', 'gift_lolpop', 'gift_calendar', 'gift_signet', 'gift_crystal', 'gift_cap'],
-  case_4: ['gift_trophy', 'gift_champagne', 'gift_lolpop', 'gift_calendar', 'gift_signet', 'gift_crystal', 'gift_cap', 'gift_pepe'],
-  case_5: ['gift_diamond', 'gift_lolpop', 'gift_calendar', 'gift_signet', 'gift_crystal', 'gift_cap', 'gift_pepe']
+  case_1: ['stars_5', 'stars_10', 'gift_bear', 'gift_heart', 'gift_rose', 'gift_box', 'gift_cake', 'gift_diamond', 'gift_candy', 'gift_liberty', 'gift_lolpop', 'gift_signet'],
+  case_2: ['stars_20', 'stars_35', 'gift_rose', 'gift_cake', 'gift_rocket', 'gift_ring', 'gift_trophy', 'gift_candy', 'gift_liberty', 'gift_cupcake', 'gift_socks', 'gift_lolpop', 'gift_calendar', 'gift_sword', 'gift_bells', 'gift_signet', 'gift_crystal'],
+  case_3: ['gift_cake', 'gift_rocket', 'gift_diamond', 'gift_champagne', 'gift_ring', 'gift_candy', 'gift_liberty', 'gift_cupcake', 'gift_socks', 'gift_lolpop', 'gift_calendar', 'gift_sword', 'gift_bells', 'gift_signet', 'gift_crystal', 'gift_voodoo', 'gift_cigar'],
+  case_4: ['gift_trophy', 'gift_champagne', 'gift_candy', 'gift_liberty', 'gift_cupcake', 'gift_socks', 'gift_lolpop', 'gift_calendar', 'gift_sword', 'gift_bells', 'gift_signet', 'gift_crystal', 'gift_voodoo', 'gift_cigar', 'gift_watch', 'gift_shard', 'gift_peach', 'gift_cap'],
+  case_5: ['gift_diamond', 'gift_candy', 'gift_liberty', 'gift_cupcake', 'gift_socks', 'gift_lolpop', 'gift_calendar', 'gift_sword', 'gift_bells', 'gift_signet', 'gift_crystal', 'gift_voodoo', 'gift_cigar', 'gift_watch', 'gift_shard', 'gift_peach', 'gift_cap', 'gift_pepe']
 };
 
 /* Редкость подарка: серый → зелёный → золотой → фиолетовый */
@@ -17631,8 +17653,8 @@ const casesFairBtn = document.getElementById('casesFairBtn');
 
 /* Ширина карточки, зазор и шаг ленты — строго совпадают с CSS .cases-wheel (flex: 0 0 92px; gap: 14px) */
 const CARD_W = 92, CARD_GAP = 14, CARD_STEP = 106;
-const WHEEL_PERIODS = 4;
-const WHEEL_CARDS = CASE_GIFTS.length * WHEEL_PERIODS; // 68 карточек (~60–75)
+const WHEEL_PERIODS = 3;
+const WHEEL_CARDS = CASE_GIFTS.length * WHEEL_PERIODS; // 96 карточек
 const ROTATIONS_NORMAL = 4;
 const WHEEL_DUR_NORMAL = 4200;
 const WHEEL_DUR_FAST = 1200;
@@ -17643,7 +17665,7 @@ function casesWheelCardHtml(g, i) {
   return `<div class="cases-wheel-card" data-gift="${g.id}" data-idx="${i}" style="--rarity:${r.c};--rarity-rgb:${r.rgb}">
       <div class="cases-wheel-card-img" style="background-image:url('${g.img}')"></div>
       <div class="cases-wheel-card-name">${escapeHtml(g.name)}</div>
-      <div class="cases-wheel-card-value">${g.value} ⭐</div>
+      <div class="cases-wheel-card-value">${formatStars(g.value)} ⭐</div>
     </div>`;
 }
 
@@ -17841,7 +17863,7 @@ function casesRenderContent() {
     return `<div class="cases-content-item" style="--rarity:${r.c};--rarity-rgb:${r.rgb}">
       <div class="cases-content-img" style="background-image:url('${g.img}')"></div>
       <div class="cases-content-name">${escapeHtml(g.name)}</div>
-      <div class="cases-content-value">${g.value} ⭐</div>
+      <div class="cases-content-value">${formatStars(g.value)} ⭐</div>
     </div>`;
   }).join('');
   if (casesOpenPrice) casesOpenPrice.textContent = c.price;
@@ -17914,7 +17936,7 @@ function casesRenderInventory() {
     return `<div class="cases-inv-card" data-id="${id}" style="--rarity:${r.c};--rarity-rgb:${r.rgb}">
       <div class="cases-inv-img" style="background-image:url('${img}')"></div>
       <div class="cases-inv-name">${escapeHtml(g.name)}</div>
-      <div class="cases-inv-value">${Number(item.value || 0)} ⭐</div>
+      <div class="cases-inv-value">${formatStars(Number(item.value || 0))} ⭐</div>
       <div class="cases-inv-actions">
         <button type="button" class="cases-inv-btn sell" data-id="${id}">Продать</button>
         <button type="button" class="cases-inv-btn wd" data-id="${id}">Вывести</button>
@@ -17944,7 +17966,7 @@ function casesAddDrop(giftId, value, nick) {
 }
 
 function casesPushRandomDrop() {
-  const pool = ['gift_rose', 'gift_box', 'gift_cake', 'gift_rocket', 'gift_bouquet', 'gift_trophy', 'gift_diamond', 'gift_ring', 'gift_champagne', 'gift_lolpop', 'gift_calendar', 'gift_crystal'];
+  const pool = ['gift_rose', 'gift_box', 'gift_cake', 'gift_rocket', 'gift_bouquet', 'gift_trophy', 'gift_diamond', 'gift_ring', 'gift_champagne', 'gift_lolpop', 'gift_calendar', 'gift_crystal', 'gift_candy', 'gift_liberty', 'gift_cupcake', 'gift_socks', 'gift_sword', 'gift_bells', 'gift_voodoo', 'gift_cigar', 'gift_watch'];
   const g = GIFT_BY_ID[pool[Math.floor(Math.random() * pool.length)]];
   if (g) casesAddDrop(g.id, g.value);
 }
@@ -18073,8 +18095,8 @@ function casesOpenWinPopup(item) {
   if (casesWinCard) casesWinCard.style.setProperty('--win-rgb', r.rgb);
   casesWinImg.style.backgroundImage = `url('${g.img || item.img || ''}')`;
   casesWinName.textContent = g.name;
-  casesWinValue.textContent = `${Number(item.value || 0)} ⭐`;
-  casesWinSellPrice.textContent = Number(item.value || 0);
+  casesWinValue.textContent = `${formatStars(Number(item.value || 0))} ⭐`;
+  casesWinSellPrice.textContent = formatStars(Number(item.value || 0));
   if (isStars) {
     casesWinKicker.textContent = 'Зачислено на баланс!';
     casesWinSell.style.display = 'none';
@@ -18173,7 +18195,7 @@ function casesInit() {
   casesRenderInventory();
   if (!casesSeeded) {
     casesSeeded = true;
-    [['gift_rocket', 450], ['gift_lolpop', 200], ['gift_diamond', 100], ['gift_cake', 50], ['gift_rose', 25]].forEach(([id, v]) => casesAddDrop(id, v));
+    [['gift_rocket', 50], ['gift_lolpop', 380], ['gift_sword', 520], ['gift_diamond', 100], ['gift_candy', 370]].forEach(([id, v]) => casesAddDrop(id, v));
   }
   if (!casesLiveTimer) {
     casesLiveTimer = setInterval(() => {
@@ -18235,7 +18257,7 @@ function upgRenderMyGifts() {
     return `<div class="upg-pick-card${active}" data-id="${escapeHtml(String(item.id))}">
       <div class="upg-pick-img" style="background-image:url('${g.img || ''}')"></div>
       <div class="upg-pick-name">${escapeHtml(g.name)}</div>
-      <div class="upg-pick-value">${Number(item.value || 0)} ⭐</div>
+      <div class="upg-pick-value">${formatStars(Number(item.value || 0))} ⭐</div>
       <div class="upg-pick-check">✓</div>
     </div>`;
   }).join('');
@@ -18262,7 +18284,7 @@ function upgRenderTargets() {
     return `<div class="upg-pick-card${active}" data-id="${escapeHtml(g.id)}">
       <div class="upg-pick-img" style="background-image:url('${g.img || ''}')"></div>
       <div class="upg-pick-name">${escapeHtml(g.name)}</div>
-      <div class="upg-pick-value">${g.value} ⭐</div>
+      <div class="upg-pick-value">${formatStars(g.value)} ⭐</div>
       <div class="upg-pick-check">✓</div>
     </div>`;
   }).join('');
@@ -18292,17 +18314,17 @@ function upgSyncUI() {
     const mult = tgt.value / Math.max(1, stake);
     prob = Math.max(0, Math.min(1, upgApproxRtp(mult, stake) * stake / tgt.value));
   }
-  const chance = Math.round(prob * 100);
+  const chance = prob > 0 && prob < 0.095 ? (prob * 100).toFixed(1) : Math.round(prob * 100);
 
   if (upgSourceImg) upgSourceImg.style.backgroundImage = gSrc.img ? `url('${gSrc.img}')` : 'none';
   if (upgSourceName) upgSourceName.textContent = src ? gSrc.name : '—';
-  if (upgSourceVal) upgSourceVal.textContent = src ? `${srcVal} ⭐` : '—';
+  if (upgSourceVal) upgSourceVal.textContent = src ? `${formatStars(srcVal)} ⭐` : '—';
   if (upgSourceSlot) upgSourceSlot.classList.toggle('selected', !!src);
 
   if (tgt) {
     if (upgTargetImg) upgTargetImg.style.backgroundImage = `url('${tgt.img}')`;
     if (upgTargetName) upgTargetName.textContent = tgt.name;
-    if (upgTargetVal) upgTargetVal.textContent = `${tgt.value} ⭐`;
+    if (upgTargetVal) upgTargetVal.textContent = `${formatStars(tgt.value)} ⭐`;
     if (upgTargetSlot) upgTargetSlot.classList.add('selected');
   } else {
     if (upgTargetName) upgTargetName.textContent = '—';
@@ -18318,7 +18340,7 @@ function upgSyncUI() {
     upgAddedRange.disabled = upgSpinning || !tgt;
     upgAddedRange.value = upgAddedStars;
   }
-  if (upgAddedLabel) upgAddedLabel.textContent = `+${upgAddedStars} ⭐`;
+  if (upgAddedLabel) upgAddedLabel.textContent = `+${formatStars(upgAddedStars)} ⭐`;
 
   const bal = Math.floor(balance);
   if (upgAddedChips) {
@@ -18333,7 +18355,7 @@ function upgSyncUI() {
   const ready = !upgSpinning && !!src && !!tgt && upgAddedStars <= bal;
   if (upgPlayBtn) {
     upgPlayBtn.disabled = !ready;
-    upgPlayBtn.textContent = `Улучшить${upgAddedStars > 0 ? ` (+${upgAddedStars} ⭐)` : ''}`;
+    upgPlayBtn.textContent = `Улучшить${upgAddedStars > 0 ? ` (+${formatStars(upgAddedStars)} ⭐)` : ''}`;
   }
 
   upgRenderMyGifts();
@@ -18392,7 +18414,7 @@ async function upgPlay() {
       casesAddDrop(res.newItem.giftId, res.newItem.value);
       sfxWin(); hapticNotify('success');
       SGFx.burstAt(upgTargetSlot);
-      showAppToast(`Подарок улучшен: ${res.newItem.name} ${res.newItem.value} ⭐`);
+      showAppToast(`Подарок улучшен: ${res.newItem.name} ${formatStars(res.newItem.value)} ⭐`);
     } else {
       upgAddedStars = 0;
       sfxLoss(); hapticNotify('error');
@@ -18582,7 +18604,7 @@ function rpTrack(path, payload, data) {
         const win = Number(data.win) || 0;
         if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'coinflip', b: bet, w: win });
     } else if (path === '/api/cases/open' && data.ok) {
-        const price = CASE_PRICE[payload && payload.caseId] || 0;
+        const price = (CASE_BY_ID[payload && payload.caseId] && CASE_BY_ID[payload && payload.caseId].price) || 0;
         rpPush({ t: Date.now(), k: 's', g: 'cases', b: price });
         const win = Number(data.item && data.item.value) || 0;
         if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'cases', b: price, w: win });
