@@ -17746,7 +17746,7 @@ function casesWireOnce() {
     const btn = e.target.closest('.cases-inv-btn');
     if (!btn || btn.disabled) return;
     const id = btn.dataset.id;
-    if (btn.classList.contains('upg')) { upgSourceId = id; upgAddedStars = 0; showView('upgrade'); return; }
+    if (btn.classList.contains('upg')) { upgSourceId = id; upgAddedStars = 0; upgBonusStars = 0; upgTargetGiftId = null; showView('upgrade'); return; }
     if (btn.classList.contains('sell')) await casesSellItem(id, btn);
     else await casesWithdrawItem(id, btn);
   });
@@ -17967,24 +17967,24 @@ function upgQuickPick(q) {
   if (!src) return;
   const srcVal = Number(src.value || 0);
   const stake = +(srcVal + upgAddedStars).toFixed(2);
-  const valid = upgValidTargets(srcVal);
-  if (!valid.length) return;
   let desiredMult;
   if (q === 'x2') desiredMult = 2;
   else if (q === 'x5') desiredMult = 5;
   else if (q === 'p25') desiredMult = 4;
   else if (q === 'p50') desiredMult = 2;
-  else if (q === 'p75') desiredMult = 1.34;
+  else if (q === 'p75') desiredMult = 100 / 75;
   else return;
-  const targetTotal = Math.ceil(stake * desiredMult);
+  const minTotal = Math.ceil(stake * 1.20);
+  const maxTotal = Math.floor(stake * 35);
+  const targetTotal = Math.max(minTotal, Math.min(maxTotal, Math.ceil(stake * desiredMult)));
+  const pool = CASE_GIFTS.filter(g => g.type !== 'stars');
   let best = null;
-  for (const g of valid) {
+  for (const g of pool) {
     if (g.value <= targetTotal && (!best || g.value > best.value)) best = g;
   }
   if (!best) {
-    const cheapest = upgValidTargets(srcVal).sort((a, b) => a.value - b.value)[0];
-    if (!cheapest) return;
-    best = cheapest;
+    best = pool.slice().sort((a, b) => a.value - b.value)[0];
+    if (!best) return;
     upgBonusStars = 0;
   } else {
     upgBonusStars = Math.max(0, targetTotal - best.value);
@@ -18075,19 +18075,37 @@ function upgSyncUI() {
   const srcVal = src ? Number(src.value || 0) : 0;
   const gSrc = src ? (GIFT_BY_ID[src.giftId] || { name: src.name || 'Подарок', value: src.value || 0, img: src.img || '' }) : null;
 
-  const valid = upgValidTargets(srcVal);
-  const tgt = valid.find(g => g.id === upgTargetGiftId) || null;
-  upgTargetGiftId = tgt ? tgt.id : null;
+  const pool = CASE_GIFTS.filter(g => g.type !== 'stars');
+  const pickedGift = pool.find(g => g.id === upgTargetGiftId) || null;
+  upgTargetGiftId = pickedGift ? pickedGift.id : null;
+  const tgt = pickedGift;
+
+  if (tgt && srcVal > 0) {
+    const stakeLimit = (srcVal + upgAddedStars) * 35;
+    const minTarget = Math.ceil(srcVal * 1.20);
+    if (tgt.value > stakeLimit || (tgt.value + upgBonusStars) < minTarget) {
+      upgTargetGiftId = null;
+      upgBonusStars = 0;
+    } else if (tgt.value + upgBonusStars > stakeLimit) {
+      upgBonusStars = Math.max(0, Math.floor(stakeLimit) - tgt.value);
+    }
+  }
+
+  const tgt2 = CASE_GIFTS.find(g => g.id === upgTargetGiftId) || null;
 
   let maxAdd = 0;
-  if (tgt) maxAdd = Math.max(0, Math.min(500, Math.floor(balance), Math.floor(tgt.value / 1.20) - srcVal));
+  if (tgt2) {
+    const totalGiftVal = tgt2.value + upgBonusStars;
+    maxAdd = Math.max(0, Math.min(500, Math.floor(balance), Math.floor(totalGiftVal / 1.20) - srcVal));
+    while (maxAdd > 0 && Math.ceil((srcVal + maxAdd) * 1.20) > totalGiftVal) maxAdd--;
+  }
   upgAddedStars = Math.max(0, Math.min(upgAddedStars, maxAdd));
   upgMaxAdd = maxAdd;
 
   const stake = +(srcVal + upgAddedStars).toFixed(2);
   let mult = 0, chance = 0, prob = 0;
-  if (tgt) {
-    const totalVal = +(tgt.value + upgBonusStars).toFixed(2);
+  if (tgt2) {
+    const totalVal = +(tgt2.value + upgBonusStars).toFixed(2);
     mult = totalVal / Math.max(1, stake);
     const rawPct = 100 / mult;
     chance = Math.min(84, Math.max(1, Math.ceil(rawPct - 1e-9)));
@@ -18105,16 +18123,16 @@ function upgSyncUI() {
   }
   upgSourceSlot?.classList.toggle('selected', !!src);
 
-  if (tgt) {
-    if (upgTargetImg) upgTargetImg.style.backgroundImage = `url('${tgt.img}')`;
-    if (upgTargetName) upgTargetName.textContent = tgt.name;
-    if (upgTargetVal) upgTargetVal.textContent = upgBonusStars > 0 ? `${formatStars(tgt.value)} ⭐ + ${formatStars(upgBonusStars)} ⭐` : `${formatStars(tgt.value)} ⭐`;
+  if (tgt2) {
+    if (upgTargetImg) upgTargetImg.style.backgroundImage = `url('${tgt2.img}')`;
+    if (upgTargetName) upgTargetName.textContent = tgt2.name;
+    if (upgTargetVal) upgTargetVal.textContent = upgBonusStars > 0 ? `${formatStars(tgt2.value)}+${formatStars(upgBonusStars)} ⭐` : `${formatStars(tgt2.value)} ⭐`;
   } else {
     if (upgTargetImg) upgTargetImg.style.backgroundImage = 'none';
     if (upgTargetName) upgTargetName.textContent = '';
     if (upgTargetVal) upgTargetVal.textContent = '';
   }
-  upgTargetSlot?.classList.toggle('selected', !!tgt);
+  upgTargetSlot?.classList.toggle('selected', !!tgt2);
 
   if (!upgSpinning && !upgJustSpun) {
     upgVisualProb = prob;
@@ -18333,6 +18351,7 @@ function upgWire() {
     if (!card) return;
     upgSourceId = card.dataset.id;
     upgAddedStars = 0;
+    upgBonusStars = 0;
     upgClearQuickActive();
     upgCloseSheets();
     upgSyncUI();
