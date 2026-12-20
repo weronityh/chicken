@@ -5648,7 +5648,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 .cases-wheel-card-name { font-size: clamp(8px, 2.3vw, 9px); font-weight: 800; color: #EAF5EF; line-height: 1.1; text-align: center; max-width: calc(var(--cw) - 12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cases-wheel-card-value { font-size: clamp(9.5px, 2.7vw, 10.5px); font-weight: 900; color: #F59E0B; line-height: 1; }
 .cases-wheel-card.center {
-    opacity: 1; transform: scale(1.07); border-color: rgba(var(--rarity-rgb, 0, 230, 138), 0.75); z-index: 3;
+    opacity: 1; transform: scale(1); border-color: rgba(var(--rarity-rgb, 0, 230, 138), 0.75); z-index: 3;
     box-shadow: 0 0 0 1px rgba(var(--rarity-rgb, 0, 230, 138), 0.35), 0 0 22px rgba(var(--rarity-rgb, 0, 230, 138), 0.38), inset 0 0 18px rgba(var(--rarity-rgb, 0, 230, 138), 0.10);
 }
 .cases-wheel-card.winner {
@@ -17872,13 +17872,7 @@ function casesAnimateTo(winnerGiftId) {
       const k = Math.max(0, Math.min(1, (ts - t0) / dur));
       // CS2-кривая: быстрый старт и долгое плавное торможение
       const ease = casesCbY(k, 0.06, 0.90, 0.14, 1);
-      let tx = startTx + (targetTx - startTx) * ease;
-
-      // Дрожь ленты на финальном торможении (напряжение/азарт)
-      if (k > 0.72) {
-        const shake = Math.sin(ts * 0.022) * (7 * (k - 0.72) / 0.28);
-        tx += shake;
-      }
+      const tx = startTx + (targetTx - startTx) * ease;
 
       strip.style.transform = `translate3d(${tx}px, 0, 0)`;
       casesTx = tx;
@@ -18296,7 +18290,7 @@ function casesInit() {
 }
 
 /* ================= АПГРЕЙДЕР ПОДАРКОВ ================= */
-let upgSourceId = null, upgTargetGiftId = null, upgAddedStars = 0, upgBonusStars = 0, upgSort = 'asc', upgSearch = '', upgSpinning = false, upgPointerDeg = 0, upgMaxAdd = 0;
+let upgSourceId = null, upgTargetGiftId = null, upgAddedStars = 0, upgBonusStars = 0, upgSort = 'asc', upgSearch = '', upgSpinning = false, upgJustSpun = false, upgPointerDeg = 0, upgMaxAdd = 0;
 
 const casesUpgradePanel = document.getElementById('casesUpgradePanel');
 const upgSourceSlot = document.getElementById('upgSourceSlot');
@@ -18484,7 +18478,7 @@ function upgSyncUI() {
   }
   upgTargetSlot?.classList.toggle('selected', !!tgt);
 
-  if (upgWheelArcFill && !upgSpinning) upgWheelArcFill.style.strokeDashoffset = 314.16 * (1 - prob);
+  if (upgWheelArcFill && !upgSpinning && !upgJustSpun) upgWheelArcFill.style.strokeDashoffset = 314.16 * (1 - prob);
   if (upgChanceView) upgChanceView.textContent = `${chance}%`;
   if (upgMultView) upgMultView.textContent = tgt ? `x${((tgt.value + upgBonusStars) / Math.max(1, stake)).toFixed(2)}` : 'x0.00';
 
@@ -18643,7 +18637,9 @@ async function upgPlay() {
   } finally {
     upgSpinning = false;
     upgClearQuickActive();
+    upgJustSpun = true;
     upgSyncUI();
+    upgJustSpun = false;
   }
 }
 
