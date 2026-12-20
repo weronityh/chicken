@@ -53,6 +53,13 @@
     <link rel="preload" as="image" href="plinkookeyglavnaya1.webp">
     <link rel="preload" as="image" href="Raketkaglavnayaokey1.webp">
     <link rel="preload" as="image" href="sport.webp">
+    <link rel="preload" as="image" href="cases_card.webp">
+    <link rel="preload" as="image" href="upgrade_card.webp">
+    <link rel="preload" as="image" href="case_1.webp">
+    <link rel="preload" as="image" href="case_2.webp">
+    <link rel="preload" as="image" href="case_3.webp">
+    <link rel="preload" as="image" href="case_4.webp">
+    <link rel="preload" as="image" href="case_5.webp">
     <link rel="preload" as="image" href="mine_tile.webp">
     <link rel="preload" as="image" href="mine_gem.webp">
     <link rel="preload" as="image" href="mine_bomb.webp">
@@ -5362,10 +5369,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     border-color: rgba(0, 230, 138, 0.24);
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 28px rgba(0, 230, 138, 0.10);
 }
-#lobbyView .lobby-game-cases::after {
-    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; z-index: 2; pointer-events: none;
-    background: linear-gradient(180deg, transparent 0%, rgba(5, 11, 8, 0.78) 58%, #070C0A 100%);
-}
 #lobbyView .lobby-game-cases .lobby-game-badge {
     background: linear-gradient(180deg, #10F296 0%, #00C97A 100%);
     color: #031A10; border-color: rgba(255, 255, 255, 0.35);
@@ -5513,7 +5516,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     position: absolute; inset: 0; z-index: 0; pointer-events: none;
     background: radial-gradient(ellipse 88% 58% at 50% 0%, rgba(var(--case-rgb, 0, 230, 138), 0.34) 0%, rgba(var(--case-rgb, 0, 230, 138), 0.10) 44%, transparent 72%);
 }
-.cases-case-art { position: relative; z-index: 1; display: block; height: clamp(132px, 38vw, 186px); }
+.cases-case-art { position: relative; z-index: 1; display: block; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; }
+.cases-case-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
 .cases-case-main {
     position: absolute; left: 50%; top: 48%; width: clamp(56px, 18vw, 72px); height: clamp(56px, 18vw, 72px); object-fit: contain;
     transform: translate(-50%, -50%); border: none; background: transparent;
@@ -5561,7 +5565,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 .cases-detail-hero { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .cases-detail-thumb {
     width: 54px; height: 54px; flex: none; border-radius: 16px; background-color: #0E1713;
-    background-size: 76% 76%; background-position: center; background-repeat: no-repeat;
+    background-size: cover; background-position: center; background-repeat: no-repeat;
     border: 1px solid rgba(var(--case-rgb, 0, 230, 138), 0.4);
     box-shadow: 0 0 22px rgba(var(--case-rgb, 0, 230, 138), 0.28), inset 0 0 20px rgba(var(--case-rgb, 0, 230, 138), 0.22);
 }
@@ -8055,26 +8059,12 @@ div.adm-user-row:active { transform: none; }
                 <button class="lobby-game-card lobby-game-upgrade" id="lobbyGameUpgrade" type="button">
                     <span class="lobby-game-badge new">NEW</span>
                     <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner"><img src="gift_pepe.webp" alt="Апгрейд" fetchpriority="high"></span>
-                    </span>
-                    <span class="lobby-game-copy">
-                        <span class="lobby-game-name">АПГРЕЙД</span>
-                        <span class="lobby-game-sub">Улучши подарок</span>
+                        <span class="lobby-game-art-inner"><img src="upgrade_card.webp" alt="Апгрейд" fetchpriority="high"></span>
                     </span>
                 </button>
                 <button class="lobby-game-card lobby-game-cases" id="lobbyGameCases" type="button">
                     <span class="lobby-game-badge new">NEW</span>
-                    <span class="lobby-cases-stage" aria-hidden="true">
-                        <img class="lobby-cases-float f1" src="gift_rose.webp" alt="" draggable="false">
-                        <img class="lobby-cases-float f2" src="gift_diamond.webp" alt="" draggable="false">
-                        <img class="lobby-cases-float f3" src="gift_cap.webp" alt="" draggable="false">
-                        <img class="lobby-cases-float f4" src="gift_crystal.webp" alt="" draggable="false">
-                        <img class="lobby-cases-main" src="gift_pepe.webp" alt="Кейсы" draggable="false">
-                    </span>
-                    <span class="lobby-game-copy">
-                        <span class="lobby-game-name">КЕЙСЫ</span>
-                        <span class="lobby-game-sub">Подарки Telegram</span>
-                    </span>
+                    <span class="lobby-game-art"><span class="lobby-game-art-inner"><img src="cases_card.webp" alt="Кейсы" fetchpriority="high"></span></span>
                 </button>
                 <button class="lobby-game-card lobby-game-sport" id="lobbyGameSport" type="button">
                     <img src="sport.webp" alt="Ставки на спорт" fetchpriority="high">
@@ -17241,11 +17231,11 @@ const GIFT_BY_ID = Object.fromEntries(CASE_GIFTS.map(g => [g.id, g]));
 
 /* Главный подарок и 4 угловых — строго из подарков этого же кейса */
 const CASES_LIST = [
-  { id: 'case_1', name: 'Стартовый', price: 50, accent: '#00E68A', accentRgb: '0,230,138', main: 'gift_rose', corners: ['gift_bear', 'gift_heart', 'gift_box', 'gift_cake'] },
-  { id: 'case_2', name: 'Удачный', price: 100, accent: '#10F296', accentRgb: '16,242,150', main: 'gift_cake', corners: ['gift_rocket', 'gift_ring', 'gift_trophy', 'gift_liberty'] },
-  { id: 'case_3', name: 'Золотой', price: 200, accent: '#F59E0B', accentRgb: '245,158,11', main: 'gift_diamond', corners: ['gift_champagne', 'gift_lolpop', 'gift_sword', 'gift_voodoo'] },
-  { id: 'case_4', name: 'Коллекционный', price: 350, accent: '#C084FC', accentRgb: '192,132,252', main: 'gift_crystal', corners: ['gift_trophy', 'gift_watch', 'gift_shard', 'gift_cap'] },
-  { id: 'case_5', name: 'Легендарный', price: 500, accent: '#F59E0B', accentRgb: '245,158,11', main: 'gift_pepe', corners: ['gift_cigar', 'gift_peach', 'gift_cap', 'gift_signet'] }
+  { id: 'case_1', name: 'Стартовый', price: 50, accent: '#00E68A', accentRgb: '0,230,138', img: 'case_1.webp', main: 'gift_rose', corners: ['gift_bear', 'gift_heart', 'gift_box', 'gift_cake'] },
+  { id: 'case_2', name: 'Удачный', price: 100, accent: '#10F296', accentRgb: '16,242,150', img: 'case_2.webp', main: 'gift_cake', corners: ['gift_rocket', 'gift_ring', 'gift_trophy', 'gift_liberty'] },
+  { id: 'case_3', name: 'Золотой', price: 200, accent: '#F59E0B', accentRgb: '245,158,11', img: 'case_3.webp', main: 'gift_diamond', corners: ['gift_champagne', 'gift_lolpop', 'gift_sword', 'gift_voodoo'] },
+  { id: 'case_4', name: 'Коллекционный', price: 350, accent: '#C084FC', accentRgb: '192,132,252', img: 'case_4.webp', main: 'gift_crystal', corners: ['gift_trophy', 'gift_watch', 'gift_shard', 'gift_cap'] },
+  { id: 'case_5', name: 'Легендарный', price: 500, accent: '#F59E0B', accentRgb: '245,158,11', img: 'case_5.webp', main: 'gift_pepe', corners: ['gift_cigar', 'gift_peach', 'gift_cap', 'gift_signet'] }
 ];
 const CASE_BY_ID = Object.fromEntries(CASES_LIST.map(c => [c.id, c]));
 const CASE_LIVE_NICKS = ['Алексей', 'Мария', 'Дмитрий', 'Анна', 'Иван', 'Ольга', 'Сергей', 'Елена', 'Максим', 'Виктория', 'Денис', 'Наталья', 'Кирилл', 'Полина'];
@@ -17508,10 +17498,7 @@ function casesCaseCardHtml(c) {
   }).join('');
   return `<button type="button" class="cases-case-card" data-id="${c.id}" style="--case:${c.accent};--case-rgb:${c.accentRgb}" aria-label="${escapeHtml(c.name)} — открыть за ${c.price} ⭐">
       <span class="cases-case-glow" aria-hidden="true"></span>
-      <span class="cases-case-art" aria-hidden="true">
-        ${cornerHtml}
-        <img class="cases-case-main" src="${main.img}" alt="" loading="lazy" draggable="false">
-      </span>
+      <span class="cases-case-art" aria-hidden="true"><img class="cases-case-photo" src="${c.img}" alt="" loading="lazy" draggable="false"></span>
       <span class="cases-case-body">
         <span class="cases-case-name">${escapeHtml(c.name)}</span>
         <span class="cases-case-price">${c.price} <img class="case-star" src="goldstar.webp" alt="⭐" draggable="false"></span>
@@ -17530,7 +17517,7 @@ function casesRenderContent() {
   if (!c || !casesContentGrid) return;
   if (casesDetailTitle) casesDetailTitle.textContent = c.name;
   if (casesDetailSub) casesDetailSub.textContent = `Кейс · ${(CASE_SLOTS[c.id] || []).length} подарков`;
-  if (casesDetailThumb) casesDetailThumb.style.backgroundImage = `url('${(GIFT_BY_ID[c.main] || {}).img || ''}')`;
+  if (casesDetailThumb) casesDetailThumb.style.backgroundImage = `url('${c.img || (GIFT_BY_ID[c.main] || {}).img || ''}')`;
   if (casesCaseDetailPanel) casesCaseDetailPanel.style.setProperty('--case-rgb', c.accentRgb);
   const slots = CASE_SLOTS[c.id] || [];
   casesContentGrid.innerHTML = slots.map(giftId => {
