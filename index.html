@@ -5532,7 +5532,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 
 /* ---------- Сетка кейсов (строго 2 колонки) ---------- */
 .cases-list-panel { padding: 10px 12px 12px; }
-.cases-case-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cases-case-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 2.6vw, 10px); }
 .cases-case-card {
     position: relative; isolation: isolate; width: 100%; min-width: 0;
     border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.07);
@@ -5555,12 +5555,12 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 }
 .cases-case-art { position: relative; z-index: 1; display: block; height: clamp(132px, 38vw, 186px); }
 .cases-case-main {
-    position: absolute; left: 50%; top: 48%; width: 72px; height: 72px; object-fit: contain;
+    position: absolute; left: 50%; top: 48%; width: clamp(56px, 18vw, 72px); height: clamp(56px, 18vw, 72px); object-fit: contain;
     transform: translate(-50%, -50%); border: none; background: transparent;
     filter: drop-shadow(0 0 16px rgba(var(--case-rgb, 0, 230, 138), 0.6)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
 }
 .cases-case-corner {
-    position: absolute; width: 34px; height: 34px; object-fit: contain;
+    position: absolute; width: clamp(26px, 8vw, 34px); height: clamp(26px, 8vw, 34px); object-fit: contain;
     border: none; background: transparent; box-shadow: none; pointer-events: none;
     filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
     animation: casesCornerFloat 3.8s ease-in-out infinite;
@@ -5572,7 +5572,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 @keyframes casesCornerFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
 .cases-case-body {
     position: relative; z-index: 2;
-    display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 10px 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: clamp(8px, 2.4vw, 10px) clamp(8px, 2.8vw, 12px);
 }
 .cases-case-name {
     flex: 1 1 auto; min-width: 0; font-size: clamp(10.5px, 2.9vw, 13.5px); font-weight: 900; color: #fff;
@@ -5580,7 +5580,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 }
 .cases-case-price {
     flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 3px;
-    height: 32px; padding: 0 10px; border-radius: 99px; white-space: nowrap;
+    height: clamp(28px, 8vw, 32px); padding: 0 clamp(7px, 2.2vw, 10px); border-radius: 99px; white-space: nowrap;
     background: linear-gradient(180deg, #10F296 0%, #00C97A 100%); color: #031A10;
     font-size: clamp(11px, 3vw, 13px); font-weight: 900; letter-spacing: -0.1px;
     box-shadow: 0 4px 14px rgba(0, 230, 138, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
@@ -5613,7 +5613,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 .cases-wheel-section { position: relative; margin-top: 2px; }
 .cases-wheel-stage { position: relative; padding: 12px 0; }
 .cases-wheel-wrap {
-    position: relative; height: 126px; overflow: hidden; border-radius: 18px;
+    --cw: clamp(76px, 24vw, 92px); --cgap: clamp(10px, 3.2vw, 14px);
+    position: relative; height: clamp(110px, 32vw, 128px); overflow: hidden; border-radius: 18px;
     background:
         radial-gradient(ellipse 62% 130% at 50% 50%, rgba(var(--case-rgb, 0, 230, 138), 0.13) 0%, transparent 70%),
         #0A100D;
@@ -5624,43 +5625,57 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     content: ''; position: absolute; inset: 0; z-index: 6; pointer-events: none;
     background: linear-gradient(90deg, #0A100D 0%, rgba(10, 16, 13, 0) 15%, rgba(10, 16, 13, 0) 85%, #0A100D 100%);
 }
-.cases-wheel { height: 100%; display: flex; align-items: center; gap: 14px; position: relative; will-change: transform; }
+.cases-wheel { height: 100%; display: flex; align-items: center; gap: var(--cgap); position: relative; will-change: transform; }
 .cases-wheel-card {
-    flex: 0 0 92px; width: 92px; height: calc(100% - 16px); box-sizing: border-box;
+    flex: 0 0 var(--cw); width: var(--cw); height: calc(100% - 16px); box-sizing: border-box; overflow: hidden;
     border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.07);
-    background: linear-gradient(180deg, #131E19 0%, #0E1713 100%);
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-    position: relative; opacity: 0.72; transform: scale(0.92);
-    transition: transform 0.16s ease, opacity 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 42%),
+        radial-gradient(ellipse 90% 60% at 50% 100%, rgba(var(--rarity-rgb, 0, 230, 138), 0.14) 0%, transparent 70%),
+        linear-gradient(180deg, #131E19 0%, #0E1713 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(2px, 0.9vw, 4px);
+    position: relative; opacity: 0.65; transform: scale(0.92);
+    transition: transform 0.18s ease, opacity 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.cases-wheel-card::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; z-index: 1;
+    background: var(--rarity, #00E68A); box-shadow: 0 0 10px rgba(var(--rarity-rgb, 0, 230, 138), 0.7);
 }
 .cases-wheel-card-img {
-    width: 42px; height: 42px; flex: none; background-size: contain; background-position: center; background-repeat: no-repeat;
-    border: none; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 8px rgba(var(--rarity-rgb, 0, 230, 138), 0.35));
+    width: clamp(34px, 10.5vw, 42px); height: clamp(34px, 10.5vw, 42px); flex: none; background-size: contain; background-position: center; background-repeat: no-repeat;
+    border: none; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 8px rgba(var(--rarity-rgb, 0, 230, 138), 0.35));
 }
-.cases-wheel-card-name { font-size: 9px; font-weight: 800; color: #EAF5EF; line-height: 1.1; text-align: center; max-width: 80px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cases-wheel-card-value { font-size: 10.5px; font-weight: 900; color: #F59E0B; line-height: 1; }
+.cases-wheel-card-name { font-size: clamp(8px, 2.3vw, 9px); font-weight: 800; color: #EAF5EF; line-height: 1.1; text-align: center; max-width: calc(var(--cw) - 12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cases-wheel-card-value { font-size: clamp(9.5px, 2.7vw, 10.5px); font-weight: 900; color: #F59E0B; line-height: 1; }
 .cases-wheel-card.center {
-    opacity: 1; transform: scale(1.08); border-color: #00E68A; z-index: 3;
-    background: linear-gradient(180deg, rgba(0, 230, 138, 0.16) 0%, #0E1713 78%);
-    box-shadow: 0 0 0 1px rgba(0, 230, 138, 0.45), 0 0 24px rgba(0, 230, 138, 0.42), inset 0 0 18px rgba(0, 230, 138, 0.10);
+    opacity: 1; transform: scale(1.07); border-color: rgba(var(--rarity-rgb, 0, 230, 138), 0.75); z-index: 3;
+    box-shadow: 0 0 0 1px rgba(var(--rarity-rgb, 0, 230, 138), 0.35), 0 0 22px rgba(var(--rarity-rgb, 0, 230, 138), 0.38), inset 0 0 18px rgba(var(--rarity-rgb, 0, 230, 138), 0.10);
 }
 .cases-wheel-card.winner {
-    opacity: 1; transform: scale(1.08); border-color: #10F296; z-index: 4;
-    background: linear-gradient(180deg, rgba(16, 242, 150, 0.22) 0%, #0E1713 78%);
-    box-shadow: 0 0 0 1px rgba(16, 242, 150, 0.6), 0 0 30px rgba(0, 230, 138, 0.55), inset 0 0 20px rgba(0, 230, 138, 0.14);
+    opacity: 1; transform: scale(1.06); border-color: var(--rarity, #10F296); z-index: 4;
+    box-shadow: 0 0 0 1px rgba(var(--rarity-rgb, 16, 242, 150), 0.7), 0 0 30px rgba(var(--rarity-rgb, 16, 242, 150), 0.6), inset 0 0 20px rgba(var(--rarity-rgb, 16, 242, 150), 0.18);
+    animation: casesWinnerFlash 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) 1 both;
+}
+@keyframes casesWinnerFlash {
+    0%   { transform: scale(1.1); box-shadow: 0 0 0 2px rgba(var(--rarity-rgb, 16, 242, 150), 1), 0 0 60px 8px rgba(var(--rarity-rgb, 16, 242, 150), 0.95), inset 0 0 30px rgba(255, 255, 255, 0.35); }
+    100% { transform: scale(1.06); box-shadow: 0 0 0 1px rgba(var(--rarity-rgb, 16, 242, 150), 0.7), 0 0 30px rgba(var(--rarity-rgb, 16, 242, 150), 0.6), inset 0 0 20px rgba(var(--rarity-rgb, 16, 242, 150), 0.18); }
 }
 .cases-wheel-card.winner::after {
-    content: '✦'; position: absolute; top: 5px; right: 6px; color: #F59E0B; font-size: 12px; font-weight: 900;
+    content: '✦'; position: absolute; top: 7px; right: 6px; color: #F59E0B; font-size: 12px; font-weight: 900;
     filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.85));
 }
-.cases-wheel-pointer {
-    position: absolute; left: 50%; z-index: 25; width: 0; height: 0; pointer-events: none;
-    filter: drop-shadow(0 0 7px rgba(0, 230, 138, 0.95)) drop-shadow(0 0 16px rgba(0, 230, 138, 0.55));
+/* неоновый луч-указатель */
+.cases-wheel-beam {
+    position: absolute; left: 50%; top: 12px; bottom: 12px; width: 2px; z-index: 24; pointer-events: none; transform: translateX(-50%);
+    background: linear-gradient(180deg, #10F296, #fff, #10F296);
+    box-shadow: 0 0 14px rgba(16, 242, 150, 0.9), 0 0 3px rgba(255, 255, 255, 0.8);
 }
-.cases-wheel-pointer.top { top: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 12px solid #00E68A; animation: casesArrowTop 1.3s ease-in-out infinite; }
-.cases-wheel-pointer.bottom { bottom: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-bottom: 12px solid #00E68A; animation: casesArrowBottom 1.3s ease-in-out infinite; }
-@keyframes casesArrowTop { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 3px); } }
-@keyframes casesArrowBottom { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -3px); } }
+.cases-wheel-pointer {
+    position: absolute; left: 50%; z-index: 25; width: 0; height: 0; pointer-events: none; transform: translateX(-50%);
+    filter: drop-shadow(0 0 6px rgba(16, 242, 150, 0.95));
+}
+.cases-wheel-pointer.top { top: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 12px solid #10F296; }
+.cases-wheel-pointer.bottom { bottom: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 12px solid #10F296; }
 
 /* ---------- Кнопка открытия и переключатели ---------- */
 .cases-open-wrap { display: flex; flex-direction: column; gap: 10px; }
@@ -5824,8 +5839,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .lobby-cases-main, .lobby-cases-float, .cases-case-corner, .cases-wheel-pointer.top, .cases-wheel-pointer.bottom,
-    .cases-win-fx, .cases-win-img, .cases-live-dot, .cases-live-card { animation: none !important; }
+    .lobby-cases-main, .lobby-cases-float, .cases-case-corner, .cases-win-fx, .cases-win-img, .cases-live-dot, .cases-live-card { animation: none !important; }
 }
 </style>
     <style id="crFieldFarmStyles"></style>
@@ -7749,11 +7763,12 @@ div.adm-user-row:active { transform: none; }
 /* ---------- Апгрейдер подарков (v2: большое колесо + шторки) ---------- */
 #chickenScreen #chickenApp[data-view="upgrade"] #upgradeView {
     padding-top: calc(var(--game-header-clearance, 58px) + 4px);
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box;
     background: radial-gradient(ellipse 90% 40% at 50% 38%, rgba(0,230,138,0.07) 0%, transparent 70%), #070C0A !important;
     min-width: 0;
 }
-.upg-scroll { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 4px 12px 12px; min-width: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
-.upg-footer { flex: none; padding: 8px 12px 10px; background: linear-gradient(180deg, rgba(7,12,10,0) 0%, #070C0A 40%); }
+.upg-scroll { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: clamp(6px, 1.5vh, 12px); padding: 4px 12px 12px; min-width: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+.upg-footer { flex: none; padding: 6px 12px 8px; background: linear-gradient(180deg, rgba(7,12,10,0) 0%, #070C0A 40%); }
 
 /* тулбар */
 .upg-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
@@ -7770,8 +7785,8 @@ div.adm-user-row:active { transform: none; }
 
 /* колесо */
 .upg-wheel-box {
-    --upg-size: clamp(200px, 58vw, 248px);
-    width: var(--upg-size); height: var(--upg-size); flex: none; margin: 2px auto 0; position: relative; border-radius: 50%;
+    --upg-size: clamp(156px, 43vw, 206px);
+    width: clamp(156px, 43vw, 206px); height: clamp(156px, 43vw, 206px); flex: none; margin: 2px auto 0; position: relative; border-radius: 50%;
     background: radial-gradient(circle at 50% 50%, #0E241A 0%, #0A1711 48%, #070C0A 72%);
     border: 1px solid rgba(255,255,255,0.06);
     box-shadow: inset 0 0 30px rgba(0,0,0,.65), 0 0 38px rgba(0,230,138,0.14);
@@ -7855,8 +7870,8 @@ div.adm-user-row:active { transform: none; }
 .upg-quick { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px; min-width: 0; }
 .upg-quick-chip { height: 36px; padding: 0; }
 #upgPlayBtn {
-    width: 100%; height: 54px; padding: 0 8px; border-radius: 16px; border: none; cursor: pointer; font-family: inherit;
-    font-size: 18px; font-weight: 900; color: #031A10; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    width: 100%; height: 50px; padding: 0 8px; border-radius: 16px; border: none; cursor: pointer; font-family: inherit;
+    font-size: clamp(16px, 4.6vw, 18px); font-weight: 900; color: #031A10; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     background: linear-gradient(180deg, #10F296 0%, #00C97A 100%);
     box-shadow: 0 6px 18px rgba(0,230,138,0.35), inset 0 1px 0 rgba(255,255,255,0.4);
     transition: transform .1s ease, opacity .15s ease, filter .15s ease;
@@ -7923,8 +7938,10 @@ div.adm-user-row:active { transform: none; }
     .upg-grid { gap: 6px; }
     .upg-sheet-head h3 { font-size: 19px; }
 }
-@media (max-height: 640px) {
-    .upg-wheel-box { --upg-size: clamp(170px, 50vw, 210px); }
+@media (max-height: 700px) {
+    .upg-wheel-box { width: clamp(140px, 38vw, 170px); height: clamp(140px, 38vw, 170px); }
+    .upg-slot { height: 62px; }
+    .upg-quick-chip { height: 32px; }
 }
 </style>
 </head>
@@ -8784,6 +8801,7 @@ div.adm-user-row:active { transform: none; }
                     <div class="cases-wheel-section">
                         <div class="cases-wheel-stage">
                             <div class="cases-wheel-pointer top" aria-hidden="true"></div>
+                            <div class="cases-wheel-beam" aria-hidden="true"></div>
                             <div class="cases-wheel-wrap" id="casesWheelWrap">
                                 <div class="cases-wheel" id="casesWheel"></div>
                             </div>
@@ -17705,8 +17723,8 @@ const casesFastBtn = document.getElementById('casesFastBtn');
 const casesSoundBtn = document.getElementById('casesSoundBtn');
 const casesFairBtn = document.getElementById('casesFairBtn');
 
-/* Ширина карточки, зазор и шаг ленты — строго совпадают с CSS .cases-wheel (flex: 0 0 92px; gap: 14px) */
-const CARD_W = 92, CARD_GAP = 14, CARD_STEP = 106;
+/* Ширина карточки и шаг ленты теперь адаптивные (clamp в CSS) — в анимации они измеряются из DOM */
+const CARD_W = 92, CARD_GAP = 14, CARD_STEP = 106; // запасные значения
 const WHEEL_PERIODS = 3;
 const WHEEL_CARDS = CASE_GIFTS.length * WHEEL_PERIODS; // 96 карточек
 const ROTATIONS_NORMAL = 4;
@@ -17831,7 +17849,9 @@ function casesAnimateTo(winnerGiftId, fast) {
     void strip.offsetWidth;
 
     // Цель — строго по реальному offsetLeft карточки-победителя + случайное смещение внутри карточки (±18px)
-    const jitter = (Math.random() * 2 - 1) * 18;
+    const cardW = cards[0].offsetWidth || CARD_W;
+    const cardStep = (cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : 0) || CARD_STEP;
+    const jitter = (Math.random() * 2 - 1) * cardW * 0.19;
     const targetTx = V / 2 - (winnerCard.offsetLeft + winnerCard.offsetWidth / 2) + jitter;
 
     const dur = fast ? WHEEL_DUR_FAST : WHEEL_DUR_NORMAL;
@@ -17845,12 +17865,12 @@ function casesAnimateTo(winnerGiftId, fast) {
     function frame(ts) {
       const k = Math.max(0, Math.min(1, (ts - t0) / dur));
       // CS2-кривая: быстрый старт и долгое плавное торможение
-      const ease = casesCbY(k, 0.08, 0.88, 0.18, 1);
+      const ease = casesCbY(k, 0.06, 0.90, 0.14, 1);
       const tx = startTx + (targetTx - startTx) * ease;
       strip.style.transform = `translate3d(${tx}px, 0, 0)`;
       casesTx = tx;
 
-      const idx = Math.max(0, Math.min(cards.length - 1, Math.round((V / 2 - tx - CARD_W / 2) / CARD_STEP)));
+      const idx = Math.max(0, Math.min(cards.length - 1, Math.round((V / 2 - tx - cardW / 2) / cardStep)));
       if (idx !== lastIdx) {
         lastIdx = idx;
         casesSetWheelCenter(idx);
@@ -18202,7 +18222,7 @@ async function casesOpen() {
     casesMarkWinner(cards.indexOf(winnerCard), winnerCard);
     setTimeout(() => {
       if (casesSpinning && casesPendingItem === item) casesOpenWinPopup(item);
-    }, 170);
+    }, 280);
   } catch (e) {
     showAppToast('Ошибка сети');
     casesSpinning = false;
