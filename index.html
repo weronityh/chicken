@@ -7161,6 +7161,92 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 @media (prefers-reduced-motion: reduce) {
     #coinflipView .cf-sparks i, #coinflipView .sg-action-btn::after, #minesView .sg-action-btn.is-cashout { animation: none !important; }
 }
+
+/* =====================================================================
+   ИНВЕНТАРЬ — крупные карточки и удобные кнопки
+   ===================================================================== */
+.cases-panel .cases-inv-head { align-items: center; padding: 8px 14px 10px; }
+.cases-panel .cases-inv-title { font-size: clamp(18px, 5.2vw, 21px); letter-spacing: -0.3px; }
+.cases-panel .cases-inv-hint {
+    padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 900; color: #9FE8C4;
+    background: rgba(16, 242, 150, 0.10); border: 1px solid rgba(16, 242, 150, 0.25);
+}
+.cases-inv-summary { display: flex; gap: 10px; padding: 0 14px 14px; }
+.cases-inv-sum-item {
+    flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 18px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 45%), #0E1713;
+    border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+.cases-inv-sum-item span { font-size: 11px; font-weight: 800; color: #7F9A8D; letter-spacing: 0.3px; text-transform: uppercase; }
+.cases-inv-sum-item b { display: inline-flex; align-items: center; gap: 5px; font-size: 21px; font-weight: 900; color: #fff; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; }
+.cases-inv-sum-item b.gold { color: #F59E0B; }
+.cases-inv-sum-item b .inline-star { width: 18px; height: 18px; }
+.cases-panel .cases-inv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0 14px 20px; }
+@media (min-width: 600px) { .cases-panel .cases-inv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cases-panel .cases-inv-card {
+    isolation: isolate; border-radius: 22px; gap: 6px; padding: 14px 12px 12px;
+    border: 1px solid rgba(var(--rarity-rgb, 139, 148, 165), 0.34);
+    background:
+        radial-gradient(ellipse 90% 42% at 50% 0%, rgba(var(--rarity-rgb, 139, 148, 165), 0.28) 0%, transparent 74%),
+        linear-gradient(160deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 38%),
+        #0E1713;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.cases-inv-nft {
+    position: absolute; z-index: 2; top: 10px; right: 10px; padding: 3px 8px; border-radius: 99px;
+    font-size: 9.5px; font-weight: 900; letter-spacing: 0.7px; color: #EAF5EF; line-height: 1.2;
+    background: rgba(8, 14, 11, 0.6); border: 1px solid rgba(var(--rarity-rgb, 16, 242, 150), 0.55);
+    box-shadow: 0 0 10px rgba(var(--rarity-rgb, 16, 242, 150), 0.3);
+}
+.cases-inv-art { position: relative; width: 100%; height: 92px; display: flex; align-items: center; justify-content: center; flex: none; }
+.cases-inv-art::before {
+    content: ''; position: absolute; left: 50%; top: 50%; width: 112px; height: 112px; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(var(--rarity-rgb, 139, 148, 165), 0.50) 0%, rgba(var(--rarity-rgb, 139, 148, 165), 0.14) 46%, transparent 70%);
+}
+.cases-panel .cases-inv-img { position: relative; z-index: 1; width: 82px; height: 82px; }
+.cases-panel .cases-inv-name {
+    font-size: 13.5px; font-weight: 900; line-height: 1.25; letter-spacing: -0.1px; min-height: 2.5em; width: 100%;
+    overflow-wrap: break-word; word-break: normal; text-wrap: balance;
+}
+.cases-panel .cases-inv-value {
+    display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 99px; font-size: 13px; font-weight: 900;
+    background: rgba(0, 0, 0, 0.42); border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.cases-panel .cases-inv-value .inline-star { width: 14px; height: 14px; }
+.cases-panel .cases-inv-actions { gap: 8px; margin-top: 8px; }
+.cases-panel .cases-inv-btn {
+    height: 46px; border-radius: 14px; font-size: 13.5px; font-weight: 900; letter-spacing: -0.1px;
+    display: flex; align-items: center; justify-content: center; padding: 0 6px; min-width: 0; white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+}
+.cases-panel .cases-inv-btn.sell {
+    height: 50px; font-size: 14.5px;
+    box-shadow: 0 8px 20px rgba(0, 230, 138, 0.3), inset 0 1.5px 0 rgba(255, 255, 255, 0.4);
+}
+.cases-inv-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cases-panel .cases-inv-btn.wd { background: rgba(16, 242, 150, 0.08); border: 1px solid rgba(16, 242, 150, 0.4); color: #B6F5D6; }
+.cases-panel .cases-inv-actions .cases-inv-btn.upg {
+    background: rgba(245, 158, 11, 0.10); border: 1px solid rgba(245, 158, 11, 0.5); color: #FFC857; box-shadow: none;
+}
+.cases-panel .cases-inv-btn:active { transform: scale(0.96); }
+.cases-panel .cases-inv-empty {
+    display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 20px; border-radius: 24px;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(16, 242, 150, 0.10) 0%, transparent 70%), #0E1713;
+    border: 1px dashed rgba(255, 255, 255, 0.14);
+}
+.cases-inv-empty-ico { font-size: 46px; line-height: 1; filter: drop-shadow(0 0 16px rgba(16, 242, 150, 0.35)); }
+.cases-inv-empty-title { font-size: 18px; font-weight: 900; color: #fff; }
+.cases-inv-empty-sub { font-size: 13px; font-weight: 700; color: #7F9A8D; max-width: 240px; line-height: 1.35; }
+.cases-inv-empty-btn {
+    margin-top: 8px; height: 50px; padding: 0 30px; border: none; border-radius: 16px; cursor: pointer; font: inherit; font-size: 15px; font-weight: 900; color: #031A10;
+    background: linear-gradient(180deg, #10F296 0%, #00C97A 100%); box-shadow: 0 8px 22px rgba(0, 230, 138, 0.32), inset 0 1.5px 0 rgba(255, 255, 255, 0.4);
+}
+.cases-inv-empty-btn:active { transform: scale(0.97); }
+@media (max-width: 340px) {
+    .cases-panel .cases-inv-grid { gap: 8px; padding: 0 10px 16px; }
+    .cases-panel .cases-inv-btn { font-size: 12.5px; }
+    .cases-panel .cases-inv-name { font-size: 12.5px; }
+}
 </style>
 <style id="perfLite">
 html.perf-paused *, html.perf-paused *::before, html.perf-paused *::after { animation-play-state: paused !important; }
@@ -8821,6 +8907,7 @@ div.adm-user-row:active { transform: none; }
                         <div class="cases-inv-title">Инвентарь подарков</div>
                         <div class="cases-inv-hint" id="casesInvHint"></div>
                     </div>
+                    <div class="cases-inv-summary" id="casesInvSummary" style="display:none;"></div>
                     <div class="cases-inv-grid" id="casesInvGrid"></div>
                 </div>
 
@@ -17905,24 +17992,41 @@ function casesCloseDetail() {
 /* ================== ИНВЕНТАРЬ ================== */
 function casesRenderInventory() {
   if (!casesInvGrid) return;
+  const sumEl = document.getElementById('casesInvSummary');
   if (casesInvHint) casesInvHint.textContent = casesInventory.length ? `${casesInventory.length} шт.` : '';
   if (!casesInventory || casesInventory.length === 0) {
-    casesInvGrid.innerHTML = `<div class="cases-inv-empty">Инвентарь пуст — откройте кейс, чтобы получить первый подарок 🎁</div>`;
+    if (sumEl) sumEl.style.display = 'none';
+    casesInvGrid.innerHTML = `<div class="cases-inv-empty">
+      <div class="cases-inv-empty-ico">🎁</div>
+      <div class="cases-inv-empty-title">Инвентарь пока пуст</div>
+      <div class="cases-inv-empty-sub">Откройте кейс — выпавшие подарки появятся здесь</div>
+      <button type="button" class="cases-inv-empty-btn" onclick="casesSetTab('cases')">К кейсам</button>
+    </div>`;
     return;
+  }
+  const total = casesInventory.reduce((sum, it) => sum + (Number(it && it.value) || 0), 0);
+  if (sumEl) {
+    sumEl.style.display = 'flex';
+    sumEl.innerHTML = `<div class="cases-inv-sum-item"><span>Предметов</span><b>${casesInventory.length}</b></div>
+      <div class="cases-inv-sum-item"><span>Общая стоимость</span><b class="gold">${formatStars(total)} <img class="inline-star" src="goldstar.webp" alt="⭐"></b></div>`;
   }
   casesInvGrid.innerHTML = casesInventory.map(item => {
     const g = GIFT_BY_ID[item.giftId] || { name: item.name || 'Подарок', value: item.value || 0, img: item.img || '' };
     const r = casesRarity(item.value ?? g.value);
     const img = g.img || item.img || '';
     const id = escapeHtml(String(item.id || ''));
+    const val = Number(item.value || 0);
     return `<div class="cases-inv-card" data-id="${id}" style="--rarity:${r.c};--rarity-rgb:${r.rgb}">
-      <div class="cases-inv-img" style="background-image:url('${img}')"></div>
+      ${g.nft === true ? '<span class="cases-inv-nft">NFT</span>' : ''}
+      <div class="cases-inv-art"><div class="cases-inv-img" style="background-image:url('${img}')"></div></div>
       <div class="cases-inv-name">${escapeHtml(g.name)}</div>
-      <div class="cases-inv-value">${formatStars(Number(item.value || 0))} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+      <div class="cases-inv-value">${formatStars(val)} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
       <div class="cases-inv-actions">
-        <button type="button" class="cases-inv-btn sell" data-id="${id}">Продать</button>
-        <button type="button" class="cases-inv-btn wd" data-id="${id}">Вывести</button>
-        <button type="button" class="cases-inv-btn upg" data-id="${id}">Улучшить</button>
+        <button type="button" class="cases-inv-btn sell" data-id="${id}">Продать за ${formatStars(val)} ⭐</button>
+        <div class="cases-inv-row">
+          <button type="button" class="cases-inv-btn wd" data-id="${id}">Вывести</button>
+          <button type="button" class="cases-inv-btn upg" data-id="${id}">Улучшить</button>
+        </div>
       </div>
     </div>`;
   }).join('');
