@@ -6760,16 +6760,15 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 #minesView .mines-stat b.gold { text-shadow: 0 0 14px rgba(255,201,60,.4); }
 #minesView .mines-grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 6px;
-    width: min(300px, 100%, max(190px, calc(100vh - 460px)));
-    width: min(300px, 100%, max(190px, calc(100dvh - 460px)));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(4px, 1.5vw, 7px);
+    width: var(--mines-grid-size, min(300px, 100%));
     max-width: 300px;
     margin: 0 auto;
     flex: none;
-    perspective: 900px;
-    transform-origin: 50% 50%;
-    will-change: transform;
+    aspect-ratio: 1 / 1;
+    padding: clamp(5px, 1.8vw, 8px);
+    box-sizing: border-box;
 }
 #minesView .mines-grid.is-locked .mine-cell { pointer-events: none; }
 #minesView .mine-cell {
@@ -6785,8 +6784,11 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     outline: none;
     cursor: pointer;
     transition: none;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
 }
-#minesView .mine-cell:active { transform: none; }
+#minesView .mine-cell:active { transform: scale(.95); }
 #minesView .mine-inner {
     position: absolute;
     inset: 0;
@@ -6805,16 +6807,20 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
     box-sizing: border-box;
 }
 #minesView .mine-face-front {
-    overflow: hidden;
+    transform: rotateY(0deg) translateZ(1px);
     background: transparent;
     border: 1px solid rgba(52, 235, 140, 0.25);
     box-shadow: none;
+}
+#minesView .mine-face-back {
+    transform: rotateY(180deg) translateZ(1px);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
 }
 #minesView .mine-tile-img {
     width: 100%; height: 100%; object-fit: cover; border-radius: 0; display: block;
@@ -6822,7 +6828,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 }
 #minesView .mine-face-front::before,
 #minesView .mine-face-front::after { display: none; }
-#minesView .mine-face-back { transform: rotateY(180deg); }
 #minesView .mine-face-back.is-safe {
     background: #12301f;
     border: 1px solid rgba(200,255,230,.72);
@@ -6856,7 +6861,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     gap: 4px;
     min-height: clamp(286px, 43vh, 336px);
     padding: 12px 14px 12px;
-    overflow: hidden;
+    overflow: visible;
     border: 1px solid rgba(255,201,60,.2);
     background:
         radial-gradient(ellipse 76% 52% at 50% 4%, rgba(255,201,60,.16) 0%, transparent 68%),
@@ -6867,7 +6872,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 #coinflipView .cf-stage {
     position: relative;
     width: 100%;
-    height: 196px;
+    height: clamp(150px, 30vh, 220px);
     overflow: visible;
     perspective: 1000px;
     display: flex;
@@ -6902,15 +6907,20 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 }
 #coinflipView .cf-coin3d {
     position: relative;
-    width: 128px; height: 128px;
+    width: 134px; height: 134px;
     transform-style: preserve-3d;
     -webkit-transform-style: preserve-3d;
-    transform: rotateX(-8deg) rotateY(0deg);
+    transform: rotateX(-10deg) rotateY(0deg);
     will-change: transform;
     transition: transform .5s cubic-bezier(.2,.8,.2,1);
 }
-#coinflipView .cf-coin3d.show-tails { transform: rotateX(-8deg) rotateY(180deg); }
+#coinflipView .cf-coin3d.show-tails { transform: rotateX(-10deg) rotateY(180deg); }
 #coinflipView .cf-coin3d.is-tossing { transition: none; }
+/* объёмный гурт: 17 слоёв ребра от -5px до +5px шагом 0.625px — монолитный срез под любым углом */
+#coinflipView .cf-rim {
+    position: absolute; inset: 0; border-radius: 50%; transform: translateZ(var(--z, 0px)); pointer-events: none;
+    background: conic-gradient(from 0deg, #fff4b8, #e3a41d, #8a5806, #f6c944, #fff4b8, #c98a10, #7a4c05, #f6c944, #fff4b8);
+}
 #coinflipView .cf-face {
     position: absolute;
     inset: 0;
@@ -6921,32 +6931,36 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     align-items: center;
     justify-content: center;
     gap: 1px;
-    overflow: hidden;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
     background: transparent;
     border: none;
     box-shadow: none;
 }
-#coinflipView .cf-face-heads { transform: translateZ(4px); }
-#coinflipView .cf-face-tails { transform: rotateY(180deg) translateZ(4px); }
+#coinflipView .cf-face-heads { transform: rotateY(0deg) translateZ(5.5px); }
+#coinflipView .cf-face-tails { transform: rotateY(180deg) translateZ(5.5px); }
 #coinflipView .cf-face::before,
 #coinflipView .cf-face::after { display: none; }
 #coinflipView .cf-face-label { display: none; }
 #coinflipView .cf-edge, #coinflipView .cf-medallion { display: none; }
 #coinflipView .cf-face-img {
     width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
-    transform: scale(1.22); display: block; pointer-events: none;
+    transform: scale(1.06); display: block; pointer-events: none;
 }
 #coinflipView .cf-coin3d.is-win .cf-face {
     box-shadow:
         0 14px 28px rgba(0,0,0,.42),
         inset 0 4px 0 rgba(255,255,255,.65),
         inset 0 -6px 10px rgba(92,52,0,.5),
-        inset 0 0 0 2px rgba(255,240,180,.6),
-        0 0 42px rgba(255,214,90,.7), 0 0 70px rgba(37,211,117,.4);
+        inset 0 0 0 2px rgba(255,240,180,.6);
 }
-#coinflipView .cf-coin3d.is-lose .cf-face { filter: grayscale(.5) brightness(.8); }
+#coinflipView .cf-coin3d.is-win { animation: cfWinGlow 1.2s ease-out 1; }
+@keyframes cfWinGlow {
+    0% { transform: rotateX(-10deg) scale(1); opacity: 1; }
+    50% { transform: rotateX(-10deg) scale(1.06); opacity: 1; }
+    100% { transform: rotateX(-10deg) scale(1); opacity: 1; }
+}
+#coinflipView .cf-coin3d.is-lose .cf-face { opacity: .75; }
 #coinflipView .dice-stats { margin-top: 2px; }
 #coinflipView .dice-stats .mines-stat { padding: 6px 10px; background: linear-gradient(180deg, rgba(14,44,31,.9), rgba(7,24,17,.9)); border: 1px solid rgba(52,235,140,.16); }
 #coinflipView .dice-stats .mines-stat b { font-size: 18px; }
@@ -6956,9 +6970,12 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     #minesView .mines-grid { gap: 5px; }
     #minesView .mines-stat b { font-size: 18px; }
     #coinflipView .cf-coin3d { width: 116px; height: 116px; }
+    #coinflipView .cf-face-heads, #coinflipView .cf-face-tails { transform: rotateY(0deg) translateZ(4px); }
+    #coinflipView .cf-face-tails { transform: rotateY(180deg) translateZ(4px); }
 }
 @media (prefers-reduced-motion: reduce) {
-    #coinflipView .cf-face::after { animation: none !important; }
+    #coinflipView .cf-coin3d.is-win { animation: none !important; }
+    #minesView .mine-cell.is-mine.is-hit { animation: none; }
 }
 
 /* =====================================================================
@@ -6984,17 +7001,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 #coinflipView .sg-content, #minesView .sg-content { gap: 8px; }
 
 /* ================= COINFLIP ================= */
-#coinflipView .sg-scene {
-    min-height: 0; gap: 10px; padding: 14px 14px 14px; border-radius: 28px;
-    border: 1px solid rgba(255,201,60,.32);
-    overflow: visible;
-    background:
-        radial-gradient(ellipse 80% 46% at 50% 0%, rgba(255,201,60,.22) 0%, transparent 70%),
-        radial-gradient(ellipse 90% 50% at 50% 112%, rgba(25,245,138,.14) 0%, transparent 72%),
-        repeating-linear-gradient(135deg, rgba(255,255,255,.012) 0 6px, transparent 6px 12px),
-        linear-gradient(180deg, #08160f 0%, #050e0b 58%, #030908 100%);
-    box-shadow: 0 18px 44px rgba(0,0,0,.5), 0 0 0 1px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,236,170,.14), inset 0 0 40px rgba(255,201,60,.05);
-}
 #coinflipView .sg-scene-title {
     display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 99px;
     font-size: 11.5px; letter-spacing: 1.6px; color: #ffe08a;
@@ -7002,8 +7008,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     border: 1px solid rgba(255,201,60,.35); text-shadow: 0 0 12px rgba(255,201,60,.55);
 }
 #coinflipView .sg-scene-title::before, #coinflipView .sg-scene-title::after { content: '✦'; font-size: 9px; color: #ffc936; }
-#coinflipView .cf-stage { height: 196px; overflow: visible; }
-#coinflipView .cf-aura { width: 230px; height: 230px; margin: -115px 0 0 -115px; top: 44%; background: radial-gradient(circle, rgba(255,214,90,.34) 0%, rgba(255,201,60,.10) 44%, transparent 70%); }
+/* декоративная сцена: аура и тень живут на сцене, никогда не на 3D-монете */
+#coinflipView .cf-aura { width: 220px; height: 220px; margin: -110px 0 0 -110px; top: 50%; background: radial-gradient(circle, rgba(255,214,90,.30) 0%, rgba(255,201,60,.10) 42%, transparent 70%); }
 #coinflipView .cf-stage.is-air .cf-aura { animation: cfAuraAir .5s ease-in-out infinite alternate; }
 @keyframes cfAuraAir { 0% { transform: scale(.95); opacity: .8; } 100% { transform: scale(1.25); opacity: 1; } }
 #coinflipView .cf-pedestal { position: absolute; left: 50%; bottom: 4px; width: 200px; height: 56px; margin-left: -100px; pointer-events: none; transition: opacity .3s ease; }
@@ -7032,22 +7038,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 #coinflipView .cf-sparks i:nth-child(7) { left: 52%; top: 8%; animation-delay: 1.5s; width: 4px; height: 4px; }
 @keyframes cfTwinkle { 0%, 100% { opacity: 0; transform: scale(.3); } 45% { opacity: 1; transform: scale(1.2); } 70% { opacity: .2; transform: scale(.7); } }
 #coinflipView .cf-stage.is-air .cf-sparks i { animation-duration: .8s; }
-/* толщина монеты — слои ребра */
-#coinflipView .cf-coin3d { width: 134px; height: 134px; }
-#coinflipView .cf-coin3d.is-tossing { filter: drop-shadow(0 0 16px rgba(255,214,90,.55)); }
-#coinflipView .cf-rim {
-    position: absolute; inset: 0; border-radius: 50%; transform: translateZ(var(--z, 0px)); pointer-events: none;
-    background: conic-gradient(from 0deg, #fff4b8, #e3a41d, #8a5806, #f6c944, #fff4b8, #c98a10, #7a4c05, #f6c944, #fff4b8);
-}
-#coinflipView .cf-face::after {
-    display: block; content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; mix-blend-mode: overlay;
-    background: linear-gradient(115deg, transparent 34%, rgba(255,255,255,.7) 50%, transparent 66%);
-    transform: translateX(-130%); animation: cfShine 3.6s ease-in-out infinite;
-}
-#coinflipView .cf-coin3d.is-tossing .cf-face::after { animation-duration: .55s; }
-@keyframes cfShine { 0%, 55% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
-#coinflipView .cf-coin3d.is-win { animation: cfWinGlow 1.2s ease-out 1; }
-@keyframes cfWinGlow { 0% { filter: drop-shadow(0 0 34px rgba(255,236,150,1)) brightness(1.4); } 100% { filter: drop-shadow(0 0 0 rgba(255,214,90,0)) brightness(1); } }
 /* выбор стороны на главном экране */
 .cf-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
 .cf-pick-btn {
@@ -7075,8 +7065,9 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     background: linear-gradient(180deg, #ffe27a, #e58808);
 }
 #coinflipView .dice-stats { display: flex; gap: 8px; width: 100%; margin-top: 0; }
-#coinflipView .dice-stats .mines-stat { flex: 1; align-items: center; text-align: center; border-radius: 16px; }
+#coinflipView .dice-stats .mines-stat { flex: 1; align-items: center; text-align: center; border-radius: 16px; min-width: 0; }
 #coinflipView .dice-stats .mines-stat span { font-size: 10px; }
+#coinflipView .dice-stats .mines-stat b { font-size: 18px; min-width: 0; }
 #coinflipView .sg-action-btn {
     position: relative; overflow: hidden; height: 58px; border-radius: 20px; color: #2a1900; font-weight: 900; letter-spacing: .2px;
     background: linear-gradient(180deg, #ffe27a 0%, #ffc836 55%, #e58808 100%);
@@ -7110,24 +7101,19 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 .mines-progress i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #19f58a, #ffd166); box-shadow: 0 0 10px rgba(255,209,102,.6); transition: width .35s cubic-bezier(.2,.8,.25,1); }
 #minesView .mines-grid {
     gap: 7px; max-width: 340px;
-    width: min(340px, 100%, max(200px, calc(100vh - 540px)));
-    width: min(340px, 100%, max(200px, calc(100dvh - 540px)));
+    width: var(--mines-grid-size, min(300px, 100%));
     padding: 8px; border-radius: 22px; box-sizing: content-box;
     background: linear-gradient(180deg, rgba(0,0,0,.32), rgba(0,0,0,.18)); border: 1px solid rgba(255,255,255,.05);
     box-shadow: inset 0 2px 10px rgba(0,0,0,.55);
 }
 #minesView .mine-face { border-radius: 14px; }
-#minesView .mine-face-front { border: 1px solid rgba(52,235,140,.32); box-shadow: inset 0 0 0 1px rgba(255,255,255,.04), 0 3px 8px rgba(0,0,0,.4); transition: border-color .2s ease, box-shadow .2s ease, filter .2s ease; }
-#minesView .mine-face-front::after {
-    display: block; content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(160deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,0) 46%);
-}
+#minesView .mine-face-front { border: 1px solid rgba(52,235,140,.32); box-shadow: inset 0 0 0 1px rgba(255,255,255,.04), 0 3px 8px rgba(0,0,0,.4); transition: border-color .2s ease, box-shadow .2s ease; }
 #minesView .mines-grid:not(.is-locked) .mine-cell:not(.is-safe):not(.is-mine) .mine-face-front {
     border-color: rgba(52,235,140,.55); box-shadow: 0 0 12px rgba(25,245,138,.22), 0 3px 8px rgba(0,0,0,.4);
 }
-#minesView .mines-grid.is-locked .mine-cell:not(.is-safe):not(.is-mine) .mine-face-front { filter: saturate(.7) brightness(.82); }
+#minesView .mines-grid.is-locked .mine-cell:not(.is-safe):not(.is-mine) .mine-face-front { opacity: .85; }
 @media (hover: hover) {
-    #minesView .mines-grid:not(.is-locked) .mine-cell:not(.is-safe):not(.is-mine):hover .mine-face-front { filter: brightness(1.25); border-color: #7dffc0; }
+    #minesView .mines-grid:not(.is-locked) .mine-cell:not(.is-safe):not(.is-mine):hover .mine-face-front { border-color: #7dffc0; }
 }
 #minesView .mine-cell:not(.is-safe):not(.is-mine):not(:disabled):active .mine-inner { transform: scale(.9); transition-duration: .08s; }
 #minesView .mine-face-back.is-safe {
@@ -7136,7 +7122,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 }
 #minesView .mine-cell.is-safe .mine-safe-img { animation: minesGemPop .55s .22s cubic-bezier(.2,.9,.3,1.5) both; }
 @keyframes minesGemPop { 0% { transform: scale(.4) rotate(-14deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
-#minesView .mine-cell.is-dim .mine-inner { transition-delay: calc(var(--i, 0) * 55ms + 260ms); }
 #minesView .mines-grid.is-intro .mine-cell { animation: minesCellIn .42s cubic-bezier(.2,.9,.3,1.3) both; animation-delay: calc(var(--n, 0) * 16ms); }
 @keyframes minesCellIn { 0% { opacity: 0; transform: scale(.55) translateY(10px); } 100% { opacity: 1; transform: none; } }
 #minesView .sg-action-btn.is-cashout { animation: minesCashPulse 1.4s ease-in-out infinite; }
@@ -8195,7 +8180,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
 #minesView .mines-grid {
     box-sizing: border-box !important;
     max-width: 100%;
-    width: min(320px, 100%, 42dvh, max(150px, calc(100dvh - var(--game-header-clearance, 64px) - env(safe-area-inset-bottom, 0px) - 430px)));
+    width: var(--mines-grid-size, min(300px, 100%));
     aspect-ratio: 1 / 1;
     padding: clamp(5px, 1.8vw, 8px);
     gap: clamp(4px, 1.5vw, 7px);
@@ -8232,12 +8217,12 @@ html, body { overflow-x: hidden; max-width: 100%; }
 }
 #coinflipView .rocket-toolbar { flex: none; padding: 4px 12px 6px; position: relative; z-index: 5; }
 #coinflipView .sg-scene {
-    flex: 1 1 0; min-height: 0; overflow: hidden;
-    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    flex: 1 1 0; min-height: 0; overflow: visible;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
     margin: 0 clamp(8px, 3.4vw, 14px); padding: 10px clamp(8px, 3vw, 14px); gap: 6px; box-sizing: border-box;
 }
 #coinflipView .sg-content { flex: 0 0 auto; padding: 8px clamp(10px, 3.4vw, 14px) 6px; gap: 8px; box-sizing: border-box; }
-#coinflipView .cf-stage { height: clamp(120px, 24dvh, 196px); flex: 0 1 auto; }
+#coinflipView .cf-stage { height: clamp(150px, 30vh, 220px); flex: 0 1 auto; }
 #coinflipView .cf-pick, #coinflipView .dice-stats { width: 100%; min-width: 0; }
 #coinflipView .dice-stats .mines-stat { min-width: 0; }
 #coinflipView .dice-stats .mines-stat span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -8296,7 +8281,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
 }
 @media (max-height: 700px) {
     #minesView .mines-grid {
-        width: min(250px, 100%, 36dvh, max(140px, calc(100dvh - var(--game-header-clearance, 64px) - env(safe-area-inset-bottom, 0px) - 400px)));
+        width: var(--mines-grid-size, min(250px, 100%));
     }
     #coinflipView .cf-stage { height: clamp(100px, 20dvh, 150px); }
     #coinflipView .cf-coin3d { width: clamp(92px, 16dvh, 116px); height: clamp(92px, 16dvh, 116px); }
@@ -8311,13 +8296,13 @@ html, body { overflow-x: hidden; max-width: 100%; }
     #minesView .mines-stat span { display: none; }
     #minesView .mines-stat { padding: 4px 8px; }
     #minesView .mines-grid {
-        width: min(220px, 100%, 32dvh, max(130px, calc(100dvh - var(--game-header-clearance, 64px) - env(safe-area-inset-bottom, 0px) - 340px)));
+        width: var(--mines-grid-size, min(220px, 100%));
     }
     #minesView .mines-stepper .mines-step-btn, #minesView .mines-step-val { height: 34px; width: auto; }
     #minesView .mines-stepper .mines-step-btn { width: 34px; }
     #minesView .sg-action-btn { height: 42px; min-height: 42px; }
     #minesView .sg-settings-btn { min-height: 34px; }
-    #coinflipView .cf-stage { height: clamp(86px, 17dvh, 120px); }
+    #coinflipView .cf-stage { height: clamp(100px, 20dvh, 140px); }
     #coinflipView .cf-pedestal, #coinflipView .cf-sparks { display: none; }
     #coinflipView .sg-scene-title { display: none; }
     #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-scene { height: clamp(170px, 30dvh, 220px) !important; }
@@ -8358,7 +8343,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
 
 #minesView .mines-grid {
     width: 100%; box-sizing: border-box; aspect-ratio: 1 / 1; margin: 0 auto; flex: none;
-    max-width: max(230px, calc(100dvh - var(--game-header-clearance, 64px) - env(safe-area-inset-bottom, 0px) - 390px));
+    max-width: 300px;
     padding: 16px; gap: clamp(7px, 2.4vw, 10px);
     background: none; border: 0; border-radius: 0; box-shadow: none;
 }
@@ -9070,7 +9055,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
                     <div class="cf-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                     <div class="cf-shadow" id="cfShadow" aria-hidden="true"></div>
                     <div class="cf-coin3d" id="cfCoin">
-                    <div class="cf-rim" style="--z:-3px"></div><div class="cf-rim" style="--z:-2px"></div><div class="cf-rim" style="--z:-1px"></div><div class="cf-rim" style="--z:0px"></div><div class="cf-rim" style="--z:1px"></div><div class="cf-rim" style="--z:2px"></div><div class="cf-rim" style="--z:3px"></div>
+                    <div class="cf-rim" style="--z:-5px"></div><div class="cf-rim" style="--z:-4.375px"></div><div class="cf-rim" style="--z:-3.75px"></div><div class="cf-rim" style="--z:-3.125px"></div><div class="cf-rim" style="--z:-2.5px"></div><div class="cf-rim" style="--z:-1.875px"></div><div class="cf-rim" style="--z:-1.25px"></div><div class="cf-rim" style="--z:-0.625px"></div><div class="cf-rim" style="--z:0px"></div><div class="cf-rim" style="--z:0.625px"></div><div class="cf-rim" style="--z:1.25px"></div><div class="cf-rim" style="--z:1.875px"></div><div class="cf-rim" style="--z:2.5px"></div><div class="cf-rim" style="--z:3.125px"></div><div class="cf-rim" style="--z:3.75px"></div><div class="cf-rim" style="--z:4.375px"></div><div class="cf-rim" style="--z:5px"></div>
                     <div class="cf-face cf-face-heads">
                         <img class="cf-face-img" src="coin_heads.webp" alt="" aria-hidden="true" decoding="async">
                     </div>
@@ -17303,7 +17288,7 @@ function cfStartToss() {
     const token = cfFx.token;
     cfFx.startedAt = performance.now();
     cfFx.ay = coin.classList.contains('show-tails') ? 180 : 0;
-    cfFx.ax = -8; cfFx.y = 0; cfFx.scale = 1;
+    cfFx.ax = -10; cfFx.y = 0; cfFx.scale = 1;
     cfFx.last = cfFx.ay === 180 ? 'tails' : 'heads';
     cfFx.streak = 1;
     cfFx.searching = true;
@@ -17332,64 +17317,54 @@ function cfLandCoin(result, won) {
         const statusEl = document.getElementById('cfStatus');
         const opp = result === 'tails' ? 'heads' : 'tails';
         const applyFinal = () => {
-            coin.classList.add('is-tossing');
-            coin.style.transform = `rotateX(-8deg) rotateY(${cfFaceAng(result)}deg) scale(1)`;
+            coin.classList.remove('is-tossing');
+            coin.style.transform = '';
             void coin.offsetWidth;
             coin.classList.toggle('show-tails', result === 'tails');
-            coin.classList.remove('is-tossing', 'is-win', 'is-lose');
+            coin.classList.remove('is-win', 'is-lose');
             coin.classList.add(won ? 'is-win' : 'is-lose');
             const stg = document.getElementById('cfStage');
             if (stg) { stg.classList.remove('is-air'); stg.classList.add('is-land'); setTimeout(() => stg.classList.remove('is-land'), 800); }
             if (shadow) { shadow.style.transform = ''; shadow.style.opacity = ''; }
-            cfFx.ay = cfFaceAng(result); cfFx.ax = -8; cfFx.y = 0; cfFx.scale = 1;
+            cfFx.ay = cfFaceAng(result); cfFx.ax = -10; cfFx.y = 0; cfFx.scale = 1;
         };
         coin.classList.add('is-tossing');
         const tick = () => { try { if (typeof haptic === 'function') haptic('light'); } catch (e) {} };
 
         /* 1) предпоследний переворот — «ложная» сторона (противоположная итогу) */
-        const bait = { y: -38, s: 1.26 };
-        if (!(await cfFlipTo(token, opp, 760, bait, 1))) { applyFinal(); return; }
+        const bait = { y: -34, s: 1.22 };
+        if (!(await cfFlipTo(token, opp, 500, bait, 1))) { applyFinal(); return; }
         tick();
         if (statusEl) statusEl.textContent = `${cfSideName(opp)}?..`;
         const aB = cfFx.ay;
-        if (!(await cfTween(token, 430, p => {
-            cfFx.ay = aB + 4 * Math.sin(p * 9) * (1 - p);
-            cfFx.ax = -6 + 3 * Math.sin(p * 7);
-            cfFx.scale = bait.s + 0.03 * Math.sin(Math.PI * p);
+        if (!(await cfTween(token, 200, p => {
+            cfFx.ay = aB + 3 * Math.sin(p * 7) * (1 - p);
+            cfFx.ax = -6 + 2 * Math.sin(p * 5);
+            cfFx.scale = bait.s + 0.02 * Math.sin(Math.PI * p);
             cfPaint();
         }))) { applyFinal(); return; }
         cfFx.ay = aB;
 
-        /* 2) финальный переворот: рывок вверх, зависание на ребре, падение на итоговую сторону */
-        const A0 = cfFx.ay, E = A0 + 360 + 90, END = A0 + 540;
-        if (!(await cfTween(token, 900, p => {
+        /* 2) финальный переворот: подброс вверх, вращение к итоговой стороне, пружинистое приземление без зависания на ребре */
+        const A0 = cfFx.ay;
+        const target = cfFaceAng(result);
+        const delta = cfMod(target - A0, 360);
+        const END = A0 + delta + 360;
+        if (!(await cfTween(token, 500, p => {
             const e = cfEase.out5(p);
-            cfFx.ay = A0 + (E - A0) * e;
-            cfFx.y = -38 + 12 * e;
-            cfFx.scale = 1.26 + 0.16 * e;
-            cfFx.ax = -6 + 4 * e;
+            cfFx.ay = A0 + (END - A0) * e;
+            cfFx.y = -40 * e * (1 - p);
+            cfFx.scale = 1 + 0.2 * Math.sin(Math.PI * p);
+            cfFx.ax = -10 + 12 * Math.sin(Math.PI * p);
             cfPaint();
         }))) { applyFinal(); return; }
-        tick();
-        if (statusEl) statusEl.textContent = 'Монета встала на ребро…';
-        if (!(await cfTween(token, 560, p => {
-            cfFx.ay = E + 7 * Math.sin(p * 18) * (1 - p * 0.6);
-            cfFx.ax = -2 + 4 * Math.sin(p * 11);
-            cfFx.y = -26 + 2 * Math.sin(p * 9);
-            cfFx.scale = 1.42 + 0.02 * Math.sin(p * 12);
-            cfPaint();
-        }))) { applyFinal(); return; }
-        if (!(await cfTween(token, 520, p => {
-            cfFx.ay = E + (END - E) * cfEase.back(p);
-            cfFx.y = -26 * (1 - cfEase.in2(p));
-            cfFx.scale = 1.42 - 0.40 * cfEase.out(p);
-            cfFx.ax = -2 + (-8 + 2) * cfEase.out(p);
-            cfPaint();
-        }))) { applyFinal(); return; }
-        cfFx.ay = END; cfFx.y = 0; cfFx.scale = 1.02; cfFx.ax = -8;
+        /* приземление с пружинным отскоком и синхронным сжатием тени */
         if (!(await cfTween(token, 300, p => {
-            cfFx.y = -7 * Math.sin(Math.PI * p) * (1 - p);
-            cfFx.scale = 1.02 - 0.02 * p;
+            const e = cfEase.back(p);
+            cfFx.ay = END;
+            cfFx.y = -10 * Math.sin(Math.PI * p) * (1 - p);
+            cfFx.scale = 1 + 0.12 * (1 - p);
+            cfFx.ax = -10;
             cfPaint();
         }))) { applyFinal(); return; }
         applyFinal();
@@ -17480,6 +17455,26 @@ function sgSyncAll(game, forceInput) {
     else cfSyncUI();
 }
 
+let minesRO = null;
+function minesRescaleGrid() {
+    const scene = document.querySelector('#minesView .sg-scene');
+    const grid = document.getElementById('minesGrid');
+    if (!scene || !grid) return;
+    const r = scene.getBoundingClientRect();
+    const padX = 28;
+    const topH = 70;
+    const extraH = 130;
+    const size = Math.floor(Math.min(r.width - padX, r.height - topH - extraH));
+    grid.style.setProperty('--mines-grid-size', Math.max(140, Math.min(size, 320)) + 'px');
+}
+function minesObserveScene() {
+    if (minesRO) { minesRO.disconnect(); minesRO = null; }
+    const scene = document.querySelector('#minesView .sg-scene');
+    if (!scene || !window.ResizeObserver) return;
+    minesRO = new ResizeObserver(minesRescaleGrid);
+    minesRO.observe(scene);
+}
+window.addEventListener('resize', minesRescaleGrid);
 /* ===== MINES ===== */
 function minesBuildGrid() {
     const grid = document.getElementById('minesGrid');
@@ -17587,6 +17582,8 @@ function minesSyncUI() {
             btn.innerHTML = `Начать игру · ${formatStars(st.bet)} ${sgStar()}`;
         }
     }
+    minesRescaleGrid();
+    minesObserveScene();
 }
 async function minesStart() {
     const st = SG.mines;
@@ -17607,7 +17604,21 @@ async function minesStart() {
         haptic('medium');
         sgCloseSheet('mines');
         const mg = document.getElementById('minesGrid');
-        if (mg) { mg.classList.remove('is-intro'); void mg.offsetWidth; mg.classList.add('is-intro'); setTimeout(() => mg.classList.remove('is-intro'), 900); }
+        if (mg) {
+            /* мгновенный сброс переворота прошлых ячеек перед началом новой игры */
+            mg.classList.remove('is-intro');
+            Array.from(mg.children).forEach(cell => {
+                cell.style.transition = 'none';
+                cell.classList.remove('is-safe', 'is-mine', 'is-dim', 'is-hit');
+                const inner = cell.querySelector('.mine-inner');
+                if (inner) { inner.style.transition = 'none'; inner.style.transform = ''; }
+            });
+            void mg.offsetWidth;
+            mg.classList.add('is-intro');
+            setTimeout(() => mg.classList.remove('is-intro'), 900);
+        }
+        minesRescaleGrid();
+        minesObserveScene();
     } catch (e) {
         showAppToast('Ошибка сети, попробуйте ещё раз');
     } finally {
@@ -17620,7 +17631,7 @@ async function minesStep(cell) {
     if (st.busy || !st.active || !st.gameId) return;
     if (st.opened.includes(cell)) return;
     st.busy = true;
-    let lostCell = -1, safeCell = -1;
+    let lostCell = -1, safeCell = -1, justWon = false;
     sgSyncAll('mines', true);
     try {
         const data = await api('/api/mines/step', { gameId: st.gameId, cell });
@@ -17643,8 +17654,20 @@ async function minesStep(cell) {
             st.mult = Number(data.multiplier) || st.mult;
             st.nextMult = Number(data.nextMultiplier) || st.mult;
             safeCell = cell;
-            sfxStep(st.opened.length);
-            haptic('light');
+            const gemsTotal = 25 - Number(st.minesCount || 0);
+            const allSafeOpened = st.opened.length >= gemsTotal;
+            if (!data.lost && (data.cashedOut || Number(data.win) > 0 || allSafeOpened)) {
+                /* финальная победа: все безопасные ячейки открыты — завершаем раунд с выигрышем */
+                st.revealed = true; st.active = false; st.gameId = null;
+                st.lastWin = Number(data.win) || Number(st.bet || 0) * Number(st.mult || 1);
+                sgApplyUserData(data, true);
+                sfxWin(); hapticNotify('success');
+                sgPushHistory('mines', { label: `x${Number(st.mult).toFixed(2)}`, mult: st.mult });
+                justWon = true; safeCell = -1;
+            } else {
+                sfxStep(st.opened.length);
+                haptic('light');
+            }
         }
     } catch (e) {
         showAppToast('Ошибка сети, попробуйте ещё раз');
@@ -17653,6 +17676,7 @@ async function minesStep(cell) {
         sgSyncAll('mines', true);
         if (lostCell >= 0) minesPlayLossFx(lostCell);
         else if (safeCell >= 0) minesPlaySafeFx(safeCell);
+        else if (justWon) minesPlayWinFx();
     }
 }
 async function minesCashout() {
