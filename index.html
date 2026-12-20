@@ -17734,9 +17734,9 @@ const casesFairBtn = document.getElementById('casesFairBtn');
 
 /* Ширина карточки и шаг ленты теперь адаптивные (clamp в CSS) — в анимации они измеряются из DOM */
 const CARD_W = 92, CARD_GAP = 14, CARD_STEP = 106; // запасные значения
-const WHEEL_PERIODS = 3;
+const WHEEL_PERIODS = 6;
 const ROTATIONS_NORMAL = 4;
-const WHEEL_DUR_NORMAL = 6200;
+const WHEEL_DUR_NORMAL = 8000;
 
 /* ================== РУЛЕТКА ================== */
 function casesWheelCardHtml(g, i) {
@@ -17766,14 +17766,6 @@ function casesBuildWheel(winnerGiftId) {
   const cards = [];
   for (let i = 0; i < totalCards; i++) {
     cards.push(GIFT_BY_ID[slotList[i % n]]);
-  }
-  if (winnerGiftId) {
-    const targetIdx = casesPickTargetIndex(winnerGiftId, slotList, totalCards);
-    // «Почти докрут»: рядом с победителем иногда ставим дорогие NFT (Pepe / Кепка)
-    const nft = winnerGiftId === 'gift_pepe' ? 'gift_cap' : (Math.random() < 0.5 ? 'gift_pepe' : 'gift_cap');
-    const nft2 = nft === 'gift_pepe' ? 'gift_cap' : 'gift_pepe';
-    if (Math.random() < 0.85 && targetIdx + 1 < totalCards) cards[targetIdx + 1] = GIFT_BY_ID[nft];
-    if (Math.random() < 0.5 && targetIdx - 1 > Math.floor(totalCards / 2)) cards[targetIdx - 1] = GIFT_BY_ID[nft2];
   }
   casesWheel.innerHTML = cards.map((g, i) => casesWheelCardHtml(g, i)).join('');
   casesCenterWheel();
@@ -17846,6 +17838,7 @@ function casesAnimateTo(winnerGiftId) {
     const strip = casesWheel;
     const cards = Array.from(strip.children);
     const half = Math.floor(cards.length / 2);
+    const n = Math.round(cards.length / WHEEL_PERIODS);
 
     // Конкретный DOM-элемент winnerCard во второй половине ленты (data-gift === item.giftId)
     const matches = cards.filter((c, i) => i >= half && i <= cards.length - 4 && c.dataset.gift === winnerGiftId);
@@ -17861,7 +17854,7 @@ function casesAnimateTo(winnerGiftId) {
     casesTx = startTx;
     void strip.offsetWidth;
 
-    // Цель — строго по реальному offsetLeft карточки-победителя + случайное смещение внутри карточки (±18px)
+    // Цель — строго по реальному offsetLeft карточки-победителя + случайное смещение
     const cardW = cards[0].offsetWidth || CARD_W;
     const cardStep = (cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : 0) || CARD_STEP;
     const jitter = (Math.random() * 2 - 1) * cardW * 0.19;
@@ -17879,7 +17872,14 @@ function casesAnimateTo(winnerGiftId) {
       const k = Math.max(0, Math.min(1, (ts - t0) / dur));
       // CS2-кривая: быстрый старт и долгое плавное торможение
       const ease = casesCbY(k, 0.06, 0.90, 0.14, 1);
-      const tx = startTx + (targetTx - startTx) * ease;
+      let tx = startTx + (targetTx - startTx) * ease;
+
+      // Дрожь ленты на финальном торможении (напряжение/азарт)
+      if (k > 0.72) {
+        const shake = Math.sin(ts * 0.022) * (7 * (k - 0.72) / 0.28);
+        tx += shake;
+      }
+
       strip.style.transform = `translate3d(${tx}px, 0, 0)`;
       casesTx = tx;
 
@@ -17887,9 +17887,10 @@ function casesAnimateTo(winnerGiftId) {
       if (idx !== lastIdx) {
         lastIdx = idx;
         casesSetWheelCenter(idx);
-        if (ts - lastTickAt >= 42) {
+        const tickMs = k > 0.75 ? 16 : 42; // частые тики в конце
+        if (ts - lastTickAt >= tickMs) {
           lastTickAt = ts;
-          casesTick(k); // тик при прохождении очередной карточки через центр
+          casesTick(k);
         }
       }
 
@@ -17900,6 +17901,16 @@ function casesAnimateTo(winnerGiftId) {
         strip.style.transform = `translate3d(${targetTx}px, 0, 0)`;
         casesTx = targetTx;
         casesMarkWinner(winnerIdx, winnerCard);
+        // Взрыв частиц и кольцо в центре при остановке на победителе
+        try {
+          const r = wrap.getBoundingClientRect();
+          const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+          const g = GIFT_BY_ID[winnerCard ? winnerCard.dataset.gift : ''];
+          const rcol = casesRarity(g ? g.value : 0);
+          const colors = [rcol.c, '#F59E0B', '#ffffff', '#10F296'];
+          SGFx.burst(cx, cy, { count: 34, spread: 150, colors, shape: 'star', minSize: 4, sizeVar: 6, duration: 900, gravity: 140 });
+          SGFx.ring(cx, cy, { color: rcol.c, from: 16, to: 140, duration: 700, width: 3 });
+        } catch (e) {}
         resolve(winnerCard);
       }
     }
