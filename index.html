@@ -11430,6 +11430,12 @@ async function authUserRequest() {
             updateDailyQuestUI();
             updateBonusBannerCards();
             updateLobbyUI();
+            if (Array.isArray(data.casesInventory)) {
+                casesInventory = data.casesInventory;
+                casesSyncInvCount();
+                casesRenderInventory();
+                if (typeof upgSyncUI === 'function') upgSyncUI();
+            }
         }
     } catch (e) { console.error(e); }
 }
