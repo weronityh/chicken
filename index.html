@@ -8323,6 +8323,98 @@ html, body { overflow-x: hidden; max-width: 100%; }
     #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-scene { height: clamp(170px, 30dvh, 220px) !important; }
 }
 
+
+/* =====================================================================
+   MINES — интерфейс по референсу (тёмно-изумрудная карточка, золотые звёзды)
+   ===================================================================== */
+#minesView.sg-view { background: radial-gradient(ellipse 120% 38% at 50% 0%, rgba(16,120,70,.16), transparent 62%), linear-gradient(180deg,#030c08 0%,#020805 100%) !important; }
+#minesView .rocket-toolbar { padding: 4px 16px 12px; align-items: center; }
+#minesView .rocket-toolbar-left { gap: 10px; }
+#minesView .rocket-sound-btn, #minesView .rocket-icon-btn { width: 38px; height: 38px; color: #9dbfae; }
+#minesView .rocket-sound-btn svg, #minesView .rocket-icon-btn svg { width: 27px; height: 27px; stroke-width: 1.8; }
+#minesView .rocket-hist-chip { height: 38px; padding: 0 17px; border-radius: 14px; font-size: 17px; font-weight: 800; letter-spacing: -.2px; background: rgba(12,38,27,.72); border: 1px solid rgba(60,210,140,.14); color: #b4d2c1; }
+#minesView .rocket-hist-chip.tier-mid { color: #4ff7a6; background: rgba(25,245,138,.1); border-color: rgba(25,245,138,.34); }
+#minesView .rocket-hist-chip.tier-high { color: #ffc93c; background: rgba(255,201,60,.1); border-color: rgba(255,201,60,.36); }
+#minesView .rocket-hist-chip.sg-loss { color: #ff7a6b; background: rgba(78,18,22,.55); border-color: rgba(255,96,90,.4); }
+
+#minesView .sg-scene {
+    display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; margin: 0 12px;
+    border-radius: 30px; overflow: hidden;
+    border: 1.5px solid rgba(60,210,140,.28);
+    background: radial-gradient(ellipse 100% 42% at 50% 0%, rgba(30,160,100,.14), transparent 72%), linear-gradient(180deg,#071a12 0%,#050f0b 100%);
+    box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 0 28px rgba(25,200,120,.14), 0 18px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
+}
+#minesView .mines-top { width: 100%; box-sizing: border-box; padding: 14px 14px; gap: 12px; border-bottom: 1px solid rgba(60,210,140,.15); }
+#minesView .mines-stat {
+    flex-direction: row; justify-content: center; align-items: center; gap: 8px; height: 50px; padding: 0 8px; border-radius: 18px; white-space: nowrap;
+    background: linear-gradient(180deg, rgba(14,44,31,.78), rgba(9,30,21,.78)); border: 1px solid rgba(60,210,140,.2);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+}
+#minesView .mines-stat span { font-size: clamp(13px, 3.9vw, 16px); font-weight: 800; color: #7fa591; letter-spacing: 0; text-transform: none; }
+#minesView .mines-stat b { font-size: clamp(17px, 5vw, 21px); font-weight: 900; color: #fff; text-shadow: none; display: inline-flex; align-items: center; gap: 5px; }
+#minesView .mines-stat b.gold { color: #ffc93c; text-shadow: none; }
+#minesView .mines-stat b .inline-star { width: 21px; height: 21px; }
+#minesView .mines-meta, #minesView .sg-sub { display: none; }
+
+#minesView .mines-grid {
+    width: 100%; box-sizing: border-box; aspect-ratio: 1 / 1; margin: 0 auto; flex: none;
+    max-width: max(230px, calc(100dvh - var(--game-header-clearance, 64px) - env(safe-area-inset-bottom, 0px) - 390px));
+    padding: 16px; gap: clamp(7px, 2.4vw, 10px);
+    background: none; border: 0; border-radius: 0; box-shadow: none;
+}
+#minesView .mine-face { border-radius: clamp(14px, 4.6vw, 20px); }
+#minesView .mine-face-front {
+    background: radial-gradient(circle at 50% 38%, #0c1c15 0%, #050c09 78%);
+    border: 1px solid rgba(60,200,130,.2);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.55), inset 0 -8px 14px rgba(0,0,0,.45), 0 4px 10px rgba(0,0,0,.45);
+}
+#minesView .mine-tile-img { display: none; }
+#minesView .mine-face-front::before { display: block; content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%20-3%20100%20100%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27t%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%233fd9a0%27%20stop-opacity%3D%27.55%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%230c5a40%27%20stop-opacity%3D%27.35%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27s%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%230f6a4a%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2304251a%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27e%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%239bffd6%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%231fae78%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%27M50%2062%20L88%2042%20L88%2052%20L50%2072%20L12%2052%20L12%2042Z%27%20fill%3D%27url%28%23s%29%27%20stroke%3D%27%232fbf88%27%20stroke-opacity%3D%27.55%27%20stroke-width%3D%271.6%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M12%2042%20L50%2022%20L88%2042%20L50%2062Z%27%20fill%3D%27url%28%23t%29%27%20stroke%3D%27url%28%23e%29%27%20stroke-width%3D%272.6%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M50%2030%20L74%2042%20L50%2054%20L26%2042Z%27%20fill%3D%27none%27%20stroke%3D%27%23b6ffe3%27%20stroke-opacity%3D%27.28%27%20stroke-width%3D%271.4%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M16%2042%20L50%2024.5%27%20stroke%3D%27%23fff%27%20stroke-opacity%3D%27.55%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E") center / 88% no-repeat; }
+#minesView .mine-face-front::after { display: none; }
+#minesView .mines-grid.is-locked .mine-cell:not(.is-safe):not(.is-mine) .mine-face-front { filter: none; }
+#minesView .mines-grid:not(.is-locked) .mine-cell:not(.is-safe):not(.is-mine) .mine-face-front { border-color: rgba(60,210,140,.3); box-shadow: inset 0 0 0 1px rgba(0,0,0,.55), inset 0 -8px 14px rgba(0,0,0,.45), 0 4px 10px rgba(0,0,0,.45); }
+@media (hover: hover) {
+    #minesView .mines-grid:not(.is-locked) .mine-cell:not(.is-safe):not(.is-mine):hover .mine-face-front { filter: brightness(1.18); border-color: rgba(120,255,200,.5); }
+}
+#minesView .mine-face-back.is-safe {
+    background: radial-gradient(circle at 50% 42%, #15291d 0%, #070f0b 82%);
+    border: 2px solid #e8d36b;
+    box-shadow: 0 0 14px rgba(255,214,90,.5), 0 0 4px rgba(255,230,140,.6), inset 0 0 12px rgba(255,214,90,.14);
+}
+#minesView .mine-safe-img { width: 78%; height: 78%; object-fit: contain; border-radius: 0; mix-blend-mode: normal; filter: drop-shadow(0 2px 5px rgba(255,190,40,.5)); }
+#minesView .mine-face-back.is-mine {
+    background: radial-gradient(circle at 50% 45%, #2a1114 0%, #120708 82%);
+    border: 1px solid rgba(255,100,90,.38);
+    box-shadow: inset 0 0 14px rgba(255,60,60,.12), 0 3px 8px rgba(0,0,0,.5);
+}
+#minesView .mine-bomb-img { width: 76%; height: 76%; object-fit: contain; border-radius: 0; mix-blend-mode: normal; }
+#minesView .mine-cell.is-mine.is-dim .mine-face-back { opacity: .85; }
+#minesView .mine-cell.is-mine.is-hit .mine-face-back { border-color: #ff6b5f; box-shadow: 0 0 16px rgba(255,70,70,.5), inset 0 0 14px rgba(255,60,60,.2); }
+
+#minesView .sg-content { padding: 14px 12px calc(100px + env(safe-area-inset-bottom)); gap: 12px; }
+#minesView .mines-stepper { gap: 12px; }
+#minesView .mines-stepper .mines-step-btn {
+    width: clamp(44px, 12.5vw, 50px); height: clamp(44px, 12.5vw, 50px); border-radius: 50%; padding: 0; font-size: 26px; font-weight: 700; color: #d4efe1;
+    background: rgba(10,30,22,.92); border: 1px solid rgba(80,200,140,.28); box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+}
+#minesView .mines-stepper .mines-step-btn:disabled { opacity: .45; }
+#minesView .mines-step-val { height: clamp(44px, 12.5vw, 50px); border-radius: 18px; font-size: clamp(16px, 4.8vw, 19px); font-weight: 800; color: #d9eee3; background: rgba(8,24,17,.92); border: 1px solid rgba(60,210,140,.16); }
+#minesView .sg-settings-btn { min-height: 52px; padding: 0 18px; border-radius: 18px; font-size: clamp(14px, 4.2vw, 17px); font-weight: 800; color: #8fb3a1; background: rgba(8,24,17,.92); border: 1px solid rgba(60,210,140,.16); }
+#minesView .sg-settings-btn .sg-settings-val { color: #fff; font-weight: 900; }
+#minesView .sg-action-btn,
+#minesView .sg-action-btn.is-cashout {
+    height: 62px; min-height: 62px; border-radius: 26px; font-size: clamp(19px, 5.6vw, 24px); font-weight: 900; letter-spacing: -.2px; color: #063a20;
+    background: linear-gradient(180deg, #34ec8b 0%, #12c866 100%);
+    box-shadow: 0 0 26px rgba(30,230,130,.42), 0 8px 20px rgba(0,0,0,.4), inset 0 1.5px 0 rgba(255,255,255,.38);
+}
+#minesView .sg-action-btn .inline-star { width: 23px; height: 23px; }
+#minesView .sg-action-btn.is-cashout { animation: minesCashGlow 1.6s ease-in-out infinite; }
+@keyframes minesCashGlow {
+    0%, 100% { box-shadow: 0 0 22px rgba(30,230,130,.36), 0 8px 20px rgba(0,0,0,.4), inset 0 1.5px 0 rgba(255,255,255,.38); }
+    50% { box-shadow: 0 0 38px rgba(30,240,140,.62), 0 8px 20px rgba(0,0,0,.4), inset 0 1.5px 0 rgba(255,255,255,.38); }
+}
+@media (max-height: 720px) { #minesView .sg-action-btn, #minesView .sg-action-btn.is-cashout { height: 54px; min-height: 54px; } #minesView .sg-settings-btn { min-height: 46px; } }
+@media (max-height: 640px) { #minesView .sg-action-btn, #minesView .sg-action-btn.is-cashout { height: 46px; min-height: 46px; } #minesView .sg-settings-btn { min-height: 40px; } #minesView .mines-top { padding: 8px 12px; } #minesView .mines-stat { height: 38px; } }
 </style>
 </head>
 <body>
@@ -8898,8 +8990,8 @@ html, body { overflow-x: hidden; max-width: 100%; }
 
             <div class="sg-scene">
                 <div class="mines-top">
-                    <div class="mines-stat"><span>Множитель</span><b id="minesMultView">x1.00</b></div>
-                    <div class="mines-stat"><span>Выигрыш</span><b class="gold" id="minesWinView">0</b> <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+                    <div class="mines-stat"><span>Множитель:</span><b id="minesMultView">x1.00</b></div>
+                    <div class="mines-stat"><span>Выигрыш:</span><b class="gold" id="minesWinView">0 <img class="inline-star" src="goldstar.webp" alt="⭐"></b></div>
                 </div>
                 <div class="mines-meta">
                     <span class="mines-pill" id="minesPillMines">💣 3</span>
@@ -17078,6 +17170,8 @@ const SGFx = (() => {
 })();
 
 /* ===== MINES: 3D-ячейки и эффекты ===== */
+const MINES_STAR_SRC = 'data:image/svg+xml;utf8,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fff6b0'/><stop offset='.45' stop-color='#f7cf4a'/><stop offset='1' stop-color='#c78a0c'/></linearGradient></defs><path d='M50 17 L59.2 39.5 L83.4 41.2 L64.8 56.8 L70.7 80.4 L50 67.5 L29.3 80.4 L35.2 56.8 L16.6 41.2 L40.8 39.5Z' fill='url(#g)' stroke='#ffe58a' stroke-width='5' stroke-linejoin='round'/><path d='M50 27 L55.6 41.4 L71 42.5 L59.2 52.4 L63 67.5 L50 59.3 L37 67.5 L40.8 52.4 L29 42.5 L44.4 41.4Z' fill='#fff' fill-opacity='.38'/><path d='M22 17 L23.7 20.8 L27.5 22.5 L23.7 24.2 L22 28 L20.3 24.2 L16.5 22.5 L20.3 20.8Z M80 14 L81.3 17 L84.3 18.3 L81.3 19.6 L80 22.6 L78.7 19.6 L75.7 18.3 L78.7 17Z' fill='#fff6c8'/></svg>");
+const MINES_BOMB_SRC = 'data:image/svg+xml;utf8,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><radialGradient id='b' cx='38%' cy='34%' r='75%'><stop offset='0' stop-color='#6a3a3f'/><stop offset='.45' stop-color='#2a1114'/><stop offset='1' stop-color='#0b0405'/></radialGradient><radialGradient id='h' cx='50%' cy='58%' r='50%'><stop offset='0' stop-color='#ff4a3a' stop-opacity='.38'/><stop offset='1' stop-color='#ff4a3a' stop-opacity='0'/></radialGradient></defs><circle cx='50' cy='58' r='40' fill='url(#h)'/><circle cx='50' cy='59' r='25' fill='url(#b)' stroke='#ff6a5a' stroke-opacity='.45' stroke-width='1.6'/><rect x='42' y='30' width='16' height='9' rx='2.5' fill='#3a3a40' stroke='#6a6a72' stroke-opacity='.6'/><path d='M50 30 Q52 21 61 18' fill='none' stroke='#c9a98f' stroke-width='3' stroke-linecap='round'/><circle cx='62' cy='17' r='3.6' fill='#ffb347'/><path d='M62 10 V13 M69 17 H66 M67 11 L65 13 M57 11 L59 13' stroke='#ffd27a' stroke-width='1.6' stroke-linecap='round'/><ellipse cx='41' cy='49' rx='6.5' ry='3.6' fill='#fff' fill-opacity='.24' transform='rotate(-35 41 49)'/></svg>");
 const MINES_CELL_INNER = '<span class="mine-inner"><span class="mine-face mine-face-front"><img class="mine-tile-img" src="mine_tile.webp" alt="" aria-hidden="true" decoding="async"></span><span class="mine-face mine-face-back"></span></span>';
 function minesPlaySafeFx(cellIdx) {
     const cell = document.querySelector(`#minesGrid .mine-cell[data-cell="${cellIdx}"]`);
@@ -17129,9 +17223,10 @@ function minesPlayWinFx() {
 
 /* ===== LIMBO: removed ===== */
 
-const cfFx = { raf: 0, token: 0, ay: 0, ax: 0, y: 0, scale: 1, startedAt: 0 };
+const cfFx = { raf: 0, token: 0, ay: 0, ax: -8, y: 0, scale: 1, startedAt: 0, searching: false, loop: null, last: 'heads', streak: 1 };
 function cfCancelToss() {
     cfFx.token++;
+    cfFx.searching = false;
     cancelAnimationFrame(cfFx.raf);
     cfFx.raf = 0;
 }
@@ -17149,129 +17244,156 @@ function cfApplyRest(side, clearResult = true) {
     }
     if (shadow) { shadow.style.transform = ''; shadow.style.opacity = ''; }
 }
+/* ---- бросок монеты: серия переворотов, каждый заканчивается своей стороной ---- */
+const cfMod = (a, m) => ((a % m) + m) % m;
+const cfFaceAng = side => side === 'tails' ? 180 : 0;
+const cfEase = {
+    io: p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2,
+    out: p => 1 - Math.pow(1 - p, 3),
+    out5: p => 1 - Math.pow(1 - p, 5),
+    in2: p => p * p,
+    back: p => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); }
+};
+function cfPaint() {
+    const coin = document.getElementById('cfCoin');
+    if (!coin) return;
+    const { y, ax, ay, scale: sc } = cfFx;
+    coin.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) rotateX(${ax.toFixed(2)}deg) rotateY(${ay.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+    const shadow = document.getElementById('cfShadow');
+    if (shadow) {
+        const h = Math.max(0, Math.min(1, (y + 48) / 48));
+        const c = Math.max(0, Math.min(1, (sc - 1) / 0.42));
+        const s = 0.35 + 0.55 * h * (1 - 0.5 * c);
+        shadow.style.transform = `scaleX(${s.toFixed(3)}) scaleY(${(0.6 + 0.4 * s).toFixed(3)})`;
+        shadow.style.opacity = (0.18 + 0.62 * h * (1 - 0.5 * c)).toFixed(2);
+    }
+}
+function cfTween(token, ms, step) {
+    return new Promise(resolve => {
+        const t0 = performance.now();
+        const f = (now) => {
+            if (token !== cfFx.token) { resolve(false); return; }
+            const p = Math.min(1, (now - t0) / ms);
+            step(p);
+            if (p < 1) cfFx.raf = requestAnimationFrame(f); else resolve(true);
+        };
+        cfFx.raf = requestAnimationFrame(f);
+    });
+}
+/* один переворот: монета делает >= 1 полного оборота и останавливается нужной стороной */
+function cfFlipTo(token, side, ms, hover, extraTurns = 0) {
+    const a0 = cfFx.ay, y0 = cfFx.y, s0 = cfFx.scale, x0 = cfFx.ax;
+    const delta = cfMod(cfFaceAng(side) - a0, 360) + 360 * (1 + extraTurns);
+    return cfTween(token, ms, p => {
+        const e = cfEase.io(p);
+        cfFx.ay = a0 + delta * e;
+        cfFx.y = y0 + (hover.y - y0) * cfEase.out(p) - 12 * Math.sin(Math.PI * p);
+        cfFx.scale = s0 + (hover.s - s0) * cfEase.out(p);
+        cfFx.ax = x0 + (-6 - x0) * e + 8 * Math.sin(Math.PI * p);
+        cfPaint();
+    });
+}
 function cfStartToss() {
     const coin = document.getElementById('cfCoin');
-    const shadow = document.getElementById('cfShadow');
     if (!coin) return;
     cfCancelToss();
     coin.classList.add('is-tossing');
-    const cfStageEl = document.getElementById('cfStage');
-    if (cfStageEl) { cfStageEl.classList.remove('is-land'); cfStageEl.classList.add('is-air'); }
+    const stg = document.getElementById('cfStage');
+    if (stg) { stg.classList.remove('is-land'); stg.classList.add('is-air'); }
     const token = cfFx.token;
-    const start = performance.now();
-    cfFx.startedAt = start;
-    cfFx.ay = 0; cfFx.ax = 0; cfFx.y = 0; cfFx.scale = 1;
-    const PHASE_UP = 450;      // 0.0–0.45 с: быстрый подлёт + ~2 оборота
-    const PHASE_CLOSE = 1050;  // 0.45–1.05 с: замедление вращения + крупный план
-    const tick = (now) => {
-        if (token !== cfFx.token) return;
-        const el = now - start;
-        let ay, ax, y, sc;
-        if (el < PHASE_UP) {
-            const p = el / PHASE_UP;
-            const e = 1 - Math.pow(1 - p, 3);
-            ay = 720 * e;                 // энергичные обороты, затухают к концу фазы
-            ax = 12 * Math.sin(p * Math.PI / 2);
-            y = -48 * e;                  // подлёт вверх
-            sc = 1 + 0.06 * e;
-        } else if (el < PHASE_CLOSE) {
-            const p = (el - PHASE_UP) / (PHASE_CLOSE - PHASE_UP);
-            const e = 1 - Math.pow(1 - p, 3);
-            ay = 720;                     // вращение почти stopped — лицо к зрителю
-            ax = 12 * Math.cos(p * Math.PI / 2) * (1 - p);
-            y = -48 + 36 * e;             // -48 → -12 (центр, без обрезки)
-            sc = 1.06 + 0.34 * e;         // 1.06 → 1.40 (крупный план)
-        } else {
-            const h = (el - PHASE_CLOSE) / 900;
-            ay = 720 + 10 * Math.sin(h * 2);   // парение на крупном плане
-            ax = 6 * Math.sin(h * 1.5);
-            y = -12 + 1.5 * Math.sin(h * 1.7);
-            sc = 1.40 + 0.015 * Math.sin(h * 2.1);
+    cfFx.startedAt = performance.now();
+    cfFx.ay = coin.classList.contains('show-tails') ? 180 : 0;
+    cfFx.ax = -8; cfFx.y = 0; cfFx.scale = 1;
+    cfFx.last = cfFx.ay === 180 ? 'tails' : 'heads';
+    cfFx.streak = 1;
+    cfFx.searching = true;
+    cfPaint();
+    const hover = { y: -30, s: 1.12 };
+    cfFx.loop = (async () => {
+        while (token === cfFx.token && cfFx.searching) {
+            let side = Math.random() < 0.5 ? 'heads' : 'tails';
+            if (side === cfFx.last && cfFx.streak >= 2) side = side === 'heads' ? 'tails' : 'heads';
+            cfFx.streak = side === cfFx.last ? cfFx.streak + 1 : 1;
+            cfFx.last = side;
+            if (!(await cfFlipTo(token, side, 430, hover))) return;
+            try { if (typeof haptic === 'function') haptic('light'); } catch (e) {}
+            if (!(await cfTween(token, 170, p => { cfFx.y = hover.y - 3 * Math.sin(Math.PI * p); cfPaint(); }))) return;
         }
-        cfFx.ay = ay; cfFx.ax = ax; cfFx.y = y; cfFx.scale = sc;
-        coin.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) rotateX(${ax.toFixed(2)}deg) rotateY(${ay.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-        if (shadow) {
-            const h = Math.max(0, Math.min(1, (y + 48) / 48));
-            const c = Math.max(0, Math.min(1, (sc - 1) / 0.42));
-            const s = 0.35 + 0.55 * h * (1 - 0.5 * c);
-            shadow.style.transform = `scaleX(${s.toFixed(3)}) scaleY(${(0.6 + 0.4 * s).toFixed(3)})`;
-            shadow.style.opacity = (0.18 + 0.62 * h * (1 - 0.5 * c)).toFixed(2);
-        }
-        cfFx.raf = requestAnimationFrame(tick);
-    };
-    cfFx.raf = requestAnimationFrame(tick);
+    })();
 }
 function cfLandCoin(result, won) {
-    return new Promise(resolve => {
+    return (async () => {
         const coin = document.getElementById('cfCoin');
         const shadow = document.getElementById('cfShadow');
-        if (!coin) { resolve(); return; }
-        cfFx.token++;
-        cancelAnimationFrame(cfFx.raf);
-        cfFx.raf = 0;
+        if (!coin) return;
+        cfFx.searching = false;
+        try { await cfFx.loop; } catch (e) {}
         const token = cfFx.token;
-        const start = performance.now();
-        const TOTAL = 3000;   // 3 сек единая кривая
-        const TAIL = 1000;    // последняя секунда — доводка к результату
-        const AIR = TOTAL - TAIL;
-        const startAy = cfFx.ay || 0;
-        const startAx = cfFx.ax || 0;
-        const startY = cfFx.y || 0;
-        const startSc = cfFx.scale || 1;
-        const targetMod = result === 'tails' ? 180 : 0;
-        const flips = 3.5;    // 3–4 плавных переворота в воздухе
-        const turnTarget = startAy + flips * 360;
-        const endAy = Math.ceil((turnTarget - targetMod) / 360) * 360 + targetMod;
-        const easeOut = p => 1 - Math.pow(1 - p, 3);
-        const easeOutQuart = p => 1 - Math.pow(1 - p, 4);
-        const tf = (y, rx, ry, sc) => `translate3d(0, ${y.toFixed(2)}px, 0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-        const applyShadow = (y, sc) => {
-            if (!shadow) return;
-            const h = Math.max(0, Math.min(1, (y + 48) / 48));
-            const c = Math.max(0, Math.min(1, (sc - 1) / 0.42));
-            const s = 0.35 + 0.55 * h * (1 - 0.5 * c);
-            shadow.style.transform = `scaleX(${s.toFixed(3)}) scaleY(${(0.6 + 0.4 * s).toFixed(3)})`;
-            shadow.style.opacity = (0.18 + 0.62 * h * (1 - 0.5 * c)).toFixed(2);
-        };
-        coin.classList.add('is-tossing');
+        const statusEl = document.getElementById('cfStatus');
+        const opp = result === 'tails' ? 'heads' : 'tails';
         const applyFinal = () => {
-            coin.style.transform = `rotateX(-8deg) rotateY(${targetMod}deg) scale(1)`;
+            coin.classList.add('is-tossing');
+            coin.style.transform = `rotateX(-8deg) rotateY(${cfFaceAng(result)}deg) scale(1)`;
+            void coin.offsetWidth;
             coin.classList.toggle('show-tails', result === 'tails');
-            coin.classList.remove('is-tossing');
-            coin.classList.remove('is-win', 'is-lose');
+            coin.classList.remove('is-tossing', 'is-win', 'is-lose');
             coin.classList.add(won ? 'is-win' : 'is-lose');
             const stg = document.getElementById('cfStage');
             if (stg) { stg.classList.remove('is-air'); stg.classList.add('is-land'); setTimeout(() => stg.classList.remove('is-land'), 800); }
             if (shadow) { shadow.style.transform = ''; shadow.style.opacity = ''; }
-            cfFx.ay = targetMod; cfFx.ax = -8; cfFx.y = 0; cfFx.scale = 1;
+            cfFx.ay = cfFaceAng(result); cfFx.ax = -8; cfFx.y = 0; cfFx.scale = 1;
         };
-        const tick = (now) => {
-            if (token !== cfFx.token) return;
-            const el = now - start;
-            if (el >= TOTAL) { applyFinal(); resolve(); return; }
-            let ay, ax, y, sc;
-            if (el < AIR) {
-                const p2 = el / AIR;
-                const e = easeOut(p2);
-                ay = startAy + (turnTarget - startAy) * e;   // отлёт + 3–4 переворота
-                sc = startSc + (1.06 - startSc) * e;         // 1.40 → 1.06
-                y = startY + (-34 - startY) * e;             // к -34px
-                ax = startAx + (-6 - startAx) * e;
-            } else {
-                const p2 = (el - AIR) / TAIL;
-                const e = easeOutQuart(p2);
-                ay = turnTarget + (endAy - turnTarget) * e;  // последний оборот к нужной стороне
-                sc = 1.06 + (1 - 1.06) * e;                  // на пьедестал
-                y = -34 + (0 - (-34)) * e;                   // y -> 0
-                ax = -6 + (-8 - (-6)) * e;                   // rotateX -> -8deg
-            }
-            cfFx.ay = ay; cfFx.ax = ax; cfFx.y = y; cfFx.scale = sc;
-            coin.style.transform = tf(y, ax, ay, sc);
-            applyShadow(y, sc);
-            cfFx.raf = requestAnimationFrame(tick);
-        };
-        cfFx.raf = requestAnimationFrame(tick);
-    });
+        coin.classList.add('is-tossing');
+        const tick = () => { try { if (typeof haptic === 'function') haptic('light'); } catch (e) {} };
+
+        /* 1) предпоследний переворот — «ложная» сторона (противоположная итогу) */
+        const bait = { y: -38, s: 1.26 };
+        if (!(await cfFlipTo(token, opp, 760, bait, 1))) { applyFinal(); return; }
+        tick();
+        if (statusEl) statusEl.textContent = `${cfSideName(opp)}?..`;
+        const aB = cfFx.ay;
+        if (!(await cfTween(token, 430, p => {
+            cfFx.ay = aB + 4 * Math.sin(p * 9) * (1 - p);
+            cfFx.ax = -6 + 3 * Math.sin(p * 7);
+            cfFx.scale = bait.s + 0.03 * Math.sin(Math.PI * p);
+            cfPaint();
+        }))) { applyFinal(); return; }
+        cfFx.ay = aB;
+
+        /* 2) финальный переворот: рывок вверх, зависание на ребре, падение на итоговую сторону */
+        const A0 = cfFx.ay, E = A0 + 360 + 90, END = A0 + 540;
+        if (!(await cfTween(token, 900, p => {
+            const e = cfEase.out5(p);
+            cfFx.ay = A0 + (E - A0) * e;
+            cfFx.y = -38 + 12 * e;
+            cfFx.scale = 1.26 + 0.16 * e;
+            cfFx.ax = -6 + 4 * e;
+            cfPaint();
+        }))) { applyFinal(); return; }
+        tick();
+        if (statusEl) statusEl.textContent = 'Монета встала на ребро…';
+        if (!(await cfTween(token, 560, p => {
+            cfFx.ay = E + 7 * Math.sin(p * 18) * (1 - p * 0.6);
+            cfFx.ax = -2 + 4 * Math.sin(p * 11);
+            cfFx.y = -26 + 2 * Math.sin(p * 9);
+            cfFx.scale = 1.42 + 0.02 * Math.sin(p * 12);
+            cfPaint();
+        }))) { applyFinal(); return; }
+        if (!(await cfTween(token, 520, p => {
+            cfFx.ay = E + (END - E) * cfEase.back(p);
+            cfFx.y = -26 * (1 - cfEase.in2(p));
+            cfFx.scale = 1.42 - 0.40 * cfEase.out(p);
+            cfFx.ax = -2 + (-8 + 2) * cfEase.out(p);
+            cfPaint();
+        }))) { applyFinal(); return; }
+        cfFx.ay = END; cfFx.y = 0; cfFx.scale = 1.02; cfFx.ax = -8;
+        if (!(await cfTween(token, 300, p => {
+            cfFx.y = -7 * Math.sin(Math.PI * p) * (1 - p);
+            cfFx.scale = 1.02 - 0.02 * p;
+            cfPaint();
+        }))) { applyFinal(); return; }
+        applyFinal();
+    })();
 }
 
 function sgStar() { return '<img class="inline-star" src="goldstar.webp" alt="⭐">'; }
@@ -17389,7 +17511,7 @@ function minesSyncUI() {
                 back.className = 'mine-face mine-face-back is-safe';
                 /* уже отрисованный алмаз не пересоздаём — иначе minesGemPop перезапускается на каждом ходе */
                 if (!wasSafe || !back.querySelector('.mine-safe-img')) {
-                    back.innerHTML = '<img class="mine-safe-img" src="mine_gem.webp" alt="" aria-hidden="true" decoding="async">';
+                    back.innerHTML = '<img class="mine-safe-img" src="' + MINES_STAR_SRC + '" alt="" aria-hidden="true" decoding="async">';
                 }
                 return;
             }
@@ -17399,7 +17521,7 @@ function minesSyncUI() {
                 cell.classList.add('is-mine');
                 if (isOpened) cell.classList.add('is-hit'); else { cell.classList.add('is-dim'); cell.style.setProperty('--i', dimN++); }
                 back.classList.add('is-mine');
-                back.innerHTML = '<img class="mine-bomb-img" src="mine_bomb.webp" alt="" aria-hidden="true" decoding="async">';
+                back.innerHTML = '<img class="mine-bomb-img" src="' + MINES_BOMB_SRC + '" alt="" aria-hidden="true" decoding="async">';
             }
         });
     }
@@ -17452,7 +17574,7 @@ function minesSyncUI() {
             if (st.opened.length >= 1) {
                 const win = Number(st.bet || 0) * Number(st.mult || 1);
                 btn.classList.add('is-cashout');
-                btn.innerHTML = `Забрать +${sgFmtNum(win)} ${sgStar()}`;
+                btn.innerHTML = `Забрать · ${sgFmtNum(win)} ${sgStar()}`;
                 btn.disabled = !!st.busy;
             } else {
                 btn.textContent = 'Откройте первую ячейку';
