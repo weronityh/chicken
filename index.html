@@ -9602,14 +9602,6 @@ div.adm-user-row:active { transform: none; }
                             <button class="adm-btn ghost" id="admSaveHappyHourBtn" type="button" style="align-self:flex-end; height:44px;">Сохранить</button>
                         </div>
 
-                        <div class="adm-toggle-row">
-                            <div class="adm-toggle-copy">
-                                <div class="adm-toggle-title">🛡 Страховка 1-й ставки дня</div>
-                                <div class="adm-toggle-sub">Возврат 50% при ставке до 50 ⭐</div>
-                            </div>
-                            <input id="admFirstBetInsurance" class="adm-switch-input" type="checkbox" aria-label="Страховка 1-й ставки">
-                        </div>
-
                         <button class="adm-btn gold" id="admSavePromoConfigBtn" type="button">Сохранить акции</button>
                     </div>
 
@@ -11112,19 +11104,6 @@ function handleLiveWinsPayload(data) {
     processLiveQueue();
 }
 
-function handlePlinkoInsurance(res) {
-    if (!res || !res.insurance) return;
-    const ins = res.insurance;
-    if (ins.newBalance !== undefined) {
-        applyServerBalance(ins.newBalance, true);
-    }
-    if (ins.requiredWager !== undefined) {
-        userWagered = Number(ins.requiredWager);
-        updateWithdrawWagerBox();
-    }
-    showAppToast(`Страховка первой ставки: +${formatStars(ins.refund || 0)} ⭐`);
-    hapticNotify('success');
-}
 async function fetchLiveWins() {
     if (!tg?.initData) return;
     try {
@@ -11758,7 +11737,6 @@ async function makeStep() {
             smoothScrollX(currentStep > 0 ? laneCenterX(currentStep) - roadViewport.clientWidth * 0.38 : 0, 400);
             return;
         }
-        handlePlinkoInsurance(data);
         if (data.lost) {
             gameActive = false; setControlsDisabled(false);
             currentStep = 0;
@@ -12178,12 +12156,10 @@ async function loadAdminPromoConfig() {
         const res = await api('/api/admin/promo-config');
         if (res.ok) {
             const hh = document.getElementById('admHappyHourPct');
-            const fi = document.getElementById('admFirstBetInsurance');
             const hhToggle = document.getElementById('admHappyHourToggle');
             const hhVal = Number(res.happyHourPct || 0);
             if (hh) hh.value = hhVal;
             if (hhToggle) hhToggle.checked = hhVal > 0;
-            if (fi) fi.checked = Boolean(res.firstBetInsurance);
             syncBroadcastTemplate(false);
         }
     } catch (e) {}
@@ -12256,11 +12232,9 @@ async function toggleAdminPromo(p) {
 
 async function saveAdminPromoConfig() {
     const hh = document.getElementById('admHappyHourPct');
-    const fi = document.getElementById('admFirstBetInsurance');
     const hhPct = hh ? Number(hh.value) || 0 : 0;
-    const firstBetInsurance = fi ? fi.checked : false;
     try {
-        const res = await api('/api/admin/promo-config', { happyHourPct: hhPct, firstBetInsurance });
+        const res = await api('/api/admin/promo-config', { happyHourPct: hhPct });
         if (res.ok) {
             happyHourPct = Number(res.happyHourPct ?? hhPct) || 0;
             document.querySelectorAll('.hh-pct-num').forEach(el => el.textContent = String(happyHourPct));
@@ -14520,14 +14494,12 @@ async function cashoutRocket(auto = false) {
             if (data.bonusTargetBalance !== undefined) bonusTargetBalance = Number(data.bonusTargetBalance) || 0;
             updateWithdrawWagerBox();
             handleLiveWinsPayload(data);
-            handlePlinkoInsurance(data);
             rocketStatusText(`Вы забрали +${formatStars(win)} ⭐`);
             renderRocketParticipants();
             syncRocketBetUI();
             rocketOptimistic = null;
         } else if (data && data.ok && data.crashed) {
             // Ракета взорвалась на сервере раньше клика — откат и состояние «КРАШ».
-            handlePlinkoInsurance(data);
             rollbackRocketOptimistic(true, Number(data.crashPoint ?? data.serverMult ?? data.mult) || optimistic.currentMult);
         } else {
             const err = String((data && data.error) || '');
@@ -15378,7 +15350,6 @@ async function dropPlinkoBall() {
             }
             handleLiveWinsPayload(res);
             startPlinkoAnimation(slot, win, bet);
-            handlePlinkoInsurance(res);
 
             if (plinkoMode === 'auto' && plinkoAutoRunning) schedulePlinkoAuto();
         } else {
@@ -16812,9 +16783,6 @@ function sgApplyUserData(data, animate = true) {
     try { updateWithdrawWagerBox(); } catch (e) {}
     try { handleLiveWinsPayload(data); } catch (e) {}
 }
-function sgApplyInsurance(data) {
-    try { handlePlinkoInsurance(data); } catch (e) {}
-}
 function sgRenderHistory(game) {
     const el = document.getElementById(game + 'HistoryStrip');
     if (!el) return;
@@ -17007,7 +16975,6 @@ async function minesStep(cell) {
             st.revealed = true; st.active = false; st.mult = 0; st.lastWin = 0; st.gameId = null;
             lostCell = cell;
             sgApplyUserData(data, false);
-            sgApplyInsurance(data);
             sfxLoss();
             hapticNotify('error');
             sgPushHistory('mines', { label: '💥', cls: 'sg-loss', mult: 0 });
@@ -17128,7 +17095,6 @@ async function cfPlay() {
         const won = !!data.won || Number(data.win) > 0;
         const result = data.result === 'tails' ? 'tails' : 'heads';
         sgApplyUserData(data, true);
-        sgApplyInsurance(data);
         // Немного держим монету в воздухе, затем приземляем точно на выпавшую сторону.
         const airLeft = 640 - (performance.now() - cfFx.startedAt);
         if (airLeft > 0) await new Promise(r => setTimeout(r, airLeft));
@@ -18286,7 +18252,6 @@ async function upgPlay() {
     if (res.totalWagered !== undefined) { userWagered = Number(res.totalWagered); updateWithdrawWagerBox(); }
     if (res.dailyWagered !== undefined) { dailyWagered = Number(res.dailyWagered); updateDailyQuestUI(); }
     handleLiveWinsPayload(res);
-    handlePlinkoInsurance(res);
     const won = res.ok && res.newItem;
     upgAddedStars = 0;
     upgBonusStars = 0;
