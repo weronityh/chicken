@@ -3739,6 +3739,12 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .lobby-game-rocket {
             background: #101715;
         }
+        .lobby-game-upgrade {
+            background: linear-gradient(135deg, #0b2a1e 0%, #051810 100%);
+            border: 1px solid rgba(16, 242, 150, 0.35);
+            box-shadow: 0 0 22px rgba(16, 242, 150, 0.18), inset 0 0 24px rgba(16, 242, 150, 0.06);
+        }
+        .lobby-game-upgrade .lobby-game-badge { background: linear-gradient(135deg, #10F296, #00C97A); border-color: rgba(16, 242, 150, 0.6); color: #031A10; }
         .lobby-game-badge {
             position: absolute; top: 12px; left: 12px; z-index: 3;
             height: 22px; padding: 0 10px; border-radius: 99px;
@@ -7909,6 +7915,22 @@ div.adm-user-row:active { transform: none; }
     .upg-slot .slot-name { -webkit-line-clamp: 2; }
     .upg-pick-name { -webkit-line-clamp: 2; }
 }
+
+.upg-scroll {
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 8px 12px 120px; min-width: 0; overflow-y: auto;
+}
+.upg-quick-chip {
+    flex: none; height: 28px; padding: 0 10px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, 0.09);
+    background: #0A100D; color: #9AB3A7; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    transition: transform 0.1s ease, border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+.upg-quick-chip:active { transform: scale(0.96); }
+.upg-quick-chip.active {
+    border-color: rgba(16, 242, 150, 0.65); color: #031A10;
+    background: linear-gradient(180deg, #10F296 0%, #00C97A 100%);
+    box-shadow: 0 4px 12px rgba(16, 242, 150, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
 </style>
 </head>
 <body>
@@ -8103,6 +8125,16 @@ div.adm-user-row:active { transform: none; }
                     <span class="lobby-game-badge hit">🚀 LIVE</span>
                     <span class="lobby-game-art">
                         <span class="lobby-game-art-inner"><img src="Raketkaglavnayaokey.webp" alt="Rocket" fetchpriority="high"></span>
+                    </span>
+                </button>
+                <button class="lobby-game-card lobby-game-upgrade" id="lobbyGameUpgrade" type="button">
+                    <span class="lobby-game-badge new">NEW</span>
+                    <span class="lobby-game-art">
+                        <span class="lobby-game-art-inner"><img src="gift_pepe.webp" alt="Апгрейд" fetchpriority="high"></span>
+                    </span>
+                    <span class="lobby-game-copy">
+                        <span class="lobby-game-name">АПГРЕЙД</span>
+                        <span class="lobby-game-sub">Улучши подарок</span>
                     </span>
                 </button>
                 <button class="lobby-game-card lobby-game-cases" id="lobbyGameCases" type="button">
@@ -8722,7 +8754,6 @@ div.adm-user-row:active { transform: none; }
                 <div class="cases-toolbar">
                     <div class="cases-tabs" role="tablist">
                         <button class="cases-tab active" type="button" role="tab" data-tab="cases" aria-selected="true">Все кейсы</button>
-                        <button class="cases-tab" type="button" role="tab" data-tab="upgrade" aria-selected="false">⚡ Апгрейд</button>
                         <button class="cases-tab" type="button" role="tab" data-tab="inventory" aria-selected="false">Инвентарь <span class="cases-inv-count">(0)</span></button>
                     </div>
                 </div>
@@ -8739,74 +8770,6 @@ div.adm-user-row:active { transform: none; }
                         <div class="cases-inv-hint" id="casesInvHint"></div>
                     </div>
                     <div class="cases-inv-grid" id="casesInvGrid"></div>
-                </div>
-
-                <!-- Экран «Апгрейд подарков» -->
-                <div id="casesUpgradePanel" class="upg-panel" style="display:none;">
-                    <div class="upg-stage">
-                        <div class="upg-slot" id="upgSourceSlot">
-                            <div class="slot-img" id="upgSourceImg" aria-hidden="true" style="background-image:none;"></div>
-                            <div class="slot-empty">Ваш подарок</div>
-                            <div class="slot-name" id="upgSourceName"></div>
-                            <div class="slot-val" id="upgSourceVal"></div>
-                        </div>
-                        <div class="upg-wheel-box" id="upgWheelBox" aria-hidden="true">
-                            <div class="upg-wheel-arc" id="upgWheelArcWrap">
-                                <svg id="upgWheelArc" width="128" height="128" viewBox="0 0 128 128">
-                                    <circle cx="64" cy="64" r="50" class="arc-bg" />
-                                    <path id="upgWheelArcFill" class="arc-fill" />
-                                </svg>
-                            </div>
-                            <div id="upgPointerWrap"><div class="upg-pointer" aria-hidden="true"></div></div>
-                            <div class="upg-wheel-info">
-                                <div id="upgChanceView">0%</div>
-                                <div id="upgMultView">x0.00</div>
-                            </div>
-                        </div>
-                        <div class="upg-slot" id="upgTargetSlot">
-                            <div class="slot-img" id="upgTargetImg" aria-hidden="true" style="background-image:none;"></div>
-                            <div class="slot-empty">Цель</div>
-                            <div class="slot-name" id="upgTargetName"></div>
-                            <div class="slot-val" id="upgTargetVal"></div>
-                        </div>
-                    </div>
-
-                    <div class="upg-boost-card">
-                        <div class="upg-boost-head">
-                            <div class="upg-boost-title">Докинуть звёздами</div>
-                            <div class="upg-boost-added" id="upgAddedLabel">+0 ⭐</div>
-                        </div>
-                        <input type="range" id="upgAddedRange" min="0" max="500" step="1" value="0">
-                        <div class="upg-added-chips" id="upgAddedChips">
-                            <button type="button" class="upg-added-chip active" data-upg-add="0">+0</button>
-                            <button type="button" class="upg-added-chip" data-upg-add="10">+10 ⭐</button>
-                            <button type="button" class="upg-added-chip" data-upg-add="25">+25 ⭐</button>
-                            <button type="button" class="upg-added-chip" data-upg-add="50">+50 ⭐</button>
-                            <button type="button" class="upg-added-chip max" data-upg-add="max">Макс</button>
-                        </div>
-                    </div>
-
-                    <div class="upg-play-wrap">
-                        <button class="cases-open-btn" id="upgPlayBtn" type="button">Улучшить</button>
-                    </div>
-
-                    <div class="upg-section">
-                        <div class="upg-section-head">Ваш инвентарь</div>
-                        <div class="upg-grid" id="upgMyGiftsGrid"></div>
-                    </div>
-
-                    <div class="upg-section">
-                        <div class="upg-section-head">
-                            <span>На что улучшить</span>
-                            <div class="upg-filters" id="upgTargetFilters">
-                                <button type="button" class="upg-filter active" data-upg-f="all">Все</button>
-                                <button type="button" class="upg-filter" data-upg-f="low">1.2–2x</button>
-                                <button type="button" class="upg-filter" data-upg-f="mid">2–5x</button>
-                                <button type="button" class="upg-filter" data-upg-f="high">5x+</button>
-                            </div>
-                        </div>
-                        <div class="upg-grid" id="upgTargetsGrid"></div>
-                    </div>
                 </div>
 
                 <!-- Экран открытого кейса -->
@@ -8875,6 +8838,89 @@ div.adm-user-row:active { transform: none; }
             </div>
         </section>
 
+        <!-- ==================== АПГРЕЙД ПОДАРКОВ (отдельный экран) ==================== -->
+        <section id="upgradeView" class="game-view sg-view" style="display:none;" aria-label="Апгрейд подарков">
+            <div class="upg-scroll">
+                <div class="upg-stage">
+                    <div class="upg-slot" id="upgSourceSlot">
+                        <div class="slot-img" id="upgSourceImg" aria-hidden="true" style="background-image:none;"></div>
+                        <div class="slot-empty">Ваш подарок</div>
+                        <div class="slot-name" id="upgSourceName"></div>
+                        <div class="slot-val" id="upgSourceVal"></div>
+                    </div>
+                    <div class="upg-wheel-box" id="upgWheelBox" aria-hidden="true">
+                        <div class="upg-wheel-arc" id="upgWheelArcWrap">
+                            <svg id="upgWheelArc" width="128" height="128" viewBox="0 0 128 128">
+                                <circle cx="64" cy="64" r="50" class="arc-bg" />
+                                <path id="upgWheelArcFill" class="arc-fill" />
+                            </svg>
+                        </div>
+                        <div id="upgPointerWrap"><div class="upg-pointer" aria-hidden="true"></div></div>
+                        <div class="upg-wheel-info">
+                            <div id="upgChanceView">0%</div>
+                            <div id="upgMultView">x0.00</div>
+                        </div>
+                    </div>
+                    <div class="upg-slot" id="upgTargetSlot">
+                        <div class="slot-img" id="upgTargetImg" aria-hidden="true" style="background-image:none;"></div>
+                        <div class="slot-empty">Цель</div>
+                        <div class="slot-name" id="upgTargetName"></div>
+                        <div class="slot-val" id="upgTargetVal"></div>
+                    </div>
+                </div>
+
+                <div class="upg-boost-card">
+                    <div class="upg-boost-head">
+                        <div class="upg-boost-title">Докинуть звёздами</div>
+                        <div class="upg-boost-added" id="upgAddedLabel">+0 ⭐</div>
+                    </div>
+                    <input type="range" id="upgAddedRange" min="0" max="500" step="1" value="0">
+                    <div class="upg-added-chips" id="upgAddedChips">
+                        <button type="button" class="upg-added-chip active" data-upg-add="0">+0</button>
+                        <button type="button" class="upg-added-chip" data-upg-add="10">+10 ⭐</button>
+                        <button type="button" class="upg-added-chip" data-upg-add="25">+25 ⭐</button>
+                        <button type="button" class="upg-added-chip" data-upg-add="50">+50 ⭐</button>
+                        <button type="button" class="upg-added-chip max" data-upg-add="max">Макс</button>
+                    </div>
+                </div>
+
+                <div class="upg-play-wrap">
+                    <button class="cases-open-btn" id="upgPlayBtn" type="button">Улучшить</button>
+                </div>
+
+                <div class="upg-section">
+                    <div class="upg-section-head">
+                        <span>Быстрый подбор</span>
+                    </div>
+                    <div class="upg-filters" id="upgQuickFilters">
+                        <button type="button" class="upg-quick-chip" data-upg-q="x2">x2</button>
+                        <button type="button" class="upg-quick-chip" data-upg-q="x5">x5</button>
+                        <button type="button" class="upg-quick-chip" data-upg-q="x10">x10</button>
+                        <button type="button" class="upg-quick-chip" data-upg-q="p30">30%</button>
+                        <button type="button" class="upg-quick-chip" data-upg-q="p50">50%</button>
+                        <button type="button" class="upg-quick-chip" data-upg-q="p75">75%</button>
+                    </div>
+                </div>
+
+                <div class="upg-section">
+                    <div class="upg-section-head">Ваш инвентарь</div>
+                    <div class="upg-grid" id="upgMyGiftsGrid"></div>
+                </div>
+
+                <div class="upg-section">
+                    <div class="upg-section-head">
+                        <span>На что улучшить</span>
+                        <div class="upg-filters" id="upgTargetFilters">
+                            <button type="button" class="upg-filter active" data-upg-f="all">Все</button>
+                            <button type="button" class="upg-filter" data-upg-f="low">1.2–2x</button>
+                            <button type="button" class="upg-filter" data-upg-f="mid">2–5x</button>
+                            <button type="button" class="upg-filter" data-upg-f="high">5x+</button>
+                        </div>
+                    </div>
+                    <div class="upg-grid" id="upgTargetsGrid"></div>
+                </div>
+            </div>
+        </section>
 
         <section id="plinkoView" class="plinko-view" style="display:none;" aria-label="Plinko">
             <div class="plinko-toolbar">
@@ -12991,7 +13037,7 @@ function goLobby() {
 }
 
 function showView(view, opts) {
-    if (view !== 'lobby' && view !== 'chicken' && view !== 'rocket' && view !== 'sport' && view !== 'plinko' && view !== 'mines' && view !== 'cashboost' && view !== 'coinflip' && view !== 'cases') return;
+    if (view !== 'lobby' && view !== 'chicken' && view !== 'rocket' && view !== 'sport' && view !== 'plinko' && view !== 'mines' && view !== 'cashboost' && view !== 'coinflip' && view !== 'cases' && view !== 'upgrade') return;
     if (view === 'lobby' && (isBusy || rocketStarting || rocketCashing || gameActive || plinkoAnimating || minesGameActive)) {
         showAppToast('Сначала завершите активный раунд');
         hapticNotify('warning');
@@ -13040,6 +13086,8 @@ function showView(view, opts) {
     });
     const casesViewEl = document.getElementById('casesView');
     if (casesViewEl) casesViewEl.style.display = view === 'cases' ? 'flex' : 'none';
+    const upgradeViewEl = document.getElementById('upgradeView');
+    if (upgradeViewEl) upgradeViewEl.style.display = view === 'upgrade' ? 'flex' : 'none';
 
     const gameNav = document.getElementById('navGameBtn');
     if (gameNav) gameNav.classList.toggle('active', view === 'lobby');
@@ -13094,7 +13142,9 @@ function showView(view, opts) {
         sgOnEnterView(view);
     } else if (view === 'cases') {
         casesInit();
-        if (casesTab === 'upgrade' && !upgSpinning) upgSyncUI();
+    } else if (view === 'upgrade') {
+        upgWire();
+        if (!upgSpinning) upgSyncUI();
     }
 
     syncNavChrome();
@@ -16233,6 +16283,7 @@ document.getElementById('lobbyHeroBtn')?.addEventListener('click', (e) => {
 
 document.getElementById('lobbyGameChicken')?.addEventListener('click', () => showView('chicken'));
 document.getElementById('lobbyGameRocket')?.addEventListener('click', () => showView('rocket'));
+document.getElementById('lobbyGameUpgrade')?.addEventListener('click', () => showView('upgrade'));
 document.getElementById('lobbyGameSport')?.addEventListener('click', () => { showAppToast('⏳ Режим «Ставки на спорт» временно недоступен'); });
 document.getElementById('lobbyGamePlinko')?.addEventListener('click', () => showView('plinko'));
 document.getElementById('lobbyGameMines')?.addEventListener('click', () => showView('mines'));
@@ -18046,7 +18097,7 @@ function casesWireOnce() {
     const btn = e.target.closest('.cases-inv-btn');
     if (!btn || btn.disabled) return;
     const id = btn.dataset.id;
-    if (btn.classList.contains('upg')) { upgSourceId = id; upgAddedStars = 0; casesSetTab('upgrade'); return; }
+    if (btn.classList.contains('upg')) { upgSourceId = id; upgAddedStars = 0; showView('upgrade'); return; }
     if (btn.classList.contains('sell')) await casesSellItem(id, btn);
     else await casesWithdrawItem(id, btn);
   });
@@ -18241,6 +18292,33 @@ function upgValidTargets(sourceVal) {
   return CASE_GIFTS.filter(g => g.type !== 'stars' && g.value >= min && g.value <= max);
 }
 
+function upgQuickPick(q) {
+  const src = casesInventory.find(i => i.id === upgSourceId);
+  if (!src) return;
+  const srcVal = Number(src.value || 0);
+  const stake = srcVal + upgAddedStars;
+  const valid = upgValidTargets(srcVal);
+  if (!valid.length) return;
+  let best = null, bestDiff = Infinity;
+  for (const g of valid) {
+    const mult = g.value / Math.max(1, stake);
+    const rtp = upgApproxRtp(mult, stake);
+    const prob = Math.max(0, Math.min(1, rtp * stake / g.value));
+    const pct = prob * 100;
+    let diff;
+    if (q.startsWith('x')) {
+      const want = Number(q.slice(1));
+      diff = Math.abs(mult - want);
+    } else if (q.startsWith('p')) {
+      const want = Number(q.slice(1));
+      diff = Math.abs(pct - want);
+    } else continue;
+    if (diff < bestDiff) { bestDiff = diff; best = g; }
+  }
+  if (best) upgTargetGiftId = best.id;
+  upgSyncUI();
+}
+
 function upgRenderMyGifts() {
   if (!upgMyGiftsGrid) return;
   if (!casesInventory.length) {
@@ -18314,7 +18392,7 @@ function upgSyncUI() {
     const mult = tgt.value / Math.max(1, stake);
     prob = Math.max(0, Math.min(1, upgApproxRtp(mult, stake) * stake / tgt.value));
   }
-  const chance = prob > 0 && prob < 0.095 ? (prob * 100).toFixed(1) : Math.round(prob * 100);
+  const chance = prob > 0 && prob < 0.10 ? (prob * 100).toFixed(1) : Math.round(prob * 100);
 
   if (upgSourceImg) upgSourceImg.style.backgroundImage = gSrc.img ? `url('${gSrc.img}')` : 'none';
   if (upgSourceName) upgSourceName.textContent = src ? gSrc.name : '—';
@@ -18327,6 +18405,7 @@ function upgSyncUI() {
     if (upgTargetVal) upgTargetVal.textContent = `${formatStars(tgt.value)} ⭐`;
     if (upgTargetSlot) upgTargetSlot.classList.add('selected');
   } else {
+    if (upgTargetImg) upgTargetImg.style.backgroundImage = 'none';
     if (upgTargetName) upgTargetName.textContent = '—';
     if (upgTargetVal) upgTargetVal.textContent = '—';
     if (upgTargetSlot) upgTargetSlot.classList.remove('selected');
@@ -18403,7 +18482,7 @@ async function upgPlay() {
     casesInventory = res.casesInventory || casesInventory;
     casesSyncInvCount();
     casesRenderInventory();
-    if (res.userWagered !== undefined) { userWagered = Number(res.userWagered); updateWithdrawWagerBox(); }
+    if (res.totalWagered !== undefined) { userWagered = Number(res.totalWagered); updateWithdrawWagerBox(); }
     if (res.dailyWagered !== undefined) { dailyWagered = Number(res.dailyWagered); updateDailyQuestUI(); }
     handleLiveWinsPayload(res);
     handlePlinkoInsurance(res);
@@ -18469,6 +18548,13 @@ function upgWire() {
     upgTargetFilters.querySelectorAll('.upg-filter').forEach(b => b.classList.toggle('active', b === btn));
     upgFilter = btn.dataset.upgF;
     upgSyncUI();
+  });
+  upgQuickFilters?.addEventListener('click', e => {
+    if (upgSpinning) return;
+    const btn = e.target.closest('.upg-quick-chip[data-upg-q]');
+    if (!btn || btn.disabled) return;
+    upgQuickFilters.querySelectorAll('.upg-quick-chip').forEach(b => b.classList.toggle('active', b === btn));
+    upgQuickPick(btn.dataset.upgQ);
   });
 }
 
