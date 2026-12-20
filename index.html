@@ -6956,9 +6956,9 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 }
 #coinflipView .cf-coin3d.is-win { animation: cfWinGlow 1.2s ease-out 1; }
 @keyframes cfWinGlow {
-    0% { transform: rotateX(-10deg) scale(1); opacity: 1; }
-    50% { transform: rotateX(-10deg) scale(1.06); opacity: 1; }
-    100% { transform: rotateX(-10deg) scale(1); opacity: 1; }
+    0% { scale: 1; opacity: 1; }
+    50% { scale: 1.06; opacity: 1; }
+    100% { scale: 1; opacity: 1; }
 }
 #coinflipView .cf-coin3d.is-lose .cf-face { opacity: .75; }
 #coinflipView .dice-stats { margin-top: 2px; }
@@ -8329,7 +8329,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
     background: radial-gradient(ellipse 100% 42% at 50% 0%, rgba(30,160,100,.14), transparent 72%), linear-gradient(180deg,#071a12 0%,#050f0b 100%);
     box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 0 28px rgba(25,200,120,.14), 0 18px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
 }
-#minesView .mines-top { width: 100%; box-sizing: border-box; padding: 14px 14px; gap: 12px; border-bottom: 1px solid rgba(60,210,140,.15); }
+#minesView .mines-top { width: 100%; box-sizing: border-box; padding: 10px 12px; gap: 8px; border-bottom: 1px solid rgba(60,210,140,.15); }
 #minesView .mines-stat {
     flex-direction: row; justify-content: center; align-items: center; gap: 8px; height: 50px; padding: 0 8px; border-radius: 18px; white-space: nowrap;
     background: linear-gradient(180deg, rgba(14,44,31,.78), rgba(9,30,21,.78)); border: 1px solid rgba(60,210,140,.2);
@@ -8342,8 +8342,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
 #minesView .mines-meta, #minesView .sg-sub { display: none; }
 
 #minesView .mines-grid {
-    width: 100%; box-sizing: border-box; aspect-ratio: 1 / 1; margin: 0 auto; flex: none;
-    max-width: 300px;
+    width: var(--mines-grid-size, 260px); max-width: 100%; box-sizing: border-box; aspect-ratio: 1 / 1; margin: 0 auto; flex: none;
     padding: 16px; gap: clamp(7px, 2.4vw, 10px);
     background: none; border: 0; border-radius: 0; box-shadow: none;
 }
@@ -8376,7 +8375,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
 #minesView .mine-cell.is-mine.is-dim .mine-face-back { opacity: .85; }
 #minesView .mine-cell.is-mine.is-hit .mine-face-back { border-color: #ff6b5f; box-shadow: 0 0 16px rgba(255,70,70,.5), inset 0 0 14px rgba(255,60,60,.2); }
 
-#minesView .sg-content { padding: 14px 12px calc(100px + env(safe-area-inset-bottom)); gap: 12px; }
+#minesView .sg-content { padding: 8px 12px 6px; gap: 8px; }
 #minesView .mines-stepper { gap: 12px; }
 #minesView .mines-stepper .mines-step-btn {
     width: clamp(44px, 12.5vw, 50px); height: clamp(44px, 12.5vw, 50px); border-radius: 50%; padding: 0; font-size: 26px; font-weight: 700; color: #d4efe1;
@@ -8388,7 +8387,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
 #minesView .sg-settings-btn .sg-settings-val { color: #fff; font-weight: 900; }
 #minesView .sg-action-btn,
 #minesView .sg-action-btn.is-cashout {
-    height: 62px; min-height: 62px; border-radius: 26px; font-size: clamp(19px, 5.6vw, 24px); font-weight: 900; letter-spacing: -.2px; color: #063a20;
+    height: 52px; min-height: 52px; border-radius: 24px; font-size: clamp(17px, 5vw, 21px); font-weight: 900; letter-spacing: -.2px; color: #063a20;
     background: linear-gradient(180deg, #34ec8b 0%, #12c866 100%);
     box-shadow: 0 0 26px rgba(30,230,130,.42), 0 8px 20px rgba(0,0,0,.4), inset 0 1.5px 0 rgba(255,255,255,.38);
 }
@@ -17293,16 +17292,15 @@ function cfStartToss() {
     cfFx.streak = 1;
     cfFx.searching = true;
     cfPaint();
-    const hover = { y: -30, s: 1.12 };
+    const hover = { y: -24, s: 1.08 };
     cfFx.loop = (async () => {
         while (token === cfFx.token && cfFx.searching) {
             let side = Math.random() < 0.5 ? 'heads' : 'tails';
             if (side === cfFx.last && cfFx.streak >= 2) side = side === 'heads' ? 'tails' : 'heads';
             cfFx.streak = side === cfFx.last ? cfFx.streak + 1 : 1;
             cfFx.last = side;
-            if (!(await cfFlipTo(token, side, 430, hover))) return;
+            if (!(await cfFlipTo(token, side, 600, hover, 0))) return;
             try { if (typeof haptic === 'function') haptic('light'); } catch (e) {}
-            if (!(await cfTween(token, 170, p => { cfFx.y = hover.y - 3 * Math.sin(Math.PI * p); cfPaint(); }))) return;
         }
     })();
 }
@@ -17317,12 +17315,13 @@ function cfLandCoin(result, won) {
         const statusEl = document.getElementById('cfStatus');
         const opp = result === 'tails' ? 'heads' : 'tails';
         const applyFinal = () => {
-            coin.classList.remove('is-tossing');
+            coin.classList.add('is-tossing');
             coin.style.transform = '';
-            void coin.offsetWidth;
             coin.classList.toggle('show-tails', result === 'tails');
             coin.classList.remove('is-win', 'is-lose');
             coin.classList.add(won ? 'is-win' : 'is-lose');
+            void coin.offsetWidth;
+            coin.classList.remove('is-tossing');
             const stg = document.getElementById('cfStage');
             if (stg) { stg.classList.remove('is-air'); stg.classList.add('is-land'); setTimeout(() => stg.classList.remove('is-land'), 800); }
             if (shadow) { shadow.style.transform = ''; shadow.style.opacity = ''; }
@@ -17331,40 +17330,29 @@ function cfLandCoin(result, won) {
         coin.classList.add('is-tossing');
         const tick = () => { try { if (typeof haptic === 'function') haptic('light'); } catch (e) {} };
 
-        /* 1) предпоследний переворот — «ложная» сторона (противоположная итогу) */
-        const bait = { y: -34, s: 1.22 };
-        if (!(await cfFlipTo(token, opp, 500, bait, 1))) { applyFinal(); return; }
-        tick();
-        if (statusEl) statusEl.textContent = `${cfSideName(opp)}?..`;
-        const aB = cfFx.ay;
-        if (!(await cfTween(token, 200, p => {
-            cfFx.ay = aB + 3 * Math.sin(p * 7) * (1 - p);
-            cfFx.ax = -6 + 2 * Math.sin(p * 5);
-            cfFx.scale = bait.s + 0.02 * Math.sin(Math.PI * p);
-            cfPaint();
-        }))) { applyFinal(); return; }
-        cfFx.ay = aB;
-
-        /* 2) финальный переворот: подброс вверх, вращение к итоговой стороне, пружинистое приземление без зависания на ребре */
+        /* единый естественный бросок: подброс, 2–3 спокойных оборота, затухающее приземление */
         const A0 = cfFx.ay;
         const target = cfFaceAng(result);
+        const extraTurns = 2;
         const delta = cfMod(target - A0, 360);
-        const END = A0 + delta + 360;
-        if (!(await cfTween(token, 500, p => {
-            const e = cfEase.out5(p);
+        const END = A0 + delta + 360 * extraTurns;
+        const dur = 1000;
+        const ease = p => 1 - Math.pow(1 - p, 3);
+        if (!(await cfTween(token, dur, p => {
+            const e = ease(p);
             cfFx.ay = A0 + (END - A0) * e;
-            cfFx.y = -40 * e * (1 - p);
-            cfFx.scale = 1 + 0.2 * Math.sin(Math.PI * p);
-            cfFx.ax = -10 + 12 * Math.sin(Math.PI * p);
+            cfFx.ax = -10 + 6 * Math.sin(Math.PI * p);
+            cfFx.y = -30 * Math.sin(Math.PI * p) * (1 - p);
+            cfFx.scale = 1 + 0.05 * Math.sin(Math.PI * p);
             cfPaint();
         }))) { applyFinal(); return; }
-        /* приземление с пружинным отскоком и синхронным сжатием тени */
-        if (!(await cfTween(token, 300, p => {
-            const e = cfEase.back(p);
+        /* затухающее приземление: поворот зафиксирован, гасим смещение и сжатие */
+        if (!(await cfTween(token, 200, p => {
+            const e = 1 - p;
             cfFx.ay = END;
-            cfFx.y = -10 * Math.sin(Math.PI * p) * (1 - p);
-            cfFx.scale = 1 + 0.12 * (1 - p);
             cfFx.ax = -10;
+            cfFx.y = -10 * Math.sin(Math.PI * p) * e;
+            cfFx.scale = 1 + 0.05 * e;
             cfPaint();
         }))) { applyFinal(); return; }
         applyFinal();
@@ -17460,12 +17448,12 @@ function minesRescaleGrid() {
     const scene = document.querySelector('#minesView .sg-scene');
     const grid = document.getElementById('minesGrid');
     if (!scene || !grid) return;
-    const r = scene.getBoundingClientRect();
-    const padX = 28;
-    const topH = 70;
-    const extraH = 130;
-    const size = Math.floor(Math.min(r.width - padX, r.height - topH - extraH));
-    grid.style.setProperty('--mines-grid-size', Math.max(140, Math.min(size, 320)) + 'px');
+    const topEl = scene.querySelector('.mines-top');
+    const topH = topEl ? topEl.offsetHeight : 64;
+    const availH = scene.clientHeight - topH - 12;
+    const availW = scene.clientWidth - 16;
+    const size = Math.floor(Math.max(150, Math.min(availW, availH, 320)));
+    grid.style.setProperty('--mines-grid-size', size + 'px');
 }
 function minesObserveScene() {
     if (minesRO) { minesRO.disconnect(); minesRO = null; }
@@ -17614,6 +17602,11 @@ async function minesStart() {
                 if (inner) { inner.style.transition = 'none'; inner.style.transform = ''; }
             });
             void mg.offsetWidth;
+            Array.from(mg.children).forEach(cell => {
+                cell.style.transition = '';
+                const inner = cell.querySelector('.mine-inner');
+                if (inner) inner.style.transition = '';
+            });
             mg.classList.add('is-intro');
             setTimeout(() => mg.classList.remove('is-intro'), 900);
         }
@@ -17798,9 +17791,6 @@ async function cfPlay() {
         const won = !!data.won || Number(data.win) > 0;
         const result = data.result === 'tails' ? 'tails' : 'heads';
         sgApplyUserData(data, true);
-        // Фаза 1 длится минимум 1050 мс от старта броска, прежде чем переходить к доводке результата
-        const elapsed = performance.now() - cfFx.startedAt;
-        if (elapsed < 1050) await new Promise(r => setTimeout(r, 1050 - elapsed));
         await cfLandCoin(result, won);
         st.faceSide = result;
         if (statusEl) {
@@ -17892,7 +17882,10 @@ function sgOnLeaveView(view) {
 }
 function sgOnEnterView(view) {
     sgCloseAllSheets();
-    if (view === 'mines') minesBuildGrid();
+    if (view === 'mines') {
+        minesBuildGrid();
+        requestAnimationFrame(minesRescaleGrid);
+    }
     sgSyncAll(view, true);
     sgRenderHistory(view);
 }
