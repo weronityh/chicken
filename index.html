@@ -7815,6 +7815,19 @@ div.adm-user-row:active { transform: none; }
     box-shadow: inset 0 0 22px rgba(0,230,138,0.10), inset 0 1px 0 rgba(255,255,255,0.08);
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; pointer-events: none;
 }
+/* азарт: напряжение в конце, вспышки результата */
+#upgPointerWrap.tense .upg-ray { animation: upgRayTense .22s ease-in-out infinite alternate; }
+@keyframes upgRayTense { from { box-shadow: 0 0 8px 1px rgba(255,255,255,0.85), 0 0 16px rgba(16,242,150,0.75); } to { box-shadow: 0 0 14px 3px #fff, 0 0 30px rgba(16,242,150,1); } }
+.upg-wheel-box.upg-tense { animation: upgBoxTense .5s ease-in-out infinite alternate; }
+@keyframes upgBoxTense { from { box-shadow: inset 0 0 30px rgba(0,0,0,.65), 0 0 38px rgba(0,230,138,0.14); } to { box-shadow: inset 0 0 30px rgba(0,0,0,.65), 0 0 56px rgba(0,230,138,0.45); } }
+.upg-wheel-box.upg-win { animation: upgWinPulse .7s ease-out 2; }
+@keyframes upgWinPulse { 0% { box-shadow: 0 0 0 0 rgba(255,214,10,.8), 0 0 40px rgba(16,242,150,.6); transform: scale(1); } 50% { transform: scale(1.06); } 100% { box-shadow: 0 0 0 26px rgba(255,214,10,0), 0 0 40px rgba(16,242,150,.3); transform: scale(1); } }
+.upg-wheel-box.upg-win #upgChanceView { color: #FFD60A; text-shadow: 0 0 18px rgba(255,214,10,.9); }
+.upg-wheel-box.upg-lose { animation: upgLose 1.2s ease-out; }
+@keyframes upgLose { 0% { box-shadow: inset 0 0 30px rgba(0,0,0,.65), 0 0 40px rgba(255,59,48,.7); } 100% { box-shadow: inset 0 0 30px rgba(0,0,0,.65), 0 0 38px rgba(0,230,138,0.14); } }
+.upg-wheel-box.upg-lose #upgWheelArc .arc-fill { animation: upgArcBlink .3s steps(2) 3; }
+.upg-wheel-box.upg-lose #upgChanceView { color: #FF453A; text-shadow: 0 0 14px rgba(255,69,58,.8); }
+@keyframes upgArcBlink { 50% { opacity: .25; } }
 #upgChanceView { font-size: clamp(28px, 8.6vw, 38px); font-weight: 900; color: #10F296; line-height: 1; letter-spacing: -.5px; text-shadow: 0 0 14px rgba(16,242,150,0.6); }
 #upgMultView { font-size: clamp(13px, 3.8vw, 16px); font-weight: 900; color: #fff; line-height: 1; white-space: nowrap; opacity: .9; }
 
@@ -18499,54 +18512,63 @@ function upgSpin(res) {
   return new Promise(resolve => {
     const ray = upgPointerWrap;
     const arc = upgWheelArcFill;
+    const box = document.getElementById('upgWheelBox');
     const winDeg = Number(res.winDeg);
-    if (arc && isFinite(winDeg)) arc.style.strokeDashoffset = 314.16 * (1 - Math.max(0, Math.min(360, winDeg)) / 360);
+    const hasWin = isFinite(winDeg);
+    if (arc && hasWin) arc.style.strokeDashoffset = 314.16 * (1 - Math.max(0, Math.min(360, winDeg)) / 360);
     const cur = ((upgPointerDeg % 360) + 360) % 360;
-    const target = (((Number(res.rollDeg) || 0) % 360) + 360) % 360;
-    const startDeg = upgPointerDeg;
-    const dur = 5000;
+    let land = (((Number(res.rollDeg) || 0) % 360) + 360) % 360;
 
-    /* 2 фазы: k 0–0.6 → быстрое вращение (до 3 сек), 0.6–1 → плавное замедление и дотяжка до rollDeg (2 сек).
-       Угол — кубический сплайн Эрмита через узлы. */
-    const K1 = 0.6;
-    const acc = 0.1;
-    const delta = (target - cur + 360) % 360;
-    const total = 7 * 360 + delta;
-    const P1 = 5 * 360;
-    const V1 = P1 / (K1 - acc / 2);
-    const s2 = (total - P1) / (1 - K1);
-    const harm = (x, y) => (x > 0 && y > 0) ? 2 * x * y / (x + y) : 0;
-    const T = [0, acc, K1, 1];
-    const Pp = [0, V1 * acc / 2, P1, total];
-    const M = [0, V1, harm(V1, s2), 0];
-    function angleAt(k) {
-      let i = 0;
-      while (i < 3 && k > T[i + 1]) i++;
-      const h = T[i + 1] - T[i];
-      const u = Math.max(0, Math.min(1, (k - T[i]) / h));
-      const u2 = u * u, u3 = u2 * u;
-      return (2 * u3 - 3 * u2 + 1) * Pp[i] + (u3 - 2 * u2 + u) * h * M[i]
-           + (-2 * u3 + 3 * u2) * Pp[i + 1] + (u3 - u2) * h * M[i + 1];
+    /* Бейт: при проигрыше часто останавливаем стрелку вплотную к сектору (0.8–5° от края).
+       Исход не меняется — меняется только точка остановки внутри «проигрышной» зоны. */
+    const isLoss = hasWin && !(land >= 0 && land <= winDeg);
+    if (isLoss && winDeg > 1 && winDeg < 354) {
+      const r = Math.random();
+      const gap = 0.8 + Math.random() * 4.2;
+      if (r < 0.62) {
+        // не долетела до сектора (стоит прямо перед началом) или чуть перелетела конец
+        land = (Math.random() < 0.5) ? (360 - gap) : (winDeg + gap);
+        land = Math.max(winDeg + 0.6, Math.min(359.4, land));
+      }
     }
 
+    const startDeg = upgPointerDeg;
+    const dur = 6200;
+    const delta = (land - cur + 360) % 360;
+    const total = 5 * 360 + delta + 360 * (delta < 40 ? 1 : 0);
     const endDeg = startDeg + total;
+    const sstep = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+    // быстрый разгон, долгое торможение (quartic ease-out), финальный «ползок»
+    const angleAt = k => total * (1 - Math.pow(1 - k, 4)) * sstep(k / 0.08);
+
     const t0 = performance.now();
-    let lastClickDeg = startDeg, lastClickAt = 0, raf = 0, done = false;
+    let lastTick = Math.floor(startDeg / 6), lastTickAt = 0, raf = 0, done = false, tense = false;
+    const tickSound = (slow) => { try { tone(slow ? 1250 : 900, 0.03, 'square', slow ? 0.05 : 0.03); } catch (e) {} };
     const finish = () => {
       if (done) return; done = true;
       cancelAnimationFrame(raf);
       ray.style.transform = `rotate(${endDeg}deg)`;
+      ray.classList.remove('tense');
       upgPointerDeg = endDeg;
       resolve();
     };
     function frame(ts) {
       if (done) return;
       const k = Math.max(0, Math.min(1, (ts - t0) / dur));
-      const deg = startDeg + angleAt(k);
+      const rel = angleAt(k);
+      const deg = startDeg + rel;
       ray.style.transform = `rotate(${deg}deg)`;
-      if (deg - lastClickDeg >= 24 && ts - lastClickAt >= 45) {
-        lastClickDeg = deg; lastClickAt = ts;
-        haptic('light');
+      const remain = total - rel;
+      if (!tense && remain < 45) { tense = true; ray.classList.add('tense'); box?.classList.add('upg-tense'); }
+      const tickIdx = Math.floor(deg / 6);
+      if (tickIdx !== lastTick) {
+        const slow = remain < 90;
+        if (ts - lastTickAt >= (slow ? 0 : 55)) {
+          lastTickAt = ts;
+          haptic(slow ? 'medium' : 'light');
+          tickSound(slow);
+        }
+        lastTick = tickIdx;
       }
       if (k < 1) raf = requestAnimationFrame(frame); else finish();
     }
@@ -18569,6 +18591,17 @@ async function upgPlay() {
   try {
     const res = await api('/api/upgrade/play', { itemId: upgSourceId, targetGiftId: upgTargetGiftId, addedStars: upgAddedStars, bonusStars: upgBonusStars });
     await upgSpin(res);
+    {
+      const wb = document.getElementById('upgWheelBox');
+      if (wb) {
+        wb.classList.remove('upg-tense');
+        const ok = !!(res.ok && res.newItem);
+        wb.classList.remove('upg-win', 'upg-lose');
+        void wb.offsetWidth;
+        wb.classList.add(ok ? 'upg-win' : 'upg-lose');
+        setTimeout(() => wb.classList.remove('upg-win', 'upg-lose'), 2200);
+      }
+    }
     applyServerBalance(res.balance, true);
     casesInventory = res.casesInventory || casesInventory;
     casesSyncInvCount();
