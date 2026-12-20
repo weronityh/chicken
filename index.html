@@ -4523,30 +4523,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         @media (max-width: 380px) {
             #lobbyView .lobby-game-sport { height: 88px; min-height: 88px; }
         }
-        #lobbyView .lobby-game-cashboost {
-            grid-column: 1 / -1;
-            height: 108px;
-            min-height: 108px;
-            aspect-ratio: auto;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            background: linear-gradient(135deg, #0b2a1e 0%, #051810 100%);
-            border: 1px solid rgba(37, 211, 117, 0.3);
-            box-shadow: 0 0 20px rgba(37, 211, 117, 0.15), inset 0 0 20px rgba(37, 211, 117, 0.05);
-        }
-        #lobbyView .lobby-game-cashboost .lobby-game-name {
-            font-size: 17px; font-weight: 900; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.6);
-        }
-        #lobbyView .lobby-game-cashboost .lobby-game-sub {
-            font-size: 11px; font-weight: 700; color: #ffd166; margin-top: 2px; text-shadow: 0 1px 4px rgba(0,0,0,0.6);
-        }
-        #lobbyView .lobby-game-cashboost .lobby-game-badge {
-            background: linear-gradient(135deg, #8A6BFF, #6F4EFF); border-color: rgba(138, 107, 255, 0.5); color: #fff;
-        }
 
         /* =====================================================================
            BONUSES / CASHBACK / SPORT
@@ -5085,7 +5061,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="plinko"],
         #chickenScreen #chickenApp[data-view="mines"],
         #chickenScreen #chickenApp[data-view="coinflip"],
-        #chickenScreen #chickenApp[data-view="cashboost"],
         #chickenScreen #chickenApp[data-view="cases"],
         #chickenScreen #chickenApp[data-view="upgrade"] {
             --game-header-clearance: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px) + 58px);
@@ -5096,7 +5071,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="plinko"] > .header,
         #chickenScreen #chickenApp[data-view="mines"] > .header,
         #chickenScreen #chickenApp[data-view="coinflip"] > .header,
-        #chickenScreen #chickenApp[data-view="cashboost"] > .header,
         #chickenScreen #chickenApp[data-view="cases"] > .header,
         #chickenScreen #chickenApp[data-view="upgrade"] > .header {
             position: absolute;
@@ -5130,8 +5104,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             --glass-glow: rgba(16, 242, 150, 0.20);
         }
         #chickenScreen #chickenApp[data-view="mines"] > .header,
-        #chickenScreen #chickenApp[data-view="coinflip"] > .header,
-        #chickenScreen #chickenApp[data-view="cashboost"] > .header {
+        #chickenScreen #chickenApp[data-view="coinflip"] > .header {
             --glass-a: rgba(7, 62, 47, 0.62);
             --glass-b: rgba(4, 17, 20, 0.58);
             --glass-edge: rgba(52, 211, 153, 0.38);
@@ -5155,7 +5128,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar,
         #chickenScreen #chickenApp[data-view="mines"] > .header .top-wallet-bar,
         #chickenScreen #chickenApp[data-view="coinflip"] > .header .top-wallet-bar,
-        #chickenScreen #chickenApp[data-view="cashboost"] > .header .top-wallet-bar,
         #chickenScreen #chickenApp[data-view="cases"] > .header .top-wallet-bar,
         #chickenScreen #chickenApp[data-view="upgrade"] > .header .top-wallet-bar,
         #chickenScreen #chickenApp[data-view="lobby"] > .header .top-wallet-bar {
@@ -5186,7 +5158,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar .hdr-glass-img,
         #chickenScreen #chickenApp[data-view="mines"] > .header .top-wallet-bar .hdr-glass-img,
         #chickenScreen #chickenApp[data-view="coinflip"] > .header .top-wallet-bar .hdr-glass-img,
-        #chickenScreen #chickenApp[data-view="cashboost"] > .header .top-wallet-bar .hdr-glass-img,
         #chickenScreen #chickenApp[data-view="cases"] > .header .top-wallet-bar .hdr-glass-img,
         #chickenScreen #chickenApp[data-view="upgrade"] > .header .top-wallet-bar .hdr-glass-img {
             position: static; flex: 0 0 auto; height: 31px; width: auto; flex-shrink: 0;
@@ -5199,7 +5170,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar { position: relative; display: flex; align-items: center; gap: 6px; }
         #chickenScreen #chickenApp[data-view="mines"] > .header .top-wallet-bar { position: relative; display: flex; align-items: center; gap: 6px; }
         #chickenScreen #chickenApp[data-view="coinflip"] > .header .top-wallet-bar { position: relative; display: flex; align-items: center; gap: 6px; }
-        #chickenScreen #chickenApp[data-view="cashboost"] > .header .top-wallet-bar { position: relative; display: flex; align-items: center; gap: 6px; }
         #chickenScreen #chickenApp[data-view="cases"] > .header .top-wallet-bar,
         #chickenScreen #chickenApp[data-view="upgrade"] > .header .top-wallet-bar { position: relative; display: flex; align-items: center; gap: 6px; }
 
@@ -5236,7 +5206,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-brand,
         #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-brand,
         #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-brand,
-        #chickenScreen #chickenApp[data-view="cashboost"] > .header .hdr-brand,
         #chickenScreen #chickenApp[data-view="cases"] > .header .hdr-brand,
         #chickenScreen #chickenApp[data-view="upgrade"] > .header .hdr-brand,
         #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-brand {
@@ -5248,7 +5217,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-back-btn,
         #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-back-btn,
         #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-back-btn,
-        #chickenScreen #chickenApp[data-view="cashboost"] > .header .hdr-back-btn,
         #chickenScreen #chickenApp[data-view="cases"] > .header .hdr-back-btn,
         #chickenScreen #chickenApp[data-view="upgrade"] > .header .hdr-back-btn,
         #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-back-btn {
@@ -5270,7 +5238,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance,
         #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-balance,
         #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance,
-        #chickenScreen #chickenApp[data-view="cashboost"] > .header .hdr-balance,
         #chickenScreen #chickenApp[data-view="cases"] > .header .hdr-balance,
         #chickenScreen #chickenApp[data-view="upgrade"] > .header .hdr-balance,
         #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-balance {
@@ -5289,7 +5256,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance .wallet-bal-val,
         #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-balance .wallet-bal-val,
         #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance .wallet-bal-val,
-        #chickenScreen #chickenApp[data-view="cashboost"] > .header .hdr-balance .wallet-bal-val,
         #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-balance .wallet-bal-val {
             font-size: 15px;
         }
@@ -5299,7 +5265,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance .bal-star,
         #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-balance .bal-star,
         #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance .bal-star,
-        #chickenScreen #chickenApp[data-view="cashboost"] > .header .hdr-balance .bal-star,
         #chickenScreen #chickenApp[data-view="cases"] > .header .hdr-balance .bal-star,
         #chickenScreen #chickenApp[data-view="upgrade"] > .header .hdr-balance .bal-star,
         #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-balance .bal-star {
@@ -5312,7 +5277,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #chickenApp[data-view="plinko"] > .header .topup-pill-btn,
         #chickenScreen #chickenApp[data-view="mines"] > .header .topup-pill-btn,
         #chickenScreen #chickenApp[data-view="coinflip"] > .header .topup-pill-btn,
-        #chickenScreen #chickenApp[data-view="cashboost"] > .header .topup-pill-btn,
         #chickenScreen #chickenApp[data-view="cases"] > .header .topup-pill-btn,
         #chickenScreen #chickenApp[data-view="upgrade"] > .header .topup-pill-btn,
         #chickenScreen #chickenApp[data-view="lobby"] > .header .topup-pill-btn {
@@ -5334,8 +5298,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 
         @media (max-width: 350px) {
             #chickenScreen #chickenApp[data-view="mines"] > .header .top-wallet-bar,
-            #chickenScreen #chickenApp[data-view="coinflip"] > .header .top-wallet-bar,
-            #chickenScreen #chickenApp[data-view="cashboost"] > .header .top-wallet-bar {
+            #chickenScreen #chickenApp[data-view="coinflip"] > .header .top-wallet-bar {
                 padding: 0 6px;
                 gap: 3px;
             }
@@ -5343,8 +5306,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-back-btn,
             #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-back-btn,
             #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-back-btn,
-            #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-back-btn,
-            #chickenScreen #chickenApp[data-view="cashboost"] > .header .hdr-back-btn {
+            #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-back-btn {
                 width: 28px;
                 height: 28px;
             }
@@ -5352,24 +5314,21 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance,
             #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance,
             #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-balance,
-            #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance,
-            #chickenScreen #chickenApp[data-view="cashboost"] > .header .hdr-balance {
+            #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance {
                 padding: 0 6px;
             }
             #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance .wallet-bal-val,
             #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance .wallet-bal-val,
             #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance .wallet-bal-val,
             #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-balance .wallet-bal-val,
-            #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance .wallet-bal-val,
-            #chickenScreen #chickenApp[data-view="cashboost"] > .header .hdr-balance .wallet-bal-val {
+            #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance .wallet-bal-val {
                 font-size: 13px;
             }
             #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance .bal-star,
             #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance .bal-star,
             #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance .bal-star,
             #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-balance .bal-star,
-            #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance .bal-star,
-            #chickenScreen #chickenApp[data-view="cashboost"] > .header .hdr-balance .bal-star {
+            #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance .bal-star {
                 width: 13px;
                 height: 13px;
             }
@@ -5377,8 +5336,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             #chickenScreen #chickenApp[data-view="rocket"] > .header .topup-pill-btn,
             #chickenScreen #chickenApp[data-view="plinko"] > .header .topup-pill-btn,
             #chickenScreen #chickenApp[data-view="mines"] > .header .topup-pill-btn,
-            #chickenScreen #chickenApp[data-view="coinflip"] > .header .topup-pill-btn,
-            #chickenScreen #chickenApp[data-view="cashboost"] > .header .topup-pill-btn {
+            #chickenScreen #chickenApp[data-view="coinflip"] > .header .topup-pill-btn {
                 padding: 0 8px;
                 font-size: 11px;
             }
@@ -6708,7 +6666,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
   .mine-cell.is-mine.is-hit { animation: none; }
 }
 /* ============================================================
-   НОВЫЕ ИГРЫ — премиальный визуал (mines / cashboost / coinflip)
+   НОВЫЕ ИГРЫ — премиальный визуал (mines / coinflip)
    ============================================================ */
 
 /* ---- общие FX (частицы, вспышки, тряска) ---- */
@@ -6740,12 +6698,12 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 }
 
 /* ================= MINES ================= */
-#minesView.sg-view, #cashboostView.sg-view, #coinflipView.sg-view { overflow-y: auto; }
-#minesView .sg-scene, #cashboostView .sg-scene, #coinflipView .sg-scene,
-#minesView .sg-content, #cashboostView .sg-content, #coinflipView .sg-content { flex: 0 0 auto; }
+#minesView.sg-view, #coinflipView.sg-view { overflow-y: auto; }
+#minesView .sg-scene, #coinflipView .sg-scene,
+#minesView .sg-content, #coinflipView .sg-content { flex: 0 0 auto; }
 /* На высоких экранах центрируем сцену и блок ставки по вертикали; при нехватке высоты auto-отступы схлопываются в 0 и работает прокрутка */
-#minesView > .sg-scene, #cashboostView > .sg-scene, #coinflipView > .sg-scene { margin-top: auto; }
-#minesView > .sg-content, #cashboostView > .sg-content, #coinflipView > .sg-content { margin-bottom: auto; }
+#minesView > .sg-scene, #coinflipView > .sg-scene { margin-top: auto; }
+#minesView > .sg-content, #coinflipView > .sg-content { margin-bottom: auto; }
 #minesView.sg-view { background: linear-gradient(180deg,#020a06 0%,#04120b 55%,#03100a 100%) !important; }
 #minesView .sg-scene {
     justify-content: flex-start;
@@ -6964,66 +6922,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 #coinflipView .dice-stats .mines-stat { padding: 6px 10px; background: linear-gradient(180deg, rgba(14,44,31,.9), rgba(7,24,17,.9)); border: 1px solid rgba(52,235,140,.16); }
 #coinflipView .dice-stats .mines-stat b { font-size: 18px; }
 #coinflipView .sg-sub { line-height: 1.2; }
-
-/* ================= CASH BOOST ================= */
-#cashboostView.sg-view { background: linear-gradient(180deg,#020a06 0%,#04120b 55%,#03100a 100%) !important; }
-#cashboostView .sg-scene {
-    justify-content: center;
-    gap: 6px;
-    padding: 12px 14px;
-    min-height: 0;
-    border: 1px solid rgba(52,235,140,.18);
-    background:
-        radial-gradient(ellipse 90% 60% at 50% 0%, rgba(25,245,138,.12) 0%, transparent 70%),
-        radial-gradient(ellipse 80% 50% at 50% 110%, rgba(0,230,138,.08) 0%, transparent 72%),
-        linear-gradient(180deg, #06150f 0%, #040e0a 60%, #030b08 100%);
-    box-shadow: 0 14px 34px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.05);
-    display: flex; flex-direction: column; align-items: center;
-}
-.cb-wheel-wrap {
-    position: relative;
-    width: clamp(170px, 48vw, 210px);
-    height: clamp(170px, 48vw, 210px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-}
-.cb-wheel {
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    max-height: none;
-}
-.cb-center {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    margin: 0;
-    pointer-events: none;
-    text-align: center;
-}
-.cb-prize { font-size: clamp(22px, 6.5vw, 30px); font-weight: 900; color: #fff; letter-spacing: -1px; font-variant-numeric: tabular-nums; text-shadow: 0 0 24px rgba(16,242,150,.5); }
-.cb-mult { font-size: clamp(15px, 4.5vw, 18px); font-weight: 800; color: #ffd166; margin-top: 4px; text-shadow: 0 0 16px rgba(255,209,102,.4); }
-.cb-chance { font-size: 12px; font-weight: 700; color: #a9cdb9; margin-top: 2px; }
-.cb-presets {
-    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 8px 0;
-}
-.cb-preset {
-    height: 36px; padding: 0 12px; border-radius: 10px;
-    border: 1px solid rgba(52,235,140,.14);
-    background: #0f2a1e; color: #9bc4ad; font: inherit; font-size: 14px; font-weight: 800;
-    cursor: pointer; transition: all 0.15s ease;
-}
-.cb-preset:active { transform: scale(0.95); }
-.cb-preset.on {
-    background: linear-gradient(180deg,#25d375,#159c52);
-    border-color: transparent; color: #04170d;
-    box-shadow: 0 6px 16px rgba(0,230,138,.28);
-}
 
 @media (max-width: 360px) {
     #minesView .mines-grid { gap: 5px; }
@@ -8188,13 +8086,6 @@ div.adm-user-row:active { transform: none; }
                         </span>
                     </span>
                 </button>
-                <button class="lobby-game-card lobby-game-cashboost" id="lobbyGameCashboost" type="button">
-                    <span class="lobby-game-badge new">NEW</span>
-                    <span class="lobby-game-copy">
-                        <div class="lobby-game-name">CASH BOOST</div>
-                        <div class="lobby-game-sub">Выбери свой X и забери приз</div>
-                    </span>
-                </button>
                 <button class="lobby-game-card lobby-game-coinflip" id="lobbyGameCoinflip" type="button">
                     <span class="lobby-game-badge new">NEW</span>
                     <span class="lobby-game-art">
@@ -8592,104 +8483,6 @@ div.adm-user-row:active { transform: none; }
                     <button type="button" class="sg-opt-btn" data-mines-count="24">24</button>
                 </div>
                 <button class="rk-place-btn" id="minesPlaceBtn" type="button">Начать игру</button>
-            </div>
-        </section>
-
-        <!-- ==================== CASH BOOST ==================== -->
-        <section id="cashboostView" class="rocket-view sg-view" style="display:none;" aria-label="Cash Boost">
-            <div class="rocket-toolbar">
-                <div class="rocket-toolbar-left">
-                    <button class="rocket-sound-btn sg-sound-btn" type="button" aria-label="Звук">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                    </button>
-                    <div class="rocket-history-strip" id="cashboostHistoryStrip"></div>
-                </div>
-                <div class="rocket-toolbar-right">
-                    <button class="rocket-icon-btn sg-info-btn" data-sg-info="fair" type="button" aria-label="Честная игра">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                    </button>
-                    <button class="rocket-icon-btn sg-info-btn" data-sg-info="cashboost" type="button" aria-label="Правила">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
-                    </button>
-                </div>
-            </div>
-
-            <div class="sg-scene">
-                <div class="sg-scene-title">Cash Boost</div>
-                <div class="cb-wheel-wrap">
-                <svg class="cb-wheel" id="cbWheel" viewBox="0 0 200 200" aria-hidden="true">
-                    <defs>
-                        <linearGradient id="cbWheelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#059669"/>
-                            <stop offset="100%" stop-color="#00E68A"/>
-                        </linearGradient>
-                    </defs>
-                    <circle class="cb-wheel-ring" cx="100" cy="100" r="90" fill="none" stroke="#1a3a2e" stroke-width="12"/>
-                    <circle class="cb-wheel-arc" id="cbWheelArc" cx="100" cy="100" r="90" fill="none" stroke="url(#cbWheelGrad)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 100 100)"/>
-                    <path class="cb-wheel-pointer" d="M100 10 L100 0 L110 10 Z" fill="#25d375"/>
-                </svg>
-                <div class="cb-center">
-                    <div class="cb-prize" id="cbPrizeView">0 ⭐</div>
-                    <div class="cb-mult" id="cbMultView">x1.00</div>
-                    <div class="cb-chance" id="cbChanceView">Шанс 91.00%</div>
-                </div>
-                </div>
-                <div class="sg-sub" id="cbStatus">Выбери ставку и цель</div>
-                <div class="sg-flash" id="cbFlash" aria-hidden="true"></div>
-            </div>
-
-            <div class="sg-content">
-                <div class="cb-presets">
-                    <button type="button" class="cb-preset" data-cb-mult="1.5">1.5x</button>
-                    <button type="button" class="cb-preset" data-cb-mult="2">2x</button>
-                    <button type="button" class="cb-preset" data-cb-mult="3">3x</button>
-                    <button type="button" class="cb-preset" data-cb-mult="6">6x</button>
-                    <button type="button" class="cb-preset" data-cb-mult="10">10x</button>
-                </div>
-                <button class="sg-settings-btn" id="cashboostSettingsBtn" type="button">
-                    <span>Ставка и цель</span>
-                    <span class="sg-settings-val" id="cashboostSettingsVal">10 ⭐ → 10 ⭐</span>
-                </button>
-                <button class="sg-action-btn" id="cashboostActionBtn" type="button">Играть</button>
-            </div>
-
-            <div class="rk-sheet-backdrop" id="cashboostSheetBackdrop"></div>
-            <div class="rk-sheet" id="cashboostSheet" role="dialog" aria-label="Ставка в Cash Boost">
-                <div class="rk-grab" data-sg-close="cashboost"></div>
-                <h3>Cash Boost</h3>
-                <div class="rk-label">Ставка, <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
-                <div class="rk-input-wrap">
-                    <input class="sg-amount-input" id="cashboostBetInput" type="number" min="10" max="150" step="1" value="10" inputmode="numeric" aria-label="Сумма ставки">
-                </div>
-                <div class="sg-chips">
-                    <button type="button" class="sg-bet-chip" data-game="cashboost" data-sg-bet="10">10 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
-                    <button type="button" class="sg-bet-chip" data-game="cashboost" data-sg-bet="25">25 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
-                    <button type="button" class="sg-bet-chip" data-game="cashboost" data-sg-bet="50">50 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
-                    <button type="button" class="sg-bet-chip" data-game="cashboost" data-sg-bet="100">100 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
-                    <button type="button" class="sg-bet-chip sg-all" data-game="cashboost" data-sg-bet="all">Всё</button>
-                </div>
-                <div class="rk-label">Сколько хочу выиграть, <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
-                <div class="rk-input-wrap">
-                    <input class="sg-amount-input" id="cashboostPrizeInput" type="number" step="0.01" value="10" inputmode="decimal" aria-label="Желаемый выигрыш">
-                </div>
-                <div class="rk-label">Множитель X</div>
-                <div class="rk-input-wrap">
-                    <input class="sg-amount-input" id="cashboostMultInput" type="number" step="0.01" value="1.00" inputmode="decimal" aria-label="Множитель">
-                </div>
-                <div class="sg-opt-row" id="cashboostMultRow">
-                    <button type="button" class="sg-opt-btn" data-cb-mult="1.5">x1.5</button>
-                    <button type="button" class="sg-opt-btn" data-cb-mult="2">x2</button>
-                    <button type="button" class="sg-opt-btn" data-cb-mult="3">x3</button>
-                    <button type="button" class="sg-opt-btn" data-cb-mult="6">x6</button>
-                    <button type="button" class="sg-opt-btn" data-cb-mult="10">x10</button>
-                </div>
-                <div class="sg-param-line">
-                    <div class="sg-param-txt">
-                        <b>Шанс захода</b>
-                        <span id="cashboostChanceText">91.00%</span>
-                    </div>
-                </div>
-                <button class="rk-place-btn" id="cashboostPlaceBtn" type="button">Играть</button>
             </div>
         </section>
 
@@ -13069,7 +12862,7 @@ function goLobby() {
 }
 
 function showView(view, opts) {
-    if (view !== 'lobby' && view !== 'chicken' && view !== 'rocket' && view !== 'sport' && view !== 'plinko' && view !== 'mines' && view !== 'cashboost' && view !== 'coinflip' && view !== 'cases' && view !== 'upgrade') return;
+    if (view !== 'lobby' && view !== 'chicken' && view !== 'rocket' && view !== 'sport' && view !== 'plinko' && view !== 'mines' && view !== 'coinflip' && view !== 'cases' && view !== 'upgrade') return;
     if (view === 'lobby' && (isBusy || rocketStarting || rocketCashing || gameActive || plinkoAnimating || minesGameActive)) {
         showAppToast('Сначала завершите активный раунд');
         hapticNotify('warning');
@@ -13100,7 +12893,7 @@ function showView(view, opts) {
     try { sgCloseAllSheets(); } catch (e) {}
     const prevView = currentView;
     if (prevView === 'cases') casesCloseWinPopup();
-    if (prevView !== view && (prevView === 'mines' || prevView === 'cashboost' || prevView === 'coinflip')) {
+    if (prevView !== view && (prevView === 'mines' || prevView === 'coinflip')) {
         try { sgOnLeaveView(prevView); } catch (e) {}
     }
     currentView = view;
@@ -13112,7 +12905,7 @@ function showView(view, opts) {
     if (sportViewEl) sportViewEl.style.display = view === 'sport' ? 'flex' : 'none';
     const plinkoViewEl = document.getElementById('plinkoView');
     if (plinkoViewEl) plinkoViewEl.style.display = view === 'plinko' ? 'flex' : 'none';
-    ['mines', 'cashboost', 'coinflip'].forEach(name => {
+    ['mines', 'coinflip'].forEach(name => {
         const el = document.getElementById(name + 'View');
         if (el) el.style.display = view === name ? 'flex' : 'none';
     });
@@ -13170,7 +12963,7 @@ function showView(view, opts) {
         });
     } else if (view === 'plinko') {
         initPlinkoView();
-    } else if (view === 'mines' || view === 'cashboost' || view === 'coinflip') {
+    } else if (view === 'mines' || view === 'coinflip') {
         sgOnEnterView(view);
     } else if (view === 'cases') {
         casesInit();
@@ -16319,7 +16112,6 @@ document.getElementById('lobbyGameUpgrade')?.addEventListener('click', () => sho
 document.getElementById('lobbyGameSport')?.addEventListener('click', () => { showAppToast('⏳ Режим «Ставки на спорт» временно недоступен'); });
 document.getElementById('lobbyGamePlinko')?.addEventListener('click', () => showView('plinko'));
 document.getElementById('lobbyGameMines')?.addEventListener('click', () => showView('mines'));
-document.getElementById('lobbyGameCashboost')?.addEventListener('click', () => showView('cashboost'));
 document.getElementById('lobbyGameCoinflip')?.addEventListener('click', () => showView('coinflip'));
 document.getElementById('lobbyGameCases')?.addEventListener('click', () => showView('cases'));
 hdrBackBtn?.addEventListener('click', handleBackNavigation);
@@ -16686,10 +16478,9 @@ const rpPending = {};
 let minesGameActive = false;
 const SG = {
     mines: { bet: 10, minesCount: 3, gameId: null, active: false, opened: [], mineSet: [], mult: 1, nextMult: null, busy: false, revealed: false, lastWin: 0, history: [] },
-    cashboost: { bet: 10, targetMult: 2, prize: 20, busy: false, history: [], animToken: 0 },
     coinflip: { bet: 10, side: 'heads', faceSide: 'heads', busy: false, history: [], animTimer: null }
 };
-const SG_GAMES = ['mines', 'cashboost', 'coinflip'];
+const SG_GAMES = ['mines', 'coinflip'];
 
 /* ===== FX-хелперы для новых игр (только GPU: transform / opacity) ===== */
 const SG_BOMB_SVG = '<svg class="mine-bomb" viewBox="0 0 64 64" aria-hidden="true">' +
@@ -17082,7 +16873,6 @@ function sgSyncAll(game, forceInput) {
         else place.innerHTML = `Играть · ${formatStars(st.bet)} ${sgStar()}`;
     }
     if (game === 'mines') minesSyncUI();
-    else if (game === 'cashboost') cashboostSyncUI();
     else cfSyncUI();
 }
 
@@ -17284,174 +17074,6 @@ document.getElementById('minesActionBtn')?.addEventListener('click', () => {
     if (SG.mines.active) minesCashout(); else minesStart();
 });
 
-/* ===== CASH BOOST ===== */
-function cashboostSyncUI() {
-    const st = SG.cashboost;
-    const targetMult = Math.min(50, Math.max(1.20, Number(st.targetMult) || 2));
-    const bet = Math.floor(Number(st.bet) || 10);
-    const prize = +(bet * targetMult).toFixed(2);
-    const chance = Math.min(75.83, Math.max(1.82, (0.91 / targetMult) * 100));
-    const setEl = document.getElementById('cashboostSettingsVal');
-    if (setEl) setEl.innerHTML = `${formatStars(bet)} ${sgStar()} → ${formatStars(prize)} ${sgStar()} (x${targetMult.toFixed(2)})`;
-    const mv = document.getElementById('cbMultView');
-    if (mv) mv.textContent = `x${targetMult.toFixed(2)}`;
-    const cv = document.getElementById('cbChanceView');
-    if (cv) cv.textContent = `Шанс ${chance.toFixed(2)}%`;
-    const pv = document.getElementById('cbPrizeView');
-    if (pv) pv.innerHTML = `${formatStars(prize)} ${sgStar()}`;
-    const inp = document.getElementById('cashboostMultInput');
-    if (inp && document.activeElement !== inp && !st.busy) inp.value = targetMult.toFixed(2);
-    const pinp = document.getElementById('cashboostPrizeInput');
-    if (pinp && document.activeElement !== pinp && !st.busy) pinp.value = prize.toFixed(2);
-    const binp = document.getElementById('cashboostBetInput');
-    if (binp && document.activeElement !== binp && !st.busy) binp.value = String(bet);
-    document.querySelectorAll('#cashboostMultRow [data-cb-mult]').forEach(b => {
-        b.classList.toggle('on', Math.abs(Number(b.dataset.cbMult) - targetMult) < 0.005);
-        b.disabled = !!st.busy;
-    });
-    const btn = document.getElementById('cashboostActionBtn');
-    if (btn) { btn.disabled = !!st.busy; btn.innerHTML = st.busy ? 'Раскрутка…' : `Увеличить ${formatStars(bet)} → ${formatStars(prize)} ${sgStar()}`; }
-    const wheel = document.getElementById('cbWheelArc');
-    if (wheel) {
-        const pct = Math.min(100, chance);
-        const dash = 565.49;
-        wheel.style.strokeDashoffset = `${dash * (1 - pct / 100)}`;
-    }
-}
-function cashboostPlay() {
-    const st = SG.cashboost;
-    if (st.busy) return;
-    if (!sgRequireAuth()) return;
-    const bet = Math.floor(Number(st.bet) || 0);
-    if (!sgCheckBet(bet)) return;
-    const targetMult = Math.min(50, Math.max(1.20, Math.round((Number(st.targetMult) || 2) * 100) / 100));
-    st.targetMult = targetMult;
-    st.prize = +(bet * targetMult).toFixed(2);
-    st.busy = true;
-    st.animToken = (st.animToken || 0) + 1;
-    const token = st.animToken;
-    sgCloseSheet('cashboost');
-    sgSyncAll('cashboost', true);
-    const prizeEl = document.getElementById('cbPrizeView');
-    const multEl = document.getElementById('cbMultView');
-    const statusEl = document.getElementById('cbStatus');
-    const arc = document.getElementById('cbWheelArc');
-    const pointer = document.querySelector('.cb-wheel-pointer');
-    const flashEl = document.getElementById('cbFlash');
-    if (prizeEl) prizeEl.innerHTML = '0 ⭐';
-    if (multEl) multEl.textContent = 'x1.00';
-    if (statusEl) statusEl.textContent = 'Раскрутка…';
-    if (arc) arc.style.strokeDashoffset = '565.49';
-    if (pointer) pointer.style.transform = 'translateY(-8px) rotate(0deg)';
-    SGFx.flash(flashEl, 'none');
-    api('/api/cashboost/play', { bet, targetMult }).then(data => {
-        if (token !== st.animToken) return;
-        if (!data || !data.ok) {
-            showAppToast((data && data.error) || 'Ошибка раунда');
-            st.busy = false;
-            sgSyncAll('cashboost', true);
-            return;
-        }
-        const won = !!data.won || Number(data.win) > 0;
-        const rollDeg = Number(data.rollDeg || 0);
-        sgApplyUserData(data, true);
-        sgApplyInsurance(data);
-        const dur = 1200;
-        const start = performance.now();
-        const startDeg = 0;
-        const endDeg = startDeg + 1440 + rollDeg;
-        const tick = (now) => {
-            if (token !== st.animToken) return;
-            const k = Math.min(1, (now - start) / dur);
-            const eased = 1 - Math.pow(1 - k, 3);
-            const curDeg = startDeg + (endDeg - startDeg) * eased;
-            if (pointer) pointer.style.transform = `translateY(-8px) rotate(${curDeg}deg)`;
-            if (k < 1) { requestAnimationFrame(tick); return; }
-            if (pointer) pointer.style.transform = `translateY(-8px) rotate(${endDeg}deg)`;
-            if (prizeEl) {
-                prizeEl.innerHTML = won ? `+${sgFmtNum(data.win)} ${sgStar()}` : `Мимо`;
-                prizeEl.className = 'cb-prize' + (won ? ' is-win' : ' is-lose');
-            }
-            if (multEl) multEl.textContent = `x${targetMult.toFixed(2)}`;
-            if (statusEl) {
-                statusEl.innerHTML = won
-                    ? `Победа! <b>+${sgFmtNum(data.win)} ${sgStar()}</b> · x${targetMult.toFixed(2)}`
-                    : `Мимо · цель x${targetMult.toFixed(2)}`;
-            }
-            if (won) { SGFx.burst(window.innerWidth / 2, window.innerHeight / 2, { count: 26, spread: 120, colors: ['#7dffc0', '#ffd166', '#fff3b0', '#ffffff', '#25f58a'], shape: 'star', minSize: 4.5, sizeVar: 5, duration: 880, gravity: 120 }); }
-            else { SGFx.shake(document.querySelector('#cashboostView .sg-scene')); }
-            if (won) { sfxWin(); hapticNotify('success'); } else { sfxLoss(); hapticNotify('error'); }
-            sgPushHistory('cashboost', won ? { label: `x${targetMult.toFixed(2)}`, mult: targetMult } : { label: '0', cls: 'sg-loss', mult: 0 });
-            st.busy = false;
-            sgSyncAll('cashboost', true);
-        };
-        requestAnimationFrame(tick);
-    }).catch(() => {
-        if (token !== st.animToken) return;
-        showAppToast('Ошибка сети, попробуйте ещё раз');
-        st.busy = false;
-        sgSyncAll('cashboost', true);
-    });
-}
-document.getElementById('cashboostActionBtn')?.addEventListener('click', cashboostPlay);
-document.getElementById('cashboostPlaceBtn')?.addEventListener('click', cashboostPlay);
-document.getElementById('cashboostBetInput')?.addEventListener('input', (e) => {
-    const v = Math.floor(Number(e.target.value) || 0);
-    if (v > 0) {
-        SG.cashboost.bet = v;
-        const targetMult = Math.min(50, Math.max(1.20, Number(SG.cashboost.targetMult) || 2));
-        SG.cashboost.prize = +(v * targetMult).toFixed(2);
-        cashboostSyncUI();
-    }
-});
-document.getElementById('cashboostPrizeInput')?.addEventListener('input', (e) => {
-    const v = Number(String(e.target.value || '').replace(',', '.'));
-    const bet = Math.floor(Number(SG.cashboost.bet) || 10);
-    if (Number.isFinite(v) && v > 0) {
-        let targetMult = +(v / bet).toFixed(2);
-        targetMult = Math.min(50, Math.max(1.20, targetMult));
-        SG.cashboost.targetMult = targetMult;
-        SG.cashboost.prize = +(bet * targetMult).toFixed(2);
-        cashboostSyncUI();
-    }
-});
-document.getElementById('cashboostMultInput')?.addEventListener('input', (e) => {
-    const v = Number(String(e.target.value || '').replace(',', '.'));
-    const bet = Math.floor(Number(SG.cashboost.bet) || 10);
-    if (Number.isFinite(v)) {
-        const targetMult = Math.min(50, Math.max(1.20, v));
-        SG.cashboost.targetMult = targetMult;
-        SG.cashboost.prize = +(bet * targetMult).toFixed(2);
-        cashboostSyncUI();
-    }
-});
-document.querySelectorAll('#cashboostMultRow [data-cb-mult]').forEach(b => b.addEventListener('click', () => {
-    const v = Number(b.dataset.cbMult);
-    const bet = Math.floor(Number(SG.cashboost.bet) || 10);
-    SG.cashboost.targetMult = v;
-    SG.cashboost.prize = +(bet * v).toFixed(2);
-    sgSyncAll('cashboost', true);
-    haptic('light');
-}));
-document.querySelectorAll('.cb-preset').forEach(b => b.addEventListener('click', () => {
-    const v = Number(b.dataset.cbMult);
-    const bet = Math.floor(Number(SG.cashboost.bet) || 10);
-    SG.cashboost.targetMult = v;
-    SG.cashboost.prize = +(bet * v).toFixed(2);
-    sgSyncAll('cashboost', true);
-    haptic('light');
-}));
-document.querySelectorAll('#cashboostSheet .sg-bet-chip').forEach(btn => btn.addEventListener('click', () => {
-    const st = SG.cashboost;
-    if (st.active || st.busy) return;
-    const bet = btn.dataset.sgBet === 'all' ? Number(document.getElementById('balanceVal')?.textContent.replace(/[^\d.]/g, '') || 0) : Number(btn.dataset.sgBet);
-    st.bet = Math.min(150, Math.max(10, bet));
-    const targetMult = Math.min(50, Math.max(1.20, Number(st.targetMult) || 2));
-    st.prize = +(st.bet * targetMult).toFixed(2);
-    sgSyncAll('cashboost', true);
-    haptic('light');
-}));
-
 /* ===== COINFLIP ===== */
 function cfSideName(side) { return side === 'tails' ? 'Решка' : 'Орёл'; }
 function cfSideIcon(side) { return side === 'tails' ? '🪙' : '🦅'; }
@@ -17582,7 +17204,6 @@ SG_GAMES.forEach(game => {
     document.querySelectorAll(`[data-sg-close="${game}"]`).forEach(el => el.addEventListener('click', () => sgCloseSheet(game)));
     document.getElementById(game + 'PlaceBtn')?.addEventListener('click', () => {
         if (game === 'mines') minesStart();
-        else if (game === 'cashboost') cashboostPlay();
         else cfPlay();
     });
 });
@@ -17599,16 +17220,10 @@ document.querySelectorAll('.sg-info-btn').forEach(btn => btn.addEventListener('c
 window.addEventListener('resize', sgPositionSheets);
 
 function sgOnLeaveView(view) {
-    if (view === 'cashboost') {
-        const st = SG.cashboost;
-        st.busy = false;
-        st.animToken = (st.animToken || 0) + 1;
-    }
 }
 function sgOnEnterView(view) {
     sgCloseAllSheets();
     if (view === 'mines') minesBuildGrid();
-    if (view === 'cashboost') cashboostSyncUI();
     sgSyncAll(view, true);
     sgRenderHistory(view);
 }
@@ -18801,12 +18416,6 @@ const INFO_PAGES = {
               '<div>Мины расставляются на сервере случайно. Каждая безопасная ячейка повышает множитель.</div>' +
               '<div>Забрать выигрыш можно после <b>первой открытой</b> безопасной ячейки. Попадание на мину забирает ставку.</div>'
     },
-    cashboost: {
-        title: 'Cash Boost',
-        html: '<div>Выберите ставку от <b>10 до 150 ⭐</b> и желаемый выигрыш или множитель X от <b>1.20x до 50x</b>.</div>' +
-              '<div>Вы видите точный шанс захода, рассчитанный по базовому RTP 91%.</div>' +
-              '<div>Нажмите «Играть» — колесо раскрутится и остановится на выигрышном или проигрышном секторе.</div>'
-    },
     mines: {
         title: 'Сапёр 5×5',
         html: '<div>Выберите ставку и количество мин от <b>1 до 24</b> на поле 5×5, затем нажмите «Начать игру».</div>' +
@@ -18869,11 +18478,6 @@ function rpTrack(path, payload, data) {
         const win = Number(data.win) || 0;
         const bet = Number(payload && payload.bet) || rpPending['m' + (payload && payload.gameId)] || 0;
         if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'mines', b: bet, w: win });
-    } else if (path === '/api/cashboost/play') {
-        const bet = Number(payload && payload.bet) || 0;
-        rpPush({ t: Date.now(), k: 's', g: 'cashboost', b: bet });
-        const win = Number(data.win) || 0;
-        if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'cashboost', b: bet, w: win });
     } else if (path === '/api/coinflip/play') {
         const bet = Number(payload && payload.bet) || 0;
         rpPush({ t: Date.now(), k: 's', g: 'coinflip', b: bet });
@@ -18894,7 +18498,7 @@ function rpTrack(path, payload, data) {
     }
     rpRenderStats();
 }
-const RP_GAME_NAMES = { chicken: 'Дорога', rocket: 'Ракетка', sport: 'Спорт', plinko: 'Plinko', mines: 'Сапёр', cashboost: 'Cash Boost', coinflip: 'Орёл/Решка', upgrade: 'Апгрейд', cases: 'Кейсы' };
+const RP_GAME_NAMES = { chicken: 'Дорога', rocket: 'Ракетка', sport: 'Спорт', plinko: 'Plinko', mines: 'Сапёр', coinflip: 'Орёл/Решка', upgrade: 'Апгрейд', cases: 'Кейсы' };
 function rpStar(px) { return `<img src="goldstar.webp" alt="⭐" style="width:${px}px;height:${px}px;object-fit:contain;">`; }
 function rpRenderStats() {
     const cut = Date.now() - RP_DAYS * 86400000;
