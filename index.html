@@ -53,6 +53,8 @@
     <link rel="preload" as="image" href="plinkookeyglavnaya1.webp">
     <link rel="preload" as="image" href="Raketkaglavnayaokey1.webp">
     <link rel="preload" as="image" href="sport.webp">
+    <link rel="preload" as="image" href="slots_bg.webp">
+    <link rel="preload" as="image" href="slots_frame.webp">
     <link rel="preload" as="image" href="cases_card.webp">
     <link rel="preload" as="image" href="upgrade_card.webp">
     <link rel="preload" as="image" href="case_1.webp">
@@ -6659,7 +6661,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
    ===================================================================== */
 
 /* ===== STAR SLOTS 3×3 — референс: тёмно-изумрудная рамка, 3 барабана, золотые линии ===== */
-#slotsView.sg-view{overflow:hidden auto;-webkit-overflow-scrolling:touch;flex:1 1 0;min-height:0;box-sizing:border-box;padding:calc(var(--game-header-clearance,58px) + 2px) 0 calc(88px + env(safe-area-inset-bottom,0px)) !important;background:radial-gradient(ellipse 90% 44% at 50% 34%, rgba(16,120,78,.22), transparent 68%), linear-gradient(180deg,#020a06 0%,#04120b 55%,#03100a 100%) !important}
+#slotsView.sg-view{overflow:hidden auto;-webkit-overflow-scrolling:touch;flex:1 1 0;min-height:0;box-sizing:border-box;padding:calc(var(--game-header-clearance,58px) + 2px) 0 calc(88px + env(safe-area-inset-bottom,0px)) !important;background:url('slots_bg.webp') center/cover no-repeat !important}
 #slotsView .rocket-toolbar{flex:none;height:42px;margin:2px 12px 6px;padding:4px 10px;border-radius:16px;box-sizing:border-box;background:linear-gradient(180deg,rgba(18,56,41,.82),rgba(10,32,23,.9));border:1px solid rgba(52,235,140,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 18px rgba(0,0,0,.3)}
 #slotsView .rocket-toolbar-left,#slotsView .rocket-toolbar-right{flex:none;gap:4px}
 #slotsView .rocket-sound-btn{width:34px;height:34px;color:#19e38c}
@@ -6667,18 +6669,17 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 #slotsView .rocket-icon-btn{width:32px;height:32px;color:#9bc4ad}
 #slotsView .rocket-sound-btn svg,#slotsView .rocket-icon-btn svg{width:22px;height:22px}
 #slotsView .sg-scene{flex:1 1 0;min-height:0;width:calc(100% - 20px);max-width:520px;margin:0 auto;padding:4px 8px 6px;gap:6px;box-sizing:border-box;border-radius:24px;overflow:hidden;justify-content:center;background:radial-gradient(ellipse at 50% 42%, rgba(25,245,138,.10) 0%, rgba(7,24,16,.82) 62%, rgba(4,14,10,.9) 100%);border:1px solid rgba(52,235,140,.14);box-shadow:0 14px 34px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.04)}
-#slotsView .sg-content{flex:none;width:100%;max-width:520px;margin:0 auto;padding:6px 14px 0;gap:8px;box-sizing:border-box}
+#slotsView .sg-content{flex:none;width:100%;max-width:520px;margin:0 auto;padding:6px 14px 26px;gap:8px;box-sizing:border-box}
 
-/* Слот: размер ячейки ограничен и шириной, и высотой экрана (с учётом шапки, нижнего меню и safe-area) */
-.sl-machine{--c:clamp(36px,min(calc((100vw - 78px)/3),calc((100dvh - 458px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))/3)),104px);position:relative;flex:none;padding-top:19px;display:flex;flex-direction:column;align-items:center}
-.sl-frame{position:relative;width:max-content;padding:10px;border-radius:26px;box-sizing:border-box;background:linear-gradient(150deg,#2b7c5d 0%,#124936 12%,#0a2c1f 38%,#071e15 58%,#0e3d2b 84%,#257055 100%);border:2px solid #123f2f;box-shadow:inset 0 0 0 1px rgba(130,255,200,.24),inset 0 2px 1px rgba(190,255,225,.26),inset 0 -3px 6px rgba(0,0,0,.55),0 14px 30px rgba(0,0,0,.55),0 0 30px rgba(16,242,150,.2)}
-.sl-frame::before{content:'';position:absolute;inset:3px;border-radius:21px;border:1px solid rgba(40,235,155,.3);box-shadow:inset 0 0 16px rgba(0,0,0,.5);pointer-events:none}
-#slotsStatus{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:6;height:38px;max-width:calc(100% - 28px);padding:0 22px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:16px 16px 0 0;background:linear-gradient(180deg,#164a36 0%,#0c3324 48%,#082017 100%);border:2px solid #0a2e21;border-bottom:0;box-shadow:inset 0 1px 0 rgba(160,255,215,.22),inset 0 0 0 1px rgba(16,242,150,.14),0 -4px 16px rgba(0,0,0,.35);color:#9fc9b4;font-size:12.5px;font-weight:800;letter-spacing:.1px}
+/* Слот: рамка — картинка slots_frame.webp с сохранением пропорций, высота по экрану над блоком ставок, без наезда на нижнее меню */
+.sl-machine{--c:clamp(36px,min(calc((100vw - 78px)/3),calc((100dvh - 458px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))/3)),104px);position:relative;flex:none;width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;align-items:center;background:url('slots_frame.webp') center/contain no-repeat;background-origin:content-box;box-sizing:border-box;max-height:calc(100dvh - 170px)}
+.sl-frame{position:relative;width:100%;height:100%;padding:0}
+#slotsStatus{position:absolute;top:12%;left:50%;transform:translateX(-50%);z-index:6;height:auto;max-width:calc(100% - 30px);padding:6px 16px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:10px;background:rgba(10,50,30,0.85);border:1px solid rgba(255,200,60,0.45);box-shadow:inset 0 1px 0 rgba(160,255,215,.25),0 4px 12px rgba(0,0,0,.35);color:#d4f7e4;font-size:12px;font-weight:800;letter-spacing:.1px}
 #slotsStatus.win{color:#FFC93C;font-size:19px;font-weight:900;text-shadow:0 0 14px rgba(255,180,40,.65),0 1px 0 rgba(0,0,0,.5)}
 #slotsStatus .inline-star{width:22px;height:22px;margin:0 2px;flex:none}
-.sl-window{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,var(--c));gap:7px;height:calc(var(--c)*3);border-radius:16px}
-.sl-reel{position:relative;height:100%;overflow:hidden;box-sizing:border-box;border-radius:13px;background:linear-gradient(180deg,#0b2419 0%,#081b13 50%,#0a2118 100%);border:1px solid rgba(16,242,150,.22);box-shadow:inset 0 0 18px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.5)}
-.sl-reel.tease{box-shadow:inset 0 0 22px #F59E0B;border-color:#F59E0B}
+.sl-window{position:absolute;top:21%;left:16%;right:16%;bottom:24%;z-index:1;display:grid;grid-template-columns:repeat(3,var(--c));gap:7px;border-radius:12px}
+.sl-reel{position:relative;height:100%;overflow:hidden;box-sizing:border-box;border-radius:10px;background:transparent;border:none;box-shadow:0 -6px 12px rgba(0,0,0,0.35) inset,0 6px 12px rgba(0,0,0,0.35) inset}
+.sl-reel.tease{box-shadow:0 -6px 12px rgba(245,158,11,0.35) inset,0 6px 12px rgba(245,158,11,0.35) inset}
 .sl-reel>div{width:100%}
 .sl-cell{position:relative;height:var(--c);display:flex;align-items:center;justify-content:center;transition:opacity .28s ease}
 .sl-cell::after{content:'';position:absolute;left:7%;right:7%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(72,230,165,.24),transparent);pointer-events:none}
@@ -6718,7 +6719,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
   #slotsView .sl-bet-max{height:42px;width:58px}
   #slotsView .sl-toggle{height:30px;min-width:104px;font-size:12.5px}
   #slotsView .sg-spin{height:48px;font-size:17px}
-  #slotsView .sl-lines-btn{height:30px;margin-top:-13px}
+  #slotsView .sl-lines-btn{height:30px}
   #slotsView .sg-scene{padding-top:2px;padding-bottom:4px;gap:4px}
 }
 #rouletteView.sg-view{overflow:hidden auto}
@@ -6774,7 +6775,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 #slotsView .sg-spin:active{transform:scale(.975)}
 #slotsView .sg-spin:disabled{opacity:.62;cursor:default}
 #slotsView .sg-spin .inline-star{width:22px;height:22px;filter:drop-shadow(0 0 6px rgba(255,200,60,.55))}
-#slotsView .sl-lines-btn{position:relative;z-index:7;height:34px;margin-top:-15px;font-size:12.5px;padding:0 16px}
+#slotsView .sl-lines-btn{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);z-index:7;height:34px;font-size:12.5px;padding:0 18px}
 /* Модалка «Линии и выплаты» */
 .sl-pt{display:flex;flex-direction:column;gap:12px;width:100%;font-family:var(--rp-font);font-weight:600}
 .sl-pt-sec{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#7fe3b0}
@@ -9126,15 +9127,15 @@ html, body { overflow-x: hidden; max-width: 100%; }
             </div>
             <div class="sg-scene">
                 <div class="sl-machine">
-                    <div id="slotsStatus" aria-live="polite">Соберите 3 в ряд по 5 линиям</div>
+                    <div id="slotsStatus" aria-live="polite">Крутите барабаны</div>
                     <div class="sl-frame">
                         <div class="sl-window">
                             <div class="sl-reel"><div></div></div><div class="sl-reel"><div></div></div><div class="sl-reel"><div></div></div>
                             <svg id="slotsLinesSvg" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true"></svg>
                         </div>
                     </div>
+                    <button type="button" id="slotsPaytableBtn" class="sl-lines-btn">Посмотреть линии</button>
                 </div>
-                <button type="button" id="slotsPaytableBtn" class="sl-lines-btn">Посмотреть линии</button>
             </div>
             <div class="sg-content">
                 <div class="sl-bet-row">
@@ -17431,14 +17432,14 @@ async function slotsSpin() {
     SG.slots.bet = bet;
     sgSyncAll('slots', true);
     slClearWin();
-    slStatus('Барабаны крутятся…');
+    slStatus('Крутите барабаны');
     updateBalanceUI(balance - bet, true);
     try {
         const res = await api('/api/slots/spin', { bet });
         if (!res?.ok || !Array.isArray(res.grid) || res.grid.length !== 9) {
             updateBalanceUI(balance + bet, true);
             showAppToast(res?.error || 'Не удалось сделать спин');
-            slStatus('Соберите 3 в ряд по 5 линиям');
+            slStatus('Крутите барабаны');
             slotsAuto = false;
             return;
         }
@@ -17466,7 +17467,7 @@ async function slotsSpin() {
             sfxWin();
             hapticNotify('success');
             slStatus(`+${formatStars(win)} ${sgStar()} (x${mult})`, true);
-        } else slStatus('Мимо. Соберите 3 в ряд по 5 линиям');
+        } else slStatus('Мимо!');
         sgPushHistory('slots', { mult, label: win > 0 ? `x${mult}` : 'x0', cls: win > 0 ? sgTier(mult) : 'sg-loss' });
     } finally {
         slotsSpinning = SG.slots.busy = false;
