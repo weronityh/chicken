@@ -5539,8 +5539,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: clamp(8px, 2.4vw, 10px) clamp(8px, 2.8vw, 12px);
 }
 .cases-case-name {
-    flex: 1 1 auto; min-width: 0; font-size: clamp(10.5px, 2.9vw, 13.5px); font-weight: 900; color: #fff;
-    letter-spacing: -0.2px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    flex: 1 1 auto; min-width: 0; font-size: clamp(10px, 2.6vw, 13px); font-weight: 900; color: #fff;
+    letter-spacing: -0.2px; line-height: 1.15; white-space: normal; overflow-wrap: anywhere; overflow: hidden;
 }
 .cases-case-price {
     flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 3px;
@@ -18066,7 +18066,6 @@ function casesWheelCardHtml(g, i) {
   const r = casesRarity(g.value);
   return `<div class="cases-wheel-card" data-gift="${g.id}" data-idx="${i}" style="--rarity:${r.c};--rarity-rgb:${r.rgb}">
       <div class="cases-wheel-card-img" style="background-image:url('${g.img}')"></div>
-      <div class="cases-wheel-card-name">${escapeHtml(g.name)}</div>
       <div class="cases-wheel-card-value">${formatStars(g.value)} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
     </div>`;
 }
@@ -18326,7 +18325,6 @@ function casesRenderContent() {
     return `<div class="cases-content-item" style="--rarity:${r.c};--rarity-rgb:${r.rgb}">
       ${g.nft === true ? '<span class="cases-content-nft">NFT</span>' : ''}
       <div class="cases-content-img" style="background-image:url('${g.img}')"></div>
-      <div class="cases-content-name">${escapeHtml(g.name)}</div>
       <div class="cases-content-value">${formatStars(g.value)} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
     </div>`;
   }).join('');
@@ -18414,7 +18412,6 @@ function casesRenderInventory() {
     return `<div class="cases-inv-card" data-id="${id}" style="--rarity:${r.c};--rarity-rgb:${r.rgb}">
       ${g.nft === true ? '<span class="cases-inv-nft">NFT</span>' : ''}
       <div class="cases-inv-art"><div class="cases-inv-img" style="background-image:url('${img}')"></div></div>
-      <div class="cases-inv-name">${escapeHtml(g.name)}</div>
       <div class="cases-inv-value">${formatStars(val)} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
       <div class="cases-inv-actions">
         <button type="button" class="cases-inv-btn sell" data-id="${id}">Продать за ${formatStars(val)} ⭐</button>
@@ -18568,7 +18565,7 @@ function casesOpenWinPopup(item) {
   const r = casesRarity(item.value ?? g.value);
   if (casesWinCard) casesWinCard.style.setProperty('--win-rgb', r.rgb);
   casesWinImg.style.backgroundImage = `url('${g.img || item.img || ''}')`;
-  casesWinName.textContent = g.name;
+  casesWinName.textContent = '';
   casesWinValue.innerHTML = `${formatStars(Number(item.value || 0))} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
   casesWinSellPrice.textContent = formatStars(Number(item.value || 0));
   if (isStars) {
@@ -18822,7 +18819,6 @@ function upgRenderMyGifts() {
     const active = upgSourceIds.includes(item.id) ? ' active' : '';
     return `<div class="upg-pick-card${active}" data-id="${escapeHtml(String(item.id))}">
       <div class="upg-pick-img" style="background-image:url('${g.img || ''}')"></div>
-      <div class="upg-pick-name">${escapeHtml(g.name)}</div>
       <div class="upg-pick-value">${formatStars(Number(item.value || 0))} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
       <div class="upg-pick-check">✓</div>
     </div>`;
@@ -18848,7 +18844,6 @@ function upgRenderTargets() {
     const active = g.id === upgTargetGiftId ? ' active' : '';
     return `<div class="upg-pick-card${active}" data-id="${escapeHtml(g.id)}">
       <div class="upg-pick-img" style="background-image:url('${g.img || ''}')"></div>
-      <div class="upg-pick-name">${escapeHtml(g.name)}</div>
       <div class="upg-pick-value">${formatStars(g.value)} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
       <div class="upg-pick-check">✓</div>
     </div>`;
