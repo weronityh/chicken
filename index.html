@@ -8547,6 +8547,35 @@ html, body { overflow-x: hidden; max-width: 100%; }
     #coinflipView .sg-scene-title { display: none; }
     #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-scene { height: clamp(170px, 30dvh, 220px) !important; }
 }
+    /* Магазин подарков в апгрейдере */
+.upg-shop { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.upg-shop-head { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
+.upg-shop-head span { font-size: 13px; font-weight: 900; color: #fff; }
+.upg-shop-head small { font-size: 11px; font-weight: 700; color: #7F9A8D; }
+.upg-shop-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.upg-shop-card {
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    padding: 8px 6px; border-radius: 14px;
+    background: #0E1713; border: 1px solid rgba(255, 255, 255, 0.08);
+    text-align: center;
+}
+.upg-shop-img {
+    width: 48px; height: 48px;
+    background-size: contain; background-position: center; background-repeat: no-repeat;
+}
+.upg-shop-name {
+    font-size: 10.5px; font-weight: 800; color: #e6f5ed;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+.upg-shop-buy {
+    width: 100%; height: 28px; border-radius: 9px; border: none; cursor: pointer;
+    background: linear-gradient(180deg, #10F296 0%, #00C97A 100%);
+    color: #031A10; font-family: inherit; font-size: 11px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; gap: 3px;
+}
+.upg-shop-buy:active { transform: scale(0.95); }
+.upg-shop-buy:disabled { opacity: 0.5; cursor: default; }
+.upg-shop-buy .inline-star { width: 12px; height: 12px; }
 </style>
     <style id="slotsTargetFix">
 /* ===== SLOTS 3x3 — 1:1 как на 2-м фото ===== */
@@ -9615,6 +9644,13 @@ html, body { overflow-x: hidden; max-width: 100%; }
                     <button type="button" class="upg-quick-chip" data-upg-q="p25">25%</button>
                     <button type="button" class="upg-quick-chip" data-upg-q="p50">50%</button>
                     <button type="button" class="upg-quick-chip" data-upg-q="p75">75%</button>
+                </div>
+                <div class="upg-shop">
+                    <div class="upg-shop-head">
+                        <span>🛒 Магазин подарков</span>
+                        <small>Сразу в инвентарь</small>
+                    </div>
+                    <div class="upg-shop-grid" id="upgShopGrid"></div>
                 </div>
             </div>
 
@@ -19099,11 +19135,55 @@ async function upgPlay() {
     upgJustSpun = false;
   }
 }
-
+function upgRenderShop() {
+  const grid = document.getElementById('upgShopGrid');
+  if (!grid || grid.dataset.ready) return;
+  grid.dataset.ready = '1';
+  const gifts = CASE_GIFTS.filter(g => g.type !== 'stars').sort((a, b) => a.value - b.value);
+  grid.innerHTML = gifts.map(g => `
+    <div class="upg-shop-card">
+      <div class="upg-shop-img" style="background-image:url('${g.img}')"></div>
+      <div class="upg-shop-name">${escapeHtml(g.name)}</div>
+      <button type="button" class="upg-shop-buy" data-buy-gift="${g.id}">${formatStars(g.value)} <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+    </div>
+  `).join('');
+  grid.addEventListener('click', async e => {
+    const btn = e.target.closest('.upg-shop-buy');
+    if (!btn || btn.disabled || upgSpinning) return;
+    const giftId = btn.dataset.buyGift;
+    const gift = GIFT_BY_ID[giftId];
+    if (!gift) return;
+    if (balance < gift.value) { openCashierTab('deposit'); showAppToast('Недостаточно звёзд'); return; }
+    btn.disabled = true;
+    try {
+      const res = await api('/api/gifts/buy', { giftId });
+      if (res && res.ok) {
+        applyServerBalance(res.balance, true);
+        casesInventory = res.casesInventory || casesInventory;
+        casesSyncInvCount();
+        casesRenderInventory();
+        syncUpgraderCtx(res);
+        if (res.item && upgSourceIds.length < 3) {
+          upgSourceIds.push(res.item.id);
+        }
+        upgSyncUI();
+        hapticNotify('success');
+        showAppToast(`Куплено: ${gift.name} — добавлено в апгрейд`);
+      } else {
+        showAppToast(res?.error || 'Ошибка покупки');
+      }
+    } catch (err) {
+      showAppToast('Ошибка сети');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
 let upgWired = false;
 function upgWire() {
   if (upgWired) return;
   upgWired = true;
+    upgRenderShop();
   upgPlayBtn?.addEventListener('click', () => { if (upgSpinning) return; upgPlay(); });
   document.getElementById('upgRulesBtn')?.addEventListener('click', () => rpOpenInfo('upgrade'));
   document.getElementById('upgFairBtn')?.addEventListener('click', () => rpOpenInfo('fair'));
