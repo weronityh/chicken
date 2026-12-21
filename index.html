@@ -8576,6 +8576,26 @@ html, body { overflow-x: hidden; max-width: 100%; }
 .upg-shop-buy:active { transform: scale(0.95); }
 .upg-shop-buy:disabled { opacity: 0.5; cursor: default; }
 .upg-shop-buy .inline-star { width: 12px; height: 12px; }
+    /* Настройка быстрых шансов в апгрейдере */
+.upg-quick-wrap { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.upg-quick-wrap .upg-quick { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; }
+.upg-quick-cfg {
+    width: 36px; height: 36px; flex: none; border-radius: 99px;
+    border: 1px solid rgba(255, 255, 255, 0.12); background: #0A100D;
+    font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.upg-quick-cfg:active { transform: scale(0.94); }
+.upg-presets-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.upg-preset-opt {
+    height: 44px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #0E1713; color: #D6E7DE; font: inherit; font-size: 14px; font-weight: 800;
+    cursor: pointer; transition: transform .1s ease, border-color .15s ease, background .15s ease;
+}
+.upg-preset-opt:active { transform: scale(0.96); }
+.upg-preset-opt.active {
+    background: linear-gradient(180deg, #10F296 0%, #00C97A 100%);
+    border-color: rgba(16, 242, 150, 0.7); color: #031A10;
+}
 </style>
     <style id="slotsTargetFix">
 /* ===== SLOTS 3x3 — 1:1 как на 2-м фото ===== */
@@ -9638,13 +9658,10 @@ html, body { overflow-x: hidden; max-width: 100%; }
                     </div>
                 </div>
 
-                <div class="upg-quick" id="upgQuickFilters">
-                    <button type="button" class="upg-quick-chip" data-upg-q="x2">x2</button>
-                    <button type="button" class="upg-quick-chip" data-upg-q="x5">x5</button>
-                    <button type="button" class="upg-quick-chip" data-upg-q="p25">25%</button>
-                    <button type="button" class="upg-quick-chip" data-upg-q="p50">50%</button>
-                    <button type="button" class="upg-quick-chip" data-upg-q="p75">75%</button>
-                </div>
+                <div class="upg-quick-wrap">
+                 <div class="upg-quick" id="upgQuickFilters"></div>
+                 <button type="button" class="upg-quick-cfg" id="upgPresetsBtn" title="Настроить шансы" aria-label="Настроить шансы">⚙️</button>
+             </div>
                 <div class="upg-shop">
                     <div class="upg-shop-head">
                         <span>🛒 Магазин подарков</span>
@@ -9669,6 +9686,16 @@ html, body { overflow-x: hidden; max-width: 100%; }
                 <div class="upg-sheet-body"><div class="upg-grid" id="upgMyGiftsGrid"></div></div>
                 <div class="upg-sheet-foot"><button class="cases-open-btn" id="upgMyConfirmBtn" type="button">Закрыть</button></div>
             </div>
+            <div class="rk-sheet upg-sheet" id="upgPresetsSheet" role="dialog" aria-label="Настройка шансов">
+             <div class="rk-grab"></div>
+             <div class="upg-sheet-head">
+                 <h3>Быстрые шансы <span id="upgPresetsCount">(5/5)</span></h3>
+                 <button class="upg-sheet-btn" id="upgPresetsClose" type="button" aria-label="Закрыть">✕</button>
+             </div>
+             <div class="upg-sheet-hint" style="margin:-6px 0 10px;">Выберите до 5 кнопок для панели</div>
+             <div class="upg-sheet-body"><div class="upg-presets-grid" id="upgPresetsGrid"></div></div>
+             <div class="upg-sheet-foot"><button class="cases-open-btn" id="upgPresetsSave" type="button">Готово</button></div>
+         </div>
             <div class="rk-sheet upg-sheet" id="upgTargetSheet" role="dialog" aria-label="Хочу получить">
                 <div class="rk-grab"></div>
                 <div class="upg-sheet-head">
