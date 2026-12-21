@@ -6658,45 +6658,68 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
    CSS для slots и roulette будет добавлено на следующих шагах
    ===================================================================== */
 
-#slotsView.sg-view{overflow:hidden auto;-webkit-overflow-scrolling:touch}
-#slotsView .sg-scene{flex:1 0 auto;min-height:0;padding:8px;gap:6px}
-#slotsView .sg-content{flex:none;gap:7px;padding:8px 12px calc(88px + env(safe-area-inset-bottom));box-sizing:border-box}
-#slotsStatus{font-size:13px;font-weight:800;color:#8aa694;text-align:center}
-#slotsStatus.win{color:#F59E0B;font-size:17px}
-.sl-machine{--c:clamp(48px,min(27vw,calc((100dvh - 430px)/3)),104px);position:relative;padding:8px 16px;border-radius:20px;background:#07170f;border:2px solid #00E68A;box-shadow:0 0 18px rgba(0,230,138,.35)}
-.sl-machine::before,.sl-machine::after{content:'';position:absolute;top:10px;bottom:10px;left:5px;width:5px;background:radial-gradient(circle,#10F296 2px,transparent 3px) 0 0/5px 18px}
-.sl-machine::after{left:auto;right:5px}
-.sl-window{position:relative;display:grid;grid-template-columns:repeat(3,var(--c));height:calc(var(--c)*3)}
-.sl-reel{height:100%;overflow:hidden;background:#0b1f16;border:1px solid rgba(0,230,138,.18);box-sizing:border-box}
+/* ===== STAR SLOTS 3×3 — референс: тёмно-изумрудная рамка, 3 барабана, золотые линии ===== */
+#slotsView.sg-view{overflow:hidden auto;-webkit-overflow-scrolling:touch;flex:1 1 0;min-height:0;box-sizing:border-box;padding:calc(var(--game-header-clearance,58px) + 2px) 0 calc(88px + env(safe-area-inset-bottom,0px)) !important;background:radial-gradient(ellipse 90% 44% at 50% 34%, rgba(16,120,78,.22), transparent 68%), linear-gradient(180deg,#020a06 0%,#04120b 55%,#03100a 100%) !important}
+#slotsView .rocket-toolbar{flex:none;height:42px;margin:2px 12px 6px;padding:4px 10px;border-radius:16px;box-sizing:border-box;background:linear-gradient(180deg,rgba(18,56,41,.82),rgba(10,32,23,.9));border:1px solid rgba(52,235,140,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 18px rgba(0,0,0,.3)}
+#slotsView .rocket-toolbar-left,#slotsView .rocket-toolbar-right{flex:none;gap:4px}
+#slotsView .rocket-sound-btn{width:34px;height:34px;color:#19e38c}
+#slotsView .rocket-sound-btn:not(.active){color:#6d8f7e}
+#slotsView .rocket-icon-btn{width:32px;height:32px;color:#9bc4ad}
+#slotsView .rocket-sound-btn svg,#slotsView .rocket-icon-btn svg{width:22px;height:22px}
+#slotsView .sg-scene{flex:1 1 0;min-height:0;width:calc(100% - 20px);max-width:520px;margin:0 auto;padding:4px 8px 6px;gap:6px;box-sizing:border-box;border-radius:24px;overflow:hidden;justify-content:center;background:radial-gradient(ellipse at 50% 42%, rgba(25,245,138,.10) 0%, rgba(7,24,16,.82) 62%, rgba(4,14,10,.9) 100%);border:1px solid rgba(52,235,140,.14);box-shadow:0 14px 34px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.04)}
+#slotsView .sg-content{flex:none;width:100%;max-width:520px;margin:0 auto;padding:6px 14px 0;gap:8px;box-sizing:border-box}
+
+/* Слот: размер ячейки ограничен и шириной, и высотой экрана (с учётом шапки, нижнего меню и safe-area) */
+.sl-machine{--c:clamp(36px,min(calc((100vw - 78px)/3),calc((100dvh - 458px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))/3)),104px);position:relative;flex:none;padding-top:19px;display:flex;flex-direction:column;align-items:center}
+.sl-frame{position:relative;width:max-content;padding:10px;border-radius:26px;box-sizing:border-box;background:linear-gradient(150deg,#2b7c5d 0%,#124936 12%,#0a2c1f 38%,#071e15 58%,#0e3d2b 84%,#257055 100%);border:2px solid #123f2f;box-shadow:inset 0 0 0 1px rgba(130,255,200,.24),inset 0 2px 1px rgba(190,255,225,.26),inset 0 -3px 6px rgba(0,0,0,.55),0 14px 30px rgba(0,0,0,.55),0 0 30px rgba(16,242,150,.2)}
+.sl-frame::before{content:'';position:absolute;inset:3px;border-radius:21px;border:1px solid rgba(40,235,155,.3);box-shadow:inset 0 0 16px rgba(0,0,0,.5);pointer-events:none}
+#slotsStatus{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:6;height:38px;max-width:calc(100% - 28px);padding:0 22px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:16px 16px 0 0;background:linear-gradient(180deg,#164a36 0%,#0c3324 48%,#082017 100%);border:2px solid #0a2e21;border-bottom:0;box-shadow:inset 0 1px 0 rgba(160,255,215,.22),inset 0 0 0 1px rgba(16,242,150,.14),0 -4px 16px rgba(0,0,0,.35);color:#9fc9b4;font-size:12.5px;font-weight:800;letter-spacing:.1px}
+#slotsStatus.win{color:#FFC93C;font-size:19px;font-weight:900;text-shadow:0 0 14px rgba(255,180,40,.65),0 1px 0 rgba(0,0,0,.5)}
+#slotsStatus .inline-star{width:22px;height:22px;margin:0 2px;flex:none}
+.sl-window{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,var(--c));gap:7px;height:calc(var(--c)*3);border-radius:16px}
+.sl-reel{position:relative;height:100%;overflow:hidden;box-sizing:border-box;border-radius:13px;background:linear-gradient(180deg,#0b2419 0%,#081b13 50%,#0a2118 100%);border:1px solid rgba(16,242,150,.22);box-shadow:inset 0 0 18px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.5)}
 .sl-reel.tease{box-shadow:inset 0 0 22px #F59E0B;border-color:#F59E0B}
-.sl-cell{position:relative;height:var(--c);display:flex;align-items:center;justify-content:center;transition:opacity .25s ease}
-.sl-cell img{width:76%;height:76%;object-fit:contain;transform-origin:center}
-.sl-window.has-win .sl-cell:not(.hit){opacity:.42}
-.sl-cell.hit{z-index:3;border-radius:14px;background:radial-gradient(circle at 50% 50%,rgba(245,158,11,.26) 0%,rgba(16,242,150,.14) 46%,rgba(16,242,150,0) 74%);box-shadow:inset 0 0 20px rgba(245,158,11,.32),inset 0 0 34px rgba(16,242,150,.18),0 0 22px rgba(16,242,150,.28)}
-.sl-cell.hit img{animation:slHitPop .82s cubic-bezier(.22,.9,.3,1.25) both,slHitPulse 1.5s ease-in-out .82s infinite alternate;will-change:transform,filter}
+.sl-reel>div{width:100%}
+.sl-cell{position:relative;height:var(--c);display:flex;align-items:center;justify-content:center;transition:opacity .28s ease}
+.sl-cell::after{content:'';position:absolute;left:7%;right:7%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(72,230,165,.24),transparent);pointer-events:none}
+.sl-cell:last-child::after{display:none}
+.sl-cell img{width:74%;height:74%;object-fit:contain;transform-origin:center;position:relative;z-index:1;pointer-events:none;-webkit-user-drag:none}
+.sl-window.has-win .sl-cell:not(.hit){opacity:.45}
+.sl-cell.hit{z-index:3;border-radius:12px;background:radial-gradient(circle at 50% 50%,rgba(255,196,64,.30) 0%,rgba(255,170,40,.12) 46%,rgba(255,170,40,0) 74%);box-shadow:inset 0 0 18px rgba(255,190,60,.30),0 0 22px rgba(255,180,50,.20)}
+.sl-cell.hit img{transform:scale(1.18);z-index:3;animation:slHitPop .62s cubic-bezier(.22,.9,.3,1.25) both,slHitPulse 1.5s ease-in-out .62s infinite alternate;will-change:transform,filter}
 @keyframes slHitPop{
-  0%{transform:scale(1);filter:drop-shadow(0 0 0 rgba(245,158,11,0))}
-  28%{transform:scale(1.22) rotate(-2deg);filter:drop-shadow(0 0 12px rgba(255,201,60,.95)) drop-shadow(0 0 20px rgba(16,242,150,.6))}
-  55%{transform:scale(1.14) rotate(1.5deg);filter:drop-shadow(0 0 9px rgba(255,201,60,.8)) drop-shadow(0 0 16px rgba(16,242,150,.5))}
-  78%{transform:scale(1.18) rotate(0);filter:drop-shadow(0 0 11px rgba(255,201,60,.9)) drop-shadow(0 0 18px rgba(16,242,150,.55))}
-  100%{transform:scale(1.16);filter:drop-shadow(0 0 10px rgba(255,201,60,.85)) drop-shadow(0 0 17px rgba(16,242,150,.5))}
+  0%{transform:scale(1);filter:drop-shadow(0 0 0 rgba(255,200,80,0))}
+  55%{transform:scale(1.25);filter:drop-shadow(0 0 11px rgba(255,216,115,.95)) drop-shadow(0 0 24px rgba(255,170,40,.7))}
+  100%{transform:scale(1.18);filter:drop-shadow(0 0 9px rgba(255,210,100,.95)) drop-shadow(0 0 20px rgba(255,170,40,.7))}
 }
 @keyframes slHitPulse{
-  from{transform:scale(1.14);filter:drop-shadow(0 0 9px rgba(255,201,60,.8)) drop-shadow(0 0 16px rgba(16,242,150,.5))}
-  to{transform:scale(1.18);filter:drop-shadow(0 0 12px rgba(255,201,60,.95)) drop-shadow(0 0 21px rgba(16,242,150,.6))}
+  from{transform:scale(1.16);filter:drop-shadow(0 0 8px rgba(255,210,100,.85)) drop-shadow(0 0 18px rgba(255,170,40,.6))}
+  to{transform:scale(1.2);filter:drop-shadow(0 0 12px rgba(255,222,125,1)) drop-shadow(0 0 25px rgba(255,170,40,.85))}
 }
 #slotsLinesSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
-#slotsLinesSvg .sl-ln-glow,#slotsLinesSvg .sl-ln-core{fill:none;stroke:var(--lc);stroke-linecap:round;stroke-linejoin:round;transition:stroke-dashoffset 350ms ease-out}
-#slotsLinesSvg .sl-ln-glow{stroke-width:13;opacity:.32;filter:drop-shadow(0 0 8px var(--lc))}
-#slotsLinesSvg .sl-ln-core{stroke-width:5;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px var(--lc))}
-#slotsLinesSvg .sl-ln-dot circle{transform-box:fill-box;transform-origin:center;opacity:0;animation:slDotPop .34s cubic-bezier(.22,.9,.3,1.2) var(--d,260ms) forwards}
-#slotsLinesSvg .sl-dot-ring{fill:none;stroke:var(--lc);stroke-width:2.5;opacity:.8;filter:drop-shadow(0 0 6px var(--lc))}
-#slotsLinesSvg .sl-dot-core{fill:#fff;stroke:var(--lc);stroke-width:3;filter:drop-shadow(0 0 6px var(--lc))}
-@keyframes slDotPop{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+#slotsLinesSvg .sl-ln-glow,#slotsLinesSvg .sl-ln-core{fill:none;stroke:var(--lc);stroke-linecap:round;stroke-linejoin:round;transition:stroke-dashoffset 620ms cubic-bezier(.3,.7,.25,1)}
+#slotsLinesSvg .sl-ln-glow{stroke-width:15;opacity:.42}
+#slotsLinesSvg .sl-ln-core{stroke-width:5.5;stroke:var(--lc2,#FFE58A);filter:drop-shadow(0 0 4px #fff6c8) drop-shadow(0 0 10px var(--lc))}
+#slotsLinesSvg .sl-ln-dot circle{transform-box:fill-box;transform-origin:center;opacity:0;animation:slDotPop .38s cubic-bezier(.22,.9,.3,1.2) var(--d,260ms) forwards}
+#slotsLinesSvg .sl-dot-ring{fill:rgba(255,214,110,.22);stroke:var(--lc);stroke-width:2.5;filter:drop-shadow(0 0 8px var(--lc))}
+#slotsLinesSvg .sl-dot-core{fill:#fff8d6;stroke:var(--lc);stroke-width:3;filter:drop-shadow(0 0 7px var(--lc))}
+@keyframes slDotPop{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.18)}100%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){
-  .sl-cell.hit img{animation:none;transform:scale(1.14);filter:drop-shadow(0 0 10px rgba(255,201,60,.85)) drop-shadow(0 0 16px rgba(16,242,150,.5))}
+  .sl-cell.hit img{animation:none;transform:scale(1.18);filter:drop-shadow(0 0 9px rgba(255,210,100,.95)) drop-shadow(0 0 20px rgba(255,170,40,.7))}
   #slotsLinesSvg .sl-ln-glow,#slotsLinesSvg .sl-ln-core{transition:none}
   #slotsLinesSvg .sl-ln-dot circle{animation:none;opacity:1}
+}
+@media (max-height:680px){
+  #slotsView .rocket-toolbar{height:38px;margin:0 12px 4px;padding:2px 10px}
+  #slotsView .sg-content{padding-top:4px;gap:6px}
+  #slotsView .sl-bet-panel{height:42px}
+  #slotsView .sl-bet-step,#slotsView .sl-bet-field{height:32px}
+  #slotsView .sl-bet-step{width:32px;font-size:20px}
+  #slotsView .sl-bet-max{height:42px;width:58px}
+  #slotsView .sl-toggle{height:30px;min-width:104px;font-size:12.5px}
+  #slotsView .sg-spin{height:48px;font-size:17px}
+  #slotsView .sl-lines-btn{height:30px;margin-top:-13px}
+  #slotsView .sg-scene{padding-top:2px;padding-bottom:4px;gap:4px}
 }
 #rouletteView.sg-view{overflow:hidden auto}
 #rouletteView .sg-scene{flex:1 1 auto;min-height:150px;padding:10px 0;gap:14px}
@@ -6725,20 +6748,33 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 .sl-lines-btn::before{content:'';width:15px;height:11px;flex:none;background:linear-gradient(#10F296,#10F296) 0 0/100% 2px no-repeat,linear-gradient(#FFC93C,#FFC93C) 0 50%/100% 2px no-repeat,linear-gradient(#22D3EE,#22D3EE) 0 100%/100% 2px no-repeat;border-radius:2px;filter:drop-shadow(0 0 4px rgba(16,242,150,.5))}
 .sl-lines-btn:active{transform:scale(.95);border-color:#10F296;color:#fff}
 @media (hover:hover){.sl-lines-btn:hover{border-color:rgba(16,242,150,.6);background:linear-gradient(180deg,rgba(16,242,150,.22),rgba(9,32,22,.92));color:#fff}}
-/* Минималистичная панель ставки */
-.sl-bet-panel{display:flex;align-items:center;gap:6px;padding:5px;border-radius:16px;background:linear-gradient(180deg,#0c2118 0%,#081711 100%);border:1px solid rgba(0,230,138,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 6px 16px rgba(0,0,0,.2);box-sizing:border-box;transition:opacity .2s ease}
-.sl-bet-panel.is-locked{opacity:.55}
-.sl-bet-step,.sl-bet-max{flex:none;height:42px;padding:0;border-radius:12px;border:1px solid rgba(0,230,138,.24);background:#0f2a1e;color:#d7f5e6;font-family:inherit;font-weight:900;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .1s ease,border-color .15s ease,background .15s ease,color .15s ease}
-.sl-bet-step{width:42px;font-size:22px;line-height:1}
-.sl-bet-max{width:50px;font-size:12px;letter-spacing:.5px;border-color:transparent;background:linear-gradient(180deg,#10F296,#00B96F);color:#04120b;box-shadow:0 4px 12px rgba(0,230,138,.22)}
-.sl-bet-step:active,.sl-bet-max:active{transform:scale(.93)}
-.sl-bet-step:disabled,.sl-bet-max:disabled{cursor:default;transform:none}
-.sl-bet-field{flex:1;min-width:0;height:42px;display:flex;align-items:center;gap:6px;padding:0 10px;border-radius:12px;background:#07170f;border:1px solid rgba(0,230,138,.2);box-sizing:border-box;cursor:text;transition:border-color .15s ease,box-shadow .15s ease}
-.sl-bet-field:focus-within{border-color:#10F296;box-shadow:0 0 0 3px rgba(16,242,150,.12)}
-.sl-bet-star{width:20px;height:20px;flex:none;object-fit:contain;display:block}
-.sl-bet-field input{flex:1;min-width:0;width:100%;height:100%;padding:0;border:0;outline:0;background:transparent;color:#fff;font-family:inherit;font-weight:900;font-size:18px;line-height:1;text-align:center;-moz-appearance:textfield;appearance:textfield}
-.sl-bet-field input::-webkit-outer-spin-button,.sl-bet-field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.sl-bet-field input:disabled{color:#8aa694;-webkit-text-fill-color:#8aa694;opacity:1}
+/* Панель ставки и кнопки слотов — компактные пилюли как на референсе */
+#slotsView .sl-bet-row{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
+#slotsView .sl-bet-panel{display:flex;align-items:center;gap:5px;height:46px;padding:4px;border-radius:999px;background:linear-gradient(180deg,#123326 0%,#0a2118 100%);border:1px solid rgba(52,235,140,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 16px rgba(0,0,0,.3);box-sizing:border-box;transition:opacity .2s ease}
+#slotsView .sl-bet-panel.is-locked{opacity:.55}
+#slotsView .sl-bet-step{flex:none;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid rgba(52,235,140,.2);background:radial-gradient(circle at 50% 25%,#1c4b38,#0d2b1f);color:#d7f5e6;font-family:inherit;font-weight:800;font-size:22px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);transition:transform .1s ease,border-color .15s ease,background .15s ease}
+#slotsView .sl-bet-step:active{transform:scale(.9);border-color:#10F296}
+#slotsView .sl-bet-step:disabled{cursor:default;transform:none}
+#slotsView .sl-bet-max{flex:none;width:62px;height:46px;padding:0;border-radius:999px;border:1.5px solid rgba(255,214,110,.75);background:linear-gradient(180deg,#2ea36d 0%,#137a4f 100%);color:#fff2bd;font-family:inherit;font-weight:900;font-size:13px;letter-spacing:.4px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 16px rgba(255,190,60,.22),0 5px 12px rgba(0,0,0,.3);text-shadow:0 1px 1px rgba(0,40,20,.55);transition:transform .1s ease}
+#slotsView .sl-bet-max:active{transform:scale(.93)}
+#slotsView .sl-bet-max:disabled{cursor:default;transform:none}
+#slotsView .sl-bet-field{flex:none;width:88px;height:36px;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 6px;border-radius:999px;background:rgba(3,14,10,.72);border:1px solid rgba(52,235,140,.16);box-sizing:border-box;cursor:text;transition:border-color .15s ease,box-shadow .15s ease}
+#slotsView .sl-bet-field:focus-within{border-color:#10F296;box-shadow:0 0 0 3px rgba(16,242,150,.12)}
+#slotsView .sl-bet-star{width:20px;height:20px;flex:none;object-fit:contain;display:block;filter:drop-shadow(0 0 6px rgba(255,200,60,.55))}
+#slotsView .sl-bet-field input{flex:1;min-width:0;width:100%;height:100%;padding:0;border:0;outline:0;background:transparent;color:#fff;font-family:inherit;font-weight:900;font-size:18px;line-height:1;text-align:center;-moz-appearance:textfield;appearance:textfield}
+#slotsView .sl-bet-field input::-webkit-outer-spin-button,#slotsView .sl-bet-field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#slotsView .sl-bet-field input:disabled{color:#8aa694;-webkit-text-fill-color:#8aa694;opacity:1}
+#slotsView .sl-toggles{display:flex;align-items:center;justify-content:center;gap:8px}
+#slotsView .sl-toggle{height:34px;min-width:112px;padding:0 16px;border-radius:999px;border:1px solid rgba(52,235,140,.2);background:linear-gradient(180deg,#123326,#0a2118);color:#d7f5e6;font-family:inherit;font-weight:800;font-size:13.5px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 4px 10px rgba(0,0,0,.25);transition:border-color .15s ease,background .15s ease,color .15s ease,transform .1s ease}
+#slotsView .sl-toggle:active{transform:scale(.95)}
+#slotsView .sl-toggle[aria-pressed="true"],#slotsView .sl-toggle.on{border-color:#10F296;color:#7dffc0;background:linear-gradient(180deg,rgba(16,242,150,.24),rgba(8,40,27,.9));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 14px rgba(16,242,150,.28)}
+#slotsView .sl-toggle .sl-bolt{color:#ffd24a;font-size:15px;line-height:1;filter:drop-shadow(0 0 5px rgba(255,190,60,.6))}
+#slotsView .sl-toggle .sl-auto-ring{width:12px;height:12px;border-radius:50%;border:1.8px solid currentColor;opacity:.85;flex:none}
+#slotsView .sg-spin{width:100%;max-width:330px;height:54px;margin:2px auto 0;border:0;border-radius:18px;background:linear-gradient(180deg,#3df5a6 0%,#19dc86 46%,#0fbf74 100%);color:#03261a;font-family:inherit;font-weight:900;font-size:19px;letter-spacing:.2px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;box-shadow:0 0 0 3px rgba(6,40,27,.9),0 0 0 4px rgba(92,255,190,.4),0 10px 24px rgba(0,230,138,.38),inset 0 2px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,90,55,.45);text-shadow:0 1px 0 rgba(255,255,255,.25);transition:transform .1s ease,filter .15s ease}
+#slotsView .sg-spin:active{transform:scale(.975)}
+#slotsView .sg-spin:disabled{opacity:.62;cursor:default}
+#slotsView .sg-spin .inline-star{width:22px;height:22px;filter:drop-shadow(0 0 6px rgba(255,200,60,.55))}
+#slotsView .sl-lines-btn{position:relative;z-index:7;height:34px;margin-top:-15px;font-size:12.5px;padding:0 16px}
 /* Модалка «Линии и выплаты» */
 .sl-pt{display:flex;flex-direction:column;gap:12px;width:100%;font-family:var(--rp-font);font-weight:600}
 .sl-pt-sec{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#7fe3b0}
@@ -9082,34 +9118,40 @@ html, body { overflow-x: hidden; max-width: 100%; }
             <div class="rocket-toolbar">
                 <div class="rocket-toolbar-left">
                     <button type="button" class="rocket-sound-btn sg-sound-btn active" aria-label="Звук"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6"/></svg></button>
-                    <div class="rocket-history-strip" id="slotsHistoryStrip"></div>
                 </div>
                 <div class="rocket-toolbar-right">
-                    <button type="button" class="rocket-icon-btn sg-info-btn" data-sg-info="fair" aria-label="Честная игра">🛡️</button>
-                    <button type="button" class="rocket-icon-btn sg-info-btn" data-sg-info="slots" aria-label="Правила и выплаты">ⓘ</button>
+                    <button type="button" class="rocket-icon-btn sg-info-btn" data-sg-info="fair" aria-label="Честная игра"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-2.9 8-7 10-4.1-2-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></button>
+                    <button type="button" class="rocket-icon-btn sg-info-btn" data-sg-info="slots" aria-label="Правила и выплаты"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button>
                 </div>
             </div>
             <div class="sg-scene">
-                <div id="slotsStatus" aria-live="polite">Соберите 3 в ряд по 5 линиям</div>
                 <div class="sl-machine">
-                    <div class="sl-window">
-                        <div class="sl-reel"><div></div></div><div class="sl-reel"><div></div></div><div class="sl-reel"><div></div></div>
-                        <svg id="slotsLinesSvg" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+                    <div id="slotsStatus" aria-live="polite">Соберите 3 в ряд по 5 линиям</div>
+                    <div class="sl-frame">
+                        <div class="sl-window">
+                            <div class="sl-reel"><div></div></div><div class="sl-reel"><div></div></div><div class="sl-reel"><div></div></div>
+                            <svg id="slotsLinesSvg" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+                        </div>
                     </div>
                 </div>
                 <button type="button" id="slotsPaytableBtn" class="sl-lines-btn">Посмотреть линии</button>
             </div>
             <div class="sg-content">
-                <div class="sl-bet-panel" role="group" aria-label="Ставка">
-                    <button type="button" id="slotsBetMinus" class="sl-bet-step" aria-label="Уменьшить ставку на 20">−</button>
-                    <label class="sl-bet-field" for="slotsBetInput">
-                        <img class="sl-bet-star" src="goldstar.webp" alt="⭐">
-                        <input id="slotsBetInput" type="number" inputmode="numeric" min="10" max="150" step="10" value="10" aria-label="Ставка от 10 до 150">
-                    </label>
-                    <button type="button" id="slotsBetPlus" class="sl-bet-step" aria-label="Увеличить ставку на 20">+</button>
+                <div class="sl-bet-row">
+                    <div class="sl-bet-panel" role="group" aria-label="Ставка">
+                        <button type="button" id="slotsBetMinus" class="sl-bet-step" aria-label="Уменьшить ставку на 20">−</button>
+                        <label class="sl-bet-field" for="slotsBetInput">
+                            <img class="sl-bet-star" src="goldstar.webp" alt="⭐">
+                            <input id="slotsBetInput" type="number" inputmode="numeric" min="10" max="150" step="10" value="10" aria-label="Ставка от 10 до 150">
+                        </label>
+                        <button type="button" id="slotsBetPlus" class="sl-bet-step" aria-label="Увеличить ставку на 20">+</button>
+                    </div>
                     <button type="button" id="slotsBetMax" class="sl-bet-max" aria-label="Максимальная ставка 150">MAX</button>
                 </div>
-                <div class="sl-row"><button type="button" id="slotsTurbo" aria-pressed="false">Турбо ⚡</button><button type="button" id="slotsAutoBtn" aria-pressed="false">Авто</button></div>
+                <div class="sl-toggles">
+                    <button type="button" id="slotsTurbo" class="sl-toggle" aria-pressed="false"><span class="sl-bolt" aria-hidden="true">⚡</span>Турбо</button>
+                    <button type="button" id="slotsAutoBtn" class="sl-toggle" aria-pressed="false"><span class="sl-auto-ring" aria-hidden="true"></span>Авто</button>
+                </div>
                 <button type="button" id="slotsSpinBtn" class="sg-spin">КРУТИТЬ • 10 ⭐</button>
             </div>
         </section>
@@ -17270,20 +17312,23 @@ function slSyncBtn() {
 function slStopAuto() { slotsAuto = false; clearTimeout(slotsTimer); slSyncBtn(); }
 function slStatus(text, win) {
     const el = document.getElementById('slotsStatus');
-    el.textContent = text;
+    el.innerHTML = text;
     el.classList.toggle('win', !!win);
 }
+let slLastWinLines = null, slWinResizeTimer = 0;
 function slClearWin() {
     const winEl = document.querySelector('#slotsView .sl-window');
     if (winEl) winEl.classList.remove('has-win');
     document.querySelectorAll('#slotsView .sl-cell.hit').forEach(e => e.classList.remove('hit'));
     const svg = document.getElementById('slotsLinesSvg');
     if (svg) svg.innerHTML = '';
+    slLastWinLines = null;
 }
-function slDrawWinLines(list) {
+function slDrawWinLines(list, animate = true) {
     const winEl = document.querySelector('#slotsView .sl-window');
     const svg = document.getElementById('slotsLinesSvg');
     if (!svg || !winEl) return;
+    slLastWinLines = Array.isArray(list) ? list.slice() : [];
     svg.innerHTML = '';
     const seen = new Set();
     const lines = [];
@@ -17296,30 +17341,49 @@ function slDrawWinLines(list) {
         lines.push({ line, color: SL_LINE_COLORS[(idx >= 0 ? idx : k) % SL_LINE_COLORS.length] });
     });
     if (!lines.length) return;
-    winEl.classList.add('has-win');
+    if (animate) winEl.classList.add('has-win');
     lines.forEach(({ line }) => line.forEach(i => {
         const cell = slReels[i % 3]?.querySelectorAll('.sl-cell')[Math.floor(i / 3)];
         if (cell) cell.classList.add('hit');
     }));
+    const base = winEl.getBoundingClientRect();
+    const W = Math.round(base.width) || 300, H = Math.round(base.height) || 300;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('preserveAspectRatio', 'none');
+    const centerOf = i => {
+        const cell = slReels[i % 3]?.querySelectorAll('.sl-cell')[Math.floor(i / 3)];
+        if (!cell) return null;
+        const r = cell.getBoundingClientRect();
+        return { x: r.left - base.left + r.width / 2, y: r.top - base.top + r.height / 2, w: r.width };
+    };
+    const GOLD = { hex: '#FFB020', core: '#FFF1A8' };
     let defs = '<defs>';
-    lines.forEach(({ color }, k) => {
-        defs += `<filter id="slGlow${k}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+    lines.forEach((_, k) => {
+        defs += `<filter id="slGlow${k}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
     });
     defs += '</defs>';
-    svg.innerHTML = defs + lines.map(({ line, color }, k) => {
-        const pts = [...line].sort((a, b) => (a % 3) - (b % 3) || Math.floor(a / 3) - Math.floor(b / 3));
+    const body = lines.map(({ line }, k) => {
+        const pts = [...line].sort((a, b) => (a % 3) - (b % 3) || Math.floor(a / 3) - Math.floor(b / 3)).map(centerOf).filter(Boolean);
+        if (!pts.length) return '';
         let len = 0;
-        for (let j = 1; j < pts.length; j++) len += Math.hypot(((pts[j] % 3) - (pts[j - 1] % 3)) * 100, (Math.floor(pts[j] / 3) - Math.floor(pts[j - 1] / 3)) * 100);
-        const points = pts.map(i => `${(i % 3) * 100 + 50},${Math.floor(i / 3) * 100 + 50}`).join(' ');
-        const dots = pts.map(i => {
-            const cx = (i % 3) * 100 + 50, cy = Math.floor(i / 3) * 100 + 50;
-            return `<g class="sl-ln-dot" style="--d:${260 + k * 35}ms"><circle class="sl-dot-ring" cx="${cx}" cy="${cy}" r="40"/><circle class="sl-dot-core" cx="${cx}" cy="${cy}" r="6"/></g>`;
+        for (let j = 1; j < pts.length; j++) len += Math.hypot(pts[j].x - pts[j - 1].x, pts[j].y - pts[j - 1].y);
+        const cw = pts[0].w || 60;
+        const points = pts.map(p => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ');
+        const dots = pts.map((p, j) => {
+            const dr = (cw * 0.19).toFixed(2), cr = Math.max(3, cw * 0.052).toFixed(2);
+            return `<g class="sl-ln-dot" style="--d:${140 + k * 60 + j * 150}ms"><circle class="sl-dot-ring" cx="${p.x.toFixed(2)}" cy="${p.y.toFixed(2)}" r="${dr}"/><circle class="sl-dot-core" cx="${p.x.toFixed(2)}" cy="${p.y.toFixed(2)}" r="${cr}"/></g>`;
         }).join('');
-        return `<g class="sl-ln-group" style="--lc:${color.hex};--ln:${len}">` +
-            `<polyline class="sl-ln-glow" points="${points}" stroke-dasharray="${len}" stroke-dashoffset="${len}" filter="url(#slGlow${k})"/>` +
-            `<polyline class="sl-ln-core" points="${points}" stroke-dasharray="${len}" stroke-dashoffset="${len}"/>` +
+        return `<g class="sl-ln-group" style="--lc:${GOLD.hex};--lc2:${GOLD.core};--ln:${len.toFixed(1)}">` +
+            `<polyline class="sl-ln-glow" points="${points}" stroke-dasharray="${len.toFixed(1)}" stroke-dashoffset="${len.toFixed(1)}" filter="url(#slGlow${k})"/>` +
+            `<polyline class="sl-ln-core" points="${points}" stroke-dasharray="${len.toFixed(1)}" stroke-dashoffset="${len.toFixed(1)}"/>` +
             dots + `</g>`;
     }).join('');
+    svg.innerHTML = defs + body;
+    if (!animate) {
+        svg.querySelectorAll('.sl-ln-glow, .sl-ln-core').forEach(el => { el.style.transition = 'none'; el.style.strokeDashoffset = '0'; });
+        svg.querySelectorAll('.sl-ln-dot circle').forEach(el => { el.style.animation = 'none'; el.style.opacity = '1'; });
+        return;
+    }
     void svg.getBoundingClientRect();
     requestAnimationFrame(() => {
         svg.querySelectorAll('.sl-ln-glow, .sl-ln-core').forEach(el => {
@@ -17327,6 +17391,14 @@ function slDrawWinLines(list) {
         });
     });
 }
+window.addEventListener('resize', () => {
+    if (!slLastWinLines || !slLastWinLines.length) return;
+    clearTimeout(slWinResizeTimer);
+    slWinResizeTimer = setTimeout(() => {
+        if (document.getElementById('slotsView')?.style.display === 'none') return;
+        slDrawWinLines(slLastWinLines, false);
+    }, 120);
+});
 function slSpinReel(c, target, duration) {
     const strip = slReels[c].firstElementChild;
     const list = [...target, ...Array.from({ length: 14 }, slRandom), ...slColumn(slGrid, c)];
@@ -17393,7 +17465,7 @@ async function slotsSpin() {
             SGFx.burstAt(document.querySelector('.sl-window'));
             sfxWin();
             hapticNotify('success');
-            slStatus(`+${formatStars(win)} ⭐ (x${mult})`, true);
+            slStatus(`+${formatStars(win)} ${sgStar()} (x${mult})`, true);
         } else slStatus('Мимо. Соберите 3 в ряд по 5 линиям');
         sgPushHistory('slots', { mult, label: win > 0 ? `x${mult}` : 'x0', cls: win > 0 ? sgTier(mult) : 'sg-loss' });
     } finally {
