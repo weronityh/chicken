@@ -5828,7 +5828,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     .lobby-cases-main, .lobby-cases-float, .cases-case-corner, .cases-win-fx, .cases-win-img, .cases-live-dot, .cases-live-card { animation: none !important; }
 }
 </style>
-    <style id="crFieldFarmStyles"></style>
     <style id="crFieldFarmStyles">
 /* =====================================================================
    CHICKEN ROAD — поле «зелёная ферма» (только оформление, без механики)
@@ -9463,6 +9462,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
                     </div>
                     <button type="button" id="slotsPaytableBtn" class="sl-lines-btn">Посмотреть линии</button>
                 </div>
+            </div>
             <div class="sg-content sl-content-grid">
              <div class="sl-ctrl-left">
                  <div class="sl-bet-row">
@@ -12849,6 +12849,9 @@ function buildDeduplicatedTop(list) {
 
 function escapeHtml(str) {
     return String(str ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+}
+    function safeJsonParse(str, fallback) {
+    try { return JSON.parse(str); } catch (e) { return fallback; }
 }
 function withGoldStars(str) {
     return escapeHtml(str).replace(/[⭐★]/g, '<img class="inline-star" src="goldstar.webp" alt="⭐">');
@@ -18766,6 +18769,7 @@ const upgTargetSheet = document.getElementById('upgTargetSheet');
 const upgSortBtn = document.getElementById('upgSortBtn');
 const upgSearchInput = document.getElementById('upgSearchInput');
 const upgMyConfirmBtn = document.getElementById('upgMyConfirmBtn');
+    const upgMyCount = document.getElementById('upgMyCount');
 
 function upgApproxRtp(mult, stake) {
   if (upgFixed95) return 0.95;
@@ -19219,7 +19223,10 @@ function upgWire() {
     { id: 'p75', label: '75%' }, { id: 'x2', label: 'x2' }, { id: 'x3', label: 'x3' },
     { id: 'x5', label: 'x5' }, { id: 'x10', label: 'x10' }
   ];
-  let activePresets = safeJsonParse(localStorage.getItem('upg_presets_v1') || 'null', null);
+ let activePresets = null;
+  try {
+    activePresets = safeJsonParse(localStorage.getItem('upg_presets_v1') || 'null', null);
+  } catch (e) {}
   if (!Array.isArray(activePresets) || !activePresets.length) activePresets = ['x2', 'x5', 'p25', 'p50', 'p75'];
 
   function renderUpgQuickBar() {
