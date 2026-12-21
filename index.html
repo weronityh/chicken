@@ -18803,12 +18803,12 @@ function upgQuickPick(q) {
   if (!srcItems.length) return;
   const stake = +(srcVal + upgAddedStars).toFixed(2);
   let desiredMult;
-  if (q === 'x2') desiredMult = 2;
-  else if (q === 'x5') desiredMult = 5;
-  else if (q === 'p25') desiredMult = 4;
-  else if (q === 'p50') desiredMult = 2;
-  else if (q === 'p75') desiredMult = 4 / 3;
-  else return;
+  if (String(q).startsWith('x')) {
+    desiredMult = Math.max(4 / 3, Math.min(35, Number(String(q).slice(1)) || 2));
+  } else if (String(q).startsWith('p')) {
+    const pct = Math.max(1, Math.min(75, Number(String(q).slice(1)) || 50));
+    desiredMult = 100 / pct;
+  } else return;
   const minTotal = Math.ceil((stake * 4) / 3);
   const maxTotal = Math.floor(stake * 35);
   const targetTotal = Math.max(minTotal, Math.min(maxTotal, Math.ceil(stake * desiredMult)));
@@ -18842,6 +18842,7 @@ function upgPositionSheets() {
 function upgCloseSheets() {
   upgMySheet?.classList.remove('open');
   upgTargetSheet?.classList.remove('open');
+    document.getElementById('upgPresetsSheet')?.classList.remove('open');
   upgSheetBackdrop?.classList.remove('open');
   upgSyncUI();
 }
@@ -19211,6 +19212,63 @@ function upgWire() {
   if (upgWired) return;
   upgWired = true;
     upgRenderShop();
+    const ALL_UPG_PRESETS = [
+    { id: 'p1', label: '1%' }, { id: 'p5', label: '5%' }, { id: 'p10', label: '10%' },
+    { id: 'p15', label: '15%' }, { id: 'p25', label: '25%' }, { id: 'p30', label: '30%' },
+    { id: 'p35', label: '35%' }, { id: 'p50', label: '50%' }, { id: 'p65', label: '65%' },
+    { id: 'p75', label: '75%' }, { id: 'x2', label: 'x2' }, { id: 'x3', label: 'x3' },
+    { id: 'x5', label: 'x5' }, { id: 'x10', label: 'x10' }
+  ];
+  let activePresets = safeJsonParse(localStorage.getItem('upg_presets_v1') || 'null', null);
+  if (!Array.isArray(activePresets) || !activePresets.length) activePresets = ['x2', 'x5', 'p25', 'p50', 'p75'];
+
+  function renderUpgQuickBar() {
+    if (!upgQuickFilters) return;
+    upgQuickFilters.innerHTML = activePresets.map(id => {
+      const p = ALL_UPG_PRESETS.find(x => x.id === id);
+      return p ? `<button type="button" class="upg-quick-chip" data-upg-q="${p.id}">${p.label}</button>` : '';
+    }).join('');
+  }
+  function renderUpgPresetsGrid() {
+    const grid = document.getElementById('upgPresetsGrid');
+    const cnt = document.getElementById('upgPresetsCount');
+    if (cnt) cnt.textContent = `(${activePresets.length}/5)`;
+    if (!grid) return;
+    grid.innerHTML = ALL_UPG_PRESETS.map(p =>
+      `<button type="button" class="upg-preset-opt${activePresets.includes(p.id) ? ' active' : ''}" data-pid="${p.id}">${p.label}</button>`
+    ).join('');
+  }
+  renderUpgQuickBar();
+
+  document.getElementById('upgPresetsBtn')?.addEventListener('click', () => {
+    if (upgSpinning) return;
+    upgCloseSheets();
+    upgPositionSheets();
+    renderUpgPresetsGrid();
+    const ps = document.getElementById('upgPresetsSheet');
+    if (ps) { ps.style.bottom = (upgMySheet?.style.bottom || '0px'); ps.classList.add('open'); }
+    upgSheetBackdrop?.classList.add('open');
+  });
+  document.getElementById('upgPresetsClose')?.addEventListener('click', upgCloseSheets);
+  document.getElementById('upgPresetsSave')?.addEventListener('click', () => {
+    try { localStorage.setItem('upg_presets_v1', JSON.stringify(activePresets)); } catch {}
+    renderUpgQuickBar();
+    upgSyncUI();
+    upgCloseSheets();
+  });
+  document.getElementById('upgPresetsGrid')?.addEventListener('click', e => {
+    const btn = e.target.closest('.upg-preset-opt');
+    if (!btn) return;
+    const id = btn.dataset.pid;
+    if (activePresets.includes(id)) {
+      if (activePresets.length <= 1) return;
+      activePresets = activePresets.filter(x => x !== id);
+    } else {
+      if (activePresets.length >= 5) { showAppToast('Можно выбрать максимум 5 кнопок'); return; }
+      activePresets.push(id);
+    }
+    renderUpgPresetsGrid();
+  });
   upgPlayBtn?.addEventListener('click', () => { if (upgSpinning) return; upgPlay(); });
   document.getElementById('upgRulesBtn')?.addEventListener('click', () => rpOpenInfo('upgrade'));
   document.getElementById('upgFairBtn')?.addEventListener('click', () => rpOpenInfo('fair'));
