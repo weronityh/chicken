@@ -54,7 +54,7 @@
     <link rel="preload" as="image" href="Raketkaglavnayaokey1.webp">
     <link rel="preload" as="image" href="sport.webp">
     <link rel="preload" as="image" href="slots_bg.webp">
-    <link rel="preload" as="image" href="slots_frame.webp">
+    <link rel="preload" as="image" href="slotdlabaraban.webp">
     <link rel="preload" as="image" href="cases_card.webp">
     <link rel="preload" as="image" href="upgrade_card.webp">
     <link rel="preload" as="image" href="case_1.webp">
@@ -8551,7 +8551,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
     <style id="slotsTargetFix">
 /* ===== SLOTS 3x3 — 1:1 как на 2-м фото ===== */
 #slotsView.sg-view {
-    padding: calc(var(--game-header-clearance, 58px) + 4px) 0 calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: calc(var(--game-header-clearance, 58px) + 2px) 0 calc(102px + env(safe-area-inset-bottom, 0px)) !important;
     background: url('slots_bg.webp') center / cover no-repeat !important;
     display: flex;
     flex-direction: column;
@@ -8609,7 +8609,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
     margin: 0 auto;
     position: relative;
     flex: none;
-    background: url('slots_frame.webp') center / 100% 100% no-repeat;
+    background: url('slotdlabaraban.webp') center / 100% 100% no-repeat !important;
 }
 
 /* ГЛАВНЫЙ ФИКС БАРАБАНОВ: 1 строка на всю высоту вместо 3 строк! */
@@ -8623,7 +8623,9 @@ html, body { overflow-x: hidden; max-width: 100%; }
     gap: 6px !important;
 }
 #slotsView .sl-reel {
+    display: block !important;
     height: 100% !important;
+    overflow: hidden !important;
     box-shadow: none !important;
     background: transparent !important;
 }
@@ -8648,12 +8650,12 @@ html, body { overflow-x: hidden; max-width: 100%; }
 #slotsView #slotsStatus {
     top: 6.2% !important;
     height: 8.5% !important;
-    width: 60% !important;
+    width: 54% !important;
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
     color: #fff3d1 !important;
-    font-size: clamp(14px, 4vw, 18px) !important;
+    font-size: clamp(12px, 3.3vw, 15px) !important;
     font-weight: 900 !important;
 }
 #slotsView #slotsStatus.win {
