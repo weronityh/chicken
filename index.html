@@ -18900,7 +18900,7 @@ function upgSyncUI() {
   } else if (srcItems.length === 1) {
     if (upgSourceImg) upgSourceImg.style.backgroundImage = gSrc.img ? `url('${gSrc.img}')` : 'none';
     if (upgSourceImg) upgSourceImg.innerHTML = '';
-    if (upgSourceName) upgSourceName.textContent = gSrc.name;
+    if (upgSourceName) upgSourceName.textContent = '';
     if (upgSourceVal) upgSourceVal.innerHTML = `${formatStars(srcVal)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
   } else {
     if (upgSourceImg) {
@@ -18917,7 +18917,7 @@ function upgSyncUI() {
 
   if (tgt2) {
     if (upgTargetImg) upgTargetImg.style.backgroundImage = `url('${tgt2.img}')`;
-    if (upgTargetName) upgTargetName.textContent = tgt2.name;
+    if (upgTargetName) upgTargetName.textContent = '';
     if (upgTargetVal) upgTargetVal.innerHTML = upgBonusStars > 0 ? `${formatStars(tgt2.value)}+${formatStars(upgBonusStars)} <img class="inline-star" src="goldstar.webp" alt="⭐">` : `${formatStars(tgt2.value)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
   } else {
     if (upgTargetImg) upgTargetImg.style.backgroundImage = 'none';
