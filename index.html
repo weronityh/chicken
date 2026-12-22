@@ -18038,7 +18038,7 @@ const CASES_LIST = [
   { id: 'case_2', name: 'Удачный', price: 100, accent: '#10F296', accentRgb: '16,242,150', img: 'case_2.webp', main: 'gift_cake', corners: ['gift_rocket', 'gift_ring', 'gift_trophy', 'gift_liberty'] },
   { id: 'case_3', name: 'Золотой', price: 200, accent: '#F59E0B', accentRgb: '245,158,11', img: 'case_3.webp', main: 'gift_diamond', corners: ['gift_champagne', 'gift_lolpop', 'gift_sword', 'gift_voodoo'] },
   { id: 'case_4', name: 'Коллекционный', price: 350, accent: '#C084FC', accentRgb: '192,132,252', img: 'case_4.webp', main: 'gift_crystal', corners: ['gift_trophy', 'gift_watch', 'gift_shard', 'gift_cap'] },
-  { id: 'case_5', name: 'Легендарный', price: 500, accent: '#F59E0B', accentRgb: '245,158,11', img: 'case_5.webp', main: 'gift_pepe', corners: ['gift_cigar', 'gift_peach', 'gift_cap', 'gift_signet'] }
+  { id: 'case_5', name: 'Легендарный', price: 500, accent: '#F59E0B', accentRgb: '245,158,11', img: 'case_5.webp', main: 'gift_cap', corners: ['gift_cigar', 'gift_peach', 'gift_watch', 'gift_signet'] }
 ];
 const CASE_BY_ID = Object.fromEntries(CASES_LIST.map(c => [c.id, c]));
 const CASE_LIVE_NICKS = ['Алексей', 'Мария', 'Дмитрий', 'Анна', 'Иван', 'Ольга', 'Сергей', 'Елена', 'Максим', 'Виктория', 'Денис', 'Наталья', 'Кирилл', 'Полина'];
@@ -18053,7 +18053,7 @@ const CASE_SLOTS = {
   case_2: ['stars_20', 'stars_35', 'gift_rose', 'gift_cake', 'gift_rocket', 'gift_ring', 'gift_trophy', 'gift_candy', 'gift_liberty', 'gift_cupcake', 'gift_socks', 'gift_lolpop', 'gift_calendar', 'gift_sword', 'gift_bells', 'gift_signet', 'gift_crystal'],
   case_3: ['gift_cake', 'gift_rocket', 'gift_diamond', 'gift_champagne', 'gift_ring', 'gift_candy', 'gift_liberty', 'gift_cupcake', 'gift_socks', 'gift_lolpop', 'gift_calendar', 'gift_sword', 'gift_bells', 'gift_signet', 'gift_crystal', 'gift_voodoo', 'gift_cigar'],
   case_4: ['gift_trophy', 'gift_champagne', 'gift_candy', 'gift_liberty', 'gift_cupcake', 'gift_socks', 'gift_lolpop', 'gift_calendar', 'gift_sword', 'gift_bells', 'gift_signet', 'gift_crystal', 'gift_voodoo', 'gift_cigar', 'gift_watch', 'gift_shard', 'gift_peach', 'gift_cap'],
-  case_5: ['gift_diamond', 'gift_candy', 'gift_liberty', 'gift_cupcake', 'gift_socks', 'gift_lolpop', 'gift_calendar', 'gift_sword', 'gift_bells', 'gift_signet', 'gift_crystal', 'gift_voodoo', 'gift_cigar', 'gift_watch', 'gift_shard', 'gift_peach', 'gift_cap', 'gift_pepe']
+  case_5: ['gift_diamond', 'gift_candy', 'gift_liberty', 'gift_cupcake', 'gift_socks', 'gift_lolpop', 'gift_calendar', 'gift_sword', 'gift_bells', 'gift_signet', 'gift_crystal', 'gift_voodoo', 'gift_cigar', 'gift_watch', 'gift_shard', 'gift_peach', 'gift_cap']
 };
 
 /* Редкость подарка: серый → зелёный → золотой → фиолетовый */
@@ -18787,7 +18787,7 @@ function upgValidTargets(sourceVal) {
   if (!(sourceVal > 0)) return [];
   const min = Math.ceil((sourceVal * 4) / 3);
   const max = sourceVal * 35;
-  return CASE_GIFTS.filter(g => g.type !== 'stars' && g.value >= min && g.value <= max);
+  return CASE_GIFTS.filter(g => g.type !== 'stars' && g.id !== 'gift_pepe' && g.value >= min && g.value <= max);
 }
 
 function upgGetSelectedItems() {
@@ -18816,7 +18816,7 @@ function upgQuickPick(q) {
   const minTotal = Math.ceil((stake * 4) / 3);
   const maxTotal = Math.floor(stake * 35);
   const targetTotal = Math.max(minTotal, Math.min(maxTotal, Math.ceil(stake * desiredMult)));
-  const pool = CASE_GIFTS.filter(g => g.type !== 'stars');
+  const pool = CASE_GIFTS.filter(g => g.type !== 'stars' && g.id !== 'gift_pepe');
   let best = null;
   for (const g of pool) {
     if (g.value <= targetTotal && (!best || g.value > best.value)) best = g;
@@ -18912,7 +18912,7 @@ function upgSyncUI() {
   const src = srcItems[0] || null;
   const gSrc = src ? (GIFT_BY_ID[src.giftId] || { name: src.name || 'Подарок', value: src.value || 0, img: src.img || '' }) : null;
 
-  const pool = CASE_GIFTS.filter(g => g.type !== 'stars');
+  const pool = CASE_GIFTS.filter(g => g.type !== 'stars' && g.id !== 'gift_pepe');
   const pickedGift = pool.find(g => g.id === upgTargetGiftId) || null;
   upgTargetGiftId = pickedGift ? pickedGift.id : null;
   const tgt = pickedGift;
@@ -19045,13 +19045,9 @@ function upgSpin(res) {
         land = minW + Math.random() * (maxW - minW);
       }
     } else {
-      const minL = Math.min(358, visualWinDeg + 1.2);
+      const minL = Math.min(358, visualWinDeg + 1.5);
       const maxL = 359.2;
-      if (visualWinDeg < 354 && Math.random() < 0.62) {
-        const gap = 1 + Math.random() * 4;
-        land = Math.random() < 0.5 ? (360 - gap) : (visualWinDeg + gap);
-        land = Math.max(minL, Math.min(maxL, land));
-      } else if (serverRollDeg >= minL && serverRollDeg <= maxL) {
+      if (serverRollDeg >= minL && serverRollDeg <= maxL) {
         land = serverRollDeg;
       } else {
         land = minL + Math.random() * (maxL - minL);
@@ -19171,7 +19167,7 @@ function upgRenderShop() {
   const grid = document.getElementById('upgShopGrid');
   if (!grid || grid.dataset.ready) return;
   grid.dataset.ready = '1';
-  const gifts = CASE_GIFTS.filter(g => g.type !== 'stars').sort((a, b) => a.value - b.value);
+  const gifts = CASE_GIFTS.filter(g => g.type !== 'stars' && g.id !== 'gift_pepe').sort((a, b) => a.value - b.value);
   grid.innerHTML = gifts.map(g => `
     <div class="upg-shop-card">
       <div class="upg-shop-img" style="background-image:url('${g.img}')"></div>
