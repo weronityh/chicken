@@ -10704,6 +10704,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
                         <button class="rtp-mode-btn adm-rtp-btn" data-rtp="novice" type="button">🟢 Как 1-й деп</button>
                         <button class="rtp-mode-btn adm-rtp-btn" data-rtp="experienced" type="button">🟡 Как 2-й+ деп</button>
                         <button class="rtp-mode-btn adm-rtp-btn" data-rtp="fixed95" type="button">🔥 Стример 95%</button>
+                        <button class="rtp-mode-btn adm-rtp-btn" data-rtp="streamer" type="button" style="grid-column: span 2;">🎬 Реклама / Стример (+Плюс)</button>
                     </div>
                 </div>
 
@@ -12863,9 +12864,10 @@ function adminRtpBadge(u) {
         auto: `Авто ${pct}%`,
         novice: `1-й деп ${pct}%`,
         experienced: `2-й деп ${pct}%`,
-        fixed95: '95%'
+        fixed95: '95%',
+        streamer: 'Реклама +'
     };
-    const cls = rtpMode === 'experienced' ? 'gold' : (rtpMode === 'novice' ? 'green' : (rtpMode === 'fixed95' ? 'blue' : 'muted'));
+    const cls = rtpMode === 'streamer' ? 'green' : (rtpMode === 'experienced' ? 'gold' : (rtpMode === 'novice' ? 'green' : (rtpMode === 'fixed95' ? 'blue' : 'muted')));
     return `<span class="adm-badge ${cls}">${labels[rtpMode] || `Авто ${pct}%`}</span>`;
 }
 function renderAdminUsersList() {
@@ -12922,6 +12924,7 @@ function openAdminPlayerCard(u) {
     const rtpMode = u.rtpMode || 'auto';
     const rtpPct = Number(u.currentRtp) || 90;
     document.getElementById('admPRtpMode').textContent = {
+        streamer: 'Реклама (+Плюс)',
         fixed95: 'Всегда 95%',
         novice: 'Новичок',
         experienced: 'Опытный',
@@ -17220,10 +17223,11 @@ document.querySelectorAll('.rtp-mode-btn').forEach(btn => {
         selectedAdminPlayerRtp = btn.dataset.rtp;
         if (selectedAdminPlayer) {
             document.getElementById('admPRtpMode').textContent = {
-                fixed95: 'Всегда 95%',
-                novice: 'Новичок',
-                experienced: 'Опытный',
-                auto: 'Авто'
+                streamer: 'Реклама (+Плюс)',
+        fixed95: 'Всегда 95%',
+        novice: 'Новичок',
+        experienced: 'Опытный',
+        auto: 'Авто'
             }[selectedAdminPlayerRtp] || 'Авто';
             try {
                 const res = await api('/api/admin/give', {
