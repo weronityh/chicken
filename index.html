@@ -1182,23 +1182,7 @@ animation: smokePuff 1.1s ease-out forwards;
         }
 
         /* ================= BOTTOM NAV ================= */
-        .cr-bottom-nav {
-            position: relative; z-index: 110; flex-shrink: 0;
-            margin: 0 clamp(10px, 3vw, 14px) clamp(6px, 1.5vw, 6px);
-            height: 68px; padding: 6px 8px;
-            display: grid; grid-template-columns: repeat(5, 1fr); align-items: stretch; overflow: visible;
-            border-radius: 26px;
-            background: #08090c;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: none;
-        }
-        .cr-bottom-nav::before {
-            content: ''; position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
-            width: 88px; height: 14px; background: #08090c;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-            z-index: 0; pointer-events: none;
-        }
+
         .cr-nav-item {
             position: relative; background: transparent; border: none; cursor: pointer;
             color: #8B94A5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
@@ -1246,10 +1230,9 @@ animation: smokePuff 1.1s ease-out forwards;
             to { opacity: 1; transform: translateY(0); }
         }
         #chickenScreen .modal-bg {
-            position: fixed; inset: 0; z-index: 120 !important;
-            background: rgba(3, 6, 5, 0.72);
-             
+            position: fixed; inset: 0; z-index: 120;
             display: none; align-items: flex-end; justify-content: center; padding: 0;
+            background: rgba(5, 8, 13, 0.78);
         }
         #chickenScreen .modal-bg.open { display: flex; }
         #chickenScreen .modal-bg.open .modal-card,
@@ -1257,19 +1240,15 @@ animation: smokePuff 1.1s ease-out forwards;
         #chickenScreen .modal-bg.open .profile-card {
             animation: sheetUp 0.22s ease-out;
         }
-        #chickenScreen .modal-card,
-        #chickenScreen .cashier-fullscreen,
-        #chickenScreen .profile-card {
-            width: 100%; max-width: 480px;
-            height: auto;
+        #chickenScreen .modal-card {
+            width: 100%; max-width: 480px; height: auto;
             max-height: calc(100dvh - var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) - var(--tg-content-safe-area-inset-top, 52px) - 24px);
-            border-radius: 24px 24px 0 0 !important;
-            background: #0B120F !important;
-            border-top: 1px solid rgba(0, 230, 138, 0.2) !important;
-            border-left: none !important; border-right: none !important; border-bottom: none !important;
+            border-radius: 20px;
+            background: #101715;
+            border: 1px solid rgba(255, 255, 255, 0.06);
             overflow-y: auto; overscroll-behavior: contain;
-            padding-bottom: calc(22px + env(safe-area-inset-bottom)) !important;
-            box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.85) !important;
+            padding-bottom: calc(22px + env(safe-area-inset-bottom));
+            box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.85);
         }
         .modal-title { font-size: 17px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 16px 10px; }
         .fin-card .modal-title { padding: 0 0 6px; }
@@ -1468,10 +1447,11 @@ animation: smokePuff 1.1s ease-out forwards;
         margin-left: auto;
         margin-right: auto;
     }
-    .cr-bottom-nav {
+    #chickenScreen .cr-bottom-nav {
         max-width: 1200px;
-        left: 50%;
-        transform: translateX(-50%);
+        left: 12px;
+        right: 12px;
+        transform: none;
     }
     .road-track {
         --lane-w: 168px;
@@ -1582,8 +1562,8 @@ animation: smokePuff 1.1s ease-out forwards;
         }
         /* ================= MOBILE POLISH (GPU-only: transform/opacity) ================= */
         button, a, input, select, label, [role="button"], [onclick],
-        .q-bet, .diff-btn, .pack-btn, .bet-edge-btn, .topup-pill-btn, .adm-q, .modal-bg,
-        .sg-action-btn, .rk-place-btn { transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+.q-bet, .diff-btn, .pack-btn, .bet-edge-btn, .topup-pill-btn, .adm-q, .modal-bg,
+.sg-action-btn, .rk-place-btn { transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1); }
         .sg-action-btn:active, .rk-place-btn:active { transform: scale(0.96); }
         .chicken-actor { transition: transform 0.33s cubic-bezier(0.34, 0.9, 0.3, 1); }
         .chicken-body { transform-origin: 50% 100%; }
@@ -1687,21 +1667,25 @@ animation: smokePuff 1.1s ease-out forwards;
         }
         /* ================= SOLID DEPOSIT & WITHDRAW MODALS ================= */
         .fin-card {
-            padding: 20px 18px 18px !important;
-            gap: 14px !important;
-            background: #141417 !important;
-            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            padding: 20px 18px 18px;
+            gap: 14px;
+            background: #141417;
+            border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 22px;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85) !important;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
         }
-        #depositModal .modal-card.fin-card,
-        #withdrawModal .modal-card.fin-card,
-        #cashierModal .modal-card.fin-card {
-            padding: 22px 20px !important;
-            background: #141417 !important;
-            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        #chickenScreen .modal-card.fin-card {
+            padding: 20px 18px 18px;
             border-radius: 22px;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85) !important;
+        }
+        #chickenScreen #depositModal .modal-card.fin-card,
+        #chickenScreen #withdrawModal .modal-card.fin-card,
+        #chickenScreen #cashierModal .modal-card.fin-card {
+            padding: 22px 20px;
+            background: #141417;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 22px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
         }
         .fin-head {
             display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -2163,9 +2147,10 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .cr-bottom-nav {
             position: fixed; z-index: 110; flex-shrink: 0;
             left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
-            width: auto; max-width: 456px; margin: 0 auto;
+            width: auto; max-width: min(456px, calc(100vw - 20px)); margin: 0 auto;
+            height: 68px; padding: 6px;
             display: grid; grid-template-columns: repeat(5, 1fr);
-            border-radius: 26px; padding: 6px;
+            border-radius: 26px;
             background: rgba(12, 19, 16, 0.92);
              
             border: 1px solid rgba(255, 255, 255, 0.09);
@@ -2191,12 +2176,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .home-indicator { display: none; }
 
         /* ---------- Shared modal polish ---------- */
-        #chickenScreen .modal-bg { background: rgba(5, 8, 13, 0.78); }
-        #chickenScreen .modal-card {
-            background: #101715 !important;
-            border: 1px solid rgba(255, 255, 255, 0.06) !important;
-            border-radius: 20px;
-        }
         .close-x {
             border-radius: 50%;
             border-color: rgba(255, 255, 255, 0.07);
@@ -2204,9 +2183,14 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             color: #8aa694;
         }
 
-        /* z-index for cashier & bonus modals to sit above bottom nav (z-index: 110) */
-        #cashierModal, #topUpModal, #bonusWheelModal, #bonusCashbackModal, #bonusQuestModal, #bonusPromoModal, #bonusRefModal, #howModal, #topModal, #adminModal, #adminPlayerModal { z-index: 120 !important; }
-        #bonusWheelModal { z-index: 125 !important; }
+        /* z-index for modals to sit above bottom nav (z-index: 110) */
+        #chickenScreen #cashierModal.modal-bg,
+        #chickenScreen #topUpModal.modal-bg,
+        #chickenScreen #howModal.modal-bg,
+        #chickenScreen #topModal.modal-bg,
+        #chickenScreen #adminModal.modal-bg,
+        #chickenScreen #adminPlayerModal.modal-bg { z-index: 120; }
+        #chickenScreen #bonusWheelModal.modal-bg { z-index: 125; }
 
         /* ---------- Cashier Bottom Sheet ---------- */
         #cashierModal.modal-bg {
@@ -2469,9 +2453,9 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 
         /* ---------- Bonuses ---------- */
         #topUpModal .modal-card.fin-card {
-            background: #101715 !important;
+            background: #101715;
             border-radius: 20px;
-            padding: 16px !important;
+            padding: 16px;
         }
         .bonus-glass-card {
             display: flex; align-items: center; gap: 12px;
@@ -2532,12 +2516,12 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             max-width: 480px;
             height: auto;
             max-height: calc(100dvh - var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) - var(--tg-content-safe-area-inset-top, 52px) - 24px);
-            border-radius: 24px 24px 0 0 !important;
-            border: none !important;
-            background: #0B120F !important;
-            border-top: 1px solid rgba(0, 230, 138, 0.2) !important;
-            padding: 14px 16px 10px !important;
-            gap: 0 !important;
+            border-radius: 24px 24px 0 0;
+            border: none;
+            background: #0B120F;
+            border-top: 1px solid rgba(0, 230, 138, 0.2);
+            padding: 14px 16px 10px;
+            gap: 0;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
@@ -3649,9 +3633,10 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 
         /* ---------- PROFILE (full page, bottom nav stays visible) ---------- */
         #chickenScreen #menuModal.modal-bg {
-            z-index: 105 !important; padding: 0; align-items: stretch; justify-content: center;
-            background: #070C0A;  
-        }
+         z-index: 105;
+         padding: 0; align-items: stretch; justify-content: center;
+         background: #070C0A;
+     }
         #menuModal .rp-page {
             width: 100%; max-width: 480px; height: 100%; margin: 0 auto;
             display: flex; flex-direction: column; overflow: hidden;
@@ -4091,7 +4076,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             align-items: flex-end; justify-content: center;
             background: rgba(3, 6, 5, 0.72);
         }
-        #chickenScreen #subRequiredModal.modal-bg { z-index: 140 !important; }
+        #chickenScreen #subRequiredModal.modal-bg { z-index: 140; }
         #bonusCashbackModal .rc-sheet,
         #bonusQuestModal .rc-sheet,
         #bonusPromoModal .rc-sheet,
@@ -6912,17 +6897,17 @@ html.perf-paused *, html.perf-paused *::before, html.perf-paused *::after { anim
 #chickenScreen #adminPlayerModal .modal-card.adm-player-card {
     font-family: var(--rp-font, 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif);
     color: #fff;
-    background: linear-gradient(180deg, #0c1712 0%, #08120d 48%, #060c09 100%) !important;
-    border-top: 1px solid rgba(245, 185, 66, 0.38) !important;
-    box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.88) !important;
+    background: linear-gradient(180deg, #0c1712 0%, #08120d 48%, #060c09 100%);
+    border-top: 1px solid rgba(245, 185, 66, 0.38);
+    box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.88);
 }
 #chickenScreen #adminModal .modal-card.adm-modal {
     width: 100%;
     max-width: 480px;
     height: calc(100dvh - var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) - var(--tg-content-safe-area-inset-top, 0px) - 16px);
     max-height: 880px;
-    padding: 0 !important;
-    border-radius: 26px 26px 0 0 !important;
+    padding: 0;
+    border-radius: 26px 26px 0 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -7340,8 +7325,8 @@ div.adm-user-row:active { transform: none; }
 #chickenScreen #adminPlayerModal .modal-card.adm-player-card {
     width: 100%;
     max-width: 480px;
-    padding: 0 0 calc(18px + env(safe-area-inset-bottom)) !important;
-    border-radius: 26px 26px 0 0 !important;
+    padding: 0 0 calc(18px + env(safe-area-inset-bottom));
+    border-radius: 26px 26px 0 0;
     overflow-y: auto;
 }
 .adm-player-head {
@@ -7936,7 +7921,6 @@ html, body { overflow-x: hidden; max-width: 100%; }
 #cashierModal, #topUpModal, #menuModal, #adminModal { max-width: 100vw; box-sizing: border-box; padding-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px)); }
 #cashierModal > *, #topUpModal > *, #menuModal > *, #adminModal > * { max-width: 100%; min-width: 0; box-sizing: border-box; }
 #cashierModal button, #topUpModal button, #menuModal button { min-width: 0; }
-.cr-bottom-nav { max-width: min(456px, calc(100vw - 20px)); }
 .cr-nav-item { min-width: 0; font-size: clamp(9px, 2.7vw, 10px); }
 .cr-nav-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 
@@ -18246,6 +18230,8 @@ let casesSpinning = false;
 let casesTx = 0;
 let casesPendingItem = null;
 let casesSeeded = false;
+let casesLastCaseId = '';
+let casesLastBal = 0;
 let casesListScroll = 0;
 let casesLiveTimer = null;
 
@@ -18727,9 +18713,11 @@ function casesWireOnce() {
     const res = await api('/api/cases/sell', { itemId: item.id });
     syncUpgraderCtx(res);
     if (res.ok) {
-      applyServerBalance(res.balance, true);
-      casesInventory = res.casesInventory || [];
-      casesSyncInvCount();
+    applyServerBalance(res.balance, true);
+    casesInventory = res.casesInventory || [];
+    casesSyncInvCount();
+    casesLastCaseId = '';
+    casesLastBal = Number(res.balance || 0);
       casesRenderInventory();
       casesPendingItem = null;
       casesCloseWinPopup();
@@ -18815,7 +18803,7 @@ async function casesOpen() {
   if (casesSpinning) return;
   const c = CASE_BY_ID[casesSelectedId];
   if (!c) return;
-  if (balance < c.price) { openCashierTab('deposit'); return; }
+  if (balance < c.price && !(casesLastCaseId === c.id && casesLastBal === Number(balance))) { openCashierTab('deposit'); return; }
   haptic('light');
   casesWinPopup.style.display = 'none';
   casesWinPopup.setAttribute('aria-hidden', 'true');
@@ -18826,12 +18814,16 @@ async function casesOpen() {
     const res = await api('/api/cases/open', { caseId: c.id });
     syncUpgraderCtx(res);
     if (!res.ok) {
+      casesLastCaseId = '';
+      casesLastBal = 0;
       showAppToast(res.error || 'Ошибка кейса');
       casesSpinning = false;
       casesOpenBtn.disabled = false;
       return;
     }
     applyServerBalance(res.balance, true);
+    casesLastCaseId = c.id;
+    casesLastBal = Number(res.balance || 0);
     casesInventory = res.casesInventory || [];
     casesSyncInvCount();
     if (casesTab === 'inventory') casesRenderInventory();
@@ -18847,6 +18839,8 @@ async function casesOpen() {
       if (casesSpinning && casesPendingItem === item) casesOpenWinPopup(item);
     }, 280);
   } catch (e) {
+    casesLastCaseId = '';
+    casesLastBal = 0;
     showAppToast('Ошибка сети');
     casesSpinning = false;
     casesOpenBtn.disabled = false;
