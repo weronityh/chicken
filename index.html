@@ -18287,7 +18287,7 @@ function casesAnimateTo(winnerGiftId) {
     const jitter = (Math.random() * 2 - 1) * cardW * (isBait ? 0.28 : 0.18);
     const targetTx = V / 2 - (winnerCard.offsetLeft + winnerCard.offsetWidth / 2) + jitter;
 
-    const dur = 1800 + Math.random() * 500; // 4–6 сек, каждый раз разное
+    const dur = 5000 + Math.random() * 1500; // 5–6.5 сек, каждый раз разное
     const t0 = performance.now();
     let raf = 0;
     let lastIdx = half;
