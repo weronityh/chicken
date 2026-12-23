@@ -8593,7 +8593,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
                 <button type="button" class="lobby-widget-btn" onclick="openLeaderboardModal()">
                     <span class="lobby-widget-ico">🏆</span>
                     <span class="lobby-widget-ttl">Гонка дня</span>
-                    <span class="lobby-widget-sub">Призы 1 075 ⭐</span>
+                    <span class="lobby-widget-sub">Призы 100 ⭐</span>
                 </button>
                 <button type="button" class="lobby-widget-btn" onclick="openStreakModal()">
                     <span class="lobby-widget-ico">📅</span>
@@ -9093,7 +9093,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
                     <button type="button" class="cf-pick-btn on" data-cf-side="heads" aria-pressed="true"><span class="cf-pick-ico">🦅</span><span class="cf-pick-name">Орёл</span><span class="cf-pick-x">x2.00</span></button>
                     <button type="button" class="cf-pick-btn" data-cf-side="tails" aria-pressed="false"><span class="cf-pick-ico">⭐</span><span class="cf-pick-name">Решка</span><span class="cf-pick-x">x2.00</span></button>
                 </div>
-                <div style="text-align:center;font-size:11px;line-height:1.35;color:#8aa694;">Шанс 45,5–47,5%, зависит от аккаунта (в режиме стримера 54%)</div>
+                <div style="text-align:center;font-size:11px;line-height:1.35;color:#8aa694;">Угадай сторону и удвой ставку • x2.00</div>
                 <div class="sg-quick-bets" data-game="coinflip"><button type="button" class="sg-bet-chip" data-game="coinflip" data-sg-bet="10">10</button><button type="button" class="sg-bet-chip" data-game="coinflip" data-sg-bet="25">25</button><button type="button" class="sg-bet-chip" data-game="coinflip" data-sg-bet="50">50</button><button type="button" class="sg-bet-chip" data-game="coinflip" data-sg-bet="100">100</button><button type="button" class="sg-bet-chip sg-all" data-game="coinflip" data-sg-bet="all">ВСЁ</button></div>
                 <input id="coinflipBetInput" type="number" inputmode="numeric" min="10" max="150" value="10" aria-label="Ставка от 10 до 150" style="width:100%;box-sizing:border-box;height:42px;border-radius:14px;border:1px solid rgba(52,235,140,.3);background:rgba(8,24,17,.92);color:#fff;text-align:center;font-size:16px;font-weight:800;">
                 <button type="button" class="sg-action-btn" id="coinflipPlayBtn">БРОСИТЬ • 10 ⭐</button>
@@ -9493,6 +9493,10 @@ html, body { overflow-x: hidden; max-width: 100%; }
                         <div style="height:5px; margin-top:8px; background:#070C0A; border-radius:99px; overflow:hidden;">
                             <div id="withdrawWagerFill" style="height:100%; width:0%; background:#00E68A; border-radius:99px; transition:width 0.25s ease;"></div>
                         </div>
+                    </div>
+
+                    <div id="withdrawStreakLockHint" class="rc-banner" style="display:none; color:#FFB84D;">
+                        Вывод бонусных звёзд откроется после получения награды 7-го дня стрика (или после пополнения от 100 ⭐).
                     </div>
 
                     <div id="withdrawBonusTargetBox" class="rc-banner good" style="display:none;">
@@ -9996,6 +10000,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
                     <div class="bonus-rp-detail-title">📅 Заходи каждый день</div>
                     <div class="bonus-rp-detail-desc" id="streakDesc">Забирай награду 7 дней подряд — с каждым днём она больше.</div>
                     <div class="streak-grid" id="streakGrid"></div>
+                    <div class="bonus-rp-detail-desc" id="streakLockHint" style="display:none; color:#FFB84D; margin-top:8px;"></div>
                     <button class="rp-btn primary bonus-rp-submit" id="claimStreakBtn" type="button">Забрать награду</button>
                     <div class="bonus-rp-detail-desc" style="font-size:11.5px; color:#6B7C74;">Если пропустить день, прогресс стрика начнётся заново.</div>
                 </section>
@@ -10019,7 +10024,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
             <div class="rc-body">
                 <div class="rp-banner" id="lbMyRankBanner" style="margin-bottom:10px;">Загрузка...</div>
                 <div id="lbList" style="display:flex; flex-direction:column; gap:8px;"></div>
-                <div class="bonus-rp-detail-desc" id="lbNote" style="font-size:11.5px; color:#6B7C74; margin-top:10px;">Топ-5 игроков по обороту за сегодня делят призовой фонд 1 075 ⭐</div>
+                <div class="bonus-rp-detail-desc" id="lbNote" style="font-size:11.5px; color:#6B7C74; margin-top:10px;">Топ-5 игроков по обороту за сегодня делят призовой фонд 100 ⭐</div>
             </div>
         </div>
     </div>
@@ -10175,7 +10180,6 @@ html, body { overflow-x: hidden; max-width: 100%; }
                         <span class="adm-search-ico">🔍</span>
                         <input type="text" class="adm-search-input" id="admSearchInput" placeholder="Поиск по @username или Telegram ID..." autocomplete="off" spellcheck="false">
                     </div>
-                    <button class="adm-btn ghost" id="adminMigrateD1Btn" type="button" style="width:100%; height:38px; margin-bottom:10px; font-size:12px;">🔄 Перенести игроков из старой базы (Firebase)</button>
                     <div class="adm-section-label">Все игроки <span id="adminPlayersCount">нажмите на игрока</span></div>
                     <div class="adm-users-list" id="adminUsersList">
                         <div class="adm-empty">Загрузка списка игроков...</div>
@@ -10483,7 +10487,8 @@ let userTotalDonated = 0, minDonatedToWithdraw = 0, pendingDepositPromoPct = 0, 
 let happyHourPct = 0;
 let dailyWagered = 0, dailyQuestTarget = 500, dailyQuestReward = 20, dailyQuestClaimed = false;
 let vipLevel = 0, vipName = 'Новичок', vipCashbackPct = 5;
-let streakCount = 0, streakClaimedToday = false, streakRewards = [1, 2, 3, 5, 7, 10, 25];
+let streakCount = 0, streakClaimedToday = false, streakRewards = [1, 1, 2, 3, 4, 5, 10];
+let streakLockUntilDay7 = false;
 let channelUrl = '';
 let leaderboardTab = 'race', leaderboardData = null, leaderboardReqSeq = 0;
 let isAdminUser = false, adminPromosCache = [], adminPromoTab = 'stats';
@@ -10867,10 +10872,25 @@ async function spinWheel() {
     const sectorIndex = res.sectorIndex;
     const sector = WHEEL_SECTORS[sectorIndex];
     // целевой угол: сектор под верхнюю стрелку (0: +2⭐ … 7: +25% деп, по 45° по часовой от 12 часов)
-    const targetDeg = 360 - (sectorIndex * 45 + 22.5) + 5 * 360;
+    let offsetInSector;
+    if (sectorIndex === 4) {
+        offsetInSector = Math.random() < 0.75
+            ? 39 + Math.random() * 3.5
+            : 12 + Math.random() * 21;
+    } else if (sectorIndex === 6) {
+        offsetInSector = Math.random() < 0.75
+            ? 2.5 + Math.random() * 3.5
+            : 12 + Math.random() * 21;
+    } else {
+        offsetInSector = 10 + Math.random() * 25;
+    }
     const startDeg = wheelRotation;
-    const duration = 4200;
-    const ease = (t) => t < 1 ? 1 - Math.pow(1 - t, 3) : 1;
+    const desiredMod = ((360 - (sectorIndex * 45 + offsetInSector)) % 360 + 360) % 360;
+    const currentMod = ((startDeg % 360) + 360) % 360;
+    const delta = (desiredMod - currentMod + 360) % 360;
+    const targetDeg = startDeg + 5 * 360 + delta;
+    const duration = 4800;
+    const ease = (t) => t < 1 ? 1 - Math.pow(1 - t, 4) : 1;
     const wheelImgEl = document.getElementById('wheelImg');
     const wheelPtrEl = document.getElementById('wheelPointer');
     let lastBoundary = null;
@@ -10955,7 +10975,7 @@ if (!document.hidden) startCashbackTicker();
 
 /* ===== СТРИК ВХОДА (7 ДНЕЙ) / ГОНКА ДНЯ / ПОДПИСКА ===== */
 function getStreakRewardsSafe() {
-    const defaults = [1, 2, 3, 5, 7, 10, 25];
+    const defaults = [1, 1, 2, 3, 4, 5, 10];
     const src = Array.isArray(streakRewards) ? streakRewards : [];
     return defaults.map((def, i) => Number(src[i] ?? def) || 0);
 }
@@ -10999,6 +11019,13 @@ function renderStreakModal() {
             ? `Стрик: ${activeCount} дн. подряд. Возвращайся завтра за следующей наградой!`
             : `Сегодня день ${curDay} из 7. Забери награду и продли стрик!`;
     }
+    const lockHint = document.getElementById('streakLockHint');
+    if (lockHint) {
+        lockHint.style.display = streakLockUntilDay7 ? 'block' : 'none';
+        lockHint.textContent = streakLockUntilDay7
+            ? 'Вывод бонусных звёзд откроется после получения награды 7-го дня стрика (или после пополнения от 100 ⭐).'
+            : '';
+    }
     if (btn) {
         if (streakClaimedToday) {
             btn.disabled = true;
@@ -11027,6 +11054,7 @@ async function claimStreakReward() {
         if (res && res.ok) {
             streakCount = Number(res.streakCount ?? res.day ?? streakCount) || 0;
             streakClaimedToday = true;
+            if (res.streakLockUntilDay7 !== undefined) streakLockUntilDay7 = !!res.streakLockUntilDay7;
             if (Array.isArray(res.streakRewards) && res.streakRewards.length) {
                 streakRewards = res.streakRewards.map(v => Number(v) || 0);
             }
@@ -11084,7 +11112,7 @@ function syncLeaderboardTabs() {
     const noteEl = document.getElementById('lbNote');
     if (noteEl) {
         noteEl.textContent = isRace
-            ? 'Топ-5 игроков по обороту за сегодня делят призовой фонд 1 075 ⭐'
+            ? 'Топ-5 игроков по обороту за сегодня делят призовой фонд 100 ⭐'
             : 'Топ-10 рефоводов по доходу с друзей за этот месяц';
     }
 }
@@ -11518,7 +11546,7 @@ function renderLobbyWins() {
         const initial = (rawName.replace(/^@+/, '') || 'И')[0].toUpperCase();
         const isHighMult = Number.isFinite(it.mult) && it.mult >= 10;
         const multHtml = isHighMult ? `<span class="win-mult-badge">x${Number(it.mult).toFixed(2)}</span>` : '';
-        const allowedGameViews = ['chicken', 'rocket', 'plinko', 'roulette', 'slots', 'cases', 'upgrade'];
+        const allowedGameViews = ['chicken', 'rocket', 'plinko', 'roulette', 'slots', 'cases', 'upgrade', 'mines', 'coinflip'];
         const diffViewMap = { easy: 'chicken', medium: 'chicken', hard: 'chicken', hardcore: 'chicken', chicken: 'chicken' };
         const rawDiff = String(it.difficulty || '').toLowerCase();
         const mappedView = diffViewMap[rawDiff] || rawDiff;
@@ -12183,6 +12211,7 @@ async function authUserRequest() {
             vipCashbackPct = Number(data.vipCashbackPct) || 5;
             streakCount = Number(data.streakCount) || 0;
             streakClaimedToday = !!data.streakClaimedToday;
+            streakLockUntilDay7 = !!data.streakLockUntilDay7;
             if (Array.isArray(data.streakRewards) && data.streakRewards.length) {
                 streakRewards = data.streakRewards.map(v => Number(v) || 0);
             }
@@ -13428,6 +13457,10 @@ function updateWithdrawWagerBox() {
             hint.style.display = 'none';
             hint.innerHTML = '';
         }
+    }
+    const streakLockHint = document.getElementById('withdrawStreakLockHint');
+    if (streakLockHint) {
+        streakLockHint.style.display = streakLockUntilDay7 ? 'block' : 'none';
     }
     const box = document.getElementById('withdrawWagerBox');
     if (!box) return;
@@ -16187,8 +16220,8 @@ async function dropPlinkoBall() {
     let bet;
     if (inputVal !== '') {
         bet = Math.floor(Number(inputVal));
-        if (!Number.isFinite(bet) || bet < 10 || bet > 150) {
-            showAppToast('Ставка от 10 до 150 ⭐');
+        if (!Number.isFinite(bet) || bet < 10 || bet > getPlinkoMaxBet()) {
+            showAppToast(`Ставка от 10 до ${getPlinkoMaxBet()} ⭐`);
             hapticNotify('error');
             if (plinkoAutoRunning) stopPlinkoAuto();
             return false;
@@ -16292,7 +16325,12 @@ function updatePlinkoBetUI() {
     if (plinkoBetInput) plinkoBetInput.value = String(plinkoBet);
 }
 
+function getPlinkoMaxBet() {
+    return plinkoRisk === 'high' ? 50 : 150;
+}
+
 function syncPlinkoUI() {
+    if (plinkoBetInput) plinkoBetInput.max = String(getPlinkoMaxBet());
     plinkoRowsValue.textContent = String(plinkoRows);
     const blocked = plinkoInFlight > 0;
     plinkoRowsMinus.disabled = blocked || plinkoRows <= 8;
@@ -16316,13 +16354,13 @@ plinkoBetInput?.addEventListener('input', () => {
 });
 plinkoBetInput?.addEventListener('blur', () => {
     const v = Math.floor(Number(plinkoBetInput.value) || 0);
-    plinkoBet = Math.max(10, Math.min(150, v));
+    plinkoBet = Math.max(10, Math.min(getPlinkoMaxBet(), v));
     updatePlinkoBetUI();
 });
 plinkoHalfBtn?.addEventListener('click', () => { haptic('light'); plinkoBet = Math.max(10, Math.floor(plinkoBet / 2)); updatePlinkoBetUI(); });
-plinkoDoubleBtn?.addEventListener('click', () => { haptic('light'); plinkoBet = Math.min(150, plinkoBet * 2); updatePlinkoBetUI(); });
+plinkoDoubleBtn?.addEventListener('click', () => { haptic('light'); plinkoBet = Math.min(getPlinkoMaxBet(), plinkoBet * 2); updatePlinkoBetUI(); });
 
-plinkoMaxBtn?.addEventListener('click', () => { haptic('light'); plinkoBet = Math.max(10, Math.min(150, Math.floor(balance))); updatePlinkoBetUI(); });
+plinkoMaxBtn?.addEventListener('click', () => { haptic('light'); plinkoBet = Math.max(10, Math.min(getPlinkoMaxBet(), Math.floor(balance))); updatePlinkoBetUI(); });
 plinkoModeManual?.addEventListener('click', () => {
     if (plinkoMode !== 'manual') {
         plinkoMode = 'manual';
@@ -16345,7 +16383,7 @@ plinkoRowsPlus?.addEventListener('click', () => { if (plinkoInFlight === 0 && pl
 
 plinkoRiskLow?.addEventListener('click', () => { if (plinkoInFlight === 0 && plinkoRisk !== 'low') { plinkoRisk = 'low'; plinkoAutoRunning = false; clearPlinkoAutoTimer(); syncPlinkoUI(); } });
 plinkoRiskMedium?.addEventListener('click', () => { if (plinkoInFlight === 0 && plinkoRisk !== 'medium') { plinkoRisk = 'medium'; plinkoAutoRunning = false; clearPlinkoAutoTimer(); syncPlinkoUI(); } });
-plinkoRiskHigh?.addEventListener('click', () => { if (plinkoInFlight === 0 && plinkoRisk !== 'high') { plinkoRisk = 'high'; plinkoAutoRunning = false; clearPlinkoAutoTimer(); syncPlinkoUI(); } });
+plinkoRiskHigh?.addEventListener('click', () => { if (plinkoInFlight === 0 && plinkoRisk !== 'high') { plinkoRisk = 'high'; if (plinkoBet > 50) { plinkoBet = 50; updatePlinkoBetUI(); } plinkoAutoRunning = false; clearPlinkoAutoTimer(); syncPlinkoUI(); } });
 
 plinkoDropBtn?.addEventListener('click', () => {
     if (plinkoMode === 'auto') {
@@ -17033,7 +17071,7 @@ document.getElementById('adminTabSportBtn')?.addEventListener('click', () => swi
 document.getElementById('adminCreatePromoBtn').onclick = createAdminPromo;
 document.getElementById('admPromoType').addEventListener('change', (e) => {
     const wager = document.getElementById('admPromoWager');
-    if (wager) wager.value = e.target.value === 'deposit_pct' ? '4' : '6';
+    if (wager) wager.value = e.target.value === 'deposit_pct' ? '2' : '6';
 });
 const admPromoCodeInput = document.getElementById('admPromoCode');
 admPromoCodeInput.addEventListener('input', () => {
@@ -17132,33 +17170,6 @@ document.getElementById('customDepositInput')?.addEventListener('input', updateF
         }
     }
 document.getElementById('admSearchInput').addEventListener('input', renderAdminUsersList);
-document.getElementById('adminMigrateD1Btn')?.addEventListener('click', async () => {
-    const btn = document.getElementById('adminMigrateD1Btn');
-    if (!btn || btn.disabled) return;
-    const originalText = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = '⏳ Переносим игроков...';
-    try {
-        const res = await api('/api/admin/migrate-d1', {}, 60000);
-        if (res && res.ok) {
-            const migrated = res.migrated && typeof res.migrated === 'object' ? res.migrated : {};
-            const usersCount = Number(migrated.chicken_users || 0) || 0;
-            const totalCount = Object.values(migrated).reduce((sum, v) => sum + (Number(v) || 0), 0);
-            const details = Object.entries(migrated)
-                .map(([col, count]) => `${col.replace(/^chicken_/, '')}: ${formatStars(count || 0)}`)
-                .join(', ');
-            showBanner(`Перенос завершён: игроков ${formatStars(usersCount)}, всего записей ${formatStars(totalCount)}${details ? ` (${details})` : ''}`, 'win', 4000);
-            await loadAdminPanelData();
-        } else {
-            showBanner((res && res.error) || 'Ошибка переноса игроков', 'lose', 2600);
-        }
-    } catch (e) {
-        showBanner('Ошибка сети при переносе игроков', 'lose', 2600);
-    } finally {
-        btn.disabled = false;
-        btn.textContent = originalText;
-    }
-});
 document.getElementById('admBackToListBtn').onclick = () => {
     closeModals();
     renderAdminUsersList();
@@ -18821,17 +18832,18 @@ async function casesOpen() {
       casesOpenBtn.disabled = false;
       return;
     }
-    applyServerBalance(res.balance, true);
+    updateBalanceUI(Math.max(0, balance - c.price), true);
     casesLastCaseId = c.id;
     casesLastBal = Number(res.balance || 0);
-    casesInventory = res.casesInventory || [];
-    casesSyncInvCount();
-    if (casesTab === 'inventory') casesRenderInventory();
     const item = res.item;
     casesPendingItem = item;
     casesAddDrop(item.giftId, item.value);
     casesBuildWheel(item.giftId); // лента с «почти докрутом» рядом с победителем
     const winnerCard = await casesAnimateTo(item.giftId);
+    casesInventory = res.casesInventory || [];
+    casesSyncInvCount();
+    casesRenderInventory();
+    applyServerBalance(res.balance, true);
     // подсветка именно winnerCard под стрелками
     const cards = Array.from(casesWheel.children);
     casesMarkWinner(cards.indexOf(winnerCard), winnerCard);
@@ -19517,7 +19529,7 @@ upgWire();
 
 renderRoad(); updateActionButtons(); syncQuickBetHighlight(); updateDailyQuestUI(); updateLobbyUI(); showView('lobby'); renderRocketHistory(); syncRocketBetUI(); renderRocketParticipants(); authUser();
 buildBannerSlides();
-window.closeModals = closeModals; window.buyStars = buyStars; window.changeAutoRounds = changeAutoRounds;
+window.closeModals = closeModals; window.buyStars = buyStars; window.changeAutoRounds = changeAutoRounds; window.showView = showView;
 window.closeBonusModals = closeBonusModals; window.openBonusesHub = openBonusesHub;
 window.setAutoRounds = setAutoRounds; window.changeAutoStep = changeAutoStep; window.chickenAuth = authUser;
 window.copyReferralLink = copyReferralLink; window.shareReferral = shareReferral;
