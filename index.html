@@ -18290,10 +18290,12 @@ function casesInit() {
 let upgSourceIds = [], upgTargetGiftId = null, upgAddedStars = 0, upgBonusStars = 0, upgSort = 'asc', upgSearch = '', upgSpinning = false, upgJustSpun = false, upgPointerDeg = 0, upgMaxAdd = 0;
 let upgVisualProb = 0;
 let upgFixed95 = false, upgCycleBank = 0;
+let upgCheapestBoost = false;
 function syncUpgraderCtx(data) {
   if (!data) return;
   if (data.upgFixed95 !== undefined) upgFixed95 = !!data.upgFixed95;
   if (data.upgCycleBank !== undefined) upgCycleBank = Number(data.upgCycleBank) || 0;
+  if (data.upgCheapestBoost !== undefined) upgCheapestBoost = !!data.upgCheapestBoost;
 }
 
 const casesUpgradePanel = document.getElementById('casesUpgradePanel');
