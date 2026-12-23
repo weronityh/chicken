@@ -12001,6 +12001,16 @@ async function authUserRequest() {
             userRealDonated = Number(data.realDonated) || 0;
             userHasAdminGiven = !!data.hasAdminGiven;
             minDonatedToWithdraw = Number(data.minDonatedToWithdraw) || 0;
+            const srvResetSeq = Number(data.statsResetSeq) || 0;
+            const seqKey = 'rp_reset_seq_' + (tg?.initDataUnsafe?.user?.id || 'guest');
+            try {
+                const curSeq = Number(localStorage.getItem(seqKey) || 0);
+                if (srvResetSeq > curSeq) {
+                    rpSave([]);
+                    localStorage.setItem(seqKey, String(srvResetSeq));
+                    rpRenderStats();
+                }
+            } catch (e) {}
             pendingDepositPromoPct = Number(data.pendingDepositPromoPct) || 0;
             pendingDepositPromoCode = String(data.pendingDepositPromoCode || '');
             dailyWagered = Number(data.dailyWagered) || 0;
