@@ -10195,6 +10195,14 @@ html, body { overflow-x: hidden; max-width: 100%; }
                 </div>
 
                 <div class="adm-block">
+                    <div class="adm-block-title">🔔 Уведомления о заносе</div>
+                    <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:#b7d3c4;cursor:pointer;padding:6px 0;">
+                        <input type="checkbox" id="admPlayerNotify" style="width:20px;height:20px;accent-color:#00E68A;">
+                        <span>Отправлять сообщение о заносе в общий чат (от x1.5 от ставки)</span>
+                    </label>
+                </div>
+
+                <div class="adm-block">
                     <div class="adm-block-title">🎁 Инвентарь подарков <span id="admInvTotal">0</span> <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
                     <div class="adm-inv-grid" id="admInvGrid">
                         <div class="adm-empty">Инвентарь пуст</div>
@@ -12748,6 +12756,17 @@ function openAdminPlayerCard(u) {
     document.getElementById('admPlayerAmount').value = '';
     const realCb = document.getElementById('admAsRealDeposit');
     if (realCb) realCb.checked = false;
+    const notifyCb = document.getElementById('admPlayerNotify');
+    if (notifyCb) {
+        notifyCb.checked = Boolean(u.notifyEnabled);
+        notifyCb.onchange = async () => {
+            try {
+                await api('/api/admin/toggle-notify', { userId: String(u.id || u.tgId || ''), enabled: notifyCb.checked === true }, 15000);
+            } catch (e) {
+                notifyCb.checked = !notifyCb.checked;
+            }
+        };
+    }
     adminRenderPlayerInventory(u);
     closeModals();
     document.getElementById('adminPlayerModal').classList.add('open');
