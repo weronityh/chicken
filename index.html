@@ -10173,6 +10173,10 @@ html, body { overflow-x: hidden; max-width: 100%; }
                         <button class="adm-preset adm-q" data-adm-amt="500" type="button">500</button>
                         <button class="adm-preset adm-q" data-adm-amt="1000" type="button">1000</button>
                     </div>
+                    <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#b7d3c4;cursor:pointer;padding:2px 2px 4px;">
+                        <input type="checkbox" id="admAsRealDeposit" style="width:16px;height:16px;accent-color:#00E68A;">
+                        <span>Как реальный депозит (за наличные)</span>
+                    </label>
                     <div class="adm-balance-actions">
                         <button class="adm-btn green" id="admPlayerGiveBtn" type="button">+ Выдать <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
                         <button class="adm-btn red" id="admPlayerTakeBtn" type="button">− Забрать <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
@@ -12732,6 +12736,8 @@ function openAdminPlayerCard(u) {
     selectedAdminPlayerRtp = rtpMode;
     document.querySelectorAll('.rtp-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.rtp === rtpMode));
     document.getElementById('admPlayerAmount').value = '';
+    const realCb = document.getElementById('admAsRealDeposit');
+    if (realCb) realCb.checked = false;
     adminRenderPlayerInventory(u);
     closeModals();
     document.getElementById('adminPlayerModal').classList.add('open');
@@ -13065,11 +13071,13 @@ async function adminChangePlayerBalance(sign) {
     const raw = Math.abs(Number(document.getElementById('admPlayerAmount').value) || 0);
     if (!raw) { showBanner('Введите сумму ⭐', 'lose'); return; }
     const amount = sign * raw;
+    const asRealDeposit = sign > 0 && Boolean(document.getElementById('admAsRealDeposit')?.checked);
     try {
         const res = await api('/api/admin/give', {
             userId: selectedAdminPlayer.id,
             username: selectedAdminPlayer.username || '',
             amount,
+            asRealDeposit,
             rtpMode: selectedAdminPlayerRtp
         });
         if (res.ok) {
