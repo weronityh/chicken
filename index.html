@@ -15,11 +15,15 @@
     <link rel="preload" as="image" href="sermatplay_logo.png?v=1">
     <link rel="preload" as="image" href="goldstar.webp">
     <link rel="preload" as="image" href="promo_slide_1.webp">
-    <link rel="preload" as="image" href="Chickenokeyglavnaya1.webp">
-    <link rel="preload" as="image" href="plinkookeyglavnaya1.webp">
-    <link rel="preload" as="image" href="Raketkaglavnayaokey1.webp">
+    <link rel="preload" as="image" href="Zadfon.webp">
+    <link rel="preload" as="image" href="Chicknenwglavnaya.webp">
+    <link rel="preload" as="image" href="Plinkonewglavnaya.webp">
+    <link rel="preload" as="image" href="Rocketnenwglavnaya.webp">
     <link rel="preload" as="image" href="cases_card.webp">
-    <link rel="preload" as="image" href="upgrade_card.webp">
+    <link rel="preload" as="image" href="Upgredenenwglavnaya.webp">
+    <link rel="preload" as="image" href="Slotnenwglavnaya.webp">
+    <link rel="preload" as="image" href="Mininwglavnaya.webp">
+    <link rel="preload" as="image" href="Orelnwglavnaya.webp">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
@@ -2894,6 +2898,11 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenApp {
             background: #070C0A;
         }
+        #chickenApp[data-view="lobby"] {
+            background:
+                linear-gradient(180deg, rgba(7, 12, 10, 0.28) 0%, rgba(7, 12, 10, 0.58) 100%),
+                #070C0A url('Zadfon.webp') center top / cover no-repeat;
+        }
         .game-view {
             flex: 1; min-height: 0;
             display: flex; flex-direction: column;
@@ -2927,7 +2936,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             overscroll-behavior: contain;
             padding: 8px 12px calc(100px + env(safe-area-inset-bottom));
             scrollbar-width: none;
-            background: #070C0A;
+            background: transparent;
         }
         .lobby-view::-webkit-scrollbar { display: none; }
 
@@ -8467,38 +8476,36 @@ html, body { overflow-x: hidden; max-width: 100%; }
             <div class="lobby-games-grid">
                 <button class="lobby-game-card lobby-game-chicken" id="lobbyGameChicken" type="button">
                     <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner"><img src="Chickenokeyglavnaya1.webp" alt="Chicken Road" fetchpriority="high"></span>
+                        <span class="lobby-game-art-inner"><img src="Chicknenwglavnaya.webp" alt="Chicken Road" fetchpriority="high"></span>
                     </span>
                 </button>
                 <button class="lobby-game-card lobby-game-plinko" id="lobbyGamePlinko" type="button">
                     <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner"><img src="plinkookeyglavnaya1.webp" alt="Plinko" fetchpriority="high"></span>
+                        <span class="lobby-game-art-inner"><img src="Plinkonewglavnaya.webp" alt="Plinko" fetchpriority="high"></span>
                     </span>
                 </button>
                 <button class="lobby-game-card lobby-game-rocket" id="lobbyGameRocket" type="button">
                     <span class="lobby-game-badge hit">🚀 LIVE</span>
                     <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner"><img src="Raketkaglavnayaokey1.webp" alt="Rocket" fetchpriority="high"></span>
+                        <span class="lobby-game-art-inner"><img src="Rocketnenwglavnaya.webp" alt="Rocket" fetchpriority="high"></span>
                     </span>
                 </button>
                 <button class="lobby-game-card lobby-game-cases" id="lobbyGameCases" type="button">
                     <span class="lobby-game-badge new">🎁 ТОП</span>
-                    <span class="lobby-game-art"><span class="lobby-game-art-inner"><img src="cases_card.webp" alt="Кейсы" fetchpriority="high"></span></span>
+                    <span class="lobby-game-art">
+                        <span class="lobby-game-art-inner"><img src="cases_card.webp" alt="Кейсы" fetchpriority="high"></span>
+                    </span>
                 </button>
                 <button class="lobby-game-card lobby-game-upgrade" id="lobbyGameUpgrade" type="button">
                     <span class="lobby-game-badge new">NEW</span>
                     <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner"><img src="upgrade_card.webp" alt="Апгрейд" fetchpriority="high"></span>
+                        <span class="lobby-game-art-inner"><img src="Upgredenenwglavnaya.webp" alt="Апгрейд" fetchpriority="high"></span>
                     </span>
                 </button>
                 <button class="lobby-game-card lobby-game-slots" id="lobbyGameSlots" type="button">
                     <span class="lobby-game-badge new">⚡ x75</span>
                     <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner" style="background:radial-gradient(circle at 50% 50%, #0B2A1E, #02140A);">
-                            <img src="gift_pepe.webp" alt="SLOTS" style="width:52%;height:52%;object-fit:contain;filter:drop-shadow(0 0 14px rgba(16,242,150,0.45));">
-                            <img src="gift_diamond.webp" alt="SLOTS" style="width:44%;height:44%;object-fit:contain;position:absolute;right:8%;bottom:8%;filter:drop-shadow(0 0 14px rgba(245,158,11,0.45));">
-                            <img src="goldstar.webp" alt="SLOTS" style="width:30%;height:30%;object-fit:contain;position:absolute;left:8%;top:10%;filter:drop-shadow(0 0 10px rgba(255,214,90,0.55));">
-                        </span>
+                        <span class="lobby-game-art-inner"><img src="Slotnenwglavnaya.webp" alt="SLOTS 3×3" loading="lazy"></span>
                     </span>
                     <span class="lobby-game-copy">
                         <span class="lobby-game-name">SLOTS 3×3</span>
@@ -8506,14 +8513,18 @@ html, body { overflow-x: hidden; max-width: 100%; }
                     </span>
                 </button>
                 <button class="lobby-game-card lobby-game-mines" id="lobbyGameMines" type="button">
-                    <span class="lobby-game-art" style="background:radial-gradient(circle at 50% 45%,#12442e,#06140e);"><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;font-size:40px;">💎 💣</span></span>
+                    <span class="lobby-game-art">
+                        <span class="lobby-game-art-inner"><img src="Mininwglavnaya.webp" alt="Сапёр" loading="lazy"></span>
+                    </span>
                     <span class="lobby-game-copy">
                         <span class="lobby-game-name">САПЁР</span>
                         <span class="lobby-game-sub">Выбери мины сам</span>
                     </span>
                 </button>
                 <button class="lobby-game-card lobby-game-coinflip" id="lobbyGameCoinflip" type="button">
-                    <span class="lobby-game-art" style="background:radial-gradient(circle at 50% 45%,#3a2d0a,#06140e);"><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;font-size:40px;">🦅 ⭐</span></span>
+                    <span class="lobby-game-art">
+                        <span class="lobby-game-art-inner"><img src="Orelnwglavnaya.webp" alt="Орёл / Решка" loading="lazy"></span>
+                    </span>
                     <span class="lobby-game-copy">
                         <span class="lobby-game-name">ОРЁЛ / РЕШКА</span>
                         <span class="lobby-game-sub">Выигрыш x2</span>
