@@ -11060,12 +11060,12 @@ function updateFirstDepositPreview() {
     const input = document.getElementById('customDepositInput');
     if (!preview) return;
     // Точная копия расчёта из worker.js (successful_payment):
-    // 1-й депозит: appliedPct = max(25% + 10% стека, промо%), либо Счастливый час — что больше.
+    // 1-й депозит: appliedPct = max(25%, промо%), либо Счастливый час — что больше.
     // Со 2-го депозита: промо и Счастливый час могут суммироваться.
     const promoPct = Math.max(0, Number(pendingDepositPromoPct) || 0);
     let pct;
     if (firstDepositBonusAvailable) {
-        pct = promoPct > 0 ? Math.max(35, promoPct) : 25;
+        pct = promoPct > 0 ? Math.max(25, promoPct) : 25;
     } else {
         pct = promoPct;
     }
@@ -17418,33 +17418,33 @@ SG_GAMES.forEach(game => {
 
 /* ================= КЕЙСЫ / ПОДАРКИ ТЕЛЕГРАМ (клиент) ================= */
 const CASE_GIFTS = [
-  { id: 'gift_bear', name: 'Медвежонок', img: 'gift_bear.webp', value: 15 },
-  { id: 'gift_heart', name: 'Сердце', img: 'gift_heart.webp', value: 15 },
-  { id: 'gift_rose', name: 'Роза', img: 'gift_rose.webp', value: 25 },
-  { id: 'gift_box', name: 'Коробка', img: 'gift_box.webp', value: 25 },
-  { id: 'gift_cake', name: 'Торт', img: 'gift_cake.webp', value: 50 },
-  { id: 'gift_rocket', name: 'Ракета', img: 'gift_rocket.webp', value: 50 },
-  { id: 'gift_bouquet', name: 'Букет', img: 'gift_bouquet.webp', value: 50 },
-  { id: 'gift_trophy', name: 'Трофей', img: 'gift_trophy.webp', value: 100 },
-  { id: 'gift_diamond', name: 'Алмаз', img: 'gift_diamond.webp', value: 100 },
-  { id: 'gift_ring', name: 'Кольцо', img: 'gift_ring.webp', value: 100 },
-  { id: 'gift_champagne', name: 'Шампанское', img: 'gift_champagne.webp', value: 50 },
-  { id: 'gift_candy', name: 'Candy Cane', img: 'gift_candy.webp', value: 370, nft: true },
-  { id: 'gift_liberty', name: 'Liberty Figure', img: 'liberty_gift.webp', value: 370, nft: true },
-  { id: 'gift_lolpop', name: 'Lollipop', img: 'gift_lolpop.webp', value: 380, nft: true },
-  { id: 'gift_cupcake', name: 'Whip Cupcake', img: 'gift_cupcake.webp', value: 380, nft: true },
-  { id: 'gift_socks', name: 'Fresh Socks', img: 'noski_gift.webp', value: 380, nft: true },
-  { id: 'gift_calendar', name: 'Календарь', img: 'gift_calendar.webp', value: 440, nft: true },
-  { id: 'gift_sword', name: 'Light Sword', img: 'lightsword_gift.webp', value: 520, nft: true },
-  { id: 'gift_bells', name: 'Jingle Bells', img: 'gift_bells.webp', value: 590, nft: true },
-  { id: 'gift_signet', name: 'Печать', img: 'gift_signet.webp', value: 640, nft: true },
-  { id: 'gift_crystal', name: 'Кристалл', img: 'gift_crystal.webp', value: 960, nft: true },
-  { id: 'gift_voodoo', name: 'Voodoo Doll', img: 'gift_voodoo.webp', value: 3500, nft: true },
-  { id: 'gift_cigar', name: 'Vintage Cigar', img: 'gift_cigar.webp', value: 3650, nft: true },
-  { id: 'gift_watch', name: 'Swiss Watch', img: 'gift_watch.webp', value: 4200, nft: true },
+  { id: 'gift_bear', name: 'Медвежонок', img: 'gift_bear.webp', value: 17 },
+  { id: 'gift_heart', name: 'Сердце', img: 'gift_heart.webp', value: 17 },
+  { id: 'gift_rose', name: 'Роза', img: 'gift_rose.webp', value: 28 },
+  { id: 'gift_box', name: 'Коробка', img: 'gift_box.webp', value: 28 },
+  { id: 'gift_cake', name: 'Торт', img: 'gift_cake.webp', value: 57 },
+  { id: 'gift_rocket', name: 'Ракета', img: 'gift_rocket.webp', value: 57 },
+  { id: 'gift_bouquet', name: 'Букет', img: 'gift_bouquet.webp', value: 57 },
+  { id: 'gift_trophy', name: 'Трофей', img: 'gift_trophy.webp', value: 115 },
+  { id: 'gift_diamond', name: 'Алмаз', img: 'gift_diamond.webp', value: 115 },
+  { id: 'gift_ring', name: 'Кольцо', img: 'gift_ring.webp', value: 115 },
+  { id: 'gift_champagne', name: 'Шампанское', img: 'gift_champagne.webp', value: 57 },
+  { id: 'gift_candy', name: 'Candy Cane', img: 'gift_candy.webp', value: 425, nft: true },
+  { id: 'gift_liberty', name: 'Liberty Figure', img: 'liberty_gift.webp', value: 425, nft: true },
+  { id: 'gift_lolpop', name: 'Lollipop', img: 'gift_lolpop.webp', value: 437, nft: true },
+  { id: 'gift_cupcake', name: 'Whip Cupcake', img: 'gift_cupcake.webp', value: 437, nft: true },
+  { id: 'gift_socks', name: 'Fresh Socks', img: 'noski_gift.webp', value: 437, nft: true },
+  { id: 'gift_calendar', name: 'Календарь', img: 'gift_calendar.webp', value: 506, nft: true },
+  { id: 'gift_sword', name: 'Light Sword', img: 'lightsword_gift.webp', value: 598, nft: true },
+  { id: 'gift_bells', name: 'Jingle Bells', img: 'gift_bells.webp', value: 678, nft: true },
+  { id: 'gift_signet', name: 'Печать', img: 'gift_signet.webp', value: 736, nft: true },
+  { id: 'gift_crystal', name: 'Кристалл', img: 'gift_crystal.webp', value: 1104, nft: true },
+  { id: 'gift_voodoo', name: 'Voodoo Doll', img: 'gift_voodoo.webp', value: 4025, nft: true },
+  { id: 'gift_cigar', name: 'Vintage Cigar', img: 'gift_cigar.webp', value: 4197, nft: true },
+  { id: 'gift_watch', name: 'Swiss Watch', img: 'gift_watch.webp', value: 4830, nft: true },
   { id: 'gift_shard', name: 'Astral Shard', img: 'gift_shard.webp', value: 5700, nft: true },
-  { id: 'gift_peach', name: 'Precious Peach', img: 'gift_peach.webp', value: 18200, nft: true },
-  { id: 'gift_cap', name: 'Кепка', img: 'gift_cap.webp', value: 33000, nft: true },
+  { id: 'gift_peach', name: 'Precious Peach', img: 'gift_peach.webp', value: 20930, nft: true },
+  { id: 'gift_cap', name: 'Кепка', img: 'gift_cap.webp', value: 37950, nft: true },
   { id: 'gift_pepe', name: 'Pepe', img: 'gift_pepe.webp', value: 757000, nft: true },
   { id: 'stars_5', name: '5 звёзд', img: 'goldstar.webp', value: 5, type: 'stars' },
   { id: 'stars_10', name: '10 звёзд', img: 'goldstar.webp', value: 10, type: 'stars' },
@@ -17498,9 +17498,9 @@ const GIFT_BY_ID = Object.fromEntries(CASE_GIFTS.map(g => [g.id, g]));
 const CASES_LIST = [
   { id: 'case_1', name: 'Стартовый', price: 50, accent: '#00E68A', accentRgb: '0,230,138', img: 'case_1.webp', main: 'gift_rose', corners: ['gift_bear', 'gift_heart', 'gift_box', 'gift_cake'] },
   { id: 'case_2', name: 'Удачный', price: 100, accent: '#10F296', accentRgb: '16,242,150', img: 'case_2.webp', main: 'gift_cake', corners: ['gift_rocket', 'gift_ring', 'gift_trophy', 'gift_liberty'] },
-  { id: 'case_3', name: 'Золотой', price: 200, accent: '#F59E0B', accentRgb: '245,158,11', img: 'case_3.webp', main: 'gift_diamond', corners: ['gift_champagne', 'gift_lolpop', 'gift_sword', 'gift_voodoo'] },
+  { id: 'case_3', name: 'Золотой', price: 200, accent: '#F59E0B', accentRgb: '245,158,11', img: 'case_3.webp', main: 'gift_diamond', corners: ['gift_crystal', 'gift_lolpop', 'gift_sword', 'gift_voodoo'] },
   { id: 'case_4', name: 'Коллекционный', price: 350, accent: '#C084FC', accentRgb: '192,132,252', img: 'case_4.webp', main: 'gift_crystal', corners: ['gift_trophy', 'gift_watch', 'gift_shard', 'gift_voodoo'] },
-  { id: 'case_5', name: 'Легендарный', price: 500, accent: '#F59E0B', accentRgb: '245,158,11', img: 'case_5.webp', main: 'gift_cap', corners: ['gift_cigar', 'gift_peach', 'gift_watch', 'gift_signet'] },
+  { id: 'case_5', name: 'Легендарный', price: 500, accent: '#F59E0B', accentRgb: '245,158,11', img: 'case_5.webp', main: 'gift_watch', corners: ['gift_cigar', 'gift_crystal', 'gift_watch', 'gift_signet'] },
   { id: 'case_6', name: 'Ресейл', price: 450, accent: '#22D3EE', accentRgb: '34,211,238', img: 'case_6.webp', main: 'gift_cigar_snoop', corners: ['gift_snoop', 'gift_ufc', 'gift_sakura', 'gift_mittens'] },
   { id: 'case_7', name: 'Премиум', price: 800, accent: '#F59E0B', accentRgb: '245,158,11', img: 'case_7.webp', main: 'gift_genie_lamp', corners: ['gift_heels', 'gift_locket', 'gift_pink_bear', 'gift_pumpkin'] },
   { id: 'case_8', name: 'Элитный', price: 1500, accent: '#C084FC', accentRgb: '192,132,252', img: 'case_8.webp', main: 'gift_cat', corners: ['gift_lowrider', 'gift_bag', 'gift_westside', 'gift_brick'] }
@@ -17516,9 +17516,9 @@ const CASE_LIVE_AVA = [
 const CASE_SLOTS = {
   case_1: ['gift_bear', 'gift_heart', 'stars_20', 'gift_rose', 'gift_box', 'stars_35', 'gift_cake', 'gift_rocket', 'gift_diamond', 'gift_candy', 'gift_liberty', 'gift_lolpop', 'gift_signet'],
   case_2: ['stars_35', 'gift_cake', 'gift_rocket', 'gift_ring', 'gift_trophy', 'gift_candy', 'gift_liberty', 'gift_cupcake', 'gift_socks', 'gift_lolpop', 'gift_calendar', 'gift_sword', 'gift_bells', 'gift_signet', 'gift_crystal'],
-  case_3: ['gift_diamond', 'gift_ring', 'gift_candy', 'gift_liberty', 'gift_cupcake', 'gift_socks', 'gift_lolpop', 'gift_calendar', 'gift_sword', 'gift_bells', 'gift_signet', 'gift_crystal', 'gift_voodoo', 'gift_cigar'],
+  case_3: ['gift_diamond', 'gift_ring', 'gift_candy', 'gift_liberty', 'gift_cupcake', 'gift_socks', 'gift_lolpop', 'gift_calendar', 'gift_sword', 'gift_bells', 'gift_signet', 'gift_crystal', 'gift_diamond_ring'],
   case_4: ['gift_trophy', 'gift_candy', 'gift_liberty', 'gift_cupcake', 'gift_socks', 'gift_lolpop', 'gift_calendar', 'gift_sword', 'gift_bells', 'gift_signet', 'gift_crystal', 'gift_voodoo', 'gift_cigar', 'gift_watch', 'gift_shard'],
-  case_5: ['gift_candy', 'gift_liberty', 'gift_cupcake', 'gift_socks', 'gift_lolpop', 'gift_calendar', 'gift_sword', 'gift_bells', 'gift_signet', 'gift_crystal', 'gift_voodoo', 'gift_cigar', 'gift_watch', 'gift_shard', 'gift_peach', 'gift_cap'],
+  case_5: ['gift_candy', 'gift_liberty', 'gift_cupcake', 'gift_socks', 'gift_lolpop', 'gift_calendar', 'gift_sword', 'gift_bells', 'gift_signet', 'gift_crystal', 'gift_voodoo', 'gift_cigar', 'gift_watch'],
   case_6: [
     'gift_icecream', 'gift_bday', 'gift_stellar_rocket', 'gift_cocoa',
     'gift_snoop', 'gift_lemon_bouquet', 'gift_input_key', 'gift_mask',
@@ -17530,15 +17530,13 @@ const CASE_SLOTS = {
     'gift_bell', 'gift_pumpkin', 'gift_broom', 'gift_dryer', 'gift_web_heart',
     'gift_heels', 'gift_pacifier', 'gift_locket', 'gift_eagle', 'gift_eternal_rose',
     'gift_pink_bear', 'gift_diamond_ring', 'gift_skull', 'gift_helmet', 'gift_genie_lamp',
-    'gift_frog', 'gift_potion', 'gift_lowrider', 'gift_perfume', 'gift_oscar',
-    'gift_brick', 'gift_bag', 'gift_westside', 'gift_cat'
+    'gift_frog', 'gift_potion', 'gift_lowrider', 'gift_perfume', 'gift_oscar'
   ],
   case_8: [
     'gift_bell', 'gift_pumpkin', 'gift_broom', 'gift_dryer', 'gift_web_heart',
     'gift_heels', 'gift_pacifier', 'gift_locket', 'gift_eagle', 'gift_eternal_rose',
     'gift_pink_bear', 'gift_diamond_ring', 'gift_skull', 'gift_helmet', 'gift_genie_lamp',
-    'gift_frog', 'gift_potion', 'gift_lowrider', 'gift_perfume', 'gift_oscar',
-    'gift_brick', 'gift_bag', 'gift_westside', 'gift_cat'
+    'gift_frog', 'gift_potion', 'gift_lowrider', 'gift_perfume', 'gift_oscar'
   ]
 };
 
@@ -17957,7 +17955,7 @@ function casesRenderInventory() {
       <div class="cases-inv-art"><div class="cases-inv-img" style="background-image:url('${img}')"></div></div>
       <div class="cases-inv-value">${formatStars(val)} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
       <div class="cases-inv-actions">
-        <button type="button" class="cases-inv-btn sell" data-id="${id}">Продать за ${formatStars(val)} ⭐</button>
+        <button type="button" class="cases-inv-btn sell" data-id="${id}">Продать за ${val >= 250 ? Math.floor(val * 0.9) : val} ⭐</button>
         <div class="cases-inv-row">
           <button type="button" class="cases-inv-btn wd" data-id="${id}">Вывести</button>
           <button type="button" class="cases-inv-btn upg" data-id="${id}">Улучшить</button>
@@ -18031,7 +18029,6 @@ function casesWireOnce() {
   casesWinClose?.addEventListener('click', casesCloseWinPopup);
   casesWinTake?.addEventListener('click', casesCloseWinPopup);
   casesWinKeep?.addEventListener('click', () => {
-    showAppToast('🎁 Подарок добавлен в инвентарь');
     casesCloseWinPopup();
   });
   casesWinPopup?.addEventListener('click', e => {
@@ -18112,7 +18109,7 @@ function casesOpenWinPopup(item) {
   casesWinImg.style.backgroundImage = `url('${g.img || item.img || ''}')`;
   casesWinName.textContent = g.name || item.name || 'Подарок';
   casesWinValue.innerHTML = `${formatStars(Number(item.value || 0))} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
-  casesWinSellPrice.textContent = formatStars(Number(item.value || 0));
+  casesWinSellPrice.textContent = formatStars(Number(item.value || 0) >= 250 ? Math.floor(Number(item.value || 0) * 0.9) : Number(item.value || 0));
   if (isStars) {
     casesWinKicker.textContent = 'Зачислено на баланс!';
     casesWinSell.style.display = 'none';
@@ -18610,7 +18607,6 @@ async function upgPlay() {
   try {
     const res = await api('/api/upgrade/play', { itemIds: srcItems.map(i => i.id), targetGiftId: upgTargetGiftId, addedStars: upgAddedStars, bonusStars: upgBonusStars });
     if (!res || !res.ok) {
-      showAppToast((res && res.error) || 'Ошибка улучшения');
       return;
     }
     syncUpgraderCtx(res);
@@ -18634,21 +18630,19 @@ async function upgPlay() {
     if (res.dailyWagered !== undefined) { dailyWagered = Number(res.dailyWagered); updateDailyQuestUI(); }
     handleLiveWinsPayload(res);
     const won = res.ok && res.newItem;
-    upgAddedStars = 0;
-    upgBonusStars = 0;
-    upgTargetGiftId = null;
-    if (won) {
-      upgSourceIds = res.newItem ? [res.newItem.id] : [];
-      casesAddDrop(res.newItem.giftId, res.newItem.value);
-      sfxWin(); hapticNotify('success');
-      SGFx.burstAt(document.getElementById('upgWheelBox'));
-      showAppToast(`Подарок улучшен: ${res.newItem.name}${res.bonusStars > 0 ? ` + ${formatStars(res.bonusStars)} ⭐` : ''}`);
-    } else {
-      upgSourceIds = [];
-      sfxLoss(); hapticNotify('error');
-      SGFx.shake(document.getElementById('upgWheelBox'));
-      showAppToast(res.error || 'Улучшение не удалось');
-    }
+      upgAddedStars = 0;
+      upgBonusStars = 0;
+      upgTargetGiftId = null;
+      if (won) {
+        upgSourceIds = res.newItem ? [res.newItem.id] : [];
+        casesAddDrop(res.newItem.giftId, res.newItem.value);
+        sfxWin(); hapticNotify('success');
+        SGFx.burstAt(document.getElementById('upgWheelBox'));
+      } else {
+        upgSourceIds = [];
+        sfxLoss(); hapticNotify('error');
+        SGFx.shake(document.getElementById('upgWheelBox'));
+      }
   } catch (e) {
     upgAddedStars = 0;
     showAppToast('Ошибка сети');
@@ -18877,7 +18871,7 @@ const INFO_PAGES = {
     upgrade: {
         title: 'Апгрейдер',
         html: '<div>Выберите свой подарок и цель дороже него. Шанс показан зелёной дугой на колесе.</div>' +
-              '<div>Можно докинуть звёзды с баланса — шанс вырастет. Если белая полоска остановится на зелёной дуге, подарок улучшен.</div>' +
+              '<div>Можно докинуть звёзды с баланса — шанс вырастет. Если белая полоска остановится на зелёной дуге, вы победили.</div>' +
               '<div>При проигрыше исходный подарок сгорает. Результат определяется на сервере.</div>'
     },
     fair: {
