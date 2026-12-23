@@ -15,7 +15,7 @@
     <link rel="preload" as="image" href="sermatplay_logo.png?v=1">
     <link rel="preload" as="image" href="goldstar.webp">
     <link rel="preload" as="image" href="promo_slide_1.webp">
-    <link rel="preload" as="image" href="Zadfon.webp">
+    <link rel="preload" as="image" href="Zadfonokey.webp">
     <link rel="preload" as="image" href="Chicknenwglavnaya.webp">
     <link rel="preload" as="image" href="Plinkonewglavnaya.webp">
     <link rel="preload" as="image" href="Rocketnenwglavnaya.webp">
@@ -2900,8 +2900,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         }
         #chickenApp[data-view="lobby"] {
             background:
-                linear-gradient(180deg, rgba(7, 12, 10, 0.28) 0%, rgba(7, 12, 10, 0.58) 100%),
-                #070C0A url('Zadfon.webp') center top / cover no-repeat;
+                linear-gradient(180deg, rgba(7, 12, 10, 0.12) 0%, rgba(7, 12, 10, 0.35) 100%),
+                #070C0A url('Zadfonokey.webp') center top / cover no-repeat;
         }
         .game-view {
             flex: 1; min-height: 0;
@@ -8483,6 +8483,10 @@ html, body { overflow-x: hidden; max-width: 100%; }
                     <span class="lobby-game-art">
                         <span class="lobby-game-art-inner"><img src="Plinkonewglavnaya.webp" alt="Plinko" fetchpriority="high"></span>
                     </span>
+                    <span class="lobby-game-copy">
+                        <span class="lobby-game-name">PLINKO</span>
+                        <span class="lobby-game-sub">До x975 за шар</span>
+                    </span>
                 </button>
                 <button class="lobby-game-card lobby-game-rocket" id="lobbyGameRocket" type="button">
                     <span class="lobby-game-badge hit">🚀 LIVE</span>
@@ -8501,33 +8505,25 @@ html, body { overflow-x: hidden; max-width: 100%; }
                     <span class="lobby-game-art">
                         <span class="lobby-game-art-inner"><img src="Upgredenenwglavnaya.webp" alt="Апгрейд" fetchpriority="high"></span>
                     </span>
+                    <span class="lobby-game-copy">
+                        <span class="lobby-game-name">АПГРЕЙД</span>
+                        <span class="lobby-game-sub">Улучши подарок</span>
+                    </span>
                 </button>
                 <button class="lobby-game-card lobby-game-slots" id="lobbyGameSlots" type="button">
                     <span class="lobby-game-badge new">⚡ x75</span>
                     <span class="lobby-game-art">
                         <span class="lobby-game-art-inner"><img src="Slotnenwglavnaya.webp" alt="SLOTS 3×3" loading="lazy"></span>
                     </span>
-                    <span class="lobby-game-copy">
-                        <span class="lobby-game-name">SLOTS 3×3</span>
-                        <span class="lobby-game-sub">До x75 за линию</span>
-                    </span>
                 </button>
                 <button class="lobby-game-card lobby-game-mines" id="lobbyGameMines" type="button">
                     <span class="lobby-game-art">
                         <span class="lobby-game-art-inner"><img src="Mininwglavnaya.webp" alt="Сапёр" loading="lazy"></span>
                     </span>
-                    <span class="lobby-game-copy">
-                        <span class="lobby-game-name">САПЁР</span>
-                        <span class="lobby-game-sub">Выбери мины сам</span>
-                    </span>
                 </button>
                 <button class="lobby-game-card lobby-game-coinflip" id="lobbyGameCoinflip" type="button">
                     <span class="lobby-game-art">
                         <span class="lobby-game-art-inner"><img src="Orelnwglavnaya.webp" alt="Орёл / Решка" loading="lazy"></span>
-                    </span>
-                    <span class="lobby-game-copy">
-                        <span class="lobby-game-name">ОРЁЛ / РЕШКА</span>
-                        <span class="lobby-game-sub">Выигрыш x2</span>
                     </span>
                 </button>
                 <button class="lobby-game-card lobby-game-sport" id="lobbyGameSport" type="button">
