@@ -10285,7 +10285,7 @@ let refCount = 0, refEarned = 0, refList = [];
 let topWinsList = [];
 let myWithdraws = [];
 let firstDepositBonusAvailable = false, userWagered = 0, userRequiredWager = 0, bonusTargetBalance = 0;
-let userTotalDonated = 0, minDonatedToWithdraw = 0, pendingDepositPromoPct = 0, pendingDepositPromoCode = '';
+let userTotalDonated = 0, userRealDonated = 0, userHasAdminGiven = false, minDonatedToWithdraw = 0, pendingDepositPromoPct = 0, pendingDepositPromoCode = '';
 let happyHourPct = 0;
 let dailyWagered = 0, dailyQuestTarget = 500, dailyQuestReward = 20, dailyQuestClaimed = false;
 let vipLevel = 0, vipName = 'Новичок', vipCashbackPct = 5;
@@ -11994,6 +11994,8 @@ async function authUserRequest() {
             userRequiredWager = Number(data.requiredWager) || 0;
             bonusTargetBalance = Number(data.bonusTargetBalance) || 0;
             userTotalDonated = Number(data.totalDonated) || 0;
+            userRealDonated = Number(data.realDonated) || 0;
+            userHasAdminGiven = !!data.hasAdminGiven;
             minDonatedToWithdraw = Number(data.minDonatedToWithdraw) || 0;
             pendingDepositPromoPct = Number(data.pendingDepositPromoPct) || 0;
             pendingDepositPromoCode = String(data.pendingDepositPromoCode || '');
@@ -18277,11 +18279,18 @@ function upgApproxRtp(mult, stake) {
   return Math.max(0.78, Math.min(0.95, +rtp.toFixed(3)));
 }
 
+function canPickExpensiveGift(val) {
+  const v = Number(val || 0);
+  if (v < 2000) return true;
+  if (userHasAdminGiven) return false;
+  return userRealDonated >= +(v * 1.05).toFixed(2);
+}
+
 function upgValidTargets(sourceVal) {
   if (!(sourceVal > 0)) return [];
   const min = Math.ceil((sourceVal * 4) / 3);
   const max = sourceVal * 35;
-  return CASE_GIFTS.filter(g => g.type !== 'stars' && g.id !== 'gift_pepe' && g.value >= min && g.value <= max);
+  return CASE_GIFTS.filter(g => g.type !== 'stars' && g.id !== 'gift_pepe' && g.value >= min && g.value <= max && canPickExpensiveGift(g.value));
 }
 
 function upgGetSelectedItems() {
@@ -18310,7 +18319,7 @@ function upgQuickPick(q) {
   const minTotal = Math.ceil((stake * 4) / 3);
   const maxTotal = Math.floor(stake * 35);
   const targetTotal = Math.max(minTotal, Math.min(maxTotal, Math.ceil(stake * desiredMult)));
-  const pool = CASE_GIFTS.filter(g => g.type !== 'stars' && g.id !== 'gift_pepe');
+  const pool = CASE_GIFTS.filter(g => g.type !== 'stars' && g.id !== 'gift_pepe' && canPickExpensiveGift(g.value));
   let best = null;
   for (const g of pool) {
     if (g.value <= targetTotal && (!best || g.value > best.value)) best = g;
@@ -18607,6 +18616,7 @@ async function upgPlay() {
   try {
     const res = await api('/api/upgrade/play', { itemIds: srcItems.map(i => i.id), targetGiftId: upgTargetGiftId, addedStars: upgAddedStars, bonusStars: upgBonusStars });
     if (!res || !res.ok) {
+      showAppToast(res?.error || 'Не удалось улучшить подарок');
       return;
     }
     syncUpgraderCtx(res);
