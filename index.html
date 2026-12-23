@@ -10442,12 +10442,7 @@ function playFireFrames(lane) {
         }, 55);
     };
 
-    // Если кадры ещё не готовы — ждём
-    if (!fireFramesReady) {
-        preloadFireFrames().then(startAnimation);
-    } else {
-        startAnimation();
-    }
+    startAnimation();
 }
 
 function formatCashbackClock(ms) {
@@ -13224,6 +13219,7 @@ function openCashierTab(tab) {
     closeModals();
     document.getElementById('cashierModal').classList.add('open');
     switchCashierTab(tab);
+    authUser();
     setActiveNav('navCashierBtn');
 }
 function updateWithdrawWagerBox() {
