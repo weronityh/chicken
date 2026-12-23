@@ -17499,7 +17499,7 @@ const CASES_LIST = [
   { id: 'case_1', name: 'Стартовый', price: 50, accent: '#00E68A', accentRgb: '0,230,138', img: 'case_1.webp', main: 'gift_rose', corners: ['gift_bear', 'gift_heart', 'gift_box', 'gift_cake'] },
   { id: 'case_2', name: 'Удачный', price: 100, accent: '#10F296', accentRgb: '16,242,150', img: 'case_2.webp', main: 'gift_cake', corners: ['gift_rocket', 'gift_ring', 'gift_trophy', 'gift_liberty'] },
   { id: 'case_3', name: 'Золотой', price: 200, accent: '#F59E0B', accentRgb: '245,158,11', img: 'case_3.webp', main: 'gift_diamond', corners: ['gift_champagne', 'gift_lolpop', 'gift_sword', 'gift_voodoo'] },
-  { id: 'case_4', name: 'Коллекционный', price: 350, accent: '#C084FC', accentRgb: '192,132,252', img: 'case_4.webp', main: 'gift_crystal', corners: ['gift_trophy', 'gift_watch', 'gift_shard', 'gift_cap'] },
+  { id: 'case_4', name: 'Коллекционный', price: 350, accent: '#C084FC', accentRgb: '192,132,252', img: 'case_4.webp', main: 'gift_crystal', corners: ['gift_trophy', 'gift_watch', 'gift_shard', 'gift_voodoo'] },
   { id: 'case_5', name: 'Легендарный', price: 500, accent: '#F59E0B', accentRgb: '245,158,11', img: 'case_5.webp', main: 'gift_cap', corners: ['gift_cigar', 'gift_peach', 'gift_watch', 'gift_signet'] },
   { id: 'case_6', name: 'Ресейл', price: 450, accent: '#22D3EE', accentRgb: '34,211,238', img: 'case_6.webp', main: 'gift_cigar_snoop', corners: ['gift_snoop', 'gift_ufc', 'gift_sakura', 'gift_mittens'] },
   { id: 'case_7', name: 'Премиум', price: 800, accent: '#F59E0B', accentRgb: '245,158,11', img: 'case_7.webp', main: 'gift_genie_lamp', corners: ['gift_heels', 'gift_locket', 'gift_pink_bear', 'gift_pumpkin'] },
@@ -17514,11 +17514,11 @@ const CASE_LIVE_AVA = [
   'linear-gradient(135deg,#34D399,#0EA5E9)'
 ];
 const CASE_SLOTS = {
-  case_1: ['stars_5', 'stars_10', 'gift_bear', 'gift_heart', 'gift_rose', 'gift_box', 'gift_cake', 'gift_diamond', 'gift_candy', 'gift_liberty', 'gift_lolpop', 'gift_signet'],
-  case_2: ['stars_20', 'stars_35', 'gift_rose', 'gift_cake', 'gift_rocket', 'gift_ring', 'gift_trophy', 'gift_candy', 'gift_liberty', 'gift_cupcake', 'gift_socks', 'gift_lolpop', 'gift_calendar', 'gift_sword', 'gift_bells', 'gift_signet', 'gift_crystal'],
-  case_3: ['gift_cake', 'gift_rocket', 'gift_diamond', 'gift_champagne', 'gift_ring', 'gift_candy', 'gift_liberty', 'gift_cupcake', 'gift_socks', 'gift_lolpop', 'gift_calendar', 'gift_sword', 'gift_bells', 'gift_signet', 'gift_crystal', 'gift_voodoo', 'gift_cigar'],
-  case_4: ['gift_trophy', 'gift_champagne', 'gift_candy', 'gift_liberty', 'gift_cupcake', 'gift_socks', 'gift_lolpop', 'gift_calendar', 'gift_sword', 'gift_bells', 'gift_signet', 'gift_crystal', 'gift_voodoo', 'gift_cigar', 'gift_watch', 'gift_shard', 'gift_peach', 'gift_cap'],
-  case_5: ['gift_diamond', 'gift_candy', 'gift_liberty', 'gift_cupcake', 'gift_socks', 'gift_lolpop', 'gift_calendar', 'gift_sword', 'gift_bells', 'gift_signet', 'gift_crystal', 'gift_voodoo', 'gift_cigar', 'gift_watch', 'gift_shard', 'gift_peach', 'gift_cap'],
+  case_1: ['gift_bear', 'gift_heart', 'stars_20', 'gift_rose', 'gift_box', 'stars_35', 'gift_cake', 'gift_rocket', 'gift_diamond', 'gift_candy', 'gift_liberty', 'gift_lolpop', 'gift_signet'],
+  case_2: ['stars_35', 'gift_cake', 'gift_rocket', 'gift_ring', 'gift_trophy', 'gift_candy', 'gift_liberty', 'gift_cupcake', 'gift_socks', 'gift_lolpop', 'gift_calendar', 'gift_sword', 'gift_bells', 'gift_signet', 'gift_crystal'],
+  case_3: ['gift_diamond', 'gift_ring', 'gift_candy', 'gift_liberty', 'gift_cupcake', 'gift_socks', 'gift_lolpop', 'gift_calendar', 'gift_sword', 'gift_bells', 'gift_signet', 'gift_crystal', 'gift_voodoo', 'gift_cigar'],
+  case_4: ['gift_trophy', 'gift_candy', 'gift_liberty', 'gift_cupcake', 'gift_socks', 'gift_lolpop', 'gift_calendar', 'gift_sword', 'gift_bells', 'gift_signet', 'gift_crystal', 'gift_voodoo', 'gift_cigar', 'gift_watch', 'gift_shard'],
+  case_5: ['gift_candy', 'gift_liberty', 'gift_cupcake', 'gift_socks', 'gift_lolpop', 'gift_calendar', 'gift_sword', 'gift_bells', 'gift_signet', 'gift_crystal', 'gift_voodoo', 'gift_cigar', 'gift_watch', 'gift_shard', 'gift_peach', 'gift_cap'],
   case_6: [
     'gift_icecream', 'gift_bday', 'gift_stellar_rocket', 'gift_cocoa',
     'gift_snoop', 'gift_lemon_bouquet', 'gift_input_key', 'gift_mask',
@@ -17526,7 +17526,7 @@ const CASE_SLOTS = {
     'gift_chimp', 'gift_eye', 'gift_sakura', 'gift_ufc', 'gift_cigar_snoop'
   ],
   case_7: [
-    'gift_icecream', 'gift_bday', 'gift_snoop', 'gift_input_key', 'gift_mask',
+    'gift_bday', 'gift_snoop', 'gift_input_key', 'gift_mask',
     'gift_bell', 'gift_pumpkin', 'gift_broom', 'gift_dryer', 'gift_web_heart',
     'gift_heels', 'gift_pacifier', 'gift_locket', 'gift_eagle', 'gift_eternal_rose',
     'gift_pink_bear', 'gift_diamond_ring', 'gift_skull', 'gift_helmet', 'gift_genie_lamp',
