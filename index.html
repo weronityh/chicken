@@ -14,17 +14,9 @@
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preload" as="image" href="sermatplay_logo.png?v=1">
     <link rel="preload" as="image" href="goldstar.webp">
-    <link rel="preload" as="image" href="promo_slide_1.webp">
-    <link rel="preload" as="image" href="Zadfonokey.webp">
+    <link rel="preload" as="image" href="Zadfon.webp">
     <link rel="preload" as="image" href="Chicknenwglavnaya.webp">
     <link rel="preload" as="image" href="Plinkonewglavnaya.webp">
-    <link rel="preload" as="image" href="Rocketnenwglavnaya.webp">
-    <link rel="preload" as="image" href="cases_card.webp">
-    <link rel="preload" as="image" href="Upgredenenwglavnaya.webp">
-    <link rel="preload" as="image" href="Slotnenwglavnaya.webp">
-    <link rel="preload" as="image" href="Mininwglavnaya.webp">
-    <link rel="preload" as="image" href="Orelnwglavnaya.webp">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -4095,7 +4087,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             0%, 100% { outline: 0 solid rgba(0, 230, 138, 0); outline-offset: 0; }
             35% { outline: 3px solid rgba(0, 230, 138, 0.68); outline-offset: 3px; }
         }
-        .bonus-art-card img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+        .bonus-art-card > img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+        .bonus-art-overlay .rp-btn .inline-star { width: 14px; height: 14px; margin-left: 3px; vertical-align: -2px; }
         .bonus-art-card::before, .bonus-art-card::after { pointer-events: none; }
         .bonus-art-overlay {
             position: absolute; left: 4.2%; bottom: 12.5%; width: 30%; height: 22%;
@@ -9368,7 +9361,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
                     </section>
 
                     <section class="bonus-art-card" id="bonusWheelCard" onclick="openBonusWheel()">
-                        <img src="bon_wheel_new.webp" alt="Колесо фортуны">
+                        <img src="bon_wheel_new.webp" alt="Колесо фортуны" loading="lazy" decoding="async">
                         <span id="hubWheelTimer" class="bonus-art-timer">Через 0 ч 0 мин</span>
                         <div class="bonus-art-overlay">
                             <button class="rp-btn primary" id="hubWheelBtn" type="button" onclick="event.stopPropagation(); openBonusWheel()">Крутить</button>
@@ -9376,7 +9369,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
                     </section>
 
                     <section class="bonus-art-card" id="bonusCashbackCard" onclick="openCashbackBanner()">
-                        <img src="bon_cashback_new.webp" alt="Кэшбэк 10%">
+                        <img src="bon_cashback_new.webp" alt="Кэшбэк 10%" loading="lazy" decoding="async">
                         <span id="hubCashbackTimer" class="bonus-art-timer">Через 0 ч 0 мин</span>
                         <div class="bonus-art-overlay">
                             <button class="rp-btn primary" id="hubCashbackBannerBtn" type="button" onclick="event.stopPropagation(); openCashbackBanner()">Забрать <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
@@ -9384,21 +9377,21 @@ html, body { overflow-x: hidden; max-width: 100%; }
                     </section>
 
                     <section class="bonus-art-card" id="bonusQuestCard" onclick="openQuestBanner()">
-                        <img src="bon_quest_new.webp" alt="Ежедневный квест">
+                        <img src="bon_quest_new.webp" alt="Ежедневный квест" loading="lazy" decoding="async">
                         <div class="bonus-art-overlay">
                             <button class="rp-btn primary" id="hubQuestBannerBtn" type="button" onclick="event.stopPropagation(); openQuestBanner()">Открыть</button>
                         </div>
                     </section>
 
                     <section class="bonus-art-card" id="bonusPromoCard" onclick="openPromoBanner()">
-                        <img src="bon_promo_new.webp" alt="Промокод">
+                        <img src="bon_promo_new.webp" alt="Промокод" loading="lazy" decoding="async">
                         <div class="bonus-art-overlay">
                             <button class="rp-btn primary" id="hubPromoBannerBtn" type="button" onclick="event.stopPropagation(); openPromoBanner()">Ввести код</button>
                         </div>
                     </section>
 
                     <section class="bonus-art-card" id="bonusRefCard" onclick="openRefBonusFromCard()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRefBonusFromCard();}">
-                        <img src="bon_ref_new.webp" alt="Друзья 5%">
+                        <img src="bon_ref_new.webp" alt="Друзья 5%" loading="lazy" decoding="async">
                         <div class="bonus-art-overlay">
                             <button class="rp-btn primary" id="hubRefBannerBtn" type="button" onclick="event.stopPropagation(); openRefBonusFromCard();">Друзья (0)</button>
                         </div>
