@@ -9330,7 +9330,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
                     </div>
 
                     <div id="withdrawStreakLockHint" class="rc-banner" style="display:none; color:#FFB84D;">
-                        Вывод бонусных звёзд откроется после получения награды 7-го дня стрика (или после пополнений на сумму от 200 ⭐).
+                        Вывод бонусных звёзд откроется после получения награды 7-го дня стрика (или после пополнения от 100 ⭐).
                     </div>
 
                     <div id="withdrawBonusTargetBox" class="rc-banner good" style="display:none;">
@@ -10824,7 +10824,7 @@ function renderStreakModal() {
     if (lockHint) {
         lockHint.style.display = streakLockUntilDay7 ? 'block' : 'none';
         lockHint.textContent = streakLockUntilDay7
-            ? 'Вывод бонусных звёзд откроется после получения награды 7-го дня стрика (или после пополнений на сумму от 200 ⭐).'
+            ? 'Вывод бонусных звёзд откроется после получения награды 7-го дня стрика (или после пополнения от 100 ⭐).'
             : '';
     }
     if (btn) {
@@ -13293,7 +13293,8 @@ function updateWithdrawWagerBox() {
     const hint = document.getElementById('withdrawDonationHint');
     if (hint) {
         if (minDonatedToWithdraw > 0 && userTotalDonated < minDonatedToWithdraw) {
-            hint.innerHTML = `Для вывода нужна сумма пополнений от <b style="color:#fff;">${formatStars(minDonatedToWithdraw)} <img class="inline-star" src="goldstar.webp" alt="⭐"></b> <span style="color:#8b95a7;">(сейчас внесено ${formatStars(userTotalDonated)} <img class="inline-star" src="goldstar.webp" alt="⭐">)</span>`;            hint.style.display = 'block';
+            hint.innerHTML = `Для вывода нужно пополнение от <b style="color:#fff;">${formatStars(minDonatedToWithdraw)} <img class="inline-star" src="goldstar.webp" alt="⭐"></b> <span style="color:#8b95a7;">(сейчас внесено ${formatStars(userTotalDonated)} <img class="inline-star" src="goldstar.webp" alt="⭐">)</span>`;
+            hint.style.display = 'block';
         } else {
             hint.style.display = 'none';
             hint.innerHTML = '';
