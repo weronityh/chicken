@@ -4038,30 +4038,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             color: #fff;
         }
 
-        /* «Ставки на спорт» — широкая карточка в стиле .rp-card + .rp-friends */
-        #lobbyView .lobby-game-sport {
-            grid-column: 1 / -1;
-            height: 96px;
-            min-height: 96px;
-            aspect-ratio: auto;
-            padding: 0;
-            display: block;
-            text-align: left;
-        }
-        #lobbyView .lobby-game-sport img {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-        @media (max-width: 380px) {
-            #lobbyView .lobby-game-sport { height: 88px; min-height: 88px; }
-        }
-
         /* =====================================================================
-           BONUSES / CASHBACK / SPORT
+           BONUSES / CASHBACK
            ===================================================================== */
         #chickenScreen #topUpModal.modal-bg,
         #chickenScreen #bonusWheelModal.modal-bg,
@@ -4071,8 +4049,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #chickenScreen #bonusRefModal.modal-bg,
         #chickenScreen #streakModal.modal-bg,
         #chickenScreen #leaderboardModal.modal-bg,
-        #chickenScreen #subRequiredModal.modal-bg,
-        #chickenScreen #sportBetModal.modal-bg {
+        #chickenScreen #subRequiredModal.modal-bg {
             align-items: flex-end; justify-content: center;
             background: rgba(3, 6, 5, 0.72);
         }
@@ -4083,8 +4060,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         #bonusRefModal .rc-sheet,
         #streakModal .rc-sheet,
         #leaderboardModal .rc-sheet,
-        #subRequiredModal .rc-sheet,
-        #sportBetModal .rc-sheet {
+        #subRequiredModal .rc-sheet {
             height: auto;
             max-height: calc(100dvh - var(--rp-top) - 6px);
         }
@@ -4467,89 +4443,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .plinko-pin-flash { position: absolute; border-radius: 50%; pointer-events: none; z-index: 7; will-change: transform, opacity; }
 
         .lobby-game-badge.new { background: linear-gradient(135deg, #8A6BFF, #6F4EFF); border-color: rgba(138, 107, 255, 0.5); color: #fff; }
-
-        /* sport page */
-        #sportView { background: #070C0A; }
-        .sp-page {
-            flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-            padding: 8px 14px calc(100px + env(safe-area-inset-bottom));
-            display: flex; flex-direction: column; gap: 14px;
-            font-family: var(--rp-font); color: #fff;
-        }
-        .sp-filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-        .sp-filters::-webkit-scrollbar { display: none; }
-        .sp-filter {
-            height: 38px; padding: 0 14px; border-radius: 99px; flex-shrink: 0;
-            background: #101715; border: 1px solid var(--rp-line); color: #8B94A5;
-            font-family: var(--rp-font); font-size: 13px; font-weight: 800; white-space: nowrap;
-        }
-        .sp-filter.active { background: rgba(0, 230, 138, 0.14); border-color: rgba(0, 230, 138, 0.5); color: #00E68A; }
-        .sp-headline { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 2px; }
-        .sp-headline-title { font-size: 20px; font-weight: 900; }
-        .sp-headline-sub { margin-top: 2px; font-size: 12px; font-weight: 600; color: #8B94A5; }
-        .sp-balance-chip { display: flex; align-items: center; gap: 5px; height: 36px; padding: 0 12px; border-radius: 99px; background: #101715; border: 1px solid var(--rp-line); font-size: 15px; font-weight: 900; }
-        .sp-balance-chip img { width: 17px; height: 17px; object-fit: contain; }
-        .sp-events { display: flex; flex-direction: column; gap: 12px; }
-        .sp-empty { padding: 36px 14px; text-align: center; font-size: 13px; font-weight: 600; color: #6B7C74; background: var(--rp-card); border: 1px solid var(--rp-line); border-radius: 22px; }
-        .sp-event { padding: 14px; }
-        .sp-event-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .sp-sport-pill { height: 26px; padding: 0 9px; border-radius: 99px; display: inline-flex; align-items: center; gap: 4px; background: rgba(0, 230, 138, 0.1); color: #00E68A; font-size: 11px; font-weight: 800; }
-        .sp-league { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; color: #8B94A5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .sp-status { font-size: 10.5px; font-weight: 800; padding: 4px 8px; border-radius: 99px; background: rgba(34, 197, 94, 0.12); color: #22C55E; white-space: nowrap; }
-        .sp-status.closed { background: rgba(255, 255, 255, 0.06); color: #8B94A5; }
-        .sp-status.settled { background: rgba(0, 230, 138, 0.1); color: #00E68A; }
-        .sp-teams { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font-size: 17px; font-weight: 900; line-height: 1.25; }
-        .sp-team { flex: 1; min-width: 0; }
-        .sp-team.away { text-align: right; }
-        .sp-vs { flex-shrink: 0; font-size: 11px; font-weight: 800; color: #6B7C74; }
-        .sp-timer { margin: 4px 0 11px; font-size: 11.5px; font-weight: 700; color: #8B94A5; display: flex; align-items: center; gap: 5px; }
-        .sp-timer::before { content: '⏱'; font-size: 12px; }
-        .sp-outcomes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-        .sp-outcome {
-            min-width: 0; height: 50px; border-radius: 14px; padding: 4px 3px;
-            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-            background: #131C18; border: 1px solid rgba(255, 255, 255, 0.09);
-            color: #fff; font-family: var(--rp-font);
-        }
-        .sp-outcome-label { font-size: 10.5px; font-weight: 700; color: #8B94A5; }
-        .sp-outcome-coef { font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; }
-        .sp-outcome.selected { background: rgba(0, 230, 138, 0.14); border-color: rgba(0, 230, 138, 0.65); box-shadow: inset 0 0 0 1px rgba(0, 230, 138, 0.2); }
-        .sp-outcome.selected .sp-outcome-label { color: #00E68A; }
-        .sp-outcome:disabled { opacity: 0.45; }
-        .sp-coupon { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: #0C1310; border: 1px solid var(--rp-line); display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 700; color: #8B94A5; }
-        .sp-coupon b { color: #fff; font-size: 13px; }
-        .sp-coupon-status { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; white-space: nowrap; }
-        .sp-coupon-status.pending { color: #F59E0B; }
-        .sp-coupon-status.won { color: #22C55E; }
-        .sp-coupon-status.lost { color: #FF6B6B; }
-        .sp-coupon-status.refund { color: #8B94A5; }
-        .sp-coupon-status img { width: 14px; height: 14px; object-fit: contain; }
-        /* sport bet slip */
-        .sp-slip-match { padding: 14px; display: flex; flex-direction: column; gap: 6px; }
-        .sp-slip-league { font-size: 11px; font-weight: 700; color: #8B94A5; }
-        .sp-slip-teams { font-size: 16px; font-weight: 900; color: #fff; }
-        .sp-slip-pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; font-size: 13px; font-weight: 800; color: #00E68A; }
-        .sp-slip-chips { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 8px; }
-        .sp-slip-chips button { height: 40px; padding: 0; font-size: 12.5px; }
-        .sp-potential { margin: 14px 0 4px; text-align: center; font-size: 13px; font-weight: 700; color: #8B94A5; }
-        .sp-potential b { color: #00E68A; font-size: 17px; font-weight: 900; }
-        .sp-potential img { width: 15px; height: 15px; object-fit: contain; vertical-align: -2px; }
-        .sp-slip .rc-submit { margin-top: 10px; }
-        /* admin sport */
-        .sp-admin-label { font-size: 11px; font-weight: 700; color: #8B94A5; margin-bottom: 4px; }
-        .sp-quick-row { display: flex; gap: 8px; }
-        .sp-quick { flex: 1; height: 34px; border-radius: 10px; background: #0D1411; border: 1px solid rgba(255, 255, 255, 0.08); color: #D5DEDA; font-family: var(--rp-font); font-size: 12px; font-weight: 800; }
-        .sp-quick:active { transform: scale(0.97); }
-        .sp-pools { margin-top: 5px; display: flex; gap: 6px; flex-wrap: wrap; font-size: 11px; font-weight: 700; color: #8B94A5; }
-        .sp-pools b { color: #fff; }
-        .sp-pools img { width: 12px; height: 12px; object-fit: contain; vertical-align: -2px; }
-        .sp-admin-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-        .sp-admin-btn { height: 30px; padding: 0 10px; border-radius: 9px; background: #131C18; border: 1px solid rgba(255, 255, 255, 0.09); color: #D5DEDA; font-family: var(--rp-font); font-size: 10.5px; font-weight: 800; }
-        .sp-admin-btn:active { transform: scale(0.96); }
-        .sp-admin-btn.warn { color: #F59E0B; border-color: rgba(245, 158, 11, 0.35); }
-        .sp-admin-btn.settle { color: #00E68A; border-color: rgba(0, 230, 138, 0.32); }
-        .sp-admin-btn.refund { color: #FF8B84; border-color: rgba(255, 139, 132, 0.3); }
-        .sp-admin-btn:disabled { opacity: 0.45; }
 
         /* ================= APP LOADER ================= */
         .app-loader {
@@ -6063,9 +5956,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .rk-sheet.open { transform: none; visibility: visible; pointer-events: auto; }
 .rk-grab { width: 60px; height: 5px; border-radius: 3px; background: #3a3e5c; margin: 2px auto 16px; touch-action: none; }
 .rk-sheet h3 { margin: 0 0 14px; font-size: 24px; font-weight: 900; letter-spacing: -.3px; color: #fff; }
-.rk-seg { display: flex; gap: 4px; padding: 5px; border-radius: 20px; background: #22253b; border: 1px solid rgba(255,255,255,.07); }
-.rk-seg button { flex: 1; height: 42px; border: 0; border-radius: 15px; background: transparent; color: #9aa0bd; font: inherit; font-size: 16px; font-weight: 800; }
-.rk-seg button.on { background: linear-gradient(90deg,#5b6dff,#7b5bf1); color: #fff; box-shadow: 0 6px 16px rgba(98,92,255,.3); }
 .rk-label { margin: 16px 0 8px; display: flex; align-items: center; gap: 5px; color: #9aa0bd; font-size: 15px; font-weight: 700; }
 .rk-label .inline-star { width: 17px; height: 17px; }
 .rk-input-wrap { height: 64px; padding: 0 18px; display: flex; align-items: center; border-radius: 20px; background: #22253b; border: 1px solid rgba(255,255,255,.07); }
@@ -6116,9 +6006,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 .rk-sheet-backdrop { background: rgba(1,8,5,.62); }
 .rk-sheet { background: linear-gradient(180deg,#0e231a,#0a1a12); border-color: rgba(52,235,140,.16); }
 .rk-grab { background: #2b4a3a; }
-.rk-seg, .rk-input-wrap { background: #0f2a1e; border-color: rgba(52,235,140,.14); }
-.rk-seg button { color: #8aa694; }
-.rk-seg button.on { background: linear-gradient(180deg,#25d375,#159c52); color: #04170d; box-shadow: 0 6px 16px rgba(0,230,138,.28); }
+.rk-input-wrap { background: #0f2a1e; border-color: rgba(52,235,140,.14); }
 .rk-label, .rk-auto-txt span { color: #8aa694; }
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-sheet .rocket-bet-chip { background: #0f2a1e; border-color: rgba(52,235,140,.14); }
 #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-sheet .rocket-bet-chip.on, #chickenScreen #chickenApp[data-view="rocket"] #rocketView .rk-sheet .rocket-bet-chip.rk-all { background: rgba(37,211,117,.15); border-color: #25d375; }
@@ -7455,7 +7343,7 @@ div.adm-user-row:active { transform: none; }
 }
 .adm-code-note { font-size: 10px; color: #6f8f7e; font-weight: 600; }
 
-/* ---------- Sport & access tab ---------- */
+/* ---------- Access tab ---------- */
 .adm-access-list { display: flex; flex-direction: column; gap: 7px; }
 .adm-access-row {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -7533,61 +7421,6 @@ div.adm-user-row:active { transform: none; }
 .adm-details[open] > summary { border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
 .adm-details[open] > summary::after { content: '−'; }
 .adm-details-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 9px; }
-
-.adm-sport-card {
-    display: flex; flex-direction: column; gap: 8px;
-    padding: 12px;
-    border-radius: 16px;
-    background: linear-gradient(150deg, #0f1d16 0%, #0a1510 100%);
-    border: 1px solid rgba(0, 230, 138, 0.14);
-}
-.adm-sport-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-.adm-sport-teams { font-size: 13px; font-weight: 800; color: #fff; line-height: 1.35; min-width: 0; }
-.adm-sport-meta { font-size: 10.5px; font-weight: 600; color: #7fa390; margin-top: 2px; line-height: 1.35; }
-.adm-sport-pools { display: flex; gap: 6px; flex-wrap: wrap; }
-.adm-sport-pool {
-    display: inline-flex; align-items: center; gap: 3px;
-    padding: 4px 8px;
-    border-radius: 9px;
-    background: #08120d;
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    font-size: 10.5px; font-weight: 700; color: #8aa694;
-}
-.adm-sport-pool b { color: #fff; font-weight: 900; }
-.adm-sport-pool img { width: 11px; height: 11px; vertical-align: -1px; }
-.adm-sport-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.sp-admin-btn {
-    min-height: 36px;
-    padding: 4px 6px;
-    border-radius: 11px;
-    background: #0a1510;
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    color: #d7efe2;
-    font-family: inherit;
-    font-size: 11px; font-weight: 800;
-    line-height: 1.15;
-    cursor: pointer;
-    transition: transform 0.1s, border-color 0.15s, background 0.15s;
-}
-.sp-admin-btn:active { transform: scale(0.95); }
-.sp-admin-btn.warn { color: #ffd36a; border-color: rgba(245, 185, 66, 0.35); background: rgba(245, 185, 66, 0.07); }
-.sp-admin-btn.settle { color: #45f0a6; border-color: rgba(0, 230, 138, 0.32); background: rgba(0, 230, 138, 0.07); }
-.sp-admin-btn.refund { color: #ff9b94; border-color: rgba(255, 107, 107, 0.3); background: rgba(239, 68, 68, 0.06); }
-.sp-admin-btn:disabled { opacity: 0.4; }
-.adm-sport-extra { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.sp-admin-label { font-size: 10px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: #7fa390; margin-bottom: 4px; }
-.adm-sport-form .adm-input { height: 40px; font-size: 13px; }
-.sp-quick-row { display: flex; gap: 6px; }
-.sp-quick {
-    flex: 1; height: 34px;
-    border-radius: 10px;
-    background: #0a1510;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    color: #c7e2d4;
-    font-family: inherit; font-size: 11.5px; font-weight: 800;
-    cursor: pointer;
-}
-.sp-quick:active { transform: scale(0.96); border-color: rgba(245, 185, 66, 0.45); color: #ffd36a; }
 
 @media (max-width: 350px) {
     .adm-head-title p { display: none; }
@@ -7916,8 +7749,11 @@ html, body { overflow-x: hidden; max-width: 100%; }
 .rk-sheet, .upg-sheet { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); max-height: calc(100dvh - var(--game-header-clearance, 58px)); overflow-y: auto; overscroll-behavior: contain; }
 .rk-sheet h3 { font-size: clamp(17px, 5vw, 21px); }
 .rk-place-btn { font-size: clamp(14px, 4.4vw, 17px); white-space: nowrap; }
-#lobbyView, #chickenView, #plinkoView, #casesView, #upgradeView, #sportView { min-width: 0; max-width: 100%; box-sizing: border-box; }
-#lobbyView, #chickenView, #casesView, #sportView { padding-bottom: max(0px, env(safe-area-inset-bottom, 0px)); }
+#lobbyView, #chickenView, #plinkoView, #casesView, #upgradeView { min-width: 0; max-width: 100%; box-sizing: border-box; }
+#chickenView, #casesView { padding-bottom: max(0px, env(safe-area-inset-bottom, 0px)); }
+/* Плавный отклик карточек «Последние заносы» (переход в игру остаётся через onclick) */
+.lobby-win-row { transition: transform 0.1s ease; }
+.lobby-win-row:active { transform: scale(0.98); }
 #cashierModal, #topUpModal, #menuModal, #adminModal { max-width: 100vw; box-sizing: border-box; padding-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px)); }
 #cashierModal > *, #topUpModal > *, #menuModal > *, #adminModal > * { max-width: 100%; min-width: 0; box-sizing: border-box; }
 #cashierModal button, #topUpModal button, #menuModal button { min-width: 0; }
@@ -8133,6 +7969,22 @@ html, body { overflow-x: hidden; max-width: 100%; }
 .upg-preset-opt.active {
     background: linear-gradient(180deg, #10F296 0%, #00C97A 100%);
     border-color: rgba(16, 242, 150, 0.7); color: #031A10;
+}
+
+/* ================= ВНУТРЕННИЕ ОТСТУПЫ МОДАЛОК ================= */
+#autoModal .modal-card,
+#howModal .modal-card,
+#topModal .modal-card {
+    padding: 0 16px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-sizing: border-box;
+}
+#autoModal .modal-title,
+#howModal .modal-title,
+#topModal .modal-title {
+    padding: 14px 0 6px;
 }
 </style>
     <style id="slotsTargetFix">
@@ -8634,9 +8486,6 @@ html, body { overflow-x: hidden; max-width: 100%; }
                     <span class="lobby-game-badge new">NEW</span>
                     <span class="lobby-game-art"><span class="lobby-game-art-inner"><img src="cases_card.webp" alt="Кейсы" fetchpriority="high"></span></span>
                 </button>
-                <button class="lobby-game-card lobby-game-sport" id="lobbyGameSport" type="button">
-                    <img src="sport.webp" alt="Ставки на спорт" fetchpriority="high">
-                </button>
                 <button class="lobby-game-card lobby-game-slots" id="lobbyGameSlots" type="button">
                     <span class="lobby-game-badge new">NEW</span>
                     <span class="lobby-game-art">
@@ -8688,30 +8537,6 @@ html, body { overflow-x: hidden; max-width: 100%; }
             </div>
             <div class="lobby-wins-list" id="lobbyWinsList">
                 <div class="lobby-wins-empty">Пока нет заносов — стань первым 🔥</div>
-            </div>
-        </section>
-
-        <section id="sportView" class="game-view" style="display:none;" aria-label="Ставки на спорт">
-            <div class="sp-page">
-                <div class="sp-filters" id="sportFilters">
-                    <button class="sp-filter active" type="button" data-sport="all">Все</button>
-                    <button class="sp-filter" type="button" data-sport="football">⚽ Футбол</button>
-                    <button class="sp-filter" type="button" data-sport="hockey">🏒 Хоккей</button>
-                    <button class="sp-filter" type="button" data-sport="tennis">🎾 Теннис</button>
-                    <button class="sp-filter" type="button" data-sport="esports">🎮 Киберспорт</button>
-                </div>
-
-                <div class="sp-headline">
-                    <div>
-                        <div class="sp-headline-title">Линия матчей</div>
-                        <div class="sp-headline-sub">Выбирай исход и собирай купон</div>
-                    </div>
-                    <div class="sp-balance-chip"><span id="sportBalanceVal">0</span><img src="goldstar.webp" alt="⭐"></div>
-                </div>
-
-                <div class="sp-events" id="sportEventsList">
-                    <div class="sp-empty">Загрузка матчей...</div>
-                </div>
             </div>
         </section>
 
@@ -8976,10 +8801,6 @@ html, body { overflow-x: hidden; max-width: 100%; }
             <div class="rk-sheet" id="rkSheet" role="dialog" aria-label="Ставка в Ракетке">
                 <div class="rk-grab" id="rkGrab"></div>
                 <h3>Ставка в Ракетке</h3>
-                <div class="rk-seg">
-                    <button type="button" class="on" id="rkTabBalance">Балансом</button>
-                    <button type="button" id="rkTabGift">Подарком</button>
-                </div>
                 <div class="rk-label">Сумма, <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
                 <div class="rk-input-wrap">
                     <input id="rocketBetInput" type="number" min="10" max="150" step="1" value="10" inputmode="numeric" aria-label="Сумма ставки">
@@ -9405,7 +9226,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
                 </span>
                 <span>Главная</span>
             </button>
-            <button class="cr-nav-item" id="navWheelBtn" type="button" onclick="openBonusWheel()">
+            <button class="cr-nav-item" id="navWheelBtn" type="button">
                 <span class="nav-wheel-label">Daily<br>Wheel</span>
                 <div class="wheel-mask"><img src="wheel_prizes.webp" alt="Wheel"></div>
             </button>
@@ -9604,38 +9425,6 @@ html, body { overflow-x: hidden; max-width: 100%; }
                         </div>
                     </section>
                 </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal-bg" id="sportBetModal">
-        <div class="rc-sheet sp-slip">
-            <div class="rc-head">
-                <button class="rc-circle" type="button" onclick="closeModals()" aria-label="Закрыть">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
-                </button>
-                <h2 class="rc-title">Купон ставки</h2>
-                <button class="rc-circle" type="button" onclick="closeModals()" aria-label="Закрыть">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                </button>
-            </div>
-            <div class="rc-body">
-                <section class="rp-card sp-slip-match" id="sportSlipMatch"></section>
-                <div class="rc-lbl" style="margin-top:14px;">Сумма ставки (10–500 <img src="goldstar.webp" alt="⭐" style="width:13px;height:13px;vertical-align:-2px;">)</div>
-                <div class="rc-amount">
-                    <input type="number" id="sportBetAmount" min="10" max="500" value="10" inputmode="numeric" autocomplete="off">
-                    <img class="rc-amount-star" src="goldstar.webp" alt="⭐">
-                </div>
-                <div class="rc-chips sp-slip-chips" id="sportBetChips">
-                    <button type="button" data-sp-amount="10">10</button>
-                    <button type="button" data-sp-amount="25">25</button>
-                    <button type="button" data-sp-amount="50">50</button>
-                    <button type="button" data-sp-amount="100">100</button>
-                    <button type="button" data-sp-amount="max">MAX</button>
-                </div>
-                <div class="sp-potential">Возможный выигрыш: <b id="sportPotential">10</b> <img src="goldstar.webp" alt="⭐"></div>
-                <div class="rc-err" id="sportBetError" aria-live="polite"></div>
-                <button class="rc-submit" id="sportBetSubmit" type="button">Поставить</button>
             </div>
         </div>
     </div>
@@ -10089,7 +9878,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
                     <span>Правила игры</span>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;color:#8B94A5;margin-left:auto;"><path d="M9 18l6-6-6-6"/></svg>
                 </button>
-                <button class="settings-link-btn" id="menuTopBtn" type="button" onclick="closeSettingsPanel(); closeModals(); document.getElementById('topModal').classList.add('open');">
+                <button class="settings-link-btn" id="menuTopBtn" type="button">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
                     <span>Топ выигрышей</span>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;color:#8B94A5;margin-left:auto;"><path d="M9 18l6-6-6-6"/></svg>
@@ -10124,7 +9913,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
                     <button class="adm-tab active" id="adminTabStatsBtn" type="button">📊 Касса и стата</button>
                     <button class="adm-tab" id="adminTabPlayersBtn" type="button">👥 Игроки</button>
                     <button class="adm-tab" id="adminTabPromosBtn" type="button">🎁 Промо и акции</button>
-                    <button class="adm-tab" id="adminTabSportBtn" type="button">⚽ Спорт и доступ</button>
+                    <button class="adm-tab" id="adminTabSportBtn" type="button">🔐 Доступ</button>
                 </div>
             </div>
 
@@ -10266,7 +10055,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
                     </div>
                 </div>
 
-                <!-- ================= SPORT & ACCESS ================= -->
+                <!-- ================= ACCESS ================= -->
                 <div id="adminSportsTab" class="adm-panel" style="display:none;">
                     <div class="adm-card">
                         <div class="adm-card-title"><span class="ico">🔐</span>Доступ к разделам сайта</div>
@@ -11262,22 +11051,32 @@ function updateFirstDepositPreview() {
     const preview = document.getElementById('firstDepPreview');
     const input = document.getElementById('customDepositInput');
     if (!preview) return;
-    const pct = (firstDepositBonusAvailable && Number(pendingDepositPromoPct) > 0) ? 35 : getDepositBonusPct();
+    // Точная копия расчёта из worker.js (successful_payment):
+    // 1-й депозит: appliedPct = max(25% + 10% стека, промо%), либо Счастливый час — что больше.
+    // Со 2-го депозита: промо и Счастливый час могут суммироваться.
+    const promoPct = Math.max(0, Number(pendingDepositPromoPct) || 0);
+    let pct;
+    if (firstDepositBonusAvailable) {
+        pct = promoPct > 0 ? Math.max(35, promoPct) : 25;
+    } else {
+        pct = promoPct;
+    }
     const hhPct = Math.max(0, Number(happyHourPct) || 0);
     if (!input || (pct <= 0 && hhPct <= 0)) {
         preview.style.display = 'none';
         return;
     }
+    const happyHourWinsFirst = firstDepositBonusAvailable && (hhPct > pct);
+    const effectivePct = firstDepositBonusAvailable ? (happyHourWinsFirst ? 0 : pct) : pct;
+    const effectiveHhPct = firstDepositBonusAvailable ? (happyHourWinsFirst ? hhPct : 0) : hhPct;
     const amount = Math.floor(Number(input.value) || 0);
     if (amount >= 100 && amount <= 500) {
-        // Точная копия расчёта из worker.js (successful_payment):
-        // счастливый час начисляется на сумму пополнения, бонус/промокод — отдельно от неё.
-        const starsWithHappyHour = +(amount + amount * (hhPct / 100)).toFixed(2);
-        const bonus = +(amount * (pct / 100)).toFixed(2);
+        const starsWithHappyHour = +(amount + amount * (effectiveHhPct / 100)).toFixed(2);
+        const bonus = +(amount * (effectivePct / 100)).toFixed(2);
         const total = +(starsWithHappyHour + bonus).toFixed(2);
         const parts = [];
-        if (hhPct > 0) parts.push(`+${formatStars(+(starsWithHappyHour - amount).toFixed(2))} ⭐ счастливый час ${hhPct}%`);
-        if (pct > 0) parts.push(`+${formatStars(bonus)} ⭐ бонус ${pct}%`);
+        if (effectiveHhPct > 0) parts.push(`+${formatStars(+(starsWithHappyHour - amount).toFixed(2))} ⭐ счастливый час ${effectiveHhPct}%`);
+        if (effectivePct > 0) parts.push(`+${formatStars(bonus)} ⭐ бонус ${effectivePct}%`);
         const details = parts.length ? ` (${parts.join(', ')})` : '';
         preview.innerHTML = withGoldStars(`Оплата ${formatStars(amount)} ⭐ → получите ${formatStars(total)} ⭐${details}`);
         preview.style.display = 'block';
@@ -11337,34 +11136,36 @@ function updateFirstDepositUI() {
 
 function updateNavLocksUI() {
     const navMap = {
-        cashier: document.getElementById('navCashierBtn'),
-        home: document.getElementById('navGameBtn'),
-        bonuses: document.getElementById('navBonusBtn'),
-        profile: document.getElementById('menuBtn')
+        cashier: [document.getElementById('navCashierBtn')],
+        home: [document.getElementById('navGameBtn')],
+        bonuses: [document.getElementById('navBonusBtn'), document.getElementById('navWheelBtn')],
+        profile: [document.getElementById('menuBtn')]
     };
-    Object.entries(navMap).forEach(([key, btn]) => {
-        if (!btn) return;
-        const locked = navLocks[key] === true;
-        if (locked) {
-            btn.classList.add('nav-locked');
-            btn.style.opacity = '0.5';
-            btn.style.pointerEvents = 'none';
-            // Add lock badge if not present
-            if (!btn.querySelector('.nav-lock-badge')) {
-                const badge = document.createElement('span');
-                badge.className = 'nav-lock-badge';
-                badge.style.cssText = 'position:absolute; top:-4px; right:-4px; width:16px; height:16px; border-radius:50%; background:#ff6b6b; color:#fff; font-size:9px; display:flex; align-items:center; justify-content:center; border:2px solid #070C0A; z-index:10;';
-                badge.textContent = '🔒';
-                btn.style.position = 'relative';
-                btn.appendChild(badge);
+    Object.entries(navMap).forEach(([key, btns]) => {
+        btns.forEach(btn => {
+            if (!btn) return;
+            const locked = navLocks[key] === true;
+            if (locked) {
+                btn.classList.add('nav-locked');
+                btn.style.opacity = '0.5';
+                btn.style.pointerEvents = 'none';
+                // Add lock badge if not present
+                if (!btn.querySelector('.nav-lock-badge')) {
+                    const badge = document.createElement('span');
+                    badge.className = 'nav-lock-badge';
+                    badge.style.cssText = 'position:absolute; top:-4px; right:-4px; width:16px; height:16px; border-radius:50%; background:#ff6b6b; color:#fff; font-size:9px; display:flex; align-items:center; justify-content:center; border:2px solid #070C0A; z-index:10;';
+                    badge.textContent = '🔒';
+                    btn.style.position = 'relative';
+                    btn.appendChild(badge);
+                }
+            } else {
+                btn.classList.remove('nav-locked');
+                btn.style.opacity = '';
+                btn.style.pointerEvents = '';
+                const badge = btn.querySelector('.nav-lock-badge');
+                if (badge) badge.remove();
             }
-        } else {
-            btn.classList.remove('nav-locked');
-            btn.style.opacity = '';
-            btn.style.pointerEvents = '';
-            const badge = btn.querySelector('.nav-lock-badge');
-            if (badge) badge.remove();
-        }
+        });
     });
     // Also handle header balance click (cashier) and top-up button
     const hdrBalance = document.querySelector('.hdr-balance');
@@ -11749,8 +11550,6 @@ function setBalanceText(v) {
     if (rpBig) rpBig.textContent = f;
     const cashierHeaderBal = document.getElementById('cashierHeaderBalanceVal');
     if (cashierHeaderBal) cashierHeaderBal.textContent = f;
-    const sportBal = document.getElementById('sportBalanceVal');
-    if (sportBal) sportBal.textContent = f;
 }
 function updateBalanceUI(newBal, animate = false) {
     const prev = shownBalance;
@@ -12067,22 +11866,10 @@ function renderRefList() {
     }).join('');
 }
 function updateProfileStats() {
-    const refCountEl = document.getElementById('profileRefCount');
-    const balanceEl = document.getElementById('profileBalance');
-    const wonEl = document.getElementById('profileAllTimeWon');
-    const lostEl = document.getElementById('profileAllTimeLost');
     const refCountValueEl = document.getElementById('refCountValue');
     const refEarnedValueEl = document.getElementById('refEarnedValue');
-    const statsWonEl = document.getElementById('statsAllTimeWon');
-    const statsLostEl = document.getElementById('statsAllTimeLost');
-    if (refCountEl) refCountEl.textContent = String(refCount);
-    if (balanceEl) balanceEl.innerHTML = `${formatStars(balance)} <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:16px;height:16px;">`;
-    if (wonEl) wonEl.innerHTML = `${formatStars(allTimeWon)} <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:16px;height:16px;">`;
-    if (lostEl) lostEl.innerHTML = `${formatStars(allTimeLost)} <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:16px;height:16px;">`;
     if (refCountValueEl) refCountValueEl.textContent = String(refCount);
     if (refEarnedValueEl) refEarnedValueEl.innerHTML = `${formatStars(refEarned)} <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:16px;height:16px;">`;
-    if (statsWonEl) statsWonEl.innerHTML = `${formatStars(allTimeWon)} <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:16px;height:16px;">`;
-    if (statsLostEl) statsLostEl.innerHTML = `${formatStars(allTimeLost)} <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:16px;height:16px;">`;
 }
 async function refCopyText(text, btnId) {
     let copied = false;
@@ -12230,6 +12017,32 @@ async function authUserRequest() {
                 casesRenderInventory();
                 if (typeof upgSyncUI === 'function') { syncUpgraderCtx(data); upgSyncUI(); }
             }
+            // Восстановление активной игры Mines из серверного состояния
+            try {
+                const am = data.activeMines;
+                if (am && am.gameId) {
+                    SG.mines.gameId = String(am.gameId);
+                    SG.mines.bet = Number(am.bet) || SG.mines.bet;
+                    SG.mines.count = Number(am.minesCount) || SG.mines.count;
+                    SG.mines.opened = Array.isArray(am.opened) ? am.opened.slice() : [];
+                    SG.mines.bombs = [];
+                    SG.mines.hit = -1;
+                    SG.mines.mult = Number(am.mult) || 1;
+                    SG.mines.win = Number(am.winPreview) || 0;
+                    SG.mines.active = true;
+                    mnSave();
+                    mnSyncBtn();
+                } else if (data.activeMines === null && SG.mines.active) {
+                    SG.mines.active = false;
+                    SG.mines.opened = [];
+                    SG.mines.bombs = [];
+                    SG.mines.hit = -1;
+                    SG.mines.mult = 1;
+                    SG.mines.win = 0;
+                    mnSave();
+                    mnSyncBtn();
+                }
+            } catch (e) {}
         }
     } catch (e) { console.error(e); }
 }
@@ -12948,7 +12761,7 @@ async function loadAdminPanelData() {
     try {
         const [st, us] = await Promise.all([
          api('/api/admin/stats', {}, 20000),
-         api('/api/admin/users', {}, 20000).catch(() => ({ ok: false }))
+         api('/api/admin/users', { limit: 100 }, 20000).catch(() => ({ ok: false }))
      ]);
         if (st && st.ok) {
             const netProfit = Number(st.netProfit) || 0;
@@ -13003,7 +12816,6 @@ function switchAdminTab(tab) {
     });
     if (adminPromoTab === 'promos' && isAdminUser) loadAdminPromos();
     if (adminPromoTab === 'sports' && isAdminUser) {
-        ensureAdminSportCloseAt();
         loadAdminAccess();
     }
 }
@@ -13408,6 +13220,7 @@ document.getElementById('adminOpenBtn')?.addEventListener('click', () => {
 
 document.getElementById('howToBtn').onclick = () => { closeModals(); document.getElementById('howModal').classList.add('open'); };
 document.getElementById('menuTopBtn').onclick = () => {
+    closeSettingsPanel();
     closeModals();
     const box = document.getElementById('topListBox');
     const top = buildDeduplicatedTop(topWinsList);
@@ -13532,40 +13345,6 @@ function openCashbackInfo() {
     document.getElementById('bonusCashbackModal').classList.add('open');
 }
 
-// Stats Tabs
-function switchStatsTab(tab) {
-    document.querySelectorAll('.profile-stat-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-    const bal = document.getElementById('statsPanelBalance');
-    const gam = document.getElementById('statsPanelGames');
-    if (bal) bal.style.display = tab === 'balance' ? 'flex' : 'none';
-    if (gam) gam.style.display = tab === 'games' ? 'flex' : 'none';
-    if (tab === 'balance') renderStatsWithdrawList();
-}
-
-// Render withdrawals in stats panel
-function renderStatsWithdrawList() {
-    const box = document.getElementById('statsWithdrawList');
-    const empty = document.getElementById('statsEmptyState');
-    if (!box) return;
-    if (!myWithdraws.length) {
-        box.innerHTML = '';
-        if (empty) empty.style.display = 'flex';
-        return;
-    }
-    if (empty) empty.style.display = 'none';
-    box.innerHTML = myWithdraws.map(w => {
-        const statusClass = w.status === 'done' ? 'done' : 'pending';
-        const statusText = w.status === 'done' ? '✅ Выплачено' : 'На рассмотрении';
-        return `<div class="profile-stat-row" style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:#101715; border:1px solid rgba(255,255,255,0.06); border-radius:14px;">
-            <div style="display:flex; flex-direction:column; gap:2px; min-width:0;">
-                <span style="font-size:13px; font-weight:700; color:#FFFFFF;">Вывод средств</span>
-                <span style="font-size:11px; font-weight:600; color:${statusClass === 'done' ? '#22C55E' : '#F59E0B'};">${statusText}</span>
-            </div>
-            <span style="font-size:13px; font-weight:800; color:#FFFFFF; margin-left:12px;">${formatStars(w.amount)} <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:16px;height:16px;"></span>
-        </div>`;
-    }).join('');
-}
-
 function claimDailyQuest() {
     const btn = document.getElementById('claimDailyQuestBtn');
     if (btn) btn.onclick?.();
@@ -13611,7 +13390,6 @@ const appEl = document.getElementById('chickenApp');
 const lobbyViewEl = document.getElementById('lobbyView');
 const chickenViewEl = document.getElementById('chickenView');
 const rocketViewEl = document.getElementById('rocketView');
-const sportViewEl = document.getElementById('sportView');
 const hdrBackBtn = document.getElementById('hdrBackBtn');
 
 /* ================= НАВИГАЦИЯ «НАЗАД» ================= */
@@ -13744,7 +13522,7 @@ function goLobby() {
 }
 
 function showView(view, opts) {
-    if (view !== 'lobby' && view !== 'chicken' && view !== 'rocket' && view !== 'sport' && view !== 'plinko' && view !== 'cases' && view !== 'upgrade' && view !== 'slots' && view !== 'roulette' && view !== 'mines' && view !== 'coinflip') return;
+    if (view !== 'lobby' && view !== 'chicken' && view !== 'rocket' && view !== 'plinko' && view !== 'cases' && view !== 'upgrade' && view !== 'slots' && view !== 'roulette' && view !== 'mines' && view !== 'coinflip') return;
     if (view === 'lobby' && (isBusy || rocketStarting || rocketCashing || gameActive || plinkoAnimating || slotsSpinning || rouletteSpinning || cfFlipping)) {
         showAppToast('Сначала завершите активный раунд');
         hapticNotify('warning');
@@ -13781,7 +13559,6 @@ function showView(view, opts) {
     if (lobbyViewEl) lobbyViewEl.style.display = view === 'lobby' ? 'block' : 'none';
     if (chickenViewEl) chickenViewEl.style.display = view === 'chicken' ? 'flex' : 'none';
     if (rocketViewEl) rocketViewEl.style.display = view === 'rocket' ? 'flex' : 'none';
-    if (sportViewEl) sportViewEl.style.display = view === 'sport' ? 'flex' : 'none';
     const plinkoViewEl = document.getElementById('plinkoView');
     if (plinkoViewEl) plinkoViewEl.style.display = view === 'plinko' ? 'flex' : 'none';
     const slotsViewEl = document.getElementById('slotsView');
@@ -13803,10 +13580,6 @@ function showView(view, opts) {
     if (view === 'lobby') {
         updateLobbyUI();
         fetchLiveWins();
-    } else if (view === 'sport') {
-        updateSportBalance();
-        loadSportEvents();
-        updateSportTimers();
     } else if (view === 'chicken') {
         if (!chickenFramesPreloaded) {
             chickenFramesPreloaded = true;
@@ -15597,7 +15370,6 @@ document.getElementById('rkGrab')?.addEventListener('click', rkCloseSheet);
     grab?.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
     grab?.addEventListener('touchmove', e => { if (y0 !== null && e.touches[0].clientY - y0 > 50) { y0 = null; rkCloseSheet(); } }, { passive: true });
 })();
-document.getElementById('rkTabGift')?.addEventListener('click', () => { showAppToast('Ставка подарком скоро появится'); });
 document.getElementById('rkPlaceBtn')?.addEventListener('click', () => {
     haptic('light');
     rkCloseSheet();
@@ -15606,15 +15378,6 @@ document.getElementById('rkPlaceBtn')?.addEventListener('click', () => {
 rocketBetInput?.addEventListener('input', rkSyncSheet);
 document.querySelectorAll('#rkSheet .rocket-bet-chip').forEach(b => b.addEventListener('click', () => setTimeout(rkSyncSheet, 0)));
 window.addEventListener('resize', rkPositionSheet);
-
-const rkTabBalance = document.getElementById('rkTabBalance');
-const rkTabGift = document.getElementById('rkTabGift');
-function setRkTabActive(activeEl) {
-    [rkTabBalance, rkTabGift].forEach(b => b && b.classList.toggle('on', b === activeEl));
-}
-rkTabBalance?.addEventListener('click', () => setRkTabActive(rkTabBalance));
-rkTabGift?.addEventListener('click', () => setRkTabActive(rkTabGift));
-
 
 /* ===== Энергосбережение: пауза анимаций при сворачивании и под модалками ===== */
 (function () {
@@ -16472,398 +16235,6 @@ function initPlinkoView() {
     syncPlinkoUI();
 }
 
-/* ============================================================
-   SPORT BETTING
-   ============================================================ */
-let sportEvents = [];
-let sportMyBets = {};
-let selectedSport = 'all';
-let sportBetSelection = null;
-let adminSportEvents = [];
-
-const SPORT_META = {
-    football: { label: 'Футбол', icon: '⚽' },
-    hockey: { label: 'Хоккей', icon: '🏒' },
-    tennis: { label: 'Теннис', icon: '🎾' },
-    esports: { label: 'Киберспорт', icon: '🎮' }
-};
-
-function sportMeta(kind) {
-    return SPORT_META[kind] || { label: 'Спорт', icon: '🏆' };
-}
-function sportEventOpen(ev) {
-    const status = String(ev?.status || 'open');
-    if (status !== 'open') return false;
-    const closeAt = Number(ev?.betCloseAt) || 0;
-    return !closeAt || closeAt > Date.now();
-}
-function sportOutcomeLabel(outcome) {
-    return outcome === 'home' ? 'П1' : outcome === 'draw' ? 'X' : 'П2';
-}
-function sportOutcomeCoef(ev, outcome) {
-    const key = outcome === 'home' ? 'coefHome' : outcome === 'draw' ? 'coefDraw' : 'coefAway';
-    return Number(ev?.[key]) || 0;
-}
-function sportCoefText(value) {
-    const n = Number(value) || 0;
-    return n > 0 ? n.toFixed(2) : '—';
-}
-function normalizeSportBets(raw) {
-    const map = {};
-    if (!raw) return map;
-    if (Array.isArray(raw)) {
-        raw.forEach(b => { if (b && (b.eventId !== undefined || b.id !== undefined)) map[String(b.eventId ?? b.id)] = b; });
-        return map;
-    }
-    Object.entries(raw).forEach(([key, val]) => {
-        if (val && typeof val === 'object') map[String(val.eventId ?? key)] = val;
-    });
-    return map;
-}
-function sportBetStatus(bet) {
-    if (!bet) return null;
-    const raw = String(bet.status || bet.result || '').toLowerCase();
-    if (raw === 'won' || raw === 'win' || raw === 'winning' || bet.won === true) {
-        const amount = Number(bet.win ?? bet.payout ?? bet.potential ?? 0) || 0;
-        return { key: 'won', label: `Выигрыш +${formatStars(amount)} <img src="goldstar.webp" alt="⭐">` };
-    }
-    if (raw === 'lost' || raw === 'lose' || raw === 'losing' || bet.lost === true) return { key: 'lost', label: 'Проигрыш' };
-    if (raw === 'refund' || raw === 'refunded' || raw === 'canceled' || raw === 'cancelled') return { key: 'refund', label: 'Возврат' };
-    return { key: 'pending', label: 'Ожидает' };
-}
-function updateSportBalance() {
-    const el = document.getElementById('sportBalanceVal');
-    if (el) el.textContent = formatStars(balance);
-}
-function sportCloseText(closeAt) {
-    const diff = Number(closeAt) - Date.now();
-    if (!Number(closeAt)) return 'Приём ставок открыт';
-    if (diff <= 0) return 'Приём ставок закрыт';
-    const totalSec = Math.ceil(diff / 1000);
-    const d = Math.floor(totalSec / 86400);
-    const h = Math.floor((totalSec % 86400) / 3600);
-    const m = Math.floor((totalSec % 3600) / 60);
-    const s = totalSec % 60;
-    const pad = n => String(n).padStart(2, '0');
-    if (d > 0) return `До закрытия: ${d}д ${pad(h)}ч ${pad(m)}м`;
-    if (h > 0) return `До закрытия: ${h}ч ${pad(m)}м ${pad(s)}с`;
-    return `До закрытия: ${m}м ${pad(s)}с`;
-}
-function updateSportTimers() {
-    if (currentView !== 'sport') return;
-    document.querySelectorAll('#sportEventsList .sp-event').forEach(el => {
-        const timerEl = el.querySelector('.sp-timer');
-        if (!timerEl) return;
-        const closeAt = Number(timerEl.dataset.sportCloseAt) || 0;
-        timerEl.textContent = sportCloseText(closeAt);
-        if (closeAt > 0 && closeAt <= Date.now()) {
-            const statusEl = el.querySelector('.sp-status');
-            if (statusEl && !statusEl.classList.contains('settled')) {
-                statusEl.textContent = 'Приём закрыт';
-                statusEl.classList.add('closed');
-                statusEl.classList.remove('settled');
-            }
-            el.querySelectorAll('.sp-outcome').forEach(btn => { btn.disabled = true; });
-        }
-    });
-}
-function renderSportEvents() {
-    const box = document.getElementById('sportEventsList');
-    if (!box) return;
-    updateSportBalance();
-    const list = sportEvents.filter(ev => (!ev.hidden && ev.visible !== false) && (selectedSport === 'all' || String(ev.sport) === selectedSport));
-    if (!list.length) {
-        box.innerHTML = '<div class="sp-empty">Матчей пока нет. Загляни позже ⚽</div>';
-        return;
-    }
-    box.innerHTML = list.map(ev => {
-        const meta = sportMeta(ev.sport);
-        const open = sportEventOpen(ev);
-        const settled = String(ev.status || '') === 'settled';
-        const statusClass = settled ? 'settled' : (open ? '' : 'closed');
-        const statusLabel = settled ? 'Рассчитан' : (open ? 'Приём открыт' : 'Приём закрыт');
-        const bet = sportMyBets[String(ev.id)] || null;
-        const betStatus = sportBetStatus(bet);
-        const outcomes = [['home', 'П1', ev.coefHome], ['draw', 'X', ev.coefDraw], ['away', 'П2', ev.coefAway]]
-            .filter(([, , coef]) => Number(coef) >= 1.01)
-            .map(([outcome, label, coef]) => {
-                const selected = bet && String(bet.outcome) === outcome;
-                const disabled = !open || !!bet;
-                return `<button class="sp-outcome${selected ? ' selected' : ''}" type="button"
-                    data-sport-event="${escapeHtml(ev.id)}" data-sport-outcome="${outcome}"
-                    ${disabled ? 'disabled' : ''}>
-                    <span class="sp-outcome-label">${label}</span>
-                    <span class="sp-outcome-coef">${sportCoefText(coef)}</span>
-                </button>`;
-            }).join('');
-        return `<article class="rp-card sp-event">
-            <div class="sp-event-top">
-                <span class="sp-sport-pill">${meta.icon} ${meta.label}</span>
-                <span class="sp-league">${escapeHtml(ev.league || '')}</span>
-                <span class="sp-status ${statusClass}">${statusLabel}</span>
-            </div>
-            <div class="sp-teams">
-                <span class="sp-team">${escapeHtml(ev.teamA || 'Команда 1')}</span>
-                <span class="sp-vs">VS</span>
-                <span class="sp-team away">${escapeHtml(ev.teamB || 'Команда 2')}</span>
-            </div>
-            <div class="sp-timer" data-sport-close-at="${Number(ev.betCloseAt) || 0}" data-sport-open="${open ? '1' : '0'}">${sportCloseText(ev.betCloseAt)}</div>
-            <div class="sp-outcomes">${outcomes || '<div class="sp-empty" style="grid-column:1/-1;padding:12px;">Коэффициенты не заданы</div>'}</div>
-            ${bet ? `<div class="sp-coupon">
-                <span>Купон: <b>${sportOutcomeLabel(bet.outcome)} · ${formatStars(bet.amount)} <img class="inline-star" src="goldstar.webp" alt="⭐"></b></span>
-                <span class="sp-coupon-status ${betStatus.key}">${betStatus.label}</span>
-            </div>` : ''}
-        </article>`;
-    }).join('');
-}
-async function loadSportEvents() {
-    const box = document.getElementById('sportEventsList');
-    if (box && !sportEvents.length) box.innerHTML = '<div class="sp-empty">Загрузка матчей...</div>';
-    try {
-        const res = await api('/api/sport/list');
-        if (!res || res.ok === false) {
-            if (box) box.innerHTML = `<div class="sp-empty">${escapeHtml(res?.error || 'Не удалось загрузить матчи')}</div>`;
-            return;
-        }
-        sportEvents = Array.isArray(res.events) ? res.events : (Array.isArray(res) ? res : []);
-        sportMyBets = normalizeSportBets(res.myBets);
-        renderSportEvents();
-    } catch (e) {
-        if (box) box.innerHTML = '<div class="sp-empty">Ошибка соединения</div>';
-    }
-}
-function updateSportSlip() {
-    if (!sportBetSelection) return;
-    const input = document.getElementById('sportBetAmount');
-    const potentialEl = document.getElementById('sportPotential');
-    const errorEl = document.getElementById('sportBetError');
-    const amount = Math.max(0, Math.floor(Number(input?.value) || 0));
-    const coef = Number(sportBetSelection.coef) || 1;
-    const potential = +(amount * coef).toFixed(2);
-    if (potentialEl) potentialEl.innerHTML = `${formatStars(potential)} <img src="goldstar.webp" alt="⭐">`;
-    if (errorEl) errorEl.textContent = '';
-    const chipMax = Math.min(500, Math.max(10, Math.floor(balance)));
-    document.querySelectorAll('#sportBetChips [data-sp-amount]').forEach(chip => {
-        const val = chip.dataset.spAmount === 'max' ? chipMax : Number(chip.dataset.spAmount);
-        chip.classList.toggle('active', val === amount);
-    });
-    const submit = document.getElementById('sportBetSubmit');
-    if (submit) submit.innerHTML = `Поставить ${amount > 0 ? formatStars(amount) : ''} <img src="goldstar.webp" alt="⭐">`;
-}
-function openSportBetSlip(ev, outcome) {
-    if (!ev || !sportEventOpen(ev)) return;
-    const coef = sportOutcomeCoef(ev, outcome);
-    if (coef < 1.01) return;
-    sportBetSelection = { eventId: ev.id, outcome, coef, event: ev };
-    const match = document.getElementById('sportSlipMatch');
-    if (match) {
-        const meta = sportMeta(ev.sport);
-        match.innerHTML = `
-            <div class="sp-slip-league">${meta.icon} ${meta.label} · ${escapeHtml(ev.league || '')}</div>
-            <div class="sp-slip-teams">${escapeHtml(ev.teamA || '')} — ${escapeHtml(ev.teamB || '')}</div>
-            <div class="sp-slip-pick"><span>${sportOutcomeLabel(outcome)} · ${coef.toFixed(2)}</span><span>Купон</span></div>`;
-    }
-    const input = document.getElementById('sportBetAmount');
-    if (input) input.value = '10';
-    const modal = document.getElementById('sportBetModal');
-    if (modal) modal.classList.add('open');
-    updateSportSlip();
-    haptic('light');
-}
-async function submitSportBet() {
-    if (!sportBetSelection) return;
-    const input = document.getElementById('sportBetAmount');
-    const errorEl = document.getElementById('sportBetError');
-    const btn = document.getElementById('sportBetSubmit');
-    const amount = Math.floor(Number(input?.value) || 0);
-    if (amount < 10 || amount > 500) {
-        if (errorEl) errorEl.textContent = 'Сумма ставки: от 10 до 500 ⭐';
-        return;
-    }
-    if (amount > balance) {
-        if (errorEl) errorEl.textContent = 'Недостаточно звёзд на балансе';
-        return;
-    }
-    if (btn) btn.disabled = true;
-    if (errorEl) errorEl.textContent = '';
-    try {
-        const res = await api('/api/sport/bet', {
-            eventId: sportBetSelection.eventId,
-            outcome: sportBetSelection.outcome,
-            amount
-        });
-        if (!res || res.ok === false) {
-            if (errorEl) errorEl.textContent = res?.error || 'Не удалось поставить';
-            return;
-        }
-        if (res.balance !== undefined) applyServerBalance(res.balance, true);
-        else updateBalanceUI(Math.max(0, balance - amount), true);
-        userWagered = res.totalWagered !== undefined ? Number(res.totalWagered) || 0 : userWagered + amount;
-        dailyWagered = res.dailyWagered !== undefined ? Number(res.dailyWagered) || 0 : dailyWagered + amount;
-        updateWithdrawWagerBox();
-        updateDailyQuestUI();
-        closeModals();
-        showBanner(`Ставка ${formatStars(amount)} ⭐ принята`, 'win', 2400);
-        hapticNotify('success');
-        await loadSportEvents();
-    } catch (e) {
-        if (errorEl) errorEl.textContent = 'Ошибка соединения';
-    } finally {
-        if (btn) btn.disabled = false;
-        updateSportSlip();
-    }
-}
-
-function toLocalDateTimeInput(ms) {
-    const d = new Date(ms);
-    const pad = n => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-function setAdminSportCloseAt(minutes) {
-    const input = document.getElementById('admSportCloseAt');
-    if (input) input.value = toLocalDateTimeInput(Date.now() + minutes * 60000);
-}
-function ensureAdminSportCloseAt() {
-    const input = document.getElementById('admSportCloseAt');
-    if (input && !input.value) setAdminSportCloseAt(120);
-}
-function renderAdminSportList() {
-    const box = document.getElementById('adminSportsList');
-    if (!box) return;
-    if (!adminSportEvents.length) {
-        box.innerHTML = '<div class="top-row" style="justify-content:center; color:var(--muted);">Матчей пока нет</div>';
-        return;
-    }
-    box.innerHTML = adminSportEvents.map(ev => {
-        const meta = sportMeta(ev.sport);
-        const settled = String(ev.status || '') === 'settled';
-        const cancelled = String(ev.status || '') === 'cancelled';
-        const isOpen = String(ev.status || 'open') === 'open';
-        const hidden = !!ev.hidden;
-        const hasDraw = Number(ev.coefDraw) >= 1.01;
-        const statusBadge = settled
-            ? '<span class="adm-badge blue">Рассчитан</span>'
-            : (cancelled ? '<span class="adm-badge red">Отменён</span>' : (isOpen ? '<span class="adm-badge green">Приём открыт</span>' : '<span class="adm-badge gold">Приём закрыт</span>'));
-        const drawBtn = hasDraw
-            ? `<button class="sp-admin-btn settle" type="button" data-adm-sport-act="settle" data-event-id="${escapeHtml(ev.id)}" data-winner="draw" ${settled || cancelled ? 'disabled' : ''}>X</button>`
-            : '';
-        return `<div class="adm-sport-card">
-            <div class="adm-sport-top">
-                <div style="min-width:0;">
-                    <div class="adm-sport-teams">${meta.icon} ${escapeHtml(ev.teamA || '')} — ${escapeHtml(ev.teamB || '')}${hidden ? ' <span class="adm-badge gold">Скрыт</span>' : ''}</div>
-                    <div class="adm-sport-meta">${escapeHtml(ev.league || '')}</div>
-                </div>
-                ${statusBadge}
-            </div>
-            <div class="adm-sport-pools">
-                <span class="adm-sport-pool">П1: <b>${formatStars(Number(ev.poolHome) || 0)}</b> <img src="goldstar.webp" alt="⭐"></span>
-                ${hasDraw ? `<span class="adm-sport-pool">X: <b>${formatStars(Number(ev.poolDraw) || 0)}</b> <img src="goldstar.webp" alt="⭐"></span>` : ''}
-                <span class="adm-sport-pool">П2: <b>${formatStars(Number(ev.poolAway) || 0)}</b> <img src="goldstar.webp" alt="⭐"></span>
-            </div>
-            <div class="adm-sport-actions">
-                <button class="sp-admin-btn ${isOpen ? 'warn' : ''}" type="button" data-adm-sport-act="toggle" data-event-id="${escapeHtml(ev.id)}" ${settled || cancelled ? 'disabled' : ''}>${isOpen ? 'Закрыть приём' : 'Открыть приём'}</button>
-                <button class="sp-admin-btn settle" type="button" data-adm-sport-act="settle" data-event-id="${escapeHtml(ev.id)}" data-winner="home" ${settled || cancelled ? 'disabled' : ''}>П1</button>
-                ${drawBtn}
-                <button class="sp-admin-btn settle" type="button" data-adm-sport-act="settle" data-event-id="${escapeHtml(ev.id)}" data-winner="away" ${settled || cancelled ? 'disabled' : ''}>П2</button>
-                <button class="sp-admin-btn refund" type="button" data-adm-sport-act="settle" data-event-id="${escapeHtml(ev.id)}" data-winner="refund" ${settled || cancelled ? 'disabled' : ''}>Отмена/Возврат</button>
-            </div>
-            <div class="adm-sport-extra">
-                <button class="sp-admin-btn" type="button" data-adm-sport-act="hide" data-event-id="${escapeHtml(ev.id)}">${hidden ? 'Показать матч' : 'Скрыть матч'}</button>
-            </div>
-        </div>`;
-    }).join('');
-}
-async function loadAdminSportEvents() {
-    if (!isAdminUser) return;
-    const box = document.getElementById('adminSportsList');
-    if (box) box.innerHTML = '<div class="top-row" style="justify-content:center; color:var(--muted);">Загрузка матчей...</div>';
-    try {
-        let res = await api('/api/admin/sport/list');
-        if (!res || res.ok === false) res = await api('/api/sport/list');
-        if (!res || res.ok === false) {
-            if (box) box.innerHTML = `<div class="top-row" style="justify-content:center; text-align:center; color:var(--muted);">${escapeHtml(res?.error || 'Не удалось загрузить матчи')}</div>`;
-            return;
-        }
-        adminSportEvents = Array.isArray(res.events) ? res.events : (Array.isArray(res) ? res : []);
-        renderAdminSportList();
-    } catch (e) {
-        if (box) box.innerHTML = '<div class="top-row" style="justify-content:center; color:var(--muted);">Ошибка сети</div>';
-    }
-}
-async function createAdminSportEvent() {
-    if (!isAdminUser) { showBanner('Доступно только админу', 'lose'); return; }
-    const sport = document.getElementById('admSportKind')?.value || 'football';
-    const league = String(document.getElementById('admSportLeague')?.value || '').trim();
-    const teamA = String(document.getElementById('admSportTeamA')?.value || '').trim();
-    const teamB = String(document.getElementById('admSportTeamB')?.value || '').trim();
-    const coefHome = Number(document.getElementById('admSportCoefHome')?.value) || 0;
-    const drawRaw = document.getElementById('admSportCoefDraw')?.value;
-    const coefDraw = drawRaw === '' || drawRaw == null ? 0 : (Number(drawRaw) || 0);
-    const coefAway = Number(document.getElementById('admSportCoefAway')?.value) || 0;
-    const closeRaw = document.getElementById('admSportCloseAt')?.value || '';
-    const betCloseAt = closeRaw ? new Date(closeRaw).getTime() : Date.now() + 2 * 3600000;
-    if (!teamA || !teamB) { showBanner('Укажите обе команды', 'lose'); return; }
-    if (coefHome < 1.01 || coefAway < 1.01) { showBanner('Кэфы П1 и П2 должны быть ≥ 1.01', 'lose'); return; }
-    if (coefDraw > 0 && coefDraw < 1.01) { showBanner('Кэф X должен быть ≥ 1.01 или пустым', 'lose'); return; }
-    if (!Number.isFinite(betCloseAt) || betCloseAt <= Date.now()) { showBanner('Укажите время закрытия в будущем', 'lose'); return; }
-    const btn = document.getElementById('adminCreateSportBtn');
-    if (btn) btn.disabled = true;
-    try {
-        const res = await api('/api/admin/sport/create', {
-            sport, league, teamA, teamB,
-            coefHome, coefDraw, coefAway, betCloseAt
-        });
-        if (res && res.ok !== false) {
-            showBanner('Матч создан ⚽', 'win');
-            const teamAEl = document.getElementById('admSportTeamA');
-            const teamBEl = document.getElementById('admSportTeamB');
-            const drawEl = document.getElementById('admSportCoefDraw');
-            if (teamAEl) teamAEl.value = '';
-            if (teamBEl) teamBEl.value = '';
-            if (drawEl) drawEl.value = '';
-            setAdminSportCloseAt(120);
-            if (currentView === 'sport') loadSportEvents();
-        } else {
-            showBanner(res?.error || 'Не удалось создать матч', 'lose');
-        }
-    } catch (e) {
-        showBanner('Ошибка соединения', 'lose');
-    } finally {
-        if (btn) btn.disabled = false;
-    }
-}
-async function toggleAdminSportEvent(ev) {
-    if (!ev) return;
-    try {
-        const res = await api('/api/admin/sport/update', {
-            eventId: ev.id,
-            open: String(ev.status || 'open') !== 'open',
-            status: String(ev.status || 'open') !== 'open' ? 'open' : 'closed'
-        });
-        if (res && res.ok !== false) {
-            showBanner('Приём ставок обновлён', 'win');
-            if (currentView === 'sport') loadSportEvents();
-        } else {
-            showBanner(res?.error || 'Не удалось обновить матч', 'lose');
-        }
-    } catch (e) {
-        showBanner('Ошибка соединения', 'lose');
-    }
-}
-async function settleAdminSportEvent(ev, winner) {
-    if (!ev) return;
-    try {
-        const res = await api('/api/admin/sport/settle', { eventId: ev.id, winner });
-        if (res && res.ok !== false) {
-            showBanner('Матч рассчитан', 'win');
-            if (currentView === 'sport') loadSportEvents();
-        } else {
-            showBanner(res?.error || 'Не удалось рассчитать матч', 'lose');
-        }
-    } catch (e) {
-        showBanner('Ошибка соединения', 'lose');
-    }
-}
 async function loadAdminAccess() {
     if (!isAdminUser) return;
     try {
@@ -16921,62 +16292,6 @@ document.querySelectorAll('.access-toggle').forEach(btn => {
     });
 });
 
-document.getElementById('sportFilters')?.addEventListener('click', (e) => {
-    const btn = e.target.closest('.sp-filter');
-    if (!btn) return;
-    selectedSport = btn.dataset.sport || 'all';
-    document.querySelectorAll('#sportFilters .sp-filter').forEach(b => b.classList.toggle('active', b === btn));
-    renderSportEvents();
-});
-document.getElementById('sportEventsList')?.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-sport-event]');
-    if (!btn || btn.disabled) return;
-    const ev = sportEvents.find(item => String(item.id) === String(btn.dataset.sportEvent));
-    if (ev) openSportBetSlip(ev, btn.dataset.sportOutcome);
-});
-document.getElementById('sportBetAmount')?.addEventListener('input', updateSportSlip);
-document.getElementById('sportBetChips')?.addEventListener('click', (e) => {
-    const chip = e.target.closest('[data-sp-amount]');
-    if (!chip) return;
-    const input = document.getElementById('sportBetAmount');
-    if (!input) return;
-    const val = chip.dataset.spAmount === 'max'
-        ? Math.min(500, Math.max(10, Math.floor(balance)))
-        : Number(chip.dataset.spAmount);
-    input.value = String(val);
-    updateSportSlip();
-});
-document.getElementById('sportBetSubmit')?.addEventListener('click', submitSportBet);
-document.getElementById('adminCreateSportBtn')?.addEventListener('click', createAdminSportEvent);
-document.querySelectorAll('[data-sport-close]').forEach(btn => {
-    btn.addEventListener('click', () => setAdminSportCloseAt(Number(btn.dataset.sportClose) || 120));
-});
-document.getElementById('adminSportsList')?.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-adm-sport-act]');
-    if (!btn || btn.disabled) return;
-    const ev = adminSportEvents.find(item => String(item.id) === String(btn.dataset.eventId));
-    if (!ev) return;
-    if (btn.dataset.admSportAct === 'toggle') toggleAdminSportEvent(ev);
-    else if (btn.dataset.admSportAct === 'hide') {
-        const newHidden = !ev.hidden;
-        fetch(`${API_URL}/api/admin/sport/update`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ initData: tg?.initData || '', eventId: ev.id, hidden: newHidden })
-        }).then(r => r.json()).then(res => {
-            if (res && res.ok !== false) {
-                showBanner(newHidden ? 'Матч скрыт' : 'Матч показан', 'win');
-                loadAdminSportEvents();
-                if (currentView === 'sport') loadSportEvents();
-            } else {
-                showBanner(res?.error || 'Ошибка', 'lose');
-            }
-        }).catch(() => showBanner('Ошибка сети', 'lose'));
-    } else settleAdminSportEvent(ev, btn.dataset.winner);
-});
-setInterval(() => { if (!document.hidden) updateSportTimers(); }, 1000);
-ensureAdminSportCloseAt();
-
 /* ============================================================
    LOBBY WIRING
    ============================================================ */
@@ -16993,7 +16308,6 @@ document.getElementById('lobbyHeroBtn')?.addEventListener('click', (e) => {
 document.getElementById('lobbyGameChicken')?.addEventListener('click', () => showView('chicken'));
 document.getElementById('lobbyGameRocket')?.addEventListener('click', () => showView('rocket'));
 document.getElementById('lobbyGameUpgrade')?.addEventListener('click', () => showView('upgrade'));
-document.getElementById('lobbyGameSport')?.addEventListener('click', () => { showAppToast('⏳ Режим «Ставки на спорт» временно недоступен'); });
 document.getElementById('lobbyGamePlinko')?.addEventListener('click', () => showView('plinko'));
 document.getElementById('lobbyGameSlots')?.addEventListener('click', () => showView('slots'));
 document.getElementById('lobbyGameRoulette')?.addEventListener('click', () => showView('roulette'));
@@ -17030,9 +16344,9 @@ if (window.visualViewport) {
 
 document.getElementById('navCashierBtn').onclick = () => { if (!checkNavLock('cashier')) return; setActiveNav('navCashierBtn'); openCashierTab('deposit'); };
 document.getElementById('navGameBtn').onclick = () => { if (!checkNavLock('home')) return; setActiveNav('navGameBtn'); closeModals(); goLobby(); };
-document.getElementById('navWheelBtn').onclick = () => { openBonusWheel(); };
+document.getElementById('navWheelBtn').onclick = () => { if (!checkNavLock('bonuses')) return; openBonusWheel(); };
 document.getElementById('navBonusBtn').onclick = () => { if (!checkNavLock('bonuses')) return; closeModals(); openBonusesHub(); };
-document.getElementById('menuBtn').onclick = () => { if (!checkNavLock('profile')) return; closeModals(); setActiveNav('menuBtn'); document.getElementById('menuModal').classList.add('open'); renderStatsWithdrawList(); updateProfileStats(); updateCashbackTimer(); rpRenderProfile(); };
+document.getElementById('menuBtn').onclick = () => { if (!checkNavLock('profile')) return; closeModals(); setActiveNav('menuBtn'); document.getElementById('menuModal').classList.add('open'); updateProfileStats(); updateCashbackTimer(); rpRenderProfile(); };
 
 document.getElementById('claimDailyQuestBtn').onclick = async () => {
     if (dailyQuestClaimed) return;
@@ -17169,7 +16483,24 @@ document.getElementById('customDepositInput')?.addEventListener('input', updateF
             btn.innerHTML = withGoldStars(amount > 0 ? `Вывести ${amount} ⭐ →` : `Вывести ⭐ →`);
         }
     }
-document.getElementById('admSearchInput').addEventListener('input', renderAdminUsersList);
+let admSearchTimer = null, admSearchSeq = 0;
+document.getElementById('admSearchInput').addEventListener('input', () => {
+    clearTimeout(admSearchTimer);
+    admSearchTimer = setTimeout(async () => {
+        const input = document.getElementById('admSearchInput');
+        if (!input) return;
+        const q = (input.value || '').trim();
+        const seq = ++admSearchSeq;
+        try {
+            const res = await api('/api/admin/users', { search: q, limit: 100 }, 20000);
+            if (seq !== admSearchSeq) return;
+            if (res && res.ok && Array.isArray(res.users)) {
+                adminUsersCache = res.users;
+                renderAdminUsersList();
+            }
+        } catch (e) {}
+    }, 350);
+});
 document.getElementById('admBackToListBtn').onclick = () => {
     closeModals();
     renderAdminUsersList();
@@ -18031,10 +17362,17 @@ async function mnRequest(job) {
     finally { s.busy = false; mnSave(); mnSyncBtn(); }
 }
 const mnStart = () => mnRequest(async s => {
+    if (!sgRequireAuth() || !sgCheckBet(s.bet)) return;
     const res = await api('/api/mines/start', { bet: s.bet, mines: s.count }, 12000);
     if (!res?.ok) return mnFail(res);
     Object.assign(s, { gameId: res.gameId, opened: [], bombs: [], hit: -1, mult: 1, win: 0, active: true });
     updateBalanceUI(res.balance, true);
+    if (res.totalWagered !== undefined || res.dailyWagered !== undefined) {
+        if (res.totalWagered !== undefined) { userWagered = Number(res.totalWagered) || 0; }
+        if (res.dailyWagered !== undefined) { dailyWagered = Number(res.dailyWagered) || 0; }
+        updateDailyQuestUI();
+        updateWithdrawWagerBox();
+    }
     tone(520, 0.1); tone(780, 0.1, 'triangle', 0.05, 0.07); haptic('medium');
     renderMinesGrid(true);
 });
@@ -18113,6 +17451,7 @@ async function cfSpin(landed) {
 async function cfPlay() {
     const s = SG.coinflip;
     if (s.busy) return;
+    if (!sgRequireAuth() || !sgCheckBet(s.bet)) return;
     s.busy = cfFlipping = true;
     cfSyncBtn();
     const coin = mnEl('cfCoin'), status = mnEl('coinflipStatus');
@@ -18131,6 +17470,12 @@ async function cfPlay() {
         coin.classList.add(win > 0 ? 'is-win' : 'is-lose');
         status.textContent = win > 0 ? `${name} • +${win} ⭐` : `${name} • не повезло`;
         updateBalanceUI(res.balance, true);
+        if (res.totalWagered !== undefined || res.dailyWagered !== undefined) {
+            if (res.totalWagered !== undefined) { userWagered = Number(res.totalWagered) || 0; }
+            if (res.dailyWagered !== undefined) { dailyWagered = Number(res.dailyWagered) || 0; }
+            updateDailyQuestUI();
+            updateWithdrawWagerBox();
+        }
         sgPushHistory('coinflip', { label: `${res.landed === 'tails' ? '⭐' : '🦅'} ${win > 0 ? 'x2' : 'x0'}`, cls: win > 0 ? 'tier-mid' : 'sg-loss' });
         try { handleLiveWinsPayload(res); } catch (e) {}
         if (win > 0) { sfxWin(); hapticNotify('success'); }
@@ -19534,7 +18879,7 @@ window.closeBonusModals = closeBonusModals; window.openBonusesHub = openBonusesH
 window.setAutoRounds = setAutoRounds; window.changeAutoStep = changeAutoStep; window.chickenAuth = authUser;
 window.copyReferralLink = copyReferralLink; window.shareReferral = shareReferral;
 window.switchCashierTab = switchCashierTab; window.openCashierTab = openCashierTab;
-window.openSettingsPanel = openSettingsPanel; window.closeSettingsPanel = closeSettingsPanel; window.openCashbackInfo = openCashbackInfo; window.switchStatsTab = switchStatsTab; window.claimCashback = claimCashback;
+window.openSettingsPanel = openSettingsPanel; window.closeSettingsPanel = closeSettingsPanel; window.openCashbackInfo = openCashbackInfo; window.claimCashback = claimCashback;
 window.copyReferralCode = copyReferralCode;
 window.openCashbackBanner = openCashbackBanner;
 window.openQuestBanner = openQuestBanner;
@@ -19651,12 +18996,28 @@ function rpTrack(path, payload, data) {
         rpPush({ t: Date.now(), k: 's', g: 'upgrade', b: stake });
         const win = Number(data.newItem && data.newItem.value) || 0;
         if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'upgrade', b: stake, w: win });
+    } else if (path === '/api/mines/start' && data.ok) {
+        const bet = Number(payload && payload.bet) || 0;
+        rpPush({ t: Date.now(), k: 's', g: 'mines', b: bet });
+    } else if (path === '/api/mines/open' && data.ok) {
+        if (data.autoCashout && Number(data.win) > 0) {
+            rpPush({ t: Date.now(), k: 'w', g: 'mines', b: Number(SG?.mines?.bet) || 0, w: Number(data.win) || 0 });
+        }
+    } else if (path === '/api/mines/cashout' && data.ok) {
+        if (Number(data.win) > 0) {
+            rpPush({ t: Date.now(), k: 'w', g: 'mines', b: Number(SG?.mines?.bet) || 0, w: Number(data.win) || 0 });
+        }
+    } else if (path === '/api/coinflip/play' && data.ok) {
+        const bet = Number(payload && payload.bet) || 0;
+        rpPush({ t: Date.now(), k: 's', g: 'coinflip', b: bet });
+        const win = Number(data.win) || 0;
+        if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'coinflip', b: bet, w: win });
     } else {
         return;
     }
     rpRenderStats();
 }
-const RP_GAME_NAMES = { chicken: 'Дорога', rocket: 'Ракетка', sport: 'Спорт', plinko: 'Plinko', slots: 'Слоты 3×3', roulette: 'Рулетка', upgrade: 'Апгрейд', cases: 'Кейсы' };
+const RP_GAME_NAMES = { chicken: 'Дорога', rocket: 'Ракетка', plinko: 'Plinko', slots: 'Слоты 3×3', roulette: 'Рулетка', upgrade: 'Апгрейд', cases: 'Кейсы', mines: 'Сапёр', coinflip: 'Орёл / Решка' };
 function rpStar(px) { return `<img src="goldstar.webp" alt="⭐" style="width:${px}px;height:${px}px;object-fit:contain;">`; }
 function rpRenderStats() {
     const cut = Date.now() - RP_DAYS * 86400000;
