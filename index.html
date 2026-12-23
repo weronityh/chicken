@@ -2146,9 +2146,9 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         /* ---------- Bottom navigation ---------- */
         .cr-bottom-nav {
             position: fixed; z-index: 110; flex-shrink: 0;
-            left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
+            left: 12px; right: 12px; bottom: calc(4px + env(safe-area-inset-bottom) * 0.65);
             width: auto; max-width: min(456px, calc(100vw - 20px)); margin: 0 auto;
-            height: 68px; padding: 6px;
+            height: 62px; padding: 5px;
             display: grid; grid-template-columns: repeat(5, 1fr);
             border-radius: 26px;
             background: rgba(12, 19, 16, 0.92);
