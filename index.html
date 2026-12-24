@@ -9466,6 +9466,11 @@ html, body { overflow-x: hidden; max-width: 100%; }
                         <span>Доступно к выводу</span>
                         <span class="v"><span id="withdrawBalanceVal">0</span><img src="goldstar.webp" alt="⭐"></span>
                     </div>
+                    <div class="rc-banner" id="withdrawBonusInfoBanner" style="display:none; font-size: 12.5px; color: #8b95a7; margin-bottom: 8px;">
+                        <span>На бонусном счете: </span>
+                        <b id="cashierBonusPart" style="color: #3ee27a;">0 ⭐</b>
+                        <div style="font-size: 11px; color: #6b7C74; margin-top: 2px;">Вы можете выводить только средства с основного счета. Бонусы требуют отыгрыша по вейджеру.</div>
+                    </div>
 
                     <div id="withdrawWagerBox" class="rc-banner" style="display:none;">
                         <div style="display:flex; justify-content:space-between; gap:10px;">
@@ -9839,6 +9844,9 @@ html, body { overflow-x: hidden; max-width: 100%; }
                     </div>
                     <div class="rp-bal-label">Баланс</div>
                     <div class="rp-bal-big"><img src="goldstar.webp" alt="⭐"><span id="rpBalanceBig">0</span></div>
+                    <div style="font-size: 12px; color: #8b95a7; text-align: center; margin-top: -6px; margin-bottom: 12px;">
+                        Бонусный счет: <b id="rpBonusBalanceVal" style="color: #3ee27a;">0</b> <img class="inline-star" src="goldstar.webp" alt="⭐">
+                    </div>
                     <div class="rp-btn-row">
                         <button class="rp-btn primary" type="button" onclick="openCashierTab('deposit')">Пополнить</button>
                         <button class="rp-btn" type="button" onclick="openCashierTab('withdraw')">Вывести</button>
@@ -12211,6 +12219,9 @@ async function authUserRequest() {
         const data = await api('/api/auth', startParam ? { refBy: startParam } : {});
         if (data.ok) {
             applyServerBalance(data.balance);
+            window.currentBonusBalance = Number(data.bonusBalance || 0);
+            const bonusEl = document.getElementById('rpBonusBalanceVal');
+            if (bonusEl) bonusEl.textContent = formatStars(window.currentBonusBalance);
             allTimeWon = data.totalWon || 0; allTimeLost = data.totalLost || 0;
             refCount = Number(data.refCount) || 0;
             if (Array.isArray(data.withdraws)) { myWithdraws = data.withdraws; renderWithdrawHistory(); }
@@ -13609,6 +13620,17 @@ function switchCashierTab(tab) {
         document.querySelectorAll('#withdrawChips .cashier-chip').forEach(c => c.classList.remove('active'));
         updateWithdrawSubmitBtn();
         updateWithdrawWagerBox();
+        const bonusBal = Number(window.currentBonusBalance || 0);
+        const banner = document.getElementById('withdrawBonusInfoBanner');
+        const partEl = document.getElementById('cashierBonusPart');
+        if (banner && partEl) {
+            if (bonusBal > 0) {
+                partEl.innerHTML = `${formatStars(bonusBal)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
+                banner.style.display = 'block';
+            } else {
+                banner.style.display = 'none';
+            }
+        }
     } else if (tab === 'history') {
         renderWithdrawHistory();
     }
