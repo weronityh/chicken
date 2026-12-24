@@ -13619,8 +13619,9 @@ function switchCashierTab(tab) {
    ============================================================ */
 
 // Settings Panel
+// Settings Panel
 function openSettingsPanel() {
-    closeModals();
+    diffBox?.classList.remove('open');
     const panel = document.getElementById('settingsPanel');
     const overlay = document.getElementById('settingsPanelOverlay');
     if (panel) { panel.classList.add('open'); }
@@ -16385,7 +16386,7 @@ function updatePlinkoBetUI() {
 }
 
 function getPlinkoMaxBet() {
-    return plinkoRisk === 'high' ? 25 : 150;
+    return plinkoRisk === 'high' ? 10 : 150;
 }
 
 function syncPlinkoUI() {
@@ -16442,7 +16443,7 @@ plinkoRowsPlus?.addEventListener('click', () => { if (plinkoInFlight === 0 && pl
 
 plinkoRiskLow?.addEventListener('click', () => { if (plinkoInFlight === 0 && plinkoRisk !== 'low') { plinkoRisk = 'low'; plinkoAutoRunning = false; clearPlinkoAutoTimer(); syncPlinkoUI(); } });
 plinkoRiskMedium?.addEventListener('click', () => { if (plinkoInFlight === 0 && plinkoRisk !== 'medium') { plinkoRisk = 'medium'; plinkoAutoRunning = false; clearPlinkoAutoTimer(); syncPlinkoUI(); } });
-plinkoRiskHigh?.addEventListener('click', () => { if (plinkoInFlight === 0 && plinkoRisk !== 'high') { plinkoRisk = 'high'; if (plinkoBet > 25) { plinkoBet = 25; updatePlinkoBetUI(); } plinkoAutoRunning = false; clearPlinkoAutoTimer(); syncPlinkoUI(); } });
+plinkoRiskHigh?.addEventListener('click', () => { if (plinkoInFlight === 0 && plinkoRisk !== 'high') { plinkoRisk = 'high'; if (plinkoBet > 10) { plinkoBet = 10; updatePlinkoBetUI(); } plinkoAutoRunning = false; clearPlinkoAutoTimer(); syncPlinkoUI(); } });
 
 plinkoDropBtn?.addEventListener('click', () => {
     if (plinkoMode === 'auto') {
@@ -19188,6 +19189,7 @@ function upgSpin(res) {
   return new Promise(resolve => {
     const ray = upgPointerWrap;
     const box = document.getElementById('upgWheelBox');
+      try { ray.getAnimations?.().forEach(a => a.cancel()); } catch (e) {}
     const cur = ((upgPointerDeg % 360) + 360) % 360;
     const serverRollDeg = (((Number(res.rollDeg) || 0) % 360) + 360) % 360;
     const won = res.ok && res.newItem;
@@ -19225,7 +19227,7 @@ function upgSpin(res) {
           { transform: `rotate(${endDeg - 3}deg)` },
           { transform: `rotate(${endDeg + 2}deg)` },
           { transform: `rotate(${endDeg}deg)` }
-        ], { duration: 520, easing: 'cubic-bezier(.2, 0, 0, 1)', fill: 'forwards' });
+        ], { duration: 520, easing: 'cubic-bezier(.2, 0, 0, 1)' });
       } catch (e) {}
       resolve();
     };
