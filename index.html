@@ -3743,6 +3743,45 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             box-shadow: 0 4px 16px rgba(0, 230, 138, 0.25), inset 0 1.5px 0 rgba(255, 255, 255, 0.3);
         }
         .rp-promo-row button:disabled { opacity: 0.6; }
+        /* inventory (tap-to-sell) */
+        .rp-inv { padding: 14px 16px 16px; }
+        .rp-inv-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+        .rp-inv-title { font-size: 19px; font-weight: 900; color: #fff; display: flex; align-items: baseline; gap: 6px; }
+        .rp-inv-count { font-size: 12.5px; font-weight: 700; color: #8B94A5; }
+        .rp-inv-total { font-size: 13px; font-weight: 800; color: #F59E0B; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+        .rp-inv-total img { width: 13px; height: 13px; object-fit: contain; }
+        .rp-inv-hint { margin-top: 3px; font-size: 12px; font-weight: 600; color: #7D8798; }
+        .rp-inv-grid { margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+        .rp-inv-card {
+            position: relative; overflow: hidden; min-width: 0;
+            border-radius: 16px; border: 1px solid rgba(var(--rarity-rgb, 139, 148, 165), 0.3);
+            background:
+                radial-gradient(ellipse 84% 46% at 50% 0%, rgba(var(--rarity-rgb, 139, 148, 165), 0.24) 0%, transparent 72%),
+                #0E1713;
+            display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 5px 7px;
+            cursor: pointer; -webkit-tap-highlight-color: transparent;
+            transition: transform 0.1s ease, filter 0.12s ease, opacity 0.15s ease;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 18px rgba(0, 0, 0, 0.28);
+        }
+        .rp-inv-card:active { transform: scale(0.94); filter: brightness(1.15); }
+        .rp-inv-card.selling { opacity: 0.55; pointer-events: none; }
+        .rp-inv-img {
+            width: 54px; height: 54px; flex: none; pointer-events: none;
+            background-size: contain; background-position: center; background-repeat: no-repeat;
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 8px rgba(var(--rarity-rgb, 139, 148, 165), 0.4));
+        }
+        .rp-inv-value { font-size: 11.5px; font-weight: 900; color: #F59E0B; line-height: 1.1; display: inline-flex; align-items: center; gap: 3px; }
+        .rp-inv-value img { width: 10px; height: 10px; object-fit: contain; }
+        .rp-inv-sell { font-size: 10px; font-weight: 800; color: #10F296; line-height: 1.1; display: inline-flex; align-items: center; gap: 2px; }
+        .rp-inv-sell img { width: 9px; height: 9px; object-fit: contain; }
+        .rp-inv-empty { grid-column: 1 / -1; text-align: center; padding: 14px 10px 4px; color: #8B94A5; font-size: 12.5px; font-weight: 700; }
+        .rp-inv-empty-ico { font-size: 30px; margin-bottom: 4px; }
+        .rp-inv-empty-btn {
+            margin-top: 12px; height: 38px; padding: 0 18px; border-radius: 99px;
+            background: var(--rp-green-grad); color: #031A10; font-size: 13px; font-weight: 800;
+            box-shadow: 0 4px 16px rgba(0, 230, 138, 0.25), inset 0 1.5px 0 rgba(255, 255, 255, 0.3);
+        }
+        .rp-inv-empty-btn:active { transform: scale(0.96); }
         /* friends */
         .rp-friends { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
         .rp-friends .ico { font-size: 38px; line-height: 1; flex-shrink: 0; }
@@ -5110,6 +5149,41 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 
 /* ---------- Кнопка открытия и переключатели ---------- */
 .cases-open-wrap { display: flex; flex-direction: column; gap: 10px; }
+.cases-count-row { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap; }
+.cases-count-label { font-size: 11.5px; font-weight: 800; color: #8FA79A; margin-right: 2px; white-space: nowrap; }
+.cases-count-btn {
+    width: 38px; height: 34px; border-radius: 12px; cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.12); background: #0E1713; color: #B9CBC2;
+    font: inherit; font-size: 13px; font-weight: 900;
+    transition: transform 0.1s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.cases-count-btn:active { transform: scale(0.94); }
+.cases-count-btn.active {
+    background: linear-gradient(180deg, #10F296 0%, #00C97A 100%); color: #031A10; border-color: transparent;
+    box-shadow: 0 4px 14px rgba(0, 230, 138, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.cases-multi-card { max-width: 380px; padding: 22px 14px 16px; }
+.cases-multi-kicker {
+    position: relative; z-index: 2; font-size: 11px; font-weight: 900; letter-spacing: 1.1px; text-transform: uppercase;
+    color: #10F296; margin-bottom: 12px;
+}
+.cases-multi-grid { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.cases-multi-item {
+    position: relative; overflow: hidden; min-width: 0; border-radius: 14px; padding: 8px 4px 7px;
+    border: 1px solid rgba(var(--rarity-rgb, 139, 148, 165), 0.34);
+    background: linear-gradient(180deg, rgba(var(--rarity-rgb, 139, 148, 165), 0.22) 0%, #0E1713 82%);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+}
+.cases-multi-item.is-stars { --rarity-rgb: 245, 158, 11; }
+.cases-multi-img {
+    width: 46px; height: 46px; flex: none; background-size: contain; background-position: center; background-repeat: no-repeat;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+}
+.cases-multi-item.is-stars .cases-multi-img { display: flex; align-items: center; justify-content: center; font-size: 30px; }
+.cases-multi-name { font-size: 10px; font-weight: 800; color: #DDEBE4; text-align: center; line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.cases-multi-val { font-size: 11px; font-weight: 900; color: #F59E0B; line-height: 1.1; }
+.cases-multi-total { position: relative; z-index: 2; font-size: 14px; font-weight: 900; color: #F59E0B; margin-bottom: 12px; }
+.cases-multi-actions { grid-template-columns: 1.15fr 1fr; }
 .cases-open-btn {
     width: 100%; height: 54px; border-radius: 18px; border: none;
     background: linear-gradient(180deg, #10F296 0%, #00C97A 100%); color: #031A10;
@@ -9016,7 +9090,15 @@ html, body { overflow-x: hidden; max-width: 100%; }
 
                     <!-- Управление -->
                     <div class="cases-open-wrap">
-                        <button class="cases-open-btn" id="casesOpenBtn" type="button">Открыть за <span id="casesOpenPrice">50</span> <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                        <div class="cases-count-row" id="casesCountRow" role="group" aria-label="Количество кейсов за раз">
+                            <span class="cases-count-label">За раз:</span>
+                            <button type="button" class="cases-count-btn active" data-count="1" aria-pressed="true">1</button>
+                            <button type="button" class="cases-count-btn" data-count="2" aria-pressed="false">2</button>
+                            <button type="button" class="cases-count-btn" data-count="3" aria-pressed="false">3</button>
+                            <button type="button" class="cases-count-btn" data-count="4" aria-pressed="false">4</button>
+                            <button type="button" class="cases-count-btn" data-count="5" aria-pressed="false">5</button>
+                        </div>
+                        <button class="cases-open-btn" id="casesOpenBtn" type="button"><span id="casesOpenLabel">Открыть за</span> <span id="casesOpenPrice">50</span> <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
                         <div class="cases-controls-row">
                             <button class="cases-ctrl-btn active sg-sound-btn" id="casesSoundBtn" type="button" aria-pressed="true"><span class="cases-ctrl-ico">🔊</span>Звук</button>
                             <button class="cases-ctrl-btn" id="casesFairBtn" type="button"><span class="cases-ctrl-ico">🛡️</span>Честная игра</button>
@@ -9053,9 +9135,20 @@ html, body { overflow-x: hidden; max-width: 100%; }
                     </div>
                 </div>
             </div>
+            <!-- Окно выигрыша (пачка 2–5) -->
+            <div class="cases-win-popup" id="casesMultiPopup" aria-hidden="true">
+                <div class="cases-win-card cases-multi-card" id="casesMultiCard">
+                    <button type="button" class="cases-win-close" id="casesMultiClose" aria-label="Закрыть">×</button>
+                    <div class="cases-multi-kicker" id="casesMultiKicker">🎉 Ваши подарки</div>
+                    <div class="cases-multi-grid" id="casesMultiGrid"></div>
+                    <div class="cases-multi-total" id="casesMultiTotal">Итого: 0 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+                    <div class="cases-win-actions cases-multi-actions">
+                        <button class="cases-win-btn sell" id="casesMultiSellAll" type="button">Продать всё за <span id="casesMultiSellSum">0</span> <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                        <button class="cases-win-btn keep" id="casesMultiKeep" type="button">В инвентарь</button>
+                    </div>
+                </div>
+            </div>
         </section>
-
-        <!-- ==================== АПГРЕЙД ПОДАРКОВ (отдельный экран) ==================== -->
         <section id="upgradeView" class="game-view sg-view" style="display:none;" aria-label="Апгрейд подарков">
             <div class="upg-scroll">
                 <div class="upg-toolbar">
@@ -9696,6 +9789,16 @@ html, body { overflow-x: hidden; max-width: 100%; }
                     <span class="grow">Админ-панель</span>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
                 </button>
+
+                <!-- Inventory (tap-to-sell) -->
+                <section class="rp-card rp-inv" id="profileInventoryCard">
+                    <div class="rp-inv-head">
+                        <div class="rp-inv-title">🎁 Инвентарь <span class="rp-inv-count" id="rpInvCount">(0)</span></div>
+                        <div class="rp-inv-total" id="rpInvTotal">0 <img src="goldstar.webp" alt="⭐"></div>
+                    </div>
+                    <div class="rp-inv-hint">Нажмите на подарок — он сразу продастся</div>
+                    <div class="rp-inv-grid" id="rpInvGrid"></div>
+                </section>
 
                 <!-- Promo -->
                 <section class="rp-card rp-promo">
@@ -17636,6 +17739,18 @@ const casesWinKicker = document.getElementById('casesWinKicker');
 const casesLiveTape = document.getElementById('casesLiveTape');
 const casesSoundBtn = document.getElementById('casesSoundBtn');
 const casesFairBtn = document.getElementById('casesFairBtn');
+const casesOpenLabel = document.getElementById('casesOpenLabel');
+const casesCountRow = document.getElementById('casesCountRow');
+const casesMultiPopup = document.getElementById('casesMultiPopup');
+const casesMultiCard = document.getElementById('casesMultiCard');
+const casesMultiGrid = document.getElementById('casesMultiGrid');
+const casesMultiTotal = document.getElementById('casesMultiTotal');
+const casesMultiSellAll = document.getElementById('casesMultiSellAll');
+const casesMultiSellSum = document.getElementById('casesMultiSellSum');
+const casesMultiClose = document.getElementById('casesMultiClose');
+const casesMultiKeep = document.getElementById('casesMultiKeep');
+let casesOpenCount = 1;
+let casesPendingItems = [];
 
 /* Ширина карточки и шаг ленты теперь адаптивные (clamp в CSS) — в анимации они измеряются из DOM */
 const CARD_W = 92, CARD_GAP = 14, CARD_STEP = 106; // запасные значения
@@ -17801,7 +17916,7 @@ function casesTick(progress = 0) {
   tone(680 + Math.max(0, Math.min(1, progress)) * 220, 0.022, 'triangle', 0.026);
 }
 
-function casesAnimateTo(winnerGiftId) {
+function casesAnimateTo(winnerGiftId, customDuration) {
   return new Promise(resolve => {
     const wrap = casesWheelWrap;
     const strip = casesWheel;
@@ -17832,7 +17947,7 @@ function casesAnimateTo(winnerGiftId) {
     const jitter = (Math.random() * 2 - 1) * cardW * (isBait ? 0.28 : 0.18);
     const targetTx = V / 2 - (winnerCard.offsetLeft + winnerCard.offsetWidth / 2) + jitter;
 
-    const dur = 5000 + Math.random() * 1500; // 5–6.5 сек, каждый раз разное
+    const dur = Number(customDuration) > 0 ? Number(customDuration) : (5000 + Math.random() * 1500); // 5–6.5 сек, каждый раз разное
     const t0 = performance.now();
     let raf = 0;
     let lastIdx = half;
@@ -17906,7 +18021,25 @@ function casesCaseCardHtml(c) {
 function casesRenderCaseCards() {
   if (casesCaseGrid) casesCaseGrid.innerHTML = CASES_LIST.map(casesCaseCardHtml).join('');
   if (casesMoreGrid) casesMoreGrid.innerHTML = CASES_LIST.filter(c => c.id !== casesSelectedId).map(casesCaseCardHtml).join('');
-  if (casesOpenPrice) casesOpenPrice.textContent = CASE_BY_ID[casesSelectedId]?.price ?? 0;
+  casesSyncOpenPrice();
+}
+
+function casesMultiSellPrice(val) {
+  const v = Number(val) || 0;
+  return v >= 250 ? Math.floor(v * 0.9) : v;
+}
+
+function casesSyncOpenPrice() {
+  const c = CASE_BY_ID[casesSelectedId];
+  const price = c ? Number(c.price || 0) : 0;
+  const cnt = Math.max(1, Math.min(5, Number(casesOpenCount) || 1));
+  if (casesOpenPrice) casesOpenPrice.textContent = price * cnt;
+  if (casesOpenLabel) casesOpenLabel.textContent = cnt > 1 ? `Открыть ${cnt} за` : 'Открыть за';
+  document.querySelectorAll('#casesCountRow .cases-count-btn').forEach(b => {
+    const on = Number(b.dataset.count) === cnt;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
 }
 
 function casesRenderContent() {
@@ -17928,7 +18061,7 @@ function casesRenderContent() {
       <div class="cases-content-value">${formatStars(g.value)} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
     </div>`;
   }).join('');
-  if (casesOpenPrice) casesOpenPrice.textContent = c.price;
+  casesSyncOpenPrice();
 }
 
 /* ================== ВКЛАДКИ / ЭКРАНЫ ================== */
@@ -17984,6 +18117,7 @@ function casesCloseDetail() {
 
 /* ================== ИНВЕНТАРЬ ================== */
 function casesRenderInventory() {
+  if (typeof rpRenderInventory === 'function') rpRenderInventory();
   if (!casesInvGrid) return;
   const sumEl = document.getElementById('casesInvSummary');
   if (casesInvHint) casesInvHint.textContent = casesInventory.length ? `${casesInventory.length} шт.` : '';
@@ -18083,7 +18217,22 @@ function casesWireOnce() {
     casesSyncControls();
   });
   casesFairBtn?.addEventListener('click', () => {
-    showAppToast('🛡️ Честная игра: подарок определяется на сервере случайно, по весам кейса');
+    showAppToast('🛡️ Честная игра: каждый подарок определяется на сервере случайно, по весам кейса');
+  });
+  casesCountRow?.addEventListener('click', e => {
+    const btn = e.target.closest('.cases-count-btn');
+    if (!btn || casesSpinning) return;
+    const n = Math.max(1, Math.min(5, Number(btn.dataset.count) || 1));
+    if (n === casesOpenCount) return;
+    casesOpenCount = n;
+    haptic('light');
+    casesSyncOpenPrice();
+  });
+  casesMultiClose?.addEventListener('click', casesCloseMultiPopup);
+  casesMultiKeep?.addEventListener('click', casesCloseMultiPopup);
+  casesMultiSellAll?.addEventListener('click', casesMultiSellAllItems);
+  casesMultiPopup?.addEventListener('click', e => {
+    if (e.target === casesMultiPopup) casesCloseMultiPopup();
   });
   casesWinClose?.addEventListener('click', casesCloseWinPopup);
   casesWinTake?.addEventListener('click', casesCloseWinPopup);
@@ -18186,19 +18335,109 @@ function casesOpenWinPopup(item) {
   requestAnimationFrame(() => casesWinFx());
 }
 
+function casesRenderMultiPopup(items) {
+  if (!casesMultiGrid) return;
+  const list = Array.isArray(items) ? items : [];
+  casesMultiGrid.innerHTML = list.map(it => {
+    const isStars = it.type === 'stars';
+    const g = GIFT_BY_ID[it.giftId] || { img: it.img || '', name: it.name || 'Подарок' };
+    const r = casesRarity(it.value ?? g.value);
+    const img = g.img || it.img || '';
+    if (isStars) {
+      return `<div class="cases-multi-item is-stars" style="--rarity:${r.c};--rarity-rgb:${r.rgb}">
+        <div class="cases-multi-img">⭐</div>
+        <div class="cases-multi-name">Звёзды на баланс</div>
+        <div class="cases-multi-val">+${formatStars(Number(it.value || 0))} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+      </div>`;
+    }
+    return `<div class="cases-multi-item" style="--rarity:${r.c};--rarity-rgb:${r.rgb}">
+      <div class="cases-multi-img" style="background-image:url('${img}')"></div>
+      <div class="cases-multi-name">${escapeHtml(g.name || it.name || 'Подарок')}</div>
+      <div class="cases-multi-val">${formatStars(Number(it.value || 0))} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+    </div>`;
+  }).join('');
+  const total = list.reduce((s, it) => s + (Number(it && it.value) || 0), 0);
+  if (casesMultiTotal) casesMultiTotal.innerHTML = `Итого: ${formatStars(total)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
+  const sellable = list.filter(it => it && it.type !== 'stars');
+  const sellSum = sellable.reduce((s, it) => s + casesMultiSellPrice(it.value), 0);
+  if (casesMultiSellSum) casesMultiSellSum.textContent = formatStars(sellSum);
+  if (casesMultiSellAll) {
+    casesMultiSellAll.style.display = sellable.length ? 'flex' : 'none';
+    casesMultiSellAll.disabled = false;
+  }
+}
+
+function casesOpenMultiPopup(items) {
+  casesPendingItems = Array.isArray(items) ? items.slice() : [];
+  if (!casesMultiPopup) return;
+  casesRenderMultiPopup(casesPendingItems);
+  casesMultiPopup.setAttribute('aria-hidden', 'false');
+  casesMultiPopup.style.display = 'flex';
+  try { hapticNotify('success'); } catch (e) {}
+}
+
+function casesCloseMultiPopup() {
+  if (!casesMultiPopup) return;
+  const wasOpen = casesMultiPopup.getAttribute('aria-hidden') === 'false' || casesMultiPopup.style.display === 'flex';
+  casesMultiPopup.setAttribute('aria-hidden', 'true');
+  casesMultiPopup.style.display = 'none';
+  casesPendingItems = [];
+  casesSpinning = false;
+  if (casesOpenBtn) casesOpenBtn.disabled = false;
+  if (wasOpen) casesBuildWheel();
+}
+
+async function casesMultiSellAllItems() {
+  const btn = casesMultiSellAll;
+  if (!btn || btn.disabled) return;
+  const targets = (casesPendingItems || []).filter(it => it && it.type !== 'stars');
+  if (!targets.length) { casesCloseMultiPopup(); return; }
+  btn.disabled = true;
+  let soldSum = 0, soldCount = 0;
+  for (const it of targets) {
+    let res = null;
+    try { res = await api('/api/cases/sell', { itemId: it.id }); } catch (e) { res = null; }
+    if (res && res.ok) {
+      syncUpgraderCtx(res);
+      soldSum += Number(res.soldValue ?? casesMultiSellPrice(it.value));
+      soldCount++;
+      casesPendingItems = casesPendingItems.filter(x => !x || x.id !== it.id);
+      casesInventory = Array.isArray(res.casesInventory) ? res.casesInventory : casesInventory.filter(x => !x || x.id !== it.id);
+      casesSyncInvCount();
+      casesRenderInventory();
+      applyServerBalance(res.balance, true);
+      casesLastBal = Number(res.balance || 0);
+    } else {
+      showAppToast((res && res.error) || 'Не удалось продать подарок');
+      break;
+    }
+  }
+  if (soldCount) showAppToast(`Продано ${soldCount} шт. за +${formatStars(soldSum)} ⭐`);
+  const left = (casesPendingItems || []).filter(it => it && it.type !== 'stars');
+  if (!left.length) { casesCloseMultiPopup(); return; }
+  casesRenderMultiPopup(casesPendingItems);
+}
+
 async function casesOpen() {
   if (casesSpinning) return;
   const c = CASE_BY_ID[casesSelectedId];
   if (!c) return;
-  if (balance < c.price && !(casesLastCaseId === c.id && casesLastBal === Number(balance))) { openCashierTab('deposit'); return; }
+  const count = Math.max(1, Math.min(5, Number(casesOpenCount) || 1));
+  const totalCost = Number(c.price || 0) * count;
+  if (balance < totalCost && !(casesLastCaseId === c.id && casesLastBal === Number(balance))) { openCashierTab('deposit'); return; }
   haptic('light');
   casesWinPopup.style.display = 'none';
   casesWinPopup.setAttribute('aria-hidden', 'true');
+  if (casesMultiPopup) {
+    casesMultiPopup.style.display = 'none';
+    casesMultiPopup.setAttribute('aria-hidden', 'true');
+  }
   casesPendingItem = null;
+  casesPendingItems = [];
   casesSpinning = true;
   casesOpenBtn.disabled = true;
   try {
-    const res = await api('/api/cases/open', { caseId: c.id });
+    const res = await api('/api/cases/open', { caseId: c.id, count });
     syncUpgraderCtx(res);
     if (!res.ok) {
       casesLastCaseId = '';
@@ -18208,10 +18447,38 @@ async function casesOpen() {
       casesOpenBtn.disabled = false;
       return;
     }
-    updateBalanceUI(Math.max(0, balance - c.price), true);
+    updateBalanceUI(Math.max(0, balance - totalCost), true);
     casesLastCaseId = c.id;
     casesLastBal = Number(res.balance || 0);
-    const item = res.item;
+    const items = Array.isArray(res.items) && res.items.length ? res.items : (res.item ? [res.item] : []);
+    if (!items.length) {
+      showAppToast('Ошибка кейса');
+      casesSpinning = false;
+      casesOpenBtn.disabled = false;
+      return;
+    }
+    if (count > 1 && items.length > 1) {
+      casesPendingItems = items.slice();
+      let mainItem = items[0];
+      for (const it of items) {
+        if (Number(it.value || 0) > Number(mainItem.value || 0)) mainItem = it;
+      }
+      for (const it of items) casesAddDrop(it.giftId, it.value);
+      casesBuildWheel(mainItem.giftId);
+      const winnerCard = await casesAnimateTo(mainItem.giftId, 2400 + Math.random() * 600);
+      casesInventory = res.casesInventory || [];
+      casesSyncInvCount();
+      casesRenderInventory();
+      applyServerBalance(res.balance, true);
+      const cards = Array.from(casesWheel.children);
+      casesMarkWinner(cards.indexOf(winnerCard), winnerCard);
+      const batch = items.slice();
+      setTimeout(() => {
+        if (casesSpinning && casesPendingItems.length) casesOpenMultiPopup(batch);
+      }, 280);
+      return;
+    }
+    const item = items[0];
     casesPendingItem = item;
     casesAddDrop(item.giftId, item.value);
     casesBuildWheel(item.giftId); // лента с «почти докрутом» рядом с победителем
@@ -19074,6 +19341,120 @@ function rpRenderStats() {
     }
 }
 
+/* ---- Профиль: инвентарь с мгновенной продажей по нажатию ---- */
+const rpPendingSells = new Map();
+let rpSellQueue = Promise.resolve();
+
+function rpSellPrice(val) {
+    const v = Number(val) || 0;
+    return v >= 250 ? Math.floor(v * 0.9) : v;
+}
+function rpPendingSellSum() {
+    let sum = 0;
+    rpPendingSells.forEach(p => { sum += Number(p.price || 0); });
+    return sum;
+}
+function rpRenderInventory() {
+    const grid = document.getElementById('rpInvGrid');
+    if (!grid) return;
+    const inv = casesInventory || [];
+    const cnt = document.getElementById('rpInvCount');
+    if (cnt) cnt.textContent = `(${inv.length})`;
+    const totalEl = document.getElementById('rpInvTotal');
+    const total = inv.reduce((s, it) => s + (Number(it && it.value) || 0), 0);
+    if (totalEl) totalEl.innerHTML = `${formatStars(total)} <img src="goldstar.webp" alt="⭐">`;
+    if (!inv.length) {
+        grid.innerHTML = `<div class="rp-inv-empty">
+            <div class="rp-inv-empty-ico">🎁</div>
+            <div>Подарков пока нет</div>
+            <button type="button" class="rp-inv-empty-btn" id="rpInvOpenCasesBtn">Открыть кейсы</button>
+        </div>`;
+        return;
+    }
+    grid.innerHTML = inv.map(item => {
+        const g = GIFT_BY_ID[item.giftId] || { name: item.name || 'Подарок', value: item.value || 0, img: item.img || '' };
+        const r = casesRarity(item.value ?? g.value);
+        const img = g.img || item.img || '';
+        const id = escapeHtml(String(item.id || ''));
+        const val = Number(item.value || 0);
+        const price = rpSellPrice(val);
+        return `<div class="rp-inv-card" role="button" tabindex="0" data-id="${id}" title="Продать за ${formatStars(price)} ⭐" style="--rarity:${r.c};--rarity-rgb:${r.rgb}">
+            <div class="rp-inv-img" style="background-image:url('${img}')"></div>
+            <div class="rp-inv-value">${formatStars(val)} <img src="goldstar.webp" alt="⭐"></div>
+            <div class="rp-inv-sell">+${formatStars(price)} <img src="goldstar.webp" alt="⭐"></div>
+        </div>`;
+    }).join('');
+}
+function rpSellGiftNow(id) {
+    const itemId = String(id || '').trim();
+    if (!itemId || rpPendingSells.has(itemId)) return;
+    const idx = casesInventory.findIndex(it => it && String(it.id) === itemId);
+    if (idx === -1) return;
+    const item = casesInventory[idx];
+    const price = rpSellPrice(item.value);
+    rpPendingSells.set(itemId, { item, price });
+    // Мгновенно убираем подарок из инвентаря и начисляем звёзды (оптимистично)
+    casesInventory = casesInventory.filter(it => !(it && String(it.id) === itemId));
+    casesSyncInvCount();
+    casesRenderInventory();
+    updateBalanceUI(Number(balance || 0) + price, true);
+    hapticNotify('success');
+    // Запросы к серверу идут строго по очереди, чтобы не конфликтовать друг с другом
+    rpSellQueue = rpSellQueue.then(async () => {
+        const pending = rpPendingSells.get(itemId);
+        if (!pending) return;
+        try {
+            const res = await api('/api/cases/sell', { itemId });
+            syncUpgraderCtx(res);
+            if (res && res.ok) {
+                rpPendingSells.delete(itemId);
+                const serverInv = Array.isArray(res.casesInventory) ? res.casesInventory : [];
+                casesInventory = serverInv.filter(it => it && !rpPendingSells.has(String(it.id)));
+                casesSyncInvCount();
+                casesRenderInventory();
+                applyServerBalance(Number(res.balance || 0) + rpPendingSellSum(), false);
+                showAppToast(`+${formatStars(Number(res.soldValue ?? pending.price))} ⭐ — подарок продан`);
+            } else {
+                rpPendingSells.delete(itemId);
+                if (!casesInventory.some(it => it && String(it.id) === itemId)) {
+                    casesInventory = [pending.item, ...casesInventory];
+                }
+                casesSyncInvCount();
+                casesRenderInventory();
+                updateBalanceUI(Math.max(0, Number(balance || 0) - pending.price), false);
+                showAppToast(res?.error || 'Не удалось продать подарок');
+                hapticNotify('error');
+            }
+        } catch (e) {
+            rpPendingSells.delete(itemId);
+            if (!casesInventory.some(it => it && String(it.id) === itemId)) {
+                casesInventory = [pending.item, ...casesInventory];
+            }
+            casesSyncInvCount();
+            casesRenderInventory();
+            updateBalanceUI(Math.max(0, Number(balance || 0) - pending.price), false);
+            showAppToast('Ошибка сети');
+        }
+    }).catch(() => {});
+}
+(function () {
+    const grid = document.getElementById('rpInvGrid');
+    if (!grid) return;
+    grid.addEventListener('click', (e) => {
+        if (e.target.closest('#rpInvOpenCasesBtn')) { closeModals(); showView('cases'); return; }
+        const card = e.target.closest('.rp-inv-card[data-id]');
+        if (!card) return;
+        rpSellGiftNow(card.dataset.id);
+    });
+    grid.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const card = e.target.closest('.rp-inv-card[data-id]');
+        if (!card) return;
+        e.preventDefault();
+        rpSellGiftNow(card.dataset.id);
+    });
+})();
+
 /* ---- Профиль: имя, аватар, баланс ---- */
 function rpAvatarInto(el, user) {
     if (!el) return;
@@ -19093,6 +19474,7 @@ function rpRenderProfile() {
     const cp = document.getElementById('rpCopy');
     if (cp) cp.textContent = `© ${new Date().getFullYear()} SermatPlay`;
     rpRenderStats();
+    rpRenderInventory();
 }
 rpRenderProfile();
 
