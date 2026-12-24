@@ -3751,6 +3751,17 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .rp-inv-total { font-size: 13px; font-weight: 800; color: #F59E0B; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
         .rp-inv-total img { width: 13px; height: 13px; object-fit: contain; }
         .rp-inv-hint { margin-top: 3px; font-size: 12px; font-weight: 600; color: #7D8798; }
+        .rp-inv-sellall {
+            margin-top: 10px; width: 100%; height: 44px; border: none; border-radius: 14px; cursor: pointer;
+            font: inherit; font-size: 13.5px; font-weight: 900; color: #241500;
+            align-items: center; justify-content: center; gap: 5px;
+            background: linear-gradient(180deg, #FBBF24 0%, #F59E0B 58%, #D97706 100%);
+            box-shadow: 0 6px 18px rgba(245, 158, 11, 0.3), inset 0 1.5px 0 rgba(255, 255, 255, 0.4);
+            -webkit-tap-highlight-color: transparent; transition: transform 0.1s ease, opacity 0.15s ease;
+        }
+        .rp-inv-sellall:active { transform: scale(0.97); }
+        .rp-inv-sellall:disabled { opacity: 0.6; cursor: default; }
+        .rp-inv-sellall img { width: 14px; height: 14px; object-fit: contain; }
         .rp-inv-grid { margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
         .rp-inv-card {
             position: relative; overflow: hidden; min-width: 0;
@@ -5096,10 +5107,11 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     position: relative; height: clamp(150px, 44vw, 168px); overflow: hidden; border-radius: 0;
     background: radial-gradient(ellipse 55% 75% at 50% 50%, rgba(var(--case-rgb, 16, 242, 150), 0.16) 0%, transparent 72%);
     perspective: 700px;
+    contain: layout paint;
     -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 17%, #000 83%, transparent 100%);
     mask-image: linear-gradient(90deg, transparent 0%, #000 17%, #000 83%, transparent 100%);
 }
-.cases-wheel { height: 100%; display: flex; align-items: center; gap: var(--cgap); position: relative; will-change: transform; }
+.cases-wheel { height: 100%; display: flex; align-items: center; gap: var(--cgap); position: relative; will-change: transform; backface-visibility: hidden; transform: translate3d(0, 0, 0); }
 .cases-wheel-card {
     flex: 0 0 var(--cw); width: var(--cw); height: auto; box-sizing: border-box; overflow: visible;
     background: transparent; border: none; box-shadow: none; border-radius: 0;
@@ -5150,6 +5162,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 .cases-wheel-multi { display: none; flex-direction: column; gap: 2px; }
 .cases-wheel-multi.active { display: flex; }
 .cases-wheel-multi .cases-wheel-stage { padding: 4px 0; }
+.cases-wheel-multi .cases-wheel-card { transition: none; }
 .cases-wheel-multi .cases-wheel-wrap {
     --cw: clamp(58px, 17vw, 70px); --cgap: clamp(10px, 2.8vw, 14px);
     height: clamp(94px, 27vw, 108px);
@@ -5159,6 +5172,11 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 .cases-wheel-multi .cases-wheel-beam { top: 4px; bottom: 4px; }
 .cases-wheel-multi .cases-wheel-pointer.top { top: 0; }
 .cases-wheel-multi .cases-wheel-pointer.bottom { bottom: 0; }
+/* Во время вращения отключаем тяжёлые фильтры — после остановки красивый вид возвращается */
+.cases-wheel-section.cases-spinning .cases-wheel-card-img { filter: none; }
+.cases-wheel-section.cases-spinning .cases-wheel-card::before { transition: none; opacity: 0.55; }
+.cases-wheel-section.cases-spinning .cases-wheel-card { text-shadow: none; }
+.cases-wheel-section.cases-spinning .cases-wheel-card-value { text-shadow: none; }
 
 /* ---------- Кнопка открытия и переключатели ---------- */
 .cases-open-wrap { display: flex; flex-direction: column; gap: 10px; }
@@ -6783,6 +6801,17 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     background: rgba(16, 242, 150, 0.10); border: 1px solid rgba(16, 242, 150, 0.25);
 }
 .cases-inv-summary { display: flex; gap: 10px; padding: 0 14px 14px; }
+.cases-inv-sellall-btn {
+    width: calc(100% - 28px); margin: 0 14px 14px; height: 48px; border: none; border-radius: 16px; cursor: pointer;
+    font: inherit; font-size: 14.5px; font-weight: 900; color: #241500;
+    align-items: center; justify-content: center; gap: 5px;
+    background: linear-gradient(180deg, #FBBF24 0%, #F59E0B 58%, #D97706 100%);
+    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.32), inset 0 1.5px 0 rgba(255, 255, 255, 0.4);
+    -webkit-tap-highlight-color: transparent; transition: transform 0.1s ease, opacity 0.15s ease;
+}
+.cases-inv-sellall-btn:active { transform: scale(0.97); }
+.cases-inv-sellall-btn:disabled { opacity: 0.6; cursor: default; }
+.cases-inv-sellall-btn .inline-star { width: 15px; height: 15px; }
 .cases-inv-sum-item {
     flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 18px;
     background: linear-gradient(160deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 45%), #0E1713;
@@ -9084,6 +9113,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
                         <div class="cases-inv-hint" id="casesInvHint"></div>
                     </div>
                     <div class="cases-inv-summary" id="casesInvSummary" style="display:none;"></div>
+                    <button type="button" class="cases-inv-sellall-btn" id="casesInvSellAllBtn" style="display:none;">Продать всё за <span id="casesInvSellAllSum">0</span> <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
                     <div class="cases-inv-grid" id="casesInvGrid"></div>
                 </div>
 
@@ -9822,6 +9852,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
                         <div class="rp-inv-total" id="rpInvTotal">0 <img src="goldstar.webp" alt="⭐"></div>
                     </div>
                     <div class="rp-inv-hint">Нажмите на подарок — он сразу продастся</div>
+                    <button type="button" class="rp-inv-sellall" id="rpInvSellAllBtn" style="display:none;">Продать всё за <span id="rpInvSellAllSum">0</span> <img src="goldstar.webp" alt="⭐"></button>
                     <div class="rp-inv-grid" id="rpInvGrid"></div>
                 </section>
 
@@ -17793,6 +17824,26 @@ const casesMultiClose = document.getElementById('casesMultiClose');
 const casesMultiKeep = document.getElementById('casesMultiKeep');
 let casesOpenCount = 1;
 let casesPendingItems = [];
+let casesSellLockUntil = 0;
+let rpSellAllBusy = false;
+
+function casesSellCooldownActive() {
+  if (Date.now() < casesSellLockUntil) {
+    showAppToast('Подождите 1 секунду');
+    try { hapticNotify('warning'); } catch (e) {}
+    return true;
+  }
+  return false;
+}
+function casesSellCooldownTouch() {
+  casesSellLockUntil = Math.max(casesSellLockUntil, Date.now() + 1000);
+}
+function casesSellTotalValue(list) {
+  return (list || []).reduce((sum, it) => {
+    const v = Number(it && it.value) || 0;
+    return sum + (v >= 250 ? Math.floor(v * 0.9) : v);
+  }, 0);
+}
 
 /* Ширина карточки и шаг ленты теперь адаптивные (clamp в CSS) — в анимации они измеряются из DOM */
 const CARD_W = 92, CARD_GAP = 14, CARD_STEP = 106; // запасные значения
@@ -17826,8 +17877,10 @@ function casesRandInt(a, b) { return a + Math.floor(Math.random() * (b - a + 1))
 
 const CASE_SHOWCASE_IDS = new Set(['gift_bag', 'gift_westside', 'gift_cat', 'gift_peach', 'gift_cap']);
 
-function casesBuildWheelInto(wrapEl, stripEl, winnerGiftId) {
+function casesBuildWheelInto(wrapEl, stripEl, winnerGiftId, opts) {
   if (!wrapEl || !stripEl) return;
+  const o = opts || {};
+  const totalCards = Math.max(24, Math.min(WHEEL_TOTAL, Math.floor(Number(o.total) || WHEEL_TOTAL)));
   const slotList = (CASE_SLOTS[casesSelectedId] || CASE_GIFTS.map(g => g.id)).filter(id => GIFT_BY_ID[id]);
   const normalIds = slotList.filter(id => !CASE_SHOWCASE_IDS.has(id));
   const basePool = normalIds.length ? normalIds : slotList;
@@ -17843,25 +17896,29 @@ function casesBuildWheelInto(wrapEl, stripEl, winnerGiftId) {
     return id;
   };
   const ids = [];
-  for (let i = 0; i < WHEEL_TOTAL; i++) {
+  for (let i = 0; i < totalCards; i++) {
     ids.push(pickFrom(basePool, [ids[i - 1], ids[i - 2]]));
   }
   const putTop = (pos) => {
-    if (pos < 0 || pos >= WHEEL_TOTAL) return;
+    if (pos < 0 || pos >= totalCards) return;
     ids[pos] = pickFrom(topIds, [ids[pos - 1], ids[pos + 1]]);
   };
   putTop(WHEEL_START_IDX - 2);
   putTop(WHEEL_START_IDX + 2);
-  for (let p = WHEEL_START_IDX + 2 + casesRandInt(5, 7); p < WHEEL_TOTAL - 3; p += casesRandInt(5, 7)) putTop(p);
+  for (let p = WHEEL_START_IDX + 2 + casesRandInt(5, 7); p < totalCards - 3; p += casesRandInt(5, 7)) putTop(p);
 
   // 2–3 раза мелькают 9000+ подарки по пути ленты
   if (showcaseIds.length) {
     const startPeek = Math.random() < 0.5 ? WHEEL_START_IDX + 3 : WHEEL_START_IDX - 3;
-    if (startPeek >= 0 && startPeek < WHEEL_TOTAL) {
+    if (startPeek >= 0 && startPeek < totalCards) {
       ids[startPeek] = pickFrom(showcaseIds, [ids[startPeek - 1], ids[startPeek + 1]]);
     }
-    const midPos1 = casesRandInt(14, 24);
-    const midPos2 = casesRandInt(27, 37);
+    const midMin1 = Math.min(12, totalCards - 10);
+    const midMax1 = Math.min(24, totalCards - 6);
+    const midPos1 = casesRandInt(midMin1, Math.max(midMin1, midMax1));
+    const midMin2 = Math.min(22, totalCards - 8);
+    const midMax2 = Math.min(37, totalCards - 4);
+    const midPos2 = casesRandInt(midMin2, Math.max(midMin2, midMax2));
     ids[midPos1] = pickFrom(showcaseIds, [ids[midPos1 - 1], ids[midPos1 + 1]]);
     if (Math.random() < 0.65) {
       ids[midPos2] = pickFrom(showcaseIds, [ids[midPos2 - 1], ids[midPos2 + 1]]);
@@ -17872,7 +17929,8 @@ function casesBuildWheelInto(wrapEl, stripEl, winnerGiftId) {
   let winIdx = -1, bait = false;
   const wg = winnerGiftId ? GIFT_BY_ID[winnerGiftId] : null;
   if (wg) {
-    winIdx = casesRandInt(42, 48);
+    winIdx = casesRandInt(totalCards - 16, totalCards - 10);
+    if (winIdx < WHEEL_START_IDX + 2) winIdx = Math.min(totalCards - 4, WHEEL_START_IDX + 2);
     const minTop = GIFT_BY_ID[topIds[topIds.length - 1]].value;
     const nb = [winIdx - 1, winIdx + 1];
     const baitShowcase = showcaseIds.length > 0 && Math.random() < 0.15;
@@ -17891,7 +17949,7 @@ function casesBuildWheelInto(wrapEl, stripEl, winnerGiftId) {
   stripEl.innerHTML = ids.map((id, i) => casesWheelCardHtml(GIFT_BY_ID[id], i)).join('');
   stripEl.dataset.bait = bait ? '1' : '0';
   if (winIdx >= 0 && stripEl.children[winIdx]) stripEl.children[winIdx].dataset.target = '1';
-  casesCenterWheelEl(wrapEl, stripEl);
+  if (!o.skipCenter) casesCenterWheelEl(wrapEl, stripEl);
 }
 
 function casesBuildWheel(winnerGiftId) {
@@ -17991,12 +18049,30 @@ function casesTick(progress = 0) {
   tone(680 + Math.max(0, Math.min(1, progress)) * 220, 0.022, 'triangle', 0.026);
 }
 
+/* Один общий requestAnimationFrame-цикл на все рулетки — меньше нагрузки на Android */
+const casesAnimTasks = new Set();
+let casesAnimRaf = 0;
+function casesAnimLoop(ts) {
+  casesAnimRaf = 0;
+  const tasks = Array.from(casesAnimTasks);
+  for (const task of tasks) {
+    if (!casesAnimTasks.has(task)) continue;
+    try { task.tick(ts); } catch (e) { casesAnimTasks.delete(task); }
+  }
+  if (casesAnimTasks.size && !casesAnimRaf) casesAnimRaf = requestAnimationFrame(casesAnimLoop);
+}
+function casesAddAnimTask(task) {
+  casesAnimTasks.add(task);
+  if (!casesAnimRaf) casesAnimRaf = requestAnimationFrame(casesAnimLoop);
+}
+
 function casesAnimateToEl(wrap, strip, winnerGiftId, customDuration, opts) {
   return new Promise(resolve => {
     if (!wrap || !strip) { resolve(null); return; }
     const cards = Array.from(strip.children);
     if (!cards.length) { resolve(null); return; }
     const useTick = !opts || opts.tick !== false;
+    const useFx = !opts || opts.effects !== false;
     const half = Math.min(WHEEL_START_IDX, cards.length - 1);
 
     // winnerCard — карточка, помеченная при построении ленты (data-target); запасной вариант — поиск по data-gift
@@ -18014,7 +18090,6 @@ function casesAnimateToEl(wrap, strip, winnerGiftId, customDuration, opts) {
     strip.style.transition = 'none';
     strip.style.transform = `translate3d(${startTx}px, 0, 0)`;
     if (strip === casesWheel) casesTx = startTx;
-    void strip.offsetWidth;
 
     // Цель — строго по реальному offsetLeft карточки-победителя + случайное смещение
     const cardW = cards[0].offsetWidth || CARD_W;
@@ -18025,53 +18100,70 @@ function casesAnimateToEl(wrap, strip, winnerGiftId, customDuration, opts) {
 
     const dur = Number(customDuration) > 0 ? Number(customDuration) : (5000 + Math.random() * 1500); // 5–6.5 сек, каждый раз разное
     const t0 = performance.now();
-    let raf = 0;
     let lastIdx = half;
+    let centerIdx = half;
     let lastTickAt = 0;
 
+    // Точечная подсветка: трогаем только затронутые карточки, а не все 30–58 на каждом кадре
+    const setCenter = (idx) => {
+      const prev = centerIdx;
+      if (idx === prev) return;
+      cards[prev]?.classList.remove('center');
+      cards[prev - 1]?.classList.remove('near');
+      cards[prev + 1]?.classList.remove('near');
+      cards[idx]?.classList.add('center');
+      cards[idx - 1]?.classList.add('near');
+      cards[idx + 1]?.classList.add('near');
+      centerIdx = idx;
+    };
     casesSetWheelCenterEl(strip, half);
 
-    function frame(ts) {
-      const k = Math.max(0, Math.min(1, (ts - t0) / dur));
-      // CS2-кривая: быстрый старт и долгое плавное торможение
-      const ease = casesCbY(k, 0.06, 0.90, 0.14, 1);
-      const tx = startTx + (targetTx - startTx) * ease;
+    let finished = false;
+    const task = {
+      tick(ts) {
+        if (finished) return;
+        const k = Math.max(0, Math.min(1, (ts - t0) / dur));
+        // CS2-кривая: быстрый старт и долгое плавное торможение
+        const ease = casesCbY(k, 0.06, 0.90, 0.14, 1);
+        const tx = startTx + (targetTx - startTx) * ease;
 
-      strip.style.transform = `translate3d(${tx}px, 0, 0)`;
-      if (strip === casesWheel) casesTx = tx;
+        strip.style.transform = `translate3d(${tx}px, 0, 0)`;
+        if (strip === casesWheel) casesTx = tx;
 
-      const idx = Math.max(0, Math.min(cards.length - 1, Math.round((V / 2 - tx - cardW / 2) / cardStep)));
-      if (idx !== lastIdx) {
-        lastIdx = idx;
-        casesSetWheelCenterEl(strip, idx);
-        const tickMs = k > 0.75 ? 16 : 42; // частые тики в конце
-        if (useTick && ts - lastTickAt >= tickMs) {
-          lastTickAt = ts;
-          casesTick(k);
+        const idx = Math.max(0, Math.min(cards.length - 1, Math.round((V / 2 - tx - cardW / 2) / cardStep)));
+        if (idx !== lastIdx) {
+          setCenter(idx);
+          if (useTick) {
+            const tickMs = k > 0.75 ? 22 : 48; // частые тики в конце
+            if (ts - lastTickAt >= tickMs) {
+              lastTickAt = ts;
+              casesTick(k);
+            }
+          }
         }
-      }
 
-      if (k < 1) {
-        raf = requestAnimationFrame(frame);
-      } else {
-        cancelAnimationFrame(raf);
+        if (k < 1) return;
+        finished = true;
+        casesAnimTasks.delete(task);
         strip.style.transform = `translate3d(${targetTx}px, 0, 0)`;
         if (strip === casesWheel) casesTx = targetTx;
         casesMarkWinnerEl(strip, winnerIdx, winnerCard);
         // Взрыв частиц и кольцо в центре при остановке на победителе
-        try {
-          const r = wrap.getBoundingClientRect();
-          const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-          const g = GIFT_BY_ID[winnerCard ? winnerCard.dataset.gift : ''];
-          const rcol = casesRarity(g ? g.value : 0);
-          const colors = [rcol.c, '#F59E0B', '#ffffff', '#10F296'];
-          SGFx.burst(cx, cy, { count: 34, spread: 150, colors, shape: 'star', minSize: 4, sizeVar: 6, duration: 900, gravity: 140 });
-          SGFx.ring(cx, cy, { color: rcol.c, from: 16, to: 140, duration: 700, width: 3 });
-        } catch (e) {}
+        if (useFx) {
+          try {
+            const r = wrap.getBoundingClientRect();
+            const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+            const g = GIFT_BY_ID[winnerCard ? winnerCard.dataset.gift : ''];
+            const rcol = casesRarity(g ? g.value : 0);
+            const colors = [rcol.c, '#F59E0B', '#ffffff', '#10F296'];
+            SGFx.burst(cx, cy, { count: 34, spread: 150, colors, shape: 'star', minSize: 4, sizeVar: 6, duration: 900, gravity: 140 });
+            SGFx.ring(cx, cy, { color: rcol.c, from: 16, to: 140, duration: 700, width: 3 });
+          } catch (e) {}
+        }
         resolve(winnerCard);
       }
-    }
-    raf = requestAnimationFrame(frame);
+    };
+    casesAddAnimTask(task);
   });
 }
 
@@ -18200,9 +18292,12 @@ function casesRenderInventory() {
   if (typeof rpRenderInventory === 'function') rpRenderInventory();
   if (!casesInvGrid) return;
   const sumEl = document.getElementById('casesInvSummary');
+  const sellAllBtn = document.getElementById('casesInvSellAllBtn');
+  const sellAllSumEl = document.getElementById('casesInvSellAllSum');
   if (casesInvHint) casesInvHint.textContent = casesInventory.length ? `${casesInventory.length} шт.` : '';
   if (!casesInventory || casesInventory.length === 0) {
     if (sumEl) sumEl.style.display = 'none';
+    if (sellAllBtn) sellAllBtn.style.display = 'none';
     casesInvGrid.innerHTML = `<div class="cases-inv-empty">
       <div class="cases-inv-empty-ico">🎁</div>
       <div class="cases-inv-empty-title">Инвентарь пока пуст</div>
@@ -18216,6 +18311,11 @@ function casesRenderInventory() {
     sumEl.style.display = 'flex';
     sumEl.innerHTML = `<div class="cases-inv-sum-item"><span>Предметов</span><b>${casesInventory.length}</b></div>
       <div class="cases-inv-sum-item"><span>Общая стоимость</span><b class="gold">${formatStars(total)} <img class="inline-star" src="goldstar.webp" alt="⭐"></b></div>`;
+  }
+  if (sellAllBtn) {
+    sellAllBtn.style.display = 'flex';
+    sellAllBtn.disabled = false;
+    if (sellAllSumEl) sellAllSumEl.textContent = formatStars(casesSellTotalValue(casesInventory));
   }
   casesInvGrid.innerHTML = casesInventory.map(item => {
     const g = GIFT_BY_ID[item.giftId] || { name: item.name || 'Подарок', value: item.value || 0, img: item.img || '' };
@@ -18311,6 +18411,7 @@ function casesWireOnce() {
   casesMultiClose?.addEventListener('click', casesCloseMultiPopup);
   casesMultiKeep?.addEventListener('click', casesCloseMultiPopup);
   casesMultiSellAll?.addEventListener('click', casesMultiSellAllItems);
+  document.getElementById('casesInvSellAllBtn')?.addEventListener('click', function () { casesSellAllInventory(this); });
   casesMultiPopup?.addEventListener('click', e => {
     if (e.target === casesMultiPopup) casesCloseMultiPopup();
   });
@@ -18324,23 +18425,27 @@ function casesWireOnce() {
   });
   casesWinSell?.addEventListener('click', async () => {
     if (!casesPendingItem || casesWinSell.disabled) return;
+    if (casesSellCooldownActive()) return;
     const item = casesPendingItem;
     casesWinSell.disabled = true;
-    const res = await api('/api/cases/sell', { itemId: item.id });
+    casesSellCooldownTouch();
+    let res = null;
+    try { res = await api('/api/cases/sell', { itemId: item.id }); } catch (e) { res = null; }
     syncUpgraderCtx(res);
-    if (res.ok) {
-    applyServerBalance(res.balance, true);
-    casesInventory = res.casesInventory || [];
-    casesSyncInvCount();
-    casesLastCaseId = '';
-    casesLastBal = Number(res.balance || 0);
+    if (res && res.ok) {
+      casesSellCooldownTouch();
+      applyServerBalance(res.balance, true);
+      casesInventory = res.casesInventory || [];
+      casesSyncInvCount();
+      casesLastCaseId = '';
+      casesLastBal = Number(res.balance || 0);
       casesRenderInventory();
       casesPendingItem = null;
       casesCloseWinPopup();
       showAppToast(`Продано за ${Number(res.soldValue ?? item.value ?? 0)} ⭐`);
     } else {
       casesWinSell.disabled = false;
-      showAppToast(res.error || 'Ошибка продажи');
+      showAppToast((res && res.error) || 'Ошибка продажи');
     }
   });
   casesInvGrid?.addEventListener('click', async e => {
@@ -18353,11 +18458,16 @@ function casesWireOnce() {
   });
 }
 
+function casesSetSpinningVisual(on) {
+  if (casesWheelSection) casesWheelSection.classList.toggle('cases-spinning', !!on);
+}
+
 function casesCloseWinPopup() {
   if (!casesWinPopup) return;
   const wasOpen = casesWinPopup.getAttribute('aria-hidden') === 'false' || casesWinPopup.style.display === 'flex';
   casesWinPopup.setAttribute('aria-hidden', 'true');
   casesWinPopup.style.display = 'none';
+  casesSetSpinningVisual(false);
   if (casesWinSell) casesWinSell.disabled = false;
   casesWinSell.style.display = 'block';
   casesWinKeep.style.display = 'block';
@@ -18463,6 +18573,7 @@ function casesCloseMultiPopup() {
   casesMultiPopup.style.display = 'none';
   casesPendingItems = [];
   casesSpinning = false;
+  casesSetSpinningVisual(false);
   if (casesOpenBtn) casesOpenBtn.disabled = false;
   if (wasOpen) casesBuildWheel();
 }
@@ -18473,29 +18584,29 @@ async function casesMultiSellAllItems() {
   const targets = (casesPendingItems || []).filter(it => it && it.type !== 'stars');
   if (!targets.length) { casesCloseMultiPopup(); return; }
   btn.disabled = true;
-  let soldSum = 0, soldCount = 0;
-  for (const it of targets) {
-    let res = null;
-    try { res = await api('/api/cases/sell', { itemId: it.id }); } catch (e) { res = null; }
-    if (res && res.ok) {
-      syncUpgraderCtx(res);
-      soldSum += Number(res.soldValue ?? casesMultiSellPrice(it.value));
-      soldCount++;
-      casesPendingItems = casesPendingItems.filter(x => !x || x.id !== it.id);
-      casesInventory = Array.isArray(res.casesInventory) ? res.casesInventory : casesInventory.filter(x => !x || x.id !== it.id);
-      casesSyncInvCount();
-      casesRenderInventory();
-      applyServerBalance(res.balance, true);
-      casesLastBal = Number(res.balance || 0);
-    } else {
-      showAppToast((res && res.error) || 'Не удалось продать подарок');
-      break;
-    }
+  const ids = targets.map(it => it.id).filter(Boolean);
+  let res = null;
+  try { res = await api('/api/cases/sell-all', { itemIds: ids }); } catch (e) { res = null; }
+  if (res && res.ok) {
+    syncUpgraderCtx(res);
+    const soldSum = Number(res.soldValue ?? casesSellTotalValue(targets));
+    const soldCount = Number(res.soldCount ?? targets.length);
+    casesPendingItems = (casesPendingItems || []).filter(it => !it || it.type === 'stars' || !ids.includes(it.id));
+    casesInventory = Array.isArray(res.casesInventory) ? res.casesInventory : casesInventory.filter(x => !x || !ids.includes(x.id));
+    casesSyncInvCount();
+    casesRenderInventory();
+    applyServerBalance(res.balance, true);
+    casesLastBal = Number(res.balance || 0);
+    casesSellLockUntil = Math.max(casesSellLockUntil, Date.now() + 1000);
+    showAppToast(`Продано ${soldCount} шт. за +${formatStars(soldSum)} ⭐`);
+    try { hapticNotify('success'); } catch (e) {}
+    const left = (casesPendingItems || []).filter(it => it && it.type !== 'stars');
+    if (!left.length) { casesCloseMultiPopup(); return; }
+    casesRenderMultiPopup(casesPendingItems);
+  } else {
+    btn.disabled = false;
+    showAppToast((res && res.error) || 'Не удалось продать подарки');
   }
-  if (soldCount) showAppToast(`Продано ${soldCount} шт. за +${formatStars(soldSum)} ⭐`);
-  const left = (casesPendingItems || []).filter(it => it && it.type !== 'stars');
-  if (!left.length) { casesCloseMultiPopup(); return; }
-  casesRenderMultiPopup(casesPendingItems);
 }
 
 async function casesOpen() {
@@ -18515,6 +18626,7 @@ async function casesOpen() {
   casesPendingItem = null;
   casesPendingItems = [];
   casesSpinning = true;
+  casesSetSpinningVisual(true);
   casesOpenBtn.disabled = true;
   try {
     const res = await api('/api/cases/open', { caseId: c.id, count });
@@ -18524,6 +18636,7 @@ async function casesOpen() {
       casesLastBal = 0;
       showAppToast(res.error || 'Ошибка кейса');
       casesSpinning = false;
+      casesSetSpinningVisual(false);
       casesOpenBtn.disabled = false;
       return;
     }
@@ -18534,12 +18647,12 @@ async function casesOpen() {
     if (!items.length) {
       showAppToast('Ошибка кейса');
       casesSpinning = false;
+      casesSetSpinningVisual(false);
       casesOpenBtn.disabled = false;
       return;
     }
     if (count > 1 && items.length > 1) {
       casesPendingItems = items.slice();
-      for (const it of items) casesAddDrop(it.giftId, it.value);
       // Показываем отдельную рулетку для каждого открываемого кейса
       if (casesWheelMultiEl) {
         casesWheelMultiEl.innerHTML = '';
@@ -18559,13 +18672,26 @@ async function casesOpen() {
         casesWheelMultiEl.appendChild(stage);
         return { stage, wrap: stage.querySelector('.cases-wheel-wrap'), strip: stage.querySelector('.cases-wheel') };
       });
+      // Строим ленты без промежуточных layout-чтений, затем центрируем все за один проход
+      wheels.forEach((w, i) => casesBuildWheelInto(w.wrap, w.strip, items[i].giftId, { total: 30, skipCenter: true }));
       void casesWheelMultiEl.offsetWidth;
-      wheels.forEach((w, i) => casesBuildWheelInto(w.wrap, w.strip, items[i].giftId));
+      wheels.forEach(w => casesCenterWheelEl(w.wrap, w.strip));
       await Promise.all(wheels.map((w, i) => casesAnimateToEl(
         w.wrap, w.strip, items[i].giftId,
         2300 + Math.random() * 900,
-        { tick: i === 0 }
+        { tick: i === 0, effects: false }
       )));
+      casesSetSpinningVisual(false);
+      // Один общий эффект на всю пачку вместо пяти тяжёлых взрывов
+      try {
+        const sec = casesWheelSection || casesWheelWrap;
+        const r = sec.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + Math.min(r.height / 2, window.innerHeight * 0.45);
+        SGFx.ring(cx, cy, { color: '#10F296', from: 20, to: 190, duration: 720, width: 3 });
+        SGFx.burst(cx, cy, { count: 34, spread: 150, colors: ['#10F296', '#F59E0B', '#FFD166', '#ffffff'], shape: 'star', minSize: 4, sizeVar: 6, duration: 900, gravity: 140 });
+      } catch (e) {}
+      // Drops в live-ленту добавляем после анимации, чтобы не трогать DOM во время спина
+      for (const it of items) casesAddDrop(it.giftId, it.value);
       casesInventory = res.casesInventory || [];
       casesSyncInvCount();
       casesRenderInventory();
@@ -18581,6 +18707,7 @@ async function casesOpen() {
     casesAddDrop(item.giftId, item.value);
     casesBuildWheel(item.giftId); // лента с «почти докрутом» рядом с победителем
     const winnerCard = await casesAnimateTo(item.giftId);
+    casesSetSpinningVisual(false);
     casesInventory = res.casesInventory || [];
     casesSyncInvCount();
     casesRenderInventory();
@@ -18594,17 +18721,44 @@ async function casesOpen() {
   } catch (e) {
     casesLastCaseId = '';
     casesLastBal = 0;
+    casesSetSpinningVisual(false);
     showAppToast('Ошибка сети');
     casesSpinning = false;
     casesOpenBtn.disabled = false;
   }
 }
 
-async function casesSellItem(itemId, btn) {
+async function casesSellAllInventory(btn) {
+  if (!casesInventory || !casesInventory.length) return;
   if (btn) btn.disabled = true;
+  try {
+    const res = await api('/api/cases/sell-all', {});
+    syncUpgraderCtx(res);
+    if (res && res.ok) {
+      applyServerBalance(res.balance, true);
+      casesInventory = res.casesInventory || [];
+      casesSyncInvCount();
+      casesRenderInventory();
+      showAppToast(`Продано ${res.soldCount ?? ''} шт. за +${formatStars(Number(res.soldValue || 0))} ⭐`);
+      try { hapticNotify('success'); } catch (e) {}
+    } else {
+      if (btn) btn.disabled = false;
+      showAppToast((res && res.error) || 'Ошибка продажи');
+    }
+  } catch (e) {
+    if (btn) btn.disabled = false;
+    showAppToast('Ошибка сети');
+  }
+}
+
+async function casesSellItem(itemId, btn) {
+  if (casesSellCooldownActive()) return;
+  if (btn) btn.disabled = true;
+  casesSellCooldownTouch();
   const res = await api('/api/cases/sell', { itemId });
   syncUpgraderCtx(res);
   if (res.ok) {
+    casesSellCooldownTouch();
     applyServerBalance(res.balance, true);
     casesInventory = res.casesInventory || [];
     casesSyncInvCount();
@@ -19461,6 +19615,18 @@ function rpRenderInventory() {
     const totalEl = document.getElementById('rpInvTotal');
     const total = inv.reduce((s, it) => s + (Number(it && it.value) || 0), 0);
     if (totalEl) totalEl.innerHTML = `${formatStars(total)} <img src="goldstar.webp" alt="⭐">`;
+    const sellAllBtn = document.getElementById('rpInvSellAllBtn');
+    const sellAllSumEl = document.getElementById('rpInvSellAllSum');
+    const sellable = inv.filter(it => it && it.type !== 'stars');
+    if (sellAllBtn) {
+        if (sellable.length) {
+            sellAllBtn.style.display = 'flex';
+            sellAllBtn.disabled = !!rpSellAllBusy;
+            if (sellAllSumEl) sellAllSumEl.textContent = formatStars(casesSellTotalValue(sellable));
+        } else {
+            sellAllBtn.style.display = 'none';
+        }
+    }
     if (!inv.length) {
         grid.innerHTML = `<div class="rp-inv-empty">
             <div class="rp-inv-empty-ico">🎁</div>
@@ -19484,13 +19650,16 @@ function rpRenderInventory() {
     }).join('');
 }
 function rpSellGiftNow(id) {
+    if (rpSellAllBusy) return;
     const itemId = String(id || '').trim();
     if (!itemId || rpPendingSells.has(itemId)) return;
     const idx = casesInventory.findIndex(it => it && String(it.id) === itemId);
     if (idx === -1) return;
+    if (casesSellCooldownActive()) return;
     const item = casesInventory[idx];
     const price = rpSellPrice(item.value);
     rpPendingSells.set(itemId, { item, price });
+    casesSellCooldownTouch();
     // Мгновенно убираем подарок из инвентаря и начисляем звёзды (оптимистично)
     casesInventory = casesInventory.filter(it => !(it && String(it.id) === itemId));
     casesSyncInvCount();
@@ -19505,6 +19674,7 @@ function rpSellGiftNow(id) {
             const res = await api('/api/cases/sell', { itemId });
             syncUpgraderCtx(res);
             if (res && res.ok) {
+                casesSellCooldownTouch();
                 rpPendingSells.delete(itemId);
                 const serverInv = Array.isArray(res.casesInventory) ? res.casesInventory : [];
                 casesInventory = serverInv.filter(it => it && !rpPendingSells.has(String(it.id)));
@@ -19535,7 +19705,41 @@ function rpSellGiftNow(id) {
         }
     }).catch(() => {});
 }
+async function rpSellAllInventory(btn) {
+    if (rpSellAllBusy) return;
+    rpSellAllBusy = true;
+    if (btn) btn.disabled = true;
+    try {
+        // Сначала дожидаемся уже отправленных одиночных продаж
+        await rpSellQueue.catch(() => {});
+        const hasGifts = (casesInventory || []).some(it => it && it.type !== 'stars');
+        if (!hasGifts) {
+            rpSellAllBusy = false;
+            rpRenderInventory();
+            return;
+        }
+        let res = null;
+        try { res = await api('/api/cases/sell-all', {}); } catch (e) { res = null; }
+        syncUpgraderCtx(res);
+        if (res && res.ok) {
+            applyServerBalance(res.balance, true);
+            casesInventory = Array.isArray(res.casesInventory) ? res.casesInventory : [];
+            casesSyncInvCount();
+            casesRenderInventory();
+            showAppToast(`Продано ${res.soldCount ?? ''} шт. за +${formatStars(Number(res.soldValue || 0))} ⭐`);
+            try { hapticNotify('success'); } catch (e) {}
+        } else {
+            showAppToast((res && res.error) || 'Не удалось продать подарки');
+        }
+    } catch (e) {
+        showAppToast('Ошибка сети');
+    }
+    rpSellAllBusy = false;
+    rpRenderInventory();
+}
 (function () {
+    const sellAllBtn = document.getElementById('rpInvSellAllBtn');
+    if (sellAllBtn) sellAllBtn.addEventListener('click', () => rpSellAllInventory(sellAllBtn));
     const grid = document.getElementById('rpInvGrid');
     if (!grid) return;
     grid.addEventListener('click', (e) => {
