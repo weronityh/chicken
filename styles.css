@@ -8586,3 +8586,45 @@ html, body { overflow-x: hidden; max-width: 100%; }
     border: 1px solid rgba(245, 158, 11, 0.52);
     color: #FFC857;
 }
+
+/* ================= АДАПТИВНОЕ КАЧЕСТВО: облегчённый режим для слабых телефонов =================
+   Включается классом perf-lite на <html> (см. PERF в app.js) — только на слабых устройствах
+   или если кадры стабильно ниже 45 FPS. Картинки, тексты, раскладка и логика не меняются:
+   отключаются только дорогие эффекты — blur под панелями, бесконечные фоновые анимации,
+   анимации теней/фильтров. Ручное переключение: ?perf=lite или ?perf=full в адресе. */
+html.perf-lite .cr-bottom-nav,
+html.perf-lite .cases-detail-back,
+html.perf-lite .cases-content-nft,
+html.perf-lite .cases-win-popup,
+html.perf-lite #chickenScreen #rpGiftModal.modal-bg {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+html.perf-lite .hh-img-banner,
+html.perf-lite .hh-star,
+html.perf-lite .lobby-live-pill i,
+html.perf-lite .cases-live-dot,
+html.perf-lite .cases-case-corner,
+html.perf-lite .cases-win-fx,
+html.perf-lite #lobbyView .lobby-cases-main,
+html.perf-lite #lobbyView .lobby-cases-float,
+html.perf-lite .coin-orbit,
+html.perf-lite .wheel-mask img,
+html.perf-lite #navWheelBtn.cr-nav-wheel .wheel-orb img,
+html.perf-lite #chickenView .cr-wm-blades,
+html.perf-lite .top-wallet-bar,
+html.perf-lite .rocket-cloud-layer,
+html.perf-lite .rocket-wind-layer,
+html.perf-lite .rocket-star-layer,
+html.perf-lite #coinflipView .cf-sparks i,
+html.perf-lite #coinflipView .cf-pedestal i,
+html.perf-lite #coinflipView .sg-action-btn::after,
+html.perf-lite #minesView .sg-action-btn.is-cashout,
+html.perf-lite #upgPointerWrap.tense .upg-ray,
+html.perf-lite .upg-wheel-box.upg-tense,
+html.perf-lite .upg-wheel-box.upg-win,
+html.perf-lite .upg-wheel-box.upg-lose,
+html.perf-lite .sl-cell.hit img,
+html.perf-lite .cases-wheel-card.winner {
+    animation: none !important;
+}
