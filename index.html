@@ -9625,7 +9625,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
                     </div>
 
                     <div id="depositNeedBanner" class="rc-banner" style="display:none;"></div>
-                    <div id="firstDepBanner" class="rc-banner good" style="display:none;">Бонус на первый депозит: <b>+25%</b> <img src="goldstar.webp" alt="⭐"></div>
+                    <div id="firstDepBanner" class="rc-banner good" style="display:none;">Бонус на первый депозит: <b>+<span id="firstDepBannerPct">15</span>%</b> <img src="goldstar.webp" alt="⭐"></div>
                     <div id="depositPromoBanner" class="rc-banner good" style="display:none;"></div>
 
                     <div class="rc-lbl">Сумма пополнения</div>
@@ -9737,10 +9737,10 @@ html, body { overflow-x: hidden; max-width: 100%; }
                     <section class="rp-card bonus-rp-card" id="bonusFirstDepCard" onclick="openCashierTab('deposit')">
                         <span class="bonus-rp-ico">🎁</span>
                         <div class="bonus-rp-info">
-                            <div class="bonus-rp-title">+25% к первому депозиту</div>
+                            <div class="bonus-rp-title">+<span id="bonusFirstDepPctTitle">15</span>% к первому депозиту</div>
                             <div class="bonus-rp-desc">Пополни от 100 <img class="inline-star" src="goldstar.webp" alt="⭐"> и забери бонус</div>
                         </div>
-                        <button class="rp-btn primary bonus-rp-btn" type="button" onclick="closeModals(); openCashierTab('deposit')">Получить +25%</button>
+                        <button class="rp-btn primary bonus-rp-btn" type="button" onclick="closeModals(); openCashierTab('deposit')">Получить +<span id="bonusFirstDepPctBtn">15</span>%</button>
                     </section>
 
                     <section class="bonus-art-card" id="bonusWheelCard" onclick="openBonusWheel()">
@@ -10719,6 +10719,7 @@ let nextWheelAt = 0, canWheel = false;
 let refCount = 0, refEarned = 0, refList = [];
 let topWinsList = [];
 let myWithdraws = [];
+const FIRST_DEPOSIT_BONUS_PCT = 15; // должно совпадать с FIRST_DEPOSIT_BONUS_PCT в worker.js (0.15)
 let firstDepositBonusAvailable = false, userWagered = 0, userRequiredWager = 0, bonusTargetBalance = 0;
 let userTotalDonated = 0, userRealDonated = 0, userHasAdminGiven = false, minDonatedToWithdraw = 0, pendingDepositPromoPct = 0, pendingDepositPromoCode = '';
 let happyHourPct = 0;
@@ -11517,7 +11518,7 @@ function updateCashbackBtn() {
 }
 
 function getDepositBonusPct() {
-    const basePct = Math.max(firstDepositBonusAvailable ? 25 : 0, Number(pendingDepositPromoPct) || 0);
+    const basePct = Math.max(firstDepositBonusAvailable ? FIRST_DEPOSIT_BONUS_PCT : 0, Number(pendingDepositPromoPct) || 0);
     return Math.max(basePct, Number(happyHourPct) || 0);
 }
 
@@ -11528,7 +11529,7 @@ function updateFirstDepositPreview() {
     // Точная копия расчёта из worker.js (successful_payment):
     // 1-й и 2-й+ депозит: применяется только один наибольший бонус — промо/стартовый или Счастливый час.
     const promoPct = Math.max(0, Number(pendingDepositPromoPct) || 0);
-    const basePct = firstDepositBonusAvailable ? Math.max(25, promoPct) : promoPct;
+    const basePct = firstDepositBonusAvailable ? Math.max(FIRST_DEPOSIT_BONUS_PCT, promoPct) : promoPct;
     const hhPct = Math.max(0, Number(happyHourPct) || 0);
     let effectivePct, effectiveHhPct;
     if (hhPct > basePct) {
@@ -11559,6 +11560,10 @@ function updateFirstDepositPreview() {
 }
 
 function updateFirstDepositUI() {
+    ['firstDepBannerPct', 'bonusFirstDepPctTitle', 'bonusFirstDepPctBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(FIRST_DEPOSIT_BONUS_PCT);
+    });
     const banner = document.getElementById('firstDepBanner');
     const card = document.getElementById('bonusFirstDepCard');
     const promoBanner = document.getElementById('depositPromoBanner');
@@ -12391,7 +12396,7 @@ function copyReferralCode() {
 }
 function shareReferral() {
     const link = getReferralLink();
-    const text = 'Играй в SermatPlay ⭐ Бонус +25% к первому пополнению!';
+    const text = `Играй в SermatPlay ⭐ Бонус +${FIRST_DEPOSIT_BONUS_PCT}% к первому пополнению!`;
     const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
     const webApp = window.Telegram?.WebApp;
     try {
@@ -12895,7 +12900,7 @@ async function startGame() {
         const needBanner = document.getElementById('depositNeedBanner');
         if (needBanner) {
             needBanner.textContent = firstDepositBonusAvailable
-                ? 'Пополните баланс для игры (+25% к первому депозиту)'
+                ? `Пополните баланс для игры (+${FIRST_DEPOSIT_BONUS_PCT}% к первому депозиту)`
                 : 'Пополните баланс, чтобы продолжить игру';
             needBanner.style.display = 'block';
         }
@@ -19515,6 +19520,11 @@ async function upgPlay() {
       }
     }
     applyServerBalance(res.balance, true);
+    if (res.bonusBalance !== undefined) {
+      window.currentBonusBalance = Number(res.bonusBalance || 0);
+      const bonusEl = document.getElementById('rpBonusBalanceVal');
+      if (bonusEl) bonusEl.textContent = formatStars(window.currentBonusBalance);
+    }
     casesInventory = res.casesInventory || casesInventory;
     casesSyncInvCount();
     casesRenderInventory();
@@ -19581,6 +19591,11 @@ function upgRenderShop() {
       const res = await api('/api/gifts/buy', { giftId });
       if (res && res.ok) {
         applyServerBalance(res.balance, true);
+        if (res.bonusBalance !== undefined) {
+          window.currentBonusBalance = Number(res.bonusBalance || 0);
+          const bonusEl = document.getElementById('rpBonusBalanceVal');
+          if (bonusEl) bonusEl.textContent = formatStars(window.currentBonusBalance);
+        }
         casesInventory = res.casesInventory || casesInventory;
         casesSyncInvCount();
         casesRenderInventory();
