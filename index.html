@@ -8442,6 +8442,195 @@ html, body { overflow-x: hidden; max-width: 100%; }
     font-size: 12.5px !important;
     font-weight: 800 !important;
 }
+        </style>
+<style id="navAndGiftModalPolish">
+/* ===== Красивое нижнее меню ===== */
+.cr-bottom-nav {
+    height: 64px !important;
+    padding: 5px 6px !important;
+    border-radius: 24px !important;
+    background: linear-gradient(180deg, rgba(16, 28, 22, 0.94) 0%, rgba(8, 14, 11, 0.98) 100%) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(0, 230, 138, 0.2) !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    overflow: visible !important;
+}
+.cr-bottom-nav .cr-nav-item {
+    justify-content: flex-end !important;
+    padding: 6px 4px 6px !important;
+    gap: 3px !important;
+    border-radius: 18px !important;
+    color: #84968D !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    transition: transform 0.12s ease, color 0.15s ease, background 0.15s ease !important;
+}
+.cr-bottom-nav .cr-nav-item.active {
+    color: #00E68A !important;
+    background: linear-gradient(180deg, rgba(0, 230, 138, 0.18) 0%, rgba(0, 230, 138, 0.05) 100%) !important;
+    box-shadow: inset 0 0 0 1px rgba(0, 230, 138, 0.28) !important;
+}
+.cr-bottom-nav .cr-nav-item.active .cr-nav-ico {
+    color: #00E68A !important;
+}
+#navWheelBtn.cr-nav-wheel {
+    justify-content: flex-end !important;
+    overflow: visible !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+#navWheelBtn.cr-nav-wheel .wheel-orb {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    margin-top: -22px;
+    margin-bottom: 1px;
+    border-radius: 50%;
+    padding: 2.5px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #FFE27A 0%, #00E68A 100%);
+    box-shadow: 0 6px 18px rgba(0, 230, 138, 0.42), 0 0 0 3px #09110E;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+#navWheelBtn.cr-nav-wheel .wheel-orb::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid #FFE27A;
+    z-index: 2;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+}
+#navWheelBtn.cr-nav-wheel .wheel-orb img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    animation: navWheelSpin 12s linear infinite;
+}
+#navWheelBtn.cr-nav-wheel > span:last-child {
+    color: #FFE27A;
+    font-weight: 800;
+}
+
+/* ===== Окно действий с подарком в профиле ===== */
+#chickenScreen #rpGiftModal.modal-bg {
+    z-index: 135;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+    background: rgba(2, 7, 4, 0.84);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+}
+.rp-gift-card {
+    --win-rgb: 0, 230, 138;
+    position: relative;
+    width: 100%;
+    max-width: 320px;
+    border-radius: 26px;
+    padding: 26px 18px 20px;
+    text-align: center;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse 90% 52% at 50% 0%, rgba(var(--win-rgb), 0.24) 0%, transparent 68%),
+        linear-gradient(180deg, #101B16 0%, #0A110E 100%);
+    border: 1px solid rgba(var(--win-rgb), 0.34);
+    box-shadow: 0 26px 70px rgba(0, 0, 0, 0.85), 0 0 50px rgba(var(--win-rgb), 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    animation: casesWinPop 0.28s cubic-bezier(0.2, 1.25, 0.4, 1) both;
+}
+.rp-gift-glow {
+    position: absolute;
+    left: 50%;
+    top: 24px;
+    width: 210px;
+    height: 210px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(var(--win-rgb), 0.32) 0%, rgba(var(--win-rgb), 0.08) 45%, transparent 70%);
+}
+.rp-gift-img {
+    position: relative;
+    z-index: 2;
+    width: 112px;
+    height: 112px;
+    margin: 0 auto 10px;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+}
+.rp-gift-name {
+    position: relative;
+    z-index: 2;
+    font-size: 19px;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 4px;
+}
+.rp-gift-val {
+    position: relative;
+    z-index: 2;
+    font-size: 24px;
+    font-weight: 900;
+    color: #F59E0B;
+    margin-bottom: 16px;
+}
+.rp-gift-actions {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.rp-gift-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+.rp-gift-btn {
+    height: 46px;
+    border-radius: 14px;
+    border: none;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: transform 0.1s ease, opacity 0.15s ease;
+}
+.rp-gift-btn:active { transform: scale(0.96); }
+.rp-gift-btn:disabled { opacity: 0.55; cursor: default; }
+.rp-gift-btn.sell {
+    height: 50px;
+    font-size: 14.5px;
+    background: linear-gradient(180deg, #10F296 0%, #00C97A 100%);
+    color: #031A10;
+    box-shadow: 0 8px 20px rgba(0, 230, 138, 0.3), inset 0 1.5px 0 rgba(255, 255, 255, 0.4);
+}
+.rp-gift-btn.wd {
+    background: rgba(16, 242, 150, 0.10);
+    border: 1px solid rgba(16, 242, 150, 0.42);
+    color: #B6F5D6;
+}
+.rp-gift-btn.upg {
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.52);
+    color: #FFC857;
+}
 </style>
 </head>
 <body>
@@ -9387,9 +9576,9 @@ html, body { overflow-x: hidden; max-width: 100%; }
                 </span>
                 <span>Главная</span>
             </button>
-            <button class="cr-nav-item" id="navWheelBtn" type="button">
-                <span class="nav-wheel-label">Daily<br>Wheel</span>
-                <div class="wheel-mask"><img src="wheel_prizes.webp" alt="Wheel"></div>
+            <button class="cr-nav-item cr-nav-wheel" id="navWheelBtn" type="button">
+                <span class="wheel-orb"><img src="wheel_prizes.webp" alt="Wheel"></span>
+                <span>Колесо</span>
             </button>
             <button class="cr-nav-item" id="navBonusBtn" type="button">
                 <span class="cr-nav-ico">
@@ -9866,7 +10055,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
                         <div class="rp-inv-title">🎁 Инвентарь <span class="rp-inv-count" id="rpInvCount">(0)</span></div>
                         <div class="rp-inv-total" id="rpInvTotal">0 <img src="goldstar.webp" alt="⭐"></div>
                     </div>
-                    <div class="rp-inv-hint">Нажмите на подарок — он сразу продастся</div>
+                    <div class="rp-inv-hint">Нажмите на подарок, чтобы вывести, продать или улучшить</div>
                     <button type="button" class="rp-inv-sellall" id="rpInvSellAllBtn" style="display:none;">Продать всё за <span id="rpInvSellAllSum">0</span> <img src="goldstar.webp" alt="⭐"></button>
                     <div class="rp-inv-grid" id="rpInvGrid"></div>
                 </section>
@@ -9963,6 +10152,23 @@ html, body { overflow-x: hidden; max-width: 100%; }
     </div>
 
     <!-- Стрик входа (7 дней) -->
+    <!-- Окно действий с подарком в профиле -->
+    <div class="modal-bg" id="rpGiftModal">
+        <div class="rp-gift-card" id="rpGiftCard">
+            <button type="button" class="cases-win-close" id="rpGiftCloseBtn" aria-label="Закрыть">✕</button>
+            <div class="rp-gift-glow" aria-hidden="true"></div>
+            <div class="rp-gift-img" id="rpGiftImg"></div>
+            <div class="rp-gift-name" id="rpGiftName">Подарок</div>
+            <div class="rp-gift-val" id="rpGiftVal">0 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+            <div class="rp-gift-actions">
+                <button type="button" class="rp-gift-btn sell" id="rpGiftSellBtn">Продать за <span id="rpGiftSellPrice">0</span> <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                <div class="rp-gift-row">
+                    <button type="button" class="rp-gift-btn wd" id="rpGiftWdBtn">Вывести</button>
+                    <button type="button" class="rp-gift-btn upg" id="rpGiftUpgBtn">Апгрейд</button>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="modal-bg" id="streakModal">
         <div class="rc-sheet">
             <div class="rc-head">
@@ -19865,23 +20071,77 @@ async function rpSellAllInventory(btn) {
     rpSellAllBusy = false;
     rpRenderInventory();
 }
+let rpSelectedGiftId = null;
+function rpCloseGiftModal() {
+    document.getElementById('rpGiftModal')?.classList.remove('open');
+    rpSelectedGiftId = null;
+    syncNavChrome();
+}
+function rpOpenGiftModal(id) {
+    const item = (casesInventory || []).find(it => it && String(it.id) === String(id));
+    if (!item) return;
+    rpSelectedGiftId = String(item.id);
+    const g = GIFT_BY_ID[item.giftId] || { name: item.name || 'Подарок', value: item.value || 0, img: item.img || '' };
+    const r = casesRarity(item.value ?? g.value);
+    const card = document.getElementById('rpGiftCard');
+    if (card) card.style.setProperty('--win-rgb', r.rgb);
+    const imgEl = document.getElementById('rpGiftImg');
+    if (imgEl) imgEl.style.backgroundImage = `url('${g.img || item.img || ''}')`;
+    const nameEl = document.getElementById('rpGiftName');
+    if (nameEl) nameEl.textContent = g.name || item.name || 'Подарок';
+    const valEl = document.getElementById('rpGiftVal');
+    if (valEl) valEl.innerHTML = `${formatStars(Number(item.value || 0))} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
+    const priceEl = document.getElementById('rpGiftSellPrice');
+    if (priceEl) priceEl.textContent = formatStars(rpSellPrice(item));
+    ['rpGiftSellBtn', 'rpGiftWdBtn', 'rpGiftUpgBtn'].forEach(bid => {
+        const b = document.getElementById(bid);
+        if (b) b.disabled = false;
+    });
+    document.getElementById('rpGiftModal')?.classList.add('open');
+    haptic('light');
+}
 (function () {
     const sellAllBtn = document.getElementById('rpInvSellAllBtn');
     if (sellAllBtn) sellAllBtn.addEventListener('click', () => rpSellAllInventory(sellAllBtn));
     const grid = document.getElementById('rpInvGrid');
-    if (!grid) return;
-    grid.addEventListener('click', (e) => {
-        if (e.target.closest('#rpInvOpenCasesBtn')) { closeModals(); showView('cases'); return; }
-        const card = e.target.closest('.rp-inv-card[data-id]');
-        if (!card) return;
-        rpSellGiftNow(card.dataset.id);
+    if (grid) {
+        grid.addEventListener('click', (e) => {
+            if (e.target.closest('#rpInvOpenCasesBtn')) { closeModals(); showView('cases'); return; }
+            const card = e.target.closest('.rp-inv-card[data-id]');
+            if (!card) return;
+            rpOpenGiftModal(card.dataset.id);
+        });
+        grid.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            const card = e.target.closest('.rp-inv-card[data-id]');
+            if (!card) return;
+            e.preventDefault();
+            rpOpenGiftModal(card.dataset.id);
+        });
+    }
+    document.getElementById('rpGiftCloseBtn')?.addEventListener('click', rpCloseGiftModal);
+    document.getElementById('rpGiftSellBtn')?.addEventListener('click', async function () {
+        if (!rpSelectedGiftId || this.disabled) return;
+        const id = rpSelectedGiftId;
+        await casesSellItem(id, this);
+        if (!casesInventory.some(it => it && String(it.id) === String(id))) rpCloseGiftModal();
     });
-    grid.addEventListener('keydown', (e) => {
-        if (e.key !== 'Enter' && e.key !== ' ') return;
-        const card = e.target.closest('.rp-inv-card[data-id]');
-        if (!card) return;
-        e.preventDefault();
-        rpSellGiftNow(card.dataset.id);
+    document.getElementById('rpGiftWdBtn')?.addEventListener('click', async function () {
+        if (!rpSelectedGiftId || this.disabled) return;
+        const id = rpSelectedGiftId;
+        await casesWithdrawItem(id, this);
+        if (!casesInventory.some(it => it && String(it.id) === String(id))) rpCloseGiftModal();
+    });
+    document.getElementById('rpGiftUpgBtn')?.addEventListener('click', () => {
+        if (!rpSelectedGiftId) return;
+        const id = rpSelectedGiftId;
+        rpCloseGiftModal();
+        upgSourceIds = [id];
+        upgAddedStars = 0;
+        upgBonusStars = 0;
+        upgTargetGiftId = null;
+        closeModals();
+        showView('upgrade');
     });
 })();
 
