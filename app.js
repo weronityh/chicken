@@ -135,17 +135,25 @@ let rocketExhaustAcc = 0;
 let rocketLastSceneTime = 0;
 let rocketCanvasW = 0, rocketCanvasH = 0, rocketDpr = 1;
 
+// Картинки ракеты создаются здесь, но их загрузка отложена до preloadRocketAssets()
+// (вызывается при входе на экран ракеты и в фоновой догрузке), чтобы не тянуть ~830 КБ на старте.
 const planeImg = new Image();
-planeImg.src = 'kyricasamolet.webp';
 planeImg.onerror = () => { planeImg.src = 'kyricasamolet.png'; };
 const explosionImg = new Image();
-explosionImg.src = 'explosion.png';
 explosionImg.onerror = () => { explosionImg.src = 'goldstar.webp'; };
 const goldStarImg = new Image();
 goldStarImg.src = 'goldstar.webp';
 const rocketBgImg = new Image();
 // Космический фон рисуется градиентом в drawRocketScene (без внешней картинки).
 rocketBgImg.onerror = () => { /* fallback to canvas gradient in drawRocketScene */ };
+let rocketAssetsPreloaded = false;
+function preloadRocketAssets() {
+    if (rocketAssetsPreloaded) return;
+    rocketAssetsPreloaded = true;
+    explosionImg.src = 'goldstar.webp'; // файла explosion.png нет в репозитории — сразу фолбэк, без лишнего 404
+    planeImg.src = 'kyricasamolet.webp';
+    rocketSpinFrames.forEach((im, i) => { if (!im.src) im.src = 'rocket_spin_' + (i + 1) + '.webp'; });
+}
 let rocketPlanePos = { x: 0, y: 0, angle: 0 };
 let rocketCrashFx = { active: false, x: 0, y: 0, angle: 0, startTime: 0, particles: [] };
 let rocketClouds = [];
@@ -3500,6 +3508,7 @@ function showView(view, opts) {
             });
         });
     } else if (view === 'rocket') {
+        preloadRocketAssets();
         rocketCrashFx.active = false;
         stopRocketCanvasLoop();
         resizeRocketCanvas();
@@ -4013,9 +4022,10 @@ function rkDrawRocketLive(ctx, now) {
     drawRocketPlane(ctx, P.x + sx, P.y + sy + bob, P.ang + jit, { flame: true, thr: P.thr, t: now / 1000 });
 }
 
-// 7 кадров вращения ракеты — предзагрузка при старте сайта
+// 7 кадров вращения ракеты — создаются заранее, но src выставляется в preloadRocketAssets()
+// (при входе на экран ракеты или в фоновой догрузке после загрузки лобби).
 const rocketSpinFrames = [];
-for (let i = 1; i <= 7; i++) { const im = new Image(); im.src = 'rocket_spin_' + i + '.webp'; rocketSpinFrames.push(im); }
+for (let i = 1; i <= 7; i++) rocketSpinFrames.push(new Image());
 let rkFrameIdx = 0, rkFrameAcc = 0, rkLiveNow = 0;
 
 // Спрайт ракеты увеличен ровно в 1.7 раза относительно прежних 130px.
@@ -9645,6 +9655,60 @@ window.rcFit = rcFit;
     document.querySelectorAll('#withdrawChips .cashier-chip').forEach(c => c.addEventListener('click', () => later(() => rcFit(wd))));
     document.getElementById('withdrawMaxBtn')?.addEventListener('click', () => later(() => rcFit(wd)));
     rcFit(dep); rcFit(wd);
+})();
+
+/* ================= ФОНОВАЯ ДОГРУЗКА КАРТИНОК СКРЫТЫХ ЭКРАНОВ =================
+   Первый экран (лобби) ничего не ждёт: картинки других сцен помечены loading="lazy"
+   или создаются по требованию. После полной загрузки страницы этот блок в фоне
+   складывает их в кэш браузера, чтобы при открытии сцены фото уже были на месте.
+   Ничего не удаляет и не меняет файлы; при экономии трафика и на медленной сети
+   тяжёлые группы пропускаются. */
+(function () {
+    if (typeof Image === 'undefined') return;
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection || {};
+    if (conn.saveData) return;
+    const slow = /^(slow-2g|2g|3g)$/.test(String(conn.effectiveType || ''));
+    const groups = [
+        { urls: ['rocket_spin_1.webp', 'rocket_spin_2.webp', 'rocket_spin_3.webp', 'rocket_spin_4.webp', 'rocket_spin_5.webp', 'rocket_spin_6.webp', 'rocket_spin_7.webp', 'kyricasamolet.webp'], skipOnSlow: true },
+        { urls: ['chicken.webp', 'playzel.webp', 'assets/img/friend.webp'] },
+        { urls: ['bon_wheel_new.webp', 'bon_cashback_new.webp', 'bon_quest_new.webp', 'bon_promo_new.webp', 'bon_ref_new.webp'] },
+        { urls: FIRE_FRAMES.slice(), skipOnSlow: true },
+        { urls: WALK_FRAMES.slice(), skipOnSlow: true }
+    ];
+    function warm(urls) {
+        return new Promise((resolve) => {
+            if (!urls.length) { resolve(); return; }
+            let idx = 0, active = 0, done = 0;
+            const next = () => {
+                while (active < 2 && idx < urls.length) {
+                    const im = new Image();
+                    active++;
+                    const finish = () => {
+                        active--; done++;
+                        if (done === urls.length) resolve(); else next();
+                    };
+                    im.onload = () => { try { im.decode?.().catch(() => {}); } catch (e) {} finish(); };
+                    im.onerror = finish;
+                    im.src = urls[idx++];
+                }
+            };
+            next();
+        });
+    }
+    async function runWarm() {
+        for (const g of groups) {
+            if (g.skipOnSlow && slow) continue;
+            try { await warm(g.urls); } catch (e) {}
+        }
+    }
+    let warmScheduled = false;
+    const schedule = () => {
+        if (warmScheduled) return;
+        warmScheduled = true;
+        setTimeout(runWarm, 1000);
+    };
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule, { once: true });
 })();
 
 /* ================= APP LOADER HIDE ================= */
