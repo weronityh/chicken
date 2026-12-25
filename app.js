@@ -3144,16 +3144,17 @@ if (tgUser) {
 }
 updateReferralCard();
 
-// Support buttons click handler (opens Telegram link)
+// Support buttons click handler (opens Telegram bot with support menu)
 function openSupportLink() {
+    const url = `https://t.me/${BOT_USERNAME}?start=support`;
     try {
         if (tg?.openTelegramLink) {
-            tg.openTelegramLink('https://t.me/seregablatnou');
+            tg.openTelegramLink(url);
         } else {
-            window.open('https://t.me/seregablatnou', '_blank');
+            window.open(url, '_blank');
         }
     } catch (e) {
-        window.open('https://t.me/seregablatnou', '_blank');
+        window.open(url, '_blank');
     }
 }
 document.getElementById('navSupportBtn')?.addEventListener('click', openSupportLink);
