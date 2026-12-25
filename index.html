@@ -401,14 +401,14 @@
                     <div class="chicken-actor at-start" id="chicken">
                         <div class="chicken-shadow" aria-hidden="true"></div>
                         <div class="chicken-body">
-                            <img class="chicken-img" src="chicken.webp" alt="chicken" decoding="sync" onerror="this.onerror=null;this.src='chicken.png'">
-                            <img class="chicken-walk-frame" src="chicken_walk_1.png" alt="" draggable="false" decoding="sync" aria-hidden="true">
-                            <img class="chicken-walk-frame" src="chicken_walk_2.png" alt="" draggable="false" decoding="sync" aria-hidden="true">
-                            <img class="chicken-walk-frame" src="chicken_walk_3.png" alt="" draggable="false" decoding="sync" aria-hidden="true">
-                            <img class="chicken-walk-frame" src="chicken_walk_4.png" alt="" draggable="false" decoding="sync" aria-hidden="true">
-                            <img class="chicken-walk-frame" src="chicken_walk_5.png" alt="" draggable="false" decoding="sync" aria-hidden="true">
-                            <img class="chicken-walk-frame" src="chicken_walk_6.png" alt="" draggable="false" decoding="sync" aria-hidden="true">
-                            <img class="chicken-heat" src="chicken.webp" alt="" draggable="false" onerror="this.onerror=null;this.src='chicken.png'">
+                            <img class="chicken-img" src="chicken.webp" alt="chicken" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='chicken.png'">
+                            <img class="chicken-walk-frame" src="chicken_walk_1.png" alt="" draggable="false" loading="lazy" decoding="async" aria-hidden="true">
+                            <img class="chicken-walk-frame" src="chicken_walk_2.png" alt="" draggable="false" loading="lazy" decoding="async" aria-hidden="true">
+                            <img class="chicken-walk-frame" src="chicken_walk_3.png" alt="" draggable="false" loading="lazy" decoding="async" aria-hidden="true">
+                            <img class="chicken-walk-frame" src="chicken_walk_4.png" alt="" draggable="false" loading="lazy" decoding="async" aria-hidden="true">
+                            <img class="chicken-walk-frame" src="chicken_walk_5.png" alt="" draggable="false" loading="lazy" decoding="async" aria-hidden="true">
+                            <img class="chicken-walk-frame" src="chicken_walk_6.png" alt="" draggable="false" loading="lazy" decoding="async" aria-hidden="true">
+                            <img class="chicken-heat" src="chicken.webp" alt="" draggable="false" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='chicken.png'">
                         </div>
                     </div>
                 </div>
@@ -486,7 +486,7 @@
                     <span class="auto-btn-lbl">Авто</span>
                 </button>
                 <button class="play-btn play-img-btn" id="playBtn">
-                    <img class="play-img" src="playzel.webp" alt="Играть">
+                    <img class="play-img" src="playzel.webp" alt="Играть" loading="lazy" decoding="async">
                 </button>
             </div>
         </section>
@@ -1279,7 +1279,7 @@
             </div>
             <div class="rc-body ref-body">
                 <section class="ref-card ref-rules">
-                    <img src="assets/img/friend.webp" alt="Доход с друга" draggable="false">
+                    <img src="assets/img/friend.webp" alt="Доход с друга" draggable="false" loading="lazy" decoding="async">
                 </section>
 
                 <section class="ref-card ref-invite-card">
@@ -2020,7 +2020,7 @@
 
 </div>
 
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 <!-- Service Worker отключён, чтобы Telegram WebView не отдавал старый закэшированный HTML -->
 <!-- <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));</script> -->
 <script>
