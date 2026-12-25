@@ -5,6 +5,68 @@ const BOT_LINK = `https://t.me/${BOT_USERNAME}`;
 const chickenRoot = document.getElementById('chickenScreen');
 const API_URL = 'https://chicken-api.reghot21.workers.dev';
 const tg = window.Telegram?.WebApp;
+
+/* ===== АДАПТИВНОЕ КАЧЕСТВО (PERF) =====
+   Сильные телефоны работают как раньше. На слабых (Android ≤4 ядер или ≤2 ГБ памяти)
+   либо если кадры стабильно ниже 45 FPS — на <html> вешается класс perf-lite:
+   CSS отключает дорогие blur/фоновые анимации/анимации теней, canvas рисуется в 1.25x
+   вместо 2x. Картинки, тексты и логика не меняются.
+   Ручное переключение: ?perf=lite или ?perf=full в ссылке (запоминается). */
+const PERF = (() => {
+    const root = document.documentElement;
+    const cores = Number(navigator.hardwareConcurrency) || 0;
+    const mem = Number(navigator.deviceMemory) || 0;
+    const isAndroid = /Android/i.test(String(navigator.userAgent || '')) || navigator.userAgentData?.platform === 'Android';
+    let q = '';
+    try { q = String(new URLSearchParams(location.search).get('perf') || '').toLowerCase(); } catch (e) {}
+    let saved = '';
+    try { saved = localStorage.getItem('sp_perf_lite') || ''; } catch (e) {}
+    const forceLite = q === 'lite' || saved === '1';
+    const forceFull = q === 'full' || saved === '0';
+    let lite = false, monitoring = false;
+    const api = {
+        get lite() { return lite; },
+        apply(on) {
+            on = !!on;
+            try { localStorage.setItem('sp_perf_lite', on ? '1' : '0'); } catch (e) {}
+            if (lite === on) return;
+            lite = on;
+            root.classList.toggle('perf-lite', on);
+            try { resizeRocketCanvas(); } catch (e) {}
+            try { resizePlinkoCanvas(); } catch (e) {}
+            try { window.dispatchEvent(new CustomEvent('sp-perf-change', { detail: { lite: on } })); } catch (e) {}
+        }
+    };
+    if (forceLite) { api.apply(true); return api; }
+    if (forceFull) { api.apply(false); return api; }
+    // 1) Заведомо слабое устройство — облегчаем сразу, не дожидаясь просадок
+    if ((mem && mem <= 2) || (cores && cores <= 2) || (isAndroid && cores && cores <= 4)) {
+        api.apply(true);
+        return api;
+    }
+    // 2) Динамика: если после загрузки кадры два окна по 2 сек стабильно ниже 45 FPS — включаем perf-lite
+    let t0 = 0, frames = 0, slowStreak = 0;
+    const tick = (ts) => {
+        if (!monitoring) return;
+        if (document.hidden) { t0 = 0; frames = 0; requestAnimationFrame(tick); return; }
+        if (!t0) { t0 = ts; frames = 0; requestAnimationFrame(tick); return; }
+        frames++;
+        const dt = ts - t0;
+        if (dt >= 2000) {
+            const fps = (frames * 1000) / dt;
+            t0 = ts; frames = 0;
+            slowStreak = fps < 45 ? slowStreak + 1 : 0;
+            if (slowStreak >= 2) { monitoring = false; api.apply(true); return; }
+        }
+        requestAnimationFrame(tick);
+    };
+    const startMonitor = () => { if (monitoring || lite) return; monitoring = true; t0 = 0; frames = 0; requestAnimationFrame(tick); };
+    const later = () => setTimeout(startMonitor, 2500);
+    if (document.readyState === 'complete') later();
+    else window.addEventListener('load', later, { once: true });
+    return api;
+})();
+
 function tgConfirm(msg) {
     if (tg?.showConfirm) {
         return new Promise((resolve) => {
@@ -3765,7 +3827,7 @@ function resizeRocketCanvas() {
     const h = Math.max(1, scene.clientHeight);
     rocketCanvasW = w;
     rocketCanvasH = h;
-    rocketDpr = Math.min(window.devicePixelRatio || 1, 2);
+    rocketDpr = Math.min(window.devicePixelRatio || 1, PERF.lite ? 1.25 : 2);
     rocketCanvas.width = Math.round(w * rocketDpr);
     rocketCanvas.height = Math.round(h * rocketDpr);
     rocketCanvas.style.width = `${w}px`;
@@ -5419,7 +5481,7 @@ function resizePlinkoCanvas() {
     if (!plinkoCanvas || !plinkoBoardWrap) return;
     const w = getPlinkoContentWidth();
     const h = computePlinkoGeometry(w, getPlinkoAvailableHeight(w));
-    plinkoDpr = Math.min(window.devicePixelRatio || 1, 2);
+    plinkoDpr = Math.min(window.devicePixelRatio || 1, PERF.lite ? 1.25 : 2);
     plinkoCanvas.width = Math.max(1, Math.floor(w * plinkoDpr));
     plinkoCanvas.height = Math.max(1, Math.floor(h * plinkoDpr));
     if (plinkoCtx) {
