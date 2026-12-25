@@ -3148,12 +3148,18 @@ updateReferralCard();
 function openSupportLink() {
     const url = `https://t.me/${BOT_USERNAME}?start=support`;
     try {
+        if (tg?.close) {
+            tg.close();
+        }
         if (tg?.openTelegramLink) {
             tg.openTelegramLink(url);
         } else {
             window.open(url, '_blank');
         }
     } catch (e) {
+        if (tg?.close) {
+            tg.close();
+        }
         window.open(url, '_blank');
     }
 }
