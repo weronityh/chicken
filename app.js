@@ -2362,16 +2362,10 @@ async function makeStep() {
     const optimisticStep = currentStep + 1;
     const lane = roadTrack.querySelector(`.lane[data-step="${optimisticStep}"]`);
     roadTrack.querySelectorAll('.lane').forEach(l => l.classList.remove('next-target'));
-    moveChickenToStep(optimisticStep); sfxStep(optimisticStep);
     try {
         const data = await api('/api/game/step', { gameId: currentGameId });
         if (!data.ok) {
             if (!isSuppressedError(data.error)) showBanner(data.error || 'Ошибка', 'lose');
-            stopWalkAnim();
-            roadTrack.querySelectorAll('.lane').forEach(l => l.classList.remove('next-target'));
-            const nxt = roadTrack.querySelector(`.lane[data-step="${currentStep + 1}"]`);
-            if (nxt) nxt.classList.add('next-target');
-            smoothScrollX(currentStep > 0 ? laneCenterX(currentStep) - roadViewport.clientWidth * 0.38 : 0, 400);
             return;
         }
         if (data.lost) {
@@ -2383,23 +2377,16 @@ async function makeStep() {
             updateWithdrawWagerBox();
             lastOutcome = 'lost'; sfxLoss(); hapticNotify('error');
             playLockedUntil = Date.now() + 1500; updateActionButtons();
-            /* Проигрыш: 
-               1. Курица прыгает на плиту
-               2. Плита проваливается (translateY(32px); opacity: 0), открывается тёмная яма
-               3. Запускается огонь (playFireFrames — 21 кадр)
-               4. Через ~200мс: курица поджигается (.chicken-heat), перья (loseFx), падает (.diving) */
+            moveChickenToStep(optimisticStep); sfxStep(optimisticStep);
             const landIn = Math.max(0, 300 - (Date.now() - stepStartedAt));
             clearTimeout(chicken._diveTimer);
             clearTimeout(lane._landTimer);
             clearTimeout(chicken._sinkTimer);
             clearTimeout(chicken._sinkEndTimer);
             chicken._diveTimer = setTimeout(() => {
-                // 1. Плита проваливается, открывается яма
                 lane.classList.add('lost', 'pit-open', 'has-fire');
-                // 2. Запускаем огонь
                 playFireFrames(lane);
                 shakeField();
-                // 3. Через 200мс: курица поджигается, перья, падает
                 clearTimeout(chicken._jumpTimer);
                 chicken._jumpTimer = setTimeout(() => {
                     if (!lane.isConnected) return;
@@ -2416,13 +2403,12 @@ async function makeStep() {
             currentStep = data.step; haptic('light');
             const greenDelay = Math.max(0, 340 - (Date.now() - stepStartedAt));
             setTimeout(() => lane.classList.add('passed'), greenDelay);
-            // После приземления: плита проседает и курица опускается вместе с ней
+            moveChickenToStep(currentStep); sfxStep(currentStep);
             clearTimeout(chicken._sinkTimer);
             clearTimeout(chicken._sinkEndTimer);
             chicken._sinkTimer = setTimeout(() => {
                 if (!lane.isConnected) return;
                 lane.classList.add('plate-sink');
-                // Курица опускается на 5px вместе с плитой
                 const c = laneCenterX(currentStep) + (currentStep <= 0 ? 18 : 0);
                 const x = c - chicken.offsetWidth / 2;
                 chicken.style.transition = 'transform 0.22s cubic-bezier(0.25, 0.8, 0.3, 1)';
@@ -2441,6 +2427,7 @@ async function makeStep() {
             updateActionButtons();
             if (autoRunning) setTimeout(currentStep >= autoTarget ? cashOut : makeStep, currentStep >= autoTarget ? 260 : 340);
         }
+        await new Promise(r => setTimeout(r, 400));
     } catch (e) { showBanner('Ошибка сети', 'lose'); } finally { isBusy = false; }
 }
 async function cashOut() {
