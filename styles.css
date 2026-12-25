@@ -6387,9 +6387,9 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 #minesView .mines-grid {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: clamp(4px, 1.5vw, 7px);
-    width: var(--mines-grid-size, min(300px, 100%));
-    max-width: 300px;
+    gap: clamp(5px, 1.8vw, 8px);
+    width: var(--mines-grid-size, min(340px, 100%));
+    max-width: 340px;
     margin: 0 auto;
     flex: none;
     aspect-ratio: 1 / 1;
