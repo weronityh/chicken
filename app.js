@@ -2368,7 +2368,6 @@ async function makeStep() {
         if (!data.ok) {
             if (!isSuppressedError(data.error)) showBanner(data.error || 'Ошибка', 'lose');
             stopWalkAnim();
-            placeChicken(currentStep);
             roadTrack.querySelectorAll('.lane').forEach(l => l.classList.remove('next-target'));
             const nxt = roadTrack.querySelector(`.lane[data-step="${currentStep + 1}"]`);
             if (nxt) nxt.classList.add('next-target');
