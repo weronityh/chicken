@@ -134,10 +134,22 @@ const SOUND_FILES = {
     win: 'win.mp3'
 };
 
+// Пользовательские настройки (звук, Plinko, автоигра) переживают перезапуск мини-приложения
+const APP_SETTINGS_KEY = 'sp_settings_v1';
+let _appSettings = {};
+try { _appSettings = JSON.parse(localStorage.getItem(APP_SETTINGS_KEY) || '{}'); } catch (e) { _appSettings = {}; }
+if (!_appSettings || typeof _appSettings !== 'object' || Array.isArray(_appSettings)) _appSettings = {};
+function saveSetting(key, val) {
+    try {
+        _appSettings[key] = val;
+        localStorage.setItem(APP_SETTINGS_KEY, JSON.stringify(_appSettings));
+    } catch (e) {}
+}
+
 let balance = 0, currentDiff = 'medium', gameActive = false, currentGameId = null;
 let pendingPlinkoVisualWin = 0;
-let currentStep = 0, currentBet = 10, isBusy = false, soundOn = true;
-let autoRunning = false, autoLeft = 0, autoTarget = 2, cfgAutoRounds = 25, cfgAutoStep = 2, lastOutcome = null;
+let currentStep = 0, currentBet = 10, isBusy = false, soundOn = _appSettings.soundOn !== false;
+let autoRunning = false, autoLeft = 0, autoTarget = 2, cfgAutoRounds = Math.max(1, Math.floor(Number(_appSettings.cfgAutoRounds)) || 25), cfgAutoStep = Math.max(1, Math.floor(Number(_appSettings.cfgAutoStep)) || 2), lastOutcome = null;
 let playLockedUntil = 0;
 let allTimeWon = 0, allTimeLost = 0;
 let nextCashbackAt = 0, cashbackAmountAvail = 0, canCashback = false;
@@ -2322,7 +2334,7 @@ function showWinPop(amount) {
 }
 async function startGame() {
     if (isBusy || gameActive) return;
-    if (!tg?.initData) { showBanner('Откройте игру в Telegram', 'lose'); return; }
+    if (!tg?.initData) { showBanner('Откройте игру в Telegram', 'lose'); if (autoRunning) { autoRunning = false; updateActionButtons(); } return; }
     const rawBet = Math.floor(Number(betInput.value) || 0);
     if (rawBet < 10 || rawBet > 150) { showBanner('Ставка от 10 до 150 ⭐', 'lose'); autoRunning = false; updateActionButtons(); return; }
     currentBet = rawBet;
@@ -2353,7 +2365,11 @@ async function startGame() {
         renderRoad(); setControlsDisabled(true);
         roadTrack.querySelector('.lane[data-step="1"]')?.classList.add('next-target');
         updateActionButtons(); sfxStart();
-    } catch (e) { showBanner('Ошибка сети', 'lose'); } finally { isBusy = false; }
+    } catch (e) { showBanner('Ошибка сети', 'lose'); if (autoRunning) { autoRunning = false; updateActionButtons(); } } finally { isBusy = false; }
+}
+function markNextTarget() {
+    if (!gameActive) return;
+    roadTrack.querySelector(`.lane[data-step="${currentStep + 1}"]`)?.classList.add('next-target');
 }
 async function makeStep() {
     if (!gameActive || isBusy) return;
@@ -2361,11 +2377,14 @@ async function makeStep() {
     const stepStartedAt = Date.now();
     const optimisticStep = currentStep + 1;
     const lane = roadTrack.querySelector(`.lane[data-step="${optimisticStep}"]`);
+    let nextAutoAction = null;
     roadTrack.querySelectorAll('.lane').forEach(l => l.classList.remove('next-target'));
     try {
         const data = await api('/api/game/step', { gameId: currentGameId });
         if (!data.ok) {
             if (!isSuppressedError(data.error)) showBanner(data.error || 'Ошибка', 'lose');
+            // Шаг не состоялся — возвращаем подсветку следующей полосы, чтобы тап по дороге продолжал работать
+            markNextTarget();
             return;
         }
         if (data.lost) {
@@ -2425,10 +2444,23 @@ async function makeStep() {
             }
             roadTrack.querySelector(`.lane[data-step="${currentStep + 1}"]`)?.classList.add('next-target');
             updateActionButtons();
-            if (autoRunning) setTimeout(currentStep >= autoTarget ? cashOut : makeStep, currentStep >= autoTarget ? 260 : 340);
+            // Автошаг/вывод планируем только после снятия isBusy (см. finally), иначе вызов сам себя отменит
+            if (autoRunning) {
+                const autoAtTarget = currentStep >= autoTarget;
+                nextAutoAction = { delay: autoAtTarget ? 260 : 340, run: autoAtTarget ? cashOut : makeStep };
+            }
         }
         await new Promise(r => setTimeout(r, 400));
-    } catch (e) { showBanner('Ошибка сети', 'lose'); } finally { isBusy = false; }
+    } catch (e) {
+        showBanner('Ошибка сети', 'lose');
+        markNextTarget();
+    } finally {
+        isBusy = false;
+        if (nextAutoAction) {
+            const act = nextAutoAction;
+            setTimeout(() => { if (autoRunning) act.run(); }, act.delay);
+        }
+    }
 }
 async function cashOut() {
     if (!gameActive || currentStep === 0 || isBusy) return;
@@ -2476,9 +2508,9 @@ function updateAutoPreview() {
     document.getElementById('autoWinPreview').innerHTML = `${+(bet * coef).toFixed(2)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
     document.getElementById('startAutoBtn').textContent = `START (${cfgAutoRounds})`;
 }
-function changeAutoRounds(d) { cfgAutoRounds += d; updateAutoPreview(); }
-function setAutoRounds(n) { cfgAutoRounds = n; updateAutoPreview(); }
-function changeAutoStep(d) { cfgAutoStep += d; updateAutoPreview(); }
+function changeAutoRounds(d) { cfgAutoRounds = Math.max(1, cfgAutoRounds + d); saveSetting('cfgAutoRounds', cfgAutoRounds); updateAutoPreview(); }
+function setAutoRounds(n) { cfgAutoRounds = Math.max(1, Math.floor(Number(n)) || 1); saveSetting('cfgAutoRounds', cfgAutoRounds); updateAutoPreview(); }
+function changeAutoStep(d) { cfgAutoStep = Math.max(1, cfgAutoStep + d); saveSetting('cfgAutoStep', cfgAutoStep); updateAutoPreview(); }
 async function buyStars(amount) {
     amount = Math.floor(Number(amount) || 0);
     if (amount < 100) { showBanner('Депозит от 100 ⭐', 'lose'); return; }
@@ -3134,18 +3166,13 @@ updateReferralCard();
 function openSupportLink() {
     const url = `https://t.me/${BOT_USERNAME}?start=support`;
     try {
-        if (tg?.close) {
-            tg.close();
-        }
+        // Не закрываем мини-приложение перед переходом: в актуальных версиях Telegram tg.close() может закрыть его раньше, чем откроется чат
         if (tg?.openTelegramLink) {
             tg.openTelegramLink(url);
         } else {
             window.open(url, '_blank');
         }
     } catch (e) {
-        if (tg?.close) {
-            tg.close();
-        }
         window.open(url, '_blank');
     }
 }
@@ -3241,11 +3268,11 @@ function switchCashierTab(tab) {
         const needBanner = document.getElementById('depositNeedBanner');
         if (needBanner) needBanner.style.display = 'none';
         document.getElementById('depositBalanceVal').textContent = formatStars(balance);
-        // Reset deposit chips to default (100)
-        document.querySelectorAll('#depositChips .rc-add').forEach(c => c.classList.remove('active'));
-        const defaultChip = document.querySelector('#depositChips .rc-add[data-add="100"]');
-        if (defaultChip) defaultChip.classList.add('active');
-        document.getElementById('customDepositInput').value = '100';
+        // Сумму и выбранный чип не сбрасываем: игрок мог ввести свою сумму и переключиться на другую вкладку.
+        // Подсветку чипа «100» ставим только при первом открытии, когда ни один чип ещё не выбран.
+        if (!document.querySelector('#depositChips .rc-add.active')) {
+            document.querySelector('#depositChips .rc-add[data-add="100"]')?.classList.add('active');
+        }
         rcFit(document.getElementById('customDepositInput'));
         updateDepositSubmitBtn();
         updateFirstDepositUI();
@@ -3452,7 +3479,7 @@ function handleBackNavigation() {
         return;
     }
     if (target.view === 'lobby' && currentView !== 'lobby' &&
-        (isBusy || rocketStarting || rocketCashing || gameActive || plinkoAnimating || slotsSpinning || cfFlipping || upgSpinning)) {
+        (isBusy || rocketStarting || rocketCashing || gameActive || plinkoAnimating || slotsSpinning || cfFlipping || upgSpinning || casesSpinning)) {
         showAppToast('Сначала завершите активный раунд');
         hapticNotify('warning');
         return;
@@ -3482,8 +3509,14 @@ function goLobby() {
 
 function showView(view, opts) {
     if (view !== 'lobby' && view !== 'chicken' && view !== 'rocket' && view !== 'plinko' && view !== 'cases' && view !== 'upgrade' && view !== 'slots' && view !== 'mines' && view !== 'coinflip') return;
-    if (view === 'lobby' && (isBusy || rocketStarting || rocketCashing || gameActive || plinkoAnimating || slotsSpinning || cfFlipping || upgSpinning)) {
+    if (view === 'lobby' && (isBusy || rocketStarting || rocketCashing || gameActive || plinkoAnimating || slotsSpinning || cfFlipping || upgSpinning || casesSpinning)) {
         showAppToast('Сначала завершите активный раунд');
+        hapticNotify('warning');
+        return;
+    }
+    // Не даём уйти с экрана кейсов во время прокрутки: иначе попап выигрыша не покажется, а спин можно запустить заново
+    if (currentView === 'cases' && casesSpinning && view !== 'cases') {
+        showAppToast('Дождитесь окончания прокрутки кейса');
         hapticNotify('warning');
         return;
     }
@@ -5248,6 +5281,7 @@ document.getElementById('rocketMaxBtn')?.addEventListener('click', () => {
 });
 document.getElementById('rocketSoundBtn')?.addEventListener('click', () => {
     soundOn = !soundOn;
+    saveSetting('soundOn', soundOn);
     document.querySelectorAll('.switch, .settings-switch').forEach(s => s.classList.toggle('on', soundOn));
     document.getElementById('rocketSoundBtn')?.classList.toggle('active', soundOn);
     try { window.Telegram?.WebApp?.HapticFeedback?.impactOccurred?.('light'); } catch (e) {}
@@ -5393,11 +5427,13 @@ let plinkoRisk = 'low';
 let plinkoBet = 10;
 let plinkoMode = 'manual';
 let plinkoAutoRunning = false;
-let plinkoTurbo = false;
-let plinkoSound = true;
+let plinkoTurbo = _appSettings.plinkoTurbo === true;
+let plinkoSound = _appSettings.plinkoSound !== false;
 let plinkoAnimating = false;
 let plinkoInFlight = 0;
-plinkoSoundBtn?.classList.add('active');
+let plinkoDropPending = 0;
+if (plinkoSound) plinkoSoundBtn?.classList.add('active');
+if (plinkoTurbo) plinkoTurboBtn?.classList.add('active');
 let plinkoLastPinSoundAt = 0;
 let plinkoBalls = [];
 let plinkoParticles = [];
@@ -5926,7 +5962,8 @@ function schedulePlinkoAuto() {
         plinkoAutoTimer = null;
         if (!plinkoAutoRunning || plinkoMode !== 'auto') return;
         if (currentView !== 'plinko') { stopPlinkoAuto(); return; }
-        if (balance < plinkoBet) {
+        const autoBet = getPlinkoEffectiveBet();
+        if (autoBet !== null && balance < autoBet) {
             stopPlinkoAuto();
             openCashierTab('deposit');
             showAppToast('Недостаточно звёзд — пополните баланс');
@@ -5938,18 +5975,14 @@ function schedulePlinkoAuto() {
 }
 
 async function dropPlinkoBall() {
-    const inputVal = plinkoBetInput?.value?.trim();
-    let bet;
-    if (inputVal !== '') {
-        bet = Math.floor(Number(inputVal));
-        if (!Number.isFinite(bet) || bet < 10 || bet > getPlinkoMaxBet()) {
-            showAppToast(`Ставка от 10 до ${getPlinkoMaxBet()} ⭐`);
-            hapticNotify('error');
-            if (plinkoAutoRunning) stopPlinkoAuto();
-            return false;
-        }
-    } else {
-        bet = plinkoBet;
+    // Ручной режим — строго по одному шарику: не принимаем новый бросок, пока летит предыдущий или ещё идёт запрос
+    if (plinkoMode === 'manual' && (plinkoInFlight > 0 || plinkoDropPending > 0)) return false;
+    const bet = getPlinkoEffectiveBet();
+    if (bet === null) {
+        showAppToast(`Ставка от 10 до ${getPlinkoMaxBet()} ⭐`);
+        hapticNotify('error');
+        if (plinkoAutoRunning) stopPlinkoAuto();
+        return false;
     }
     if (balance < bet) {
         openCashierTab('deposit');
@@ -5966,6 +5999,7 @@ async function dropPlinkoBall() {
     updateBalanceUI(balance, false);
 
     let ok = false;
+    plinkoDropPending++;
     try {
         const res = await api('/api/plinko/drop', { bet, rows: rowsSnap, risk: riskSnap });
         if (res && res.ok) {
@@ -5998,6 +6032,8 @@ async function dropPlinkoBall() {
         showAppToast('Ошибка ставки');
         hapticNotify('error');
         if (plinkoMode === 'auto') stopPlinkoAuto();
+    } finally {
+        plinkoDropPending = Math.max(0, plinkoDropPending - 1);
     }
     return ok;
 }
@@ -6045,6 +6081,17 @@ function playPlinkoWinSound() {
 
 function updatePlinkoBetUI() {
     if (plinkoBetInput) plinkoBetInput.value = String(plinkoBet);
+}
+
+// Единая ставка для автопроверок и самого броска: приоритет у поля ввода, если оно не пустое
+function getPlinkoEffectiveBet() {
+    const inputVal = plinkoBetInput?.value?.trim();
+    if (inputVal !== '') {
+        const v = Math.floor(Number(inputVal));
+        if (!Number.isFinite(v) || v < 10 || v > getPlinkoMaxBet()) return null;
+        return v;
+    }
+    return plinkoBet;
 }
 
 function getPlinkoMaxBet() {
@@ -6113,7 +6160,8 @@ plinkoDropBtn?.addEventListener('click', () => {
             stopPlinkoAuto();
             return;
         }
-        if (balance < plinkoBet) {
+        const autoBet = getPlinkoEffectiveBet();
+        if (autoBet !== null && balance < autoBet) {
             openCashierTab('deposit');
             showAppToast('Недостаточно звёзд — пополните баланс');
             hapticNotify('error');
@@ -6129,10 +6177,12 @@ plinkoDropBtn?.addEventListener('click', () => {
 
 plinkoSoundBtn?.addEventListener('click', () => {
     plinkoSound = !plinkoSound;
+    saveSetting('plinkoSound', plinkoSound);
     plinkoSoundBtn.classList.toggle('active', plinkoSound);
 });
 plinkoTurboBtn?.addEventListener('click', () => {
     plinkoTurbo = !plinkoTurbo;
+    saveSetting('plinkoTurbo', plinkoTurbo);
     plinkoTurboBtn.classList.toggle('active', plinkoTurbo);
 });
 
@@ -6164,7 +6214,7 @@ plinkoHelpBtn?.addEventListener('click', () => {
             <div style="padding: 16px; color: #d1f0dc; line-height: 1.6; font-size: 13px;">
                 <h4 style="color: #fff; margin-bottom: 8px;">Как играть</h4>
                 <ul style="margin-left: 16px;">
-                    <li>Выберите ставку (10–150 <img class="inline-star" src="goldstar.webp" alt="⭐">)</li>
+                    <li>Выберите ставку (10–150 <img class="inline-star" src="goldstar.webp" alt="⭐">; при высоком риске — максимум 10 <img class="inline-star" src="goldstar.webp" alt="⭐">)</li>
                     <li>Выберите количество рядов (8–16)</li>
                     <li>Выберите уровень риска: Низкий, Средний, Высокий</li>
                     <li>Нажмите «Бросить»</li>
@@ -6352,7 +6402,13 @@ document.getElementById('claimDailyQuestBtn').onclick = async () => {
 
 document.getElementById('startAutoBtn').onclick = async () => {
     autoLeft = cfgAutoRounds; autoTarget = cfgAutoStep; autoRunning = true; closeModals();
-    await startGame(); setTimeout(() => { if (gameActive && autoRunning) makeStep(); }, 350);
+    await startGame();
+    if (gameActive && autoRunning) {
+        setTimeout(() => { if (gameActive && autoRunning) makeStep(); }, 350);
+    } else if (!gameActive) {
+        // Старт не удался (нет initData, недостаточно звёзд, сеть) — не оставляем авторежим «включённым»
+        autoRunning = false; updateActionButtons();
+    }
 };
 document.getElementById('adminTabStatsBtn')?.addEventListener('click', () => switchAdminTab('stats'));
 document.getElementById('adminTabPlayersBtn')?.addEventListener('click', () => switchAdminTab('players'));
@@ -6583,7 +6639,7 @@ if (promoCodeInput2) {
 }
 
 const soundSwitchEl = document.getElementById('soundSwitch');
-if (soundSwitchEl) soundSwitchEl.onclick = () => { soundOn = !soundOn; document.querySelectorAll('.switch, .settings-switch').forEach(s => s.classList.toggle('on', soundOn)); };
+if (soundSwitchEl) soundSwitchEl.onclick = () => { soundOn = !soundOn; saveSetting('soundOn', soundOn); document.querySelectorAll('.switch, .settings-switch').forEach(s => s.classList.toggle('on', soundOn)); };
 document.querySelectorAll('.switch, .settings-switch').forEach(s => s.classList.toggle('on', soundOn));
 
 // Bottom nav active state management
@@ -6858,6 +6914,7 @@ SG_GAMES.forEach(game => {
 });
 document.querySelectorAll('.sg-sound-btn').forEach(btn => btn.addEventListener('click', () => {
     soundOn = !soundOn;
+    saveSetting('soundOn', soundOn);
     document.querySelectorAll('.switch, .settings-switch').forEach(s => s.classList.toggle('on', soundOn));
     document.getElementById('rocketSoundBtn')?.classList.toggle('active', soundOn);
     document.querySelectorAll('.sg-sound-btn').forEach(b => b.classList.toggle('active', soundOn));
@@ -8138,6 +8195,9 @@ function casesWireOnce() {
   casesOpenBtn?.addEventListener('click', casesOpen);
   casesSoundBtn?.addEventListener('click', () => {
     soundOn = !soundOn;
+    saveSetting('soundOn', soundOn);
+    document.querySelectorAll('.switch, .settings-switch').forEach(s => s.classList.toggle('on', soundOn));
+    document.getElementById('rocketSoundBtn')?.classList.toggle('active', soundOn);
     document.querySelectorAll('.sg-sound-btn, #casesSoundBtn').forEach(b => b.classList.toggle('active', soundOn));
     casesSyncControls();
   });
