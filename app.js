@@ -3609,6 +3609,8 @@ function showView(view, opts) {
         initPlinkoView();
     } else if (view === 'mines' || view === 'coinflip') {
         sgOnEnterView(view);
+    } else if (view === 'slots') {
+        sgOnEnterView(view);
     } else if (view === 'cases') {
         casesInit();
     } else if (view === 'upgrade') {
