@@ -145,7 +145,7 @@
                 <div class="banner-track" id="bannerTrack">
                     <div class="banner-slide" id="bannerSlideFirstDep" style="display:none;">
                         <div class="banner-slot">
-                            <img src="15proc.webp" alt="Бонус" onerror="this.style.display='none'">
+                            <img src="promo_slide_1.webp" alt="Бонус" onerror="this.style.display='none'">
                         </div>
                         <div class="banner-slide-content">
                             <button class="banner-btn" type="button" onclick="event.stopPropagation(); openCashierTab('deposit')">Пополнить →</button>
@@ -162,7 +162,7 @@
                     </div>
                     <div class="banner-slide" id="bannerSlideQuest" style="display:none;">
                         <div class="banner-slot">
-                            <img src="kvest.webp" alt="Квест" onerror="this.style.display='none'">
+                            <img src="promo_slide_3.webp" alt="Квест" onerror="this.style.display='none'">
                         </div>
                         <div class="banner-slide-content">
                             <div class="banner-actions">
@@ -173,7 +173,7 @@
                     </div>
                     <div class="banner-slide" id="bannerSlideRef" style="display:none;">
                         <div class="banner-slot">
-                            <img src="dryg.webp" alt="Рефералка" onerror="this.style.display='none'">
+                            <img src="promo_slide_4.webp" alt="Рефералка" onerror="this.style.display='none'">
                         </div>
                         <div class="banner-slide-content">
                             <button class="banner-btn" type="button" onclick="event.stopPropagation(); openRefBanner()">Открыть →</button>
@@ -563,7 +563,7 @@
             </div>
         </section>
 
-        <!-- ==================== SLOTS 3x3 (заглушка) ==================== -->
+        <!-- ==================== SLOTS 3x3 (minimal) ==================== -->
         <section id="slotsView" class="rocket-view sg-view" style="display:none;" aria-label="Слоты 3×3">
             <div class="rocket-toolbar">
                 <div class="rocket-toolbar-left">
@@ -574,38 +574,38 @@
                     <button type="button" class="rocket-icon-btn sg-info-btn" data-sg-info="slots" aria-label="Правила и выплаты"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button>
                 </div>
             </div>
-            <div class="sg-scene">
+            <div class="sg-scene sl-stage">
                 <div class="sl-machine">
-                    <div id="slotsStatus" aria-live="polite">Крутите барабаны</div>
+                    <div id="slotsStatus" class="sl-status" aria-live="polite">Крутите барабаны</div>
                     <div class="sl-frame">
                         <div class="sl-window">
                             <div class="sl-reel"><div></div></div><div class="sl-reel"><div></div></div><div class="sl-reel"><div></div></div>
                             <svg id="slotsLinesSvg" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true"></svg>
                         </div>
                     </div>
-                    <button type="button" id="slotsPaytableBtn" class="sl-lines-btn">Посмотреть линии</button>
+                    <button type="button" id="slotsPaytableBtn" class="sl-lines-btn">Линии и выплаты</button>
                 </div>
             </div>
             <div class="sg-content sl-content-grid">
-             <div class="sl-ctrl-left">
-                 <div class="sl-bet-row">
-                     <div class="sl-bet-panel" role="group" aria-label="Ставка">
-                         <button type="button" id="slotsBetMinus" class="sl-bet-step" aria-label="Уменьшить ставку на 20">−</button>
-                         <label class="sl-bet-field" for="slotsBetInput">
-                             <img class="sl-bet-star" src="goldstar.webp" alt="⭐">
-                             <input id="slotsBetInput" type="number" inputmode="numeric" min="10" max="150" step="10" value="10" aria-label="Ставка от 10 до 150">
-                         </label>
-                         <button type="button" id="slotsBetPlus" class="sl-bet-step" aria-label="Увеличить ставку на 20">+</button>
-                     </div>
-                     <button type="button" id="slotsBetMax" class="sl-bet-max" aria-label="Максимальная ставка 150">MAX</button>
-                 </div>
-                 <div class="sl-toggles">
-                     <button type="button" id="slotsTurbo" class="sl-toggle" aria-pressed="false"><span class="sl-bolt" aria-hidden="true">⚡</span>Турбо</button>
-                     <button type="button" id="slotsAutoBtn" class="sl-toggle" aria-pressed="false"><svg class="sl-auto-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-15-6.7L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15 6.7L21 16"/><path d="M16 16h5v5"/></svg>Авто</button>
-                 </div>
-             </div>
-             <button type="button" id="slotsSpinBtn" class="sg-spin">КРУТИТЬ • 10 ⭐</button>
-         </div>
+                <div class="sl-ctrl-left">
+                    <div class="sl-bet-row">
+                        <div class="sl-bet-panel" role="group" aria-label="Ставка">
+                            <button type="button" id="slotsBetMinus" class="sl-bet-step" aria-label="Уменьшить ставку на 20">−</button>
+                            <label class="sl-bet-field" for="slotsBetInput">
+                                <img class="sl-bet-star" src="goldstar.webp" alt="⭐">
+                                <input id="slotsBetInput" type="number" inputmode="numeric" min="10" max="150" step="10" value="10" aria-label="Ставка от 10 до 150">
+                            </label>
+                            <button type="button" id="slotsBetPlus" class="sl-bet-step" aria-label="Увеличить ставку на 20">+</button>
+                        </div>
+                        <button type="button" id="slotsBetMax" class="sl-bet-max" aria-label="Максимальная ставка 150">MAX</button>
+                    </div>
+                    <div class="sl-toggles">
+                        <button type="button" id="slotsTurbo" class="sl-toggle" aria-pressed="false"><span class="sl-bolt" aria-hidden="true">⚡</span>Турбо</button>
+                        <button type="button" id="slotsAutoBtn" class="sl-toggle" aria-pressed="false"><svg class="sl-auto-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-15-6.7L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15 6.7L21 16"/><path d="M16 16h5v5"/></svg>Авто</button>
+                    </div>
+                </div>
+                <button type="button" id="slotsSpinBtn" class="sg-spin">КРУТИТЬ • 10 ⭐</button>
+            </div>
         </section>
 
         <!-- ==================== РУЛЕТКА (заглушка) ==================== -->
@@ -1182,7 +1182,7 @@
             <div class="rc-body" style="display:flex;flex-direction:column;gap:14px;align-items:center;padding:10px 14px 22px;">
                 <div style="position:relative;width:270px;height:270px;">
                     <img id="wheelImg" src="wheel_prizes.webp" alt="Колесо фортуны" style="width:270px;height:270px;display:block;border-radius:50%;will-change:transform;user-select:none;pointer-events:none;">
-                   <div id="wheelPointer" style="position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(0deg);transform-origin:50% 0%;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:28px solid #F59E0B;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.5));z-index:10;transition:transform 0.09s ease-out;"></div>
+                    <div id="wheelPointer" style="position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(0deg);transform-origin:50% 0%;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-bottom:28px solid #F59E0B;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.5));z-index:10;transition:transform 0.09s ease-out;"></div>
                 </div>
                 <div id="wheelResult" style="font-size:17px;font-weight:900;color:#fff;text-align:center;min-height:22px;"></div>
                 <button id="wheelSpinBtn" class="rp-btn primary" style="width:210px;height:52px;font-size:16px;font-weight:800;border-radius:14px;background:linear-gradient(180deg,#05C476,#04A05C);border:none;color:#fff;box-shadow:0 0 20px rgba(5,196,118,0.45);">Крутить</button>
