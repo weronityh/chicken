@@ -7078,6 +7078,7 @@ function slStartReelLoop(c, turbo = false, startDelay = 0) {
     const list = [...base, ...base];
     strip.style.height = (list.length * cellH) + 'px';
     strip.innerHTML = slCells(list);
+    strip.querySelectorAll('.sl-cell').forEach(cell => { cell.style.height = cellH + 'px'; });
     strip.style.transform = 'translate3d(0,0,0)';
     strip.style.filter = '';
     reel.classList.add('is-spinning');
@@ -7201,6 +7202,7 @@ function slStartReelLoop(c, turbo = false, startDelay = 0) {
                 const E = list2.length - 3;
                 strip.style.height = (list2.length * cellH) + 'px';
                 strip.innerHTML = slCells(list2);
+                strip.querySelectorAll('.sl-cell').forEach(cell => { cell.style.height = cellH + 'px'; });
                 const y0 = -frac * cellH;
                 y = y0;
                 strip.style.transform = `translate3d(0,${y.toFixed(2)}px,0)`;
