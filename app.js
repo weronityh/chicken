@@ -7064,86 +7064,169 @@ window.addEventListener('resize', () => {
         slDrawWinLines(slLastWinLines, false);
     }, 120);
 });
-function slSpinReel(c, target, duration) {
+const slReelAnims = [null, null, null];
+
+// Бесконечное вращение барабана: стартует мгновенно по нажатию кнопки, без ожидания сервера.
+// Возвращает { stop(target, durationMs) } — плавно тормозит и останавливает на нужной колонке.
+function slStartReelLoop(c, turbo = false, startDelay = 0) {
     const reel = slReels[c];
     const strip = reel.firstElementChild;
-    const oldCol = slColumn(slGrid, c);
-    const before = Array.from({ length: 8 }, slRandom);
-    const middle = Array.from({ length: 16 }, slRandom);
-    const list = [...before, ...oldCol, ...middle, ...target];
     const cellH = Math.max(1, reel.clientHeight / 3);
+    const LOOP = 24;
+    // Первые 3 символа — текущая колонка, поэтому старт бесшовный (без скачка картинки).
+    const base = [...slColumn(slGrid, c), ...Array.from({ length: LOOP - 3 }, slRandom)];
+    const list = [...base, ...base];
     strip.style.height = (list.length * cellH) + 'px';
     strip.innerHTML = slCells(list);
-
-    const startCell = before.length;
-    const endCell = list.length - 3;
-    const startY = -startCell * cellH;
-    const endY = -endCell * cellH;
-    const dist = startY - endY;
-    strip.style.transform = `translate3d(0,${startY}px,0)`;
+    strip.style.transform = 'translate3d(0,0,0)';
+    strip.style.filter = '';
+    reel.classList.add('is-spinning');
 
     const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const dur = Math.max(140, reduce ? Math.min(duration, 240) : duration);
-    // Разгонный участок (t0) — равномерное быстрое вращение, затем плавное торможение до нуля.
-    const t0 = 0.5;
-    const f0 = 2 * t0 / (1 + t0);
-    const spinSpeed = (f0 * dist) / (t0 * dur); // px/ms
+    const speedCells = reduce ? 8 : (turbo ? 32 : 19); // символов в секунду
+    const speed = cellH * speedCells / 1000; // px/ms
+    const loopH = LOOP * cellH;
 
-    reel.classList.add('is-spinning');
-    return new Promise(resolve => {
-        const tStart = performance.now();
-        let lastCell = startCell;
-        let lastTick = 0;
-        const frame = now => {
-            const t = Math.min(1, (now - tStart) / dur);
-            let p;
-            if (t <= t0) {
-                p = f0 * (t / t0);
-            } else {
-                const u = (t - t0) / (1 - t0);
-                p = f0 + (1 - f0) * (1 - (1 - u) * (1 - u));
-            }
-            const y = startY - dist * p;
-            strip.style.transform = `translate3d(0,${y.toFixed(2)}px,0)`;
+    let y = 0;
+    let mode = 'delay';
+    let raf = 0;
+    let lastTs = 0;
+    let lastCell = 0;
+    let lastTick = 0;
+    let stopCfg = null;
+    let resolveStop = null;
+    let settled = false;
 
-            const speed = t < t0 ? spinSpeed : spinSpeed * Math.max(0, 1 - (t - t0) / (1 - t0));
-            const blur = Math.min(1.6, speed * 0.55);
-            strip.style.filter = blur > 0.1 ? `blur(${blur.toFixed(2)}px)` : '';
+    const start = () => {
+        mode = 'loop';
+        raf = requestAnimationFrame(frame);
+    };
+    if (startDelay > 0) setTimeout(start, startDelay);
+    else start();
 
-            const curCell = Math.floor((startCell * cellH - y) / cellH);
-            if (curCell !== lastCell) {
-                lastCell = curCell;
-                if (now - lastTick > 58) {
-                    lastTick = now;
-                    tone(235 + c * 48 + (curCell % 7) * 9, 0.026, 'triangle', 0.026 + Math.min(0.02, speed * 0.00004));
-                }
-            }
-            if (t < 1) requestAnimationFrame(frame);
-            else resolve();
-        };
-        requestAnimationFrame(frame);
-    }).then(() => {
-        strip.style.transform = `translate3d(0,${endY}px,0)`;
-        strip.style.filter = '';
-        // Короткий доводчик с лёгким отскоком — барабан «доезжает» до символов.
-        return strip.animate(
-            [
-                { transform: `translate3d(0,${endY}px,0)` },
-                { transform: `translate3d(0,${endY - 7}px,0)` },
-                { transform: `translate3d(0,${endY}px,0)` }
-            ],
-            { duration: 170, easing: 'cubic-bezier(.2,.7,.3,1)' }
-        ).finished.catch(() => {});
-    }).then(() => {
+    const finish = () => {
+        if (settled) return;
+        settled = true;
         strip.style.height = '';
         strip.style.transform = '';
         strip.style.filter = '';
-        strip.innerHTML = slCells(target);
+        strip.innerHTML = slCells(stopCfg.target);
         reel.classList.remove('is-spinning');
+        tone(140 + c * 30, 0.1, 'sine', 0.07);
         tone(200 + c * 55, 0.08, 'triangle', 0.07);
         tone(420 + c * 80, 0.05, 'sine', 0.04, 0.02);
         haptic('light');
-    });
+        slReelAnims[c] = null;
+        const done = resolveStop;
+        resolveStop = null;
+        if (done) done();
+    };
+
+    const frame = now => {
+        if (!lastTs) lastTs = now;
+        const dt = Math.min(48, Math.max(0, now - lastTs));
+        lastTs = now;
+        let speedNow = speed;
+
+        if (mode === 'delay') {
+            raf = requestAnimationFrame(frame);
+            return;
+        }
+        if (mode === 'loop') {
+            y -= speed * dt;
+            if (y <= -loopH) y += loopH;
+        } else {
+            const elapsed = Math.max(0, now - stopCfg.t0time);
+            const { T, tc, td, y0, yEnd, yConst, rem, bounce } = stopCfg;
+            const tEnd = bounce ? T + 180 : T;
+            if (elapsed >= tEnd) {
+                y = yEnd;
+                strip.style.transform = `translate3d(0,${yEnd.toFixed(2)}px,0)`;
+                strip.style.filter = '';
+                mode = 'settle';
+                cancelAnimationFrame(raf);
+                raf = 0;
+                const settle = strip.animate(
+                    [
+                        { transform: `translate3d(0,${yEnd}px,0)` },
+                        { transform: `translate3d(0,${yEnd + 5}px,0)` },
+                        { transform: `translate3d(0,${yEnd - 3}px,0)` },
+                        { transform: `translate3d(0,${yEnd}px,0)` }
+                    ],
+                    { duration: 220, easing: 'cubic-bezier(.2,.7,.3,1)' }
+                );
+                settle.finished.catch(() => {}).then(finish);
+                return;
+            }
+            if (elapsed < tc) {
+                y = y0 - speed * elapsed;
+                speedNow = speed;
+            } else {
+                const u = td > 0 ? Math.min(1, (elapsed - tc) / td) : 1;
+                y = yConst - rem * (1 - (1 - u) * (1 - u));
+                speedNow = speed * (1 - u);
+            }
+        }
+
+        strip.style.transform = `translate3d(0,${y.toFixed(2)}px,0)`;
+        const blur = Math.min(2.4, speedNow * 0.8);
+        strip.style.filter = blur > 0.15 ? `blur(${blur.toFixed(2)}px)` : '';
+
+        const curCell = Math.floor(-y / cellH + 1e-6);
+        if (curCell !== lastCell) {
+            lastCell = curCell;
+            if (now - lastTick > 58) {
+                lastTick = now;
+                tone(235 + c * 48 + (curCell % 7) * 9, 0.026, 'triangle', 0.026 + Math.min(0.02, speedNow * 0.00004));
+            }
+        }
+        raf = requestAnimationFrame(frame);
+    };
+
+    const anim = {
+        stop(target, durationMs) {
+            return new Promise(resolve => {
+                if (mode !== 'loop') { resolve(); return; }
+                const T = Math.max(220, Number(durationMs) || 900);
+                // Текущая позиция: floorI — верхний видимый символ, frac — его смещение внутри ячейки.
+                const i = -y / cellH;
+                const floorI = Math.floor(i + 1e-6);
+                const frac = i - floorI;
+                const vc = speed / cellH; // символов в мс
+                // Подбираем дистанцию так, чтобы торможение началось с текущей скорости барабана.
+                const Dcells = Math.max(3, Math.round(frac + vc * T * 0.72));
+                const pads = Math.max(0, Dcells - 3);
+                const visible = [0, 1, 2].map(k => base[((floorI + k) % LOOP + LOOP) % LOOP]);
+                const list2 = [...visible, ...Array.from({ length: pads }, slRandom), ...target];
+                const E = list2.length - 3;
+                strip.style.height = (list2.length * cellH) + 'px';
+                strip.innerHTML = slCells(list2);
+                const y0 = -frac * cellH;
+                y = y0;
+                strip.style.transform = `translate3d(0,${y.toFixed(2)}px,0)`;
+                const yEnd = -E * cellH;
+                const D = y0 - yEnd; // px до финиша
+                const vT = speed * T;
+                let tc, td;
+                if (D <= vT * 0.5) { tc = 0; td = T; }
+                else if (D >= vT) { tc = 0; td = T; }
+                else { td = 2 * (T - D / speed); tc = T - td; }
+                // Если начали без разгонного участка — тормозим сразу квадратичной кривой (точное попадание).
+                stopCfg = {
+                    target,
+                    T, tc, td, y0, yEnd,
+                    yConst: tc > 0 ? y0 - speed * tc : y0,
+                    rem: tc > 0 ? D - speed * tc : D,
+                    t0time: performance.now(),
+                    bounce: true
+                };
+                mode = 'stop';
+                resolveStop = resolve;
+            });
+        }
+    };
+    slReelAnims[c] = anim;
+    return anim;
 }
 function slLine(w) {
     if (Array.isArray(w)) return w.length === 3 ? w : undefined;
@@ -7168,6 +7251,13 @@ async function slotsSpin() {
     document.querySelector('#slotsView .sl-window')?.classList.add('is-spinning');
     slStatus('Крутите барабаны');
     updateBalanceUI(balance - bet, true);
+    // Барабаны стартуют с задержкой друг за другом — как в живом казино.
+    const spinStart = performance.now();
+    const runners = [0, 1, 2].map((c, i) => slStartReelLoop(c, slotsTurbo, i * 100));
+    const stopAllOnError = async () => {
+        const kErr = slotsTurbo ? 0.6 : 1;
+        await Promise.all(runners.map((r, c) => r.stop(slColumn(slGrid, c), (340 + c * 70) * kErr)));
+    };
     try {
         const res = await api('/api/slots/spin', { bet });
         if (!res?.ok || !Array.isArray(res.grid) || res.grid.length !== 9) {
@@ -7175,21 +7265,25 @@ async function slotsSpin() {
             showAppToast(res?.error || 'Не удалось сделать спин');
             slStatus('Крутите барабаны');
             slotsAuto = false;
+            await stopAllOnError();
             return;
         }
         const grid = res.grid.map(x => String(x?.id ?? x));
         const tease = SL_LINES.some(l => grid[l[0]] === grid[l[1]] && ['trophy', 'diamond', 'pepe', 'wild'].includes(grid[l[0]]));
-        const k = slotsTurbo ? 0.42 : 1;
-        const stops = [920, 1180, 1500].map(d => d * k);
-        if (tease) stops[2] += 420 * k;
-        const runs = stops.map((d, c) => slSpinReel(c, slColumn(grid, c), d));
-        await Promise.all(runs.slice(0, 2));
+        const k = slotsTurbo ? 0.45 : 1;
+        // Минимальное время вращения, чтобы даже мгновенный ответ сервера не «съедал» анимацию.
+        const minSpin = slotsTurbo ? 300 : 650;
+        const waitSpin = Math.max(0, minSpin - (performance.now() - spinStart));
+        if (waitSpin > 0) await new Promise(r => setTimeout(r, waitSpin));
+        const stops = [800, 1120, 1480].map(d => d * k);
         if (tease) {
+            stops[2] += 520 * k;
             slReels[2].classList.add('tease');
-            const teaseDelay = Math.max(0, (stops[2] - 540) / 1000);
+            const teaseDelay = Math.max(0, (stops[2] - 560) / 1000);
             [440, 554, 659, 880].forEach((f, i) => tone(f, 0.12, 'triangle', 0.05, teaseDelay + i * 0.11));
         }
-        await runs[2];
+        const runs = stops.map((d, c) => runners[c].stop(slColumn(grid, c), d));
+        await Promise.all(runs);
         slReels[2].classList.remove('tease');
         slGrid = grid;
         sgApplyUserData(res, true);
@@ -7205,6 +7299,7 @@ async function slotsSpin() {
         } else slStatus('Мимо!');
         sgPushHistory('slots', { mult, label: win > 0 ? `x${mult}` : 'x0', cls: win > 0 ? sgTier(mult) : 'sg-loss' });
     } finally {
+        slReels[2].classList.remove('tease');
         document.querySelector('#slotsView .sl-window')?.classList.remove('is-spinning');
         slotsSpinning = SG.slots.busy = false;
         sgSyncAll('slots', false);
