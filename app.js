@@ -7090,31 +7090,33 @@ function slStartReelLoop(c, turbo = false, startDelay = 0) {
     const strip = reel.firstElementChild;
     const cellH = Math.max(1, reel.clientHeight / 3);
     const LOOP = 24;
-    // Первые 3 символа — текущая колонка, поэтому старт бесшовный (без скачка картинки).
+
     const base = [...slColumn(slGrid, c), ...Array.from({ length: LOOP - 3 }, slRandom)];
-    const list = [...base, ...base];
-    strip.style.height = (list.length * cellH) + 'px';
-    strip.innerHTML = slCells(list);
-    strip.querySelectorAll('.sl-cell').forEach(cell => { cell.style.height = cellH + 'px'; });
-    strip.style.transform = 'translate3d(0,0,0)';
-    strip.style.filter = '';
+    const list = [...base, ...base, ...base];
+    const loopH = LOOP * cellH;
+
+    const render = ids => {
+        strip.style.height = (ids.length * cellH) + 'px';
+        strip.innerHTML = slCells(ids);
+        strip.querySelectorAll('.sl-cell').forEach(cell => { cell.style.height = cellH + 'px'; });
+    };
+    const move = pos => { strip.style.transform = `translate3d(0,${pos.toFixed(2)}px,0)`; };
+
+    let y = -loopH; // видна текущая колонка: старт без смены картинки
+    render(list);
+    move(y);
     reel.classList.add('is-spinning');
 
     const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const speedCells = reduce ? 8 : (turbo ? 32 : 19); // символов в секунду
+    const speedCells = reduce ? 10 : (turbo ? 38 : 24);
     const speed = cellH * speedCells / 1000; // px/ms
-    const loopH = LOOP * cellH;
 
-    let y = 0;
     let mode = 'delay';
     let raf = 0;
     let lastTs = 0;
-    let lastCell = 0;
-    let lastTick = 0;
     let stopCfg = null;
     let resolveStop = null;
     let settled = false;
-
     let startTimer = 0;
     let watchdog = 0;
 
@@ -7126,20 +7128,19 @@ function slStartReelLoop(c, turbo = false, startDelay = 0) {
         cancelAnimationFrame(raf);
         raf = 0;
         mode = 'done';
-        strip.getAnimations?.().forEach(a => a.cancel());
+        strip.getAnimations?.().forEach(an => an.cancel());
         strip.style.height = '';
         strip.style.transform = '';
         strip.style.filter = '';
         strip.innerHTML = slCells(stopCfg.target);
         reel.classList.remove('is-spinning');
-        tone(140 + c * 30, 0.1, 'sine', 0.07);
-        tone(200 + c * 55, 0.08, 'triangle', 0.07);
-        tone(420 + c * 80, 0.05, 'sine', 0.04, 0.02);
-        haptic('light');
         slReelAnims[c] = null;
-        const done = resolveStop;
-        resolveStop = null;
-        if (done) done();
+        try {
+            tone(160 + c * 35, 0.08, 'sine', 0.06);
+            haptic('light');
+        } finally {
+            if (resolveStop) resolveStop();
+        }
     };
 
     const frame = now => {
@@ -7148,112 +7149,89 @@ function slStartReelLoop(c, turbo = false, startDelay = 0) {
         lastTs = now;
         let speedNow = speed;
 
-        if (mode === 'delay') {
-            raf = requestAnimationFrame(frame);
-            return;
-        }
+        if (mode === 'delay') { raf = requestAnimationFrame(frame); return; }
+
         if (mode === 'loop') {
-            y -= speed * dt;
-            if (y <= -loopH) y += loopH;
+            y += speed * dt; // сверху вниз
+            if (y >= 0) y -= loopH;
         } else {
             const elapsed = Math.max(0, now - stopCfg.t0time);
-            const { T, tc, td, y0, yEnd, yConst, rem, bounce } = stopCfg;
-            const tEnd = bounce ? T + 180 : T;
-            if (elapsed >= tEnd) {
+            const { T, tc, td, y0, yEnd } = stopCfg;
+            if (elapsed >= T) {
                 y = yEnd;
-                strip.style.transform = `translate3d(0,${yEnd.toFixed(2)}px,0)`;
+                move(y);
                 strip.style.filter = '';
                 mode = 'settle';
-                cancelAnimationFrame(raf);
                 raf = 0;
                 if (typeof strip.animate !== 'function') { finish(); return; }
-                const hop = Math.min(14, Math.max(5, cellH * 0.11));
+                const hop = Math.min(14, Math.max(5, cellH * 0.1));
                 const settle = strip.animate(
-                    [0, 1, -0.5, 0.22, -0.08, 0].map(f => ({ transform: `translate3d(0,${yEnd + hop * f}px,0)` })),
-                    { duration: 340, easing: 'ease-out' }
+                    [0, 1, -0.4, 0.15, 0].map(f => ({ transform: `translate3d(0,${yEnd + hop * f}px,0)` })),
+                    { duration: 300, easing: 'ease-out' }
                 );
                 if (settle?.finished) settle.finished.catch(() => {}).then(finish);
-                else setTimeout(finish, 340);
+                else setTimeout(finish, 300);
                 return;
             }
             if (elapsed < tc) {
-                y = y0 - speed * elapsed;
-                speedNow = speed;
+                y = y0 + speed * elapsed;
             } else {
-                const u = td > 0 ? Math.min(1, (elapsed - tc) / td) : 1;
-                y = yConst - rem * (1 - Math.pow(1 - u, 3));
-                speedNow = (3 * rem / Math.max(1, td)) * Math.pow(1 - u, 2);
+                const yBrake = y0 + speed * tc;
+                const u = Math.min(1, (elapsed - tc) / td);
+                y = yBrake + (yEnd - yBrake) * (1 - Math.pow(1 - u, 3));
+                speedNow = 3 * (yEnd - yBrake) / td * Math.pow(1 - u, 2);
             }
         }
 
-        strip.style.transform = `translate3d(0,${y.toFixed(2)}px,0)`;
-        const blur = Math.min(2.4, speedNow * 0.8);
+        move(y);
+        const blur = Math.min(3, speedNow * 0.85);
         strip.style.filter = blur > 0.15 ? `blur(${blur.toFixed(2)}px)` : '';
-
-        const curCell = Math.floor(-y / cellH + 1e-6);
-        if (curCell !== lastCell) {
-            lastCell = curCell;
-            if (now - lastTick > 58) {
-                lastTick = now;
-                tone(235 + c * 48 + (curCell % 7) * 9, 0.026, 'triangle', 0.026 + Math.min(0.02, speedNow * 0.00004));
-            }
-        }
         raf = requestAnimationFrame(frame);
     };
 
-    // Запуск — только после объявления frame, иначе ReferenceError на первом барабане.
     const start = () => {
         if (mode !== 'delay') return;
         mode = 'loop';
         if (!raf) raf = requestAnimationFrame(frame);
     };
+
     if (startDelay > 0) {
         startTimer = setTimeout(start, startDelay);
         raf = requestAnimationFrame(frame);
-    } else start();
+    } else {
+        start();
+    }
 
     const anim = {
         stop(target, durationMs) {
             return new Promise(resolve => {
-                // Сервер мог ответить раньше, чем барабан успел стартовать.
                 if (mode === 'delay') { clearTimeout(startTimer); start(); }
                 if (mode !== 'loop') { resolve(); return; }
-                const T = Math.max(220, Number(durationMs) || 900);
-                // Текущая позиция: floorI — верхний видимый символ, frac — его смещение внутри ячейки.
-                const i = -y / cellH;
-                const floorI = Math.floor(i + 1e-6);
-                const frac = i - floorI;
-                const vc = speed / cellH; // символов в мс
-                // Подбираем дистанцию так, чтобы торможение началось с текущей скорости барабана.
-                const Dcells = Math.max(3, Math.round(frac + vc * T * 0.5));
-                const pads = Math.max(0, Dcells - 3);
-                const visible = [0, 1, 2].map(k => base[((floorI + k) % LOOP + LOOP) % LOOP]);
-                const list2 = [...visible, ...Array.from({ length: pads }, slRandom), ...target];
-                const E = list2.length - 3;
-                strip.style.height = (list2.length * cellH) + 'px';
-                strip.innerHTML = slCells(list2);
-                strip.querySelectorAll('.sl-cell').forEach(cell => { cell.style.height = cellH + 'px'; });
-                const y0 = -frac * cellH;
+
+                const T = Math.max(250, Number(durationMs) || 900);
+                // 4 видимые сейчас ячейки переносятся в конец новой ленты с тем же смещением.
+                const pos = -y / cellH;
+                const top = Math.floor(pos);
+                const frac = pos - top;
+                const visible = list.slice(top, top + 4);
+                const pads = Math.max(1, Math.round(speed / cellH * T * 0.5 - 3 - frac));
+                // [запас под отскок, результат, промежуточные, видимые сейчас]
+                render([slRandom(), ...target, ...Array.from({ length: pads }, slRandom), ...visible]);
+                const yEnd = -cellH;
+                const y0 = -(4 + pads + frac) * cellH;
                 y = y0;
-                strip.style.transform = `translate3d(0,${y.toFixed(2)}px,0)`;
-                const yEnd = -E * cellH;
-                const D = y0 - yEnd; // px до финиша
-                const vT = speed * T;
-                let tc, td;
-                if (D <= vT / 3 || D >= vT) { tc = 0; td = T; }
-                else { td = 1.5 * (T - D / speed); tc = T - td; }
-                stopCfg = {
-                    target,
-                    T, tc, td, y0, yEnd,
-                    yConst: tc > 0 ? y0 - speed * tc : y0,
-                    rem: tc > 0 ? D - speed * tc : D,
-                    t0time: performance.now(),
-                    bounce: true
-                };
+                move(y);
+
+                const D = yEnd - y0;
+                let tc = 0, td = T;
+                if (D > speed * T / 3 && D < speed * T) {
+                    td = 1.5 * (T - D / speed);
+                    tc = T - td;
+                }
+                stopCfg = { target, T, tc, td, y0, yEnd, t0time: performance.now() };
                 mode = 'stop';
                 resolveStop = resolve;
-                // Страховка: если rAF заморожен (приложение свернули), барабан всё равно остановится.
-                watchdog = setTimeout(finish, T + 900);
+                watchdog = setTimeout(finish, T + 1000);
             });
         }
     };
