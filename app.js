@@ -6928,11 +6928,11 @@ document.querySelectorAll('.sg-info-btn').forEach(btn => btn.addEventListener('c
 const SL_IMG = { wild: 'goldstar.webp', pepe: 'gift_pepe.webp', diamond: 'gift_diamond.webp', trophy: 'gift_trophy.webp', cake: 'gift_cake.webp', rose: 'gift_rose.webp', bear: 'gift_bear.webp' };
 const SL_LINES = [[0,1,2], [3,4,5], [6,7,8], [0,4,8], [2,4,6]];
 const SL_LINE_COLORS = [
-    { hex: '#FFC93C', rgb: '255,201,60' },
-    { hex: '#00E68A', rgb: '0,230,138' },
-    { hex: '#22D3EE', rgb: '34,211,238' },
+    { hex: '#3DF5A0', rgb: '61,245,160' },
+    { hex: '#5EEAD4', rgb: '94,234,212' },
+    { hex: '#7DD3FC', rgb: '125,211,252' },
     { hex: '#A3E635', rgb: '163,230,53' },
-    { hex: '#C084FC', rgb: '192,132,252' }
+    { hex: '#C4B5FD', rgb: '196,181,253' }
 ];
 const SL_MIN_BET = 10, SL_MAX_BET = 150, SL_BET_STEP = 20;
 const slReels = [...document.querySelectorAll('.sl-reel')];
@@ -6968,6 +6968,7 @@ function slSyncBtn() {
     const b = document.getElementById('slotsSpinBtn');
     if (!b) return;
     b.disabled = SG.slots.busy && !slotsAuto;
+    b.classList.toggle('is-stop', slotsAuto);
     b.innerHTML = slotsAuto ? 'СТОП' : SG.slots.busy ? 'Вращение…' : `КРУТИТЬ • ${formatStars(SG.slots.bet)} ${sgStar()}`;
     document.getElementById('slotsAutoBtn').setAttribute('aria-pressed', slotsAuto);
     slSyncBetControls();
@@ -6977,6 +6978,7 @@ function slStatus(text, win) {
     const el = document.getElementById('slotsStatus');
     el.innerHTML = text;
     el.classList.toggle('win', !!win);
+    el.classList.toggle('lose', !win && /^Мимо/.test(String(text || '')));
 }
 let slLastWinLines = null, slWinResizeTimer = 0;
 function slClearWin() {
@@ -7019,7 +7021,7 @@ function slDrawWinLines(list, animate = true) {
         const r = cell.getBoundingClientRect();
         return { x: r.left - base.left + r.width / 2, y: r.top - base.top + r.height / 2, w: r.width };
     };
-    const GOLD = { hex: '#FFB020', core: '#FFF1A8' };
+    const GOLD = { hex: '#3DF5A0', core: '#EAFFF5' };
     let defs = '<defs>';
     lines.forEach((_, k) => {
         defs += `<filter id="slGlow${k}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
@@ -7096,6 +7098,7 @@ async function slotsSpin() {
     SG.slots.bet = bet;
     sgSyncAll('slots', true);
     slClearWin();
+    document.querySelector('#slotsView .sl-window')?.classList.add('is-spinning');
     slStatus('Крутите барабаны');
     updateBalanceUI(balance - bet, true);
     try {
@@ -7134,6 +7137,7 @@ async function slotsSpin() {
         } else slStatus('Мимо!');
         sgPushHistory('slots', { mult, label: win > 0 ? `x${mult}` : 'x0', cls: win > 0 ? sgTier(mult) : 'sg-loss' });
     } finally {
+        document.querySelector('#slotsView .sl-window')?.classList.remove('is-spinning');
         slotsSpinning = SG.slots.busy = false;
         sgSyncAll('slots', false);
         if (slotsAuto) slotsTimer = setTimeout(slotsSpin, 250);
