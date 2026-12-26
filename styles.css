@@ -8649,7 +8649,7 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
     position: relative !important;
     flex: none !important;
     width: 100% !important;
-    height: calc(100% / 3) !important;
+    height: calc(100% / 3);
     min-height: 0 !important;
     display: flex;
     align-items: center;
