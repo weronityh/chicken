@@ -8401,9 +8401,12 @@ html, body { overflow-x: hidden; max-width: 100%; }
         
 /* ===== Красивое нижнее меню ===== */
 .cr-bottom-nav {
-    height: 64px !important;
-    padding: 5px 6px !important;
-    border-radius: 24px !important;
+    left: 14px;
+    right: 14px;
+    bottom: calc(6px + env(safe-area-inset-bottom, 0px) * 0.65);
+    height: 72px !important;
+    padding: 6px 8px !important;
+    border-radius: 28px !important;
     background: linear-gradient(180deg, rgba(16, 28, 22, 0.94) 0%, rgba(8, 14, 11, 0.98) 100%) !important;
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
@@ -8415,11 +8418,23 @@ html, body { overflow-x: hidden; max-width: 100%; }
     justify-content: flex-end !important;
     padding: 6px 4px 6px !important;
     gap: 3px !important;
-    border-radius: 18px !important;
+    border-radius: 22px !important;
     color: #84968D !important;
     font-size: 10.5px !important;
     font-weight: 700 !important;
-    transition: transform 0.12s ease, color 0.15s ease, background 0.15s ease !important;
+    transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), color 0.15s ease, background 0.15s ease !important;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+.cr-bottom-nav .cr-nav-item:active {
+    transform: scale(0.88) !important;
+    transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+}
+/* общее правило .cr-nav-item span обрезает вложенные span — иконкам это не нужно */
+.cr-bottom-nav .cr-nav-item .cr-nav-ico,
+#navWheelBtn.cr-nav-wheel .wheel-orb { overflow: visible; max-width: none; }
+.cr-bottom-nav .cr-nav-item .cr-nav-ico {
+    transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.2s ease, color 0.15s ease;
 }
 .cr-bottom-nav .cr-nav-item.active {
     color: #00E68A !important;
@@ -8428,6 +8443,8 @@ html, body { overflow-x: hidden; max-width: 100%; }
 }
 .cr-bottom-nav .cr-nav-item.active .cr-nav-ico {
     color: #00E68A !important;
+    transform: translateY(-2px) scale(1.1);
+    filter: drop-shadow(0 0 5px rgba(0, 230, 138, 0.75)) drop-shadow(0 0 12px rgba(0, 230, 138, 0.35)) !important;
 }
 #navWheelBtn.cr-nav-wheel {
     justify-content: flex-end !important;
@@ -8437,15 +8454,16 @@ html, body { overflow-x: hidden; max-width: 100%; }
 }
 #navWheelBtn.cr-nav-wheel .wheel-orb {
     position: relative;
-    width: 46px;
-    height: 46px;
-    margin-top: -22px;
+    box-sizing: border-box;
+    width: 56px;
+    height: 56px;
+    margin-top: -30px;
     margin-bottom: 1px;
     border-radius: 50%;
-    padding: 2.5px;
+    padding: 3px;
     flex-shrink: 0;
-    background: linear-gradient(180deg, #FFE27A 0%, #00E68A 100%);
-    box-shadow: 0 6px 18px rgba(0, 230, 138, 0.42), 0 0 0 3px #09110E;
+    background: linear-gradient(160deg, #FFF0A8 0%, #FFC836 32%, #00E68A 72%, #00A866 100%);
+    box-shadow: 0 0 0 4px #09110E, 0 10px 22px rgba(0, 0, 0, 0.55), 0 0 20px rgba(0, 230, 138, 0.5), inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -8475,6 +8493,11 @@ html, body { overflow-x: hidden; max-width: 100%; }
 #navWheelBtn.cr-nav-wheel > span:last-child {
     color: #FFE27A;
     font-weight: 800;
+}
+@media (prefers-reduced-motion: reduce) {
+    .cr-bottom-nav .cr-nav-item,
+    .cr-bottom-nav .cr-nav-item:active,
+    .cr-bottom-nav .cr-nav-item .cr-nav-ico { transition: none !important; }
 }
 
 /* ===== Окно действий с подарком в профиле ===== */
