@@ -1621,7 +1621,7 @@ function hapticNotify(type) {
     try { window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred?.(type); } catch (e) {}
 }
 document.addEventListener('pointerdown', (e) => {
-    const btn = e.target.closest?.('button, [role="button"], .q-bet, .diff-btn, .pack-btn, .bet-edge-btn, .adm-q');
+    const btn = e.target.closest?.('button, [role="button"], .cr-nav-item, .q-bet, .diff-btn, .pack-btn, .bet-edge-btn, .adm-q');
     if (btn && !btn.disabled) haptic('light');
 }, { passive: true });
 
