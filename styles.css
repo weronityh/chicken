@@ -8460,10 +8460,11 @@ html, body { overflow-x: hidden; max-width: 100%; }
     margin-top: -30px;
     margin-bottom: 1px;
     border-radius: 50%;
-    padding: 3px;
+    padding: 0;
     flex-shrink: 0;
-    background: linear-gradient(160deg, #FFF0A8 0%, #FFC836 32%, #00E68A 72%, #00A866 100%);
-    box-shadow: 0 0 0 4px #09110E, 0 10px 22px rgba(0, 0, 0, 0.55), 0 0 20px rgba(0, 230, 138, 0.5), inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
+    background: transparent;
+    /* тёмное кольцо в цвет панели + тонкая зелёная кромка, как у рамки меню */
+    box-shadow: 0 0 0 3px #09110E, 0 0 0 4px rgba(0, 230, 138, 0.28), 0 8px 18px rgba(0, 0, 0, 0.55);
     display: flex;
     align-items: center;
     justify-content: center;
