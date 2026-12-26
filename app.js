@@ -3479,7 +3479,7 @@ function handleBackNavigation() {
         return;
     }
     if (target.view === 'lobby' && currentView !== 'lobby' &&
-        (isBusy || rocketStarting || rocketCashing || gameActive || plinkoAnimating || slotsSpinning || cfFlipping || upgSpinning || casesSpinning)) {
+        (isBusy || rocketStarting || rocketCashing || gameActive || plinkoAnimating || slotsSpinning || cfFlipping || upgSpinning)) {
         showAppToast('Сначала завершите активный раунд');
         hapticNotify('warning');
         return;
@@ -3504,22 +3504,19 @@ function goLobby() {
         hapticNotify('warning');
         return;
     }
+    casesAbortAllAnimations();
     showView('lobby');
 }
 
 function showView(view, opts) {
     if (view !== 'lobby' && view !== 'chicken' && view !== 'rocket' && view !== 'plinko' && view !== 'cases' && view !== 'upgrade' && view !== 'slots' && view !== 'mines' && view !== 'coinflip') return;
-    if (view === 'lobby' && (isBusy || rocketStarting || rocketCashing || gameActive || plinkoAnimating || slotsSpinning || cfFlipping || upgSpinning || casesSpinning)) {
+    if (view === 'lobby' && (isBusy || rocketStarting || rocketCashing || gameActive || plinkoAnimating || slotsSpinning || cfFlipping || upgSpinning)) {
         showAppToast('Сначала завершите активный раунд');
         hapticNotify('warning');
         return;
     }
-    // Не даём уйти с экрана кейсов во время прокрутки: иначе попап выигрыша не покажется, а спин можно запустить заново
-    if (currentView === 'cases' && casesSpinning && view !== 'cases') {
-        showAppToast('Дождитесь окончания прокрутки кейса');
-        hapticNotify('warning');
-        return;
-    }
+    // При уходе с экрана кейсов (или переключении вкладок) принудительно сбрасываем активную прокрутку
+    if (currentView === 'cases' || view !== 'cases') casesAbortAllAnimations();
 
     // Stop auto-running when leaving chicken view
     if (currentView === 'chicken' && view !== 'chicken') {
@@ -7575,6 +7572,7 @@ let casesSelectedId = 'case_1';
 let casesTab = 'cases';
 let casesInventory = [];
 let casesSpinning = false;
+let casesSpinGen = 0;
 let casesTx = 0;
 let casesPendingItem = null;
 let casesSeeded = false;
@@ -7846,8 +7844,12 @@ function casesCbY(x, p1x, p1y, p2x, p2y) {
   return ((ay * t + by) * t + cy) * t;
 }
 
+let casesTickLastAt = 0;
 function casesTick(progress = 0) {
   if (!soundOn) return;
+  const now = performance.now();
+  if (now - casesTickLastAt < 48) return;
+  casesTickLastAt = now;
   tone(680 + Math.max(0, Math.min(1, progress)) * 220, 0.022, 'triangle', 0.026);
 }
 
@@ -7866,6 +7868,38 @@ function casesAnimLoop(ts) {
 function casesAddAnimTask(task) {
   casesAnimTasks.add(task);
   if (!casesAnimRaf) casesAnimRaf = requestAnimationFrame(casesAnimLoop);
+}
+
+/* Принудительная остановка всех активных прокруток кейсов (уход с экрана / закрытие деталей) */
+function casesAbortAllAnimations() {
+  const hadActive = casesSpinning || casesAnimTasks.size > 0;
+  casesSpinGen++;
+  const tasks = Array.from(casesAnimTasks);
+  casesAnimTasks.clear();
+  if (casesAnimRaf) {
+    cancelAnimationFrame(casesAnimRaf);
+    casesAnimRaf = 0;
+  }
+  for (const task of tasks) {
+    try { task.cancel?.(); } catch (e) {}
+  }
+  casesSpinning = false;
+  casesPendingItem = null;
+  casesPendingItems = [];
+  casesSetSpinningVisual(false);
+  if (casesWinPopup) {
+    casesWinPopup.setAttribute('aria-hidden', 'true');
+    casesWinPopup.style.display = 'none';
+  }
+  if (casesMultiPopup) {
+    casesMultiPopup.setAttribute('aria-hidden', 'true');
+    casesMultiPopup.style.display = 'none';
+  }
+  if (casesWinSell) casesWinSell.disabled = false;
+  if (casesOpenBtn) casesOpenBtn.disabled = false;
+  if (hadActive) {
+    try { casesBuildWheel(); } catch (e) {}
+  }
 }
 
 function casesAnimateToEl(wrap, strip, winnerGiftId, customDuration, opts) {
@@ -7922,6 +7956,12 @@ function casesAnimateToEl(wrap, strip, winnerGiftId, customDuration, opts) {
 
     let finished = false;
     const task = {
+      cancel() {
+        if (finished) return;
+        finished = true;
+        casesAnimTasks.delete(task);
+        resolve(null);
+      },
       tick(ts) {
         if (finished) return;
         const k = Math.max(0, Math.min(1, (ts - t0) / dur));
@@ -8079,6 +8119,7 @@ function casesShowDetail(id) {
 }
 
 function casesCloseDetail() {
+  casesAbortAllAnimations();
   const wasOpen = !!casesCaseDetailPanel && casesCaseDetailPanel.style.display !== 'none';
   if (casesCaseDetailPanel) casesCaseDetailPanel.style.display = 'none';
   if (casesCasesPanel) casesCasesPanel.style.display = casesTab === 'cases' ? 'block' : 'none';
@@ -8433,11 +8474,22 @@ async function casesOpen() {
   casesPendingItem = null;
   casesPendingItems = [];
   casesSpinning = true;
+  const spinGen = ++casesSpinGen;
   casesSetSpinningVisual(true);
   casesOpenBtn.disabled = true;
   try {
     const res = await api('/api/cases/open', { caseId: c.id, count });
     syncUpgraderCtx(res);
+    if (spinGen !== casesSpinGen || currentView !== 'cases') {
+      // Игрок ушёл с экрана во время запроса — сразу зачисляем выигрыш без анимации
+      if (res && res.ok) {
+        casesInventory = res.casesInventory || casesInventory;
+        casesSyncInvCount();
+        casesRenderInventory();
+        applyServerBalance(res.balance, true);
+      }
+      return;
+    }
     if (!res.ok) {
       casesLastCaseId = '';
       casesLastBal = 0;
@@ -8488,6 +8540,14 @@ async function casesOpen() {
         2300 + Math.random() * 900,
         { tick: i === 0, effects: false }
       )));
+      if (spinGen !== casesSpinGen || currentView !== 'cases') {
+        // Анимация прервана уходом с экрана — выигрыши уже на сервере, просто обновляем инвентарь
+        casesInventory = res.casesInventory || casesInventory;
+        casesSyncInvCount();
+        casesRenderInventory();
+        applyServerBalance(res.balance, true);
+        return;
+      }
       casesSetSpinningVisual(false);
       // Один общий эффект на всю пачку вместо пяти тяжёлых взрывов
       try {
@@ -8505,7 +8565,7 @@ async function casesOpen() {
       applyServerBalance(res.balance, true);
       const batch = items.slice();
       setTimeout(() => {
-        if (casesSpinning && casesPendingItems.length) casesOpenMultiPopup(batch);
+        if (spinGen === casesSpinGen && casesSpinning && casesPendingItems.length) casesOpenMultiPopup(batch);
       }, 280);
       return;
     }
@@ -8514,6 +8574,14 @@ async function casesOpen() {
     casesAddDrop(item.giftId, item.value);
     casesBuildWheel(item.giftId); // лента с «почти докрутом» рядом с победителем
     const winnerCard = await casesAnimateTo(item.giftId);
+    if (spinGen !== casesSpinGen || currentView !== 'cases') {
+      // Прокрутка прервана уходом с экрана — выигрыш автоматически падает в инвентарь
+      casesInventory = res.casesInventory || casesInventory;
+      casesSyncInvCount();
+      casesRenderInventory();
+      applyServerBalance(res.balance, true);
+      return;
+    }
     casesSetSpinningVisual(false);
     casesInventory = res.casesInventory || [];
     casesSyncInvCount();
@@ -8523,9 +8591,10 @@ async function casesOpen() {
     const cards = Array.from(casesWheel.children);
     casesMarkWinner(cards.indexOf(winnerCard), winnerCard);
     setTimeout(() => {
-      if (casesSpinning && casesPendingItem === item) casesOpenWinPopup(item);
+      if (spinGen === casesSpinGen && casesSpinning && casesPendingItem === item) casesOpenWinPopup(item);
     }, 280);
   } catch (e) {
+    if (spinGen !== casesSpinGen) return;
     casesLastCaseId = '';
     casesLastBal = 0;
     casesSetSpinningVisual(false);
