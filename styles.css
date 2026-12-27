@@ -9194,7 +9194,8 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 #fishingView #fkSea{flex:1 1 0 !important;min-height:0 !important;display:flex !important;flex-direction:column !important;justify-content:space-between !important;position:relative !important;overflow:hidden !important;}
 #fishingView .fk-surface{height:clamp(56px,10dvh,84px) !important;flex:none !important;overflow:hidden !important;}
 #fishingView .fk-boat{width:clamp(86px,24vw,118px) !important;height:clamp(48px,14vw,66px) !important;bottom:4px !important;}
-#fishingView .fk-grid-wrap,#fishingView #fkGrid{flex:1 1 0 !important;min-height:0 !important;display:flex !important;}
+#fishingView .fk-grid-wrap{flex:1 1 0 !important;min-height:0 !important;display:flex !important;}
+#fishingView #fkGrid{flex:1 1 0 !important;min-height:0 !important;display:grid !important;width:100%;height:100%;}
 #fishingView .fk-cell{aspect-ratio:auto !important;height:100% !important;min-height:0 !important;padding-bottom:14px !important;}
 #fishingView #fkCast{min-height:44px !important;height:44px !important;}
 /* 4. Колесо x50 (#wheel50View) */
