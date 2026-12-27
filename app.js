@@ -3821,7 +3821,7 @@ function goLobby() {
 
 function showView(view, opts) {
     if (view !== 'lobby' && view !== 'chicken' && view !== 'rocket' && view !== 'pickaxe' && view !== 'fishing' && view !== 'wheel50' && view !== 'cases' && view !== 'upgrade' && view !== 'slots' && view !== 'mines' && view !== 'coinflip') return;
-    if (view === 'lobby' && (isBusy || rocketStarting || rocketCashing || gameActive || pickaxeBusy || slotsSpinning || cfFlipping || upgSpinning)) {
+    if (view === 'lobby' && (isBusy || rocketStarting || rocketCashing || gameActive || pickaxeBusy || fishBusy || wheelBusy || slotsSpinning || cfFlipping || upgSpinning)) {
         showAppToast('Сначала завершите активный раунд');
         hapticNotify('warning');
         return;
