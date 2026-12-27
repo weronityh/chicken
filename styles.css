@@ -5121,6 +5121,24 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     45%  { transform: scale(1.42); filter: brightness(1.5); }
     100% { transform: scale(1.32); filter: brightness(1); }
 }
+/* Near Miss: ультра-дорогой подарок в одной карточке от луча — вспышка и лёгкое «дрожание» */
+.cases-wheel-card.near-miss {
+    opacity: 1; transform: scale(1.09); z-index: 3;
+    animation: casesNearMiss 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 1 both;
+}
+.cases-wheel-card.near-miss::before { opacity: 1; transform: translate(-50%, -50%) scale(1.3); }
+.cases-wheel-card.near-miss .cases-wheel-card-img {
+    filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 18px rgba(var(--rarity-rgb, 245, 158, 11), 0.95));
+}
+@keyframes casesNearMiss {
+    0%   { transform: scale(1.05); filter: brightness(1.9); }
+    14%  { transform: scale(1.13) translateX(-4px); }
+    28%  { transform: scale(1.11) translateX(4px); }
+    42%  { transform: scale(1.12) translateX(-3px); }
+    56%  { transform: scale(1.10) translateX(2px); }
+    70%  { transform: scale(1.09) translateX(0); }
+    100% { transform: scale(1.09); filter: brightness(1); }
+}
 /* тонкий неоновый луч-указатель */
 .cases-wheel-beam {
     position: absolute; left: 50%; top: 10px; bottom: 10px; width: 2px; z-index: 24; pointer-events: none; transform: translateX(-50%);
@@ -5156,6 +5174,20 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 
 /* ---------- Кнопка открытия и переключатели ---------- */
 .cases-open-wrap { display: flex; flex-direction: column; gap: 10px; }
+.cases-phoenix-badge {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 12px; border-radius: 14px; text-align: center;
+    font-size: 11.5px; font-weight: 900; letter-spacing: 0.1px; line-height: 1.25;
+    color: #FFD166;
+    background: linear-gradient(180deg, rgba(245, 158, 11, 0.22) 0%, rgba(192, 132, 252, 0.14) 100%);
+    border: 1px solid rgba(245, 158, 11, 0.5);
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.22), inset 0 0 12px rgba(245, 158, 11, 0.08);
+    animation: casesPhoenixPulse 1.8s ease-in-out infinite;
+}
+@keyframes casesPhoenixPulse {
+    0%, 100% { box-shadow: 0 0 14px rgba(245, 158, 11, 0.18), inset 0 0 12px rgba(245, 158, 11, 0.08); }
+    50% { box-shadow: 0 0 24px rgba(245, 158, 11, 0.42), inset 0 0 14px rgba(245, 158, 11, 0.16); }
+}
 .cases-count-row { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap; }
 .cases-count-label { font-size: 11.5px; font-weight: 800; color: #8FA79A; margin-right: 2px; white-space: nowrap; }
 .cases-count-btn {
@@ -8265,7 +8297,8 @@ html.perf-lite .upg-wheel-box.upg-tense,
 html.perf-lite .upg-wheel-box.upg-win,
 html.perf-lite .upg-wheel-box.upg-lose,
 html.perf-lite .sl-cell.hit img,
-html.perf-lite .cases-wheel-card.winner {
+html.perf-lite .cases-wheel-card.winner,
+html.perf-lite .cases-wheel-card.near-miss {
     animation: none !important;
 }
 
