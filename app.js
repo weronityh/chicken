@@ -1,4 +1,4 @@
-﻿﻿(function () {
+﻿(function () {
 'use strict';
 const BOT_USERNAME = 'ChickenRoadStar_bot';
 const BOT_LINK = `https://t.me/${BOT_USERNAME}`;
@@ -5913,7 +5913,6 @@ const fkEl = id => document.getElementById(id);
 const fkMs = ms => fishTurbo ? ms / 2 : ms;
 const fkWait = ms => new Promise(r => setTimeout(r, fkMs(ms)));
 
-let fkReady = false;
 let fkGridData = [];
 let fkRodEl, fkLineEl, fkHookEl, fkCatchEl, fkGridEl, fkWinEl, fkBarEl, fkBonusTextEl, fkCastBtnEl, fkBuyBtnEl;
 
@@ -6213,7 +6212,8 @@ function fkApplyState(data) {
   if (!data) return;
   for (const k in fkState) if (data[k] !== undefined) fkState[k] = Number(data[k]) || 0;
   if (fkReady) fkSync();
-}\nwindow.initFishing = fkInit;
+}
+window.initFishing = fkInit;
 /* ============================================================
    КИРКА
    ============================================================ */
