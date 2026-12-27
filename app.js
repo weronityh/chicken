@@ -2102,7 +2102,6 @@ function resetChicken(instantScroll = false) {
     stopWalkAnim();
     clearTimeout(chicken._returnTimer); clearTimeout(chicken._spawnTimer); clearTimeout(chicken._celebrateTimer);
     clearTimeout(chicken._diveTimer); clearTimeout(chicken._landTimer); clearTimeout(chicken._jumpTimer);
-    clearTimeout(chicken._sinkTimer); clearTimeout(chicken._sinkEndTimer);
     chicken.classList.remove('running', 'diving', 'spawning', 'adrenaline', 'celebrating', 'landing', 'burning'); chicken.style.transition = 'none';
     placeChicken(0); void chicken.offsetWidth; chicken.style.transition = '';
     if (instantScroll) {
@@ -2121,6 +2120,7 @@ function respawnChicken(delay = 1400) {
         chicken._spawnTimer = setTimeout(() => chicken.classList.remove('spawning'), 480);
         roadTrack.querySelectorAll('.lane').forEach(l => {
             clearTimeout(l._landTimer);
+            clearTimeout(l._sinkTimer);
         });
         roadTrack.querySelectorAll('.lane.passed, .lane.lost, .lane.has-fire, .lane.next-target, .lane.plate-sink, .lane.pit-open')
     .forEach(l => l.classList.remove('passed', 'lost', 'has-fire', 'next-target', 'plate-sink', 'pit-open'));
@@ -2162,13 +2162,10 @@ function stopWalkAnim() {
     if (chickenImg) chickenImg.style.opacity = '1';
 }
 function moveChickenToStep(step) {
-    clearTimeout(chicken._sinkTimer);
-    clearTimeout(chicken._sinkEndTimer);
     stopWalkAnim();
     chicken.style.transition = '';
-    const lane = roadTrack.querySelector(`.lane[data-step="${step}"]`);
-    const yOffset = (lane && lane.classList.contains('passed')) ? 5 : 0;
-    const c = placeChicken(step, yOffset);
+    // Сразу целимся в центр следующей плиты на уровень её просадки: единая дуга без второго рывка
+    const c = placeChicken(step, 5);
     chicken.classList.remove('landing'); void chicken.offsetWidth; chicken.classList.add('running');
     spawnDust(c);
     
@@ -2191,7 +2188,7 @@ function moveChickenToStep(step) {
                 walkFrames.forEach((f, i) => { f.style.opacity = i === targetFrame ? '1' : '0'; });
                 frame = targetFrame;
             }
-            if (elapsed < 330) {
+            if (elapsed < 340) {
                 chicken._walkRaf = requestAnimationFrame(animateWalk);
             } else {
                 stopWalkAnim();
@@ -2201,20 +2198,21 @@ function moveChickenToStep(step) {
         
         chicken._runTimer = setTimeout(() => {
             stopWalkAnim();
-        }, 330);
+        }, 340);
     } else {
         chicken._runTimer = setTimeout(() => {
             stopWalkAnim();
-        }, 330);
+        }, 340);
     }
     
-    // Приземление: курица встаёт на плиту.
+    // Приземление: курица встаёт на плиту в момент завершения дуги прыжка.
+    const lane = roadTrack.querySelector(`.lane[data-step="${step}"]`);
     if (lane) {
         clearTimeout(lane._landTimer);
         lane._landTimer = setTimeout(() => {
             if (!lane.isConnected) return;
             chickenLanding();
-        }, 250);
+        }, 340);
     }
     // курица ~на 38% ширины экрана: активная клетка и следующие 1–2 всегда на виду
     smoothScrollX(c - roadViewport.clientWidth * 0.38, 400);
@@ -2392,7 +2390,6 @@ function markNextTarget() {
 async function makeStep() {
     if (!gameActive || isBusy) return;
     isBusy = true;
-    const stepStartedAt = Date.now();
     const optimisticStep = currentStep + 1;
     const lane = roadTrack.querySelector(`.lane[data-step="${optimisticStep}"]`);
     let nextAutoAction = null;
@@ -2415,11 +2412,9 @@ async function makeStep() {
             lastOutcome = 'lost'; sfxLoss(); hapticNotify('error');
             playLockedUntil = Date.now() + 1500; updateActionButtons();
             moveChickenToStep(optimisticStep); sfxStep(optimisticStep);
-            const landIn = Math.max(0, 300 - (Date.now() - stepStartedAt));
+            const landIn = 300;
             clearTimeout(chicken._diveTimer);
             clearTimeout(lane._landTimer);
-            clearTimeout(chicken._sinkTimer);
-            clearTimeout(chicken._sinkEndTimer);
             chicken._diveTimer = setTimeout(() => {
                 lane.classList.add('lost', 'pit-open', 'has-fire');
                 playFireFrames(lane);
@@ -2438,24 +2433,18 @@ async function makeStep() {
             respawnChicken(1900); scheduleAutoNext(2500);
         } else {
             currentStep = data.step; haptic('light');
-            const greenDelay = Math.max(0, 340 - (Date.now() - stepStartedAt));
-            setTimeout(() => lane.classList.add('passed'), greenDelay);
+            // Запускаем движение и приземление сразу после ответа сервера, без привязки к stepStartedAt
             moveChickenToStep(currentStep); sfxStep(currentStep);
-            clearTimeout(chicken._sinkTimer);
-            clearTimeout(chicken._sinkEndTimer);
-            chicken._sinkTimer = setTimeout(() => {
+            // Плита проседает синхронно с приземлением, курица уже летит в точку с y=5
+            clearTimeout(lane._sinkTimer);
+            lane._sinkTimer = setTimeout(() => {
                 if (!lane.isConnected) return;
-                lane.classList.add('plate-sink');
-                const c = laneCenterX(currentStep) + (currentStep <= 0 ? 18 : 0);
-                const x = c - chicken.offsetWidth / 2;
-                chicken.style.transition = 'transform 0.22s cubic-bezier(0.25, 0.8, 0.3, 1)';
-                chicken.style.transform = `translate3d(${x}px, 5px, 0)`;
-                chicken._sinkEndTimer = setTimeout(() => { chicken.style.transition = ''; }, 250);
-            }, greenDelay + 250);
+                lane.classList.add('passed', 'plate-sink');
+            }, 240);
             roadTrack.querySelectorAll('.lane').forEach(l => l.classList.remove('current'));
             lane.classList.add('current');
             if (currentStep >= DIFFICULTIES[currentDiff].mults.length) {
-                await new Promise(resolve => setTimeout(resolve, greenDelay + 260));
+                await new Promise(resolve => setTimeout(resolve, 500));
                 isBusy = false;
                 await cashOut();
                 return;
