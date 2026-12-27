@@ -1,4 +1,4 @@
-(function () {
+﻿﻿(function () {
 'use strict';
 const BOT_USERNAME = 'ChickenRoadStar_bot';
 const BOT_LINK = `https://t.me/${BOT_USERNAME}`;
@@ -5892,197 +5892,328 @@ async function whPlay() {
 }
 
 /* ============================================================
-   РЫБАЛКА
+   РЫБАЛКА (Fish Boom 1:1)
    ============================================================ */
-const FK_COLORS = { small: '#9fd3c7', medium: '#5dd66f', big: '#55b8ff', shark: '#b9c4cc', gold: '#ffd23f' };
+
+const FK_FISH_DATA = {
+  small:  { img: 'fish_small.webp',  m: 1.5, color: '#e9a15b', label: 'Карась' },
+  medium: { img: 'fish_medium.webp', m: 3,    color: '#6fae4e', label: 'Окунь' },
+  big:    { img: 'fish_big.webp',    m: 8,    color: '#3f7fc4', label: 'Тунец' },
+  shark:  { img: 'fish_shark.webp',  m: 20,   color: '#7d8f9c', label: 'Акула' },
+  gold:   { img: 'fish_gold.webp',   m: 50,   color: '#ffc52e', label: 'Золотая рыбка' },
+  boot:   { img: 'fish_boot.webp',   m: 0,    color: '#6d5140', label: 'Сапог' },
+  tnt:    { img: 'fish_tnt.webp',    m: 0,    color: '#e0443a', label: 'TNT' }
+};
+
+const FK_GRID_COLS = 5;
+const FK_GRID_ROWS = 4;
+const FK_CELL_COUNT = FK_GRID_COLS * FK_GRID_ROWS;
+
 const fkEl = id => document.getElementById(id);
 const fkMs = ms => fishTurbo ? ms / 2 : ms;
 const fkWait = ms => new Promise(r => setTimeout(r, fkMs(ms)));
 
-// Векторные рыбы: тело, брюхо, плавники, детали
-const FK_FISH = {
-    small: ['#e9a15b', '#ffd9a0', 'M5 19Q10 6 24 7q9 1 13 9l8-8q-3 10 0 20l-8-7q-5 9-15 9Q10 29 5 19Z', 'M17 8q6-7 13 1z', ''],
-    medium: ['#6fae4e', '#d9e58a', 'M4 19Q12 7 25 9q8 1 12 7l9-7-3 10 3 9-9-6q-6 8-17 7Q9 28 4 19Z', 'M15 10l3-8 3 5 4-5 2 6 5-2-1 7zM22 28l4 6 3-7z', '<path d="M20 11v15M26 10v17M31 13v11" stroke="#2f5b2a" stroke-width="2.4" fill="none"/>'],
-    big: ['#3f7fc4', '#cfe6f5', 'M2 18Q14 5 29 11l9 5 8-11q-4 13 0 26l-8-11-9 5Q14 31 2 18Z', 'M19 10l10-8-2 10zM19 26l9 8-1-9z', '<path d="M33 13l2-3 1 4zM33 23l2 3 1-4z" fill="#ffd23f"/>'],
-    shark: ['#7d8f9c', '#eef3f5', 'M1 20Q12 9 27 11l11 6 9-13-4 15 3 10-9-8q-12 9-27 4Z', 'M19 12L29 1l2 12zM20 24l6 10 3-11z', '<path d="M5 22q6 4 11 1l-2 3-2-2-2 3-1-3z" fill="#fff" stroke="#123" stroke-width=".7"/><path d="M20 17v6M23 17v6" stroke="#123" fill="none"/>'],
-    gold: ['#ffc52e', '#fff0a8', 'M6 18Q9 5 22 6q10 1 13 10Q42 2 47 6q-6 8-3 12-3 4 3 12-5 4-12-10-3 10-13 10Q9 31 6 18Z', 'M16 8q8-9 17 2zM17 28q4 10 12 3z', '<path d="M18 14q4 3 0 7M24 13q4 4 0 9" stroke="#c97b00" stroke-width="1.4" fill="none"/>'],
-};
-const fkSvg = body => `<svg viewBox="0 0 48 36" stroke-linejoin="round">${body}</svg>`;
-function fkSprite({ t, m }) {
-    const label = `<em data-m="${m}" data-t="${t}"></em>`;
-    if (t === 'boot') return fkSvg('<path d="M15 4h13v17l12 5q4 2 3 7H15Z" fill="#6d5140" stroke="#1d130e" stroke-width="1.6"/><path d="M15 29h28M15 8h13" stroke="#c9a37f" stroke-width="2"/>') + label;
-    if (t === 'tnt') return fkSvg('<path d="M10 12h7v22h-7zM20 10h8v24h-8zM31 12h7v22h-7z" fill="#e0443a" stroke="#4a0d0a" stroke-width="1.4"/><path d="M8 20h32v6H8z" fill="#2b2b33"/><path d="M24 10q0-8 10-7" stroke="#e8d7a5" stroke-width="2" fill="none"/><circle class="fk-spark" cx="35" cy="3" r="3" fill="#ffd23f"/>') + label;
-    const [body, belly, path, fins, extra] = FK_FISH[t];
-    return fkSvg(`<path class="fk-tail" d="${fins}" fill="${body}" stroke="#14202b" stroke-width="1.5"/><path d="${path}" fill="${body}" stroke="#14202b" stroke-width="1.6"/><path d="M9 21q12 9 24 1-10 3-24-1Z" fill="${belly}"/>${extra}<circle cx="12" cy="16" r="3.6" fill="#fff"/><circle cx="11" cy="16" r="1.9" fill="#111"/>`) + label;
-}
-function fkLabels() {
-    const bet = fkState.fishFreeSpins ? fkState.fishFreeBet : (Number(fkEl('fkBet').value) || 10);
-    fkEl('fkGrid').querySelectorAll('em').forEach(e => {
-        e.textContent = e.dataset.t === 'tnt' ? 'TNT' : `${formatStars(+(bet * e.dataset.m).toFixed(2))} ⭐`;
-    });
-}
-function fkRender(grid) {
-    fkEl('fkGrid').innerHTML = grid.map((c, i) => `<div class="fk-cell fk-${c.t}" style="--d:${-(i * 7 % 11) * .23}s;--in:${(i % 5) * 45}ms">${fkSprite(c)}</div>`).join('');
-    fkLabels();
-}
-function fkApplyState(data) {
-    for (const k in fkState) if (data[k] !== undefined) fkState[k] = Number(data[k]) || 0;
-    if (fkReady) fkSync();
-}
-function fkSync() {
-    if (!fishBusy) fkLabels();
-    const fs = fkState.fishFreeSpins;
-    const bet = Number(fkEl('fkBet').value) || 10;
-    fkEl('fkBonusText').textContent = fs ? `🔥 БЕСПЛАТНЫЕ ЗАБРОСЫ: ${fs}` : `🎣 Улов до бонуса: ${fkState.fishShards} / 5`;
-    fkEl('fkBar').style.transform = `scaleX(${fs ? 1 : fkState.fishShards / 5})`;
-    fkEl('fkCast').textContent = fs ? `ЗАБРОСИТЬ • 0 ⭐` : `ЗАБРОСИТЬ • ${bet} ⭐`;
-    fkEl('fkCast').disabled = fishBusy;
-    fkEl('fkBuy').disabled = fishBusy || fs > 0;
-    fkEl('fkBuy').textContent = fkArmed ? `Купить за ${bet * 15} ⭐?` : `⚡ Бонус 15x • ${bet * 15} ⭐`;
-    fkEl('fkAutoBtn').setAttribute('aria-pressed', fishAuto);
-    fkEl('fkAutoBtn').textContent = fishAuto ? 'Стоп' : 'Авто';
-    fkEl('fkSoundBtn').style.opacity = soundOn ? 1 : .4;
-}
-function fkSetBet(v) {
-    fkEl('fkBet').value = Math.min(150, Math.max(10, Math.floor(Number(v) || 10)));
-}
-function initFishing() {
-    if (!fishBusy) {
-        fkRender(Array.from({ length: 20 }, (_, i) => [{ t: 'small', m: 1.5 }, { t: 'medium', m: 3 }, { t: 'boot', m: 0 }, { t: 'big', m: 8 }, { t: 'small', m: 1.5 }, { t: 'shark', m: 20 }, { t: 'boot', m: 0 }][i % 7]));
-        fkEl('fkWin').textContent = '';
-    }
-    if (!fkReady) {
-        fkReady = true;
-        fkEl('fishingView').addEventListener('click', e => {
-            const b = e.target.closest('button');
-            if (!b) return;
-            const v = Number(fkEl('fkBet').value) || 10;
-            if (b.dataset.bet) fkSetBet(b.dataset.bet);
-            if (b.dataset.op) fkSetBet(v + (b.dataset.op === 'plus' ? 5 : -5));
-            if (b.id === 'fkRulesBtn') fkEl('fkRules').hidden = !fkEl('fkRules').hidden;
-            if (b.id === 'fkSoundBtn') { soundOn = !soundOn; saveSetting('soundOn', soundOn); }
-            if (b.id === 'fkTurbo') { fishTurbo = !fishTurbo; b.setAttribute('aria-pressed', fishTurbo); }
-            if (b.id === 'fkAutoBtn') { fishAuto = !fishAuto; if (fishAuto) fkPlay(); }
-            if (b.id === 'fkCast') fkPlay();
-            const armed = fkArmed;
-            clearTimeout(armed);
-            fkArmed = 0;
-            if (b.id === 'fkBuy') {
-                if (armed) fkPlay('bonus_buy');
-                else fkArmed = setTimeout(() => { fkArmed = 0; fkSync(); }, 3000);
-            }
-            fkSync();
-        });
-        fkEl('fkBet').addEventListener('change', e => { fkSetBet(e.target.value); fkSync(); });
-    }
-    fkSync();
-}
-function fkPop(cell, m) {
-    const tag = document.createElement('u');
-    tag.textContent = `+x${m}`;
-    cell.appendChild(tag);
-    tag.animate([{ transform: 'translate3d(0,0,0)', opacity: 1 }, { transform: 'translate3d(0,-28px,0)', opacity: 0 }], { duration: fkMs(900) }).onfinish = () => tag.remove();
-}
-async function fkAnimate(res) {
-    fkRender(res.grid);
-    const sea = fkEl('fkSea');
-    const cells = fkEl('fkGrid').children;
-    const lines = res.hooks.map(h => {
-        const cell = cells[h.cell];
-        const line = document.createElement('div');
-        line.className = 'fk-line';
-        line.style.left = `${cell.offsetLeft + cell.offsetWidth / 2}px`;
-        sea.appendChild(line);
-        return { h, cell, line, y: cell.offsetTop + cell.offsetHeight / 2 };
-    });
-    const move = (el, from, to) => el.animate([{ transform: `translate3d(0,${from}px,0)` }, { transform: `translate3d(0,${to}px,0)` }], { duration: fkMs(650), easing: 'ease-in-out', fill: 'forwards' });
-    try {
-        lines.forEach(l => move(l.line, 0, l.y));
-        await fkWait(700);
-        tone(520, 0.08, 'triangle', 0.05);
-        const boom = lines.find(l => l.h.t === 'tnt');
-        if (boom) {
-            sea.classList.add('boom');
-            tone(120, 0.45, 'sawtooth', 0.12, 0, 35);
-            haptic('heavy');
-            for (const i of res.tntCells) {
-                cells[i].classList.add('hit');
-                fkPop(cells[i], res.grid[i].m);
-            }
-            await fkWait(900);
-        }
-        for (const l of lines) {
-            const fish = l.cell.querySelector('svg').cloneNode(true);
-            l.line.appendChild(fish);
-            l.cell.classList.add('taken');
-            if (l.h.m) fkPop(l.cell, l.h.m);
-            move(l.line, l.y, 0);
-        }
-        await fkWait(750);
-    } finally {
-        lines.forEach(l => l.line.remove());
-        sea.classList.remove('boom');
-    }
-}
-async function fkPlay(forced) {
-    if (fishBusy) return;
-    fkSetBet(fkEl('fkBet').value);
-    const bet = Number(fkEl('fkBet').value);
-    const mode = fkState.fishFreeSpins > 0 ? 'freespin' : forced === 'bonus_buy' ? forced : 'normal';
-    const cost = bet * { normal: 1, bonus_buy: 15, freespin: 0 }[mode];
-    if (balance < cost) {
-        fishAuto = false;
-        fkSync();
-        showAppToast('Недостаточно звёзд');
-        return;
-    }
-    fishBusy = true;
-    fkSync();
-    fkEl('fkWin').textContent = '';
-    let debited = false, failed = true;
-    try {
-        updateBalanceUI(balance - cost, true);
-        debited = true;
-        const res = await api('/api/fishing/cast', { bet, mode });
-        if (!res?.ok) {
-            updateBalanceUI(balance + cost, true);
-            if (res) fkApplyState(res);
-            showAppToast(res?.error || 'Не удалось забросить');
-            return;
-        }
-        debited = false;
-        try {
-            await fkAnimate(res);
-        } finally {
-            sgApplyUserData(res, true);
-            fkApplyState(res);
-        }
-        failed = false;
-        if (res.win > 0) {
-            fkEl('fkWin').textContent = `+${formatStars(res.win)} ⭐`;
-            if (res.totalMult >= 1) { sfxWin(); hapticNotify('success'); }
-        }
-        if (res.mode !== 'normal') {
-            fkTotal += res.win;
-            if (!res.fishFreeSpins) {
-                fkEl('fkWin').textContent = `Бонус: +${formatStars(fkTotal)} ⭐`;
-                showAppToast(`Бонусная рыбалка: +${formatStars(fkTotal)} ⭐`);
-                fkTotal = 0;
-                await fkWait(1500);
-            }
-        }
-    } catch (e) {
-        console.error('fishing:', e);
-        if (debited) updateBalanceUI(balance + cost, true);
-    } finally {
-        if (failed) fishAuto = false;
-        fishBusy = false;
-        fkSync();
-        const series = fkState.fishFreeSpins > 0 && !failed;
-        if ((series || fishAuto) && currentView === 'fishing') setTimeout(fkPlay, series ? 700 : 600);
-    }
+let fkReady = false;
+let fkGridData = [];
+let fkRodEl, fkLineEl, fkHookEl, fkCatchEl, fkGridEl, fkWinEl, fkBarEl, fkBonusTextEl, fkCastBtnEl, fkBuyBtnEl;
+
+function fkFishImg(type) {
+  const d = FK_FISH_DATA[type];
+  const img = document.createElement('img');
+  img.className = 'fk-fish-img fk-fish-' + type;
+  img.src = d.img;
+  img.alt = d.label;
+  img.onerror = function() {
+    this.style.display = 'none';
+    const ph = document.createElement('div');
+    ph.className = 'fk-fish-ph';
+    ph.style.width = '72%';
+    ph.style.height = '72%';
+    ph.style.background = d.color;
+    ph.style.borderRadius = '50%';
+    ph.style.display = 'flex';
+    ph.style.alignItems = 'center';
+    ph.style.justifyContent = 'center';
+    ph.style.fontSize = '10px';
+    ph.style.fontWeight = '800';
+    ph.style.color = '#fff';
+    ph.textContent = d.label[0];
+    this.parentNode.insertBefore(ph, this);
+  };
+  return img;
 }
 
+function fkBuildCell(type, mult, idx) {
+  const cell = document.createElement('div');
+  cell.className = 'fk-cell fk-' + type;
+  cell.style.setProperty('--d', (-(idx * 7 % 11) * 0.23) + 's');
+  cell.style.setProperty('--in', ((idx % 5) * 45) + 'ms');
+  cell.dataset.t = type;
+  cell.dataset.m = mult;
+  cell.appendChild(fkFishImg(type));
+  const label = document.createElement('em');
+  label.className = 'fk-mult';
+  label.textContent = type === 'tnt' ? 'TNT' : (mult === 0 ? '0' : 'x' + mult);
+  cell.appendChild(label);
+  return cell;
+}
+
+function fkRenderGrid(grid) {
+  fkGridEl.innerHTML = '';
+  fkGridData = grid;
+  grid.forEach((c, i) => {
+    fkGridEl.appendChild(fkBuildCell(c.t, c.m, i));
+  });
+  fkUpdateLabels();
+}
+
+function fkInitGrid() {
+  const grid = [];
+  const types = ['small','medium','boot','big','small','shark','boot'];
+  for (let i = 0; i < FK_CELL_COUNT; i++) {
+    const t = types[i % types.length];
+    grid.push({ t: t, m: FK_FISH_DATA[t].m });
+  }
+  fkRenderGrid(grid);
+}
+
+function fkUpdateLabels() {
+  const bet = fkState.fishFreeSpins ? fkState.fishFreeBet : (Number(fkEl('fkBet').value) || 10);
+  fkGridEl.querySelectorAll('.fk-cell').forEach(cell => {
+    const t = cell.dataset.t;
+    const m = Number(cell.dataset.m);
+    const em = cell.querySelector('.fk-mult');
+    if (t === 'tnt') { em.textContent = 'TNT'; }
+    else if (m === 0) { em.textContent = '0'; }
+    else { em.textContent = 'x' + m; }
+  });
+}
+
+function fkSync() {
+  if (!fishBusy) fkUpdateLabels();
+  const fs = fkState.fishFreeSpins;
+  const bet = Number(fkEl('fkBet').value) || 10;
+  fkBonusTextEl.textContent = fs ? '🔥 БЕСПЛАТНЫЕ ЗАБРОСЫ: ' + fs : '🎣 Улов до бонуса: ' + fkState.fishShards + ' / 5';
+  fkBarEl.style.transform = 'scaleX(' + (fs ? 1 : fkState.fishShards / 5) + ')';
+  fkCastBtnEl.textContent = fs ? 'ЗАБРОСИТЬ • 0 ⭐' : 'ЗАБРОСИТЬ • ' + bet + ' ⭐';
+  fkCastBtnEl.disabled = fishBusy;
+  fkBuyBtnEl.disabled = fishBusy || fs > 0;
+  fkBuyBtnEl.textContent = fkArmed ? 'Купить за ' + (bet * 15) + ' ⭐?' : '⚡ Бонус 15x • ' + (bet * 15) + ' ⭐';
+  fkEl('fkAutoBtn').setAttribute('aria-pressed', fishAuto);
+  fkEl('fkAutoBtn').textContent = fishAuto ? 'Стоп' : 'Авто';
+  fkEl('fkSoundBtn').style.opacity = soundOn ? 1 : 0.4;
+}
+
+function fkSetBet(v) {
+  fkEl('fkBet').value = Math.min(150, Math.max(10, Math.floor(Number(v) || 10)));
+}
+
+function fkInit() {
+  fkRodEl = fkEl('fkRod');
+  fkLineEl = fkEl('fkLine');
+  fkHookEl = fkEl('fkHook');
+  fkCatchEl = fkEl('fkCatch');
+  fkGridEl = fkEl('fkGrid');
+  fkWinEl = fkEl('fkWin');
+  fkBarEl = fkEl('fkBar');
+  fkBonusTextEl = fkEl('fkBonusText');
+  fkCastBtnEl = fkEl('fkCast');
+  fkBuyBtnEl = fkEl('fkBuy');
+
+  if (!fishBusy) fkInitGrid();
+
+  if (!fkReady) {
+    fkReady = true;
+    fkEl('fishingView').addEventListener('click', function(e) {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const v = Number(fkEl('fkBet').value) || 10;
+      if (b.dataset.bet) {
+        if (b.dataset.bet === 'max') fkSetBet(balance);
+        else fkSetBet(b.dataset.bet);
+      }
+      if (b.dataset.op) fkSetBet(v + (b.dataset.op === 'plus' ? 5 : -5));
+      if (b.id === 'fkRulesBtn') fkEl('fkRules').hidden = !fkEl('fkRules').hidden;
+      if (b.id === 'fkSoundBtn') { soundOn = !soundOn; saveSetting('soundOn', soundOn); fkSync(); }
+      if (b.id === 'fkTurbo') { fishTurbo = !fishTurbo; b.setAttribute('aria-pressed', fishTurbo); }
+      if (b.id === 'fkAutoBtn') { fishAuto = !fishAuto; b.setAttribute('aria-pressed', fishAuto); if (fishAuto) fkPlay(); }
+      if (b.id === 'fkCast') fkPlay();
+      const armed = fkArmed;
+      clearTimeout(armed);
+      fkArmed = 0;
+      if (b.id === 'fkBuy') {
+        if (armed) fkPlay('bonus_buy');
+        else { fkArmed = 1; fkSync(); setTimeout(function() { fkArmed = 0; fkSync(); }, 3000); }
+      }
+      fkSync();
+    });
+    fkEl('fkBet').addEventListener('change', function(e) { fkSetBet(e.target.value); fkSync(); });
+  }
+  fkSync();
+}
+
+function fkRodCast() {
+  fkRodEl.classList.add('cast');
+  fkLineEl.classList.add('cast');
+  fkHookEl.classList.add('cast');
+}
+
+function fkRodRetract() {
+  fkRodEl.classList.remove('cast');
+  fkLineEl.classList.remove('cast');
+  fkHookEl.classList.remove('cast');
+}
+
+function fkShowCatch(cellEl, type) {
+  fkCatchEl.classList.add('visible');
+  const img = fkCatchEl.querySelector('img');
+  if (img) img.src = FK_FISH_DATA[type]?.img || FK_FISH_DATA.small.img;
+  const rect = cellEl.getBoundingClientRect();
+  const seaWrap = fkEl('fkSeaWrap') || fkGridEl.parentElement;
+  const srect = seaWrap.getBoundingClientRect();
+  fkCatchEl.style.left = (rect.left + rect.width / 2 - srect.left) + 'px';
+  fkCatchEl.style.top = (rect.top + rect.height / 2 - srect.top) + 'px';
+}
+
+function fkHideCatch() {
+  fkCatchEl.classList.remove('visible');
+}
+
+async function fkAnimateCast(res) {
+  const grid = res.grid || [];
+  fkRenderGrid(grid);
+
+  const seaWrap = fkEl('fkSeaWrap') || fkGridEl.parentElement;
+  const cells = fkGridEl.children;
+  const hooks = (res.hooks || []).map(function(h) {
+    const cell = cells[h.cell];
+    if (!cell) return null;
+    const rect = cell.getBoundingClientRect();
+    const srect = seaWrap.getBoundingClientRect();
+    return {
+      h: h, cell: cell,
+      x: rect.left + rect.width / 2 - srect.left,
+      y: rect.top + rect.height / 2 - srect.top
+    };
+  }).filter(Boolean);
+
+  fkRodCast();
+  await fkWait(300);
+
+  const lineAnims = hooks.map(function(hook) {
+    return hook.cell.animate([
+      { transform: 'translate3d(0,0,0)', opacity: 1 },
+      { transform: 'translate3d(0,12px,0)', opacity: 0.85 }
+    ], { duration: fkMs(500), easing: 'ease-in-out', fill: 'forwards' });
+  });
+  await fkWait(500);
+
+  let tntBoom = false;
+  for (const hook of hooks) {
+    hook.cell.classList.add('caught');
+    if (hook.h.t === 'tnt') { tntBoom = true; hook.cell.classList.add('fk-boom'); }
+    else { fkShowCatch(hook.cell, hook.h.t); }
+    await fkWait(350);
+    if (hook.h.t !== 'tnt') fkHideCatch();
+  }
+
+  if (tntBoom) {
+    seaWrap.classList.add('fk-boom');
+    tone(120, 0.45, 'sawtooth', 0.12, 0, 35);
+    haptic('heavy');
+    const tntCells = res.tntCells || [];
+    for (const ci of tntCells) {
+      if (cells[ci]) { cells[ci].classList.add('hit'); }
+    }
+    await fkWait(800);
+    seaWrap.classList.remove('fk-boom');
+  }
+
+  const reelAnims = hooks.map(function(hook) {
+    return hook.cell.animate([
+      { transform: 'translate3d(0,12px,0)', opacity: 0.85 },
+      { transform: 'translate3d(0,0,0)', opacity: 1 }
+    ], { duration: fkMs(500), easing: 'ease-in-out', fill: 'forwards' });
+  });
+  await fkWait(500);
+
+  fkRodRetract();
+  hooks.forEach(function(hook) { hook.cell.classList.remove('caught', 'fk-boom'); });
+
+  for (const hook of hooks) {
+    if (hook.h.m > 0) {
+      const em = hook.cell.querySelector('.fk-mult');
+      if (em) { em.style.color = '#ffd23f'; em.style.fontSize = '12px'; }
+    }
+  }
+  await fkWait(400);
+  fkGridEl.querySelectorAll('.fk-cell').forEach(c => { c.classList.remove('hit'); });
+}
+
+async function fkPlay(forced) {
+  if (fishBusy) return;
+  fkSetBet(fkEl('fkBet').value);
+  const bet = Number(fkEl('fkBet').value);
+  const mode = fkState.fishFreeSpins > 0 ? 'freespin' : (forced === 'bonus_buy' ? 'bonus_buy' : 'normal');
+  const cost = bet * { normal: 1, bonus_buy: 15, freespin: 0 }[mode];
+  if (balance < cost) {
+    fishAuto = false;
+    fkSync();
+    showAppToast('Недостаточно звёзд');
+    return;
+  }
+  fishBusy = true;
+  fkSync();
+  fkWinEl.textContent = '';
+  let debited = false, failed = true;
+  try {
+    updateBalanceUI(balance - cost, true);
+    debited = true;
+    const res = await api('/api/fishing/cast', { bet, mode });
+    if (!res?.ok) {
+      updateBalanceUI(balance + cost, true);
+      if (res) fkApplyState(res);
+      showAppToast(res?.error || 'Не удалось забросить');
+      return;
+    }
+    debited = false;
+    try {
+      await fkAnimateCast(res);
+    } finally {
+      sgApplyUserData(res, true);
+      fkApplyState(res);
+    }
+    failed = false;
+    if (res.win > 0) {
+      fkWinEl.textContent = '+ ' + formatStars(res.win) + ' ⭐';
+      if (res.totalMult >= 1) { sfxWin(); hapticNotify('success'); }
+    }
+    if (res.mode !== 'normal') {
+      fkTotal += res.win;
+      if (!res.fishFreeSpins) {
+        fkWinEl.textContent = 'Бонус: + ' + formatStars(fkTotal) + ' ⭐';
+        showAppToast('Бонусная рыбалка: + ' + formatStars(fkTotal) + ' ⭐');
+        fkTotal = 0;
+        await fkWait(1500);
+      }
+    }
+  } catch (e) {
+    console.error('fishing:', e);
+    if (debited) updateBalanceUI(balance + cost, true);
+  } finally {
+    if (failed) fishAuto = false;
+    fishBusy = false;
+    fkSync();
+    const series = fkState.fishFreeSpins > 0 && !failed;
+    if ((series || fishAuto) && currentView === 'fishing') setTimeout(fkPlay, series ? 700 : 600);
+  }
+}
+
+function fkApplyState(data) {
+  if (!data) return;
+  for (const k in fkState) if (data[k] !== undefined) fkState[k] = Number(data[k]) || 0;
+  if (fkReady) fkSync();
+}\nwindow.initFishing = fkInit;
 /* ============================================================
    КИРКА
    ============================================================ */
