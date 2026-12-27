@@ -151,6 +151,12 @@ function saveSetting(key, val) {
 
 let balance = 0, currentDiff = 'medium', gameActive = false, currentGameId = null;
 let pickaxeBusy = false, pickaxeAuto = false, pickaxeTurbo = false;
+let fishBusy = false, fishAuto = false, fishTurbo = false, fkReady = false, fkTotal = 0, fkArmed = 0;
+let wheelBusy = false, whReady = false, whChip = 10, whRot = 0;
+const whBets = { x2: 0, x3: 0, x5: 0, x10: 0, x50: 0 };
+let fkState = { fishShards: 0, fishFreeSpins: 0, fishFreeBet: 0 };
+let pkState = { pickaxeShards: 0, pickaxeFreeSpins: 0, pickaxeFreeBet: 0 };
+let pkEnchant = false, pkBonusTotal = 0, pkBuyArmed = 0;
 let currentStep = 0, currentBet = 10, isBusy = false, soundOn = _appSettings.soundOn !== false;
 let autoRunning = false, autoLeft = 0, autoTarget = 2, cfgAutoRounds = Math.max(1, Math.floor(Number(_appSettings.cfgAutoRounds)) || 25), cfgAutoStep = Math.max(1, Math.floor(Number(_appSettings.cfgAutoStep)) || 2), lastOutcome = null;
 let playLockedUntil = 0;
@@ -1284,7 +1290,7 @@ function renderLobbyWins() {
         const initial = (rawName.replace(/^@+/, '') || 'И')[0].toUpperCase();
         const isHighMult = Number.isFinite(it.mult) && it.mult >= 10;
         const multHtml = isHighMult ? `<span class="win-mult-badge">x${Number(it.mult).toFixed(2)}</span>` : '';
-        const allowedGameViews = ['chicken', 'rocket', 'pickaxe', 'slots', 'cases', 'upgrade', 'mines', 'coinflip'];
+        const allowedGameViews = ['chicken', 'rocket', 'pickaxe', 'fishing', 'wheel50', 'slots', 'cases', 'upgrade', 'mines', 'coinflip'];
         const diffViewMap = { easy: 'chicken', medium: 'chicken', hard: 'chicken', hardcore: 'chicken', chicken: 'chicken' };
         const rawDiff = String(it.difficulty || '').toLowerCase();
         const mappedView = diffViewMap[rawDiff] || rawDiff;
@@ -1965,6 +1971,8 @@ async function authUserRequest() {
             updateDailyQuestUI();
             updateBonusBannerCards();
             updateLobbyUI();
+            pkApplyState(data);
+            fkApplyState(data);
             if (Array.isArray(data.casesInventory)) {
                 casesInventory = data.casesInventory;
                 casesSyncInvCount();
@@ -3782,7 +3790,7 @@ function handleBackNavigation() {
         return;
     }
     if (target.view === 'lobby' && currentView !== 'lobby' &&
-        (isBusy || rocketStarting || rocketCashing || gameActive || pickaxeBusy || slotsSpinning || cfFlipping || upgSpinning)) {
+        (isBusy || rocketStarting || rocketCashing || gameActive || pickaxeBusy || fishBusy || wheelBusy || slotsSpinning || cfFlipping || upgSpinning)) {
         showAppToast('Сначала завершите активный раунд');
         hapticNotify('warning');
         return;
@@ -3812,7 +3820,7 @@ function goLobby() {
 }
 
 function showView(view, opts) {
-    if (view !== 'lobby' && view !== 'chicken' && view !== 'rocket' && view !== 'pickaxe' && view !== 'cases' && view !== 'upgrade' && view !== 'slots' && view !== 'mines' && view !== 'coinflip') return;
+    if (view !== 'lobby' && view !== 'chicken' && view !== 'rocket' && view !== 'pickaxe' && view !== 'fishing' && view !== 'wheel50' && view !== 'cases' && view !== 'upgrade' && view !== 'slots' && view !== 'mines' && view !== 'coinflip') return;
     if (view === 'lobby' && (isBusy || rocketStarting || rocketCashing || gameActive || pickaxeBusy || slotsSpinning || cfFlipping || upgSpinning)) {
         showAppToast('Сначала завершите активный раунд');
         hapticNotify('warning');
@@ -3827,6 +3835,7 @@ function showView(view, opts) {
     }
     if (currentView !== view) sgOnLeaveView(currentView);
     if (view !== 'pickaxe') pickaxeAuto = false;
+    if (view !== 'fishing') fishAuto = false;
 
     if (!opts?.fromHistory) {
         if (view === 'lobby') {
@@ -3848,6 +3857,10 @@ function showView(view, opts) {
     if (lobbyViewEl) lobbyViewEl.style.display = view === 'lobby' ? 'block' : 'none';
     if (chickenViewEl) chickenViewEl.style.display = view === 'chicken' ? 'flex' : 'none';
     if (rocketViewEl) rocketViewEl.style.display = view === 'rocket' ? 'flex' : 'none';
+    const wheelViewEl = document.getElementById('wheel50View');
+    if (wheelViewEl) wheelViewEl.style.display = view === 'wheel50' ? 'flex' : 'none';
+    const fishingViewEl = document.getElementById('fishingView');
+    if (fishingViewEl) fishingViewEl.style.display = view === 'fishing' ? 'flex' : 'none';
     const pickaxeViewEl = document.getElementById('pickaxeView');
     if (pickaxeViewEl) pickaxeViewEl.style.display = view === 'pickaxe' ? 'flex' : 'none';
     const slotsViewEl = document.getElementById('slotsView');
@@ -3907,6 +3920,10 @@ function showView(view, opts) {
             renderRocketParticipants();
             startRocketCanvasLoop();
         });
+    } else if (view === 'wheel50') {
+        initWheel50();
+    } else if (view === 'fishing') {
+        initFishing();
     } else if (view === 'pickaxe') {
         initPickaxe();
     } else if (view === 'mines' || view === 'coinflip') {
@@ -5715,6 +5732,340 @@ window.addEventListener('resize', rkPositionSheet);
 })();
 
 /* ============================================================
+   КОЛЕСО x50
+   ============================================================ */
+const WH_SECTORS = ['x50', 'x2', 'x3', 'x2', 'x5', 'x2', 'x3', 'x2', 'x5', 'x2', 'x3', 'x2', 'x10', 'x2', 'x3', 'x2', 'x5', 'x2', 'x3', 'x2', 'x5', 'x2', 'x3', 'x2', 'x3'];
+const WH_COLORS = { x2: '#5b6b66', x3: '#14945a', x5: '#2474c9', x10: '#c99a1e', x50: '#8a45d1' };
+const WH_STEP = 360 / WH_SECTORS.length;
+const whEl = id => document.getElementById(id);
+
+function whDraw(winner = -1) {
+    const g = whEl('whCanvas').getContext('2d');
+    const rad = d => d * Math.PI / 180;
+    g.clearRect(0, 0, 640, 640);
+    WH_SECTORS.forEach((t, i) => {
+        const mid = i * WH_STEP - 90;
+        g.beginPath();
+        g.moveTo(320, 320);
+        g.arc(320, 320, 308, rad(mid - WH_STEP / 2), rad(mid + WH_STEP / 2));
+        g.closePath();
+        g.globalAlpha = winner < 0 || winner === i ? 1 : 0.35;
+        g.fillStyle = WH_COLORS[t];
+        g.fill();
+        g.strokeStyle = winner === i ? '#fff' : '#06140f';
+        g.lineWidth = winner === i ? 8 : 3;
+        g.stroke();
+        g.save();
+        g.translate(320, 320);
+        g.rotate(rad(mid));
+        g.fillStyle = '#fff';
+        g.font = '800 30px system-ui, sans-serif';
+        g.textAlign = 'right';
+        g.textBaseline = 'middle';
+        g.fillText(t, 292, 0);
+        g.restore();
+    });
+    g.globalAlpha = 1;
+    g.beginPath();
+    g.arc(320, 320, 312, 0, Math.PI * 2);
+    g.strokeStyle = '#e4b83a';
+    g.lineWidth = 10;
+    g.stroke();
+}
+// cubic-bezier(.12,.7,.1,1): по доле времени возвращает долю пути
+function whEase(x) {
+    const at = (t, a, b) => 3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t;
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 20; i++) {
+        const t = (lo + hi) / 2;
+        if (at(t, .12, .1) < x) lo = t; else hi = t;
+    }
+    return at(lo, .7, 1);
+}
+function whSpinTo(index) {
+    const offset = (Math.random() - .5) * WH_STEP * .7;
+    const from = whRot;
+    const delta = 1800 + (((-index * WH_STEP + offset - from) % 360) + 360) % 360;
+    let last = -1;
+    return new Promise(resolve => {
+        const start = performance.now();
+        const frame = now => {
+            const x = Math.min(1, Math.max(0, (now - start) / 4200));
+            whRot = from + delta * whEase(x);
+            whEl('whCanvas').style.transform = `rotate(${whRot}deg)`;
+            const n = WH_SECTORS.length;
+            const under = ((Math.round(-whRot / WH_STEP) % n) + n) % n;
+            if (under !== last) {
+                last = under;
+                const t = WH_SECTORS[under];
+                whEl('whCenter').textContent = t;
+                whEl('whCenter').style.borderColor = WH_COLORS[t];
+                whEl('whPointer').animate([{ transform: 'rotate(-28deg)' }, { transform: 'rotate(0deg)' }], { duration: 110, easing: 'ease-out' });
+                tone(720, 0.025, 'square', 0.03);
+                haptic('light');
+            }
+            if (x < 1) requestAnimationFrame(frame); else resolve();
+        };
+        requestAnimationFrame(frame);
+    });
+}
+function whTotal() {
+    return Object.values(whBets).reduce((a, b) => a + b, 0);
+}
+function whSync() {
+    document.querySelectorAll('#wheel50View [data-spot]').forEach(b => {
+        b.querySelector('span').textContent = whBets[b.dataset.spot];
+        b.classList.toggle('on', whBets[b.dataset.spot] > 0);
+    });
+    document.querySelectorAll('#wheel50View [data-chip]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.chip) === whChip));
+    document.querySelectorAll('#wheel50View [data-spot], #whClear').forEach(b => { b.disabled = wheelBusy; });
+    whEl('whSpin').textContent = `КРУТИТЬ • ${whTotal()} ⭐`;
+    whEl('whSpin').disabled = wheelBusy || !whTotal();
+    whEl('whSoundBtn').style.opacity = soundOn ? 1 : .4;
+}
+function initWheel50() {
+    if (!whReady) {
+        whReady = true;
+        whDraw();
+        whEl('wheel50View').addEventListener('click', e => {
+            const b = e.target.closest('button');
+            if (!b) return;
+            if (b.dataset.chip) whChip = Number(b.dataset.chip);
+            const spot = b.dataset.spot;
+            if (spot && !wheelBusy) {
+                const next = Math.min(150, whBets[spot] + whChip, whBets[spot] + 500 - whTotal());
+                if (next <= whBets[spot] || next < 10) showAppToast('Лимит: 150 ⭐ на цвет, 500 ⭐ всего');
+                else whBets[spot] = next;
+            }
+            if (b.id === 'whClear') for (const k in whBets) whBets[k] = 0;
+            if (b.id === 'whRulesBtn') whEl('whRules').hidden = !whEl('whRules').hidden;
+            if (b.id === 'whSoundBtn') { soundOn = !soundOn; saveSetting('soundOn', soundOn); }
+            if (b.id === 'whSpin') whPlay();
+            whSync();
+        });
+    }
+    whSync();
+}
+async function whPlay() {
+    const total = whTotal();
+    if (wheelBusy || !total) return;
+    if (balance < total) { showAppToast('Недостаточно звёзд'); return; }
+    wheelBusy = true;
+    whSync();
+    let debited = false;
+    try {
+        whDraw();
+        updateBalanceUI(balance - total, true);
+        debited = true;
+        const res = await api('/api/wheel50/spin', { bets: { ...whBets } });
+        if (!res?.ok) {
+            updateBalanceUI(balance + total, true);
+            showAppToast(res?.error || 'Не удалось крутить');
+            return;
+        }
+        debited = false;
+        try {
+            await whSpinTo(res.sectorIndex);
+        } finally {
+            sgApplyUserData(res, true);
+        }
+        whDraw(res.sectorIndex);
+        if (res.win > 0) {
+            SGFx.burstAt(whEl('whCanvas').parentElement);
+            sfxWin();
+            hapticNotify('success');
+            showAppToast(`+${formatStars(res.win)} ⭐`);
+        }
+        const chip = document.createElement('span');
+        chip.textContent = res.winType;
+        chip.style.background = WH_COLORS[res.winType];
+        const strip = whEl('wheel50HistoryStrip');
+        strip.prepend(chip);
+        while (strip.children.length > 12) strip.lastChild.remove();
+    } catch (e) {
+        console.error('wheel50:', e);
+        if (debited) updateBalanceUI(balance + total, true);
+    } finally {
+        wheelBusy = false;
+        whSync();
+    }
+}
+
+/* ============================================================
+   РЫБАЛКА
+   ============================================================ */
+const FK_COLORS = { small: '#9fd3c7', medium: '#5dd66f', big: '#55b8ff', shark: '#b9c4cc', gold: '#ffd23f' };
+const fkEl = id => document.getElementById(id);
+const fkMs = ms => fishTurbo ? ms / 2 : ms;
+const fkWait = ms => new Promise(r => setTimeout(r, fkMs(ms)));
+
+function fkSprite({ t, m }) {
+    if (t === 'boot') return '<svg viewBox="0 0 24 20"><path fill="#8a5a2e" d="M6 2h8v9l7 3v4H6z"/></svg><em>x0</em>';
+    if (t === 'tnt') return '<svg viewBox="0 0 24 20"><path fill="#d6453d" d="M5 3h14v15H5z"/><path stroke="#ffd23f" stroke-width="2" d="M5 7h14M5 14h14"/></svg><em>TNT</em>';
+    const fin = t === 'shark' ? 'M9 6l5-5 1 6z' : '';
+    return `<svg viewBox="0 0 24 20"><path fill="${FK_COLORS[t]}" d="M2 10q7-9 15 0-8 9-15 0zm14 0 7-6v12z${fin}"/><circle cx="6" cy="9" r="1.3"/></svg><em>x${m}</em>`;
+}
+function fkRender(grid) {
+    fkEl('fkGrid').innerHTML = grid.map((c, i) => `<div class="fk-cell" style="--d:${-(i % 7) * .4}s">${fkSprite(c)}</div>`).join('');
+}
+function fkApplyState(data) {
+    for (const k in fkState) if (data[k] !== undefined) fkState[k] = Number(data[k]) || 0;
+    if (fkReady) fkSync();
+}
+function fkSync() {
+    const fs = fkState.fishFreeSpins;
+    const bet = Number(fkEl('fkBet').value) || 10;
+    fkEl('fkBonusText').textContent = fs ? `🔥 БЕСПЛАТНЫЕ ЗАБРОСЫ: ${fs}` : `🎣 Улов до бонуса: ${fkState.fishShards} / 5`;
+    fkEl('fkBar').style.transform = `scaleX(${fs ? 1 : fkState.fishShards / 5})`;
+    fkEl('fkCast').textContent = fs ? `ЗАБРОСИТЬ • 0 ⭐` : `ЗАБРОСИТЬ • ${bet} ⭐`;
+    fkEl('fkCast').disabled = fishBusy;
+    fkEl('fkBuy').disabled = fishBusy || fs > 0;
+    fkEl('fkBuy').textContent = fkArmed ? `Купить за ${bet * 15} ⭐?` : `⚡ Бонус 15x • ${bet * 15} ⭐`;
+    fkEl('fkAutoBtn').setAttribute('aria-pressed', fishAuto);
+    fkEl('fkAutoBtn').textContent = fishAuto ? 'Стоп' : 'Авто';
+    fkEl('fkSoundBtn').style.opacity = soundOn ? 1 : .4;
+}
+function fkSetBet(v) {
+    fkEl('fkBet').value = Math.min(150, Math.max(10, Math.floor(Number(v) || 10)));
+}
+function initFishing() {
+    if (!fishBusy) {
+        fkRender(Array.from({ length: 20 }, (_, i) => [{ t: 'small', m: 1.5 }, { t: 'medium', m: 3 }, { t: 'boot', m: 0 }, { t: 'big', m: 8 }, { t: 'small', m: 1.5 }, { t: 'shark', m: 20 }, { t: 'boot', m: 0 }][i % 7]));
+        fkEl('fkWin').textContent = '';
+    }
+    if (!fkReady) {
+        fkReady = true;
+        fkEl('fishingView').addEventListener('click', e => {
+            const b = e.target.closest('button');
+            if (!b) return;
+            const v = Number(fkEl('fkBet').value) || 10;
+            if (b.dataset.bet) fkSetBet(b.dataset.bet);
+            if (b.dataset.op) fkSetBet(v + (b.dataset.op === 'plus' ? 5 : -5));
+            if (b.id === 'fkRulesBtn') fkEl('fkRules').hidden = !fkEl('fkRules').hidden;
+            if (b.id === 'fkSoundBtn') { soundOn = !soundOn; saveSetting('soundOn', soundOn); }
+            if (b.id === 'fkTurbo') { fishTurbo = !fishTurbo; b.setAttribute('aria-pressed', fishTurbo); }
+            if (b.id === 'fkAutoBtn') { fishAuto = !fishAuto; if (fishAuto) fkPlay(); }
+            if (b.id === 'fkCast') fkPlay();
+            const armed = fkArmed;
+            clearTimeout(armed);
+            fkArmed = 0;
+            if (b.id === 'fkBuy') {
+                if (armed) fkPlay('bonus_buy');
+                else fkArmed = setTimeout(() => { fkArmed = 0; fkSync(); }, 3000);
+            }
+            fkSync();
+        });
+        fkEl('fkBet').addEventListener('change', e => { fkSetBet(e.target.value); fkSync(); });
+    }
+    fkSync();
+}
+function fkPop(cell, m) {
+    const tag = document.createElement('u');
+    tag.textContent = `+x${m}`;
+    cell.appendChild(tag);
+    tag.animate([{ transform: 'translate3d(0,0,0)', opacity: 1 }, { transform: 'translate3d(0,-28px,0)', opacity: 0 }], { duration: fkMs(900) }).onfinish = () => tag.remove();
+}
+async function fkAnimate(res) {
+    fkRender(res.grid);
+    const sea = fkEl('fkSea');
+    const cells = fkEl('fkGrid').children;
+    const lines = res.hooks.map(h => {
+        const cell = cells[h.cell];
+        const line = document.createElement('div');
+        line.className = 'fk-line';
+        line.style.left = `${cell.offsetLeft + cell.offsetWidth / 2}px`;
+        sea.appendChild(line);
+        return { h, cell, line, y: cell.offsetTop + cell.offsetHeight / 2 };
+    });
+    const move = (el, from, to) => el.animate([{ transform: `translate3d(0,${from}px,0)` }, { transform: `translate3d(0,${to}px,0)` }], { duration: fkMs(650), easing: 'ease-in-out', fill: 'forwards' });
+    try {
+        lines.forEach(l => move(l.line, 0, l.y));
+        await fkWait(700);
+        tone(520, 0.08, 'triangle', 0.05);
+        const boom = lines.find(l => l.h.t === 'tnt');
+        if (boom) {
+            sea.classList.add('boom');
+            tone(120, 0.45, 'sawtooth', 0.12, 0, 35);
+            haptic('heavy');
+            for (const i of res.tntCells) {
+                cells[i].classList.add('hit');
+                fkPop(cells[i], res.grid[i].m);
+            }
+            await fkWait(900);
+        }
+        for (const l of lines) {
+            const fish = l.cell.querySelector('svg').cloneNode(true);
+            l.line.appendChild(fish);
+            l.cell.classList.add('taken');
+            if (l.h.m) fkPop(l.cell, l.h.m);
+            move(l.line, l.y, 0);
+        }
+        await fkWait(750);
+    } finally {
+        lines.forEach(l => l.line.remove());
+        sea.classList.remove('boom');
+    }
+}
+async function fkPlay(forced) {
+    if (fishBusy) return;
+    fkSetBet(fkEl('fkBet').value);
+    const bet = Number(fkEl('fkBet').value);
+    const mode = fkState.fishFreeSpins > 0 ? 'freespin' : forced === 'bonus_buy' ? forced : 'normal';
+    const cost = bet * { normal: 1, bonus_buy: 15, freespin: 0 }[mode];
+    if (balance < cost) {
+        fishAuto = false;
+        fkSync();
+        showAppToast('Недостаточно звёзд');
+        return;
+    }
+    fishBusy = true;
+    fkSync();
+    fkEl('fkWin').textContent = '';
+    let debited = false, failed = true;
+    try {
+        updateBalanceUI(balance - cost, true);
+        debited = true;
+        const res = await api('/api/fishing/cast', { bet, mode });
+        if (!res?.ok) {
+            updateBalanceUI(balance + cost, true);
+            if (res) fkApplyState(res);
+            showAppToast(res?.error || 'Не удалось забросить');
+            return;
+        }
+        debited = false;
+        try {
+            await fkAnimate(res);
+        } finally {
+            sgApplyUserData(res, true);
+            fkApplyState(res);
+        }
+        failed = false;
+        if (res.win > 0) {
+            fkEl('fkWin').textContent = `+${formatStars(res.win)} ⭐`;
+            if (res.totalMult >= 1) { sfxWin(); hapticNotify('success'); }
+        }
+        if (res.mode !== 'normal') {
+            fkTotal += res.win;
+            if (!res.fishFreeSpins) {
+                fkEl('fkWin').textContent = `Бонус: +${formatStars(fkTotal)} ⭐`;
+                showAppToast(`Бонусная рыбалка: +${formatStars(fkTotal)} ⭐`);
+                fkTotal = 0;
+                await fkWait(1500);
+            }
+        }
+    } catch (e) {
+        console.error('fishing:', e);
+        if (debited) updateBalanceUI(balance + cost, true);
+    } finally {
+        if (failed) fishAuto = false;
+        fishBusy = false;
+        fkSync();
+        const series = fkState.fishFreeSpins > 0 && !failed;
+        if ((series || fishAuto) && currentView === 'fishing') setTimeout(fkPlay, series ? 700 : 600);
+    }
+}
+
+/* ============================================================
    КИРКА
    ============================================================ */
 const PK_COLORS = { wood: ['#a9713d', '#9aa39d'], stone: ['#9da3a6', '#46c46a'], iron: ['#d9e6ee', '#55b8ff'], gold: ['#ffd23f', '#ffd23f'], diamond: ['#4ee6d0', '#4ee6d0'], netherite: ['#6b4a78', '#a970ff'] };
@@ -5740,6 +6091,10 @@ function pkRandomType() {
     const r = Math.random();
     return r < .5 ? 'wood' : r < .76 ? 'stone' : r < .89 ? 'iron' : r < .96 ? 'gold' : r < .99 ? 'diamond' : 'netherite';
 }
+function pkApplyState(data) {
+    for (const k in pkState) if (data[k] !== undefined) pkState[k] = Number(data[k]) || 0;
+    if (pkReady) pkSync();
+}
 function pkResetMine() {
     pkEl('pkLayers').innerHTML = PK_LAYERS.map(([id, name, base, dot, label]) =>
         `<div class="pk-layer" data-id="${id}"><i style="background-image:${pkTexture(base, dot).replace(/"/g, "'")}"></i><span>${name}</span><em>${label}</em></div>`).join('');
@@ -5748,7 +6103,18 @@ function pkResetMine() {
     pkEl('pkWin').textContent = '';
 }
 function pkSync() {
+    const fs = pkState.pickaxeFreeSpins;
+    const bet = Number(pkEl('pkBet').value) || 10;
     pkEl('pkPlay').disabled = pickaxeBusy;
+    pkEl('pkPlay').textContent = fs ? `БЕСПЛАТНЫЙ УДАР (${fs})` : pkEnchant ? `ИГРАТЬ ${formatStars(bet * 1.25)} ⭐` : 'ИГРАТЬ';
+    pkEl('pkBuy').disabled = pickaxeBusy || fs > 0;
+    pkEl('pkBuy').textContent = pkBuyArmed ? `Купить за ${bet * 15} ⭐?` : `⚡ Бонус 15x · ${bet * 15} ⭐`;
+    pkEl('pkEnchant').disabled = pickaxeBusy || fs > 0;
+    pkEl('pkEnchant').setAttribute('aria-pressed', pkEnchant);
+    pkEl('pickaxeView').classList.toggle('is-enchant', pkEnchant && !fs);
+    pkEl('pkShardText').textContent = fs ? `🔥 ФРИСПИНЫ: ${fs} осталось` : `🔑 Осколки: ${pkState.pickaxeShards} / 5`;
+    pkEl('pkShards').classList.toggle('free', fs > 0);
+    document.querySelectorAll('#pkShards i').forEach((c, i) => c.classList.toggle('on', i < pkState.pickaxeShards));
     pkEl('pkAutoBtn').setAttribute('aria-pressed', pickaxeAuto);
     pkEl('pkAutoBtn').textContent = pickaxeAuto ? 'Стоп' : 'Авто';
     pkEl('pkSoundBtn').classList.toggle('off', !soundOn);
@@ -5776,10 +6142,18 @@ function initPickaxe() {
         if (b.id === 'pkSoundBtn') { soundOn = !soundOn; saveSetting('soundOn', soundOn); }
         if (b.id === 'pkTurbo') { pickaxeTurbo = !pickaxeTurbo; b.setAttribute('aria-pressed', pickaxeTurbo); }
         if (b.id === 'pkAutoBtn') { pickaxeAuto = !pickaxeAuto; if (pickaxeAuto && !pickaxeBusy) pkPlay(); }
+        if (b.id === 'pkEnchant') pkEnchant = !pkEnchant;
         if (b.id === 'pkPlay') pkPlay();
+        // Покупка подтверждается вторым нажатием в течение 3 секунд
+        if (b.id === 'pkBuy') {
+            const confirmed = pkBuyArmed;
+            clearTimeout(pkBuyArmed);
+            pkBuyArmed = confirmed ? 0 : setTimeout(() => { pkBuyArmed = 0; pkSync(); }, 3000);
+            if (confirmed) pkPlay('bonus_buy');
+        } else if (pkBuyArmed) { clearTimeout(pkBuyArmed); pkBuyArmed = 0; }
         pkSync();
     });
-    pkEl('pkBet').addEventListener('change', e => pkSetBet(e.target.value));
+    pkEl('pkBet').addEventListener('change', e => { pkSetBet(e.target.value); pkSync(); });
 }
 async function pkSpin(type) {
     const strip = pkEl('pkStrip');
@@ -5804,24 +6178,42 @@ function pkShatter(layer, color) {
         p.animate([{ transform: 'translate3d(0,0,0)', opacity: 1 }, { transform: `translate3d(${(Math.random() - .5) * 140}px,${Math.random() * 60 - 25}px,0)`, opacity: 0 }], { duration: 450, easing: 'ease-out' }).onfinish = () => p.remove();
     }
 }
+async function pkBreak(res, i) {
+    const layer = pkEl('pkLayers').children[i];
+    layer.classList.add('broken');
+    pkShatter(layer, PK_LAYERS[i][3]);
+}
 async function pkDig(res) {
     const tool = pkEl('pkTool');
     tool.innerHTML = pkSprite(res.pickaxe);
     const layers = pkEl('pkLayers').children;
-    for (let i = 0; i < res.depth; i++) {
-        const layer = layers[i];
-        tool.style.transform = `translate3d(0,${layer.offsetTop + 8}px,0)`;
+    const gold = layers[res.goldenLayer];
+    gold.classList.add('is-golden');
+    gold.querySelector('em').textContent = `x${res.goldenMult}`;
+    await pkSleep(300);
+    for (let i = 0; i < res.baseDepth; i++) {
+        tool.style.transform = `translate3d(0,${layers[i].offsetTop + 8}px,0)`;
         tool.className = '';
         void tool.offsetWidth;
         tool.className = 'swing';
         await pkSleep(260);
         tone(150 + i * 45, 0.08, 'square', 0.05);
         haptic('light');
-        layer.classList.add('broken');
-        pkShatter(layer, PK_LAYERS[i][3]);
-        if (i === res.depth - 1) layer.querySelector('em').textContent = `x${res.mult}`;
+        pkBreak(res, i);
         await pkSleep(140);
     }
+    if (res.tntTriggered) {
+        const mine = pkEl('pickaxeView').querySelector('.pk-mine');
+        pkEl('pkWin').textContent = 'TNT 💥';
+        mine.classList.add('pk-tnt-boom');
+        tone(120, 0.45, 'sawtooth', 0.12, 0, 35);
+        haptic('heavy');
+        for (let i = res.baseDepth; i < res.depth; i++) pkBreak(res, i);
+        await pkSleep(600);
+        mine.classList.remove('pk-tnt-boom');
+        pkEl('pkWin').textContent = '';
+    }
+    layers[res.depth - 1].querySelector('em').textContent = `x${res.mult}`;
     if (res.mult < 1) {
         tool.className = 'crack';
         tone(220, 0.25, 'sawtooth', 0.05, 0, 70);
@@ -5831,11 +6223,13 @@ async function pkDig(res) {
         if (res.mult >= 1) { sfxWin(); hapticNotify('success'); }
     }
 }
-async function pkPlay() {
+async function pkPlay(forced) {
     if (pickaxeBusy) return;
     pkSetBet(pkEl('pkBet').value);
     const bet = Number(pkEl('pkBet').value);
-    if (balance < bet) {
+    const mode = pkState.pickaxeFreeSpins > 0 ? 'freespin' : forced === 'bonus_buy' ? forced : pkEnchant ? 'enchant' : 'normal';
+    const cost = bet * { normal: 1, enchant: 1.25, bonus_buy: 15, freespin: 0 }[mode];
+    if (balance < cost) {
         pickaxeAuto = false;
         pkSync();
         showAppToast('Недостаточно звёзд');
@@ -5844,14 +6238,15 @@ async function pkPlay() {
     pickaxeBusy = true;
     pkSync();
     pkResetMine();
-    let debited = false;
+    let debited = false, pkFailed = true;
     try {
-        updateBalanceUI(balance - bet, true);
+        updateBalanceUI(balance - cost, true);
         debited = true;
-        const res = await api('/api/pickaxe/play', { bet });
+        const res = await api('/api/pickaxe/play', { bet, mode });
         if (!res?.ok) {
             pickaxeAuto = false;
-            updateBalanceUI(balance + bet, true);
+            updateBalanceUI(balance + cost, true);
+            if (res) pkApplyState(res);
             showAppToast(res?.error || 'Не удалось сыграть');
             return;
         }
@@ -5861,21 +6256,34 @@ async function pkPlay() {
             await pkDig(res);
         } finally {
             sgApplyUserData(res, true);
+            pkApplyState(res);
+        }
+        if (res.mode === 'freespin' || res.mode === 'bonus_buy') {
+            pkBonusTotal += res.win;
+            if (!res.pickaxeFreeSpins) {
+                pkEl('pkWin').textContent = `Бонуска: +${formatStars(pkBonusTotal)} ⭐`;
+                showAppToast(`Бонуска окончена: +${formatStars(pkBonusTotal)} ⭐`);
+                pkBonusTotal = 0;
+                await pkSleep(1500);
+            }
         }
         const chip = document.createElement('span');
         chip.textContent = `x${res.mult}`;
         chip.style.color = PK_COLORS[res.pickaxe][1];
         pkEl('pickaxeHistoryStrip').prepend(chip);
         while (pkEl('pickaxeHistoryStrip').children.length > 12) pkEl('pickaxeHistoryStrip').lastChild.remove();
-        await pkSleep(700);
+        pkFailed = false;
+        if (!pkState.pickaxeFreeSpins) await pkSleep(700);
     } catch (e) {
         console.error('pickaxe:', e);
         pickaxeAuto = false;
-        if (debited) updateBalanceUI(balance + bet, true);
+        if (debited) updateBalanceUI(balance + cost, true);
     } finally {
         pickaxeBusy = false;
         pkSync();
-        if (pickaxeAuto && currentView === 'pickaxe') setTimeout(pkPlay, 150);
+        // Фриспины крутятся сами с паузой 700 мс
+        const series = pkState.pickaxeFreeSpins > 0 && !pkFailed;
+        if ((series || pickaxeAuto) && currentView === 'pickaxe') setTimeout(pkPlay, series ? 700 : 150);
     }
 }
 
@@ -5954,6 +6362,8 @@ document.getElementById('lobbyGameChicken')?.addEventListener('click', () => sho
 document.getElementById('lobbyGameRocket')?.addEventListener('click', () => showView('rocket'));
 document.getElementById('lobbyGameUpgrade')?.addEventListener('click', () => showView('upgrade'));
 document.getElementById('lobbyGamePickaxe')?.addEventListener('click', () => showView('pickaxe'));
+document.getElementById('lobbyGameWheel50')?.addEventListener('click', () => showView('wheel50'));
+document.getElementById('lobbyGameFishing')?.addEventListener('click', () => showView('fishing'));
 document.getElementById('lobbyGameSlots')?.addEventListener('click', () => showView('slots'));
 document.getElementById('lobbyGameMines')?.addEventListener('click', () => showView('mines'));
 document.getElementById('lobbyGameCoinflip')?.addEventListener('click', () => showView('coinflip'));
@@ -9296,10 +9706,20 @@ function rpTrack(path, payload, data) {
         let bet = Number(sb && (sb.bet ?? sb.amount)) || 0;
         if (!bet && typeof rocketBetAmount !== 'undefined') bet = Number(rocketBetAmount) || 0;
         if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'rocket', b: bet, w: win });
+    } else if (path === '/api/wheel50/spin' && data.ok) {
+        const bet = Number(data.totalBet) || 0;
+        const win = Number(data.win) || 0;
+        rpPush({ t: Date.now(), k: 's', g: 'wheel50', b: bet });
+        if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'wheel50', b: bet, w: win });
+    } else if (path === '/api/fishing/cast' && data.ok) {
+        const cost = Number(data.cost) || 0;
+        const win = Number(data.win) || 0;
+        rpPush({ t: Date.now(), k: 's', g: 'fishing', b: cost });
+        if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'fishing', b: cost, w: win });
     } else if (path === '/api/pickaxe/play' && data.ok) {
         const bet = Number(payload && payload.bet) || 0;
         const win = Number(data.win) || 0;
-        rpPush({ t: Date.now(), k: 's', g: 'pickaxe', b: bet });
+        rpPush({ t: Date.now(), k: 's', g: 'pickaxe', b: Number(data.cost) || 0 });
         if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'pickaxe', b: bet, w: win });
     } else if (path === '/api/slots/spin' && data.ok) {
         const bet = Number(payload && payload.bet) || 0;
@@ -9344,7 +9764,7 @@ function rpTrack(path, payload, data) {
     }
     rpRenderStats();
 }
-const RP_GAME_NAMES = { chicken: 'Дорога', rocket: 'Ракетка', pickaxe: 'Кирка', slots: 'Слоты 3×3', upgrade: 'Апгрейд', cases: 'Кейсы', mines: 'Сапёр', coinflip: 'Орёл / Решка' };
+const RP_GAME_NAMES = { chicken: 'Дорога', rocket: 'Ракетка', pickaxe: 'Кирка', fishing: 'Рыбалка', wheel50: 'Колесо x50', slots: 'Слоты 3×3', upgrade: 'Апгрейд', cases: 'Кейсы', mines: 'Сапёр', coinflip: 'Орёл / Решка' };
 function rpStar(px) { return `<img src="goldstar.webp" alt="⭐" style="width:${px}px;height:${px}px;object-fit:contain;">`; }
 function rpRenderStats() {
     const cut = Date.now() - RP_DAYS * 86400000;
