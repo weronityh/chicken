@@ -2658,15 +2658,266 @@ function renderAdminUsersList() {
         box.appendChild(row);
     });
 }
+function admStarsHtml(v, opts) {
+    const o = opts || {};
+    const num = Number(v) || 0;
+    const sign = num < 0 ? '−' : (o.plus && num > 0 ? '+' : '');
+    const val = formatStars(Math.abs(num));
+    return o.noStar ? `${sign}${val}` : `${sign}${val} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
+}
+function admFormatDateTime(ts) {
+    const n = Number(ts) || 0;
+    if (!n) return '';
+    const d = new Date(n);
+    const p = (x) => String(x).padStart(2, '0');
+    return `${p(d.getDate())}.${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function admGameInfo(key) {
+    const k = String(key || '').toLowerCase();
+    if (k === 'rocket') return { ico: '🚀', name: 'Ракетка' };
+    if (k === 'mines') return { ico: '💣', name: 'Мины' };
+    if (k === 'cases' || k === 'case') return { ico: '🎁', name: 'Кейсы' };
+    if (k === 'easy') return { ico: '🐣', name: 'Chicken Road · Easy' };
+    if (k === 'medium') return { ico: '🐤', name: 'Chicken Road · Medium' };
+    if (k === 'hard') return { ico: '🐔', name: 'Chicken Road · Hard' };
+    if (k === 'hardcore') return { ico: '🔥', name: 'Chicken Road · Hardcore' };
+    return { ico: '🎮', name: k ? k.charAt(0).toUpperCase() + k.slice(1) : 'Игра' };
+}
+function admResetPlayerDetailsView() {
+    const setHTML = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+    const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+    setHTML('admPNetProfit', '…');
+    setHTML('admPTurnover', '…');
+    setText('admPGamesPlayed', '…');
+    setText('admPFinanceNote', '');
+    const formula = document.getElementById('admPProfitFormula');
+    if (formula) formula.textContent = 'Депозиты − (выведено + баланс)';
+    const netEl = document.getElementById('admPNetProfit');
+    if (netEl) netEl.classList.remove('neg');
+    setText('admPWagerDone', '…');
+    setText('admPWagerReq', '…');
+    setText('admPWagerLeft', '…');
+    const fill = document.getElementById('admPWagerFill');
+    if (fill) fill.style.width = '0%';
+    const bar = document.getElementById('admPWagerBar');
+    if (bar) bar.classList.remove('done');
+    const badge = document.getElementById('admPWagerBadge');
+    if (badge) { badge.className = 'adm-badge muted'; badge.textContent = '…'; }
+    const hintEl = document.getElementById('admPWagerHint');
+    if (hintEl) { hintEl.textContent = 'Загрузка данных вейджера…'; hintEl.classList.remove('warn'); }
+    const resetBtn = document.getElementById('admPlayerResetWagerBtn');
+    if (resetBtn) resetBtn.disabled = true;
+    setText('admPGamesCount', '');
+    setText('admPDepCount', '');
+    setText('admPWithdrawCount', '');
+    const loading = '<div class="adm-empty">Загрузка...</div>';
+    ['admPGamesList', 'admPDepositsList', 'admPWithdrawsList'].forEach(id => setHTML(id, loading));
+}
+function adminRenderPlayerDetails(p) {
+    if (!p) return;
+    const setHTML = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+    const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+
+    // Верхние карточки-показатели
+    setHTML('admPBalance', admStarsHtml(p.balance));
+    setHTML('admPDonated', admStarsHtml(p.totalDeposits));
+    setHTML('admPWon', admStarsHtml(p.totalWon));
+    setHTML('admPLost', admStarsHtml(p.totalLost));
+    const rtpMode = p.rtpMode || 'auto';
+    setText('admPRtpMode', {
+        streamer: 'Реклама (+Плюс)',
+        fixed95: 'Всегда 95%',
+        novice: 'Новичок',
+        experienced: 'Опытный',
+        auto: 'Авто'
+    }[rtpMode] || 'Авто');
+    setText('admPRtpPct', `(${Math.round(Number(p.currentRtp) || 90)}%)`);
+    selectedAdminPlayerRtp = rtpMode;
+    document.querySelectorAll('.rtp-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.rtp === rtpMode));
+    const notifyCb = document.getElementById('admPlayerNotify');
+    if (notifyCb) notifyCb.checked = Boolean(p.notifyEnabled);
+    adminRenderPlayerInventory({ casesInventory: Array.isArray(p.casesInventory) ? p.casesInventory : [] });
+
+    // Финансовый дашборд
+    const net = Number(p.netProfit) || 0;
+    const netEl = document.getElementById('admPNetProfit');
+    if (netEl) {
+        netEl.innerHTML = admStarsHtml(net, { plus: true });
+        netEl.classList.toggle('neg', net < 0);
+    }
+    setHTML('admPTurnover', admStarsHtml(p.totalWagered));
+    setText('admPGamesPlayed', (p.gamesPlayed === null || p.gamesPlayed === undefined) ? '—' : formatStars(p.gamesPlayed));
+    setText('admPFinanceNote', `${formatStars(p.paymentsCount || 0)} пополн. · ${formatStars(p.withdrawsCount || 0)} вывод.`);
+    const gSpan = (p.giftedRealTotal > 0)
+        ? ` <span class="adm-fin-note">(в т.ч. админ-депозиты ${admStarsHtml(p.giftedRealTotal, { noStar: true })})</span>`
+        : '';
+    setHTML('admPProfitFormula',
+        `Депозиты <b>${admStarsHtml(p.totalDeposits, { noStar: true })}</b>${gSpan} − (выведено <b>${admStarsHtml(p.totalWithdrawn, { noStar: true })}</b>` +
+        (Number(p.withdrawnPending) > 0 ? ` <span class="adm-fin-note">(в обработке ${admStarsHtml(p.withdrawnPending, { noStar: true })})</span>` : '') +
+        ` + баланс <b>${admStarsHtml(p.balance, { noStar: true })}</b>)`
+    );
+
+    // Вейджер
+    const req = Math.max(0, Number(p.requiredWager) || 0);
+    const storedReq = Math.max(0, Number(p.storedRequiredWager) || 0);
+    const wag = Math.max(0, Number(p.totalWagered) || 0);
+    const left = Math.max(0, Number(p.wagerLeft) || 0);
+    const bonusTarget = Math.max(0, Number(p.bonusTargetBalance) || 0);
+    const wagerDone = req <= 0 || left <= 0 || wag >= req;
+    const pct = req > 0 ? Math.max(0, Math.min(100, Number(p.wagerPct) || ((wag / req) * 100))) : 100;
+    setText('admPWagerDone', `${formatStars(wag)} ⭐`);
+    setText('admPWagerReq', req > 0 ? `${formatStars(req)} ⭐` : 'Не требуется');
+    setText('admPWagerLeft', wagerDone ? '0 ⭐' : `${formatStars(left)} ⭐`);
+    const fill = document.getElementById('admPWagerFill');
+    if (fill) fill.style.width = `${wagerDone ? 100 : pct}%`;
+    const bar = document.getElementById('admPWagerBar');
+    if (bar) bar.classList.toggle('done', wagerDone);
+    const badge = document.getElementById('admPWagerBadge');
+    if (badge) {
+        badge.className = `adm-badge ${wagerDone ? 'green' : (bonusTarget > 0 ? 'gold' : 'red')}`;
+        badge.textContent = wagerDone ? '✅ Отыгран' : '⏳ В отыгрыше';
+    }
+    const hints = [];
+    if (!wagerDone) hints.push(`Осталось отыграть ${formatStars(left)} ⭐.`);
+    if (storedReq > req + 0.009) hints.push(`В профиле указан вейджер ${formatStars(storedReq)} ⭐, но при текущем балансе он не блокирует вывод.`);
+    if (bonusTarget > 0) hints.push(`Для вывода также нужно дойти до баланса ${formatStars(bonusTarget)} ⭐ (бонусная цель).`);
+    if (!hints.length) hints.push('Отыгрыш завершён — вывод не ограничен вейджером.');
+    const hintEl = document.getElementById('admPWagerHint');
+    if (hintEl) {
+        hintEl.textContent = hints.join(' ');
+        hintEl.classList.toggle('warn', !wagerDone || bonusTarget > 0);
+    }
+    const resetBtn = document.getElementById('admPlayerResetWagerBtn');
+    if (resetBtn) resetBtn.disabled = !(storedReq > 0 || req > 0 || bonusTarget > 0);
+
+    // Последние игры
+    const games = Array.isArray(p.recentGames) ? p.recentGames : [];
+    const gamesBox = document.getElementById('admPGamesList');
+    setText('admPGamesCount', games.length ? `${games.length} шт.` : '');
+    if (gamesBox) {
+        if (!games.length) {
+            gamesBox.innerHTML = '<div class="adm-empty">Игр пока нет</div>';
+        } else {
+            gamesBox.innerHTML = games.map(g => {
+                const info = admGameInfo(g.game);
+                const bet = Math.abs(Number(g.bet) || 0);
+                const win = Number(g.win) || 0;
+                const isWin = g.ok === true || win > 0;
+                const mult = Number(g.mult) || 0;
+                const parts = [`Ставка ${formatStars(bet)} ⭐`];
+                if (mult > 0) parts.push(`x${(+mult.toFixed(2)).toLocaleString('ru-RU')}`);
+                if (String(g.game).toLowerCase() !== 'rocket' && Number(g.step) > 0) parts.push(`шаг ${Number(g.step)}`);
+                const when = admFormatDateTime(g.ts);
+                if (when) parts.push(when);
+                return `<div class="adm-hist-row">
+                    <span class="adm-hist-ico">${info.ico}</span>
+                    <div class="adm-hist-main">
+                        <div class="adm-hist-title">${escapeHtml(info.name)}</div>
+                        <div class="adm-hist-sub">${escapeHtml(parts.join(' · '))}</div>
+                    </div>
+                    <div class="adm-hist-val ${isWin ? 'win' : 'lose'}">${isWin ? '+' + formatStars(win) : '−' + formatStars(bet)} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+                </div>`;
+            }).join('');
+        }
+    }
+
+    // Пополнения
+    const deps = Array.isArray(p.deposits) ? p.deposits : [];
+    setText('admPDepCount', `${formatStars(p.paymentsCount || deps.length)} шт. · ${formatStars(p.paymentsTotal || 0)} ⭐`);
+    const depBox = document.getElementById('admPDepositsList');
+    if (depBox) {
+        depBox.innerHTML = deps.length ? deps.map(d => {
+            const when = admFormatDateTime(d.createdAt);
+            const sub = [when || 'дата не указана', d.id ? `ID ${String(d.id).slice(0, 14)}` : ''].filter(Boolean).join(' · ');
+            return `<div class="adm-hist-row">
+                <span class="adm-hist-ico">⭐</span>
+                <div class="adm-hist-main">
+                    <div class="adm-hist-title">Пополнение Stars</div>
+                    <div class="adm-hist-sub">${escapeHtml(sub)}</div>
+                </div>
+                <div class="adm-hist-val gold">+${formatStars(d.stars)} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+            </div>`;
+        }).join('') : '<div class="adm-empty">Пополнений не было</div>';
+    }
+
+    // Заявки на вывод
+    const wds = Array.isArray(p.withdraws) ? p.withdraws : (Array.isArray(p.recentWithdraws) ? p.recentWithdraws : []);
+    setText('admPWithdrawCount', `${formatStars(p.withdrawsCount || wds.length)} шт. · ${formatStars(p.totalWithdrawn || 0)} ⭐`);
+    const wdBox = document.getElementById('admPWithdrawsList');
+    if (wdBox) {
+        wdBox.innerHTML = wds.length ? wds.map(w => {
+            const isCase = String(w.type || '') === 'cases';
+            const st = String(w.status || 'pending').toLowerCase();
+            const stLabel = st === 'done' ? 'Выплачено' : (st === 'pending' ? 'В обработке' : st);
+            const stCls = st === 'done' ? 'green' : (st === 'pending' ? 'gold' : 'muted');
+            const title = isCase ? `Подарок «${w.giftName || '—'}»` : 'Вывод Stars';
+            const when = admFormatDateTime(w.createdAt || w.ts);
+            const sub = [when || 'дата не указана', w.doneAt ? `выплачено ${admFormatDateTime(w.doneAt)}` : ''].filter(Boolean).join(' · ');
+            const amount = Number(w.amount) || 0;
+            return `<div class="adm-hist-row">
+                <span class="adm-hist-ico">${isCase ? '🎁' : '💸'}</span>
+                <div class="adm-hist-main">
+                    <div class="adm-hist-title">${escapeHtml(title)}</div>
+                    <div class="adm-hist-sub">${escapeHtml(sub)}</div>
+                </div>
+                <div class="adm-hist-side">
+                    <div class="adm-hist-val ${st === 'done' ? 'lose' : 'gold'}">−${formatStars(amount)} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+                    <span class="adm-badge ${stCls}">${escapeHtml(stLabel)}</span>
+                </div>
+            </div>`;
+        }).join('') : '<div class="adm-empty">Заявок на вывод не было</div>';
+    }
+}
+let adminPlayerDetailsSeq = 0;
+async function loadAdminPlayerDetails(userId) {
+    const id = String(userId || selectedAdminPlayer?.id || selectedAdminPlayer?.tgId || '');
+    if (!id) return false;
+    const seq = ++adminPlayerDetailsSeq;
+    try {
+        const res = await api('/api/admin/player', { userId: id }, 15000);
+        if (seq !== adminPlayerDetailsSeq) return false;
+        if (!selectedAdminPlayer || String(selectedAdminPlayer.id) !== id) return false;
+        if (!res || !res.ok || !res.player) {
+            if (res && res.error && res.error !== 'Ошибка сети') showBanner(res.error, 'lose');
+            return false;
+        }
+        const p = res.player;
+        Object.assign(selectedAdminPlayer, {
+            balance: p.balance,
+            totalDonated: p.totalDeposits,
+            totalWon: p.totalWon,
+            totalLost: p.totalLost,
+            rtpMode: p.rtpMode,
+            currentRtp: p.currentRtp,
+            casesInventory: p.casesInventory,
+            totalWagered: p.totalWagered,
+            requiredWager: p.requiredWager
+        });
+        const cached = adminUsersCache.find(x => String(x.id) === id);
+        if (cached) {
+            cached.balance = p.balance;
+            cached.totalDonated = p.totalDeposits;
+            cached.totalWon = p.totalWon;
+            cached.totalLost = p.totalLost;
+            cached.rtpMode = p.rtpMode;
+            cached.currentRtp = p.currentRtp;
+            cached.casesInventory = p.casesInventory;
+        }
+        adminRenderPlayerDetails(p);
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
 function openAdminPlayerCard(u) {
     selectedAdminPlayer = u;
     const title = u.firstName || (u.username ? `@${u.username}` : `Игрок ${u.id}`);
     document.getElementById('admPlayerTitle').textContent = title;
     document.getElementById('admPlayerSub').textContent = u.username ? `@${u.username} • ID ${u.id}` : `ID ${u.id}`;
-    document.getElementById('admPBalance').innerHTML = `${formatStars(u.balance || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
-    document.getElementById('admPDonated').innerHTML = `${formatStars(u.totalDonated || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
-    document.getElementById('admPWon').innerHTML = `${formatStars(u.totalWon || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
-    document.getElementById('admPLost').innerHTML = `${formatStars(u.totalLost || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
+    document.getElementById('admPBalance').innerHTML = admStarsHtml(u.balance || 0);
+    document.getElementById('admPDonated').innerHTML = admStarsHtml(u.totalDonated || 0);
+    document.getElementById('admPWon').innerHTML = admStarsHtml(u.totalWon || 0);
+    document.getElementById('admPLost').innerHTML = admStarsHtml(u.totalLost || 0);
     const rtpMode = u.rtpMode || 'auto';
     const rtpPct = Number(u.currentRtp) || 90;
     document.getElementById('admPRtpMode').textContent = {
@@ -2693,9 +2944,11 @@ function openAdminPlayerCard(u) {
             }
         };
     }
+    admResetPlayerDetailsView();
     adminRenderPlayerInventory(u);
     closeModals();
     document.getElementById('adminPlayerModal').classList.add('open');
+    loadAdminPlayerDetails(u.id);
 }
 function adminRenderPlayerInventory(u) {
     const grid = document.getElementById('admInvGrid');
@@ -3050,6 +3303,7 @@ async function adminChangePlayerBalance(sign) {
             document.getElementById('admPlayerAmount').value = '';
             renderAdminUsersList();
             showBanner(`Баланс обновлён: ${formatStars(res.newBalance)} ⭐`, 'win');
+            loadAdminPlayerDetails(selectedAdminPlayer.id);
             const myUn = (tg?.initDataUnsafe?.user?.username || '').toLowerCase();
             const myId = tg?.initDataUnsafe?.user?.id;
             if ((myId && String(selectedAdminPlayer.id) === String(myId)) || (myUn && res.username === myUn)) {
@@ -3083,6 +3337,7 @@ async function adminResetPlayerCycle() {
             document.getElementById('admPlayerAmount').value = '';
             renderAdminUsersList();
             showBanner('Баланс и круг игрока обнулены', 'win');
+            loadAdminPlayerDetails(userId);
             const myTgId = tg?.initDataUnsafe?.user?.id;
             if (myTgId && String(userId) === String(myTgId)) {
                 applyServerBalance(newBalance, true);
@@ -3092,6 +3347,37 @@ async function adminResetPlayerCycle() {
         }
     } catch (e) {
         showBanner('Ошибка сети', 'lose');
+    }
+}
+
+async function adminResetPlayerWager() {
+    if (!selectedAdminPlayer) return;
+    const userId = String(selectedAdminPlayer.tgId || selectedAdminPlayer.id || '');
+    if (!userId) return;
+    const confirmed = await tgConfirm('Сбросить вейджер игрока? requiredWager станет 0, игрок сможет выводить средства без отыгрыша.');
+    if (!confirmed) return;
+    const btn = document.getElementById('admPlayerResetWagerBtn');
+    if (btn) btn.disabled = true;
+    try {
+        const res = await api('/api/admin/give', {
+            userId,
+            amount: 0,
+            resetWager: true
+        });
+        if (res && res.ok) {
+            const cached = adminUsersCache.find(x => String(x.id) === userId);
+            if (cached) cached.requiredWager = 0;
+            if (selectedAdminPlayer) selectedAdminPlayer.requiredWager = 0;
+            showBanner('Вейджер сброшен: 0 ⭐', 'win');
+            const refreshed = await loadAdminPlayerDetails(userId);
+            if (!refreshed && btn) btn.disabled = false;
+        } else {
+            showBanner((res && res.error) || 'Ошибка сброса вейджера', 'lose');
+            if (btn) btn.disabled = false;
+        }
+    } catch (e) {
+        showBanner('Ошибка сети', 'lose');
+        if (btn) btn.disabled = false;
     }
 }
 
@@ -6601,6 +6887,7 @@ chickenRoot.querySelectorAll('.adm-q').forEach(btn => {
 document.getElementById('admPlayerGiveBtn').onclick = () => adminChangePlayerBalance(1);
 document.getElementById('admPlayerTakeBtn').onclick = () => adminChangePlayerBalance(-1);
 document.getElementById('admPlayerResetBtn').onclick = adminResetPlayerCycle;
+document.getElementById('admPlayerResetWagerBtn').onclick = adminResetPlayerWager;
 document.querySelectorAll('.rtp-mode-btn').forEach(btn => {
     btn.onclick = async () => {
         document.querySelectorAll('.rtp-mode-btn').forEach(b => b.classList.remove('active'));
