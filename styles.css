@@ -8991,3 +8991,69 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 .lobby-game-pickaxe .lobby-game-art-inner{display:flex;align-items:center;justify-content:center;background:#0f2b22}
 @keyframes pkSwing{0%{transform:rotate(-55deg)}100%{transform:rotate(45deg)}}
 @keyframes pkCrack{30%{transform:rotate(-20deg)}100%{transform:translateY(14px) rotate(110deg) scale(.5);opacity:0}}
+#pickaxeView .pk-bonus{display:flex;gap:6px;align-items:stretch}
+#pkShards{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:clamp(10.5px,3vw,12px);white-space:nowrap}
+.pk-cells{display:flex;gap:3px}.pk-cells i{flex:1;height:8px;border:2px solid #1f5c46;background:#081a14}
+.pk-cells i.on{background:#ffd23f;border-color:#fff0a0}
+#pkShards.free{color:#ffd23f;font-weight:700}#pkShards.free .pk-cells{display:none}
+#pickaxeView #pkBuy{flex:none;max-width:58%;padding:0 6px;font-size:clamp(10.5px,3vw,13px);border-color:#ffd23f}
+#pickaxeView button:disabled{opacity:.5}
+#pickaxeView #pkPlay{padding:0 4px;font-size:clamp(12px,3.8vw,17px);line-height:1.2}
+#pickaxeView.is-enchant #pkPlay,#pickaxeView.is-enchant #pkEnchant{background:#3a2060;border-color:#a970ff;color:#fff;box-shadow:0 0 12px #a970ff}
+#pickaxeView.is-enchant .pk-card{box-shadow:inset 0 0 10px #a970ff}
+.pk-layer.is-golden{box-shadow:inset 0 0 0 2px #ffd23f,inset 0 0 14px #ffd23f}
+.pk-layer.is-golden i{filter:sepia(1) saturate(3)}.pk-layer.is-golden em{color:#ffd23f;font-weight:700}
+.pk-mine.pk-tnt-boom{animation:pkShake .5s}.pk-mine.pk-tnt-boom::after{content:'';position:absolute;inset:0;background:#ffb02e;z-index:4;pointer-events:none;animation:pkFlash .5s forwards}
+@keyframes pkShake{20%,60%{transform:translate3d(-6px,3px,0)}40%,80%{transform:translate3d(6px,-3px,0)}}
+@keyframes pkFlash{from{opacity:.85}to{opacity:0}}
+
+/* ===== РЫБАЛКА ===== */
+#fishingView{flex-direction:column;gap:8px;width:100%;max-width:480px;margin:0 auto;padding:8px 10px 96px;box-sizing:border-box;overflow-y:auto;min-height:0;flex:1;color:#e8fff4}
+#fishingView button,#fkBet{flex:none;min-height:38px;padding:0 4px;border:2px solid #1f5c5c;border-radius:8px;background:#0b2a2c;color:inherit;font:700 clamp(10.5px,3.2vw,13px) system-ui,sans-serif}
+#fishingView button:disabled{opacity:.5}#fishingView button:focus-visible{outline:2px solid #ffd23f}
+#fishingView [aria-pressed=true]{background:#1f7a70;border-color:#5dffd0}
+.fk-top,.fk-bet{display:flex;gap:6px;align-items:center}#fishingView .fk-top button,#fishingView .fk-bet button{width:42px}
+.fk-bonus{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:clamp(11px,3.2vw,13px);font-weight:700}
+.fk-bar{height:8px;background:#06191c;border:1px solid #1f5c5c}.fk-bar i{display:block;height:100%;background:#ffd23f;transform-origin:left;transition:transform .3s}
+#fkRules{margin:0;font-size:12px;line-height:1.5}
+#fkSea{position:relative;flex:none;overflow:hidden;padding:26px 4px 6px;border:2px solid #1f5c5c;border-radius:10px;background:linear-gradient(#136a70,#04161c)}
+#fkSea::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 15% 80%,#fff5 0 3px,#0000 4px),radial-gradient(circle at 70% 55%,#fff4 0 2px,#0000 3px),radial-gradient(circle at 88% 90%,#fff4 0 4px,#0000 5px);animation:fkBubble 4s linear infinite}
+#fkGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.fk-cell{position:relative;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.fk-cell svg{width:80%;max-width:44px;height:32px;animation:fkSwim 2.8s ease-in-out infinite;animation-delay:var(--d)}
+.fk-cell em{font:700 10px system-ui;font-style:normal}.fk-cell.taken svg{opacity:0}
+.fk-cell.hit{background:#ffd23f33;border-radius:8px}
+.fk-cell u{position:absolute;top:8px;text-decoration:none;font-weight:800;color:#ffd23f;text-shadow:1px 1px #000;z-index:3}
+.fk-line{position:absolute;bottom:100%;width:2px;height:400px;margin-left:-1px;background:#cfe;z-index:2;will-change:transform}
+.fk-line::after{content:'';position:absolute;top:100%;left:-6px;width:8px;height:10px;border:2px solid #cfe;border-top:0;border-radius:0 0 8px 8px}
+.fk-line svg{position:absolute;top:100%;left:-18px;width:38px;height:30px}
+#fkSea.boom::after{content:'';position:absolute;inset:0;background:#ffb02e;pointer-events:none;animation:fkFlash .6s forwards}
+#fkWin{position:absolute;left:0;right:0;top:4px;text-align:center;color:#ffd23f;font-size:16px}
+.fk-chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.fk-actions{display:grid;grid-template-columns:1fr 2.4fr 1fr;gap:6px}
+#fkBet{flex:1;min-width:0;text-align:center;font-size:16px}
+#fishingView #fkCast{min-height:50px;background:#20b28a;border-color:#5dffd0;color:#02140f}
+.lobby-game-fishing .lobby-game-art-inner{display:flex;align-items:center;justify-content:center;background:#0b2a2c}
+@keyframes fkSwim{50%{transform:translate3d(4px,-2px,0)}}
+@keyframes fkBubble{from{transform:translate3d(0,20px,0)}to{transform:translate3d(0,-20px,0);opacity:0}}
+@keyframes fkFlash{from{opacity:.8}to{opacity:0}}
+
+/* ===== КОЛЕСО x50 ===== */
+#wheel50View{flex-direction:column;gap:8px;width:100%;max-width:480px;margin:0 auto;padding:8px 10px 96px;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;min-height:0;flex:1;color:#f2fff8}
+#wheel50View button{flex:none;min-width:0;min-height:38px;padding:0 2px;border:2px solid #1f5c46;border-radius:8px;background:#0e1713;color:inherit;font:700 clamp(11px,3.2vw,13px) system-ui,sans-serif}
+#wheel50View button:disabled{opacity:.5}#wheel50View button:focus-visible{outline:2px solid #ffd23f}
+.wh-head{display:flex;gap:6px;align-items:center}#wheel50View .wh-head button{width:38px}
+#wheel50HistoryStrip{flex:1;min-width:0;display:flex;gap:4px;overflow:hidden}#wheel50HistoryStrip span{flex:none;padding:4px 7px;border-radius:6px;font:700 11px system-ui}
+#whRules{margin:0;font-size:12px;line-height:1.5}
+.wh-stage{position:relative;width:min(100%,320px,42vh);min-width:220px;aspect-ratio:1;margin:0 auto;flex:none}
+#whCanvas{width:100%;height:100%;will-change:transform}
+#whPointer{position:absolute;left:calc(50% - 11px);top:-4px;border:11px solid transparent;border-top:24px solid #ffd23f;border-bottom:0;transform-origin:50% 0;filter:drop-shadow(0 2px 2px #000)}
+#whCenter{position:absolute;left:35%;top:35%;width:30%;height:30%;box-sizing:border-box;border:6px solid #e4b83a;border-radius:50%;background:#070c0a;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,7vw,28px)}
+.wh-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.8fr);gap:6px}
+#wheel50View [data-chip][aria-pressed=true]{border-color:#ffd23f;background:#3a300c}
+.wh-spots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.wh-spots button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px!important}
+#wheel50View .wh-x2{background:#5b6b66}#wheel50View .wh-x3{background:#14945a}#wheel50View .wh-x5{background:#2474c9}#wheel50View .wh-x10{background:#8f6c0d}#wheel50View .wh-x50{background:#8a45d1}
+#wheel50View .wh-spots .on{border-color:#ffd23f;box-shadow:0 0 8px #ffd23f}
+#wheel50View #whSpin{min-height:50px;background:#00e68a;border-color:#ffd23f;color:#03140c;font-size:17px}
+.lobby-game-wheel50 .lobby-game-art-inner{display:flex;align-items:center;justify-content:center;background:#0e1713}
+.wh-icon{width:64px;height:64px;border-radius:50%;border:4px solid #e4b83a;background:conic-gradient(#8a45d1 20%,#14945a 0 40%,#2474c9 0 60%,#c99a1e 0 80%,#5b6b66 0);display:flex;align-items:center;justify-content:center;font:800 18px system-ui;color:#fff;text-shadow:1px 1px #000}
