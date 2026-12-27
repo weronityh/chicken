@@ -3923,7 +3923,7 @@ function showView(view, opts) {
     } else if (view === 'wheel50') {
         initWheel50();
     } else if (view === 'fishing') {
-        initFishing();
+        window.initFishing();
     } else if (view === 'pickaxe') {
         initPickaxe();
     } else if (view === 'mines' || view === 'coinflip') {
