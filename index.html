@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-        <link rel="stylesheet" href="styles.css?v=3">
+        <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 <div id="appLoader" class="app-loader">
@@ -746,6 +746,7 @@
                             <button type="button" class="cases-count-btn" data-count="4" aria-pressed="false">4</button>
                             <button type="button" class="cases-count-btn" data-count="5" aria-pressed="false">5</button>
                         </div>
+                        <div class="cases-phoenix-badge" id="casesPhoenixBadge" style="display:none;">🔥 Удача Феникса: следующий кейс — крупный плюс x3–x5!</div>
                         <button class="cases-open-btn" id="casesOpenBtn" type="button"><span id="casesOpenLabel">Открыть за</span> <span id="casesOpenPrice">50</span> <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
                         <div class="cases-controls-row">
                             <button class="cases-ctrl-btn active sg-sound-btn" id="casesSoundBtn" type="button" aria-pressed="true"><span class="cases-ctrl-ico">🔊</span>Звук</button>
@@ -2037,7 +2038,7 @@
 
 </div>
 
-<script src="app.js?v=7"></script>
+<script src="app.js?v=9"></script>
 <!-- Service Worker отключён, чтобы Telegram WebView не отдавал старый закэшированный HTML -->
 <!-- <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));</script> -->
 <script>
