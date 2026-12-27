@@ -1,4 +1,4 @@
-        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+﻿        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
         :root {
             --bg-body: #070C0A;
             --panel: #101715;
@@ -9007,36 +9007,113 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 @keyframes pkShake{20%,60%{transform:translate3d(-6px,3px,0)}40%,80%{transform:translate3d(6px,-3px,0)}}
 @keyframes pkFlash{from{opacity:.85}to{opacity:0}}
 
-/* ===== РЫБАЛКА ===== */
-#fishingView{flex-direction:column;gap:8px;width:100%;max-width:480px;margin:0 auto;padding:8px 10px 96px;box-sizing:border-box;overflow-y:auto;min-height:0;flex:1;color:#e8fff4}
-#fishingView button,#fkBet{flex:none;min-height:38px;padding:0 4px;border:2px solid #1f5c5c;border-radius:8px;background:#0b2a2c;color:inherit;font:700 clamp(10.5px,3.2vw,13px) system-ui,sans-serif}
-#fishingView button:disabled{opacity:.5}#fishingView button:focus-visible{outline:2px solid #ffd23f}
-#fishingView [aria-pressed=true]{background:#1f7a70;border-color:#5dffd0}
-.fk-top,.fk-bet{display:flex;gap:6px;align-items:center}#fishingView .fk-top button,#fishingView .fk-bet button{width:42px}
-.fk-bonus{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:clamp(11px,3.2vw,13px);font-weight:700}
-.fk-bar{height:8px;background:#06191c;border:1px solid #1f5c5c}.fk-bar i{display:block;height:100%;background:#ffd23f;transform-origin:left;transition:transform .3s}
-#fkRules{margin:0;font-size:12px;line-height:1.5}
-#fkSea{position:relative;flex:none;overflow:hidden;padding:26px 4px 6px;border:2px solid #1f5c5c;border-radius:10px;background:linear-gradient(#136a70,#04161c)}
-#fkSea::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 15% 80%,#fff5 0 3px,#0000 4px),radial-gradient(circle at 70% 55%,#fff4 0 2px,#0000 3px),radial-gradient(circle at 88% 90%,#fff4 0 4px,#0000 5px);animation:fkBubble 4s linear infinite}
-#fkGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-.fk-cell{position:relative;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.fk-cell svg{width:80%;max-width:44px;height:32px;animation:fkSwim 2.8s ease-in-out infinite;animation-delay:var(--d)}
-.fk-cell em{font:700 10px system-ui;font-style:normal}.fk-cell.taken svg{opacity:0}
-.fk-cell.hit{background:#ffd23f33;border-radius:8px}
-.fk-cell u{position:absolute;top:8px;text-decoration:none;font-weight:800;color:#ffd23f;text-shadow:1px 1px #000;z-index:3}
-.fk-line{position:absolute;bottom:100%;width:2px;height:400px;margin-left:-1px;background:#cfe;z-index:2;will-change:transform}
-.fk-line::after{content:'';position:absolute;top:100%;left:-6px;width:8px;height:10px;border:2px solid #cfe;border-top:0;border-radius:0 0 8px 8px}
-.fk-line svg{position:absolute;top:100%;left:-18px;width:38px;height:30px}
-#fkSea.boom::after{content:'';position:absolute;inset:0;background:#ffb02e;pointer-events:none;animation:fkFlash .6s forwards}
-#fkWin{position:absolute;left:0;right:0;top:4px;text-align:center;color:#ffd23f;font-size:16px}
-.fk-chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.fk-actions{display:grid;grid-template-columns:1fr 2.4fr 1fr;gap:6px}
-#fkBet{flex:1;min-width:0;text-align:center;font-size:16px}
-#fishingView #fkCast{min-height:50px;background:#20b28a;border-color:#5dffd0;color:#02140f}
-.lobby-game-fishing .lobby-game-art-inner{display:flex;align-items:center;justify-content:center;background:#0b2a2c}
-@keyframes fkSwim{50%{transform:translate3d(4px,-2px,0)}}
-@keyframes fkBubble{from{transform:translate3d(0,20px,0)}to{transform:translate3d(0,-20px,0);opacity:0}}
-@keyframes fkFlash{from{opacity:.8}to{opacity:0}}
+/* ===== РЫБАЛКА (Fish Boom 1:1) ===== */
+#fishingView{display:flex;flex-direction:column;gap:6px;width:100%;max-width:480px;margin:0 auto;padding:6px 8px 100px;box-sizing:border-box;min-height:0;flex:1;color:#e8fff4;overflow-y:auto}
+#fishingView button,#fkBet{flex:none;min-height:38px;padding:0 6px;border:2px solid #1f5c5c;border-radius:10px;background:#0b2a2c;color:inherit;font:700 clamp(11px,3.2vw,14px) system-ui,sans-serif;outline:none}
+#fishingView button:disabled{opacity:.55}#fishingView button:focus-visible{outline:2px solid #ffd23f}
+#fishingView [aria-pressed=true]{background:#1f7a70;border-color:#5dffd0;box-shadow:0 0 12px rgba(93,255,208,0.35)}
+.fk-top,.fk-bet-row,.fk-actions{display:flex;gap:6px;align-items:center}#fishingView .fk-top button{width:40px;height:40px;border-radius:10px}
+.fk-bonus{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:clamp(11px,3vw,13px);font-weight:800}
+.fk-bar{height:7px;background:#06191c;border:1px solid #1f5c5c;border-radius:4px;overflow:hidden}.fk-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#fff5a8);transform-origin:left;transition:transform .35s ease;width:0%}
+#fkRules{margin:6px 0 0;font-size:clamp(10px,2.8vw,12px);line-height:1.45;color:#8aa694}
+#fkBuy.fk-buy-btn{min-height:44px;padding:0 14px;border:2px solid #ffd23f;background:linear-gradient(180deg,#ffd23f,#f5b800);color:#1a0d00;font:800 clamp(12px,3.4vw,15px) system-ui,sans-serif;text-shadow:0 1px 0 rgba(0,0,0,0.3);box-shadow:0 0 16px rgba(255,210,63,0.45)}
+#fkBuy.fk-buy-btn:active{transform:scale(0.96)}
 
+/* Sea wrapper: water + boat + grid */
+.fk-sea-wrap{position:relative;flex:none;overflow:hidden;padding:10px 6px 110px;border:2px solid #2d6b5c;border-radius:18px;background:#0a2a2f}
+.fk-water-bg{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,#1c6a73 0%,#0e3a45 35%,#061e26 70%,#030f15 100%);background-image:linear-gradient(180deg,#1c6a73 0%,#0e3a45 35%,#061e26 70%,#030f15 100%),radial-gradient(circle at 20% 20%,rgba(255,255,255,0.03),transparent 40%),radial-gradient(circle at 80% 15%,rgba(255,255,255,0.02),transparent 40%)}
+
+/* Waves */
+.fk-waves{position:absolute;left:0;right:0;bottom:112px;height:24px;z-index:4;pointer-events:none;overflow:hidden}
+.fk-waves::before,.fk-waves::after{content:';position:absolute;left:0;width:200%;height:40px;background:#0a2a2f;border-bottom:3px solid #1c6a73;border-radius:50% 50% 0 0;animation:waveMove 6s ease-in-out infinite}
+.fk-waves::after{left:-100%;animation-delay:-3s;animation-duration:7s;opacity:.7;border-bottom-color:#144c56}
+@keyframes waveMove{0%,100%{transform:translateX(-50%)}50%{transform:translateX(0)}}
+
+/* Bubbles */
+.fk-bubbles{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.fk-bubble{position:absolute;width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,0.35);opacity:0;animation:bubbleUp 4s ease-out infinite}
+@keyframes bubbleUp{0%{transform:translateY(0) scale(0.4);opacity:0}20%{opacity:0.7}100%{transform:translateY(-260px) scale(1);opacity:0}}
+
+/* Boat at bottom */
+.fk-boat{position:absolute;left:50%;bottom:82px;transform:translateX(-50%) scale(0.95);z-index:10;width:110px;height:70px;pointer-events:none;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.5))}
+.fk-boat-hull{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:70%;height:26px;border-radius:14px 14px 6px 6px;background:linear-gradient(180deg,#5d4037,#3e2723);border:2px solid #8d6e63;z-index:2}
+.fk-boat-cabin{position:absolute;left:50%;top:-24px;transform:translateX(-50%);width:44px;height:24px;border-radius:8px 8px 0 0;background:#4a3a32;border:2px solid #8d6e63;z-index:3}
+.fk-boat-window{position:absolute;left:50%;top:-17px;transform:translateX(-50%);width:18px;height:10px;border-radius:6px 6px 0 0;background:#aed5e1;z-index:4}
+
+/* Fishing rod */
+.fk-rod-base{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:10px;height:14px;border-radius:4px;background:#3e2723;z-index:1}
+.fk-rod{position:absolute;left:50%;bottom:28px;transform:translateX(-50%) rotate(0deg);transform-origin:50% 100%;width:4px;height:70px;background:linear-gradient(180deg,#5d4037,#3e2723);border-radius:2px;z-index:5;transition:transform 0.5s cubic-bezier(0.34,1.56,0.64,1)}
+.fk-rod.cast{transform:translateX(-50%) rotate(-22deg)}
+.fk-rod-tip{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:#8d6e63;border:2px solid #5d4037;z-index:6}
+
+/* Fishing line */
+.fk-line{position:absolute;left:50%;top:-70px;transform:translateX(-50%);width:3px;height:0;background:#cfe;z-index:3;will-change:transform;transition:height 0.6s ease-out, top 0.6s ease-out}
+.fk-line.cast{height:330px;top:-400px}
+.fk-line::after{content:';position:absolute;top:100%;left:50%;transform:translateX(-50%);width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #cfe}
+
+/* Hook */
+.fk-hook{position:absolute;left:50%;top:-400px;transform:translateX(-50%);z-index:8;will-change:transform;transition:top 0.6s ease-out}
+.fk-hook.cast{top:-70px}
+.fk-hook-point{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:10px;height:6px;border:2px solid #cfe;border-bottom:0;border-radius:4px 4px 0 0;background:#0a2a2f}
+.fk-hook-bait{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:#ffd23f;border:2px solid #b8860b;animation:baitWiggle 1.2s ease-in-out infinite}
+@keyframes baitWiggle{0%,100%{transform:translateX(-50%) rotate(0deg)}50%{transform:translateX(-50%) rotate(8deg)}});
+
+/* Fish grid */
+.fk-grid-wrap{position:relative;z-index:6;margin-bottom:8px}
+.fk-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.fk-cell{position:relative;height:78px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:#0b2a2c;border:2px solid #1f5c5c;border-radius:10px;animation:fkCellIn .35s var(--in) backwards}
+.fk-cell img.fk-fish-img{width:72%;height:72%;object-fit:contain;object-position:center;animation:fkSwim 3s ease-in-out infinite;animation-delay:var(--d);filter:drop-shadow(0 2px 4px rgba(0,0,0,0.4))}
+.fk-cell em.fk-mult{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:88%;padding:2px 4px;border-radius:6px;background:rgba(2,12,18,0.85);color:#ffe066;font:800 10px/1.2 Montserrat,sans-serif;text-align:center;white-space:nowrap;z-index:3;text-shadow:0 1px 2px #000}
+.fk-cell.taken img.fk-fish-img{visibility:hidden}
+.fk-cell.taken em.fk-mult{visibility:hidden}
+.fk-cell.caught{background:#1a4a3a;border-color:#3ee27a;box-shadow:0 0 14px rgba(62,226,122,0.35)}
+.fk-cell.caught img.fk-fish-img{animation:none;transform:scale(1.05)}
+.fk-cell.hit{background:#ffb02e55;border-color:#ffd23f;animation:fkHit .5s 2}
+.fk-cell.fk-boom{background:#ff8a3a;border-color:#ffd23f;box-shadow:0 0 20px rgba(255,170,0,0.6)}
+@keyframes fkCellIn{from{opacity:0;transform:translateY(-16px)}scale(0.95)}
+@keyframes fkHit{50%{transform:scale(1.1)}}
+@keyframes fkSwim{0%,100%{transform:translate3d(0,0,0)}33%{transform:translate3d(3px,-2px,0) rotate(-2deg)}66%{transform:translate3d(-3px,2px,0) rotate(2deg)}}}
+
+/* Catch overlay */
+.fk-catch{position:absolute;left:50%;top:-400px;transform:translateX(-50%);width:44px;height:44px;z-index:7;pointer-events:none;opacity:0;transition:opacity 0.3s ease}
+.fk-catch.visible{opacity:1}
+.fk-catch img{width:100%;height:100%;object-fit:contain;object-position:center;animation:fkCatch 0.8s ease-in-out infinite alternate}
+@keyframes fkCatch{0%{transform:translateY(0)}100%{transform:translateY(-10px)}}
+
+/* Win text */
+.fk-win-text{position:absolute;left:0;right:0;top:8px;text-align:center;color:#ffd23f;font:800 17px Montserrat,sans-serif;text-shadow:0 2px 4px #000;z-index:10;pointer-events:none}
+
+/* Bet controls */
+.fk-controls{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+.fk-bet-row{flex:none}
+.fk-bet-btn{width:42px}
+.fk-bet-input{flex:1;min-width:0;text-align:center;font-size:17px;font-weight:800;color:#fff;background:#0b2a2c;border:none;outline:none;padding:0 4px}
+.fk-bet-input::-webkit-inner-spin-button,.fk-bet-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.fk-chips{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.fk-chip{min-height:40px;font:700 14px system-ui,sans-serif}
+.fk-chip-max{font-size:12px}
+.fk-actions{display:grid;grid-template-columns:1fr 2.2fr 1fr;gap:6px}
+.fk-toggle-btn{min-height:40px}
+#fkCast.fk-cast-btn{min-height:50px;background:#20b28a;border-color:#5dffd0;color:#02140f;font:800 clamp(14px,4vw,17px) system-ui,sans-serif;box-shadow:0 0 14px rgba(32,178,138,0.4)}
+#fkCast.fk-cast-btn:active{transform:scale(0.97)}
+.lobby-game-fishing .lobby-game-art-inner{display:flex;align-items:center;justify-content:center;background:#0b2a2c}
+
+@media (prefers-reduced-motion:reduce){#fishingView *{animation:none!important;transition:none!important}}
+@media (max-width:360px){.fk-cell{height:64px}.fk-cell img.fk-fish-img{width:60%}}
+
+/* Individual fish image types (fallback colors if image missing) */
+.fk-fish-small{background:#e9a15b}
+.fk-fish-medium{background:#6fae4e}
+.fk-fish-big{background:#3f7fc4}
+.fk-fish-shark{background:#7d8f9c}
+.fk-fish-gold{background:#ffc52e;box-shadow:0 0 12px rgba(255,197,46,0.6)}
+.fk-fish-boot{background:#6d5140}
+.fk-fish-tnt{background:#e0443a}
+
+@keyframes fkBubble{from{transform:translateY(0) scale(0.4);opacity:0}20%{opacity:0.7}100%{transform:translateY(-200px) scale(1);opacity:0}}
+@keyframes fkFlash{from{opacity:0.8}to{opacity:0}}
+
+#fishingView .fk-water-bg{animation:none}
 /* ===== КОЛЕСО x50 ===== */
 #wheel50View{flex-direction:column;gap:8px;width:100%;max-width:480px;margin:0 auto;padding:8px 10px 96px;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;min-height:0;flex:1;color:#f2fff8}
 #wheel50View button{flex:none;min-width:0;min-height:38px;padding:0 2px;border:2px solid #1f5c46;border-radius:8px;background:#0e1713;color:inherit;font:700 clamp(11px,3.2vw,13px) system-ui,sans-serif}
