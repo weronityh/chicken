@@ -1956,6 +1956,9 @@ async function authUserRequest() {
                 casesRenderInventory();
                 if (typeof upgSyncUI === 'function') { syncUpgraderCtx(data); upgSyncUI(); }
             }
+            if (data.caseLossStreak !== undefined) casesLossStreak = Math.max(0, Math.floor(Number(data.caseLossStreak) || 0));
+            if (data.caseLossStreakValue !== undefined) casesLossStreakValue = Number(data.caseLossStreakValue) || 0;
+            if (typeof casesSyncPhoenixBadge === 'function') casesSyncPhoenixBadge();
             // Восстановление активной игры Mines из серверного состояния
             try {
                 const am = data.activeMines;
@@ -7748,7 +7751,7 @@ const CASE_LIVE_AVA = [
   'linear-gradient(135deg,#34D399,#0EA5E9)'
 ];
 const CASE_SLOTS = {
-  case_1: ['gift_bear', 'gift_heart', 'stars_20', 'gift_rose', 'gift_box', 'gift_rocket', 'gift_bouquet', 'gift_champagne', 'gift_trophy', 'gift_diamond', 'gift_ring', 'gift_candy', 'gift_lolpop', 'gift_liberty', 'gift_calendar', 'gift_input_key', 'stars_35', 'gift_cake', 'gift_sword', 'stars_75'],
+  case_1: ['gift_bear', 'gift_heart', 'stars_20', 'gift_rose', 'gift_box', 'gift_rocket', 'gift_bouquet', 'gift_champagne', 'gift_trophy', 'gift_diamond', 'gift_ring', 'gift_candy', 'gift_lolpop', 'gift_liberty', 'gift_calendar', 'gift_input_key', 'stars_35', 'gift_cake', 'gift_sword', 'stars_75', 'stars_150'],
   case_2: ['gift_cake', 'gift_rocket', 'gift_bouquet', 'gift_champagne', 'gift_trophy', 'gift_diamond', 'gift_candy', 'gift_lolpop', 'gift_socks', 'gift_liberty', 'gift_input_key', 'gift_sword', 'gift_mittens', 'gift_mochi', 'gift_bells', 'gift_mask', 'gift_eye', 'gift_bell', 'stars_35', 'gift_ring', 'gift_calendar', 'stars_150', 'stars_250'],
   case_3: ['gift_trophy', 'gift_diamond', 'gift_lolpop', 'gift_socks', 'gift_icecream', 'gift_bday', 'gift_liberty', 'gift_calendar', 'gift_input_key', 'gift_sword', 'gift_cupcake', 'gift_ring', 'gift_candy', 'gift_eternal_rose', 'stars_300'],
   case_4: ['gift_trophy', 'gift_diamond', 'gift_ring', 'gift_icecream', 'gift_bday', 'gift_lolpop', 'gift_candy', 'gift_socks', 'gift_calendar', 'gift_snoop', 'gift_lemon_bouquet', 'gift_liberty', 'gift_input_key', 'gift_bells', 'gift_sakura', 'gift_pumpkin', 'gift_crystal', 'gift_genie_lamp', 'stars_150'],
@@ -7782,6 +7785,9 @@ let casesLastCaseId = '';
 let casesLastBal = 0;
 let casesListScroll = 0;
 let casesLiveTimer = null;
+let casesLossStreak = 0;
+let casesLossStreakValue = 0;
+let casesPendingPhoenix = false;
 
 const casesViewEl = document.getElementById('casesView');
 const casesScrollEl = document.getElementById('casesScroll');
@@ -7818,6 +7824,7 @@ const casesLiveTape = document.getElementById('casesLiveTape');
 const casesSoundBtn = document.getElementById('casesSoundBtn');
 const casesFairBtn = document.getElementById('casesFairBtn');
 const casesOpenLabel = document.getElementById('casesOpenLabel');
+const casesPhoenixBadge = document.getElementById('casesPhoenixBadge');
 const casesCountRow = document.getElementById('casesCountRow');
 const casesMultiPopup = document.getElementById('casesMultiPopup');
 const casesMultiCard = document.getElementById('casesMultiCard');
@@ -7879,6 +7886,45 @@ function casesRandInt(a, b) { return a + Math.floor(Math.random() * (b - a + 1))
 
 const CASE_SHOWCASE_IDS = new Set(['gift_bag', 'gift_westside', 'gift_cat', 'gift_peach', 'gift_cap']);
 
+/* ================== NEAR MISS (ближний промах) ==================
+   25% открытий кейса средней/высокой стоимости (от 200 ⭐) рулетка
+   останавливается так, что ультра-дорогой подарок (от 2000 ⭐ или nft: true)
+   стоит ровно на одну карточку левее или правее центрального луча. */
+const NEAR_MISS_CHANCE = 0.25;
+const NEAR_MISS_MIN_CASE_PRICE = 200;
+function casesIsUltraGift(g) {
+  return !!g && (Number(g.value) >= 2000 || g.nft === true);
+}
+function casesPickNearMissGiftId(caseId, excludeId) {
+  const slotList = (CASE_SLOTS[caseId] || CASE_SLOTS[casesSelectedId] || []).filter(id => GIFT_BY_ID[id]);
+  const seen = new Set();
+  let ultra = [];
+  for (const id of slotList) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const g = GIFT_BY_ID[id];
+    if (casesIsUltraGift(g)) ultra.push(g);
+  }
+  if (!ultra.length) return '';
+  if (excludeId) {
+    const withoutWinner = ultra.filter(g => g.id !== excludeId);
+    if (withoutWinner.length) ultra = withoutWinner;
+  }
+  const expensive = ultra.filter(g => Number(g.value) >= 2000).sort((a, b) => Number(b.value) - Number(a.value));
+  if (expensive.length) {
+    // среди реально дорогих (2000+) берём один из двух самых дорогих
+    return expensive[Math.floor(Math.random() * Math.min(2, expensive.length))].id;
+  }
+  const nfts = ultra.slice().sort((a, b) => Number(b.value) - Number(a.value));
+  return nfts[Math.floor(Math.random() * Math.min(3, nfts.length))].id;
+}
+function casesRollNearMissGiftId(caseId, excludeId) {
+  const c = CASE_BY_ID[caseId];
+  if (!c || Number(c.price || 0) < NEAR_MISS_MIN_CASE_PRICE) return '';
+  if (Math.random() >= NEAR_MISS_CHANCE) return '';
+  return casesPickNearMissGiftId(caseId, excludeId);
+}
+
 function casesBuildWheelInto(wrapEl, stripEl, winnerGiftId, opts) {
   if (!wrapEl || !stripEl) return;
   const o = opts || {};
@@ -7928,7 +7974,7 @@ function casesBuildWheelInto(wrapEl, stripEl, winnerGiftId, opts) {
   }
 
   // победитель и нечастый байт (15% на 9000+, 25% на обычный топ)
-  let winIdx = -1, bait = false;
+  let winIdx = -1, bait = false, nearMissIdx = -1;
   const wg = winnerGiftId ? GIFT_BY_ID[winnerGiftId] : null;
   if (wg) {
     winIdx = casesRandInt(totalCards - 16, totalCards - 10);
@@ -7947,21 +7993,35 @@ function casesBuildWheelInto(wrapEl, stripEl, winnerGiftId, opts) {
       ids[bi] = pickFrom(baitShowcase ? showcaseIds : topIds, [winnerGiftId]);
     }
     ids[winIdx] = winnerGiftId;
+
+    // Near Miss: ставим ультра-дорогой подарок ровно в соседнюю с победителем ячейку
+    const nmId = o.nearMissGiftId && GIFT_BY_ID[o.nearMissGiftId] ? o.nearMissGiftId : '';
+    if (nmId) {
+      const side = Math.random() < 0.5 ? -1 : 1;
+      let ni = winIdx + side;
+      if (ni < 0 || ni >= totalCards) ni = winIdx - side;
+      if (ni >= 0 && ni < totalCards) {
+        ids[ni] = nmId;
+        nearMissIdx = ni;
+      }
+    }
   }
   stripEl.innerHTML = ids.map((id, i) => casesWheelCardHtml(GIFT_BY_ID[id], i)).join('');
   stripEl.dataset.bait = bait ? '1' : '0';
+  if (nearMissIdx >= 0) stripEl.dataset.nearMiss = String(nearMissIdx);
+  else delete stripEl.dataset.nearMiss;
   if (winIdx >= 0 && stripEl.children[winIdx]) stripEl.children[winIdx].dataset.target = '1';
   if (!o.skipCenter) casesCenterWheelEl(wrapEl, stripEl);
 }
 
-function casesBuildWheel(winnerGiftId) {
+function casesBuildWheel(winnerGiftId, opts) {
   if (casesWheelMultiEl) {
     casesWheelMultiEl.innerHTML = '';
     casesWheelMultiEl.classList.remove('active');
     casesWheelMultiEl.setAttribute('aria-hidden', 'true');
   }
   if (casesWheelStageSingle) casesWheelStageSingle.style.display = '';
-  casesBuildWheelInto(casesWheelWrap, casesWheel, winnerGiftId);
+  casesBuildWheelInto(casesWheelWrap, casesWheel, winnerGiftId, opts);
 }
 
 function casesSetWheelCenterEl(stripEl, index) {
@@ -7979,13 +8039,19 @@ function casesSetWheelCenter(index) {
 function casesMarkWinnerEl(stripEl, winnerIdx, winnerCard) {
   if (!stripEl) return;
   const cards = Array.from(stripEl.children);
+  const nmRaw = Number(stripEl.dataset.nearMiss);
+  const nearMissIdx = stripEl.dataset.nearMiss !== undefined && stripEl.dataset.nearMiss !== '' && Number.isInteger(nmRaw) ? nmRaw : -1;
   cards.forEach((c, i) => {
     c.classList.remove('winner');
     c.classList.remove('near');
+    if (i !== nearMissIdx) c.classList.remove('near-miss');
     c.classList.toggle('center', i === winnerIdx);
   });
   const card = winnerCard || cards[winnerIdx];
   if (card) { card.classList.add('center'); card.classList.add('winner'); }
+  // Карточка ближнего промаха остаётся видимой и подсвеченной рядом с победителем
+  const nmCard = nearMissIdx >= 0 && nearMissIdx !== winnerIdx ? cards[nearMissIdx] : null;
+  if (nmCard) nmCard.classList.add('near-miss');
 }
 function casesMarkWinner(winnerIdx, winnerCard) {
   casesMarkWinnerEl(casesWheel, winnerIdx, winnerCard);
@@ -8087,6 +8153,7 @@ function casesAbortAllAnimations() {
   }
   casesSpinning = false;
   casesPendingItem = null;
+  casesPendingPhoenix = false;
   casesPendingItems = [];
   casesSetSpinningVisual(false);
   if (casesWinPopup) {
@@ -8133,7 +8200,10 @@ function casesAnimateToEl(wrap, strip, winnerGiftId, customDuration, opts) {
     const cardW = cards[0].offsetWidth || CARD_W;
     const cardStep = (cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : 0) || CARD_STEP;
     const isBait = strip.dataset.bait === '1';
-    const jitter = (Math.random() * 2 - 1) * cardW * (isBait ? 0.28 : 0.18);
+    const nmTok = strip.dataset.nearMiss;
+    const isNearMiss = nmTok !== undefined && nmTok !== '' && Number.isInteger(Number(nmTok));
+    // При Near Miss джиттер почти нулевой: дорогой подарок стоит ровно на одну карточку от луча
+    const jitter = (Math.random() * 2 - 1) * cardW * (isNearMiss ? 0.04 : (isBait ? 0.28 : 0.18));
     const targetTx = V / 2 - (winnerCard.offsetLeft + winnerCard.offsetWidth / 2) + jitter;
 
     const dur = Number(customDuration) > 0 ? Number(customDuration) : (5000 + Math.random() * 1500); // 5–6.5 сек, каждый раз разное
@@ -8244,6 +8314,26 @@ function casesMultiSellPrice(item) {
   return getGiftSellPrice(item);
 }
 
+function casesPhoenixReady() {
+  const c = CASE_BY_ID[casesSelectedId];
+  const price = Number(c && c.price || 0);
+  return price > 0 && casesLossStreak >= 4 && casesLossStreakValue >= price * 3;
+}
+
+function casesSyncPhoenixBadge() {
+  if (!casesPhoenixBadge) return;
+  const ready = casesPhoenixReady();
+  casesPhoenixBadge.style.display = ready ? 'flex' : 'none';
+  casesPhoenixBadge.classList.toggle('active', ready);
+}
+
+function casesSyncLossStateFromRes(res) {
+  if (!res || !res.ok) return;
+  if (res.caseLossStreak !== undefined) casesLossStreak = Math.max(0, Math.floor(Number(res.caseLossStreak) || 0));
+  if (res.caseLossStreakValue !== undefined) casesLossStreakValue = Number(res.caseLossStreakValue) || 0;
+  casesSyncPhoenixBadge();
+}
+
 function casesSyncOpenPrice() {
   const c = CASE_BY_ID[casesSelectedId];
   const price = c ? Number(c.price || 0) : 0;
@@ -8255,6 +8345,7 @@ function casesSyncOpenPrice() {
     b.classList.toggle('active', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
+  casesSyncPhoenixBadge();
 }
 
 function casesRenderContent() {
@@ -8524,6 +8615,7 @@ function casesCloseWinPopup() {
   casesWinTake.style.display = 'none';
   casesWinKicker.textContent = '🎉 Поздравляем!';
   casesPendingItem = null;
+  casesPendingPhoenix = false;
   casesSpinning = false;
   if (casesOpenBtn) casesOpenBtn.disabled = false;
   if (wasOpen) casesBuildWheel(); // возвращаем ленту в исходную позицию под закрытым попапом
@@ -8559,12 +8651,12 @@ function casesOpenWinPopup(item) {
   casesWinValue.innerHTML = `${formatStars(Number(item.value || 0))} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
   casesWinSellPrice.textContent = formatStars(getGiftSellPrice(item));
   if (isStars) {
-    casesWinKicker.textContent = 'Зачислено на баланс!';
+    casesWinKicker.textContent = casesPendingPhoenix ? '🔥 Удача Феникса!' : 'Зачислено на баланс!';
     casesWinSell.style.display = 'none';
     casesWinKeep.style.display = 'none';
     casesWinTake.style.display = 'block';
   } else {
-    casesWinKicker.textContent = '🎉 Поздравляем!';
+    casesWinKicker.textContent = casesPendingPhoenix ? '🔥 Удача Феникса!' : '🎉 Поздравляем!';
     casesWinSell.style.display = 'block';
     casesWinKeep.style.display = 'block';
     casesWinTake.style.display = 'none';
@@ -8674,6 +8766,7 @@ async function casesOpen() {
     casesMultiPopup.setAttribute('aria-hidden', 'true');
   }
   casesPendingItem = null;
+  casesPendingPhoenix = false;
   casesPendingItems = [];
   casesSpinning = true;
   const spinGen = ++casesSpinGen;
@@ -8682,6 +8775,7 @@ async function casesOpen() {
   try {
     const res = await api('/api/cases/open', { caseId: c.id, count });
     syncUpgraderCtx(res);
+    casesSyncLossStateFromRes(res);
     if (spinGen !== casesSpinGen || currentView !== 'cases') {
       // Игрок ушёл с экрана во время запроса — сразу зачисляем выигрыш без анимации
       if (res && res.ok) {
@@ -8734,7 +8828,8 @@ async function casesOpen() {
         return { stage, wrap: stage.querySelector('.cases-wheel-wrap'), strip: stage.querySelector('.cases-wheel') };
       });
       // Строим ленты без промежуточных layout-чтений, затем центрируем все за один проход
-      wheels.forEach((w, i) => casesBuildWheelInto(w.wrap, w.strip, items[i].giftId, { total: 30, skipCenter: true }));
+      const nearIds = items.map(it => casesRollNearMissGiftId(c.id, it.giftId));
+      wheels.forEach((w, i) => casesBuildWheelInto(w.wrap, w.strip, items[i].giftId, { total: 30, skipCenter: true, nearMissGiftId: nearIds[i] }));
       void casesWheelMultiEl.offsetWidth;
       wheels.forEach(w => casesCenterWheelEl(w.wrap, w.strip));
       await Promise.all(wheels.map((w, i) => casesAnimateToEl(
@@ -8773,8 +8868,10 @@ async function casesOpen() {
     }
     const item = items[0];
     casesPendingItem = item;
+    casesPendingPhoenix = Boolean(res.phoenixLuck);
     casesAddDrop(item.giftId, item.value);
-    casesBuildWheel(item.giftId); // лента с «почти докрутом» рядом с победителем
+    // лента с «почти докрутом» рядом с победителем + шанс Near Miss (25% для средних/дорогих кейсов)
+    casesBuildWheel(item.giftId, { nearMissGiftId: casesRollNearMissGiftId(c.id, item.giftId) });
     const winnerCard = await casesAnimateTo(item.giftId);
     if (spinGen !== casesSpinGen || currentView !== 'cases') {
       // Прокрутка прервана уходом с экрана — выигрыш автоматически падает в инвентарь
