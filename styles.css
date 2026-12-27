@@ -5174,20 +5174,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 
 /* ---------- Кнопка открытия и переключатели ---------- */
 .cases-open-wrap { display: flex; flex-direction: column; gap: 10px; }
-.cases-phoenix-badge {
-    display: flex; align-items: center; justify-content: center; gap: 6px;
-    padding: 8px 12px; border-radius: 14px; text-align: center;
-    font-size: 11.5px; font-weight: 900; letter-spacing: 0.1px; line-height: 1.25;
-    color: #FFD166;
-    background: linear-gradient(180deg, rgba(245, 158, 11, 0.22) 0%, rgba(192, 132, 252, 0.14) 100%);
-    border: 1px solid rgba(245, 158, 11, 0.5);
-    box-shadow: 0 0 18px rgba(245, 158, 11, 0.22), inset 0 0 12px rgba(245, 158, 11, 0.08);
-    animation: casesPhoenixPulse 1.8s ease-in-out infinite;
-}
-@keyframes casesPhoenixPulse {
-    0%, 100% { box-shadow: 0 0 14px rgba(245, 158, 11, 0.18), inset 0 0 12px rgba(245, 158, 11, 0.08); }
-    50% { box-shadow: 0 0 24px rgba(245, 158, 11, 0.42), inset 0 0 14px rgba(245, 158, 11, 0.16); }
-}
 .cases-count-row { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap; }
 .cases-count-label { font-size: 11.5px; font-weight: 800; color: #8FA79A; margin-right: 2px; white-space: nowrap; }
 .cases-count-btn {
@@ -7320,6 +7306,108 @@ div.adm-user-row:active { transform: none; }
 .adm-inv-item .adm-inv-name { font-size: 10px; font-weight: 800; color: #d7efe2; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
 .adm-inv-item .adm-inv-val { font-size: 10px; font-weight: 900; color: #ffd36a; }
 .adm-inv-total { font-size: 11px; font-weight: 900; color: #ffd36a; }
+
+/* ---------- Player detail: finance / wager / history ---------- */
+.adm-fin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.adm-fin-card {
+    min-width: 0;
+    padding: 11px 12px;
+    border-radius: 14px;
+    background: #0b1712;
+    border: 1px solid rgba(0, 230, 138, 0.13);
+}
+.adm-fin-card.wide {
+    grid-column: span 2;
+    background:
+        radial-gradient(circle at 100% 0%, rgba(245, 185, 66, 0.16) 0%, transparent 58%),
+        linear-gradient(145deg, #123224 0%, #0b1c14 60%, #08120d 100%);
+    border-color: rgba(245, 185, 66, 0.38);
+}
+.adm-fin-card small { display: block; font-size: 10px; font-weight: 700; color: #7fa390; margin-bottom: 3px; letter-spacing: 0.2px; }
+.adm-fin-card.wide small { color: #d9b45e; text-transform: uppercase; letter-spacing: 0.5px; }
+.adm-fin-card b { display: block; font-size: 17px; font-weight: 900; color: #fff; line-height: 1.2; letter-spacing: -0.2px; word-break: break-word; }
+.adm-fin-card.wide b { font-size: 25px; color: #ffd36a; letter-spacing: -0.5px; }
+.adm-fin-card b.neg { color: #ff8b84; }
+.adm-fin-card b .inline-star { width: 17px; height: 17px; vertical-align: -1px; }
+.adm-fin-card.wide b .inline-star { width: 21px; height: 21px; vertical-align: -2px; }
+.adm-fin-formula { font-size: 10.5px; font-weight: 600; line-height: 1.5; color: #6f8f7e; }
+.adm-fin-formula b { color: #c7e2d4; font-weight: 800; }
+.adm-fin-note { color: #8aa694; font-weight: 600; }
+
+.adm-wager-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.adm-wager-cell {
+    min-width: 0;
+    padding: 9px 8px;
+    border-radius: 12px;
+    background: #0a1510;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.adm-wager-cell small { display: block; font-size: 9px; font-weight: 700; color: #7fa390; line-height: 1.25; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.2px; }
+.adm-wager-cell b { display: block; font-size: 12.5px; font-weight: 900; color: #fff; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adm-wager-bar {
+    height: 8px;
+    border-radius: 99px;
+    background: #08120d;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+}
+.adm-wager-bar > span {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #0fae6c 0%, #3ff09a 100%);
+    box-shadow: 0 0 10px rgba(63, 240, 154, 0.35);
+    transition: width 0.25s ease;
+}
+.adm-wager-bar.done > span { background: linear-gradient(90deg, #eab53c 0%, #ffe08a 100%); box-shadow: 0 0 10px rgba(245, 185, 66, 0.3); }
+.adm-wager-hint { font-size: 10.5px; font-weight: 600; line-height: 1.45; color: #7fa390; }
+.adm-wager-hint.warn { color: #ffcf7a; }
+.adm-wager-block .adm-btn.danger-soft { height: 42px; }
+
+.adm-sub-title {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 2px;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;
+    color: #7fa390;
+}
+.adm-sub-title span { color: #587263; font-weight: 700; letter-spacing: 0; text-transform: none; font-size: 10px; white-space: nowrap; }
+
+.adm-hist-list { display: flex; flex-direction: column; gap: 6px; }
+.adm-hist-list.scroll {
+    max-height: 232px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 2px;
+}
+.adm-hist-row {
+    display: flex; align-items: center; gap: 9px;
+    padding: 8px 10px;
+    border-radius: 13px;
+    background: #0a1510;
+    border: 1px solid rgba(255, 255, 255, 0.055);
+}
+.adm-hist-ico {
+    width: 32px; height: 32px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 10px;
+    background: #0f1d16;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 15px; line-height: 1;
+}
+.adm-hist-main { flex: 1; min-width: 0; }
+.adm-hist-title { font-size: 12px; font-weight: 800; color: #fff; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adm-hist-sub { font-size: 10px; font-weight: 600; color: #7fa390; line-height: 1.35; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adm-hist-val { flex-shrink: 0; font-size: 12px; font-weight: 900; line-height: 1.25; white-space: nowrap; text-align: right; }
+.adm-hist-val.win { color: #3ff09a; }
+.adm-hist-val.lose { color: #ff8b84; }
+.adm-hist-val.gold { color: #ffd36a; }
+.adm-hist-val .inline-star { width: 13px; height: 13px; vertical-align: -1px; }
+.adm-hist-side { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.adm-hist-list .adm-empty { padding: 12px 10px; font-size: 11px; }
+.adm-hist-list.scroll::-webkit-scrollbar { width: 4px; }
+.adm-hist-list.scroll::-webkit-scrollbar-thumb { background: rgba(0, 230, 138, 0.22); border-radius: 99px; }
 
 /* ---------- Promo tab ---------- */
 .adm-promo-row {
