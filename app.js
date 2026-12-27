@@ -9299,6 +9299,7 @@ function rpTrack(path, payload, data) {
     } else if (path === '/api/pickaxe/play' && data.ok) {
         const bet = Number(payload && payload.bet) || 0;
         const win = Number(data.win) || 0;
+        rpPush({ t: Date.now(), k: 's', g: 'pickaxe', b: bet });
         if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'pickaxe', b: bet, w: win });
     } else if (path === '/api/slots/spin' && data.ok) {
         const bet = Number(payload && payload.bet) || 0;
