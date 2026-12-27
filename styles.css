@@ -2128,7 +2128,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             height: 62px; padding: 5px;
             display: grid; grid-template-columns: repeat(5, 1fr);
             border-radius: 26px;
-            background: rgba(12, 19, 16, 0.92);
+            background: rgba(8, 18, 14, 0.92);
              
             border: 1px solid rgba(255, 255, 255, 0.09);
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
@@ -3236,6 +3236,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         }
         .lobby-game-card {
             position: relative; overflow: hidden;
+            contain: content;
             aspect-ratio: 1 / 1.4; min-width: 0;
             border-radius: 18px;
             border: 1px solid rgba(255, 255, 255, 0.08);
@@ -3294,6 +3295,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         }
         .lobby-win-row {
             display: flex; align-items: center; gap: 10px;
+            contain: content;
             min-height: 56px; padding: 10px 12px;
             border-radius: 14px;
             background: #101715;
@@ -3543,6 +3545,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .rocket-participants-list { display: flex; flex-direction: column; gap: 6px; max-height: clamp(160px, 28vh, 320px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: 12px; }
         .rocket-part-row {
             display: flex; align-items: center; gap: 10px;
+            contain: content;
             padding: 9px 10px;
             border-radius: 14px;
             background: var(--rocket-glass);
@@ -4980,6 +4983,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 .cases-case-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 2.6vw, 10px); }
 .cases-case-card {
     position: relative; isolation: isolate; width: 100%; min-width: 0;
+    contain: content;
     border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.07);
     background: #0E1713; padding: 0; overflow: hidden; cursor: pointer;
     display: flex; flex-direction: column; text-align: left; color: #fff; font-family: inherit;
@@ -5281,7 +5285,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 .cases-inv-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 4px 12px 8px; }
 .cases-inv-title { font-size: clamp(16px, 4.6vw, 19px); font-weight: 900; color: #fff; letter-spacing: -0.2px; }
 .cases-inv-hint { font-size: 11px; font-weight: 800; color: #7F9A8D; }
-.cases-inv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 12px 12px; }
+.cases-inv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 12px 12px; }
 .cases-inv-card {
     position: relative; overflow: hidden; min-width: 0;
     border-radius: 16px; border: 1px solid rgba(var(--rarity-rgb, 139, 148, 165), 0.28);
@@ -6712,7 +6716,8 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     -webkit-tap-highlight-color: transparent;
 }
 .cases-panel .cases-inv-btn.sell {
-    height: 50px; font-size: 14.5px;
+    height: 50px; font-size: clamp(11.5px, 3.2vw, 14px);
+    overflow: hidden; text-overflow: ellipsis;
     box-shadow: 0 8px 20px rgba(0, 230, 138, 0.3), inset 0 1.5px 0 rgba(255, 255, 255, 0.4);
 }
 .cases-inv-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -8143,9 +8148,9 @@ html, body { overflow-x: hidden; max-width: 100%; }
     height: 72px !important;
     padding: 6px 8px !important;
     border-radius: 28px !important;
-    background: linear-gradient(180deg, rgba(16, 28, 22, 0.94) 0%, rgba(8, 14, 11, 0.98) 100%) !important;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: linear-gradient(180deg, rgba(8, 18, 14, 0.92) 0%, rgba(8, 18, 14, 0.92) 100%) !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     border: 1px solid rgba(0, 230, 138, 0.2) !important;
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
     overflow: visible !important;
@@ -8436,26 +8441,14 @@ body { color: #E2E8F0; }
     transition-timing-function: var(--ease-snap) !important;
 }
 
-/* Едва заметное зерно поверх интерфейса, клики не перехватывает */
-body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 2147483000;
-    pointer-events: none;
-    opacity: .035;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-html.perf-lite body::after { display: none; }
-
-/* ===== Шапка: жидкое стекло, баланс, кнопка пополнения, логотип ===== */
+/* ===== Шапка: плотная подложка без blur (blur поверх canvas-анимаций роняет FPS), баланс, кнопка пополнения, логотип ===== */
 #chickenScreen #chickenApp > .header .top-wallet-bar {
     position: relative;
     border-radius: 18px !important;
     border-color: rgba(52, 235, 140, 0.16) !important;
-    background-color: rgba(6, 18, 14, 0.58) !important;
-    -webkit-backdrop-filter: blur(18px) saturate(160%);
-    backdrop-filter: blur(18px) saturate(160%);
+    background: linear-gradient(180deg, rgba(8, 18, 14, 0.92) 0%, rgba(8, 18, 14, 0.92) 100%) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 16px rgba(0, 230, 138, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
 }
 /* переливающаяся рамка: градиент виден только в полоске 1px по краю */
@@ -9175,4 +9168,59 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
     .sl-pt-ico img { width: 24px; height: 24px; }
     .sl-pt-name { font-size: 13px; }
     .sl-pt-linename { font-size: 7px; }
+}
+
+/* =====================================================================
+   FINAL RESPONSIVE TUNE — 320px..Pro Max, планшеты и Telegram Desktop
+   ===================================================================== */
+@media (min-width: 481px) {
+    .rk-sheet,
+    .upg-sheet,
+    .rc-sheet,
+    .settings-panel .settings-panel-content {
+        left: 0;
+        right: 0;
+        margin: 0 auto;
+        max-width: 480px;
+    }
+}
+
+@media (max-width: 360px) {
+    .cr-bottom-nav {
+        left: 8px;
+        right: 8px;
+        height: 64px !important;
+        padding: 5px 6px !important;
+    }
+    .cr-bottom-nav .cr-nav-item {
+        font-size: clamp(9px, 2.5vw, 10.5px) !important;
+    }
+    .cases-panel .cases-inv-btn.sell {
+        font-size: clamp(11.5px, 3.2vw, 14px);
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .cases-panel .cases-inv-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 320px) {
+    .cr-bottom-nav {
+        left: 8px;
+        right: 8px;
+        height: 64px !important;
+        padding: 5px 5px !important;
+    }
+    .cr-bottom-nav .cr-nav-item {
+        font-size: clamp(9px, 2.5vw, 10.5px) !important;
+    }
+    .cases-panel .cases-inv-btn.sell {
+        font-size: clamp(11.5px, 3.2vw, 14px);
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .cases-panel .cases-inv-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
