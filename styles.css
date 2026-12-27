@@ -659,7 +659,12 @@
             will-change: transform, opacity;
             animation: chickenShadowIdle 2.2s ease-in-out infinite;
         }
-        .chicken-actor.running .chicken-shadow { animation: chickenShadowWalk 0.11s infinite alternate ease-in-out; }
+        .chicken-actor.running .chicken-shadow { animation: chickenShadowJump 0.34s ease-out 1; }
+@keyframes chickenShadowJump {
+    0%   { opacity: 0.55; transform: translateX(-50%) scale(1); }
+    45%  { opacity: 0.25; transform: translateX(-50%) scale(0.68); }
+    100% { opacity: 0.55; transform: translateX(-50%) scale(1); }
+}
         .chicken-actor.diving .chicken-shadow { animation: chickenShadowDive 1.05s ease-in forwards; }
         .chicken-actor.spawning .chicken-shadow { animation: chickenShadowSpawn 0.46s cubic-bezier(0.2, 1.35, 0.4, 1); }
         .chicken-actor.celebrating .chicken-shadow { animation: chickenShadowCelebrate 0.64s cubic-bezier(0.2, 1.1, 0.3, 1) 1; }
@@ -720,7 +725,6 @@
             object-position: bottom center;
             pointer-events: none;
         }
-        .chicken-actor.running .chicken-img { opacity: 0; }
         .chicken-walk-frame {
             position: absolute; inset: 0; width: 100%; height: 100%; display: block;
             object-fit: contain; object-position: bottom center;
@@ -8958,7 +8962,7 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 }
 
 /* ===== КИРКА ===== */
-#pickaxeView{flex-direction:column;gap:8px;width:100%;max-width:480px;margin:0 auto;padding:8px 10px 96px;box-sizing:border-box;overflow-y:auto;min-height:0;flex:1;color:#e8fff4;font-family:ui-monospace,monospace}
+#pickaxeView{display:flex;flex-direction:column;gap:8px;width:100%;max-width:480px;margin:0 auto;padding-top:calc(var(--game-header-clearance,58px)+2px)!important;padding-bottom:calc(88px+env(safe-area-inset-bottom,0px))!important;padding-left:10px;padding-right:10px;box-sizing:border-box;overflow:hidden!important;min-height:0;flex:1;justify-content:space-between;color:#e8fff4;font-family:ui-monospace,monospace}
 #pickaxeView button,#pkBet{min-height:38px;border:2px solid #1f5c46;border-radius:6px;background:#0f2b22;color:inherit;font:700 13px ui-monospace,monospace}
 #pickaxeView button:focus-visible{outline:2px solid #ffd23f}
 #pickaxeView .pk-chips button{font-size:clamp(10.5px,3vw,13px);padding:0 2px}
@@ -8966,49 +8970,66 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 .pk-head{display:flex;gap:6px;align-items:center}.pk-head button{width:38px;flex:none}#pkSoundBtn.off{opacity:.4}
 .pk-hist{flex:1;min-width:0;display:flex;gap:6px;overflow:hidden;white-space:nowrap}
 #pkRules{margin:0;font-size:12px;line-height:1.5}
-.pk-reel{position:relative;height:84px;flex:none;overflow:hidden;background:#081a14;border:2px solid #1f5c46;border-radius:8px}
-.pk-reel::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:#ffd23f}
-#pkStrip{position:absolute;left:50%;top:6px;display:flex;gap:6px;transform:translate3d(-38px,0,0);will-change:transform}
-.pk-card{width:76px;height:68px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;border-bottom:4px solid var(--c);background:#102d23}
-.pk-card svg{width:40px;height:40px}.pk-card.hit{box-shadow:inset 0 0 0 2px var(--c)}
-.pk-mine{position:relative;flex:none;border:2px solid #1f5c46;border-radius:8px;overflow:hidden}
-.pk-sky{height:46px;background:#17495a;border-bottom:8px solid #3f9b4a}
-#pkTool{position:absolute;left:calc(50% - 20px);top:4px;width:40px;height:40px;z-index:2;transition:left .15s ease,top .15s ease,transform .2s}
-#pkTool svg{width:100%;height:100%}#pkTool.swing svg{animation:pkSwing .26s ease-in}#pkTool.crack svg{animation:pkCrack .5s forwards}
-#pkWin{position:absolute;right:10px;top:10px;color:#ffd23f;font-size:18px;text-shadow:2px 2px #000}
-#pkLayers{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:4px;background:#06120e}
-.pk-layer{aspect-ratio:1/1;height:auto;padding:0;border-radius:4px;border:1.5px solid rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;overflow:hidden;background:#06120e;position:relative}
-.pk-layer i{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
-.pk-layer span.pk-layer-name{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.pk-layer em{position:absolute;z-index:2;font-style:normal;font-size:10px;color:#ffd23f;opacity:0}
-.pk-layer.broken{opacity:0.25;border-color:rgba(255,210,63,0.5)}
-.pk-layer.broken em,.pk-layer.is-golden em{opacity:1}
-.pk-layer u{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;z-index:3}
-@media (max-width: 480px){#pkLayers{gap:2px;padding:3px}}
-.pk-panel{display:flex;flex-direction:column;gap:6px}
-.pk-bet,.pk-chips,.pk-actions{display:grid;gap:6px}
-.pk-bet{grid-template-columns:40px minmax(0,1fr) 40px 44px 44px}.pk-chips{grid-template-columns:repeat(6,minmax(0,1fr))}.pk-actions{grid-template-columns:1fr 2fr 1fr}
-#pkBet{width:100%;min-width:0;text-align:center;font-size:16px}
-#pickaxeView #pkPlay{min-height:50px;background:#20b26b;border-color:#5dffb0;color:#03140c;font-size:18px}
-#pickaxeView #pkPlay:disabled{opacity:.55}
-.lobby-game-pickaxe .lobby-game-art-inner{display:flex;align-items:center;justify-content:center;background:#0f2b22}
-@keyframes pkSwing{0%{transform:rotate(-55deg)}100%{transform:rotate(45deg)}}
-@keyframes pkCrack{30%{transform:rotate(-20deg)}100%{transform:translateY(14px) rotate(110deg) scale(.5);opacity:0}}
-#pickaxeView .pk-bonus{display:flex;gap:6px;align-items:stretch}
+.pk-bonus{display:flex;gap:6px;align-items:stretch;flex:0 0 auto}
 #pkShards{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:clamp(10.5px,3vw,12px);white-space:nowrap}
 .pk-cells{display:flex;gap:3px}.pk-cells i{flex:1;height:8px;border:2px solid #1f5c46;background:#081a14}
 .pk-cells i.on{background:#ffd23f;border-color:#fff0a0}
 #pkShards.free{color:#ffd23f;font-weight:700}#pkShards.free .pk-cells{display:none}
 #pickaxeView #pkBuy{flex:none;max-width:58%;padding:0 6px;font-size:clamp(10.5px,3vw,13px);border-color:#ffd23f}
 #pickaxeView button:disabled{opacity:.5}
+
+/* Верхний инвентарь 3×5 в стиле инвентаря Minecraft */
+.pk-inventory{flex:0 0 auto}
+.pk-reel-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;background:#b8bfc6;border:2px solid #2b3036;padding:3px;border-radius:6px}
+.pk-inv-slot{aspect-ratio:1/1;background:#8b939c;border-top:2px solid #4e545c;border-left:2px solid #4e545c;border-right:2px solid #d5dce3;border-bottom:2px solid #d5dce3;border-radius:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;position:relative;font:700 10px ui-monospace,monospace}
+.pk-inv-slot.stopped{border-color:#2b3036}
+.pk-inv-slot.book{box-shadow:0 0 10px #a970ff}
+.pk-inv-slot.book.book-glow{animation:pkBookGlow 1.2s ease-in-out infinite alternate}
+.pk-inv-slot.book.book-flash{animation:pkBookFlash 0.6s ease-out}
+.pk-inv-item{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;gap:2px}
+.pk-inv-item svg{width:26px;height:26px}
+.pk-inv-label{font-size:9px;overflow:hidden;text-align:center;line-height:1.1;max-height:34px}
+.pk-inv-item.empty{opacity:0.55}
+
+/* Нижняя шахта 5 колонок × 5 рядов + табло множителя под землёй */
+.pk-mine{display:flex;flex-direction:column;flex:1 1 0;min-height:0;position:relative;border:2px solid #1f5c46;border-radius:8px;overflow:hidden;background:#0b1410}
+.pk-sky{height:44px;flex:none;background:#17495a;border-bottom:8px solid #3f9b4a;display:flex;align-items:center;justify-content:space-between;padding:0 8px;position:relative}
+#pkTool{position:absolute;width:34px;height:34px;z-index:4;transition:left .2s ease,top .2s ease,transform .2s;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.6))}
+#pkTool.fly{animation:pkFly .35s ease-out}
+#pkTool.swing svg{animation:pkSwing .26s ease-in}
+#pkWin{color:#ffd23f;font-size:17px;text-shadow:2px 2px #000}
+.pk-mine-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px;background:#06120e;flex:1 1 0;min-height:0}
+.pk-block{aspect-ratio:1/1;position:relative;border:2px solid #181a1f;box-shadow:inset 2px 2px 0 rgba(255,255,255,0.35),inset -2px -2px 0 rgba(0,0,0,0.35);border-radius:2px;image-rendering:pixelated;background:#6f7678;overflow:hidden}
+.pk-block[data-type="stone"]{background-color:#6f7678}
+.pk-block[data-type="redstone"]{background-color:#6f7678}
+.pk-block[data-type="gold"]{background-color:#f0c419}
+.pk-block[data-type="diamond"]{background-color:#6f7678}
+.pk-block[data-type="obsidian"]{background-color:#231f20}
+.pk-block[data-type="chest"]{background-color:#8b5a2b}
+.pk-block.broken{opacity:0.35}
+.pk-block.opened{box-shadow:inset 0 0 0 2px #ffd23f,inset 0 0 16px #ffd23f;background-color:#ffd23f}
+.pk-block em{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+@keyframes pkBookGlow{from{box-shadow:0 0 8px #a970ff}to{box-shadow:0 0 16px #d68cff,0 0 28px #a970ff}}
+@keyframes pkBookFlash{0%{filter:brightness(1.5) hue-rotate(40deg)}100%{filter:brightness(1)}}
+@keyframes pkFly{0%{transform:translate3d(0,-40px,0)}100%{transform:translate3d(0,0,0)}}
+@keyframes pkSwing{0%{transform:rotate(-55deg)}100%{transform:rotate(45deg)}}
+
+/* Табло множителя под землёй: трава сверху, земля снизу */
+.pk-ground{flex:none;border-top:6px solid #3f9b4a;background:#5d3d24;position:relative;overflow:hidden}
+.pk-grass{position:absolute;left:0;right:0;height:10px;background:#7cb342;border-bottom:3px solid #558b2f}
+.pk-soil{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:6px 4px}
+.pk-mult-label{font-size:9px;color:#b8bfc6;opacity:0.8}
+#pkMult{font:700 20px ui-monospace,monospace;color:#4ee6d0;text-shadow:2px 2px #000}
+
+#pkBet{width:100%;min-width:0;text-align:center;font-size:16px}
+#pickaxeView #pkPlay{min-height:50px;background:#20b26b;border-color:#5dffb0;color:#03140c;font-size:18px}
+#pickaxeView #pkPlay:disabled{opacity:.55}
 #pickaxeView #pkPlay{padding:0 4px;font-size:clamp(12px,3.8vw,17px);line-height:1.2}
 #pickaxeView.is-enchant #pkPlay,#pickaxeView.is-enchant #pkEnchant{background:#3a2060;border-color:#a970ff;color:#fff;box-shadow:0 0 12px #a970ff}
-#pickaxeView.is-enchant .pk-card{box-shadow:inset 0 0 10px #a970ff}
-.pk-layer.is-golden{box-shadow:inset 0 0 0 2px #ffd23f,inset 0 0 14px #ffd23f}
-.pk-layer.is-golden i{filter:sepia(1) saturate(3)}.pk-layer.is-golden em{color:#ffd23f;font-weight:700}
-.pk-mine.pk-tnt-boom{animation:pkShake .5s}.pk-mine.pk-tnt-boom::after{content:'';position:absolute;inset:0;background:#ffb02e;z-index:4;pointer-events:none;animation:pkFlash .5s forwards}
-@keyframes pkShake{20%,60%{transform:translate3d(-6px,3px,0)}40%,80%{transform:translate3d(6px,-3px,0)}}
-@keyframes pkFlash{from{opacity:.85}to{opacity:0}}
+.lobby-game-pickaxe .lobby-game-art-inner{display:flex;align-items:center;justify-content:center;background:#0f2b22}
+.pk-panel{display:flex;flex-direction:column;gap:6px}
+.pk-bet,.pk-chips,.pk-actions{display:grid;gap:6px}
+.pk-bet{grid-template-columns:40px minmax(0,1fr) 40px 44px 44px}.pk-chips{grid-template-columns:repeat(6,minmax(0,1fr))}.pk-actions{grid-template-columns:1fr 2fr 1fr}
 
 /* ===== РЫБАЛКА (Fish Boom 1:1) — премиум сцена ===== */
 #fishingView{display:flex;flex-direction:column;gap:6px;width:100%;max-width:480px;margin:0 auto;padding:6px 8px 100px;box-sizing:border-box;min-height:0;flex:1;color:#e8fff4;overflow-y:auto}
@@ -9147,3 +9168,44 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 .wh-icon{width:64px;height:64px;border-radius:50%;border:4px solid #e4b83a;background:conic-gradient(#8a45d1 20%,#14945a 0 40%,#2474c9 0 60%,#c99a1e 0 80%,#5b6b66 0);display:flex;align-items:center;justify-content:center;font:800 18px system-ui;color:#fff;text-shadow:1px 1px #000}
 
 /* Рыбалка: ночной омут - УДАЛЕНО, заменено на новый блок выше */
+
+/* ===== АДАПТИВ: ВСЕ ИГРЫ — один экран, без вертикального скролла ===== */
+/* 1. Единый каркас «одного экрана» (активно при display: flex) */
+#pickaxeView,#fishingView,#wheel50View{
+    height:100% !important;max-height:100% !important;overflow:hidden !important;box-sizing:border-box !important;
+    padding-top:calc(var(--game-header-clearance,58px) + 4px) !important;
+    padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)) !important;
+    justify-content:space-between !important;
+    flex-direction:column !important;
+    flex:1 1 0 !important;min-height:0 !important;
+    gap:6px !important;
+}
+/* 2. Кирка (#pickaxeView) */
+#pickaxeView .pk-head,#pickaxeView .pk-bonus,#pickaxeView .pk-panel{flex:0 0 auto !important;}
+#pickaxeView .pk-reel{height:clamp(62px,10dvh,78px) !important;flex:0 0 auto !important;overflow:hidden !important;}
+#pickaxeView .pk-card{height:calc(100% - 10px) !important;}
+#pickaxeView .pk-mine{flex:1 1 0 !important;min-height:0 !important;display:flex !important;flex-direction:column !important;position:relative !important;}
+#pickaxeView .pk-sky{height:clamp(24px,4dvh,38px) !important;flex:none !important;}
+#pickaxeView #pkLayers{flex:1 1 0 !important;min-height:0 !important;display:grid !important;}
+#pickaxeView .pk-layer{aspect-ratio:auto !important;height:100% !important;min-height:0 !important;}
+#pickaxeView #pkPlay{min-height:44px !important;height:44px !important;}
+/* 3. Рыбалка (#fishingView) */
+#fishingView .fk-top,#fishingView #fkBuy,#fishingView .fk-controls{flex:0 0 auto !important;gap:4px !important;}
+#fishingView #fkSea{flex:1 1 0 !important;min-height:0 !important;display:flex !important;flex-direction:column !important;justify-content:space-between !important;position:relative !important;overflow:hidden !important;}
+#fishingView .fk-surface{height:clamp(56px,10dvh,84px) !important;flex:none !important;overflow:hidden !important;}
+#fishingView .fk-boat{width:clamp(86px,24vw,118px) !important;height:clamp(48px,14vw,66px) !important;bottom:4px !important;}
+#fishingView .fk-grid-wrap,#fishingView #fkGrid{flex:1 1 0 !important;min-height:0 !important;display:flex !important;}
+#fishingView .fk-cell{aspect-ratio:auto !important;height:100% !important;min-height:0 !important;padding-bottom:14px !important;}
+#fishingView #fkCast{min-height:44px !important;height:44px !important;}
+/* 4. Колесо x50 (#wheel50View) */
+#wheel50View .wh-head,#wheel50View .wh-chips,#wheel50View .wh-spots{flex:0 0 auto !important;}
+#wheel50View .wh-spots button{min-height:44px !important;}
+#wheel50View #whSpin{min-height:44px !important;height:44px !important;flex:0 0 auto !important;}
+#wheel50View .wh-stage{width:min(100%,270px,34dvh) !important;min-width:170px !important;aspect-ratio:1 / 1 !important;margin:auto !important;flex:none !important;}
+/* 5. Ракетка (#rocketView) — сцена не выше оставшегося места (даже на 640px) */
+#chickenScreen #chickenApp[data-view="rocket"] #rocketView .rocket-scene{height:clamp(190px,34dvh,290px) !important;}
+/* 5. Апгрейдер (#upgradeView) — кнопка закреплена внизу над навигацией */
+#upgradeView{flex-direction:column !important;height:100% !important;max-height:100% !important;overflow:hidden !important;box-sizing:border-box !important;padding-top:calc(var(--game-header-clearance,58px) + 4px) !important;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)) !important;flex:1 1 0 !important;min-height:0 !important;}
+#upgradeView .upg-scroll{flex:1 1 0 !important;min-height:0 !important;overflow-y:auto !important;overflow-x:hidden !important;}
+#upgradeView .upg-footer{flex:none !important;}
+#upgradeView #upgPlayBtn{flex:none !important;min-height:44px !important;}
