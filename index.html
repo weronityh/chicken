@@ -236,14 +236,9 @@
                         <span class="lobby-game-art-inner"><img src="Rocketnenwglavnaya.webp" alt="Rocket" fetchpriority="high"></span>
                     </span>
                 </button>
-                <button class="lobby-game-card lobby-game-plinko" id="lobbyGamePlinko" type="button">
-                    <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner"><img src="Plinkonewglavnaya.webp" alt="Plinko" fetchpriority="high"></span>
-                    </span>
-                    <span class="lobby-game-copy">
-                        <span class="lobby-game-name">PLINKO</span>
-                        <span class="lobby-game-sub">До x975 за шар</span>
-                    </span>
+                <button class="lobby-game-card lobby-game-pickaxe" id="lobbyGamePickaxe" type="button">
+                    <span class="lobby-game-art"><span class="lobby-game-art-inner"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" width="72" height="72" aria-hidden="true"><path fill="#4ee6d0" d="M3 1h5v1h2v1h1v5h-1V5H9V4H8V3H3z"/><path fill="#a9713d" d="M7 4h1v1H7zM6 5h1v1H6zM5 6h1v1H5zM4 7h1v1H4zM3 8h1v1H3zM2 9h1v1H2zM1 10h1v1H1z"/></svg></span></span>
+                    <span class="lobby-game-copy"><span class="lobby-game-name">КИРКА</span><span class="lobby-game-sub">До x50 за удар</span></span>
                 </button>
                 <button class="lobby-game-card lobby-game-slots" id="lobbyGameSlots" type="button">
                     <span class="lobby-game-badge new">⚡ x75</span>
@@ -897,70 +892,28 @@
             </div>
         </section>
 
-        <section id="plinkoView" class="plinko-view" style="display:none;" aria-label="Plinko">
-            <div class="plinko-toolbar">
-                <div class="plinko-toolbar-left">
-                    <button class="plinko-icon-btn" id="plinkoSoundBtn" type="button" aria-label="Звук">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                    </button>
-                    <button class="plinko-icon-btn" id="plinkoTurboBtn" type="button" aria-label="Турбо режим">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M13 7l-4.5 5.5H12l-1 4.5 4.5-5.5H12l1-4.5z"/></svg>
-                    </button>
-                </div>
-                <div class="plinko-toolbar-right">
-                    <button class="plinko-icon-btn" id="plinkoFairBtn" type="button" aria-label="Честная игра">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                    </button>
-                    <button class="plinko-icon-btn" id="plinkoHelpBtn" type="button" aria-label="Правила">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
-                    </button>
-                </div>
+        <section id="pickaxeView" style="display:none;" aria-label="Кирка">
+            <div class="pk-head">
+                <div id="pickaxeHistoryStrip" class="pk-hist"></div>
+                <button type="button" id="pkRulesBtn" aria-label="Правила">?</button>
+                <button type="button" id="pkSoundBtn" aria-label="Звук">♪</button>
             </div>
-
-            <div class="plinko-board-wrap" id="plinkoBoardWrap">
-                <canvas id="plinkoCanvas" aria-hidden="true"></canvas>
-                <div class="plinko-float-layer" id="plinkoFloatLayer"></div>
-                <div class="plinko-buckets" id="plinkoBuckets"></div>
-            </div>
-
-            <div class="plinko-controls">
-                <button class="plinko-drop-btn" id="plinkoDropBtn" type="button">Бросить</button>
-
-                <div class="plinko-bet-card">
-                    <div class="plinko-bet-left">
-                        <img class="plinko-bet-star" src="goldstar.webp" alt="⭐" onerror="this.onerror=null;this.src='goldstar.png'">
-                        <input type="number" id="plinkoBetInput" class="plinko-bet-input" value="10" min="10" max="150" step="1" inputmode="numeric" aria-label="Ставка">
-                    </div>
-                    <div class="plinko-bet-right">
-                        <button class="plinko-bet-btn" id="plinkoHalfBtn" type="button">½</button>
-                        <button class="plinko-bet-btn" id="plinkoDoubleBtn" type="button">2×</button>
-                        <button class="plinko-bet-btn max" id="plinkoMaxBtn" type="button">МАКС</button>
-                    </div>
+            <p id="pkRules" hidden>Выпавшая кирка пробивает слои сверху вниз. Чем она редче, тем глубже копает и тем выше множитель: от x0 (деревянная) до x50 (незеритовая, сундук).</p>
+            <div class="pk-reel"><div id="pkStrip"></div></div>
+            <div class="pk-mine"><div class="pk-sky"><span id="pkTool"></span><b id="pkWin" role="status"></b></div><div id="pkLayers"></div></div>
+            <div class="pk-panel">
+                <div class="pk-bet">
+                    <button type="button" data-op="minus">-</button>
+                    <input id="pkBet" type="number" inputmode="numeric" min="10" max="150" value="10" aria-label="Ставка">
+                    <button type="button" data-op="plus">+</button>
+                    <button type="button" data-op="half">1/2</button>
+                    <button type="button" data-op="dbl">x2</button>
                 </div>
-
-                <div class="plinko-options-row">
-                    <div class="plinko-option-card plinko-mode-card">
-                        <div class="plinko-mode-switch">
-                            <button class="plinko-mode-btn active" id="plinkoModeManual" type="button" data-mode="manual">Ручная</button>
-                            <button class="plinko-mode-btn" id="plinkoModeAuto" type="button" data-mode="auto">Авто</button>
-                        </div>
-                    </div>
-                    <div class="plinko-option-card plinko-rows-card">
-                        <div class="plinko-rows-control">
-                            <button class="plinko-rows-btn" id="plinkoRowsMinus" type="button" aria-label="Уменьшить ряды">−</button>
-                            <span class="plinko-rows-mid">
-                                <span class="plinko-rows-label">Ряды</span>
-                                <span class="plinko-rows-value" id="plinkoRowsValue">12</span>
-                            </span>
-                            <button class="plinko-rows-btn" id="plinkoRowsPlus" type="button" aria-label="Увеличить ряды">+</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="plinko-option-card plinko-risk-card">
-                    <button class="plinko-risk-btn low active" id="plinkoRiskLow" type="button" data-risk="low">Низкий</button>
-                    <button class="plinko-risk-btn medium" id="plinkoRiskMedium" type="button" data-risk="medium">Средний</button>
-                    <button class="plinko-risk-btn high" id="plinkoRiskHigh" type="button" data-risk="high">Высокий</button>
+                <div class="pk-chips"><button type="button" data-bet="10">10</button><button type="button" data-bet="25">25</button><button type="button" data-bet="50">50</button><button type="button" data-bet="100">100</button><button type="button" data-bet="150">150</button><button type="button" data-bet="150">MAX</button></div>
+                <div class="pk-actions">
+                    <button type="button" id="pkTurbo" aria-pressed="false">Турбо</button>
+                    <button type="button" id="pkPlay">ИГРАТЬ</button>
+                    <button type="button" id="pkAutoBtn" aria-pressed="false">Авто</button>
                 </div>
             </div>
         </section>
@@ -1392,7 +1345,7 @@
                 <div><b>4.</b> Забрать выигрыш можно на любом шаге кнопкой <b>«ЗАБРАТЬ»</b>.</div>
                 <div><b>5.</b> Раз в 24 часа в разделе <b>«Бонусы»</b> можно забрать <b>10% кэшбэк</b> от проигранных средств.</div>
                 <div><b>Rocket:</b> ставьте и забирайте выигрыш до взрыва ракеты — чем выше полёт, тем выше множитель.</div>
-                <div><b>Plinko:</b> выберите риск и количество рядов, бросьте шарик и получите множитель клетки попадания.</div>
+                <div><b>Кирка:</b> рулетка выбирает кирку, а она пробивает слои шахты. Чем глубже, тем выше множитель.</div>
                 <div><b>Slots 3×3:</b> соберите три одинаковых символа в строке на 3 барабанах для выигрыша.</div>
                 <div><b>Mines:</b> открывайте ячейки, избегая мин — каждая безопасная ячейка повышает множитель.</div>
                 <div><b>Coinflip:</b> угадайте сторону монеты, чтобы удвоить ставку.</div>
