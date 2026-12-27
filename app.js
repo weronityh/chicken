@@ -33,7 +33,6 @@ const PERF = (() => {
             lite = on;
             root.classList.toggle('perf-lite', on);
             try { resizeRocketCanvas(); } catch (e) {}
-            try { resizePlinkoCanvas(); } catch (e) {}
             try { window.dispatchEvent(new CustomEvent('sp-perf-change', { detail: { lite: on } })); } catch (e) {}
         }
     };
@@ -138,7 +137,7 @@ const SOUND_FILES = {
     win: 'win.mp3'
 };
 
-// Пользовательские настройки (звук, Plinko, автоигра) переживают перезапуск мини-приложения
+// Пользовательские настройки (звук, автоигра) переживают перезапуск мини-приложения
 const APP_SETTINGS_KEY = 'sp_settings_v1';
 let _appSettings = {};
 try { _appSettings = JSON.parse(localStorage.getItem(APP_SETTINGS_KEY) || '{}'); } catch (e) { _appSettings = {}; }
@@ -151,7 +150,7 @@ function saveSetting(key, val) {
 }
 
 let balance = 0, currentDiff = 'medium', gameActive = false, currentGameId = null;
-let pendingPlinkoVisualWin = 0;
+let pickaxeBusy = false, pickaxeAuto = false, pickaxeTurbo = false;
 let currentStep = 0, currentBet = 10, isBusy = false, soundOn = _appSettings.soundOn !== false;
 let autoRunning = false, autoLeft = 0, autoTarget = 2, cfgAutoRounds = Math.max(1, Math.floor(Number(_appSettings.cfgAutoRounds)) || 25), cfgAutoStep = Math.max(1, Math.floor(Number(_appSettings.cfgAutoStep)) || 2), lastOutcome = null;
 let playLockedUntil = 0;
@@ -1285,7 +1284,7 @@ function renderLobbyWins() {
         const initial = (rawName.replace(/^@+/, '') || 'И')[0].toUpperCase();
         const isHighMult = Number.isFinite(it.mult) && it.mult >= 10;
         const multHtml = isHighMult ? `<span class="win-mult-badge">x${Number(it.mult).toFixed(2)}</span>` : '';
-        const allowedGameViews = ['chicken', 'rocket', 'plinko', 'slots', 'cases', 'upgrade', 'mines', 'coinflip'];
+        const allowedGameViews = ['chicken', 'rocket', 'pickaxe', 'slots', 'cases', 'upgrade', 'mines', 'coinflip'];
         const diffViewMap = { easy: 'chicken', medium: 'chicken', hard: 'chicken', hardcore: 'chicken', chicken: 'chicken' };
         const rawDiff = String(it.difficulty || '').toLowerCase();
         const mappedView = diffViewMap[rawDiff] || rawDiff;
@@ -1514,10 +1513,8 @@ function updateBalanceUI(newBal, animate = false) {
     } else { shownBalance = balance; setBalanceText(balance); }
     updateProfileStats();
 }
-// Серверный баланс уже включает выигрыши по ещё летящим шарикам Plinko.
-// Вычитаем ожидаемые визуальные начисления, чтобы не задвоить их при приземлении.
 function applyServerBalance(serverBal, animate = false) {
-    const adjusted = (Number(serverBal) || 0) - pendingPlinkoVisualWin;
+    const adjusted = Number(serverBal) || 0;
     updateBalanceUI(Math.max(0, adjusted), animate);
 }
 
@@ -3785,7 +3782,7 @@ function handleBackNavigation() {
         return;
     }
     if (target.view === 'lobby' && currentView !== 'lobby' &&
-        (isBusy || rocketStarting || rocketCashing || gameActive || plinkoAnimating || slotsSpinning || cfFlipping || upgSpinning)) {
+        (isBusy || rocketStarting || rocketCashing || gameActive || pickaxeBusy || slotsSpinning || cfFlipping || upgSpinning)) {
         showAppToast('Сначала завершите активный раунд');
         hapticNotify('warning');
         return;
@@ -3815,8 +3812,8 @@ function goLobby() {
 }
 
 function showView(view, opts) {
-    if (view !== 'lobby' && view !== 'chicken' && view !== 'rocket' && view !== 'plinko' && view !== 'cases' && view !== 'upgrade' && view !== 'slots' && view !== 'mines' && view !== 'coinflip') return;
-    if (view === 'lobby' && (isBusy || rocketStarting || rocketCashing || gameActive || plinkoAnimating || slotsSpinning || cfFlipping || upgSpinning)) {
+    if (view !== 'lobby' && view !== 'chicken' && view !== 'rocket' && view !== 'pickaxe' && view !== 'cases' && view !== 'upgrade' && view !== 'slots' && view !== 'mines' && view !== 'coinflip') return;
+    if (view === 'lobby' && (isBusy || rocketStarting || rocketCashing || gameActive || pickaxeBusy || slotsSpinning || cfFlipping || upgSpinning)) {
         showAppToast('Сначала завершите активный раунд');
         hapticNotify('warning');
         return;
@@ -3829,11 +3826,7 @@ function showView(view, opts) {
         autoRunning = false;
     }
     if (currentView !== view) sgOnLeaveView(currentView);
-    // Stop plinko auto when leaving
-    if (currentView === 'plinko' && view !== 'plinko') {
-        plinkoAutoRunning = false;
-        clearPlinkoAutoTimer();
-    }
+    if (view !== 'pickaxe') pickaxeAuto = false;
 
     if (!opts?.fromHistory) {
         if (view === 'lobby') {
@@ -3855,8 +3848,8 @@ function showView(view, opts) {
     if (lobbyViewEl) lobbyViewEl.style.display = view === 'lobby' ? 'block' : 'none';
     if (chickenViewEl) chickenViewEl.style.display = view === 'chicken' ? 'flex' : 'none';
     if (rocketViewEl) rocketViewEl.style.display = view === 'rocket' ? 'flex' : 'none';
-    const plinkoViewEl = document.getElementById('plinkoView');
-    if (plinkoViewEl) plinkoViewEl.style.display = view === 'plinko' ? 'flex' : 'none';
+    const pickaxeViewEl = document.getElementById('pickaxeView');
+    if (pickaxeViewEl) pickaxeViewEl.style.display = view === 'pickaxe' ? 'flex' : 'none';
     const slotsViewEl = document.getElementById('slotsView');
     if (slotsViewEl) slotsViewEl.style.display = view === 'slots' ? 'flex' : 'none';
     const casesViewEl = document.getElementById('casesView');
@@ -3914,8 +3907,8 @@ function showView(view, opts) {
             renderRocketParticipants();
             startRocketCanvasLoop();
         });
-    } else if (view === 'plinko') {
-        initPlinkoView();
+    } else if (view === 'pickaxe') {
+        initPickaxe();
     } else if (view === 'mines' || view === 'coinflip') {
         sgOnEnterView(view);
     } else if (view === 'slots') {
@@ -5712,7 +5705,6 @@ window.addEventListener('resize', rkPositionSheet);
             startRocketCanvasLoop();
         }
         if (!document.hidden) {
-            if (window.__plinkoPaused && plinkoAnimating) { window.__plinkoPaused = false; plinkoLastTime = performance.now(); requestAnimationFrame(plinkoAnimationLoop); }
             if (currentView === 'rocket' || rocketBetActive) { try { pollRocketStatus(); } catch (e) {} }
         }
     }
@@ -5723,884 +5715,170 @@ window.addEventListener('resize', rkPositionSheet);
 })();
 
 /* ============================================================
-   PLINKO GAME
+   КИРКА
    ============================================================ */
-const plinkoCanvas = document.getElementById('plinkoCanvas');
-const plinkoCtx = plinkoCanvas ? plinkoCanvas.getContext('2d') : null;
-const plinkoFloatLayer = document.getElementById('plinkoFloatLayer');
-const plinkoBucketsEl = document.getElementById('plinkoBuckets');
-const plinkoBoardWrap = document.getElementById('plinkoBoardWrap');
-const plinkoDropBtn = document.getElementById('plinkoDropBtn');
-const plinkoBetInput = document.getElementById('plinkoBetInput');
-const plinkoHalfBtn = document.getElementById('plinkoHalfBtn');
-const plinkoDoubleBtn = document.getElementById('plinkoDoubleBtn');
-const plinkoMaxBtn = document.getElementById('plinkoMaxBtn');
-const plinkoModeManual = document.getElementById('plinkoModeManual');
-const plinkoModeAuto = document.getElementById('plinkoModeAuto');
-const plinkoRowsMinus = document.getElementById('plinkoRowsMinus');
-const plinkoRowsPlus = document.getElementById('plinkoRowsPlus');
-const plinkoRowsValue = document.getElementById('plinkoRowsValue');
-const plinkoRiskLow = document.getElementById('plinkoRiskLow');
-const plinkoRiskMedium = document.getElementById('plinkoRiskMedium');
-const plinkoRiskHigh = document.getElementById('plinkoRiskHigh');
-const plinkoSoundBtn = document.getElementById('plinkoSoundBtn');
-const plinkoTurboBtn = document.getElementById('plinkoTurboBtn');
-const plinkoFairBtn = document.getElementById('plinkoFairBtn');
-const plinkoHelpBtn = document.getElementById('plinkoHelpBtn');
+const PK_COLORS = { wood: ['#a9713d', '#9aa39d'], stone: ['#9da3a6', '#46c46a'], iron: ['#d9e6ee', '#55b8ff'], gold: ['#ffd23f', '#ffd23f'], diamond: ['#4ee6d0', '#4ee6d0'], netherite: ['#6b4a78', '#a970ff'] };
+const PK_NAMES = { wood: 'Дерево', stone: 'Камень', iron: 'Железо', gold: 'Золото', diamond: 'Алмаз', netherite: 'Незерит' };
+// id, название, фон, вкрапления, подпись множителя
+const PK_LAYERS = [['dirt', 'Земля', '#7a5232', '#5d3d24', 'x0'], ['stone', 'Камень', '#6f7678', '#565c5e', 'x0.5'], ['coal', 'Уголь', '#686e70', '#17191a', 'x1.2'], ['iron', 'Железо', '#6f7678', '#e3b08c', 'x2'], ['gold', 'Золото', '#6f7678', '#ffd23f', 'x5'], ['diamond', 'Алмазы', '#4d5b63', '#4ee6d0', 'x15'], ['chest', 'Сундук', '#2c2135', '#a970ff', 'x30+']];
+const pkEl = id => document.getElementById(id);
+const pkSleep = ms => new Promise(r => setTimeout(r, pickaxeTurbo ? ms / 2 : ms));
+let pkReady = false;
 
-let plinkoRows = 12;
-let plinkoRisk = 'low';
-let plinkoBet = 10;
-let plinkoMode = 'manual';
-let plinkoAutoRunning = false;
-let plinkoTurbo = _appSettings.plinkoTurbo === true;
-let plinkoSound = _appSettings.plinkoSound !== false;
-let plinkoAnimating = false;
-let plinkoInFlight = 0;
-let plinkoDropPending = 0;
-if (plinkoSound) plinkoSoundBtn?.classList.add('active');
-if (plinkoTurbo) plinkoTurboBtn?.classList.add('active');
-let plinkoLastPinSoundAt = 0;
-let plinkoBalls = [];
-let plinkoParticles = [];
-let plinkoPinPositions = [];
-let plinkoBucketPositions = [];
-let plinkoBucketMultipliers = [];
-let plinkoDpr = 1;
-
-/* 1:1 с бэкендом (worker.js -> PLINKO_MULTS). Не менять отдельно от бэкенда! */
-const PLINKO_RISK_MULTIPLIERS = {
-    low: {
-        8:  [5.46, 2.05, 1.07, 0.98, 0.49, 0.98, 1.07, 2.05, 5.46],
-        9:  [5.46, 1.95, 1.56, 0.98, 0.68, 0.68, 0.98, 1.56, 1.95, 5.46],
-        10: [8.68, 2.93, 1.37, 1.07, 0.98, 0.49, 0.98, 1.07, 1.37, 2.93, 8.68],
-        11: [8.19, 2.93, 1.85, 1.27, 0.98, 0.68, 0.68, 0.98, 1.27, 1.85, 2.93, 8.19],
-        12: [4.88, 2.93, 1.76, 1.27, 1.07, 0.98, 0.49, 0.98, 1.07, 1.27, 1.76, 2.93, 4.88],
-        13: [7.90, 3.90, 2.93, 1.85, 1.17, 0.88, 0.68, 0.68, 0.88, 1.17, 1.85, 2.93, 3.90, 7.90],
-        14: [6.92, 3.90, 1.85, 1.37, 1.27, 1.07, 0.98, 0.49, 0.98, 1.07, 1.27, 1.37, 1.85, 3.90, 6.92],
-        15: [14.6, 7.80, 2.93, 1.95, 1.46, 1.07, 0.98, 0.68, 0.68, 0.98, 1.07, 1.46, 1.95, 2.93, 7.80, 14.6],
-        16: [15.6, 8.78, 1.95, 1.37, 1.37, 1.17, 1.07, 0.98, 0.49, 0.98, 1.07, 1.17, 1.37, 1.37, 1.95, 8.78, 15.6]
-    },
-    medium: {
-        8:  [12.7, 2.93, 1.27, 0.68, 0.39, 0.68, 1.27, 2.93, 12.7],
-        9:  [17.6, 3.90, 1.66, 0.88, 0.49, 0.49, 0.88, 1.66, 3.90, 17.6],
-        10: [21.5, 4.88, 1.95, 1.37, 0.59, 0.39, 0.59, 1.37, 1.95, 4.88, 21.5],
-        11: [23.4, 5.85, 2.93, 1.76, 0.68, 0.49, 0.49, 0.68, 1.76, 2.93, 5.85, 23.4],
-        12: [32.2, 10.7, 3.90, 1.95, 1.07, 0.59, 0.29, 0.59, 1.07, 1.95, 3.90, 10.7, 32.2],
-        13: [41.9, 12.7, 5.85, 2.93, 1.27, 0.68, 0.39, 0.39, 0.68, 1.27, 2.93, 5.85, 12.7, 41.9],
-        14: [56.6, 14.6, 6.83, 3.90, 1.85, 0.98, 0.49, 0.20, 0.49, 0.98, 1.85, 3.90, 6.83, 14.6, 56.6],
-        15: [85.8, 17.6, 10.7, 4.88, 2.93, 1.27, 0.49, 0.29, 0.29, 0.49, 1.27, 2.93, 4.88, 10.7, 17.6, 85.8],
-        16: [107,  40.0, 9.75, 4.88, 2.93, 1.46, 0.98, 0.49, 0.29, 0.49, 0.98, 1.46, 2.93, 4.88, 9.75, 40.0, 107]
-    },
-    high: {
-        8:  [28.3, 3.90, 1.46, 0.29, 0.20, 0.29, 1.46, 3.90, 28.3],
-        9:  [41.9, 6.83, 1.95, 0.59, 0.20, 0.20, 0.59, 1.95, 6.83, 41.9],
-        10: [74.1, 9.75, 2.93, 0.88, 0.29, 0.20, 0.29, 0.88, 2.93, 9.75, 74.1],
-        11: [117,  13.7, 5.07, 1.37, 0.39, 0.20, 0.20, 0.39, 1.37, 5.07, 13.7, 117],
-        12: [166,  23.4, 7.90, 1.95, 0.68, 0.20, 0.20, 0.20, 0.68, 1.95, 7.90, 23.4, 166],
-        13: [254,  36.1, 10.7, 3.90, 0.98, 0.20, 0.20, 0.20, 0.20, 0.98, 3.90, 10.7, 36.1, 254],
-        14: [410,  54.6, 17.6, 4.88, 1.85, 0.29, 0.20, 0.20, 0.20, 0.29, 1.85, 4.88, 17.6, 54.6, 410],
-        15: [605,  80.9, 26.3, 7.80, 2.93, 0.49, 0.20, 0.20, 0.20, 0.20, 0.49, 2.93, 7.80, 26.3, 80.9, 605],
-        16: [975,  127,  25.4, 8.78, 3.90, 1.95, 0.20, 0.20, 0.20, 0.20, 0.20, 1.95, 3.90, 8.78, 25.4, 127, 975]
-    }
-};
-
-const PLINKO_BUCKET_COLORS = [
-    '#97CE70', '#BCD97E', '#F4D06C', '#F5A462', '#F58FA9', '#9D8BF7'
-];
-
-let plinkoBoardHeight = 0;
-let plinkoGeometry = { w: 360, h: 360, colGap: 24, rowGap: 28, pinRadius: 5 };
-let plinkoResizeBound = false;
-let plinkoAutoTimer = null;
-
-function getPlinkoContentWidth() {
-    if (!plinkoBoardWrap) return 360;
-    const cs = getComputedStyle(plinkoBoardWrap);
-    const padL = parseFloat(cs.paddingLeft) || 0;
-    const padR = parseFloat(cs.paddingRight) || 0;
-    const inner = plinkoBoardWrap.clientWidth - padL - padR;
-    return Math.max(240, Math.min(480, Math.floor(inner || 360)));
+function pkSprite(type) {
+    return `<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="${PK_COLORS[type][0]}" d="M3 1h5v1h2v1h1v5h-1V5H9V4H8V3H3z"/><path fill="#8a5a2e" d="M7 4h1v1H7zM6 5h1v1H6zM5 6h1v1H5zM4 7h1v1H4zM3 8h1v1H3zM2 9h1v1H2zM1 10h1v1H1z"/></svg>`;
 }
-
-function getPlinkoAvailableHeight(w) {
-    if (!plinkoBoardWrap) return 0;
-    const cs = getComputedStyle(plinkoBoardWrap);
-    const padT = parseFloat(cs.paddingTop) || 0;
-    const padB = parseFloat(cs.paddingBottom) || 0;
-    const bucketRowH = Math.max(26, Math.min(36, w * 0.071)) + 6;
-    return Math.max(140, plinkoBoardWrap.clientHeight - padT - padB - bucketRowH);
+function pkTexture(base, dot) {
+    const dots = [[1,1],[5,2],[6,2],[11,1],[2,5],[9,4],[9,5],[14,6],[4,6],[13,2]].map(([x, y]) => `M${x} ${y}h1v1h-1z`).join('');
+    return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 16 8" shape-rendering="crispEdges"><path fill="${base}" d="M0 0h16v8H0z"/><path fill="${dot}" d="${dots}"/></svg>`)}")`;
 }
-
-function resizePlinkoCanvas() {
-    if (!plinkoCanvas || !plinkoBoardWrap) return;
-    const w = getPlinkoContentWidth();
-    const h = computePlinkoGeometry(w, getPlinkoAvailableHeight(w));
-    plinkoDpr = Math.min(window.devicePixelRatio || 1, PERF.lite ? 1.25 : 2);
-    plinkoCanvas.width = Math.max(1, Math.floor(w * plinkoDpr));
-    plinkoCanvas.height = Math.max(1, Math.floor(h * plinkoDpr));
-    if (plinkoCtx) {
-        plinkoCtx.setTransform(plinkoDpr, 0, 0, plinkoDpr, 0, 0);
-    }
-    renderPlinkoStatic();
+function pkCard(type) {
+    return `<div class="pk-card" style="--c:${PK_COLORS[type][1]}">${pkSprite(type)}<span>${PK_NAMES[type]}</span></div>`;
 }
-
-function computePlinkoGeometry(w, maxH) {
-    const paddingX = 6;
-    const topY = 6;
-    const boardW = Math.max(120, w - paddingX * 2);
-    const colGap = boardW / (plinkoRows + 2);
-    let rowGap = Math.max(10, colGap * 0.94);
-    let bottomGap = rowGap * 0.55;
-    const naturalH = topY + (plinkoRows - 0.5) * rowGap + bottomGap;
-    if (maxH && naturalH > maxH) {
-        rowGap = Math.max(8, (maxH - topY) / (plinkoRows - 0.5 + 0.55));
-        bottomGap = rowGap * 0.55;
-    }
-    const pinRadius = Math.max(2.2, Math.min(4.6, colGap * 0.135, rowGap * 0.2));
-
-    plinkoPinPositions = [];
-    for (let r = 0; r < plinkoRows; r++) {
-        const pinsInRow = r + 3;
-        const rowY = topY + (r + 0.5) * rowGap;
-        const startX = w / 2 - (pinsInRow - 1) * colGap / 2;
-        for (let i = 0; i < pinsInRow; i++) {
-            const x = startX + i * colGap;
-            plinkoPinPositions.push({ x, y: rowY, r: pinRadius, row: r, index: i });
-        }
-    }
-
-    plinkoBucketPositions = [];
-    plinkoBucketMultipliers = [];
-    const bucketCount = plinkoRows + 1;
-    const bucketW = boardW / bucketCount;
-    const bucketH = Math.max(26, Math.min(36, w * 0.071));
-    const bucketTopY = topY + (plinkoRows - 0.5) * rowGap + bottomGap;
-    plinkoBoardHeight = Math.ceil(bucketTopY);
-    const multipliers = PLINKO_RISK_MULTIPLIERS[plinkoRisk]?.[plinkoRows] || PLINKO_RISK_MULTIPLIERS.low[plinkoRows];
-
-    for (let i = 0; i < bucketCount; i++) {
-        const x = paddingX + i * bucketW + bucketW / 2;
-        plinkoBucketPositions.push({
-            x: x - bucketW / 2,
-            y: plinkoBoardHeight,
-            w: bucketW,
-            h: bucketH,
-            centerX: x,
-            index: i
-        });
-        plinkoBucketMultipliers.push(multipliers[i] !== undefined ? multipliers[i] : 1.0);
-    }
-
-    plinkoGeometry = { w, h: plinkoBoardHeight, colGap, rowGap, pinRadius };
-
-    if (plinkoBucketsEl) {
-        plinkoBucketsEl.style.width = boardW + 'px';
-    }
-
-    renderBucketsDOM();
-    return plinkoBoardHeight;
+// Декоративные карточки ленты: на исход не влияют
+function pkRandomType() {
+    const r = Math.random();
+    return r < .5 ? 'wood' : r < .76 ? 'stone' : r < .89 ? 'iron' : r < .96 ? 'gold' : r < .99 ? 'diamond' : 'netherite';
 }
-
-function renderBucketsDOM() {
-    if (!plinkoBucketsEl) return;
-    plinkoBucketsEl.innerHTML = '';
-    plinkoBucketPositions.forEach((b, i) => {
-        const div = document.createElement('div');
-        div.className = 'plinko-bucket';
-        div.style.background = plinkoBucketColors(i);
-        div.style.fontSize = Math.max(7.5, Math.min(12, (b.w || 30) * 0.42)) + 'px';
-        div.dataset.index = i;
-        div.innerHTML = `<span class="plinko-bucket-value">${formatMultiplier(plinkoBucketMultipliers[i])}</span>`;
-        plinkoBucketsEl.appendChild(div);
+function pkResetMine() {
+    pkEl('pkLayers').innerHTML = PK_LAYERS.map(([id, name, base, dot, label]) =>
+        `<div class="pk-layer" data-id="${id}"><i style="background-image:${pkTexture(base, dot).replace(/"/g, "'")}"></i><span>${name}</span><em>${label}</em></div>`).join('');
+    pkEl('pkTool').className = '';
+    pkEl('pkTool').style.transform = '';
+    pkEl('pkWin').textContent = '';
+}
+function pkSync() {
+    pkEl('pkPlay').disabled = pickaxeBusy;
+    pkEl('pkAutoBtn').setAttribute('aria-pressed', pickaxeAuto);
+    pkEl('pkAutoBtn').textContent = pickaxeAuto ? 'Стоп' : 'Авто';
+    pkEl('pkSoundBtn').classList.toggle('off', !soundOn);
+}
+function pkSetBet(v) {
+    pkEl('pkBet').value = Math.min(150, Math.max(10, Math.floor(Number(v) || 10)));
+}
+function initPickaxe() {
+    if (!pickaxeBusy) {
+        pkResetMine();
+        pkEl('pkStrip').style.cssText = '';
+        pkEl('pkStrip').innerHTML = Object.keys(PK_NAMES).map(pkCard).join('');
+        pkEl('pkTool').innerHTML = pkSprite('wood');
+    }
+    pkSync();
+    if (pkReady) return;
+    pkReady = true;
+    pkEl('pickaxeView').addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        const v = Number(pkEl('pkBet').value) || 10;
+        if (b.dataset.bet) pkSetBet(b.dataset.bet);
+        if (b.dataset.op) pkSetBet({ minus: v - 5, plus: v + 5, half: v / 2, dbl: v * 2 }[b.dataset.op]);
+        if (b.id === 'pkRulesBtn') pkEl('pkRules').hidden = !pkEl('pkRules').hidden;
+        if (b.id === 'pkSoundBtn') { soundOn = !soundOn; saveSetting('soundOn', soundOn); }
+        if (b.id === 'pkTurbo') { pickaxeTurbo = !pickaxeTurbo; b.setAttribute('aria-pressed', pickaxeTurbo); }
+        if (b.id === 'pkAutoBtn') { pickaxeAuto = !pickaxeAuto; if (pickaxeAuto && !pickaxeBusy) pkPlay(); }
+        if (b.id === 'pkPlay') pkPlay();
+        pkSync();
     });
-    fitPlinkoBucketLabels();
+    pkEl('pkBet').addEventListener('change', e => pkSetBet(e.target.value));
 }
-
-/* Подгоняем шрифт под ширину стакана, чтобы цифры не выпирали */
-function fitPlinkoBucketLabels() {
-    if (!plinkoBucketsEl) return;
-    plinkoBucketsEl.querySelectorAll('.plinko-bucket').forEach(bucket => {
-        const value = bucket.querySelector('.plinko-bucket-value');
-        if (!value) return;
-        const availW = Math.max(8, bucket.clientWidth - 4);
-        const availH = Math.max(8, bucket.clientHeight - 4);
-        let size = Math.min(12, availH);
-        value.style.fontSize = size + 'px';
-        while (size > 5 && value.scrollWidth > availW) {
-            size -= 0.5;
-            value.style.fontSize = size + 'px';
-        }
-    });
+async function pkSpin(type) {
+    const strip = pkEl('pkStrip');
+    const items = Array.from({ length: 34 }, pkRandomType);
+    items[29] = type;
+    strip.style.transition = 'none';
+    strip.style.transform = 'translate3d(-38px,0,0)';
+    strip.innerHTML = items.map(pkCard).join('');
+    void strip.offsetWidth;
+    const ms = pickaxeTurbo ? 1400 : 2800;
+    strip.style.transition = `transform ${ms}ms cubic-bezier(.12,.7,.1,1)`;
+    strip.style.transform = `translate3d(${-(29 * 82 + 38)}px,0,0)`;
+    await new Promise(r => setTimeout(r, ms + 60));
+    strip.children[29].classList.add('hit');
 }
-
-function plinkoBucketColors(index) {
-    const colors = PLINKO_BUCKET_COLORS;
-    const count = plinkoBucketPositions.length || (plinkoRows + 1);
-    const mid = (count - 1) / 2;
-    const t = mid > 0 ? Math.abs(index - mid) / mid : 1;
-    if (t >= 0.94) return colors[5];
-    if (t >= 0.58) return colors[4];
-    if (t >= 0.45) return colors[3];
-    if (t >= 0.25) return colors[2];
-    if (t >= 0.08) return colors[1];
-    return colors[0];
-}
-
-function formatMultiplier(m) {
-    if (m >= 100) return String(Math.round(m));
-    if (m >= 10) return m.toFixed(1).replace('.', ',');
-    return m.toFixed(2).replace('.', ',');
-}
-
-function renderPlinkoStatic() {
-    if (!plinkoCtx || !plinkoCanvas) return;
-    const ctx = plinkoCtx;
-    const w = plinkoCanvas.width / plinkoDpr;
-    const h = plinkoCanvas.height / plinkoDpr;
-
-    ctx.clearRect(0, 0, w, h);
-
-    ctx.save();
-    ctx.shadowColor = 'rgba(213, 222, 255, 0.22)';
-    plinkoPinPositions.forEach(p => {
-        const grad = ctx.createRadialGradient(
-            p.x - p.r * 0.35, p.y - p.r * 0.35, p.r * 0.15,
-            p.x, p.y, p.r * 1.05
-        );
-        grad.addColorStop(0, '#FFFFFF');
-        grad.addColorStop(0.6, '#EEF1FF');
-        grad.addColorStop(1, '#B9C1DF');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
-    });
-    ctx.restore();
-}
-
-let plinkoLastTime = 0;
-
-function ensurePlinkoAnimation() {
-    if (plinkoAnimating) return;
-    plinkoAnimating = true;
-    plinkoLastTime = performance.now();
-    requestAnimationFrame(plinkoAnimationLoop);
-}
-
-function plinkoCanvasOffset() {
-    if (!plinkoCanvas || !plinkoBoardWrap) return { x: 0, y: 0 };
-    const wr = plinkoBoardWrap.getBoundingClientRect();
-    const cr = plinkoCanvas.getBoundingClientRect();
-    return { x: cr.left - wr.left, y: cr.top - wr.top };
-}
-
-function plinkoAnimationLoop(time) {
-    if (!plinkoAnimating) return;
-    if (document.hidden) { window.__plinkoPaused = true; return; }
-    const dt = Math.min(0.05, Math.max(0, (time - plinkoLastTime) / 1000));
-    plinkoLastTime = time;
-
-    const ctx = plinkoCtx;
-    if (!ctx || !plinkoCanvas) { plinkoAnimating = false; return; }
-    const speedMult = plinkoTurbo ? 2.0 : 1.0;
-
-    for (let i = plinkoBalls.length - 1; i >= 0; i--) {
-        const ball = plinkoBalls[i];
-        if (!ball.landed) {
-            ball.elapsed += dt * speedMult;
-
-            while (ball.segIndex < ball.segments.length && ball.elapsed >= ball.segments[ball.segIndex].endTime) {
-                const seg = ball.segments[ball.segIndex];
-                ball.x = seg.toX;
-                ball.y = seg.toY;
-                ball.segIndex++;
-                if (seg.type === 'pin') {
-                    if (plinkoSound) playPlinkoPinSound();
-                    spawnPinFlash(seg.pin.x, seg.pin.y, seg.pin.r);
-                } else if (seg.type === 'bucket') {
-                    onPlinkoBallLanded(ball);
-                }
-            }
-
-            if (!ball.landed && ball.segIndex < ball.segments.length) {
-                const seg = ball.segments[ball.segIndex];
-                const span = Math.max(0.0001, seg.endTime - seg.startTime);
-                const progress = Math.max(0, Math.min(1, (ball.elapsed - seg.startTime) / span));
-                const eased = progress * progress * (3 - 2 * progress);
-                ball.x = seg.fromX + (seg.toX - seg.fromX) * eased;
-                ball.y = seg.fromY + (seg.toY - seg.fromY) * eased;
-            }
-
-            if (!ball.landed) {
-                const last = ball.trail[ball.trail.length - 1];
-                if (!last || Math.hypot(ball.x - last.x, ball.y - last.y) >= 2) {
-                    ball.trail.push({ x: ball.x, y: ball.y, life: 0.45, maxLife: 0.45 });
-                    if (ball.trail.length > 24) ball.trail.shift();
-                }
-            }
-        }
-
-        ball.trail.forEach(t => { t.life -= dt; });
-        ball.trail = ball.trail.filter(t => t.life > 0);
-
-        if (ball.landed) {
-            plinkoBalls.splice(i, 1);
-            plinkoInFlight = Math.max(0, plinkoInFlight - 1);
-            if (plinkoBalls.length === 0) {
-                plinkoAnimating = false;
-                plinkoInFlight = 0;
-                syncPlinkoUI();
-            }
-        }
-    }
-
-    renderPlinkoStatic();
-
-    plinkoBalls.forEach(ball => {
-        if (ball.trail.length > 0) {
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            ball.trail.forEach((t, idx) => {
-                const alpha = Math.max(0, t.life / t.maxLife) * 0.6 * ((idx + 1) / ball.trail.length);
-                ctx.globalAlpha = alpha;
-                const grad = ctx.createRadialGradient(t.x, t.y, 0, t.x, t.y, 12);
-                grad.addColorStop(0, 'rgba(200, 255, 230, 1)');
-                grad.addColorStop(0.5, 'rgba(16, 242, 150, 0.5)');
-                grad.addColorStop(1, 'rgba(5, 196, 118, 0)');
-                ctx.fillStyle = grad;
-                ctx.beginPath();
-                ctx.arc(t.x, t.y, 12, 0, Math.PI * 2);
-                ctx.fill();
-            });
-            ctx.restore();
-        }
-
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        const ballGrad = ctx.createRadialGradient(ball.x - 4, ball.y - 4, 0, ball.x, ball.y, ball.radius);
-        ballGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-        ballGrad.addColorStop(0.3, '#C8FFE6');
-        ballGrad.addColorStop(0.7, '#10F296');
-        ballGrad.addColorStop(1, '#05C476');
-        ctx.fillStyle = ballGrad;
-        ctx.beginPath();
-        ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-    });
-
-    if (plinkoBalls.length > 0) {
-        requestAnimationFrame(plinkoAnimationLoop);
-    } else {
-        plinkoAnimating = false;
-        renderPlinkoStatic();
+function pkShatter(layer, color) {
+    for (let i = 0; i < 10; i++) {
+        const p = document.createElement('u');
+        p.style.background = color;
+        p.style.left = `${40 + Math.random() * 20}%`;
+        layer.appendChild(p);
+        p.animate([{ transform: 'translate3d(0,0,0)', opacity: 1 }, { transform: `translate3d(${(Math.random() - .5) * 140}px,${Math.random() * 60 - 25}px,0)`, opacity: 0 }], { duration: 450, easing: 'ease-out' }).onfinish = () => p.remove();
     }
 }
-
-function spawnPinFlash(x, y, pinRadius = 5) {
-    if (!plinkoFloatLayer) return;
-    const flash = document.createElement('div');
-    flash.className = 'plinko-pin-flash';
-    const size = Math.max(18, pinRadius * 4);
-    const offset = plinkoCanvasOffset();
-    flash.style.width = size + 'px';
-    flash.style.height = size + 'px';
-    flash.style.left = (offset.x + x - size / 2) + 'px';
-    flash.style.top = (offset.y + y - size / 2) + 'px';
-    flash.style.background = 'radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(138,107,255,0.65) 38%, rgba(111,78,255,0) 70%)';
-    flash.style.borderRadius = '50%';
-    flash.style.position = 'absolute';
-    flash.style.pointerEvents = 'none';
-    flash.style.animation = 'pinFlash 0.35s ease-out forwards';
-    plinkoFloatLayer.appendChild(flash);
-    setTimeout(() => flash.remove(), 360);
-}
-
-function generatePlinkoPath(targetSlot) {
-    const rows = plinkoRows;
-    const slot = Math.max(0, Math.min(rows, Math.floor(Number(targetSlot) || 0)));
-    const path = [];
-    let prevRights = 0;
-    let rightsSoFar = 0;
-
-    for (let r = 0; r < rows; r++) {
-        const nextRights = Math.floor(((r + 1) * slot) / rows + 1e-9);
-        const goRight = nextRights > prevRights;
-        prevRights = nextRights;
-        const index = 1 + rightsSoFar;
-        path.push({ row: r, index, goRight });
-        if (goRight) rightsSoFar++;
+async function pkDig(res) {
+    const tool = pkEl('pkTool');
+    tool.innerHTML = pkSprite(res.pickaxe);
+    const layers = pkEl('pkLayers').children;
+    for (let i = 0; i < res.depth; i++) {
+        const layer = layers[i];
+        tool.style.transform = `translate3d(0,${layer.offsetTop + 8}px,0)`;
+        tool.className = '';
+        void tool.offsetWidth;
+        tool.className = 'swing';
+        await pkSleep(260);
+        tone(150 + i * 45, 0.08, 'square', 0.05);
+        haptic('light');
+        layer.classList.add('broken');
+        pkShatter(layer, PK_LAYERS[i][3]);
+        if (i === res.depth - 1) layer.querySelector('em').textContent = `x${res.mult}`;
+        await pkSleep(140);
     }
-    return path;
-}
-
-function onPlinkoBallLanded(ball) {
-    if (!ball || ball.landed) return;
-    ball.landed = true;
-    ball.state = 'landed';
-    ball.winPop = true;
-    ball.x = ball.targetX;
-    ball.y = ball.targetY;
-
-    const targetSlot = ball.targetSlot;
-    const winAmount = Number(ball.winAmount) || 0;
-    const bucketEl = plinkoBucketsEl?.querySelector(`[data-index="${targetSlot}"]`);
-    if (bucketEl) {
-        bucketEl.classList.remove('hit');
-        void bucketEl.offsetWidth;
-        bucketEl.classList.add('hit');
-        setTimeout(() => bucketEl.classList.remove('hit'), 380);
+    if (res.mult < 1) {
+        tool.className = 'crack';
+        tone(220, 0.25, 'sawtooth', 0.05, 0, 70);
     }
-    if (plinkoSound) playPlinkoWinSound();
-
-        plinkoParticles.push({ t: Date.now(), slot: ball.targetSlot, win: winAmount });
-        if (plinkoParticles.length > 80) plinkoParticles.splice(0, plinkoParticles.length - 80);
-
-        pendingPlinkoVisualWin = Math.max(0, +(pendingPlinkoVisualWin - winAmount).toFixed(2));
-        balance += winAmount;
-        updateBalanceUI(balance, true);
-        rpPush({ t: Date.now(), k: 'w', g: 'plinko', b: Number(ball.betAmount) || plinkoBet, w: winAmount });
-        rpRenderStats();
-
-        if (plinkoFloatLayer && currentView === 'plinko' && plinkoBoardWrap && plinkoBoardWrap.clientWidth > 0) {
-            const pop = document.createElement('div');
-            pop.className = 'plinko-win-pop show';
-            pop.innerHTML = withGoldStars(`+${formatStars(winAmount)} ⭐`);
-        if (bucketEl && plinkoBoardWrap) {
-            const wr = plinkoBoardWrap.getBoundingClientRect();
-            const br = bucketEl.getBoundingClientRect();
-            pop.style.left = (br.left + br.width / 2 - wr.left) + 'px';
-            pop.style.top = (br.top - wr.top) + 'px';
-        } else {
-            const offset = plinkoCanvasOffset();
-            pop.style.left = (offset.x + ball.targetX) + 'px';
-            pop.style.top = (offset.y + plinkoBoardHeight - 4) + 'px';
-        }
-        plinkoFloatLayer.appendChild(pop);
-        setTimeout(() => pop.remove(), 1050);
+    if (res.win > 0) {
+        pkEl('pkWin').textContent = `+${formatStars(res.win)} ⭐`;
+        if (res.mult >= 1) { sfxWin(); hapticNotify('success'); }
     }
 }
-
-function startPlinkoAnimation(targetSlot, winAmount, betAmount) {
-    if (!plinkoCanvas || !plinkoBucketPositions.length) {
-        const fallbackWin = Number(winAmount) || 0;
-        balance += fallbackWin;
-        updateBalanceUI(balance, true);
-        if (fallbackWin > 0) rpPush({ t: Date.now(), k: 'w', g: 'plinko', b: Number(betAmount) || plinkoBet, w: fallbackWin });
-        rpRenderStats();
+async function pkPlay() {
+    if (pickaxeBusy) return;
+    pkSetBet(pkEl('pkBet').value);
+    const bet = Number(pkEl('pkBet').value);
+    if (balance < bet) {
+        pickaxeAuto = false;
+        pkSync();
+        showAppToast('Недостаточно звёзд');
         return;
     }
-    const rows = plinkoRows;
-    const slot = Math.max(0, Math.min(rows, Math.floor(Number(targetSlot) || 0)));
-    const w = plinkoCanvas.width / plinkoDpr;
-    const geo = plinkoGeometry;
-    const ballRadius = Math.max(6, Math.min(10, geo.colGap * 0.36));
-    const startX = w / 2;
-    const startY = 2;
-
-    const path = generatePlinkoPath(slot);
-    const pinHits = path.map(p => {
-        const pin = plinkoPinPositions.find(item => item.row === p.row && item.index === p.index);
-        return pin ? { x: pin.x, y: pin.y, r: pin.r, row: p.row, index: p.index, goRight: p.goRight } : null;
-    }).filter(Boolean);
-
-    const bucket = plinkoBucketPositions[slot] || plinkoBucketPositions[plinkoBucketPositions.length - 1];
-    const targetX = bucket ? bucket.centerX : w / 2;
-    const targetY = Math.max(startY, plinkoBoardHeight - ballRadius * 0.35);
-
-    const segments = [];
-    let cursorX = startX;
-    let cursorY = startY;
-    let elapsed = 0;
-
-    const addSegment = (toX, toY, type, extra = {}) => {
-        const dx = toX - cursorX;
-        const dy = toY - cursorY;
-        const dist = Math.hypot(dx, dy);
-        const duration = Math.max(0.032, Math.min(0.18, dist / 400));
-        const startTime = elapsed;
-        elapsed += duration;
-        segments.push({
-            fromX: cursorX, fromY: cursorY, toX, toY,
-            startTime, endTime: elapsed, type, ...extra
-        });
-        cursorX = toX;
-        cursorY = toY;
-    };
-
-    pinHits.forEach(pin => addSegment(pin.x, pin.y, 'pin', { pin }));
-    addSegment(targetX, targetY, 'bucket');
-
-    const ball = {
-        x: startX,
-        y: startY,        radius: ballRadius,
-        trail: [{ x: startX, y: startY, life: 0.45, maxLife: 0.45 }],
-        targetSlot: slot,
-        targetX,
-        targetY,
-        winAmount: Number(winAmount) || 0,
-        betAmount: Number(betAmount) || plinkoBet,
-        winPop: false,
-        landed: false,
-        state: 'falling',
-        path,
-        segments,
-        segIndex: 0,
-        elapsed: 0,
-        totalDuration: elapsed
-    };
-    if (plinkoBalls.length >= 25) {
-        const dropped = plinkoBalls.shift();
-        balance += Number(dropped.winAmount) || 0;
-        updateBalanceUI(balance, false);
-        pendingPlinkoVisualWin = Math.max(0, +(pendingPlinkoVisualWin - (Number(dropped.winAmount) || 0)).toFixed(2));
-        plinkoInFlight = Math.max(0, plinkoInFlight - 1);
-    }
-    pendingPlinkoVisualWin = +(pendingPlinkoVisualWin + ball.winAmount).toFixed(2);
-    plinkoBalls.push(ball);
-    plinkoInFlight++;
-    ensurePlinkoAnimation();
-}
-
-function clearPlinkoAutoTimer() {
-    if (plinkoAutoTimer) {
-        clearTimeout(plinkoAutoTimer);
-        plinkoAutoTimer = null;
-    }
-}
-
-function stopPlinkoAuto() {
-    plinkoAutoRunning = false;
-    clearPlinkoAutoTimer();
-    syncPlinkoUI();
-}
-
-function getPlinkoAutoDelay() {
-    const base = Math.max(700, plinkoRows * 80);
-    return Math.round(plinkoTurbo ? Math.max(350, base / 2) : base);
-}
-
-function schedulePlinkoAuto() {
-    clearPlinkoAutoTimer();
-    if (!plinkoAutoRunning || plinkoMode !== 'auto') return;
-    plinkoAutoTimer = setTimeout(() => {
-        plinkoAutoTimer = null;
-        if (!plinkoAutoRunning || plinkoMode !== 'auto') return;
-        if (currentView !== 'plinko') { stopPlinkoAuto(); return; }
-        const autoBet = getPlinkoEffectiveBet();
-        if (autoBet !== null && balance < autoBet) {
-            stopPlinkoAuto();
-            openCashierTab('deposit');
-            showAppToast('Недостаточно звёзд — пополните баланс');
-            hapticNotify('error');
+    pickaxeBusy = true;
+    pkSync();
+    pkResetMine();
+    let debited = false;
+    try {
+        updateBalanceUI(balance - bet, true);
+        debited = true;
+        const res = await api('/api/pickaxe/play', { bet });
+        if (!res?.ok) {
+            pickaxeAuto = false;
+            updateBalanceUI(balance + bet, true);
+            showAppToast(res?.error || 'Не удалось сыграть');
             return;
         }
-        dropPlinkoBall();
-    }, getPlinkoAutoDelay());
-}
-
-async function dropPlinkoBall() {
-    // Ручной режим — строго по одному шарику: не принимаем новый бросок, пока летит предыдущий или ещё идёт запрос
-    if (plinkoMode === 'manual' && (plinkoInFlight > 0 || plinkoDropPending > 0)) return false;
-    const bet = getPlinkoEffectiveBet();
-    if (bet === null) {
-        showAppToast(`Ставка от 10 до ${getPlinkoMaxBet()} ⭐`);
-        hapticNotify('error');
-        if (plinkoAutoRunning) stopPlinkoAuto();
-        return false;
-    }
-    if (balance < bet) {
-        openCashierTab('deposit');
-        showAppToast('Недостаточно звёзд — пополните баланс');
-        hapticNotify('error');
-        if (plinkoAutoRunning) stopPlinkoAuto();
-        return false;
-    }
-
-    const rowsSnap = plinkoRows;
-    const riskSnap = plinkoRisk;
-
-    balance -= bet;
-    updateBalanceUI(balance, false);
-
-    let ok = false;
-    plinkoDropPending++;
-    try {
-        const res = await api('/api/plinko/drop', { bet, rows: rowsSnap, risk: riskSnap });
-        if (res && res.ok) {
-            ok = true;
-            rpPush({ t: Date.now(), k: 's', g: 'plinko', b: bet });
-            const slot = Number(res.slot) || 0;
-            const win = Number(res.win) || 0;
-            if (res.totalWagered !== undefined) {
-                userWagered = Number(res.totalWagered);
-                updateWithdrawWagerBox();
-            }
-            if (res.dailyWagered !== undefined) {
-                dailyWagered = Number(res.dailyWagered);
-                updateDailyQuestUI();
-            }
-            handleLiveWinsPayload(res);
-            startPlinkoAnimation(slot, win, bet);
-
-            if (plinkoMode === 'auto' && plinkoAutoRunning) schedulePlinkoAuto();
-        } else {
-            balance += bet;
-            updateBalanceUI(balance, false);
-            showAppToast(res.error || 'Ошибка ставки');
-            hapticNotify('error');
-            if (plinkoMode === 'auto') stopPlinkoAuto();
+        debited = false;
+        try {
+            await pkSpin(res.pickaxe);
+            await pkDig(res);
+        } finally {
+            sgApplyUserData(res, true);
         }
+        const chip = document.createElement('span');
+        chip.textContent = `x${res.mult}`;
+        chip.style.color = PK_COLORS[res.pickaxe][1];
+        pkEl('pickaxeHistoryStrip').prepend(chip);
+        while (pkEl('pickaxeHistoryStrip').children.length > 12) pkEl('pickaxeHistoryStrip').lastChild.remove();
+        await pkSleep(700);
     } catch (e) {
-        balance += bet;
-        updateBalanceUI(balance, false);
-        showAppToast('Ошибка ставки');
-        hapticNotify('error');
-        if (plinkoMode === 'auto') stopPlinkoAuto();
+        console.error('pickaxe:', e);
+        pickaxeAuto = false;
+        if (debited) updateBalanceUI(balance + bet, true);
     } finally {
-        plinkoDropPending = Math.max(0, plinkoDropPending - 1);
+        pickaxeBusy = false;
+        pkSync();
+        if (pickaxeAuto && currentView === 'pickaxe') setTimeout(pkPlay, 150);
     }
-    return ok;
 }
 
-function playPlinkoPinSound() {
-    if (!plinkoSound) return;
-    const now = performance.now();
-    if (now - plinkoLastPinSoundAt < 50) return;
-    plinkoLastPinSoundAt = now;
-    try {
-        const ctx = ensureAudio();
-        if (!ctx) return;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = 800 + Math.random() * 400;
-        gain.gain.value = 0.08;
-        osc.connect(gain);
-        gain.connect(masterGain || ctx.destination);
-        osc.start();
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
-        osc.stop(ctx.currentTime + 0.1);
-    } catch (e) {}
-}
-
-function playPlinkoWinSound() {
-    if (!plinkoSound) return;
-    try {
-        const ctx = ensureAudio();
-        if (!ctx) return;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.value = 523.25;
-        gain.gain.value = 0.15;
-        osc.connect(gain);
-        gain.connect(masterGain || ctx.destination);
-        osc.start();
-        setTimeout(() => { osc.frequency.value = 659.25; }, 80);
-        setTimeout(() => { osc.frequency.value = 783.99; }, 160);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
-        osc.stop(ctx.currentTime + 0.55);
-    } catch (e) {}
-}
-
-function updatePlinkoBetUI() {
-    if (plinkoBetInput) plinkoBetInput.value = String(plinkoBet);
-}
-
-// Единая ставка для автопроверок и самого броска: приоритет у поля ввода, если оно не пустое
-function getPlinkoEffectiveBet() {
-    const inputVal = plinkoBetInput?.value?.trim();
-    if (inputVal !== '') {
-        const v = Math.floor(Number(inputVal));
-        if (!Number.isFinite(v) || v < 10 || v > getPlinkoMaxBet()) return null;
-        return v;
-    }
-    return plinkoBet;
-}
-
-function getPlinkoMaxBet() {
-    return plinkoRisk === 'high' ? 10 : 150;
-}
-
-function syncPlinkoUI() {
-    const maxBet = getPlinkoMaxBet();
-    plinkoBet = Math.max(10, Math.min(maxBet, Math.floor(Number(plinkoBet) || 10)));
-    if (plinkoBetInput) {
-        plinkoBetInput.max = String(maxBet);
-        const inputVal = Math.floor(Number(plinkoBetInput.value) || 0);
-        if (plinkoBetInput.value.trim() === '' || inputVal > maxBet) {
-            plinkoBetInput.value = String(Math.min(maxBet, plinkoBet));
-        }
-    }
-    plinkoRowsValue.textContent = String(plinkoRows);
-    const blocked = plinkoInFlight > 0;
-    plinkoRowsMinus.disabled = blocked || plinkoRows <= 8;
-    plinkoRowsPlus.disabled = blocked || plinkoRows >= 16;
-
-    plinkoModeManual.classList.toggle('active', plinkoMode === 'manual');
-    plinkoModeAuto.classList.toggle('active', plinkoMode === 'auto');
-
-    plinkoRiskLow.classList.toggle('active', plinkoRisk === 'low');
-    plinkoRiskMedium.classList.toggle('active', plinkoRisk === 'medium');
-    plinkoRiskHigh.classList.toggle('active', plinkoRisk === 'high');
-
-    plinkoDropBtn.textContent = plinkoMode === 'auto' && plinkoAutoRunning ? 'Остановить авто' : 'Бросить';
-
-    resizePlinkoCanvas();
-}
-
-function clampPlinkoBet(v) {
-    const maxBet = getPlinkoMaxBet();
-    const n = Math.floor(Number(v) || 0);
-    return Math.max(10, Math.min(maxBet, n || 10));
-}
-
-plinkoBetInput?.addEventListener('input', () => {
-    const v = Math.floor(Number(plinkoBetInput.value) || 0);
-    if (v > getPlinkoMaxBet()) {
-        plinkoBet = getPlinkoMaxBet();
-        plinkoBetInput.value = String(plinkoBet);
-    } else if (v > 0) {
-        plinkoBet = Math.max(10, v);
-    }
-});
-plinkoBetInput?.addEventListener('blur', () => {
-    plinkoBet = clampPlinkoBet(plinkoBetInput.value);
-    updatePlinkoBetUI();
-});
-plinkoBetInput?.addEventListener('change', () => {
-    plinkoBet = clampPlinkoBet(plinkoBetInput.value);
-    updatePlinkoBetUI();
-});
-plinkoHalfBtn?.addEventListener('click', () => { haptic('light'); plinkoBet = clampPlinkoBet(plinkoBet / 2); updatePlinkoBetUI(); });
-plinkoDoubleBtn?.addEventListener('click', () => { haptic('light'); plinkoBet = clampPlinkoBet(plinkoBet * 2); updatePlinkoBetUI(); });
-
-plinkoMaxBtn?.addEventListener('click', () => { haptic('light'); plinkoBet = Math.max(10, Math.min(getPlinkoMaxBet(), Math.floor(balance))); updatePlinkoBetUI(); });
-plinkoModeManual?.addEventListener('click', () => {
-    if (plinkoMode !== 'manual') {
-        plinkoMode = 'manual';
-        plinkoAutoRunning = false;
-        clearPlinkoAutoTimer();
-        syncPlinkoUI();
-    }
-});
-plinkoModeAuto?.addEventListener('click', () => {
-    if (plinkoMode !== 'auto') {
-        plinkoMode = 'auto';
-        plinkoAutoRunning = false;
-        clearPlinkoAutoTimer();
-        syncPlinkoUI();
-    }
-});
-
-plinkoRowsMinus?.addEventListener('click', () => { if (plinkoInFlight === 0 && plinkoRows > 8) { plinkoRows--; plinkoAutoRunning = false; clearPlinkoAutoTimer(); syncPlinkoUI(); } });
-plinkoRowsPlus?.addEventListener('click', () => { if (plinkoInFlight === 0 && plinkoRows < 16) { plinkoRows++; plinkoAutoRunning = false; clearPlinkoAutoTimer(); syncPlinkoUI(); } });
-
-function setPlinkoRisk(risk) {
-    if (plinkoInFlight !== 0 || plinkoRisk === risk) return;
-    plinkoRisk = risk;
-    // При смене риска ставка и max инпута подстраиваются под новый лимит (high -> 10, иначе 150).
-    plinkoBet = clampPlinkoBet(plinkoBet);
-    updatePlinkoBetUI();
-    plinkoAutoRunning = false;
-    clearPlinkoAutoTimer();
-    syncPlinkoUI();
-}
-plinkoRiskLow?.addEventListener('click', () => setPlinkoRisk('low'));
-plinkoRiskMedium?.addEventListener('click', () => setPlinkoRisk('medium'));
-plinkoRiskHigh?.addEventListener('click', () => setPlinkoRisk('high'));
-
-plinkoDropBtn?.addEventListener('click', () => {
-    if (plinkoMode === 'auto') {
-        if (plinkoAutoRunning) {
-            stopPlinkoAuto();
-            return;
-        }
-        const autoBet = getPlinkoEffectiveBet();
-        if (autoBet !== null && balance < autoBet) {
-            openCashierTab('deposit');
-            showAppToast('Недостаточно звёзд — пополните баланс');
-            hapticNotify('error');
-            return;
-        }
-        plinkoAutoRunning = true;
-        syncPlinkoUI();
-        dropPlinkoBall();
-    } else {
-        dropPlinkoBall();
-    }
-});
-
-plinkoSoundBtn?.addEventListener('click', () => {
-    plinkoSound = !plinkoSound;
-    saveSetting('plinkoSound', plinkoSound);
-    plinkoSoundBtn.classList.toggle('active', plinkoSound);
-});
-plinkoTurboBtn?.addEventListener('click', () => {
-    plinkoTurbo = !plinkoTurbo;
-    saveSetting('plinkoTurbo', plinkoTurbo);
-    plinkoTurboBtn.classList.toggle('active', plinkoTurbo);
-});
-
-plinkoFairBtn?.addEventListener('click', () => {
-    const modal = document.getElementById('infoModal');
-    const titleEl = document.getElementById('infoModalTitle');
-    const bodyEl = document.getElementById('infoModalBody');
-    if (modal && titleEl && bodyEl) {
-        titleEl.textContent = 'Честная игра';
-        bodyEl.innerHTML = `
-            <div style="padding: 16px; color: #d1f0dc; line-height: 1.6; font-size: 13px;">
-                <h4 style="color: #fff; margin-bottom: 8px;">Provably Fair</h4>
-                <p>Результат каждого броска в Plinko определяется криптографически честным алгоритмом.</p>
-                <p>Сервер генерирует <b>serverSeed</b>, клиент — <b>clientSeed</b>. Их комбинация через HMAC-SHA256 даёт случайное число, определяющее слот.</p>
-                <p>Вы можете проверить честность любого раунда в истории игр.</p>
-            </div>
-        `;
-        modal.classList.add('open');
-    }
-});
-
-plinkoHelpBtn?.addEventListener('click', () => {
-    const modal = document.getElementById('infoModal');
-    const titleEl = document.getElementById('infoModalTitle');
-    const bodyEl = document.getElementById('infoModalBody');
-    if (modal && titleEl && bodyEl) {
-        titleEl.textContent = 'Правила Plinko';
-        bodyEl.innerHTML = `
-            <div style="padding: 16px; color: #d1f0dc; line-height: 1.6; font-size: 13px;">
-                <h4 style="color: #fff; margin-bottom: 8px;">Как играть</h4>
-                <ul style="margin-left: 16px;">
-                    <li>Выберите ставку (10–150 <img class="inline-star" src="goldstar.webp" alt="⭐">; при высоком риске — максимум 10 <img class="inline-star" src="goldstar.webp" alt="⭐">)</li>
-                    <li>Выберите количество рядов (8–16)</li>
-                    <li>Выберите уровень риска: Низкий, Средний, Высокий</li>
-                    <li>Нажмите «Бросить»</li>
-                    <li>Шарик падает через пины и попадает в лунку с множителем</li>
-                </ul>
-                <h4 style="color: #fff; margin: 12px 0 8px;">Режимы</h4>
-                <ul style="margin-left: 16px;">
-                    <li><b>Ручная</b> — бросаете шарики по одному</li>
-                    <li><b>Авто</b> — автоматическая серия бросков</li>
-                </ul>
-                <h4 style="color: #fff; margin: 12px 0 8px;">Турбо</h4>
-                <p>Ускоряет анимацию падения в 2 раза.</p>
-            </div>
-        `;
-        modal.classList.add('open');
-    }
-});
-
-function initPlinkoView() {
-    if (!plinkoResizeBound) {
-        plinkoResizeBound = true;
-        window.addEventListener('resize', resizePlinkoCanvas);
-        if (window.visualViewport) {
-            window.visualViewport.addEventListener('resize', resizePlinkoCanvas);
-        }
-    }
-    syncPlinkoUI();
-}
 
 async function loadAdminAccess() {
     if (!isAdminUser) return;
@@ -6675,7 +5953,7 @@ document.getElementById('lobbyHeroBtn')?.addEventListener('click', (e) => {
 document.getElementById('lobbyGameChicken')?.addEventListener('click', () => showView('chicken'));
 document.getElementById('lobbyGameRocket')?.addEventListener('click', () => showView('rocket'));
 document.getElementById('lobbyGameUpgrade')?.addEventListener('click', () => showView('upgrade'));
-document.getElementById('lobbyGamePlinko')?.addEventListener('click', () => showView('plinko'));
+document.getElementById('lobbyGamePickaxe')?.addEventListener('click', () => showView('pickaxe'));
 document.getElementById('lobbyGameSlots')?.addEventListener('click', () => showView('slots'));
 document.getElementById('lobbyGameMines')?.addEventListener('click', () => showView('mines'));
 document.getElementById('lobbyGameCoinflip')?.addEventListener('click', () => showView('coinflip'));
@@ -6708,7 +5986,6 @@ window.addEventListener('resize', () => {
         chicken.style.transition = '';
         if (!gameActive) roadViewport.scrollLeft = 0;
     }
-    if (currentView === 'plinko') resizePlinkoCanvas();
     if (currentView === 'cases') casesRecenterWheel();
 });
 if (window.visualViewport) {
@@ -6721,7 +5998,6 @@ if (window.visualViewport) {
             chicken.style.transition = '';
             if (!gameActive) roadViewport.scrollLeft = 0;
         }
-        if (currentView === 'plinko') resizePlinkoCanvas();
         if (currentView === 'cases') casesRecenterWheel();
     });
 }
@@ -10020,10 +9296,10 @@ function rpTrack(path, payload, data) {
         let bet = Number(sb && (sb.bet ?? sb.amount)) || 0;
         if (!bet && typeof rocketBetAmount !== 'undefined') bet = Number(rocketBetAmount) || 0;
         if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'rocket', b: bet, w: win });
-    } else if (path === '/api/plinko/drop' && data.ok) {
+    } else if (path === '/api/pickaxe/play' && data.ok) {
         const bet = Number(payload && payload.bet) || 0;
         const win = Number(data.win) || 0;
-        if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'plinko', b: bet, w: win });
+        if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'pickaxe', b: bet, w: win });
     } else if (path === '/api/slots/spin' && data.ok) {
         const bet = Number(payload && payload.bet) || 0;
         const win = Number(data.win) || 0;
@@ -10067,7 +9343,7 @@ function rpTrack(path, payload, data) {
     }
     rpRenderStats();
 }
-const RP_GAME_NAMES = { chicken: 'Дорога', rocket: 'Ракетка', plinko: 'Plinko', slots: 'Слоты 3×3', upgrade: 'Апгрейд', cases: 'Кейсы', mines: 'Сапёр', coinflip: 'Орёл / Решка' };
+const RP_GAME_NAMES = { chicken: 'Дорога', rocket: 'Ракетка', pickaxe: 'Кирка', slots: 'Слоты 3×3', upgrade: 'Апгрейд', cases: 'Кейсы', mines: 'Сапёр', coinflip: 'Орёл / Решка' };
 function rpStar(px) { return `<img src="goldstar.webp" alt="⭐" style="width:${px}px;height:${px}px;object-fit:contain;">`; }
 function rpRenderStats() {
     const cut = Date.now() - RP_DAYS * 86400000;
