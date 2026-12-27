@@ -5895,16 +5895,6 @@ async function whPlay() {
    РЫБАЛКА (Fish Boom 1:1)
    ============================================================ */
 
-const FK_FISH_DATA = {
-  small:  { img: 'fish_small.webp',  m: 1.5, color: '#e9a15b', label: 'Карась' },
-  medium: { img: 'fish_medium.webp', m: 3,    color: '#6fae4e', label: 'Окунь' },
-  big:    { img: 'fish_big.webp',    m: 8,    color: '#3f7fc4', label: 'Тунец' },
-  shark:  { img: 'fish_shark.webp',  m: 20,   color: '#7d8f9c', label: 'Акула' },
-  gold:   { img: 'fish_gold.webp',   m: 50,   color: '#ffc52e', label: 'Золотая рыбка' },
-  boot:   { img: 'fish_boot.webp',   m: 0,    color: '#6d5140', label: 'Сапог' },
-  tnt:    { img: 'fish_tnt.webp',    m: 0,    color: '#e0443a', label: 'TNT' }
-};
-
 const FK_GRID_COLS = 5;
 const FK_GRID_ROWS = 4;
 const FK_CELL_COUNT = FK_GRID_COLS * FK_GRID_ROWS;
@@ -5914,46 +5904,132 @@ const fkMs = ms => fishTurbo ? ms / 2 : ms;
 const fkWait = ms => new Promise(r => setTimeout(r, fkMs(ms)));
 
 let fkGridData = [];
-let fkRodEl, fkLineEl, fkHookEl, fkCatchEl, fkGridEl, fkWinEl, fkBarEl, fkBonusTextEl, fkCastBtnEl, fkBuyBtnEl;
+let fkSeaEl, fkRigsEl, fkBoatEl, fkGridEl, fkFloatsEl, fkWinEl, fkBarEl, fkBonusTextEl, fkCastBtnEl, fkBuyBtnEl;
 
-function fkFishImg(type) {
-  const d = FK_FISH_DATA[type];
-  const img = document.createElement('img');
-  img.className = 'fk-fish-img fk-fish-' + type;
-  img.src = d.img;
-  img.alt = d.label;
-  img.onerror = function() {
-    this.style.display = 'none';
-    const ph = document.createElement('div');
-    ph.className = 'fk-fish-ph';
-    ph.style.width = '72%';
-    ph.style.height = '72%';
-    ph.style.background = d.color;
-    ph.style.borderRadius = '50%';
-    ph.style.display = 'flex';
-    ph.style.alignItems = 'center';
-    ph.style.justifyContent = 'center';
-    ph.style.fontSize = '10px';
-    ph.style.fontWeight = '800';
-    ph.style.color = '#fff';
-    ph.textContent = d.label[0];
-    this.parentNode.insertBefore(ph, this);
-  };
-  return img;
+const FK_HOOK_SVG = '<svg viewBox="0 0 20 20" fill="none" stroke="#c2c2c2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#fkHookGlow)" style="display:block;width:18px;height:18px"><path d="M10 3 L10 11 Q10 16 15 16 L18 11"/><circle cx="10" cy="3" r="1.4" fill="#b9c4cc"/></svg>';
+
+function fkSpriteSvg(type) {
+  const eye = '<circle cx="6" cy="6" r="1.6" fill="#111"/><circle cx="5.6" cy="5.6" r="0.5" fill="#fff"/>';
+  const shadow = '<ellipse cx="52" cy="82" rx="24" ry="7" fill="#000" opacity="0.22"/>';
+  const defs = `
+    <defs>
+      <radialGradient id="fkEyeGrad" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#9ca3af"/></radialGradient>
+      <filter id="fkHookGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2" result="blur"/><feComposite in="SourceGraphic" in2="blur" operator="over"/></filter>
+      <filter id="fkGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2" result="blur"/><feComposite in="SourceGraphic" in2="blur" operator="over"/></filter>
+    </defs>`;
+
+  if (type === 'small') {
+    return defs + shadow + `
+      <svg viewBox="0 0 100 100" class="fk-sprite fk-sprite-small">
+        <linearGradient id="fkB1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+        <linearGradient id="fkB1b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset="1" stop-color="#fbbf24"/></linearGradient>
+        <path d="M20 50 Q40 28 70 52 Q90 52 82 72 Q60 78 40 72 Q22 64 20 50 Z" fill="url(#fkB1)"/>
+        <path d="M20 50 Q40 60 70 56 Q82 56 82 72 Q60 78 40 72 Q22 64 20 50 Z" fill="url(#fkB1b)" opacity="0.55"/>
+        <g fill="#b45309" opacity="0.4"><circle cx="35" cy="53" r="4"/><circle cx="47" cy="51" r="4"/><circle cx="58" cy="53" r="4"/><circle cx="40" cy="59" r="3.5"/><circle cx="53" cy="59" r="3.5"/></g>
+        <path class="fk-tail" d="M20 50 Q0 42 10 30 Q10 48 20 50 Z M20 72 Q0 82 10 92 Q10 72 20 72 Z" fill="#c2410c"/>
+        <path d="M44 32 Q50 14 60 32 Q54 38 46 40 Z" fill="#c2410c" opacity="0.85"/>
+        <path d="M46 68 Q54 86 64 66 Q58 60 48 66 Z" fill="#c2410c" opacity="0.85"/>
+        <circle cx="74" cy="51" r="5" fill="url(#fkEyeGrad)"/><circle cx="75" cy="50" r="2" fill="#111"/>
+      </svg>`;
+  }
+  if (type === 'medium') {
+    return defs + shadow + `
+      <svg viewBox="0 0 100 100" class="fk-sprite fk-sprite-medium">
+        <linearGradient id="fkB2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#065f46"/></linearGradient>
+        <path d="M18 52 Q38 30 72 54 Q92 54 84 74 Q60 80 38 74 Q20 62 18 52 Z" fill="url(#fkB2)"/>
+        <g stroke="#064e3b" stroke-width="3" fill="none" opacity="0.55"><path d="M42 42 Q50 42 58 42"/><path d="M46 54 Q54 54 62 54"/><path d="M50 66 Q58 66 66 66"/></g>
+        <path d="M42 30 Q52 8 66 32 Q58 40 48 36 Z" fill="#15803d" opacity="0.9"/>
+        <path class="fk-tail" d="M18 52 Q-6 42 4 28 Q4 46 18 52 Z M18 74 Q-6 86 4 100 Q4 74 18 74 Z" fill="#15803d"/>
+        <circle cx="76" cy="52" r="5" fill="url(#fkEyeGrad)"/><circle cx="77" cy="51" r="2" fill="#111"/>
+        <circle cx="72" cy="44" r="1.2" fill="#fff" opacity="0.9"/>
+      </svg>`;
+  }
+  if (type === 'big') {
+    return defs + shadow + `
+      <svg viewBox="0 0 100 100" class="fk-sprite fk-sprite-big">
+        <linearGradient id="fkB3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1e3a8a"/><stop offset="0.5" stop-color="#3b82f6"/><stop offset="1" stop-color="#93c5fd"/></linearGradient>
+        <linearGradient id="fkB3b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eff6ff"/><stop offset="1" stop-color="#bfdbfe"/></linearGradient>
+        <path d="M22 54 Q48 24 82 56 Q96 56 90 76 Q62 84 38 76 Q26 62 22 54 Z" fill="url(#fkB3)"/>
+        <path d="M22 54 Q48 64 82 60 Q94 60 90 76 Q62 84 38 76 Q26 62 22 54 Z" fill="url(#fkB3b)" opacity="0.5"/>
+        <path class="fk-tail" d="M22 54 Q-4 44 6 34 Q6 52 22 54 Z M22 78 Q-4 88 6 100 Q6 78 22 78 Z" fill="#1e40af"/>
+        <path d="M50 30 Q64 8 78 32 Q72 40 60 36 Z" fill="#fbbf24" opacity="0.95"/>
+        <path d="M54 70 Q66 90 78 68 Q72 60 58 68 Z" fill="#fbbf24" opacity="0.95"/>
+        <path d="M70 50 Q82 48 86 56 Q80 60 70 56 Z" fill="#fbbf24" opacity="0.95"/>
+        <circle cx="80" cy="53" r="5" fill="url(#fkEyeGrad)"/><circle cx="81" cy="52" r="2" fill="#111"/>
+      </svg>`;
+  }
+  if (type === 'shark') {
+    return defs + shadow + `
+      <svg viewBox="0 0 100 100" class="fk-sprite fk-sprite-shark">
+        <linearGradient id="fkB4" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#64748b"/><stop offset="0.5" stop-color="#94a3b8"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient>
+        <path d="M16 56 Q46 24 86 58 Q98 58 92 78 Q60 86 40 78 Q26 64 16 56 Z" fill="url(#fkB4)"/>
+        <path d="M16 56 Q46 68 86 60 Q94 60 92 78 Q60 86 40 78 Q26 64 16 56 Z" fill="url(#fkB4)" opacity="0.45"/>
+        <path class="fk-tail" d="M16 56 Q-8 44 0 30 Q0 50 16 56 Z M16 80 Q-8 88 0 100 Q0 80 16 80 Z" fill="#475569"/>
+        <path d="M46 20 Q56 4 70 24 Q60 36 48 30 Z" fill="#475569" opacity="0.95"/>
+        <path d="M40 62 Q50 82 64 60 Q56 52 42 60 Z" fill="#64748b" opacity="0.85"/>
+        <path d="M22 48 Q26 44 30 48 Z M28 50 Q32 46 36 50 Z M34 52 Q38 48 42 52 Z" fill="#f1f5f9"/>
+        <circle cx="84" cy="56" r="5" fill="#fff"/><circle cx="85" cy="55" r="2.2" fill="#111"/>
+        <circle cx="82" cy="50" r="1.4" fill="#ef4444" opacity="0.9"/>
+      </svg>`;
+  }
+  if (type === 'gold') {
+    return defs + shadow + `
+      <svg viewBox="0 0 100 100" class="fk-sprite fk-sprite-gold">
+        <radialGradient id="fkGGold" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fffbcc"/><stop offset="0.55" stop-color="#fcd34d"/><stop offset="1" stop-color="#b45309"/></radialGradient>
+        <circle cx="50" cy="56" r="26" fill="url(#fkGGold)" filter="url(#fkGlow)"/>
+        <path d="M30 56 Q40 32 70 56 Q80 56 70 76 Q50 80 30 76 Z" fill="#f59e0b" opacity="0.85"/>
+        <path class="fk-tail" d="M30 56 Q10 46 14 34 Q14 52 30 56 Z M30 78 Q10 90 14 100 Q14 78 30 78 Z" fill="#d97706"/>
+        <path d="M46 36 Q52 22 60 36 Q54 42 48 40 Z" fill="#fcd34d" opacity="0.95"/>
+        <path d="M48 74 Q56 92 66 72 Q60 64 52 72 Z" fill="#fcd34d" opacity="0.95"/>
+        <circle cx="72" cy="54" r="5" fill="#fff"/><circle cx="73" cy="53" r="2" fill="#b45309"/>
+        <path d="M44 42 L46 36 L50 38 L48 32 L54 40 L52 34 L58 42 L56 36 L62 44 Z" fill="#fbbf24" stroke="#b45309" stroke-width="1"/>
+        <g class="fk-spark"><circle cx="22" cy="30" r="1.6" fill="#fff" opacity="0"/><circle cx="78" cy="28" r="1.2" fill="#fff" opacity="0"/><circle cx="30" cy="82" r="1.4" fill="#fff" opacity="0"/><circle cx="70" cy="84" r="1" fill="#fff" opacity="0"/></g>
+      </svg>`;
+  }
+  if (type === 'boot') {
+    return defs + shadow + `
+      <svg viewBox="0 0 100 100" class="fk-sprite fk-sprite-boot">
+        <linearGradient id="fkBb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a16207"/><stop offset="1" stop-color="#5c3a10"/></linearGradient>
+        <path d="M34 62 Q34 30 50 30 Q66 30 66 60 Q64 78 40 80 Q30 78 34 62 Z" fill="url(#fkBb)"/>
+        <path d="M30 80 Q34 88 50 88 Q66 88 70 80 Q68 84 42 84 Q32 82 30 80 Z" fill="#3e2723"/>
+        <rect x="38" y="36" width="8" height="14" rx="2" fill="#7a4a0c" opacity="0.7"/>
+        <path d="M40 36 Q42 32 46 36 L46 42 Q42 42 40 36 Z" fill="#5c3a10"/>
+        <path d="M56 36 Q54 32 50 36 L50 42 Q54 42 56 36 Z" fill="#5c3a10"/>
+        <path d="M50 46 Q54 46 54 54 Q50 54 50 46 Z" fill="#4c2c1a"/>
+        <ellipse cx="46" cy="76" rx="6" ry="4" fill="#3e2723" opacity="0.5"/>
+        <path d="M38 60 Q42 58 46 60 Q46 66 42 64 Q38 62 38 60 Z" fill="#7a4a0c" opacity="0.6"/>
+      </svg>`;
+  }
+  if (type === 'tnt') {
+    return defs + shadow + `
+      <svg viewBox="0 0 100 100" class="fk-sprite fk-sprite-tnt">
+        <linearGradient id="fkBt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#7f1d1d"/></linearGradient>
+        <g>
+          <rect x="24" y="30" width="14" height="40" rx="3" fill="url(#fkBt)" stroke="#450a0a" stroke-width="1.5"/>
+          <rect x="44" y="30" width="14" height="40" rx="3" fill="url(#fkBt)" stroke="#450a0a" stroke-width="1.5"/>
+          <rect x="64" y="30" width="14" height="40" rx="3" fill="url(#fkBt)" stroke="#450a0a" stroke-width="1.5"/>
+          <rect x="24" y="40" width="14" height="6" fill="#111827" opacity="0.95"/>
+          <rect x="44" y="40" width="14" height="6" fill="#111827" opacity="0.95"/>
+          <rect x="64" y="40" width="14" height="6" fill="#111827" opacity="0.95"/>
+          <text x="50" y="56" text-anchor="middle" fill="#fff" font-family="Montserrat,sans-serif" font-weight="900" font-size="11" letter-spacing="1">TNT</text>
+        </g>
+        <path d="M50 30 Q48 20 54 14 Q56 10 50 28 Z" fill="#5c3a10" stroke="#372618" stroke-width="1.2"/>
+        <g class="fk-spark"><circle cx="54" cy="16" r="1.4" fill="#ffd23f" opacity="0"/><circle cx="52" cy="12" r="1" fill="#fff" opacity="0"/><circle cx="56" cy="20" r="1.2" fill="#fb923c" opacity="0"/></g>
+      </svg>`;
+  }
+  return defs + shadow + `<svg viewBox="0 0 100 100" class="fk-sprite"><rect x="20" y="40" width="60" height="36" rx="8" fill="#6b7280"/></svg>`;
 }
 
 function fkBuildCell(type, mult, idx) {
   const cell = document.createElement('div');
   cell.className = 'fk-cell fk-' + type;
-  cell.style.setProperty('--d', (-(idx * 7 % 11) * 0.23) + 's');
   cell.style.setProperty('--in', ((idx % 5) * 45) + 'ms');
   cell.dataset.t = type;
   cell.dataset.m = mult;
-  cell.appendChild(fkFishImg(type));
-  const label = document.createElement('em');
-  label.className = 'fk-mult';
-  label.textContent = type === 'tnt' ? 'TNT' : (mult === 0 ? '0' : 'x' + mult);
-  cell.appendChild(label);
+  cell.innerHTML = fkSpriteSvg(type) +
+    '<div class="fk-mult-wrap"><em class="fk-mult-cap">' +
+    (type === 'tnt' ? 'TNT 💥' : mult === 0 ? '0x' : 'x' + mult) +
+    '</em></div>';
   return cell;
 }
 
@@ -5966,12 +6042,14 @@ function fkRenderGrid(grid) {
   fkUpdateLabels();
 }
 
+const FK_INIT_M = { small: 1.5, medium: 3, big: 8, shark: 20, gold: 50, boot: 0, tnt: 0 };
+
 function fkInitGrid() {
   const grid = [];
   const types = ['small','medium','boot','big','small','shark','boot'];
   for (let i = 0; i < FK_CELL_COUNT; i++) {
     const t = types[i % types.length];
-    grid.push({ t: t, m: FK_FISH_DATA[t].m });
+    grid.push({ t: t, m: FK_INIT_M[t] });
   }
   fkRenderGrid(grid);
 }
@@ -5981,7 +6059,7 @@ function fkUpdateLabels() {
   fkGridEl.querySelectorAll('.fk-cell').forEach(cell => {
     const t = cell.dataset.t;
     const m = Number(cell.dataset.m);
-    const em = cell.querySelector('.fk-mult');
+    const em = cell.querySelector('.fk-mult-cap');
     if (t === 'tnt') { em.textContent = 'TNT'; }
     else if (m === 0) { em.textContent = '0'; }
     else { em.textContent = 'x' + m; }
@@ -6008,11 +6086,11 @@ function fkSetBet(v) {
 }
 
 function fkInit() {
-  fkRodEl = fkEl('fkRod');
-  fkLineEl = fkEl('fkLine');
-  fkHookEl = fkEl('fkHook');
-  fkCatchEl = fkEl('fkCatch');
+  fkSeaEl = fkEl('fkSea');
+  fkRigsEl = fkEl('fkRigs');
+  fkBoatEl = fkEl('fkBoat');
   fkGridEl = fkEl('fkGrid');
+  fkFloatsEl = fkEl('fkFloats');
   fkWinEl = fkEl('fkWin');
   fkBarEl = fkEl('fkBar');
   fkBonusTextEl = fkEl('fkBonusText');
@@ -6049,104 +6127,184 @@ function fkInit() {
     fkEl('fkBet').addEventListener('change', function(e) { fkSetBet(e.target.value); fkSync(); });
   }
   fkSync();
+  fkDecor();
 }
 
-function fkRodCast() {
-  fkRodEl.classList.add('cast');
-  fkLineEl.classList.add('cast');
-  fkHookEl.classList.add('cast');
+function fkCellPos(cell) {
+  const crect = cell.getBoundingClientRect();
+  const srect = fkSeaEl.getBoundingClientRect();
+  return { x: crect.left + crect.width / 2 - srect.left, y: crect.top + crect.height / 2 - srect.top };
+}
+function fkBoatPos() {
+  const brect = fkBoatEl.getBoundingClientRect();
+  const srect = fkSeaEl.getBoundingClientRect();
+  return { x: brect.left + brect.width / 2 - srect.left, y: brect.top - srect.top - 6 };
 }
 
-function fkRodRetract() {
-  fkRodEl.classList.remove('cast');
-  fkLineEl.classList.remove('cast');
-  fkHookEl.classList.remove('cast');
+function fkDecor() {
+  const rays = fkSeaEl.querySelector('.fk-rays');
+  const bubbles = fkSeaEl.querySelector('.fk-bubbles');
+  if (rays) {
+    for (let i = 0; i < 6; i++) {
+      const ray = document.createElement('div');
+      ray.className = 'fk-ray';
+      ray.style.setProperty('--r', (-28 + i * 12) + 'deg');
+      ray.style.setProperty('--d', (i * 1.05) + 's');
+      rays.appendChild(ray);
+    }
+  }
+  if (bubbles) {
+    for (let i = 0; i < 10; i++) {
+      const b = document.createElement('div');
+      b.className = 'fk-bubble';
+      b.style.left = (8 + Math.random() * 84) + '%';
+      b.style.top = (66 + Math.random() * 28) + '%';
+      b.style.animation = 'fkBubble ' + (3 + Math.random() * 5) + 's ease-out infinite';
+      b.style.animationDelay = (Math.random() * 6) + 's';
+      bubbles.appendChild(b);
+    }
+  }
 }
 
-function fkShowCatch(cellEl, type) {
-  fkCatchEl.classList.add('visible');
-  const img = fkCatchEl.querySelector('img');
-  if (img) img.src = FK_FISH_DATA[type]?.img || FK_FISH_DATA.small.img;
-  const rect = cellEl.getBoundingClientRect();
-  const seaWrap = fkEl('fkSeaWrap') || fkGridEl.parentElement;
-  const srect = seaWrap.getBoundingClientRect();
-  fkCatchEl.style.left = (rect.left + rect.width / 2 - srect.left) + 'px';
-  fkCatchEl.style.top = (rect.top + rect.height / 2 - srect.top) + 'px';
+function fkFloat(text, color, x, y) {
+  const el = document.createElement('div');
+  el.className = 'fk-float';
+  el.textContent = text;
+  el.style.color = color;
+  el.style.left = x + 'px';
+  el.style.top = (y - 10) + 'px';
+  fkFloatsEl.appendChild(el);
+  el.animate([
+    { transform: 'translateY(0)', opacity: 0 },
+    { transform: 'translateY(-30px)', opacity: 1 },
+    { transform: 'translateY(-44px)', opacity: 0 }
+  ], { duration: 950, easing: 'ease-out', fill: 'forwards' }).finished.then(() => el.remove());
 }
 
-function fkHideCatch() {
-  fkCatchEl.classList.remove('visible');
+async function fkLiftSprite(cell, x, y, boat) {
+  const sprite = cell.querySelector('.fk-sprite');
+  if (!sprite) return;
+  const clone = sprite.cloneNode(true);
+  clone.className = 'fk-lift';
+  clone.style.left = (x - 26) + 'px';
+  clone.style.top = (y - 26) + 'px';
+  fkFloatsEl.appendChild(clone);
+  void clone.offsetWidth;
+  await clone.animate([
+    { transform: 'translate3d(0,0,0) scale(1)', opacity: 1 },
+    { transform: 'translate3d(' + (boat.x - x) + 'px, ' + (boat.y - y) + 'px, 0) scale(0.45)', opacity: 0 }
+  ], { duration: fkMs(520), easing: 'ease-in', fill: 'forwards' }).finished;
+  clone.remove();
+  sprite.style.opacity = '0';
+}
+
+async function fkTntBoom(tntCell, tntCells, cells, boat) {
+  tntCell.classList.add('fk-fuse');
+  await fkWait(fkMs(120));
+  tntCell.classList.remove('fk-fuse');
+  await fkWait(fkMs(130));
+
+  fkSeaEl.classList.add('boom');
+  const flash = fkEl('fkFlash');
+  if (flash) flash.classList.add('active');
+  tone(45, 0.55, 'sawtooth', 0.17, 0, 20);
+  tone(80, 0.4, 'square', 0.12);
+  haptic('heavy');
+
+  const lifts = [];
+  for (const ci of tntCells) {
+    const c = cells[ci];
+    if (!c) continue;
+    c.classList.add('hit');
+    const cap = c.querySelector('.fk-mult-cap');
+    fkFloat(cap ? cap.textContent : 'x1', '#fbbf24', fkCellPos(c).x, fkCellPos(c).y);
+    const sprite = c.querySelector('.fk-sprite');
+    if (sprite && sprite.style.opacity !== '0' && c.dataset.t !== 'tnt') {
+      lifts.push(fkLiftSprite(c, fkCellPos(c).x, fkCellPos(c).y, boat));
+    }
+  }
+  await Promise.all(lifts);
+  await fkWait(fkMs(400));
+  fkSeaEl.classList.remove('boom');
+  if (flash) flash.classList.remove('active');
+}
+
+async function fkDropAndCatch(rig, hook, boat, tntCells, cells) {
+  const dy = hook.y - boat.y;
+  const dur = fkMs(500);
+  await Promise.all([
+    rig.line.animate([
+      { transform: 'translateX(-50%) scaleY(0)' },
+      { transform: 'translateX(-50%) scaleY(' + dy + ')' }
+    ], { duration: dur, easing: 'ease-in-out', fill: 'forwards' }).finished,
+    rig.hookEl.animate([
+      { transform: 'translateX(-50%) translateY(0)' },
+      { transform: 'translateX(-50%) translateY(' + dy + 'px)' }
+    ], { duration: dur, easing: 'ease-in-out', fill: 'forwards' }).finished
+  ]);
+
+  const t = hook.h;
+  const cell = hook.cell;
+  const pos = fkCellPos(cell);
+  if (t.t === 'tnt') {
+    await fkTntBoom(cell, tntCells, cells, boat);
+  } else if (t.t === 'boot') {
+    cell.classList.add('fk-dim');
+    await fkWait(fkMs(200));
+    cell.classList.remove('fk-dim');
+    fkFloat('0x', '#94a3b8', pos.x, pos.y);
+    await fkLiftSprite(cell, pos.x, pos.y, boat);
+  } else {
+    cell.classList.add('caught');
+    fkFloat('+x' + t.m, '#fbbf24', pos.x, pos.y);
+    await fkWait(fkMs(180));
+    await fkLiftSprite(cell, pos.x, pos.y, boat);
+    cell.classList.remove('caught');
+  }
 }
 
 async function fkAnimateCast(res) {
   const grid = res.grid || [];
   fkRenderGrid(grid);
 
-  const seaWrap = fkEl('fkSeaWrap') || fkGridEl.parentElement;
   const cells = fkGridEl.children;
   const hooks = (res.hooks || []).map(function(h) {
     const cell = cells[h.cell];
     if (!cell) return null;
-    const rect = cell.getBoundingClientRect();
-    const srect = seaWrap.getBoundingClientRect();
-    return {
-      h: h, cell: cell,
-      x: rect.left + rect.width / 2 - srect.left,
-      y: rect.top + rect.height / 2 - srect.top
-    };
+    const p = fkCellPos(cell);
+    return { h: h, cell: cell, x: p.x, y: p.y };
   }).filter(Boolean);
 
-  fkRodCast();
-  await fkWait(300);
+  const boat = fkBoatPos();
 
-  const lineAnims = hooks.map(function(hook) {
-    return hook.cell.animate([
-      { transform: 'translate3d(0,0,0)', opacity: 1 },
-      { transform: 'translate3d(0,12px,0)', opacity: 0.85 }
-    ], { duration: fkMs(500), easing: 'ease-in-out', fill: 'forwards' });
+  fkBoatEl.classList.add('is-casting');
+  await fkWait(200);
+
+  const rigs = hooks.map(function(hook, i) {
+    const rig = document.createElement('div');
+    rig.className = 'fk-rig';
+    rig.style.setProperty('--i', String(i));
+    rig.style.left = boat.x + 'px';
+    rig.style.top = boat.y + 'px';
+    rig.style.opacity = '1';
+    rig.innerHTML = '<div class="fk-line"></div><div class="fk-hook">' + FK_HOOK_SVG + '</div>';
+    fkRigsEl.appendChild(rig);
+    return { rig, line: rig.querySelector('.fk-line'), hookEl: rig.querySelector('.fk-hook') };
   });
-  await fkWait(500);
 
-  let tntBoom = false;
-  for (const hook of hooks) {
-    hook.cell.classList.add('caught');
-    if (hook.h.t === 'tnt') { tntBoom = true; hook.cell.classList.add('fk-boom'); }
-    else { fkShowCatch(hook.cell, hook.h.t); }
-    await fkWait(350);
-    if (hook.h.t !== 'tnt') fkHideCatch();
+  await fkWait(100);
+
+  const jobs = [];
+  for (let i = 0; i < rigs.length; i++) {
+    if (i > 0) await fkWait(120);
+    jobs.push(fkDropAndCatch(rigs[i], hooks[i], boat, res.tntCells || [], cells));
   }
+  await Promise.all(jobs);
 
-  if (tntBoom) {
-    seaWrap.classList.add('fk-boom');
-    tone(120, 0.45, 'sawtooth', 0.12, 0, 35);
-    haptic('heavy');
-    const tntCells = res.tntCells || [];
-    for (const ci of tntCells) {
-      if (cells[ci]) { cells[ci].classList.add('hit'); }
-    }
-    await fkWait(800);
-    seaWrap.classList.remove('fk-boom');
-  }
-
-  const reelAnims = hooks.map(function(hook) {
-    return hook.cell.animate([
-      { transform: 'translate3d(0,12px,0)', opacity: 0.85 },
-      { transform: 'translate3d(0,0,0)', opacity: 1 }
-    ], { duration: fkMs(500), easing: 'ease-in-out', fill: 'forwards' });
-  });
-  await fkWait(500);
-
-  fkRodRetract();
-  hooks.forEach(function(hook) { hook.cell.classList.remove('caught', 'fk-boom'); });
-
-  for (const hook of hooks) {
-    if (hook.h.m > 0) {
-      const em = hook.cell.querySelector('.fk-mult');
-      if (em) { em.style.color = '#ffd23f'; em.style.fontSize = '12px'; }
-    }
-  }
-  await fkWait(400);
-  fkGridEl.querySelectorAll('.fk-cell').forEach(c => { c.classList.remove('hit'); });
+  fkBoatEl.classList.remove('is-casting');
+  rigs.forEach(function(r) { r.rig.remove(); });
+  await fkWait(250);
+  fkGridEl.querySelectorAll('.fk-cell.hit').forEach(function(c) { c.classList.remove('hit'); });
 }
 
 async function fkPlay(forced) {
