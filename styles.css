@@ -9062,12 +9062,12 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 /* Grid */
 .fk-grid-wrap{position:relative;z-index:24;margin-top:8px}
 .fk-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;width:100%}
-.fk-cell{position:relative;height:0;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;
+.fk-cell{position:relative;aspect-ratio:1 / 1;width:100%;justify-content:center;padding-bottom:18px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;
   background:rgba(255,255,255,0.05);border:1px solid rgba(95,224,179,0.16);border-radius:12px;overflow:hidden;
   animation:fkCellIn 0.4s var(--in) backwards;will-change:transform,opacity}
 .fk-sprite-wrap{width:68%;height:68%;display:flex;align-items:center;justify-content:center;
   filter:drop-shadow(0 2px 10px rgba(0,0,0,0.5))}
-.fk-sprite{width:100%;height:100%;display:block}
+.fk-sprite{width:72%;height:72%;object-fit:contain;display:block}
 .fk-tail{animation:fkTail 1.4s ease-in-out infinite;transform-origin:center bottom;will-change:transform}
 .fk-spark{animation:fkSpark 2.4s ease-in-out infinite;will-change:transform,opacity}
 .fk-mult-wrap{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:4px;z-index:3}
@@ -9125,7 +9125,7 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 .lobby-game-fishing .lobby-game-art-inner{display:flex;align-items:center;justify-content:center;background:#0b2a2c}
 
 @media (prefers-reduced-motion:reduce){#fishingView *{animation:none!important;transition:none!important}.fk-ray{animation:none!important}}
-@media (max-width:360px){.fk-cell{height:0;aspect-ratio:1}.fk-sprite-wrap{width:60%;height:60%}}
+@media (max-width:360px){.fk-cell{aspect-ratio:1}.fk-sprite-wrap{width:60%;height:60%}}
 @media (max-width:320px){#fkSea{border-radius:12px}.fk-surface{height:clamp(80px,22vw,110px)}}
 /* ===== КОЛЕСО x50 ===== */
 #wheel50View{flex-direction:column;gap:8px;width:100%;max-width:480px;margin:0 auto;padding:8px 10px 96px;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;min-height:0;flex:1;color:#f2fff8}
