@@ -236,9 +236,17 @@
                         <span class="lobby-game-art-inner"><img src="Rocketnenwglavnaya.webp" alt="Rocket" fetchpriority="high"></span>
                     </span>
                 </button>
+                <button class="lobby-game-card lobby-game-wheel50" id="lobbyGameWheel50" type="button">
+                    <span class="lobby-game-art"><span class="lobby-game-art-inner"><span class="wh-icon">x50</span></span></span>
+                    <span class="lobby-game-copy"><span class="lobby-game-name">КОЛЕСО x50</span><span class="lobby-game-sub">До x50 за спин</span></span>
+                </button>
+                <button class="lobby-game-card lobby-game-fishing" id="lobbyGameFishing" type="button">
+                    <span class="lobby-game-art"><span class="lobby-game-art-inner"><svg viewBox="0 0 24 16" width="80" aria-hidden="true"><path fill="#ffd23f" d="M2 8q7-9 15 0-8 9-15 0zm14 0 7-6v12z"/><circle cx="6" cy="7" r="1.2"/></svg></span></span>
+                    <span class="lobby-game-copy"><span class="lobby-game-name">РЫБАЛКА</span><span class="lobby-game-sub">Улов до x50 + Бонус</span></span>
+                </button>
                 <button class="lobby-game-card lobby-game-pickaxe" id="lobbyGamePickaxe" type="button">
                     <span class="lobby-game-art"><span class="lobby-game-art-inner"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" width="72" height="72" aria-hidden="true"><path fill="#4ee6d0" d="M3 1h5v1h2v1h1v5h-1V5H9V4H8V3H3z"/><path fill="#a9713d" d="M7 4h1v1H7zM6 5h1v1H6zM5 6h1v1H5zM4 7h1v1H4zM3 8h1v1H3zM2 9h1v1H2zM1 10h1v1H1z"/></svg></span></span>
-                    <span class="lobby-game-copy"><span class="lobby-game-name">КИРКА</span><span class="lobby-game-sub">До x50 за удар</span></span>
+                    <span class="lobby-game-copy"><span class="lobby-game-name">КИРКА</span><span class="lobby-game-sub">До x100 за удар</span></span>
                 </button>
                 <button class="lobby-game-card lobby-game-slots" id="lobbyGameSlots" type="button">
                     <span class="lobby-game-badge new">⚡ x75</span>
@@ -892,13 +900,52 @@
             </div>
         </section>
 
+        <section id="wheel50View" style="display:none;" aria-label="Колесо x50">
+            <div class="wh-head">
+                <div id="wheel50HistoryStrip"></div>
+                <button type="button" id="whRulesBtn" aria-label="Правила">?</button>
+                <button type="button" id="whSoundBtn" aria-label="Звук">♪</button>
+            </div>
+            <p id="whRules" hidden>Поставьте на один или несколько цветов. Выигрывают только ставки на выпавший икс. Шансы выпадения: x2 — 46%, x3 — 30,6%, x5 — 18,4%, x10 — 3,2%, x50 — 1,8%. Они не равны доле секторов на колесе и могут немного смещаться в пользу x10.</p>
+            <div class="wh-stage"><canvas id="whCanvas" width="640" height="640"></canvas><i id="whPointer"></i><b id="whCenter" role="status">x50</b></div>
+            <div class="wh-chips"><button type="button" data-chip="10" aria-pressed="true">10</button><button type="button" data-chip="25" aria-pressed="false">25</button><button type="button" data-chip="50" aria-pressed="false">50</button><button type="button" data-chip="100" aria-pressed="false">100</button><button type="button" id="whClear">Очистить</button></div>
+            <div class="wh-spots"><button type="button" class="wh-x2" data-spot="x2"><b>x2</b><span>0</span></button><button type="button" class="wh-x3" data-spot="x3"><b>x3</b><span>0</span></button><button type="button" class="wh-x5" data-spot="x5"><b>x5</b><span>0</span></button><button type="button" class="wh-x10" data-spot="x10"><b>x10</b><span>0</span></button><button type="button" class="wh-x50" data-spot="x50"><b>x50</b><span>0</span></button></div>
+            <button type="button" id="whSpin">КРУТИТЬ • 0 ⭐</button>
+        </section>
+
+        <section id="fishingView" style="display:none;" aria-label="Рыбалка">
+            <div class="fk-top">
+                <div class="fk-bonus"><span id="fkBonusText">🎣 Улов до бонуса: 0 / 5</span><span class="fk-bar"><i id="fkBar"></i></span></div>
+                <button type="button" id="fkRulesBtn" aria-label="Правила">?</button>
+                <button type="button" id="fkSoundBtn" aria-label="Звук">♪</button>
+            </div>
+            <button type="button" id="fkBuy">⚡ Бонус 15x</button>
+            <p id="fkRules" hidden>Три крючка достают по одному предмету. Карась x1.5, окунь x3, тунец x8, акула x20, золотая рыба x50, сапог x0. TNT собирает 4–6 рыб вокруг. Пять пустых забросов дают 5 бесплатных по средней ставке этих забросов. В бесплатных забросах нет сапог, а множители меньше: они подписаны на рыбах.</p>
+            <div id="fkSea"><div id="fkGrid"></div><b id="fkWin" role="status"></b></div>
+            <div class="fk-bet">
+                <button type="button" data-op="minus">-</button>
+                <input id="fkBet" type="number" inputmode="numeric" min="10" max="150" value="10" aria-label="Ставка">
+                <button type="button" data-op="plus">+</button>
+            </div>
+            <div class="fk-chips"><button type="button" data-bet="10">10</button><button type="button" data-bet="25">25</button><button type="button" data-bet="50">50</button><button type="button" data-bet="100">100</button><button type="button" data-bet="150">150</button><button type="button" data-bet="150">MAX</button></div>
+            <div class="fk-actions">
+                <button type="button" id="fkTurbo" aria-pressed="false">Турбо</button>
+                <button type="button" id="fkCast">ЗАБРОСИТЬ • 10 ⭐</button>
+                <button type="button" id="fkAutoBtn" aria-pressed="false">Авто</button>
+            </div>
+        </section>
+
         <section id="pickaxeView" style="display:none;" aria-label="Кирка">
             <div class="pk-head">
                 <div id="pickaxeHistoryStrip" class="pk-hist"></div>
                 <button type="button" id="pkRulesBtn" aria-label="Правила">?</button>
                 <button type="button" id="pkSoundBtn" aria-label="Звук">♪</button>
             </div>
-            <p id="pkRules" hidden>Выпавшая кирка пробивает слои сверху вниз. Чем она редче, тем глубже копает и тем выше множитель: от x0 (деревянная) до x50 (незеритовая, сундук).</p>
+            <p id="pkRules" hidden>Выпавшая кирка пробивает слои сверху вниз. Чем она редче, тем глубже копает и тем выше множитель: от x0 до x50; золотая жила (x1.5 или x2) и TNT (x1.5, ещё 2 слоя) повышают его. Пять выпадений x0 в обычном режиме дают 5 фриспинов по средней ставке этих пяти ударов. Бонус 15x — 5 фриспинов без деревянной кирки. Чары: +25% к ставке, редкие кирки выпадают чаще.</p>
+            <div class="pk-bonus">
+                <div id="pkShards"><span id="pkShardText">🔑 Осколки: 0 / 5</span><span class="pk-cells"><i></i><i></i><i></i><i></i><i></i></span></div>
+                <button type="button" id="pkBuy">⚡ Бонус 15x</button>
+            </div>
             <div class="pk-reel"><div id="pkStrip"></div></div>
             <div class="pk-mine"><div class="pk-sky"><span id="pkTool"></span><b id="pkWin" role="status"></b></div><div id="pkLayers"></div></div>
             <div class="pk-panel">
@@ -910,6 +957,7 @@
                     <button type="button" data-op="dbl">x2</button>
                 </div>
                 <div class="pk-chips"><button type="button" data-bet="10">10</button><button type="button" data-bet="25">25</button><button type="button" data-bet="50">50</button><button type="button" data-bet="100">100</button><button type="button" data-bet="150">150</button><button type="button" data-bet="150">MAX</button></div>
+                <button type="button" id="pkEnchant" aria-pressed="false">✨ Чары +25%</button>
                 <div class="pk-actions">
                     <button type="button" id="pkTurbo" aria-pressed="false">Турбо</button>
                     <button type="button" id="pkPlay">ИГРАТЬ</button>
@@ -1345,6 +1393,7 @@
                 <div><b>4.</b> Забрать выигрыш можно на любом шаге кнопкой <b>«ЗАБРАТЬ»</b>.</div>
                 <div><b>5.</b> Раз в 24 часа в разделе <b>«Бонусы»</b> можно забрать <b>10% кэшбэк</b> от проигранных средств.</div>
                 <div><b>Rocket:</b> ставьте и забирайте выигрыш до взрыва ракеты — чем выше полёт, тем выше множитель.</div>
+                <div><b>Рыбалка:</b> три крючка вытягивают рыбу, множители улова складываются.</div>
                 <div><b>Кирка:</b> рулетка выбирает кирку, а она пробивает слои шахты. Чем глубже, тем выше множитель.</div>
                 <div><b>Slots 3×3:</b> соберите три одинаковых символа в строке на 3 барабанах для выигрыша.</div>
                 <div><b>Mines:</b> открывайте ячейки, избегая мин — каждая безопасная ячейка повышает множитель.</div>
