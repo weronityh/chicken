@@ -976,13 +976,21 @@
                 <button type="button" id="pkRulesBtn" aria-label="Правила">?</button>
                 <button type="button" id="pkSoundBtn" aria-label="Звук">♪</button>
             </div>
-            <p id="pkRules" hidden>Выпавшая кирка пробивает слои сверху вниз. Чем она редче, тем глубже копает и тем выше множитель: от x0 до x50; золотая жила (x1.5 или x2) и TNT (x1.5, ещё 2 слоя) повышают его. Пять выпадений x0 в обычном режиме дают 5 фриспинов по средней ставке этих пяти ударов. Бонус 15x — 5 фриспинов без деревянной кирки. Чары: +25% к ставке, редкие кирки выпадают чаще.</p>
+            <p id="pkRules" hidden>Выпавшая кирка пробивает слои колонки сверху вниз. Чем редче кирка, тем глубже она копает и выше множитель. Зачарованные книги повышают множитель удара, золотая жила даёт бонус. Пять сундуков в дне шахты открываются кем-то из ударов и добавляют крупный бонус. Итоговый множитель калиброван под возврату ставок 91,5%.</p>
             <div class="pk-bonus">
                 <div id="pkShards"><span id="pkShardText">🔑 Осколки: 0 / 5</span><span class="pk-cells"><i></i><i></i><i></i><i></i><i></i></span></div>
                 <button type="button" id="pkBuy">⚡ Бонус 15x</button>
             </div>
-            <div class="pk-reel"><div id="pkStrip"></div></div>
-            <div class="pk-mine"><div class="pk-sky"><span id="pkTool"></span><b id="pkWin" role="status"></b></div><div id="pkLayers"></div></div>
+            <!-- Верхний инвентарь 3×5: кирки и зачарованные книги -->
+            <div class="pk-inventory">
+                <div id="pkReelGrid" class="pk-reel-grid" role="grid" aria-label="Инвентарь кирок"></div>
+            </div>
+            <!-- Нижняя шахта 5 колонок × 5 рядов + табло множителя под землёй -->
+            <div class="pk-mine">
+                <div class="pk-sky"><span id="pkTool"></span><b id="pkWin" role="status"></b></div>
+                <div id="pkLayers" class="pk-mine-grid" role="grid" aria-label="Шахта"></div>
+                <div class="pk-ground"><div class="pk-grass"></div><div class="pk-soil"><span class="pk-mult-label">Множитель</span><b id="pkMult">0.00x</b></div></div>
+            </div>
             <div class="pk-panel">
                 <div class="pk-bet">
                     <button type="button" data-op="minus">-</button>
