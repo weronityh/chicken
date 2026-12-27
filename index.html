@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-        <link rel="stylesheet" href="styles.css?v=5">
+        <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
 <div id="appLoader" class="app-loader">
@@ -1975,6 +1975,25 @@
                     </div>
                 </div>
 
+                <div class="adm-block adm-fin-block">
+                    <div class="adm-block-title">📊 Финансовый дашборд <span class="adm-code-note" id="admPFinanceNote"></span></div>
+                    <div class="adm-fin-grid">
+                        <div class="adm-fin-card wide">
+                            <small>Чистый профит казино</small>
+                            <b id="admPNetProfit">…</b>
+                        </div>
+                        <div class="adm-fin-card">
+                            <small>Оборот ставок</small>
+                            <b id="admPTurnover">…</b>
+                        </div>
+                        <div class="adm-fin-card">
+                            <small>Сыграно игр</small>
+                            <b id="admPGamesPlayed">…</b>
+                        </div>
+                    </div>
+                    <div class="adm-fin-formula" id="admPProfitFormula">Депозиты − (выведено + баланс)</div>
+                </div>
+
                 <div class="adm-block">
                     <div class="adm-block-title">Изменить баланс <span class="adm-code-note">сумма в звёздах</span></div>
                     <div class="adm-amount-wrap">
@@ -2009,12 +2028,53 @@
                     </div>
                 </div>
 
+                <div class="adm-block adm-wager-block">
+                    <div class="adm-block-title">🎯 Вейджер (отыгрыш) <span class="adm-badge muted" id="admPWagerBadge">…</span></div>
+                    <div class="adm-wager-row">
+                        <div class="adm-wager-cell">
+                            <small>Отыграно</small>
+                            <b id="admPWagerDone">…</b>
+                        </div>
+                        <div class="adm-wager-cell">
+                            <small>Нужно отыграть</small>
+                            <b id="admPWagerReq">…</b>
+                        </div>
+                        <div class="adm-wager-cell">
+                            <small>Осталось</small>
+                            <b id="admPWagerLeft">…</b>
+                        </div>
+                    </div>
+                    <div class="adm-wager-bar" id="admPWagerBar"><span id="admPWagerFill"></span></div>
+                    <div class="adm-wager-hint" id="admPWagerHint">Загрузка данных вейджера…</div>
+                    <button class="adm-btn danger-soft" id="admPlayerResetWagerBtn" type="button">🔓 Сбросить вейджер</button>
+                    <div class="adm-reset-hint">Обнулит requiredWager и бонусную цель вывода — игрок сможет вывести средства без отыгрыша.</div>
+                </div>
+
                 <div class="adm-block">
                     <div class="adm-block-title">🔔 Уведомления о заносе</div>
                     <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:#b7d3c4;cursor:pointer;padding:6px 0;">
                         <input type="checkbox" id="admPlayerNotify" style="width:20px;height:20px;accent-color:#00E68A;">
                         <span>Отправлять сообщение о заносе в общий чат (от x1.5 от ставки)</span>
                     </label>
+                </div>
+
+                <div class="adm-block">
+                    <div class="adm-block-title">🕹 Последние игры <span class="adm-code-note" id="admPGamesCount"></span></div>
+                    <div class="adm-hist-list scroll" id="admPGamesList">
+                        <div class="adm-empty">Загрузка...</div>
+                    </div>
+                </div>
+
+                <div class="adm-block">
+                    <div class="adm-block-title">💳 Пополнения и выводы</div>
+                    <div class="adm-sub-title">Пополнения <span id="admPDepCount"></span></div>
+                    <div class="adm-hist-list scroll" id="admPDepositsList">
+                        <div class="adm-empty">Загрузка...</div>
+                    </div>
+                    <div class="adm-sub-title">Заявки на вывод <span id="admPWithdrawCount"></span></div>
+                    <div class="adm-hist-list scroll" id="admPWithdrawsList">
+                        <div class="adm-empty">Загрузка...</div>
+                    </div>
                 </div>
 
                 <div class="adm-block">
@@ -2037,7 +2097,7 @@
 
 </div>
 
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 <!-- Service Worker отключён, чтобы Telegram WebView не отдавал старый закэшированный HTML -->
 <!-- <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));</script> -->
 <script>
