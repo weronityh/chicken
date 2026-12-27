@@ -6120,7 +6120,7 @@ function fkInit() {
       fkArmed = 0;
       if (b.id === 'fkBuy') {
         if (armed) fkPlay('bonus_buy');
-        else { fkArmed = 1; fkSync(); setTimeout(function() { fkArmed = 0; fkSync(); }, 3000); }
+        else { fkArmed = setTimeout(() => { fkArmed = 0; fkSync(); }, 3000); fkSync(); }
       }
       fkSync();
     });
@@ -6142,6 +6142,7 @@ function fkBoatPos() {
 }
 
 function fkDecor() {
+  if (!fkSeaEl || fkSeaEl.dataset.decorReady) return; fkSeaEl.dataset.decorReady = '1';
   const rays = fkSeaEl.querySelector('.fk-rays');
   const bubbles = fkSeaEl.querySelector('.fk-bubbles');
   if (rays) {
