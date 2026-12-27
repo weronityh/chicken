@@ -9007,7 +9007,7 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 @keyframes pkShake{20%,60%{transform:translate3d(-6px,3px,0)}40%,80%{transform:translate3d(6px,-3px,0)}}
 @keyframes pkFlash{from{opacity:.85}to{opacity:0}}
 
-/* ===== РЫБАЛКА (Fish Boom 1:1) ===== */
+/* ===== РЫБАЛКА (Fish Boom 1:1) — премиум сцена ===== */
 #fishingView{display:flex;flex-direction:column;gap:6px;width:100%;max-width:480px;margin:0 auto;padding:6px 8px 100px;box-sizing:border-box;min-height:0;flex:1;color:#e8fff4;overflow-y:auto}
 #fishingView button,#fkBet{flex:none;min-height:38px;padding:0 6px;border:2px solid #1f5c5c;border-radius:10px;background:#0b2a2c;color:inherit;font:700 clamp(11px,3.2vw,14px) system-ui,sans-serif;outline:none}
 #fishingView button:disabled{opacity:.55}#fishingView button:focus-visible{outline:2px solid #ffd23f}
@@ -9019,69 +9019,95 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 #fkBuy.fk-buy-btn{min-height:44px;padding:0 14px;border:2px solid #ffd23f;background:linear-gradient(180deg,#ffd23f,#f5b800);color:#1a0d00;font:800 clamp(12px,3.4vw,15px) system-ui,sans-serif;text-shadow:0 1px 0 rgba(0,0,0,0.3);box-shadow:0 0 16px rgba(255,210,63,0.45)}
 #fkBuy.fk-buy-btn:active{transform:scale(0.96)}
 
-/* Sea wrapper: water + boat + grid */
-.fk-sea-wrap{position:relative;flex:none;overflow:hidden;padding:10px 6px 110px;border:2px solid #2d6b5c;border-radius:18px;background:#0a2a2f}
-.fk-water-bg{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,#1c6a73 0%,#0e3a45 35%,#061e26 70%,#030f15 100%);background-image:linear-gradient(180deg,#1c6a73 0%,#0e3a45 35%,#061e26 70%,#030f15 100%),radial-gradient(circle at 20% 20%,rgba(255,255,255,0.03),transparent 40%),radial-gradient(circle at 80% 15%,rgba(255,255,255,0.02),transparent 40%)}
+/* Sea scene: deep ocean, vignette, rays */
+#fkSea{position:relative;flex:none;overflow:hidden;border-radius:20px;border:1px solid rgba(255,255,255,0.12);background:#051218;
+  background:radial-gradient(circle at 50% 20%,rgba(16,185,129,0.10) 0%,transparent 55%),
+    linear-gradient(180deg,#0b2430 0%,#051218 45%,#020a0d 100%);
+  box-shadow:inset 0 0 44px rgba(0,0,0,0.7),0 12px 34px rgba(0,0,0,0.5);
+  contain:layout style paint}
+#fkSea.boom{animation:fkSeaShake 0.5s ease-in-out}
 
-/* Waves */
-.fk-waves{position:absolute;left:0;right:0;bottom:112px;height:24px;z-index:4;pointer-events:none;overflow:hidden}
-.fk-waves::before,.fk-waves::after{content:';position:absolute;left:0;width:200%;height:40px;background:#0a2a2f;border-bottom:3px solid #1c6a73;border-radius:50% 50% 0 0;animation:waveMove 6s ease-in-out infinite}
-.fk-waves::after{left:-100%;animation-delay:-3s;animation-duration:7s;opacity:.7;border-bottom-color:#144c56}
-@keyframes waveMove{0%,100%{transform:translateX(-50%)}50%{transform:translateX(0)}}
+/* Upper surface: sky + waterline + boat */
+.fk-surface{position:relative;height:clamp(95px,24vw,135px);width:100%;overflow:hidden}
+.fk-sky{position:absolute;inset:0;background:linear-gradient(180deg,#7ea8d9 0%,#2c527a 52%,#163247 100%)}
+.fk-waterline{position:absolute;left:0;right:0;bottom:0;height:10px;
+  background:linear-gradient(90deg,transparent,#5fe0b3 38% 62%,transparent);opacity:0.5;filter:blur(1px)}
+.fk-boat{position:absolute;left:50%;bottom:8px;z-index:30;width:clamp(118px,34vw,150px);height:clamp(68px,20vw,84px);
+  transform:translateX(-50%) translateZ(0);pointer-events:none;filter:drop-shadow(0 8px 22px rgba(0,0,0,0.55));
+  will-change:transform;animation:fkBoatIdle 5s ease-in-out infinite}
+.fk-boat.is-casting{animation:fkCastRock 0.55s cubic-bezier(0.25,1.4,0.5,1)}
+.fk-boat svg{width:100%;height:100%;display:block}
+
+/* Light rays from above */
+.fk-rays{position:absolute;inset:0;z-index:22;pointer-events:none;overflow:hidden}
+.fk-ray{position:absolute;left:50%;top:-70%;width:0;height:210%;
+  background:linear-gradient(0deg,rgba(16,185,129,0.14),transparent);
+  transform:translateX(-50%) rotate(var(--r)) skewX(8deg);opacity:0;
+  animation:fkRay 7s var(--d) ease-in-out infinite;will-change:transform,opacity}
 
 /* Bubbles */
-.fk-bubbles{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
-.fk-bubble{position:absolute;width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,0.35);opacity:0;animation:bubbleUp 4s ease-out infinite}
-@keyframes bubbleUp{0%{transform:translateY(0) scale(0.4);opacity:0}20%{opacity:0.7}100%{transform:translateY(-260px) scale(1);opacity:0}}
+.fk-bubbles{position:absolute;inset:0;z-index:21;pointer-events:none;overflow:hidden}
+.fk-bubble{position:absolute;width:clamp(3px,1vw,6px);height:clamp(3px,1vw,6px);border-radius:50%;
+  background:rgba(255,255,255,0.35);opacity:0;will-change:transform,opacity}
 
-/* Boat at bottom */
-.fk-boat{position:absolute;left:50%;bottom:82px;transform:translateX(-50%) scale(0.95);z-index:10;width:110px;height:70px;pointer-events:none;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.5))}
-.fk-boat-hull{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:70%;height:26px;border-radius:14px 14px 6px 6px;background:linear-gradient(180deg,#5d4037,#3e2723);border:2px solid #8d6e63;z-index:2}
-.fk-boat-cabin{position:absolute;left:50%;top:-24px;transform:translateX(-50%);width:44px;height:24px;border-radius:8px 8px 0 0;background:#4a3a32;border:2px solid #8d6e63;z-index:3}
-.fk-boat-window{position:absolute;left:50%;top:-17px;transform:translateX(-50%);width:18px;height:10px;border-radius:6px 6px 0 0;background:#aed5e1;z-index:4}
+/* Rigs */
+.fk-rigs{position:absolute;inset:0;z-index:26;pointer-events:none}
+.fk-rig{position:absolute;left:50%;top:0;z-index:26;width:2px;height:0;pointer-events:none;will-change:transform}
+.fk-rig .fk-line{position:absolute;left:50%;top:0;width:2px;height:1px;background:linear-gradient(0deg,#c2e8fb,#5fe0b3);
+  transform:translateX(-50%) scaleY(0);transform-origin:50% 0%;will-change:transform}
+.fk-rig .fk-line::after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);
+  width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid #b9c4cc}
+.fk-rig .fk-hook{position:absolute;left:50%;top:0;width:20px;height:20px;transform:translateX(-50%) translateY(0);will-change:transform}
 
-/* Fishing rod */
-.fk-rod-base{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:10px;height:14px;border-radius:4px;background:#3e2723;z-index:1}
-.fk-rod{position:absolute;left:50%;bottom:28px;transform:translateX(-50%) rotate(0deg);transform-origin:50% 100%;width:4px;height:70px;background:linear-gradient(180deg,#5d4037,#3e2723);border-radius:2px;z-index:5;transition:transform 0.5s cubic-bezier(0.34,1.56,0.64,1)}
-.fk-rod.cast{transform:translateX(-50%) rotate(-22deg)}
-.fk-rod-tip{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:#8d6e63;border:2px solid #5d4037;z-index:6}
+/* Grid */
+.fk-grid-wrap{position:relative;z-index:24;margin-top:8px}
+.fk-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;width:100%}
+.fk-cell{position:relative;height:0;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;
+  background:rgba(255,255,255,0.05);border:1px solid rgba(95,224,179,0.16);border-radius:12px;overflow:hidden;
+  animation:fkCellIn 0.4s var(--in) backwards;will-change:transform,opacity}
+.fk-sprite-wrap{width:68%;height:68%;display:flex;align-items:center;justify-content:center;
+  filter:drop-shadow(0 2px 10px rgba(0,0,0,0.5))}
+.fk-sprite{width:100%;height:100%;display:block}
+.fk-tail{animation:fkTail 1.4s ease-in-out infinite;transform-origin:center bottom;will-change:transform}
+.fk-spark{animation:fkSpark 2.4s ease-in-out infinite;will-change:transform,opacity}
+.fk-mult-wrap{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:4px;z-index:3}
+.fk-mult-cap{padding:2px 9px;border-radius:9px;font:800 10px/1.2 Montserrat,sans-serif;text-align:center;white-space:nowrap;
+  text-shadow:0 1px 2px rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.25);backdrop-filter:blur(4px);
+  will-change:transform,opacity}
+.fk-cell.fk-small .fk-mult-cap,.fk-cell.fk-medium .fk-mult-cap,.fk-cell.fk-big .fk-mult-cap,.fk-cell.fk-shark .fk-mult-cap,.fk-cell.fk-gold .fk-mult-cap{
+  background:linear-gradient(180deg,rgba(251,191,36,0.92),rgba(217,119,6,0.88));color:#1a0d00}
+.fk-cell.fk-boot .fk-mult-cap{background:linear-gradient(180deg,rgba(30,41,59,0.93),rgba(15,23,42,0.93));color:#cbd5e1;border-color:rgba(148,163,184,0.45)}
+.fk-cell.fk-tnt .fk-mult-cap{background:linear-gradient(180deg,rgba(239,68,68,0.93),rgba(127,29,29,0.93));color:#fff;border-color:rgba(251,191,36,0.55);box-shadow:0 0 14px rgba(239,68,68,0.45)}
 
-/* Fishing line */
-.fk-line{position:absolute;left:50%;top:-70px;transform:translateX(-50%);width:3px;height:0;background:#cfe;z-index:3;will-change:transform;transition:height 0.6s ease-out, top 0.6s ease-out}
-.fk-line.cast{height:330px;top:-400px}
-.fk-line::after{content:';position:absolute;top:100%;left:50%;transform:translateX(-50%);width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #cfe}
+/* Cell states */
+.fk-cell.caught{background:rgba(16,185,129,0.2);border-color:#34d399;
+  box-shadow:0 0 20px rgba(16,185,129,0.4),inset 0 0 22px rgba(16,185,129,0.12)}
+.fk-cell.caught .fk-sprite{animation:none!important}
+.fk-cell.fk-dim{opacity:0.5;filter:grayscale(0.8) brightness(0.75);transition:opacity .2s ease,filter .2s ease}
+.fk-cell.hit{background:rgba(251,191,36,0.18);border-color:#fbbf24;
+  box-shadow:0 0 22px rgba(251,191,36,0.5);animation:fkHit .5s 2}
+.fk-cell.fk-fuse{animation:fkFuse .15s 2}
 
-/* Hook */
-.fk-hook{position:absolute;left:50%;top:-400px;transform:translateX(-50%);z-index:8;will-change:transform;transition:top 0.6s ease-out}
-.fk-hook.cast{top:-70px}
-.fk-hook-point{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:10px;height:6px;border:2px solid #cfe;border-bottom:0;border-radius:4px 4px 0 0;background:#0a2a2f}
-.fk-hook-bait{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:#ffd23f;border:2px solid #b8860b;animation:baitWiggle 1.2s ease-in-out infinite}
-@keyframes baitWiggle{0%,100%{transform:translateX(-50%) rotate(0deg)}50%{transform:translateX(-50%) rotate(8deg)}});
+/* Lifted catch + floats */
+.fk-lift{position:absolute;z-index:32;width:54px;height:54px;pointer-events:none;will-change:transform,opacity}
+.fk-floats{position:absolute;inset:0;z-index:34;pointer-events:none}
+.fk-float{position:absolute;z-index:34;font:800 12px/1.2 Montserrat,sans-serif;
+  text-shadow:0 1px 5px rgba(0,0,0,0.85);white-space:nowrap;pointer-events:none;will-change:transform,opacity}
+.fk-flash{position:absolute;inset:0;z-index:38;pointer-events:none;background:#ffffff;opacity:0;will-change:opacity}
+.fk-flash.active{animation:fkFlash .3s ease-out}
 
-/* Fish grid */
-.fk-grid-wrap{position:relative;z-index:6;margin-bottom:8px}
-.fk-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.fk-cell{position:relative;height:78px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:#0b2a2c;border:2px solid #1f5c5c;border-radius:10px;animation:fkCellIn .35s var(--in) backwards}
-.fk-cell img.fk-fish-img{width:72%;height:72%;object-fit:contain;object-position:center;animation:fkSwim 3s ease-in-out infinite;animation-delay:var(--d);filter:drop-shadow(0 2px 4px rgba(0,0,0,0.4))}
-.fk-cell em.fk-mult{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:88%;padding:2px 4px;border-radius:6px;background:rgba(2,12,18,0.85);color:#ffe066;font:800 10px/1.2 Montserrat,sans-serif;text-align:center;white-space:nowrap;z-index:3;text-shadow:0 1px 2px #000}
-.fk-cell.taken img.fk-fish-img{visibility:hidden}
-.fk-cell.taken em.fk-mult{visibility:hidden}
-.fk-cell.caught{background:#1a4a3a;border-color:#3ee27a;box-shadow:0 0 14px rgba(62,226,122,0.35)}
-.fk-cell.caught img.fk-fish-img{animation:none;transform:scale(1.05)}
-.fk-cell.hit{background:#ffb02e55;border-color:#ffd23f;animation:fkHit .5s 2}
-.fk-cell.fk-boom{background:#ff8a3a;border-color:#ffd23f;box-shadow:0 0 20px rgba(255,170,0,0.6)}
-@keyframes fkCellIn{from{opacity:0;transform:translateY(-16px)}scale(0.95)}
-@keyframes fkHit{50%{transform:scale(1.1)}}
-@keyframes fkSwim{0%,100%{transform:translate3d(0,0,0)}33%{transform:translate3d(3px,-2px,0) rotate(-2deg)}66%{transform:translate3d(-3px,2px,0) rotate(2deg)}}}
-
-/* Catch overlay */
-.fk-catch{position:absolute;left:50%;top:-400px;transform:translateX(-50%);width:44px;height:44px;z-index:7;pointer-events:none;opacity:0;transition:opacity 0.3s ease}
-.fk-catch.visible{opacity:1}
-.fk-catch img{width:100%;height:100%;object-fit:contain;object-position:center;animation:fkCatch 0.8s ease-in-out infinite alternate}
-@keyframes fkCatch{0%{transform:translateY(0)}100%{transform:translateY(-10px)}}
-
-/* Win text */
-.fk-win-text{position:absolute;left:0;right:0;top:8px;text-align:center;color:#ffd23f;font:800 17px Montserrat,sans-serif;text-shadow:0 2px 4px #000;z-index:10;pointer-events:none}
+/* Keyframes */
+@keyframes fkSeaShake{0%,100%{transform:translate3d(0,0,0)}20%{transform:translate3d(-6px,5px,0)}40%{transform:translate3d(6px,-5px,0)}60%{transform:translate3d(-4px,4px,0)}80%{transform:translate3d(4px,-3px,0)}}
+@keyframes fkBoatIdle{0%,100%{transform:translateX(-50%) translateY(0) rotate(0deg)}50%{transform:translateX(-50%) translateY(-6px) rotate(1.2deg)}}
+@keyframes fkCastRock{0%,100%{transform:translateX(-50%) rotate(0deg)}25%{transform:translateX(-50%) rotate(-8deg)}75%{transform:translateX(-50%) rotate(6deg)}}
+@keyframes fkRay{0%,100%{transform:translateX(-50%) rotate(var(--r)) skewX(8deg) scaleY(0.45);opacity:0}40%{transform:translateX(-50%) rotate(var(--r)) skewX(8deg) scaleY(1);opacity:0.5}60%{transform:translateX(-50%) rotate(var(--r)) skewX(8deg) scaleY(1);opacity:0.4}100%{transform:translateX(-50%) rotate(var(--r)) skewX(8deg) scaleY(0);opacity:0}}
+@keyframes fkTail{0%,100%{transform:rotate(-7deg) scaleY(1)}50%{transform:rotate(5deg) scaleY(1.15)}}
+@keyframes fkSpark{0%,100%{transform:scale(0.75);opacity:0}50%{transform:scale(1.3);opacity:0.95}}
+@keyframes fkCellIn{from{opacity:0;transform:translateY(-20px) scale(0.96)}to{opacity:1;transform:none}}
+@keyframes fkHit{50%{transform:scale(1.06)}}
+@keyframes fkFuse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.8) saturate(1.6)}}
+@keyframes fkFlash{0%{opacity:0}40%{opacity:0.5}100%{opacity:0}}
+@keyframes fkBubble{0%{transform:translateY(0) scale(0.5);opacity:0}25%{opacity:0.6}100%{transform:translateY(-220px) scale(1.1);opacity:0}}
 
 /* Bet controls */
 .fk-controls{display:flex;flex-direction:column;gap:7px;margin-top:4px}
@@ -9098,22 +9124,9 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 #fkCast.fk-cast-btn:active{transform:scale(0.97)}
 .lobby-game-fishing .lobby-game-art-inner{display:flex;align-items:center;justify-content:center;background:#0b2a2c}
 
-@media (prefers-reduced-motion:reduce){#fishingView *{animation:none!important;transition:none!important}}
-@media (max-width:360px){.fk-cell{height:64px}.fk-cell img.fk-fish-img{width:60%}}
-
-/* Individual fish image types (fallback colors if image missing) */
-.fk-fish-small{background:#e9a15b}
-.fk-fish-medium{background:#6fae4e}
-.fk-fish-big{background:#3f7fc4}
-.fk-fish-shark{background:#7d8f9c}
-.fk-fish-gold{background:#ffc52e;box-shadow:0 0 12px rgba(255,197,46,0.6)}
-.fk-fish-boot{background:#6d5140}
-.fk-fish-tnt{background:#e0443a}
-
-@keyframes fkBubble{from{transform:translateY(0) scale(0.4);opacity:0}20%{opacity:0.7}100%{transform:translateY(-200px) scale(1);opacity:0}}
-@keyframes fkFlash{from{opacity:0.8}to{opacity:0}}
-
-#fishingView .fk-water-bg{animation:none}
+@media (prefers-reduced-motion:reduce){#fishingView *{animation:none!important;transition:none!important}.fk-ray{animation:none!important}}
+@media (max-width:360px){.fk-cell{height:0;aspect-ratio:1}.fk-sprite-wrap{width:60%;height:60%}}
+@media (max-width:320px){#fkSea{border-radius:12px}.fk-surface{height:clamp(80px,22vw,110px)}}
 /* ===== КОЛЕСО x50 ===== */
 #wheel50View{flex-direction:column;gap:8px;width:100%;max-width:480px;margin:0 auto;padding:8px 10px 96px;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;min-height:0;flex:1;color:#f2fff8}
 #wheel50View button{flex:none;min-width:0;min-height:38px;padding:0 2px;border:2px solid #1f5c46;border-radius:8px;background:#0e1713;color:inherit;font:700 clamp(11px,3.2vw,13px) system-ui,sans-serif}
@@ -9135,23 +9148,4 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 .lobby-game-wheel50 .lobby-game-art-inner{display:flex;align-items:center;justify-content:center;background:#0e1713}
 .wh-icon{width:64px;height:64px;border-radius:50%;border:4px solid #e4b83a;background:conic-gradient(#8a45d1 20%,#14945a 0 40%,#2474c9 0 60%,#c99a1e 0 80%,#5b6b66 0);display:flex;align-items:center;justify-content:center;font:800 18px system-ui;color:#fff;text-shadow:1px 1px #000}
 
-/* Рыбалка: ночной омут */
-#fishingView #fkSea{position:relative;overflow:hidden;border-radius:18px;padding:10px 8px;border:2px solid #2d6b5c;background:radial-gradient(circle at 80% 0,#d9f3c455,transparent 30%),linear-gradient(#0f4a4f,#07222e 60%,#04121b)}
-#fishingView #fkGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:0}
-#fishingView #fkGrid .fk-cell{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;padding:5px 2px;background:none;border:0;border-radius:0;box-shadow:inset -1px -1px 0 #7fd8b833;animation:fk-in .3s var(--in) backwards}
-#fishingView #fkGrid .fk-cell svg{width:100%;height:auto;max-height:48px;opacity:1;animation:fk-swim 2.4s var(--d) ease-in-out infinite}
-#fishingView #fkGrid .fk-cell em{position:static;width:92%;margin-top:3px;padding:2px 0;border-radius:5px;background:#020c12cc;color:#eafff6;font:800 10px/1.3 Montserrat,sans-serif;text-align:center;white-space:nowrap}
-#fishingView .fk-gold svg{filter:drop-shadow(0 0 7px #ffd23f)}
-#fishingView .fk-tail{transform-origin:50% 50%;animation:fk-fin .7s ease-in-out infinite alternate}
-#fishingView .fk-spark{animation:fk-spark .25s infinite alternate}
-#fishingView #fkGrid .fk-cell.taken svg{visibility:hidden}
-#fishingView #fkGrid .fk-cell.hit{animation:fk-hit .5s 2;background:#ffb02e55}
-#fishingView #fkSea.boom{animation:fk-shake .45s}
-#fishingView .fk-line>svg{width:52px;height:39px;left:-25px}
-@keyframes fk-in{from{opacity:0;transform:translateY(-14px)}}
-@keyframes fk-swim{50%{transform:translate(-2px,-3px) rotate(-4deg)}}
-@keyframes fk-fin{to{transform:scaleY(.88)}}
-@keyframes fk-spark{to{opacity:.2}}
-@keyframes fk-hit{50%{transform:scale(1.18)}}
-@keyframes fk-shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
-@media (prefers-reduced-motion:reduce){#fishingView #fkGrid *{animation:none!important}}
+/* Рыбалка: ночной омут - УДАЛЕНО, заменено на новый блок выше */
