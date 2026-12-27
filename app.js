@@ -154,7 +154,7 @@ let playLockedUntil = 0;
 let allTimeWon = 0, allTimeLost = 0;
 let nextCashbackAt = 0, cashbackAmountAvail = 0, canCashback = false;
 let nextWheelAt = 0, canWheel = false;
-let refCount = 0, refEarned = 0, refList = [];
+let refCount = 0, refEarned = 0, refMonthEarned = 0, refMonthKey = '', refList = [];
 let topWinsList = [];
 let myWithdraws = [];
 const FIRST_DEPOSIT_BONUS_PCT = 15; // должно совпадать с FIRST_DEPOSIT_BONUS_PCT в worker.js (0.15)
@@ -245,9 +245,14 @@ let rocketCloudWindInit = false;
         box.innerHTML = myWithdraws.map(w => {
                 const statusClass = w.status === 'done' ? 'done' : 'pending';
                 const statusText = w.status === 'done' ? '✅ Выплачено' : 'На рассмотрении';
+                const isGift = w && (w.type === 'cases' || w.giftId || w.giftName);
+                const amountText = `${formatStars(w.amount)} ⭐`;
+                const typeHtml = isGift
+                    ? `🎁 Вывод подарка: ${escapeHtml(String(w.giftName || w.giftId || 'Подарок'))} (${amountText})`
+                    : 'Вывод средств';
                 return `<div class="rc-hist-row">
                     <div class="rc-hist-left">
-                        <span class="rc-hist-type">Вывод средств</span>
+                        <span class="rc-hist-type">${typeHtml}</span>
                         <span class="rc-hist-status ${statusClass}">${statusText}</span>
                     </div>
                     <span class="rc-hist-amount">${formatStars(w.amount)} <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:16px;height:16px;"></span>
@@ -397,7 +402,8 @@ function updateCashbackTimer() {
         cbInfo.textContent = `Через ${clock}`;
         cbBtn.disabled = true;
         cbBtn.style.opacity = '0.5';
-        if (cbBtnOld) { cbBtnOld.disabled = true; cbBtnOld.style.opacity = '0.5'; }
+        cbBtn.textContent = 'Забрать кэшбэк';
+        if (cbBtnOld) { cbBtnOld.disabled = true; cbBtnOld.style.opacity = '0.5'; cbBtnOld.textContent = 'Забрать кэшбэк'; }
         if (hubStatus) {
             hubStatus.textContent = `Через ${clock}`;
             hubStatus.style.color = '#8b95a7';
@@ -429,7 +435,8 @@ function updateCashbackTimer() {
                 : withGoldStars('Доступен ⭐');
         cbBtn.disabled = !hasAmount;
         cbBtn.style.opacity = hasAmount ? '1' : '0.5';
-        if (cbBtnOld) { cbBtnOld.disabled = !hasAmount; cbBtnOld.style.opacity = hasAmount ? '1' : '0.5'; }
+        cbBtn.textContent = 'Забрать кэшбэк';
+        if (cbBtnOld) { cbBtnOld.disabled = !hasAmount; cbBtnOld.style.opacity = hasAmount ? '1' : '0.5'; cbBtnOld.textContent = 'Забрать кэшбэк'; }
         if (hubStatus) {
             if (hasAmount) {
                 hubStatus.innerHTML = `+${amountStars} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
@@ -805,7 +812,8 @@ function renderLeaderboardBanner() {
         const fund = prizes.reduce((sum, p) => sum + (Number(p) || 0), 0);
         banner.innerHTML = `Ваш оборот сегодня: <b>${formatStars(myWager)}</b> ⭐<br>Призовой фонд: <b>${formatStars(fund)}</b> ⭐`;
     } else {
-        banner.innerHTML = `Ваши друзья: <b>${formatStars(refCount)}</b><br>Заработано: <b>${formatStars(refEarned)}</b> ⭐`;
+        const monthEarned = Number(leaderboardData?.myRefMonthEarned ?? refMonthEarned) || 0;
+        banner.innerHTML = `Ваши друзья: <b>${formatStars(refCount)}</b><br>За месяц: <b>${formatStars(monthEarned)}</b> ⭐`;
     }
 }
 function renderLeaderboard() {
@@ -826,7 +834,7 @@ function renderLeaderboard() {
         const name = it?.name || (it?.username ? `@${it.username}` : (it?.firstName || 'Игрок'));
         const value = isRace
             ? Number(it?.wager ?? it?.dailyWagered ?? 0)
-            : Number(it?.earned ?? it?.refMonthEarned ?? 0);
+            : Number(it?.refMonthEarned ?? it?.earned ?? 0);
         const subText = isRace
             ? (Number(it?.prize) > 0 ? `Приз: ${formatStars(it.prize)} ⭐` : 'Участвует в гонке')
             : `Друзей: ${Number(it?.refCount) || 0}`;
@@ -943,6 +951,7 @@ function updateCashbackBtn() {
     const now = Date.now();
     const canClaim = (canCashback === true || now >= Number(nextCashbackAt || 0)) && amount > 0;
     if (amountEl) amountEl.textContent = formatStars(amount);
+    btn.style.opacity = canClaim ? '1' : '0.5';
     if (canClaim) {
         btn.disabled = false;
         btn.classList.remove('inactive');
@@ -1755,8 +1764,10 @@ function updateReferralCard() {
     if (earnedEl) earnedEl.innerHTML = `${formatStars(refEarned)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
     if (earnedBigEl) earnedBigEl.textContent = formatStars(refEarned);
     if (incomeStateEl) {
-        incomeStateEl.textContent = Number(refEarned) > 0 ? 'Начислено' : 'Копится';
-        incomeStateEl.classList.toggle('earned', Number(refEarned) > 0);
+        const monthVal = Number(refMonthEarned) || 0;
+        incomeStateEl.textContent = monthVal > 0 ? `За месяц: +${formatStars(monthVal)} ⭐` : 'За месяц: 0 ⭐';
+        incomeStateEl.classList.toggle('earned', monthVal > 0);
+        if (refMonthKey) incomeStateEl.title = `Период: ${refMonthKey}`;
     }
     if (linkEl) {
         if ('value' in linkEl) linkEl.value = getReferralLink();
@@ -1883,6 +1894,8 @@ async function authUserRequest() {
             refCount = Number(data.refCount) || 0;
             if (Array.isArray(data.withdraws)) { myWithdraws = data.withdraws; renderWithdrawHistory(); }
             refEarned = Number(data.refEarned) || 0;
+            refMonthEarned = Number(data.refMonthEarned) || 0;
+            refMonthKey = String(data.refMonthKey || '');
             refList = Array.isArray(data.refList) ? data.refList : [];
             renderRefList();
             updateReferralCard();
@@ -3344,24 +3357,37 @@ async function claimCashback() {
         if (data && data.ok) {
             if (data.balance !== undefined) applyServerBalance(data.balance, true);
             const got = Number(data.cashback) || 0;
-            cashbackAmountAvail = Number(data.cashbackAmount ?? 0) || 0;
-            if (data.nextCashbackAt !== undefined) nextCashbackAt = Number(data.nextCashbackAt) || 0;
-            canCashback = data.canCashback !== undefined ? !!data.canCashback : false;
+            // После успешного получения кэшбэк на сервере обнулён — синхронизируем состояние мгновенно.
+            cashbackAmountAvail = 0;
+            canCashback = false;
+            nextCashbackAt = data.nextCashbackAt !== undefined
+                ? Number(data.nextCashbackAt) || 0
+                : Date.now() + 24 * 60 * 60 * 1000;
             if (data.requiredWager !== undefined) userRequiredWager = Number(data.requiredWager) || userRequiredWager;
             showBanner(`Кэшбэк +${formatStars(got)} ⭐ получен!`, 'win');
             updateCashbackTimer();
+            updateCashbackBtn();
+            updateBonusBannerCards();
             updateWithdrawWagerBox();
             updateProfileStats();
         } else {
+            if (data?.nextCashbackAt !== undefined) nextCashbackAt = Number(data.nextCashbackAt) || 0;
             showBanner(data?.error || 'Не удалось забрать кэшбэк', 'lose');
         }
     } catch (e) {
         showBanner('Ошибка соединения', 'lose');
     } finally {
-        btn.disabled = false;
-        if (btnOld) { btnOld.disabled = false; btnOld.textContent = 'Забрать кэшбэк'; }
-        updateCashbackBtn();
+        if (btnOld) { btnOld.textContent = 'Забрать кэшбэк'; }
+        btn.textContent = 'Забрать кэшбэк';
         updateCashbackTimer();
+        updateCashbackBtn();
+        updateBonusBannerCards();
+        btn.disabled = !isCashbackReady();
+        btn.style.opacity = isCashbackReady() ? '1' : '0.5';
+        if (btnOld) {
+            btnOld.disabled = !isCashbackReady();
+            btnOld.style.opacity = isCashbackReady() ? '1' : '0.5';
+        }
     }
 }
 
@@ -6098,7 +6124,15 @@ function getPlinkoMaxBet() {
 }
 
 function syncPlinkoUI() {
-    if (plinkoBetInput) plinkoBetInput.max = String(getPlinkoMaxBet());
+    const maxBet = getPlinkoMaxBet();
+    plinkoBet = Math.max(10, Math.min(maxBet, Math.floor(Number(plinkoBet) || 10)));
+    if (plinkoBetInput) {
+        plinkoBetInput.max = String(maxBet);
+        const inputVal = Math.floor(Number(plinkoBetInput.value) || 0);
+        if (plinkoBetInput.value.trim() === '' || inputVal > maxBet) {
+            plinkoBetInput.value = String(Math.min(maxBet, plinkoBet));
+        }
+    }
     plinkoRowsValue.textContent = String(plinkoRows);
     const blocked = plinkoInFlight > 0;
     plinkoRowsMinus.disabled = blocked || plinkoRows <= 8;
@@ -6116,17 +6150,31 @@ function syncPlinkoUI() {
     resizePlinkoCanvas();
 }
 
+function clampPlinkoBet(v) {
+    const maxBet = getPlinkoMaxBet();
+    const n = Math.floor(Number(v) || 0);
+    return Math.max(10, Math.min(maxBet, n || 10));
+}
+
 plinkoBetInput?.addEventListener('input', () => {
     const v = Math.floor(Number(plinkoBetInput.value) || 0);
-    if (v > 0) plinkoBet = v;
+    if (v > getPlinkoMaxBet()) {
+        plinkoBet = getPlinkoMaxBet();
+        plinkoBetInput.value = String(plinkoBet);
+    } else if (v > 0) {
+        plinkoBet = Math.max(10, v);
+    }
 });
 plinkoBetInput?.addEventListener('blur', () => {
-    const v = Math.floor(Number(plinkoBetInput.value) || 0);
-    plinkoBet = Math.max(10, Math.min(getPlinkoMaxBet(), v));
+    plinkoBet = clampPlinkoBet(plinkoBetInput.value);
     updatePlinkoBetUI();
 });
-plinkoHalfBtn?.addEventListener('click', () => { haptic('light'); plinkoBet = Math.max(10, Math.floor(plinkoBet / 2)); updatePlinkoBetUI(); });
-plinkoDoubleBtn?.addEventListener('click', () => { haptic('light'); plinkoBet = Math.min(getPlinkoMaxBet(), plinkoBet * 2); updatePlinkoBetUI(); });
+plinkoBetInput?.addEventListener('change', () => {
+    plinkoBet = clampPlinkoBet(plinkoBetInput.value);
+    updatePlinkoBetUI();
+});
+plinkoHalfBtn?.addEventListener('click', () => { haptic('light'); plinkoBet = clampPlinkoBet(plinkoBet / 2); updatePlinkoBetUI(); });
+plinkoDoubleBtn?.addEventListener('click', () => { haptic('light'); plinkoBet = clampPlinkoBet(plinkoBet * 2); updatePlinkoBetUI(); });
 
 plinkoMaxBtn?.addEventListener('click', () => { haptic('light'); plinkoBet = Math.max(10, Math.min(getPlinkoMaxBet(), Math.floor(balance))); updatePlinkoBetUI(); });
 plinkoModeManual?.addEventListener('click', () => {
@@ -6149,9 +6197,19 @@ plinkoModeAuto?.addEventListener('click', () => {
 plinkoRowsMinus?.addEventListener('click', () => { if (plinkoInFlight === 0 && plinkoRows > 8) { plinkoRows--; plinkoAutoRunning = false; clearPlinkoAutoTimer(); syncPlinkoUI(); } });
 plinkoRowsPlus?.addEventListener('click', () => { if (plinkoInFlight === 0 && plinkoRows < 16) { plinkoRows++; plinkoAutoRunning = false; clearPlinkoAutoTimer(); syncPlinkoUI(); } });
 
-plinkoRiskLow?.addEventListener('click', () => { if (plinkoInFlight === 0 && plinkoRisk !== 'low') { plinkoRisk = 'low'; plinkoAutoRunning = false; clearPlinkoAutoTimer(); syncPlinkoUI(); } });
-plinkoRiskMedium?.addEventListener('click', () => { if (plinkoInFlight === 0 && plinkoRisk !== 'medium') { plinkoRisk = 'medium'; plinkoAutoRunning = false; clearPlinkoAutoTimer(); syncPlinkoUI(); } });
-plinkoRiskHigh?.addEventListener('click', () => { if (plinkoInFlight === 0 && plinkoRisk !== 'high') { plinkoRisk = 'high'; if (plinkoBet > 10) { plinkoBet = 10; updatePlinkoBetUI(); } plinkoAutoRunning = false; clearPlinkoAutoTimer(); syncPlinkoUI(); } });
+function setPlinkoRisk(risk) {
+    if (plinkoInFlight !== 0 || plinkoRisk === risk) return;
+    plinkoRisk = risk;
+    // При смене риска ставка и max инпута подстраиваются под новый лимит (high -> 10, иначе 150).
+    plinkoBet = clampPlinkoBet(plinkoBet);
+    updatePlinkoBetUI();
+    plinkoAutoRunning = false;
+    clearPlinkoAutoTimer();
+    syncPlinkoUI();
+}
+plinkoRiskLow?.addEventListener('click', () => setPlinkoRisk('low'));
+plinkoRiskMedium?.addEventListener('click', () => setPlinkoRisk('medium'));
+plinkoRiskHigh?.addEventListener('click', () => setPlinkoRisk('high'));
 
 plinkoDropBtn?.addEventListener('click', () => {
     if (plinkoMode === 'auto') {
