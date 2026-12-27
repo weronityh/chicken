@@ -40,23 +40,22 @@ const PERF = (() => {
     if (forceLite) { api.apply(true); return api; }
     if (forceFull) { api.apply(false); return api; }
     // 1) Заведомо слабое устройство — облегчаем сразу, не дожидаясь просадок
-    if ((mem && mem <= 2) || (cores && cores <= 2) || (isAndroid && cores && cores <= 4)) {
+    if ((mem && mem <= 2) || (cores && cores <= 2) || (isAndroid && cores && cores <= 4) || (isAndroid && window.devicePixelRatio >= 3)) {
         api.apply(true);
         return api;
     }
-    // 2) Динамика: если после загрузки кадры два окна по 2 сек стабильно ниже 45 FPS — включаем perf-lite
-    let t0 = 0, frames = 0, slowStreak = 0;
+    // 2) Динамика: если после загрузки одно окно 1.2 сек стабильно ниже 45 FPS — включаем perf-lite
+    let t0 = 0, frames = 0;
     const tick = (ts) => {
         if (!monitoring) return;
         if (document.hidden) { t0 = 0; frames = 0; requestAnimationFrame(tick); return; }
         if (!t0) { t0 = ts; frames = 0; requestAnimationFrame(tick); return; }
         frames++;
         const dt = ts - t0;
-        if (dt >= 2000) {
+        if (dt >= 1200) {
             const fps = (frames * 1000) / dt;
             t0 = ts; frames = 0;
-            slowStreak = fps < 45 ? slowStreak + 1 : 0;
-            if (slowStreak >= 2) { monitoring = false; api.apply(true); return; }
+            if (fps < 45) { monitoring = false; api.apply(true); return; }
         }
         requestAnimationFrame(tick);
     };
@@ -101,9 +100,14 @@ if (tg) {
     tg.onEvent?.('fullscreenFailed', onFsFailed);
     const syncViewport = () => {
         const root = document.documentElement;
-        const rawVh = Number(tg.viewportStableHeight) || Number(tg.viewportHeight) || window.innerHeight || root.clientHeight;
-        const vh = rawVh > 100 ? rawVh : (window.innerHeight || root.clientHeight);
-        root.style.setProperty('--app-vh', `${vh}px`);
+        const stableVh = Number(tg.viewportStableHeight) || 0;
+        const activeEl = document.activeElement;
+        const isTyping = !!(activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA'));
+        let vh = stableVh > 100 ? stableVh : 0;
+        // Fallback на window.innerHeight не применяем, пока открыта экранная клавиатура (фокус в INPUT/TEXTAREA),
+        // чтобы --app-vh не сжимался и интерфейс не «прыгал».
+        if (!vh && !isTyping) vh = window.innerHeight || root.clientHeight || 0;
+        if (vh > 100) root.style.setProperty('--app-vh', `${vh}px`);
         const num = (v) => (typeof v === 'number' && isFinite(v) && v > 0) ? v : 0;
         const safeTop = num(tg.safeAreaInset?.top);
         const contentSafeTop = num(tg.contentSafeAreaInset?.top);
@@ -194,6 +198,7 @@ let rocketGrowthK = 0.00008;
 let rocketServerMult = 0;
 let rocketServerOffset = 0;
 let rocketPollTimer = null;
+let rocketBgTickTimer = null;
 let rocketPollBusy = false;
 let rocketRaf = 0;
 let rocketCrashTimer = null;
@@ -3856,6 +3861,7 @@ function showView(view, opts) {
     if (prevView === 'cases') casesCloseWinPopup();
     currentView = view;
     if (view !== 'rocket' && !rocketBetActive) stopRocketPolling();
+    if (view !== 'rocket') stopRocketCountdown();
     if (appEl) appEl.dataset.view = view;
     if (lobbyViewEl) lobbyViewEl.style.display = view === 'lobby' ? 'block' : 'none';
     if (chickenViewEl) chickenViewEl.style.display = view === 'chicken' ? 'flex' : 'none';
@@ -3909,6 +3915,8 @@ function showView(view, opts) {
         rocketCrashFx.active = false;
         stopRocketCanvasLoop();
         resizeRocketCanvas();
+        if (rocketPhase === 'waiting') startRocketCountdown();
+        else stopRocketCountdown();
         startRocketPolling();
         requestAnimationFrame(() => {
             resizeRocketCanvas();
@@ -5055,10 +5063,22 @@ function updateRocketTick() {
 }
 
 // Фоновая страховка: автовывод и множитель продолжают работать, даже если игрок ушёл с экрана Ракетки.
-setInterval(() => {
-    if (currentView === 'rocket') return;
-    if (rocketFlying && rocketBetActive) updateRocketTick();
-}, 100);
+// Интервал существует только пока активна ставка, чтобы не крутить таймер вхолостую.
+function startRocketBgTick() {
+    if (rocketBgTickTimer) return;
+    rocketBgTickTimer = setInterval(() => {
+        if (!rocketFlying || !rocketBetActive || currentView === 'rocket') return;
+        updateRocketTick();
+    }, 100);
+}
+function stopRocketBgTick() {
+    if (rocketBgTickTimer) clearInterval(rocketBgTickTimer);
+    rocketBgTickTimer = null;
+}
+function syncRocketBgTick() {
+    if (rocketBetActive) startRocketBgTick();
+    else stopRocketBgTick();
+}
 
 // Плавный обратный отсчёт фазы ставок с крупными цифрами в правом верхнем углу арены.
 let rocketCountdownRaf = 0;
@@ -5110,12 +5130,7 @@ function stopRocketCountdown() {
     if (el) el.classList.add('hidden');
 }
 
-// Запуск отсчёта при входе в фазу waiting
-setInterval(() => {
-    if (document.hidden) return;
-    if (rocketPhase === 'waiting' && currentView === 'rocket') startRocketCountdown();
-    else stopRocketCountdown();
-}, 200);
+// Отсчёт запускается/останавливается точечно из pollRocketStatus() и showView('rocket').
 
 function rocketResolveRoundId(data) {
     if (!data || typeof data !== 'object') return null;
@@ -5218,6 +5233,7 @@ async function pollRocketStatus() {
         rocketPhase = phase;
         if (rocketViewEl) rocketViewEl.classList.toggle('rocket-waiting', phase === 'waiting');
         if (phase === 'waiting') {
+            if (currentView === 'rocket') startRocketCountdown();
             rocketFlying = false;
             rocketMultiplier = 1;
             rocketServerMult = 0;
@@ -5226,6 +5242,7 @@ async function pollRocketStatus() {
             rocketCrashBadge?.classList.remove('show');
             rocketStatusText(`Ставки: ${Math.ceil(Math.max(0, rocketTimeLeftMs) / 1000)}с`);
         } else if (phase === 'flying') {
+            stopRocketCountdown();
             rocketFlying = true;
             rocketStartedAt = Number(data.flyStartAt) || rocketStartedAt || Date.now();
             const serverMult = Number(data.serverMult ?? data.mult ?? data.multiplier) || 0;
@@ -5236,6 +5253,7 @@ async function pollRocketStatus() {
             rocketStatusText(rocketCashedOut ? `Вы забрали +${formatStars(shownWin)} ⭐` : '');
             if (currentView === 'rocket') startRocketCanvasLoop();
         } else {
+            stopRocketCountdown();
             rocketFlying = false;
             const crashPoint = Number(data.crashPoint ?? data.serverMult ?? data.crashMult) || rocketMultiplier || 1;
             if (prevPhase !== 'crashed') {
@@ -5244,6 +5262,7 @@ async function pollRocketStatus() {
                 rocketMultiplier = crashPoint;
             }
         }
+        syncRocketBgTick();
 
         if (data.balance !== undefined) applyServerBalance(data.balance, false);
 
@@ -5276,6 +5295,7 @@ async function startRocketRound() {
 
     rocketStarting = true;
     rocketBetActive = true;
+    startRocketBgTick();
     rocketBetAmount = bet;
     rocketCashedOut = false;
     rocketCashoutMult = 0;
@@ -5317,6 +5337,7 @@ async function startRocketRound() {
         showAppToast('Ошибка сети, попробуйте ещё раз');
     } finally {
         rocketStarting = false;
+        syncRocketBgTick();
         syncRocketBetUI();
         renderRocketParticipants();
         renderRocketHistory();
@@ -5353,6 +5374,7 @@ function rollbackRocketOptimistic(showCrash, crashPoint) {
     rocketCashedOut = opt.prevCashedOut;
     rocketCashoutMult = opt.prevCashoutMult;
     rocketCashoutWin = opt.prevCashoutWin;
+    syncRocketBgTick();
     rocketMyBet = opt.prevMyBet && typeof opt.prevMyBet === 'object' ? { ...opt.prevMyBet } : opt.prevMyBet;
     rocketBets = opt.prevBets.map(b => (b && typeof b === 'object' ? { ...b } : b));
     if (rocketStateEl) rocketStateEl.innerHTML = opt.prevStatusHtml;
@@ -5398,6 +5420,7 @@ async function cashoutRocket(auto = false) {
 
     rocketCashedOut = true;
     rocketBetActive = false;
+    stopRocketBgTick();
     rocketCashoutMult = currentMult;
     rocketCashoutWin = estimatedWin;
 
@@ -5497,6 +5520,7 @@ async function cashoutRocket(auto = false) {
     } finally {
         rocketCashing = false;
         if (rocketOptimistic === optimistic) rocketOptimistic = null;
+        syncRocketBgTick();
         syncRocketBetUI();
         renderRocketParticipants();
     }
@@ -5507,6 +5531,8 @@ function crashRocket(value) {
     rocketPhase = 'crashed';
     rocketFlying = false;
     rocketBetActive = false;
+    stopRocketBgTick();
+    stopRocketCountdown();
     rocketCashing = false;
     rocketStarting = false;
     rocketMultiplier = mult;
