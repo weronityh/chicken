@@ -2107,6 +2107,7 @@ function resetChicken(instantScroll = false) {
     stopWalkAnim();
     clearTimeout(chicken._returnTimer); clearTimeout(chicken._spawnTimer); clearTimeout(chicken._celebrateTimer);
     clearTimeout(chicken._diveTimer); clearTimeout(chicken._landTimer); clearTimeout(chicken._jumpTimer);
+    roadTrack.querySelectorAll('.lane').forEach(l => { clearTimeout(l._landTimer); clearTimeout(l._sinkTimer); });
     chicken.classList.remove('running', 'diving', 'spawning', 'adrenaline', 'celebrating', 'landing', 'burning'); chicken.style.transition = 'none';
     placeChicken(0); void chicken.offsetWidth; chicken.style.transition = '';
     if (instantScroll) {
@@ -2417,23 +2418,21 @@ async function makeStep() {
             lastOutcome = 'lost'; sfxLoss(); hapticNotify('error');
             playLockedUntil = Date.now() + 1500; updateActionButtons();
             moveChickenToStep(optimisticStep); sfxStep(optimisticStep);
-            const landIn = 300;
             clearTimeout(chicken._diveTimer);
             clearTimeout(lane._landTimer);
             chicken._diveTimer = setTimeout(() => {
                 lane.classList.add('lost', 'pit-open', 'has-fire');
                 playFireFrames(lane);
                 shakeField();
-                clearTimeout(chicken._jumpTimer);
-                chicken._jumpTimer = setTimeout(() => {
-                    if (!lane.isConnected) return;
-                    stopWalkAnim();
-                    chicken.classList.remove('running', 'landing');
-                    void chicken.offsetWidth;
-                    chicken.classList.add('diving', 'burning');
-                    loseFx(lane);
-                }, 200);
-            }, landIn);
+            }, 180);
+            chicken._diveTimer = setTimeout(() => {
+                if (!lane.isConnected) return;
+                stopWalkAnim();
+                chicken.classList.remove('running', 'landing');
+                void chicken.offsetWidth;
+                chicken.classList.add('diving', 'burning');
+                loseFx(lane);
+            }, 260);
             setTimeout(() => { if (!gameActive && !autoRunning) updateActionButtons(); }, 1520);
             respawnChicken(1900); scheduleAutoNext(2500);
         } else {
@@ -6380,69 +6379,230 @@ window.initFishing = fkInit;
 /* ============================================================
    КИРКА
    ============================================================ */
-const PK_COLORS = { wood: ['#a9713d', '#9aa39d'], stone: ['#9da3a6', '#46c46a'], iron: ['#d9e6ee', '#55b8ff'], gold: ['#ffd23f', '#ffd23f'], diamond: ['#4ee6d0', '#4ee6d0'], netherite: ['#6b4a78', '#a970ff'] };
-const PK_NAMES = { wood: 'Дерево', stone: 'Камень', iron: 'Железо', gold: 'Золото', diamond: 'Алмаз', netherite: 'Незерит' };
-// base, осколки, название для ячеек сетки 7×5
+const PK_COLORS = { wood: ['#a9713d', '#9aa39d'], stone: ['#9da3a6', '#46c46a'], iron: ['#d9e6ee', '#55b8ff'], gold: ['#ffd23f', '#ffd23f'], diamond: ['#4ee6d0', '#4ee6d0'], netherite: ['#6b4a78', '#a970ff'], book: ['#7b2cbf', '#a970ff'] };
+const PK_NAMES = { wood: 'Дерево', stone: 'Камень', iron: 'Железо', gold: 'Золото', diamond: 'Алмаз', netherite: 'Незерит', book: 'Зачарованная книга' };
 const PK_BLOCK = {
-  dirt: ['#7a5232', '#5d3d24', 'Земля'],
   stone: ['#6f7678', '#565c5e', 'Камень'],
-  coal: ['#686e70', '#17191a', 'Уголь'],
-  iron: ['#6f7678', '#e3b08c', 'Железо'],
-  gold: ['#6f7678', '#ffd23f', 'Золото'],
-  diamond: ['#4d5b63', '#4ee6d0', 'Алмаз'],
-  chest: ['#2c2135', '#a970ff', 'Сундук']
+  redstone: ['#6f7678', '#d00000', 'Редстоун'],
+  gold: ['#f0c419', '#b8860b', 'Золото'],
+  diamond: ['#6f7678', '#4ee6d0', 'Алмаз'],
+  obsidian: ['#231f20', '#441844', 'Обсидиан'],
+  chest: ['#8b5a2b', '#5c3a1a', 'Сундук']
 };
-// id, название, фон, вкрапления, подпись множителя
-const PK_LAYERS = [['dirt', 'Земля', '#7a5232', '#5d3d24', 'x0'], ['stone', 'Камень', '#6f7678', '#565c5e', 'x0.5'], ['coal', 'Уголь', '#686e70', '#17191a', 'x1.2'], ['iron', 'Железо', '#6f7678', '#e3b08c', 'x2'], ['gold', 'Золото', '#6f7678', '#ffd23f', 'x5'], ['diamond', 'Алмазы', '#4d5b63', '#4ee6d0', 'x15'], ['chest', 'Сундук', '#2c2135', '#a970ff', 'x30+']];
+const PK_BLOCK_VALUE = { stone: 0.05, redstone: 0.18, gold: 0.5, diamond: 1.1, obsidian: 0.12 };
+const PK_CHEST_BONUS = 2.0;
+const PK_MINE_COLS = 5;
+const PK_MINE_ROWS = 5;
 const pkEl = id => document.getElementById(id);
 const pkSleep = ms => new Promise(r => setTimeout(r, pickaxeTurbo ? ms / 2 : ms));
 let pkReady = false;
 
+const PK_DOTS = [[2, 2], [6, 3], [10, 2], [13, 5], [3, 6], [9, 4], [9, 6], [14, 5], [5, 6], [12, 3]].map(([x, y]) => `M${x} ${y}h1v1h-1z`).join('');
+function pkBlockSvg(base, dot) {
+  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 16 8" shape-rendering="crispEdges"><rect width="16" height="8" fill="${base}"/><path fill="${dot}" d="${PK_DOTS}"/></svg>`)}`;
+}
+let pkBlockStylesInjected = false;
+function pkInjectBlockStyles() {
+  if (pkBlockStylesInjected) return;
+  pkBlockStylesInjected = true;
+  const style = document.createElement('style');
+  style.id = 'pk-block-textures';
+  style.textContent = Object.entries(PK_BLOCK).map(([type, [base, dot]]) => `.pk-block[data-type="${type}"]{background-image:url("${pkBlockSvg(base, dot)}");}`).join('');
+  document.head.appendChild(style);
+}
+function pkBuildMineGridApp() {
+  const g = [];
+  for (let r = 0; r < PK_MINE_ROWS - 1; r++) {
+    if (r === 0) { for (let c = 0; c < PK_MINE_COLS; c++) g.push('stone'); }
+    else if (r === 1) { for (let c = 0; c < PK_MINE_COLS; c++) g.push('redstone'); }
+    else if (r === 2) { for (let c = 0; c < PK_MINE_COLS; c++) g.push(c < 3 ? 'gold' : 'diamond'); }
+    else { for (let c = 0; c < PK_MINE_COLS; c++) g.push('obsidian'); }
+  }
+  for (let c = 0; c < PK_MINE_COLS; c++) g.push('chest');
+  return g;
+}
 function pkSprite(type) {
-    return `<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="${PK_COLORS[type][0]}" d="M3 1h5v1h2v1h1v5h-1V5H9V4H8V3H3z"/><path fill="#8a5a2e" d="M7 4h1v1H7zM6 5h1v1H6zM5 6h1v1H5zM4 7h1v1H4zM3 8h1v1H3zM2 9h1v1H2zM1 10h1v1H1z"/></svg>`;
+  const c = PK_COLORS[type] || PK_COLORS.wood;
+  if (type === 'book') {
+    return `<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect width="12" height="12" rx="1" fill="${c[0]}"/><path fill="${c[1]}" d="M3 2h6v8H3zM7 4h1v2H7zM7 7h1v1H7z"/><path fill="#ffd23f" d="M9 6h1v1H9zM5 9h1v1H5z"/></svg>`;
+  }
+  return `<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="${c[0]}" d="M3 1h5v1h2v1h1v5h-1V5H9V4H8V3H3z"/><path fill="#8a5a2e" d="M7 4h1v1H7zM6 5h1v1H6zM5 6h1v1H5zM4 7h1v1H4zM3 8h1v1H3zM2 9h1v1H2zM1 10h1v1H1z"/></svg>`;
 }
-function pkTexture(base, dot) {
-    const dots = [[1,1],[5,2],[6,2],[11,1],[2,5],[9,4],[9,5],[14,6],[4,6],[13,2]].map(([x, y]) => `M${x} ${y}h1v1h-1z`).join('');
-    return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 16 8" shape-rendering="crispEdges"><path fill="${base}" d="M0 0h16v8H0z"/><path fill="${dot}" d="${dots}"/></svg>`)}")`;
+function pkInvItem(type) {
+  if (type === 'book') return `<div class="pk-inv-item book" data-type="book">${pkSprite('book')}<span class="pk-inv-label">${PK_NAMES.book}</span></div>`;
+  if (PK_COLORS[type]) return `<div class="pk-inv-item" data-type="${type}">${pkSprite(type)}<span class="pk-inv-label">${PK_NAMES[type]}</span></div>`;
+  return `<div class="pk-inv-item empty"></div>`;
 }
-function pkCard(type) {
-    return `<div class="pk-card" style="--c:${PK_COLORS[type][1]}">${pkSprite(type)}<span>${PK_NAMES[type]}</span></div>`;
-}
-// Декоративные карточки ленты: на исход не влияют
-function pkRandomType() {
-    const r = Math.random();
-    return r < .5 ? 'wood' : r < .76 ? 'stone' : r < .89 ? 'iron' : r < .96 ? 'gold' : r < .99 ? 'diamond' : 'netherite';
-}
-function pkApplyState(data) {
-    for (const k in pkState) if (data[k] !== undefined) pkState[k] = Number(data[k]) || 0;
-    if (pkReady) pkSync();
-}
-function pkGridTexture(type) {
-    const s = PK_BLOCK[type] || PK_BLOCK.stone;
-    const dots = [[2, 2], [6, 3], [10, 2], [13, 5], [3, 6], [9, 4], [9, 6], [14, 5], [5, 6], [12, 3]].map(([x, y]) => `M${x} ${y}h1v1h-1z`).join('');
-    return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 16 8" shape-rendering="crispEdges"><rect width="16" height="8" fill="${s[0]}"/><path fill="${s[1]}" d="${dots}"/></svg>`)}")`;
-}
-function pkGridName(type) { return (PK_BLOCK[type] || PK_BLOCK.stone)[2]; }
-function pkRandomCellForRow(r) {
-    const rr = Math.random();
-    if (r === 0) return rr < 0.6 ? 'dirt' : 'stone';
-    if (r <= 2) return rr < 0.5 ? 'stone' : rr < 0.8 ? 'coal' : rr < 0.96 ? 'iron' : 'gold';
-    return rr < 0.4 ? 'iron' : rr < 0.72 ? 'gold' : rr < 0.92 ? 'diamond' : 'chest';
-}
-function pkRandomGrid() {
-    const grid = [];
-    for (let r = 0; r < 5; r++) for (let c = 0; c < 7; c++) grid.push(pkRandomCellForRow(r));
-    return grid;
+function pkRenderReelGrid(reelGrid) {
+  const box = pkEl('pkReelGrid');
+  box.innerHTML = reelGrid.map((type, i) => `<div class="pk-inv-slot" data-cell="${i}">${pkInvItem(type)}</div>`).join('');
 }
 function pkResetMine(customGrid) {
-    const grid = customGrid || pkRandomGrid();
-    pkEl('pkLayers').innerHTML = grid.map((type, idx) =>
-        `<div class="pk-layer" data-cell="${idx}" data-type="${type}"><i style="background-image:${pkGridTexture(type)}"></i><span class="pk-layer-name">${pkGridName(type)}</span><em></em></div>`).join('');
-    pkEl('pkTool').className = '';
-    pkEl('pkTool').style.transform = '';
-    pkEl('pkTool').style.left = '';
-    pkEl('pkTool').style.top = '';
-    pkEl('pkWin').textContent = '';
+  pkInjectBlockStyles();
+  const grid = customGrid || pkBuildMineGridApp();
+  pkEl('pkLayers').innerHTML = grid.map((type, idx) => `<div class="pk-block" data-cell="${idx}" data-type="${type}"><em></em></div>`).join('');
+  pkEl('pkTool').innerHTML = pkSprite('wood');
+  pkEl('pkTool').className = '';
+  pkEl('pkTool').style.transform = '';
+  pkEl('pkTool').style.left = '';
+  pkEl('pkTool').style.top = '';
+  pkEl('pkWin').textContent = '';
+  pkEl('pkMult').textContent = '0.00x';
+}
+function pkApplyState(data) {
+  for (const k in pkState) if (data[k] !== undefined) pkState[k] = Number(data[k]) || 0;
+  if (pkReady) pkSync();
+}
+function pkShatter(layer, color) {
+  for (let i = 0; i < 10; i++) {
+    const p = document.createElement('u');
+    p.style.background = color;
+    p.style.left = `${Math.random() * 100}%`;
+    p.style.top = `${Math.random() * 100}%`;
+    layer.appendChild(p);
+    p.animate([{ transform: 'translate3d(0,0,0)', opacity: 1 }, { transform: `translate3d(${(Math.random() - 0.5) * 140}px,${Math.random() * 60 - 25}px,0)`, opacity: 0 }], { duration: 450, easing: 'ease-out' }).onfinish = () => p.remove();
+  }
+}
+function pkBreakBlock(layer) {
+  if (!layer || layer.classList.contains('broken')) return;
+  layer.classList.add('broken');
+  pkShatter(layer, (PK_BLOCK[layer.dataset.type] || PK_BLOCK.stone)[1]);
+}
+function pkTweenMult(el, from, to, dur) {
+  const t0 = performance.now();
+  return new Promise(res => {
+    const tick = () => {
+      const p = Math.min(1, (performance.now() - t0) / dur);
+      el.textContent = `x${(from + (to - from) * p).toFixed(2)}x`;
+      if (p < 1) requestAnimationFrame(tick); else res();
+    };
+    tick();
+  });
+}
+async function pkReelSpin(reelGrid) {
+  const box = pkEl('pkReelGrid');
+  const slots = Array.from(box.children);
+  const types = Object.keys(PK_COLORS);
+  const ms = pickaxeTurbo ? 600 : 1000;
+  const stopDelay = 130;
+  const t0 = performance.now();
+  for (let i = 0; i < slots.length; i++) {
+    const stopTime = t0 + ms + i * stopDelay;
+    while (performance.now() < stopTime) {
+      const t = types[Math.floor(Math.random() * types.length)];
+      slots[i].innerHTML = pkInvItem(t);
+      slots[i].classList.toggle('book-glow', t === 'book');
+      await pkSleep(pickaxeTurbo ? 35 : 70);
+      if (performance.now() >= stopTime) break;
+    }
+    slots[i].innerHTML = pkInvItem(reelGrid[i]);
+    slots[i].classList.add('stopped');
+    if (reelGrid[i] === 'book') slots[i].classList.add('book-glow');
+    tone(350 + i * 25, 0.05, 'square', 0.04);
+    await pkSleep(pickaxeTurbo ? 20 : 40);
+  }
+}
+async function pkStrikes(strikes, mineGrid) {
+  const tool = pkEl('pkTool');
+  const layers = Array.from(pkEl('pkLayers').children);
+  const colW = 100 / PK_MINE_COLS;
+  let done = 0;
+  const total = strikes.length;
+  for (const s of strikes) {
+    tool.innerHTML = pkSprite(s.pickaxe);
+    tool.style.left = `calc(${s.col} * ${colW}% + ${colW / 2}% - 14px)`;
+    tool.className = 'fly';
+    await pkSleep(350);
+    for (const idx of s.brokenCells) {
+      const layer = layers[idx];
+      if (!layer) continue;
+      const r = Math.floor(idx / PK_MINE_COLS);
+      tool.style.top = `calc(${(r + 0.5) * 100 / PK_MINE_ROWS}% - 14px)`;
+      tool.className = 'swing';
+      void tool.offsetWidth;
+      await pkSleep(220);
+      tone(180 + r * 45, 0.08, 'square', 0.05);
+      haptic('light');
+      pkBreakBlock(layer);
+      await pkSleep(90);
+      if (layer.dataset.type === 'chest') {
+        layer.classList.add('opened');
+        tone(700, 0.25, 'triangle', 0.1);
+        haptic('heavy');
+        await pkSleep(250);
+      }
+    }
+    done++;
+    const part = +((done / total) * Number(pkEl('pkMult').dataset.target || 0)).toFixed(2);
+    pkEl('pkMult').textContent = `x${part}x`;
+    await pkSleep(300);
+  }
+}
+async function pkPlay(forced) {
+  if (pickaxeBusy) return;
+  pkSetBet(pkEl('pkBet').value);
+  const bet = Number(pkEl('pkBet').value);
+  const mode = pkState.pickaxeFreeSpins > 0 ? 'freespin' : forced === 'bonus_buy' ? forced : pkEnchant ? 'enchant' : 'normal';
+  const cost = bet * { normal: 1, enchant: 1.25, bonus_buy: 15, freespin: 0 }[mode];
+  if (balance < cost) {
+    pickaxeAuto = false;
+    pkSync();
+    showAppToast('Недостаточно звёзд');
+    return;
+  }
+  pickaxeBusy = true;
+  pkSync();
+  pkResetMine();
+  let debited = false, pkFailed = true;
+  try {
+    updateBalanceUI(balance - cost, true);
+    debited = true;
+    const res = await api('/api/pickaxe/play', { bet, mode });
+    if (!res?.ok) {
+      pickaxeAuto = false;
+      updateBalanceUI(balance + cost, true);
+      if (res) pkApplyState(res);
+      showAppToast(res?.error || 'Не удалось сыграть');
+      return;
+    }
+    debited = false;
+    try {
+      // Убедиться, что поле шахты совпадает с серверным исходом
+      pkResetMine(res.mineGrid);
+      // Этап 1: верхний инвентарь 3×5 — прокрутка и остановка на выпавших кирках и книгах
+      pkEl('pkMult').dataset.target = res.mult;
+      pkRenderReelGrid(res.reelGrid);
+      await pkReelSpin(res.reelGrid);
+      // Книги вспыхивают фиолетовым сиянием
+      pkEl('pkReelGrid').querySelectorAll('.pk-inv-slot.book-glow').forEach(s => s.classList.add('book-flash'));
+      await pkSleep(400);
+      // Этап 2: удары кирками по колонкам шахты
+      await pkStrikes(res.strikes, res.mineGrid);
+      // Итоговый множитель под землёй накручивается до res.mult
+      await pkTweenMult(pkEl('pkMult'), 0, res.mult, 700);
+      pkEl('pkWin').textContent = res.win > 0 ? `+${formatStars(res.win)} ⭐` : '';
+      if (res.mult >= 1) { sfxWin(); hapticNotify('success'); }
+    } finally {
+      sgApplyUserData(res, true);
+      pkApplyState(res);
+    }
+    const chip = document.createElement('span');
+    chip.textContent = `x${res.mult}`;
+    chip.style.color = PK_COLORS[res.pickaxe]?.[1] || '#fff';
+    pkEl('pickaxeHistoryStrip').prepend(chip);
+    while (pkEl('pickaxeHistoryStrip').children.length > 12) pkEl('pickaxeHistoryStrip').lastChild.remove();
+    pkFailed = false;
+    if (!pkState.pickaxeFreeSpins) await pkSleep(700);
+  } catch (e) {
+    console.error('pickaxe:', e);
+    pickaxeAuto = false;
+    if (debited) updateBalanceUI(balance + cost, true);
+  } finally {
+    pickaxeBusy = false;
+    pkSync();
+    const series = pkState.pickaxeFreeSpins > 0 && !pkFailed;
+    if ((series || pickaxeAuto) && currentView === 'pickaxe') setTimeout(pkPlay, series ? 700 : 150);
+  }
 }
 function pkSync() {
     const fs = pkState.pickaxeFreeSpins;
@@ -6467,8 +6627,7 @@ function pkSetBet(v) {
 function initPickaxe() {
     if (!pickaxeBusy) {
         pkResetMine();
-        pkEl('pkStrip').style.cssText = '';
-        pkEl('pkStrip').innerHTML = Object.keys(PK_NAMES).map(pkCard).join('');
+        pkEl('pkReelGrid').innerHTML = '';
         pkEl('pkTool').innerHTML = pkSprite('wood');
     }
     pkSync();
@@ -6496,145 +6655,6 @@ function initPickaxe() {
         pkSync();
     });
     pkEl('pkBet').addEventListener('change', e => { pkSetBet(e.target.value); pkSync(); });
-}
-async function pkSpin(type) {
-    const strip = pkEl('pkStrip');
-    const items = Array.from({ length: 34 }, pkRandomType);
-    items[29] = type;
-    strip.style.transition = 'none';
-    strip.style.transform = 'translate3d(-38px,0,0)';
-    strip.innerHTML = items.map(pkCard).join('');
-    void strip.offsetWidth;
-    const ms = pickaxeTurbo ? 1400 : 2800;
-    strip.style.transition = `transform ${ms}ms cubic-bezier(.12,.7,.1,1)`;
-    strip.style.transform = `translate3d(${-(29 * 82 + 38)}px,0,0)`;
-    await new Promise(r => setTimeout(r, ms + 60));
-    strip.children[29].classList.add('hit');
-}
-function pkShatter(layer, color) {
-    for (let i = 0; i < 10; i++) {
-        const p = document.createElement('u');
-        p.style.background = color;
-        p.style.left = `${Math.random() * 100}%`;
-        p.style.top = `${Math.random() * 100}%`;
-        layer.appendChild(p);
-        p.animate([{ transform: 'translate3d(0,0,0)', opacity: 1 }, { transform: `translate3d(${(Math.random() - .5) * 140}px,${Math.random() * 60 - 25}px,0)`, opacity: 0 }], { duration: 450, easing: 'ease-out' }).onfinish = () => p.remove();
-    }
-}
-function pkBreakCell(cell) {
-    const layers = pkEl('pkLayers').children;
-    const layer = layers[cell];
-    if (!layer || layer.classList.contains('broken')) return;
-    layer.classList.add('broken');
-    pkShatter(layer, (PK_BLOCK[layer.dataset.type] || PK_BLOCK.stone)[1]);
-}
-async function pkDig(res) {
-    const tool = pkEl('pkTool');
-    tool.innerHTML = pkSprite(res.pickaxe);
-    const layers = pkEl('pkLayers').children;
-    const golden = layers[res.goldenCell];
-    if (golden) {
-        golden.classList.add('is-golden');
-        golden.querySelector('em').textContent = `x${res.goldenMult}`;
-    }
-    await pkSleep(300);
-    tool.style.left = `calc((${res.targetCol} + 0.5) * (100% / 7) - 20px)`;
-    for (let r = 0; r < res.baseDepth; r++) {
-        tool.style.top = `calc(${(r + 0.5) * 20}% - 20px)`;
-        tool.className = '';
-        void tool.offsetWidth;
-        tool.className = 'swing';
-        await pkSleep(260);
-        tone(150 + r * 45, 0.08, 'square', 0.05);
-        haptic('light');
-        pkBreakCell(r * 7 + res.targetCol);
-        await pkSleep(140);
-    }
-    if (res.tntTriggered) {
-        const mine = pkEl('pickaxeView').querySelector('.pk-mine');
-        pkEl('pkWin').textContent = 'TNT 💥';
-        mine.classList.add('pk-tnt-boom');
-        tone(120, 0.45, 'sawtooth', 0.12, 0, 35);
-        haptic('heavy');
-        for (const cell of res.brokenCells) pkBreakCell(cell);
-        await pkSleep(600);
-        mine.classList.remove('pk-tnt-boom');
-        pkEl('pkWin').textContent = '';
-    }
-    const last = res.brokenCells[res.brokenCells.length - 1];
-    if (layers[last]) layers[last].querySelector('em').textContent = `x${res.mult}`;
-    if (res.mult < 1) {
-        tool.className = 'crack';
-        tone(220, 0.25, 'sawtooth', 0.05, 0, 70);
-    }
-    if (res.win > 0) {
-        pkEl('pkWin').textContent = `+${formatStars(res.win)} ⭐`;
-        if (res.mult >= 1) { sfxWin(); hapticNotify('success'); }
-    }
-}
-async function pkPlay(forced) {
-    if (pickaxeBusy) return;
-    pkSetBet(pkEl('pkBet').value);
-    const bet = Number(pkEl('pkBet').value);
-    const mode = pkState.pickaxeFreeSpins > 0 ? 'freespin' : forced === 'bonus_buy' ? forced : pkEnchant ? 'enchant' : 'normal';
-    const cost = bet * { normal: 1, enchant: 1.25, bonus_buy: 15, freespin: 0 }[mode];
-    if (balance < cost) {
-        pickaxeAuto = false;
-        pkSync();
-        showAppToast('Недостаточно звёзд');
-        return;
-    }
-    pickaxeBusy = true;
-    pkSync();
-    pkResetMine();
-    let debited = false, pkFailed = true;
-    try {
-        updateBalanceUI(balance - cost, true);
-        debited = true;
-        const res = await api('/api/pickaxe/play', { bet, mode });
-        if (!res?.ok) {
-            pickaxeAuto = false;
-            updateBalanceUI(balance + cost, true);
-            if (res) pkApplyState(res);
-            showAppToast(res?.error || 'Не удалось сыграть');
-            return;
-        }
-        debited = false;
-        try {
-            await pkSpin(res.pickaxe);
-            pkResetMine(res.grid);
-            await pkDig(res);
-        } finally {
-            sgApplyUserData(res, true);
-            pkApplyState(res);
-        }
-        if (res.mode === 'freespin' || res.mode === 'bonus_buy') {
-            pkBonusTotal += res.win;
-            if (!res.pickaxeFreeSpins) {
-                pkEl('pkWin').textContent = `Бонуска: +${formatStars(pkBonusTotal)} ⭐`;
-                showAppToast(`Бонуска окончена: +${formatStars(pkBonusTotal)} ⭐`);
-                pkBonusTotal = 0;
-                await pkSleep(1500);
-            }
-        }
-        const chip = document.createElement('span');
-        chip.textContent = `x${res.mult}`;
-        chip.style.color = PK_COLORS[res.pickaxe][1];
-        pkEl('pickaxeHistoryStrip').prepend(chip);
-        while (pkEl('pickaxeHistoryStrip').children.length > 12) pkEl('pickaxeHistoryStrip').lastChild.remove();
-        pkFailed = false;
-        if (!pkState.pickaxeFreeSpins) await pkSleep(700);
-    } catch (e) {
-        console.error('pickaxe:', e);
-        pickaxeAuto = false;
-        if (debited) updateBalanceUI(balance + cost, true);
-    } finally {
-        pickaxeBusy = false;
-        pkSync();
-        // Фриспины крутятся сами с паузой 700 мс
-        const series = pkState.pickaxeFreeSpins > 0 && !pkFailed;
-        if ((series || pickaxeAuto) && currentView === 'pickaxe') setTimeout(pkPlay, series ? 700 : 150);
-    }
 }
 
 
