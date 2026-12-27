@@ -8961,6 +8961,7 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 #pickaxeView{flex-direction:column;gap:8px;width:100%;max-width:480px;margin:0 auto;padding:8px 10px 96px;box-sizing:border-box;overflow-y:auto;min-height:0;flex:1;color:#e8fff4;font-family:ui-monospace,monospace}
 #pickaxeView button,#pkBet{min-height:38px;border:2px solid #1f5c46;border-radius:6px;background:#0f2b22;color:inherit;font:700 13px ui-monospace,monospace}
 #pickaxeView button:focus-visible{outline:2px solid #ffd23f}
+#pickaxeView .pk-chips button{font-size:clamp(10.5px,3vw,13px);padding:0 2px}
 #pickaxeView [aria-pressed=true]{background:#1f7a55;border-color:#5dffb0}
 .pk-head{display:flex;gap:6px;align-items:center}.pk-head button{width:38px;flex:none}#pkSoundBtn.off{opacity:.4}
 .pk-hist{flex:1;min-width:0;display:flex;gap:6px;overflow:hidden;white-space:nowrap}
