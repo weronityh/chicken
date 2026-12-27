@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -919,19 +919,42 @@
                 <button type="button" id="fkRulesBtn" aria-label="Правила">?</button>
                 <button type="button" id="fkSoundBtn" aria-label="Звук">♪</button>
             </div>
-            <button type="button" id="fkBuy">⚡ Бонус 15x</button>
+            <button type="button" id="fkBuy" class="fk-buy-btn">⚡ Бонус 15x</button>
             <p id="fkRules" hidden>Три крючка достают по одному предмету. Карась x1.5, окунь x3, тунец x8, акула x20, золотая рыба x50, сапог x0. TNT собирает 4–6 рыб вокруг. Пять пустых забросов дают 5 бесплатных по средней ставке этих забросов. В бесплатных забросах нет сапог, а множители меньше: они подписаны на рыбах.</p>
-            <div id="fkSea"><div id="fkGrid"></div><b id="fkWin" role="status"></b></div>
-            <div class="fk-bet">
-                <button type="button" data-op="minus">-</button>
-                <input id="fkBet" type="number" inputmode="numeric" min="10" max="150" value="10" aria-label="Ставка">
-                <button type="button" data-op="plus">+</button>
+            <div class="fk-sea-wrap" id="fkSeaWrap">
+                <div class="fk-water-bg" aria-hidden="true"></div>
+                <div class="fk-waves" aria-hidden="true"></div>
+                <div class="fk-bubbles" aria-hidden="true"></div>
+
+                <div class="fk-boat" aria-hidden="true">
+                    <div class="fk-boat-hull"></div>
+                    <div class="fk-boat-cabin"></div>
+                    <div class="fk-boat-window"></div>
+                    <div class="fk-rod-base"></div>
+                    <div class="fk-rod" id="fkRod">
+                        <div class="fk-rod-tip" id="fkRodTip"></div>
+                    </div>
+                    <div class="fk-line" id="fkLine"></div>
+                    <div class="fk-hook" id="fkHook">
+                        <div class="fk-hook-point"></div>
+                        <div class="fk-hook-bait"></div>
+                    </div>
+                    <div class="fk-catch" id="fkCatch" aria-hidden="true"><img class="fk-catch-img" src="fish_small.webp" alt="catch"></div>
+                </div>
+
+                <div class="fk-grid-wrap">
+                    <div id="fkGrid" class="fk-grid"></div>
+                </div>
+                <b id="fkWin" role="status" class="fk-win-text"></b>
             </div>
-            <div class="fk-chips"><button type="button" data-bet="10">10</button><button type="button" data-bet="25">25</button><button type="button" data-bet="50">50</button><button type="button" data-bet="100">100</button><button type="button" data-bet="150">150</button><button type="button" data-bet="150">MAX</button></div>
-            <div class="fk-actions">
-                <button type="button" id="fkTurbo" aria-pressed="false">Турбо</button>
-                <button type="button" id="fkCast">ЗАБРОСИТЬ • 10 ⭐</button>
-                <button type="button" id="fkAutoBtn" aria-pressed="false">Авто</button>
+            <div class="fk-controls">
+                <div class="fk-bet-row">
+                    <button type="button" data-op="minus" class="fk-bet-btn">−</button>
+                    <input id="fkBet" type="number" inputmode="numeric" min="10" max="150" value="10" aria-label="Ставка" class="fk-bet-input">
+                    <button type="button" data-op="plus" class="fk-bet-btn">+</button>
+                </div>
+                <div class="fk-chips"><button type="button" data-bet="10" class="fk-chip">10</button><button type="button" data-bet="25" class="fk-chip">25</button><button type="button" data-bet="50" class="fk-chip">50</button><button type="button" data-bet="100" class="fk-chip">100</button><button type="button" data-bet="150" class="fk-chip">150</button><button type="button" data-bet="max" class="fk-chip fk-chip-max">MAX</button></div>
+                <div class="fk-actions"><button type="button" id="fkTurbo" aria-pressed="false" class="fk-toggle-btn">Турбо</button><button type="button" id="fkCast" class="fk-cast-btn">ЗАБРОСИТЬ • 10 ⭐</button><button type="button" id="fkAutoBtn" aria-pressed="false" class="fk-toggle-btn">Авто</button></div>
             </div>
         </section>
 
