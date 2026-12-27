@@ -5899,20 +5899,38 @@ const fkEl = id => document.getElementById(id);
 const fkMs = ms => fishTurbo ? ms / 2 : ms;
 const fkWait = ms => new Promise(r => setTimeout(r, fkMs(ms)));
 
+// Векторные рыбы: тело, брюхо, плавники, детали
+const FK_FISH = {
+    small: ['#e9a15b', '#ffd9a0', 'M5 19Q10 6 24 7q9 1 13 9l8-8q-3 10 0 20l-8-7q-5 9-15 9Q10 29 5 19Z', 'M17 8q6-7 13 1z', ''],
+    medium: ['#6fae4e', '#d9e58a', 'M4 19Q12 7 25 9q8 1 12 7l9-7-3 10 3 9-9-6q-6 8-17 7Q9 28 4 19Z', 'M15 10l3-8 3 5 4-5 2 6 5-2-1 7zM22 28l4 6 3-7z', '<path d="M20 11v15M26 10v17M31 13v11" stroke="#2f5b2a" stroke-width="2.4" fill="none"/>'],
+    big: ['#3f7fc4', '#cfe6f5', 'M2 18Q14 5 29 11l9 5 8-11q-4 13 0 26l-8-11-9 5Q14 31 2 18Z', 'M19 10l10-8-2 10zM19 26l9 8-1-9z', '<path d="M33 13l2-3 1 4zM33 23l2 3 1-4z" fill="#ffd23f"/>'],
+    shark: ['#7d8f9c', '#eef3f5', 'M1 20Q12 9 27 11l11 6 9-13-4 15 3 10-9-8q-12 9-27 4Z', 'M19 12L29 1l2 12zM20 24l6 10 3-11z', '<path d="M5 22q6 4 11 1l-2 3-2-2-2 3-1-3z" fill="#fff" stroke="#123" stroke-width=".7"/><path d="M20 17v6M23 17v6" stroke="#123" fill="none"/>'],
+    gold: ['#ffc52e', '#fff0a8', 'M6 18Q9 5 22 6q10 1 13 10Q42 2 47 6q-6 8-3 12-3 4 3 12-5 4-12-10-3 10-13 10Q9 31 6 18Z', 'M16 8q8-9 17 2zM17 28q4 10 12 3z', '<path d="M18 14q4 3 0 7M24 13q4 4 0 9" stroke="#c97b00" stroke-width="1.4" fill="none"/>'],
+};
+const fkSvg = body => `<svg viewBox="0 0 48 36" stroke-linejoin="round">${body}</svg>`;
 function fkSprite({ t, m }) {
-    if (t === 'boot') return '<svg viewBox="0 0 24 20"><path fill="#8a5a2e" d="M6 2h8v9l7 3v4H6z"/></svg><em>x0</em>';
-    if (t === 'tnt') return '<svg viewBox="0 0 24 20"><path fill="#d6453d" d="M5 3h14v15H5z"/><path stroke="#ffd23f" stroke-width="2" d="M5 7h14M5 14h14"/></svg><em>TNT</em>';
-    const fin = t === 'shark' ? 'M9 6l5-5 1 6z' : '';
-    return `<svg viewBox="0 0 24 20"><path fill="${FK_COLORS[t]}" d="M2 10q7-9 15 0-8 9-15 0zm14 0 7-6v12z${fin}"/><circle cx="6" cy="9" r="1.3"/></svg><em>x${m}</em>`;
+    const label = `<em data-m="${m}" data-t="${t}"></em>`;
+    if (t === 'boot') return fkSvg('<path d="M15 4h13v17l12 5q4 2 3 7H15Z" fill="#6d5140" stroke="#1d130e" stroke-width="1.6"/><path d="M15 29h28M15 8h13" stroke="#c9a37f" stroke-width="2"/>') + label;
+    if (t === 'tnt') return fkSvg('<path d="M10 12h7v22h-7zM20 10h8v24h-8zM31 12h7v22h-7z" fill="#e0443a" stroke="#4a0d0a" stroke-width="1.4"/><path d="M8 20h32v6H8z" fill="#2b2b33"/><path d="M24 10q0-8 10-7" stroke="#e8d7a5" stroke-width="2" fill="none"/><circle class="fk-spark" cx="35" cy="3" r="3" fill="#ffd23f"/>') + label;
+    const [body, belly, path, fins, extra] = FK_FISH[t];
+    return fkSvg(`<path class="fk-tail" d="${fins}" fill="${body}" stroke="#14202b" stroke-width="1.5"/><path d="${path}" fill="${body}" stroke="#14202b" stroke-width="1.6"/><path d="M9 21q12 9 24 1-10 3-24-1Z" fill="${belly}"/>${extra}<circle cx="12" cy="16" r="3.6" fill="#fff"/><circle cx="11" cy="16" r="1.9" fill="#111"/>`) + label;
+}
+function fkLabels() {
+    const bet = fkState.fishFreeSpins ? fkState.fishFreeBet : (Number(fkEl('fkBet').value) || 10);
+    fkEl('fkGrid').querySelectorAll('em').forEach(e => {
+        e.textContent = e.dataset.t === 'tnt' ? 'TNT' : `${formatStars(+(bet * e.dataset.m).toFixed(2))} ⭐`;
+    });
 }
 function fkRender(grid) {
-    fkEl('fkGrid').innerHTML = grid.map((c, i) => `<div class="fk-cell" style="--d:${-(i % 7) * .4}s">${fkSprite(c)}</div>`).join('');
+    fkEl('fkGrid').innerHTML = grid.map((c, i) => `<div class="fk-cell fk-${c.t}" style="--d:${-(i * 7 % 11) * .23}s;--in:${(i % 5) * 45}ms">${fkSprite(c)}</div>`).join('');
+    fkLabels();
 }
 function fkApplyState(data) {
     for (const k in fkState) if (data[k] !== undefined) fkState[k] = Number(data[k]) || 0;
     if (fkReady) fkSync();
 }
 function fkSync() {
+    if (!fishBusy) fkLabels();
     const fs = fkState.fishFreeSpins;
     const bet = Number(fkEl('fkBet').value) || 10;
     fkEl('fkBonusText').textContent = fs ? `🔥 БЕСПЛАТНЫЕ ЗАБРОСЫ: ${fs}` : `🎣 Улов до бонуса: ${fkState.fishShards} / 5`;
