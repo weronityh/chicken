@@ -6026,7 +6026,7 @@ function fkBuildCell(type, mult, idx) {
   cell.style.setProperty('--in', ((idx % 5) * 45) + 'ms');
   cell.dataset.t = type;
   cell.dataset.m = mult;
-  cell.innerHTML = fkSpriteSvg(type) +
+  cell.innerHTML = `<div class="fk-sprite-wrap"><img class="fk-sprite" src="fish_${type}.webp" alt="${type}" loading="lazy" draggable="false"></div>` +
     '<div class="fk-mult-wrap"><em class="fk-mult-cap">' +
     (type === 'tnt' ? 'TNT 💥' : mult === 0 ? '0x' : 'x' + mult) +
     '</em></div>';
@@ -6138,7 +6138,7 @@ function fkCellPos(cell) {
 function fkBoatPos() {
   const brect = fkBoatEl.getBoundingClientRect();
   const srect = fkSeaEl.getBoundingClientRect();
-  return { x: brect.left + brect.width / 2 - srect.left, y: brect.top - srect.top - 6 };
+  return { x: brect.left + brect.width / 2 - srect.left, y: brect.top - srect.top + brect.height * 0.65 };
 }
 
 function fkDecor() {
@@ -6231,16 +6231,20 @@ async function fkTntBoom(tntCell, tntCells, cells, boat) {
 }
 
 async function fkDropAndCatch(rig, hook, boat, tntCells, cells) {
+  const dx = hook.x - boat.x;
   const dy = hook.y - boat.y;
+  const len = Math.hypot(dx, dy);
+  const angle = Math.atan2(dy, dx) - Math.PI / 2;
   const dur = fkMs(500);
+  rig.line.style.transformOrigin = '50% 0%';
   await Promise.all([
     rig.line.animate([
-      { transform: 'translateX(-50%) scaleY(0)' },
-      { transform: 'translateX(-50%) scaleY(' + dy + ')' }
+      { transform: `translateX(-50%) rotate(${angle}rad) scaleY(0)` },
+      { transform: `translateX(-50%) rotate(${angle}rad) scaleY(${len})` }
     ], { duration: dur, easing: 'ease-in-out', fill: 'forwards' }).finished,
     rig.hookEl.animate([
-      { transform: 'translateX(-50%) translateY(0)' },
-      { transform: 'translateX(-50%) translateY(' + dy + 'px)' }
+      { transform: 'translate(-50%, 0)' },
+      { transform: `translate(calc(-50% + ${dx}px), ${dy}px)` }
     ], { duration: dur, easing: 'ease-in-out', fill: 'forwards' }).finished
   ]);
 
@@ -6378,6 +6382,16 @@ window.initFishing = fkInit;
    ============================================================ */
 const PK_COLORS = { wood: ['#a9713d', '#9aa39d'], stone: ['#9da3a6', '#46c46a'], iron: ['#d9e6ee', '#55b8ff'], gold: ['#ffd23f', '#ffd23f'], diamond: ['#4ee6d0', '#4ee6d0'], netherite: ['#6b4a78', '#a970ff'] };
 const PK_NAMES = { wood: 'Дерево', stone: 'Камень', iron: 'Железо', gold: 'Золото', diamond: 'Алмаз', netherite: 'Незерит' };
+// base, осколки, название для ячеек сетки 7×5
+const PK_BLOCK = {
+  dirt: ['#7a5232', '#5d3d24', 'Земля'],
+  stone: ['#6f7678', '#565c5e', 'Камень'],
+  coal: ['#686e70', '#17191a', 'Уголь'],
+  iron: ['#6f7678', '#e3b08c', 'Железо'],
+  gold: ['#6f7678', '#ffd23f', 'Золото'],
+  diamond: ['#4d5b63', '#4ee6d0', 'Алмаз'],
+  chest: ['#2c2135', '#a970ff', 'Сундук']
+};
 // id, название, фон, вкрапления, подпись множителя
 const PK_LAYERS = [['dirt', 'Земля', '#7a5232', '#5d3d24', 'x0'], ['stone', 'Камень', '#6f7678', '#565c5e', 'x0.5'], ['coal', 'Уголь', '#686e70', '#17191a', 'x1.2'], ['iron', 'Железо', '#6f7678', '#e3b08c', 'x2'], ['gold', 'Золото', '#6f7678', '#ffd23f', 'x5'], ['diamond', 'Алмазы', '#4d5b63', '#4ee6d0', 'x15'], ['chest', 'Сундук', '#2c2135', '#a970ff', 'x30+']];
 const pkEl = id => document.getElementById(id);
@@ -6403,11 +6417,31 @@ function pkApplyState(data) {
     for (const k in pkState) if (data[k] !== undefined) pkState[k] = Number(data[k]) || 0;
     if (pkReady) pkSync();
 }
-function pkResetMine() {
-    pkEl('pkLayers').innerHTML = PK_LAYERS.map(([id, name, base, dot, label]) =>
-        `<div class="pk-layer" data-id="${id}"><i style="background-image:${pkTexture(base, dot).replace(/"/g, "'")}"></i><span>${name}</span><em>${label}</em></div>`).join('');
+function pkGridTexture(type) {
+    const s = PK_BLOCK[type] || PK_BLOCK.stone;
+    const dots = [[2, 2], [6, 3], [10, 2], [13, 5], [3, 6], [9, 4], [9, 6], [14, 5], [5, 6], [12, 3]].map(([x, y]) => `M${x} ${y}h1v1h-1z`).join('');
+    return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 16 8" shape-rendering="crispEdges"><rect width="16" height="8" fill="${s[0]}"/><path fill="${s[1]}" d="${dots}"/></svg>`)}")`;
+}
+function pkGridName(type) { return (PK_BLOCK[type] || PK_BLOCK.stone)[2]; }
+function pkRandomCellForRow(r) {
+    const rr = Math.random();
+    if (r === 0) return rr < 0.6 ? 'dirt' : 'stone';
+    if (r <= 2) return rr < 0.5 ? 'stone' : rr < 0.8 ? 'coal' : rr < 0.96 ? 'iron' : 'gold';
+    return rr < 0.4 ? 'iron' : rr < 0.72 ? 'gold' : rr < 0.92 ? 'diamond' : 'chest';
+}
+function pkRandomGrid() {
+    const grid = [];
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 7; c++) grid.push(pkRandomCellForRow(r));
+    return grid;
+}
+function pkResetMine(customGrid) {
+    const grid = customGrid || pkRandomGrid();
+    pkEl('pkLayers').innerHTML = grid.map((type, idx) =>
+        `<div class="pk-layer" data-cell="${idx}" data-type="${type}"><i style="background-image:${pkGridTexture(type)}"></i><span class="pk-layer-name">${pkGridName(type)}</span><em></em></div>`).join('');
     pkEl('pkTool').className = '';
     pkEl('pkTool').style.transform = '';
+    pkEl('pkTool').style.left = '';
+    pkEl('pkTool').style.top = '';
     pkEl('pkWin').textContent = '';
 }
 function pkSync() {
@@ -6481,33 +6515,39 @@ function pkShatter(layer, color) {
     for (let i = 0; i < 10; i++) {
         const p = document.createElement('u');
         p.style.background = color;
-        p.style.left = `${40 + Math.random() * 20}%`;
+        p.style.left = `${Math.random() * 100}%`;
+        p.style.top = `${Math.random() * 100}%`;
         layer.appendChild(p);
         p.animate([{ transform: 'translate3d(0,0,0)', opacity: 1 }, { transform: `translate3d(${(Math.random() - .5) * 140}px,${Math.random() * 60 - 25}px,0)`, opacity: 0 }], { duration: 450, easing: 'ease-out' }).onfinish = () => p.remove();
     }
 }
-async function pkBreak(res, i) {
-    const layer = pkEl('pkLayers').children[i];
+function pkBreakCell(cell) {
+    const layers = pkEl('pkLayers').children;
+    const layer = layers[cell];
+    if (!layer || layer.classList.contains('broken')) return;
     layer.classList.add('broken');
-    pkShatter(layer, PK_LAYERS[i][3]);
+    pkShatter(layer, (PK_BLOCK[layer.dataset.type] || PK_BLOCK.stone)[1]);
 }
 async function pkDig(res) {
     const tool = pkEl('pkTool');
     tool.innerHTML = pkSprite(res.pickaxe);
     const layers = pkEl('pkLayers').children;
-    const gold = layers[res.goldenLayer];
-    gold.classList.add('is-golden');
-    gold.querySelector('em').textContent = `x${res.goldenMult}`;
+    const golden = layers[res.goldenCell];
+    if (golden) {
+        golden.classList.add('is-golden');
+        golden.querySelector('em').textContent = `x${res.goldenMult}`;
+    }
     await pkSleep(300);
-    for (let i = 0; i < res.baseDepth; i++) {
-        tool.style.transform = `translate3d(0,${layers[i].offsetTop + 8}px,0)`;
+    tool.style.left = `calc((${res.targetCol} + 0.5) * (100% / 7) - 20px)`;
+    for (let r = 0; r < res.baseDepth; r++) {
+        tool.style.top = `calc(${(r + 0.5) * 20}% - 20px)`;
         tool.className = '';
         void tool.offsetWidth;
         tool.className = 'swing';
         await pkSleep(260);
-        tone(150 + i * 45, 0.08, 'square', 0.05);
+        tone(150 + r * 45, 0.08, 'square', 0.05);
         haptic('light');
-        pkBreak(res, i);
+        pkBreakCell(r * 7 + res.targetCol);
         await pkSleep(140);
     }
     if (res.tntTriggered) {
@@ -6516,12 +6556,13 @@ async function pkDig(res) {
         mine.classList.add('pk-tnt-boom');
         tone(120, 0.45, 'sawtooth', 0.12, 0, 35);
         haptic('heavy');
-        for (let i = res.baseDepth; i < res.depth; i++) pkBreak(res, i);
+        for (const cell of res.brokenCells) pkBreakCell(cell);
         await pkSleep(600);
         mine.classList.remove('pk-tnt-boom');
         pkEl('pkWin').textContent = '';
     }
-    layers[res.depth - 1].querySelector('em').textContent = `x${res.mult}`;
+    const last = res.brokenCells[res.brokenCells.length - 1];
+    if (layers[last]) layers[last].querySelector('em').textContent = `x${res.mult}`;
     if (res.mult < 1) {
         tool.className = 'crack';
         tone(220, 0.25, 'sawtooth', 0.05, 0, 70);
@@ -6561,6 +6602,7 @@ async function pkPlay(forced) {
         debited = false;
         try {
             await pkSpin(res.pickaxe);
+            pkResetMine(res.grid);
             await pkDig(res);
         } finally {
             sgApplyUserData(res, true);
