@@ -1954,11 +1954,8 @@ async function authUserRequest() {
                 casesInventory = data.casesInventory;
                 casesSyncInvCount();
                 casesRenderInventory();
-                if (typeof upgSyncUI === 'function') { syncUpgraderCtx(data); upgSyncUI(); }
+                if (typeof upgSyncUI === 'function') { upgSyncUI(); }
             }
-            if (data.caseLossStreak !== undefined) casesLossStreak = Math.max(0, Math.floor(Number(data.caseLossStreak) || 0));
-            if (data.caseLossStreakValue !== undefined) casesLossStreakValue = Number(data.caseLossStreakValue) || 0;
-            if (typeof casesSyncPhoenixBadge === 'function') casesSyncPhoenixBadge();
             // Восстановление активной игры Mines из серверного состояния
             try {
                 const am = data.activeMines;
@@ -7785,9 +7782,6 @@ let casesLastCaseId = '';
 let casesLastBal = 0;
 let casesListScroll = 0;
 let casesLiveTimer = null;
-let casesLossStreak = 0;
-let casesLossStreakValue = 0;
-let casesPendingPhoenix = false;
 
 const casesViewEl = document.getElementById('casesView');
 const casesScrollEl = document.getElementById('casesScroll');
@@ -7824,7 +7818,6 @@ const casesLiveTape = document.getElementById('casesLiveTape');
 const casesSoundBtn = document.getElementById('casesSoundBtn');
 const casesFairBtn = document.getElementById('casesFairBtn');
 const casesOpenLabel = document.getElementById('casesOpenLabel');
-const casesPhoenixBadge = document.getElementById('casesPhoenixBadge');
 const casesCountRow = document.getElementById('casesCountRow');
 const casesMultiPopup = document.getElementById('casesMultiPopup');
 const casesMultiCard = document.getElementById('casesMultiCard');
@@ -8153,7 +8146,6 @@ function casesAbortAllAnimations() {
   }
   casesSpinning = false;
   casesPendingItem = null;
-  casesPendingPhoenix = false;
   casesPendingItems = [];
   casesSetSpinningVisual(false);
   if (casesWinPopup) {
@@ -8314,26 +8306,6 @@ function casesMultiSellPrice(item) {
   return getGiftSellPrice(item);
 }
 
-function casesPhoenixReady() {
-  const c = CASE_BY_ID[casesSelectedId];
-  const price = Number(c && c.price || 0);
-  return price > 0 && casesLossStreak >= 4 && casesLossStreakValue >= price * 3;
-}
-
-function casesSyncPhoenixBadge() {
-  if (!casesPhoenixBadge) return;
-  const ready = casesPhoenixReady();
-  casesPhoenixBadge.style.display = ready ? 'flex' : 'none';
-  casesPhoenixBadge.classList.toggle('active', ready);
-}
-
-function casesSyncLossStateFromRes(res) {
-  if (!res || !res.ok) return;
-  if (res.caseLossStreak !== undefined) casesLossStreak = Math.max(0, Math.floor(Number(res.caseLossStreak) || 0));
-  if (res.caseLossStreakValue !== undefined) casesLossStreakValue = Number(res.caseLossStreakValue) || 0;
-  casesSyncPhoenixBadge();
-}
-
 function casesSyncOpenPrice() {
   const c = CASE_BY_ID[casesSelectedId];
   const price = c ? Number(c.price || 0) : 0;
@@ -8345,7 +8317,6 @@ function casesSyncOpenPrice() {
     b.classList.toggle('active', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
-  casesSyncPhoenixBadge();
 }
 
 function casesRenderContent() {
@@ -8571,7 +8542,6 @@ function casesWireOnce() {
     rpSellLastSend = Date.now();
     let res = null;
     try { res = await api('/api/cases/sell', { itemId: item.id }); } catch (e) { res = null; }
-    syncUpgraderCtx(res);
     if (res && res.ok) {
       casesSellCooldownTouch();
       rpSellLastSend = Date.now();
@@ -8615,7 +8585,6 @@ function casesCloseWinPopup() {
   casesWinTake.style.display = 'none';
   casesWinKicker.textContent = '🎉 Поздравляем!';
   casesPendingItem = null;
-  casesPendingPhoenix = false;
   casesSpinning = false;
   if (casesOpenBtn) casesOpenBtn.disabled = false;
   if (wasOpen) casesBuildWheel(); // возвращаем ленту в исходную позицию под закрытым попапом
@@ -8651,12 +8620,12 @@ function casesOpenWinPopup(item) {
   casesWinValue.innerHTML = `${formatStars(Number(item.value || 0))} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
   casesWinSellPrice.textContent = formatStars(getGiftSellPrice(item));
   if (isStars) {
-    casesWinKicker.textContent = casesPendingPhoenix ? '🔥 Удача Феникса!' : 'Зачислено на баланс!';
+    casesWinKicker.textContent = 'Зачислено на баланс!';
     casesWinSell.style.display = 'none';
     casesWinKeep.style.display = 'none';
     casesWinTake.style.display = 'block';
   } else {
-    casesWinKicker.textContent = casesPendingPhoenix ? '🔥 Удача Феникса!' : '🎉 Поздравляем!';
+    casesWinKicker.textContent = '🎉 Поздравляем!';
     casesWinSell.style.display = 'block';
     casesWinKeep.style.display = 'block';
     casesWinTake.style.display = 'none';
@@ -8730,7 +8699,6 @@ async function casesMultiSellAllItems() {
   let res = null;
   try { res = await api('/api/cases/sell-all', { itemIds: ids }); } catch (e) { res = null; }
   if (res && res.ok) {
-    syncUpgraderCtx(res);
     const soldSum = Number(res.soldValue ?? casesSellTotalValue(targets));
     const soldCount = Number(res.soldCount ?? targets.length);
     casesPendingItems = (casesPendingItems || []).filter(it => !it || it.type === 'stars' || !ids.includes(it.id));
@@ -8766,7 +8734,6 @@ async function casesOpen() {
     casesMultiPopup.setAttribute('aria-hidden', 'true');
   }
   casesPendingItem = null;
-  casesPendingPhoenix = false;
   casesPendingItems = [];
   casesSpinning = true;
   const spinGen = ++casesSpinGen;
@@ -8774,8 +8741,6 @@ async function casesOpen() {
   casesOpenBtn.disabled = true;
   try {
     const res = await api('/api/cases/open', { caseId: c.id, count });
-    syncUpgraderCtx(res);
-    casesSyncLossStateFromRes(res);
     if (spinGen !== casesSpinGen || currentView !== 'cases') {
       // Игрок ушёл с экрана во время запроса — сразу зачисляем выигрыш без анимации
       if (res && res.ok) {
@@ -8868,7 +8833,6 @@ async function casesOpen() {
     }
     const item = items[0];
     casesPendingItem = item;
-    casesPendingPhoenix = Boolean(res.phoenixLuck);
     casesAddDrop(item.giftId, item.value);
     // лента с «почти докрутом» рядом с победителем + шанс Near Miss (25% для средних/дорогих кейсов)
     casesBuildWheel(item.giftId, { nearMissGiftId: casesRollNearMissGiftId(c.id, item.giftId) });
@@ -8908,7 +8872,6 @@ async function casesSellAllInventory(btn) {
   if (btn) btn.disabled = true;
   try {
     const res = await api('/api/cases/sell-all', {});
-    syncUpgraderCtx(res);
     if (res && res.ok) {
       applyServerBalance(res.balance, true);
       casesInventory = res.casesInventory || [];
@@ -8932,7 +8895,6 @@ async function casesSellItem(itemId, btn) {
   casesSellCooldownTouch();
   rpSellLastSend = Date.now();
   const res = await api('/api/cases/sell', { itemId });
-  syncUpgraderCtx(res);
   if (res.ok) {
     casesSellCooldownTouch();
     rpSellLastSend = Date.now();
@@ -8985,14 +8947,6 @@ function casesInit() {
 /* ================= АПГРЕЙДЕР ПОДАРКОВ ================= */
 let upgSourceIds = [], upgTargetGiftId = null, upgAddedStars = 0, upgBonusStars = 0, upgSort = 'asc', upgSearch = '', upgSpinning = false, upgJustSpun = false, upgPointerDeg = 0, upgMaxAdd = 0;
 let upgVisualProb = 0;
-let upgFixed95 = false, upgCycleBank = 0;
-let upgCheapestBoost = false;
-function syncUpgraderCtx(data) {
-  if (!data) return;
-  if (data.upgFixed95 !== undefined) upgFixed95 = !!data.upgFixed95;
-  if (data.upgCycleBank !== undefined) upgCycleBank = Number(data.upgCycleBank) || 0;
-  if (data.upgCheapestBoost !== undefined) upgCheapestBoost = !!data.upgCheapestBoost;
-}
 
 const casesUpgradePanel = document.getElementById('casesUpgradePanel');
 const upgSourceSlot = document.getElementById('upgSourceSlot');
@@ -9021,18 +8975,6 @@ const upgSortBtn = document.getElementById('upgSortBtn');
 const upgSearchInput = document.getElementById('upgSearchInput');
 const upgMyConfirmBtn = document.getElementById('upgMyConfirmBtn');
     const upgMyCount = document.getElementById('upgMyCount');
-
-function upgApproxRtp(mult, stake) {
-  if (upgFixed95) return 0.95;
-  let rtp = mult <= 1.35 ? 0.84 : mult <= 2.0 ? 0.92 : mult <= 5.0 ? 0.88 : 0.84;
-  const invValue = (casesInventory || []).reduce((sum, it) => sum + (Number(it && it.value) || 0), 0);
-  const totalValue = Number(balance || 0) + invValue;
-  const ratio = upgCycleBank > 0 ? totalValue / upgCycleBank : 1;
-  if (ratio >= 2.0) rtp -= 0.04;
-  else if (ratio >= 1.3) rtp -= 0.02;
-  if (Number(stake) >= 300) rtp = Math.min(rtp, 0.87);
-  return Math.max(0.78, Math.min(0.95, +rtp.toFixed(3)));
-}
 
 function canPickExpensiveGift(val) {
   const v = Number(val || 0);
@@ -9372,7 +9314,6 @@ async function upgPlay() {
       showAppToast(res?.error || 'Не удалось улучшить подарок');
       return;
     }
-    syncUpgraderCtx(res);
     await upgSpin(res);
     {
       const wb = document.getElementById('upgWheelBox');
@@ -9465,7 +9406,6 @@ function upgRenderShop() {
         casesInventory = res.casesInventory || casesInventory;
         casesSyncInvCount();
         casesRenderInventory();
-        syncUpgraderCtx(res);
         if (res.item && upgSourceIds.length < 3) {
           upgSourceIds.push(res.item.id);
         }
@@ -9887,7 +9827,6 @@ function rpSellGiftNow(id) {
             rpSellLastSend = Date.now();
             casesSellCooldownTouch();
             const res = await api('/api/cases/sell', { itemId });
-            syncUpgraderCtx(res);
             if (res && res.ok) {
                 casesSellCooldownTouch();
                 rpPendingSells.delete(itemId);
@@ -9935,7 +9874,6 @@ async function rpSellAllInventory(btn) {
         }
         let res = null;
         try { res = await api('/api/cases/sell-all', {}); } catch (e) { res = null; }
-        syncUpgraderCtx(res);
         if (res && res.ok) {
             applyServerBalance(res.balance, true);
             casesInventory = Array.isArray(res.casesInventory) ? res.casesInventory : [];
