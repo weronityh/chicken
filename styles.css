@@ -4246,240 +4246,13 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .rp-cash-meta > span { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; color: #8B94A5; }
         .rp-cash-claim { height: 44px; padding: 0 18px; flex-shrink: 0; }
         .rp-cash-claim:disabled, .rp-cash-claim.inactive { opacity: 0.5; }
-
-        /* ================= PLINKO ================= */
-        .plinko-view {
-            flex: 1; min-height: 0; position: relative;
-            display: flex; flex-direction: column;
-            overflow: hidden; overscroll-behavior: contain;
-            background:
-                radial-gradient(120% 70% at 50% 0%, #143126 0%, rgba(20, 49, 38, 0) 62%),
-                radial-gradient(90% 45% at 50% 100%, rgba(16, 242, 150, 0.08) 0%, rgba(16, 242, 150, 0) 72%),
-                linear-gradient(180deg, #0A1611 0%, #06100B 100%);
-            scrollbar-width: none;
-            padding-bottom: max(98px, calc(84px + env(safe-area-inset-bottom)));
-        }
-
-        .plinko-toolbar {
-            flex-shrink: 0; z-index: 10;
-            display: flex; align-items: center; justify-content: space-between;
-            padding: 8px 16px 0;
-            background: transparent;
-        }
-        .plinko-toolbar-left, .plinko-toolbar-right { display: flex; align-items: center; gap: 8px; }
-        .plinko-icon-btn {
-            width: 44px; height: 44px; border-radius: 14px;
-            border: 1px solid transparent;
-            background: transparent;
-            color: #fff; opacity: 0.92; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-        }
-        .plinko-icon-btn:active { transform: scale(0.92); }
-        .plinko-icon-btn.active { color: #10F296; opacity: 1; }
-        .plinko-icon-btn svg { width: 25px; height: 25px; }
-
-        .plinko-board-wrap {
-            position: relative; flex: 1 1 0; min-height: 0;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            padding: 2px 8px 0;
-            overflow: hidden;
-            contain: layout style paint;
-        }
-        #plinkoCanvas { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; flex-shrink: 0; }
-        .plinko-float-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
-
-        .plinko-buckets {
-            display: flex; align-items: flex-end; justify-content: center; gap: 0;
-            padding: 0 0 6px; max-width: none; flex-shrink: 0;
-            pointer-events: none; z-index: 4;
-        }
-        .plinko-bucket {
-            position: relative; flex: 1 1 0; min-width: 0;
-            height: clamp(26px, 7.1vw, 36px);
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            border-radius: 8px;
-            margin: 0 1px;
-            padding: 0 1px;
-            overflow: hidden;
-            border: 1.5px solid rgba(9, 13, 25, 0.55);
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25), inset 0 2px 0 rgba(255, 255, 255, 0.28);
-            font-size: clamp(9px, 2.5vw, 12px); font-weight: 900; color: #fff; white-space: nowrap;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
-            transition: transform 0.12s cubic-bezier(0.2, 1.4, 0.4, 1);
-        }
-        .plinko-bucket.hit {
-            animation: plinkoBucketHit 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
-        }
-        @keyframes plinkoBucketHit {
-            0% { transform: scaleY(1); }
-            30% { transform: scaleY(0.72) scaleX(1.1); }
-            60% { transform: scaleY(1.08) scaleX(0.98); }
-            100% { transform: scaleY(1) scaleX(1); }
-        }
-        .plinko-bucket-value { display: inline-block; line-height: 1; white-space: nowrap; letter-spacing: -0.2px; }
-
-        .plinko-win-pop {
-            position: absolute; left: 50%; bottom: 100%;
-            transform: translateX(-50%) translateY(10px) scale(0.7);
-            padding: 4px 10px; border-radius: 99px;
-            background: linear-gradient(135deg, #FFD700, #F59E0B);
-            color: #1a1200; font-size: 12px; font-weight: 900; white-space: nowrap;
-            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.5);
-            opacity: 0; pointer-events: none; z-index: 10;
-            will-change: transform, opacity;
-        }
-        .plinko-win-pop.show {
-            animation: plinkoWinPop 1s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
-        }
-        @keyframes plinkoWinPop {
-            0% { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.7); }
-            20% { opacity: 1; transform: translateX(-50%) translateY(-8px) scale(1.1); }
-            40% { transform: translateX(-50%) translateY(-4px) scale(1); }
-            80% { opacity: 1; transform: translateX(-50%) translateY(-30px) scale(1); }
-            100% { opacity: 0; transform: translateX(-50%) translateY(-50px) scale(0.9); }
-        }
         @keyframes pinFlash {
             0% { opacity: 1; transform: scale(0.5); }
             100% { opacity: 0; transform: scale(2); }
         }
 
-        .plinko-controls {
-            flex-shrink: 0; padding: 2px 12px 10px;
-            display: flex; flex-direction: column; gap: 8px;
-            width: 100%; margin: 0 auto;
-        }
-        .plinko-drop-btn {
-            width: 100%; height: clamp(46px, 12vw, 56px); border-radius: 999px; border: none;
-            background: linear-gradient(180deg, #10F296 0%, #05C476 100%);
-            color: #031A10; font-size: clamp(16px, 4.3vw, 19px); font-weight: 800; letter-spacing: 0.2px;
-            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
-            box-shadow: 0 10px 28px rgba(16, 242, 150, 0.32), inset 0 1.5px 0 rgba(255, 255, 255, 0.5);
-            transition: transform 0.1s ease, filter 0.12s ease;
-        }
-        .plinko-drop-btn:active { transform: scale(0.97); filter: brightness(1.08); }
-        .plinko-drop-btn:disabled { opacity: 0.55; cursor: default; filter: none; }
-        .plinko-drop-btn svg { width: 22px; height: 22px; }
-
-        .plinko-bet-card {
-            padding: 6px 8px 6px 16px; border-radius: 999px;
-            background: linear-gradient(180deg, rgba(10, 26, 19, 0.78) 0%, rgba(10, 26, 19, 0.78) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            
-            
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-            display: flex; align-items: center; justify-content: space-between; gap: 8px;
-            min-height: clamp(50px, 13.2vw, 60px);
-        }
-        .plinko-bet-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-        .plinko-bet-star { width: clamp(24px, 6.5vw, 30px); height: clamp(24px, 6.5vw, 30px); flex-shrink: 0; filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.45)); }
-        #plinkoBetInput {
-            width: 92px; min-width: 0;
-            background: transparent; border: none; outline: none;
-            color: #fff; font-family: inherit; font-size: clamp(23px, 6.4vw, 29px); font-weight: 800; text-align: left;
-            -moz-appearance: textfield; appearance: textfield;
-        }
-        #plinkoBetInput::-webkit-outer-spin-button,
-        #plinkoBetInput::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-        .plinko-bet-right { display: flex; gap: 6px; flex-shrink: 0; }
-        .plinko-bet-btn {
-            width: clamp(40px, 10.4vw, 48px); height: clamp(38px, 9.8vw, 44px);
-            border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16);
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 100%);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
-            color: #D5DEDA; font-size: 13px; font-weight: 800;
-            cursor: pointer; transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
-        }
-        .plinko-bet-btn.max { width: clamp(56px, 14.4vw, 68px); color: #EAF3EE; font-size: 14px; letter-spacing: 0.3px; }
-        .plinko-bet-btn:active { transform: scale(0.95); background: rgba(16, 242, 150, 0.16); border-color: rgba(16, 242, 150, 0.5); }
-
-        .plinko-options-row {
-            display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 8px;
-        }
-        .plinko-option-card {
-            padding: 4px; border-radius: 999px;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.06) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            
-            
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-            display: flex; flex-direction: column; gap: 4px;
-            min-height: clamp(50px, 12.8vw, 58px);
-        }
-        .plinko-option-label { font-size: 11px; font-weight: 700; color: #8B94A5; text-transform: uppercase; letter-spacing: 0.5px; }
-        .plinko-mode-switch { display: flex; gap: 4px; flex: 1; }
-        .plinko-mode-card { justify-content: center; }
-        .plinko-mode-btn {
-            flex: 1; height: 100%; border-radius: 999px; border: 1px solid transparent;
-            background: transparent; color: #9AA8A2; font-size: 14px; font-weight: 700;
-            cursor: pointer; transition: all 0.18s ease; white-space: nowrap;
-        }
-        .plinko-mode-btn.active {
-            background: linear-gradient(180deg, rgba(16, 242, 150, 0.24) 0%, rgba(5, 196, 118, 0.14) 100%);
-            border-color: rgba(16, 242, 150, 0.55); color: #10F296;
-            text-shadow: 0 0 14px rgba(16, 242, 150, 0.4);
-            box-shadow: 0 6px 18px rgba(16, 242, 150, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.30);
-        }
-        .plinko-mode-btn:active { transform: scale(0.97); }
-
-        .plinko-rows-card { justify-content: center; }
-        .plinko-rows-control { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex: 1; }
-        .plinko-rows-btn {
-            width: clamp(38px, 10vw, 46px); height: clamp(38px, 10vw, 46px);
-            border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.16);
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 100%);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
-            color: #EAF3EE; font-size: 21px; font-weight: 600;
-            cursor: pointer; display: flex; align-items: center; justify-content: center;
-            transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
-        }
-        .plinko-rows-btn:active { transform: scale(0.92); background: rgba(16, 242, 150, 0.16); border-color: rgba(16, 242, 150, 0.5); }
-        .plinko-rows-btn:disabled { opacity: 0.35; }
-        .plinko-rows-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; min-width: 44px; flex: 1; }
-        .plinko-rows-label { font-size: 10px; font-weight: 600; color: #8FA79D; margin-bottom: 2px; }
-        .plinko-rows-value { font-size: clamp(18px, 5vw, 21px); font-weight: 800; color: #fff; text-align: center; }
-
-        .plinko-risk-card {
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-            padding: 4px; min-height: clamp(50px, 12.8vw, 58px);
-        }
-        .plinko-risk-btn {
-            height: clamp(40px, 10.4vw, 48px); border-radius: 999px; border: 1px solid transparent;
-            background: transparent; color: #9AA8A2; font-size: clamp(13px, 3.5vw, 15px); font-weight: 700;
-            cursor: pointer; transition: all 0.18s ease; white-space: nowrap;
-        }
-        .plinko-risk-btn.active {
-            background: linear-gradient(180deg, rgba(16, 242, 150, 0.24) 0%, rgba(5, 196, 118, 0.14) 100%);
-            border-color: rgba(16, 242, 150, 0.55); color: #10F296; font-weight: 800;
-            text-shadow: 0 0 14px rgba(16, 242, 150, 0.4);
-            box-shadow: 0 6px 18px rgba(16, 242, 150, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.30);
-        }
-        .plinko-risk-btn.low.active,
-        .plinko-risk-btn.medium.active,
-        .plinko-risk-btn.high.active {
-            background: linear-gradient(180deg, rgba(16, 242, 150, 0.24) 0%, rgba(5, 196, 118, 0.14) 100%);
-            border-color: rgba(16, 242, 150, 0.55);
-        }
-        .plinko-risk-btn:active { transform: scale(0.97); }
-
         @media (max-width: 420px) {
-            .plinko-controls { padding-left: 10px; padding-right: 10px; gap: 7px; }
-            .plinko-mode-btn { font-size: 13px; }
-            .plinko-risk-btn { font-size: 12.5px; }
-            #plinkoBetInput { width: 78px; }
         }
-
-        .plinko-ball {
-            position: absolute; border-radius: 50%; pointer-events: none; z-index: 6;
-            will-change: transform;
-        }
-        .plinko-ball::after {
-            content: ''; position: absolute; inset: -4px; border-radius: 50%;
-            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.6) 0%, transparent 50%);
-            opacity: 0.8; pointer-events: none;
-        }
-        .plinko-trail { position: absolute; border-radius: 50%; pointer-events: none; z-index: 5; will-change: transform, opacity; }
-        .plinko-pin-flash { position: absolute; border-radius: 50%; pointer-events: none; z-index: 7; will-change: transform, opacity; }
 
         .lobby-game-badge.new { background: linear-gradient(135deg, #8A6BFF, #6F4EFF); border-color: rgba(138, 107, 255, 0.5); color: #fff; }
 
@@ -4527,25 +4300,18 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             opacity: 0 !important;
             pointer-events: none !important;
         }
-
-        /* ============================================================
-           GAME HEADER — liquid glass (только Chicken Road / Rocket / Plinko)
-           ============================================================ */
-        #chickenScreen #chickenApp[data-view="chicken"],
+#chickenScreen #chickenApp[data-view="chicken"],
         #chickenScreen #chickenApp[data-view="rocket"],
-        #chickenScreen #chickenApp[data-view="plinko"],
         #chickenScreen #chickenApp[data-view="cases"],
         #chickenScreen #chickenApp[data-view="slots"],
-        #chickenScreen #chickenApp:is([data-view="upgrade"], [data-view="mines"], [data-view="coinflip"]) {
+        #chickenScreen #chickenApp:is([data-view="upgrade"], [data-view="mines"], [data-view="coinflip"]){
             --game-header-clearance: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px) + 58px);
         }
-
-        #chickenScreen #chickenApp[data-view="chicken"] > .header,
+#chickenScreen #chickenApp[data-view="chicken"] > .header,
         #chickenScreen #chickenApp[data-view="rocket"] > .header,
-        #chickenScreen #chickenApp[data-view="plinko"] > .header,
         #chickenScreen #chickenApp[data-view="cases"] > .header,
         #chickenScreen #chickenApp[data-view="slots"] > .header,
-        #chickenScreen #chickenApp:is([data-view="upgrade"], [data-view="mines"], [data-view="coinflip"]) > .header {
+        #chickenScreen #chickenApp:is([data-view="upgrade"], [data-view="mines"], [data-view="coinflip"]) > .header{
             position: absolute;
             top: 0;
             left: 0;
@@ -4570,12 +4336,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             --glass-edge: rgba(52, 211, 153, 0.38);
             --glass-glow: rgba(16, 242, 150, 0.24);
         }
-        #chickenScreen #chickenApp[data-view="plinko"] > .header {
-            --glass-a: rgba(6, 50, 32, 0.62);
-            --glass-b: rgba(3, 14, 10, 0.58);
-            --glass-edge: rgba(16, 242, 150, 0.36);
-            --glass-glow: rgba(16, 242, 150, 0.20);
-        }
         #chickenScreen #chickenApp[data-view="mines"] > .header,
         #chickenScreen #chickenApp[data-view="coinflip"] > .header {
             --glass-a: rgba(7, 62, 47, 0.62);
@@ -4596,14 +4356,12 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             --glass-edge: rgba(0, 230, 138, 0.38);
             --glass-glow: rgba(16, 242, 150, 0.24);
         }
-
-        #chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar,
+#chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar,
         #chickenScreen #chickenApp[data-view="rocket"] > .header .top-wallet-bar,
-        #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar,
         #chickenScreen #chickenApp[data-view="cases"] > .header .top-wallet-bar,
         #chickenScreen #chickenApp[data-view="slots"] > .header .top-wallet-bar,
         #chickenScreen #chickenApp:is([data-view="upgrade"], [data-view="mines"], [data-view="coinflip"]) > .header .top-wallet-bar,
-        #chickenScreen #chickenApp[data-view="lobby"] > .header .top-wallet-bar {
+        #chickenScreen #chickenApp[data-view="lobby"] > .header .top-wallet-bar{
             pointer-events: auto;
             height: 46px;
             min-height: 46px;
@@ -4625,24 +4383,21 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 
             animation: gameGlassFlow 9s ease-in-out infinite alternate;
         }
-
-        #chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar .hdr-glass-img,
+#chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar .hdr-glass-img,
         #chickenScreen #chickenApp[data-view="rocket"] > .header .top-wallet-bar .hdr-glass-img,
-        #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar .hdr-glass-img,
         #chickenScreen #chickenApp[data-view="cases"] > .header .top-wallet-bar .hdr-glass-img,
         #chickenScreen #chickenApp[data-view="slots"] > .header .top-wallet-bar .hdr-glass-img,
-        #chickenScreen #chickenApp:is([data-view="upgrade"], [data-view="mines"], [data-view="coinflip"]) > .header .top-wallet-bar .hdr-glass-img {
+        #chickenScreen #chickenApp:is([data-view="upgrade"], [data-view="mines"], [data-view="coinflip"]) > .header .top-wallet-bar .hdr-glass-img{
             position: static; flex: 0 0 auto; height: 31px; width: auto; flex-shrink: 0;
             object-fit: contain; object-position: center; pointer-events: auto; z-index: 2;
             opacity: 1; border-radius: 0;
             transform: scaleX(1.06); transform-origin: left center;
         }
-        #chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar,
+#chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar,
         #chickenScreen #chickenApp[data-view="rocket"] > .header .top-wallet-bar,
-        #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar,
         #chickenScreen #chickenApp[data-view="cases"] > .header .top-wallet-bar,
         #chickenScreen #chickenApp[data-view="slots"] > .header .top-wallet-bar,
-        #chickenScreen #chickenApp:is([data-view="upgrade"], [data-view="mines"], [data-view="coinflip"]) > .header .top-wallet-bar { position: relative; display: flex; align-items: center; gap: 6px; }
+        #chickenScreen #chickenApp:is([data-view="upgrade"], [data-view="mines"], [data-view="coinflip"]) > .header .top-wallet-bar{ position: relative; display: flex; align-items: center; gap: 6px; }
 
         #chickenScreen #chickenApp[data-view="lobby"] > .header .top-wallet-bar {
             position: relative;
@@ -4661,36 +4416,31 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         }
 
         @media (prefers-reduced-motion: reduce) {
-            #chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar,
+#chickenScreen #chickenApp[data-view="chicken"] > .header .top-wallet-bar,
             #chickenScreen #chickenApp[data-view="rocket"] > .header .top-wallet-bar,
-            #chickenScreen #chickenApp[data-view="plinko"] > .header .top-wallet-bar,
             #chickenScreen #chickenApp[data-view="mines"] > .header .top-wallet-bar,
             #chickenScreen #chickenApp[data-view="coinflip"] > .header .top-wallet-bar,
             #chickenScreen #chickenApp[data-view="cases"] > .header .top-wallet-bar,
-            #chickenScreen #chickenApp[data-view="lobby"] > .header .top-wallet-bar {
+            #chickenScreen #chickenApp[data-view="lobby"] > .header .top-wallet-bar{
                 animation: none;
             }
         }
-
-        #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-brand,
+#chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-brand,
         #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-brand,
-        #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-brand,
         #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-brand,
         #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-brand,
         #chickenScreen #chickenApp[data-view="cases"] > .header .hdr-brand,
         #chickenScreen #chickenApp:is([data-view="upgrade"], [data-view="mines"], [data-view="coinflip"]) > .header .hdr-brand,
-        #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-brand {
+        #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-brand{
             display: none !important;
         }
-
-        #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-back-btn,
+#chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-back-btn,
         #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-back-btn,
-        #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-back-btn,
         #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-back-btn,
         #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-back-btn,
         #chickenScreen #chickenApp[data-view="cases"] > .header .hdr-back-btn,
         #chickenScreen #chickenApp[data-view="upgrade"] > .header .hdr-back-btn,
-        #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-back-btn {
+        #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-back-btn{
             flex: 0 0 auto;
             width: 32px;
             height: 32px;
@@ -4703,15 +4453,13 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             
             
         }
-
-        #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance,
+#chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance,
         #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance,
-        #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance,
         #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-balance,
         #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance,
         #chickenScreen #chickenApp[data-view="cases"] > .header .hdr-balance,
         #chickenScreen #chickenApp:is([data-view="upgrade"], [data-view="mines"], [data-view="coinflip"]) > .header .hdr-balance,
-        #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-balance {
+        #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-balance{
             height: 34px;
             padding: 0 9px;
             margin: 0 0 0 auto;
@@ -4721,36 +4469,30 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             
             
         }
-
-        #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance .wallet-bal-val,
+#chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance .wallet-bal-val,
         #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance .wallet-bal-val,
-        #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance .wallet-bal-val,
         #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-balance .wallet-bal-val,
         #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance .wallet-bal-val,
-        #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-balance .wallet-bal-val {
+        #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-balance .wallet-bal-val{
             font-size: 15px;
         }
-
-        #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance .bal-star,
+#chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance .bal-star,
         #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance .bal-star,
-        #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance .bal-star,
         #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-balance .bal-star,
         #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance .bal-star,
         #chickenScreen #chickenApp[data-view="cases"] > .header .hdr-balance .bal-star,
         #chickenScreen #chickenApp:is([data-view="upgrade"], [data-view="mines"], [data-view="coinflip"]) > .header .hdr-balance .bal-star,
-        #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-balance .bal-star {
+        #chickenScreen #chickenApp[data-view="lobby"] > .header .hdr-balance .bal-star{
             width: 17px;
             height: 17px;
         }
-
-        #chickenScreen #chickenApp[data-view="chicken"] > .header .topup-pill-btn,
+#chickenScreen #chickenApp[data-view="chicken"] > .header .topup-pill-btn,
         #chickenScreen #chickenApp[data-view="rocket"] > .header .topup-pill-btn,
-        #chickenScreen #chickenApp[data-view="plinko"] > .header .topup-pill-btn,
         #chickenScreen #chickenApp[data-view="mines"] > .header .topup-pill-btn,
         #chickenScreen #chickenApp[data-view="coinflip"] > .header .topup-pill-btn,
         #chickenScreen #chickenApp[data-view="cases"] > .header .topup-pill-btn,
         #chickenScreen #chickenApp:is([data-view="upgrade"], [data-view="mines"], [data-view="coinflip"]) > .header .topup-pill-btn,
-        #chickenScreen #chickenApp[data-view="lobby"] > .header .topup-pill-btn {
+        #chickenScreen #chickenApp[data-view="lobby"] > .header .topup-pill-btn{
             height: 34px;
             padding: 0 11px;
             font-size: 12px;
@@ -4759,9 +4501,6 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         /* Чтобы верхние элементы игр не прятались под стеклянной шапкой */
         #chickenScreen #chickenApp[data-view="rocket"] .rocket-state {
             top: calc(var(--game-header-clearance) + 52px);
-        }
-        #chickenScreen #chickenApp[data-view="plinko"] .plinko-toolbar {
-            padding-top: var(--game-header-clearance);
         }
         #chickenScreen #chickenApp[data-view="chicken"] .live-win-pill {
             top: calc(var(--game-header-clearance) + 4px);
@@ -4773,41 +4512,36 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
                 padding: 0 6px;
                 gap: 3px;
             }
-            #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-back-btn,
+#chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-back-btn,
             #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-back-btn,
-            #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-back-btn,
             #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-back-btn,
-            #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-back-btn {
+            #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-back-btn{
                 width: 28px;
                 height: 28px;
             }
-            #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance,
+#chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance,
             #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance,
-            #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance,
             #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-balance,
-            #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance {
+            #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance{
                 padding: 0 6px;
             }
-            #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance .wallet-bal-val,
+#chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance .wallet-bal-val,
             #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance .wallet-bal-val,
-            #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance .wallet-bal-val,
             #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-balance .wallet-bal-val,
-            #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance .wallet-bal-val {
+            #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance .wallet-bal-val{
                 font-size: 13px;
             }
-            #chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance .bal-star,
+#chickenScreen #chickenApp[data-view="chicken"] > .header .hdr-balance .bal-star,
             #chickenScreen #chickenApp[data-view="rocket"] > .header .hdr-balance .bal-star,
-            #chickenScreen #chickenApp[data-view="plinko"] > .header .hdr-balance .bal-star,
             #chickenScreen #chickenApp[data-view="mines"] > .header .hdr-balance .bal-star,
-            #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance .bal-star {
+            #chickenScreen #chickenApp[data-view="coinflip"] > .header .hdr-balance .bal-star{
                 width: 17px;
                 height: 17px;
             }
-            #chickenScreen #chickenApp[data-view="chicken"] > .header .topup-pill-btn,
+#chickenScreen #chickenApp[data-view="chicken"] > .header .topup-pill-btn,
             #chickenScreen #chickenApp[data-view="rocket"] > .header .topup-pill-btn,
-            #chickenScreen #chickenApp[data-view="plinko"] > .header .topup-pill-btn,
             #chickenScreen #chickenApp[data-view="mines"] > .header .topup-pill-btn,
-            #chickenScreen #chickenApp[data-view="coinflip"] > .header .topup-pill-btn {
+            #chickenScreen #chickenApp[data-view="coinflip"] > .header .topup-pill-btn{
                 padding: 0 8px;
                 font-size: 11px;
             }
@@ -7725,7 +7459,7 @@ div.adm-user-row:active { transform: none; }
 
 /* ---- нет горизонтального скролла нигде ---- */
 html, body { overflow-x: hidden; max-width: 100%; }
-.app, #chickenApp, .game-view, .rocket-view, .plinko-view, .sg-view { overflow-x: hidden; min-width: 0; max-width: 100%; }
+.app, #chickenApp, .game-view, .rocket-view, .sg-view{ overflow-x: hidden; min-width: 0; max-width: 100%; }
 .game-view > *, .sg-view > *, .rocket-view > *, .sg-scene > *, .sg-content > * { min-width: 0; }
 .rk-sheet, .upg-sheet { max-width: 100%; box-sizing: border-box; }
 
@@ -7829,7 +7563,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
 .rk-sheet, .upg-sheet { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); max-height: calc(100dvh - var(--game-header-clearance, 58px)); overflow-y: auto; overscroll-behavior: contain; }
 .rk-sheet h3 { font-size: clamp(17px, 5vw, 21px); }
 .rk-place-btn { font-size: clamp(14px, 4.4vw, 17px); white-space: nowrap; }
-#lobbyView, #chickenView, #plinkoView, #casesView, #upgradeView { min-width: 0; max-width: 100%; box-sizing: border-box; }
+#lobbyView, #chickenView, #casesView, #upgradeView{ min-width: 0; max-width: 100%; box-sizing: border-box; }
 #chickenView, #casesView { padding-bottom: max(0px, env(safe-area-inset-bottom, 0px)); }
 /* Плавный отклик карточек «Последние заносы» (переход в игру остаётся через onclick) */
 .lobby-win-row { transition: transform 0.1s ease; }
@@ -8420,11 +8154,6 @@ body { color: #E2E8F0; }
 :is(.profile-card, .bonus-card, .fin-card, .ref-card, .controls-card, .modal-card) {
     background-color: #111A1D;
     border-color: rgba(148,190,190,.12);
-}
-
-:is(.sg-action-btn, .play-btn, .rocket-action-btn, .topup-pill-btn, .lobby-hero-btn, .cashout-btn, .plinko-drop-btn) {
-    box-shadow: var(--shadow-btn) !important;
-    text-shadow: 0 1px 1px rgba(0,0,0,.28);
 }
 :is(.sg-action-btn:not(.is-cashout), .topup-pill-btn) {
     background: linear-gradient(180deg, #16A873 0%, #0E7F59 100%) !important;
@@ -9227,3 +8956,37 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+/* ===== КИРКА ===== */
+#pickaxeView{flex-direction:column;gap:8px;width:100%;max-width:480px;margin:0 auto;padding:8px 10px 96px;box-sizing:border-box;overflow-y:auto;min-height:0;flex:1;color:#e8fff4;font-family:ui-monospace,monospace}
+#pickaxeView button,#pkBet{min-height:38px;border:2px solid #1f5c46;border-radius:6px;background:#0f2b22;color:inherit;font:700 13px ui-monospace,monospace}
+#pickaxeView button:focus-visible{outline:2px solid #ffd23f}
+#pickaxeView [aria-pressed=true]{background:#1f7a55;border-color:#5dffb0}
+.pk-head{display:flex;gap:6px;align-items:center}.pk-head button{width:38px;flex:none}#pkSoundBtn.off{opacity:.4}
+.pk-hist{flex:1;min-width:0;display:flex;gap:6px;overflow:hidden;white-space:nowrap}
+#pkRules{margin:0;font-size:12px;line-height:1.5}
+.pk-reel{position:relative;height:84px;flex:none;overflow:hidden;background:#081a14;border:2px solid #1f5c46;border-radius:8px}
+.pk-reel::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:#ffd23f}
+#pkStrip{position:absolute;left:50%;top:6px;display:flex;gap:6px;transform:translate3d(-38px,0,0);will-change:transform}
+.pk-card{width:76px;height:68px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;border-bottom:4px solid var(--c);background:#102d23}
+.pk-card svg{width:40px;height:40px}.pk-card.hit{box-shadow:inset 0 0 0 2px var(--c)}
+.pk-mine{position:relative;flex:none;border:2px solid #1f5c46;border-radius:8px;overflow:hidden}
+.pk-sky{height:46px;background:#17495a;border-bottom:8px solid #3f9b4a}
+#pkTool{position:absolute;left:calc(50% - 20px);top:4px;width:40px;height:40px;z-index:2;transition:transform .2s}
+#pkTool svg{width:100%;height:100%}#pkTool.swing svg{animation:pkSwing .26s ease-in}#pkTool.crack svg{animation:pkCrack .5s forwards}
+#pkWin{position:absolute;right:10px;top:10px;color:#ffd23f;font-size:18px;text-shadow:2px 2px #000}
+#pkLayers{position:static}
+.pk-layer{position:relative;height:36px;display:flex;justify-content:space-between;align-items:center;padding:0 8px;font-size:11px;text-shadow:1px 1px #000;background:#06120e}
+.pk-layer i{position:absolute;left:0;right:0;height:36px;image-rendering:pixelated;transition:opacity .15s}
+.pk-layer span,.pk-layer em{position:relative;font-style:normal}
+.pk-layer.broken i{opacity:.2}.pk-layer.broken em{color:#ffd23f;font-weight:700}
+.pk-layer u{position:absolute;width:6px;height:6px;margin-top:8px;z-index:3}
+.pk-panel{display:flex;flex-direction:column;gap:6px}
+.pk-bet,.pk-chips,.pk-actions{display:grid;gap:6px}
+.pk-bet{grid-template-columns:40px minmax(0,1fr) 40px 44px 44px}.pk-chips{grid-template-columns:repeat(6,minmax(0,1fr))}.pk-actions{grid-template-columns:1fr 2fr 1fr}
+#pkBet{width:100%;min-width:0;text-align:center;font-size:16px}
+#pickaxeView #pkPlay{min-height:50px;background:#20b26b;border-color:#5dffb0;color:#03140c;font-size:18px}
+#pickaxeView #pkPlay:disabled{opacity:.55}
+.lobby-game-pickaxe .lobby-game-art-inner{display:flex;align-items:center;justify-content:center;background:#0f2b22}
+@keyframes pkSwing{0%{transform:rotate(-55deg)}100%{transform:rotate(45deg)}}
+@keyframes pkCrack{30%{transform:rotate(-20deg)}100%{transform:translateY(14px) rotate(110deg) scale(.5);opacity:0}}
