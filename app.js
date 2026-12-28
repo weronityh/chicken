@@ -6678,16 +6678,54 @@ function pkInitTextures() {
   });
 }
 
+/* ---------- Загрузка и отрисовка WebP-спрайтов ---------- */
+const PK_SPRITES = {};
+const PK_SPRITE_FILES = {
+  wood: 'wood_pick.webp',
+  stone: 'stone_pick.webp',
+  iron: 'iron_pick.webp',
+  diamond: 'diamond_pick.webp',
+  cross: 'cross.webp',
+  block_dirt: 'dirt.webp',
+  block_grass: 'grass.webp',
+  block_stone: 'stone.webp',
+  block_copper: 'copper.webp',
+  block_redstone: 'redstone.webp',
+  block_gold: 'gold.webp',
+  block_diamond: 'diamond.webp',
+  block_emerald: 'emerald.webp',
+  block_tnt: 'tnt.webp',
+  block_arrow: 'arrow.webp',
+  block_workbench: 'workbench.webp'
+};
+
+function pkLoadSprites() {
+  if (PK_SPRITES._started) return;
+  PK_SPRITES._started = true;
+  for (const [key, src] of Object.entries(PK_SPRITE_FILES)) {
+    const img = new Image();
+    img.src = src;
+    PK_SPRITES[key] = img;
+  }
+}
+
 function pkDrawBlock(ctx, cx, cy, cs, type, hp, maxHp, rowIdx) {
   if (!type || type === 'empty' || hp <= 0) return;
+  pkLoadSprites();
   pkInitTextures();
 
-  let texKey = type;
-  if (type === 'dirt' && rowIdx === 0) texKey = 'dirt_grass';
-  const tex = PK_TEX[texKey] || PK_TEX.stone;
-  ctx.drawImage(tex, cx, cy, cs, cs);
+  const spriteKey = (type === 'dirt' && rowIdx === 0) ? 'block_grass' : ('block_' + type);
+  const img = PK_SPRITES[spriteKey];
 
-  // Пиксельные трещины при получении урона
+  if (img && img.complete && img.naturalWidth > 0) {
+    ctx.drawImage(img, cx, cy, cs, cs);
+  } else {
+    const texKey = (type === 'dirt' && rowIdx === 0) ? 'dirt_grass' : type;
+    const tex = PK_TEX[texKey] || PK_TEX.stone;
+    ctx.drawImage(tex, cx, cy, cs, cs);
+  }
+
+  // Трещины при получении урона
   if (maxHp > 1 && hp < maxHp) {
     const stage = Math.min(4, Math.ceil((1 - hp / maxHp) * 4));
     ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
@@ -6701,47 +6739,34 @@ function pkDrawBlock(ctx, cx, cy, cs, type, hp, maxHp, rowIdx) {
     ctx.stroke();
   }
 
-  ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+  ctx.strokeStyle = 'rgba(0,0,0,0.28)';
   ctx.lineWidth = 1;
   ctx.strokeRect(cx, cy, cs, cs);
 }
 
 function pkDrawPickaxe(ctx, centerX, centerY, cs, tier, scale, rotation, hp, maxHp, showHp = true) {
-  const headColor = PK_TIER_COLORS[tier] || '#9c6635';
-  const headDark = tier === 'diamond' ? '#0d9488' : tier === 'iron' ? '#94a3b8' : tier === 'stone' ? '#475569' : '#6b4423';
-  const s = cs * 0.92 * scale;
+  pkLoadSprites();
+  const s = cs * 0.96 * scale;
+  const img = PK_SPRITES[tier];
 
   ctx.save();
   ctx.translate(centerX, centerY);
   ctx.rotate(rotation);
 
-  // Пиксельная рукоять
-  const p = s / 16;
-  ctx.fillStyle = '#5c3a1e';
-  for (let i = -2; i <= 6; i++) {
-    ctx.fillRect(-p, i * p, p * 2, p * 1.2);
+  if (img && img.complete && img.naturalWidth > 0) {
+    ctx.drawImage(img, -s / 2, -s / 2, s, s);
+  } else {
+    const headColor = PK_TIER_COLORS[tier] || '#9c6635';
+    const p = s / 16;
+    ctx.fillStyle = '#5c3a1e';
+    for (let i = -2; i <= 6; i++) ctx.fillRect(-p, i * p, p * 2, p * 1.2);
+    ctx.fillStyle = headColor;
+    ctx.fillRect(-5 * p, -6 * p, 10 * p, 2.5 * p);
   }
-  ctx.fillStyle = '#8b5a2b';
-  for (let i = -2; i <= 5; i++) {
-    ctx.fillRect(-p * 0.4, i * p, p * 0.8, p);
-  }
-
-  // Пиксельный боёк кирки
-  const headPixels = [
-    [-5,-4],[-4,-5],[-3,-5],[-2,-6],[-1,-6],[0,-6],[1,-6],[2,-6],[3,-5],[4,-5],[5,-4],
-    [-6,-3],[-5,-3],[-4,-4],[-3,-4],[-2,-5],[-1,-5],[0,-5],[1,-5],[2,-5],[3,-4],[4,-4],[5,-3],[6,-3],
-    [-6,-2],[-5,-2],[5,-2],[6,-2]
-  ];
-  for (const [gx, gy] of headPixels) {
-    ctx.fillStyle = gy <= -5 ? headColor : headDark;
-    ctx.fillRect(gx * p - p * 0.5, gy * p - p * 0.5, p * 1.15, p * 1.15);
-  }
-
   ctx.restore();
 
-  // Сердечко и цифры HP как в оригинале: ❤️ 69/100
   if (showHp && maxHp > 1) {
-    const label = `❤️ ${Math.max(0, Math.ceil(hp))}/${maxHp}`;
+    const label = '❤️ ' + Math.max(0, Math.ceil(hp)) + '/' + maxHp;
     const by = centerY - s * 0.62 - 8;
     ctx.font = '900 13px monospace, sans-serif';
     ctx.textAlign = 'center';
@@ -6825,14 +6850,21 @@ function pkResizeReelOverlay() {
 }
 
 function pkDrawReelSymbol(ctx, cx, cy, r, key) {
+  pkLoadSprites();
   if (key === 'empty') {
-    ctx.strokeStyle = '#ef4444';
-    ctx.lineWidth = Math.max(5, r * 0.24);
-    ctx.lineCap = 'square';
-    ctx.beginPath();
-    ctx.moveTo(cx - r * 0.42, cy - r * 0.42); ctx.lineTo(cx + r * 0.42, cy + r * 0.42);
-    ctx.moveTo(cx + r * 0.42, cy - r * 0.42); ctx.lineTo(cx - r * 0.42, cy + r * 0.42);
-    ctx.stroke();
+    const img = PK_SPRITES.cross;
+    if (img && img.complete && img.naturalWidth > 0) {
+      const sz = r * 1.35;
+      ctx.drawImage(img, cx - sz / 2, cy - sz / 2, sz, sz);
+    } else {
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = Math.max(5, r * 0.24);
+      ctx.lineCap = 'square';
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.42, cy - r * 0.42); ctx.lineTo(cx + r * 0.42, cy + r * 0.42);
+      ctx.moveTo(cx + r * 0.42, cy - r * 0.42); ctx.lineTo(cx - r * 0.42, cy + r * 0.42);
+      ctx.stroke();
+    }
   } else {
     pkDrawPickaxe(ctx, cx, cy, r * 1.5, key, 1, -0.45, 1, 1, false);
   }
