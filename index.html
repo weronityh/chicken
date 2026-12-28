@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-        <link rel="stylesheet" href="styles.css?v=12">
+        <link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
 <div id="appLoader" class="app-loader">
@@ -1005,11 +1005,10 @@
                     <span class="pk-mult-label">Множитель</span>
                     <b id="pkMult">x0.00</b>
                 </div>
-            </div>
-
-            <div class="pk-win-bar">
-                <b id="pkWin" role="status"></b>
-                <span id="pkRunWin"></span>
+                <div class="pk-win-bar">
+                    <b id="pkWin" role="status"></b>
+                    <span id="pkRunWin"></span>
+                </div>
             </div>
 
             <div class="pk-panel">
@@ -1032,10 +1031,9 @@
                     <button type="button" id="pkTurbo" aria-pressed="false">Турбо</button>
                     <button type="button" id="pkPlay">ИГРАТЬ</button>
                     <button type="button" id="pkAutoBtn" aria-pressed="false">Авто</button>
+                    <button type="button" id="pkSkip" class="pk-skip" aria-label="Пропустить" hidden>⏩</button>
                 </div>
             </div>
-
-            <button type="button" id="pkSkip" class="pk-skip" hidden>⏩</button>
         </section>
 
         <div class="app-toast" id="appToast" role="status" aria-live="polite"></div>
@@ -2188,6 +2186,30 @@
         setTimeout(() => { try { loader.remove(); } catch (e) {} }, 400);
     };
     setTimeout(() => hideLoader(), 5000);
+})();
+</script>
+<script>
+/* Кирка: растягивает экран до нижней навигации и обновляет canvas */
+(function () {
+  var view = document.getElementById('pickaxeView');
+  if (!view) return;
+  function fit() {
+    if (view.style.display === 'none') return;
+    var nav = document.querySelector('.cr-bottom-nav');
+    var tg = window.Telegram && window.Telegram.WebApp;
+    var vh = (tg && tg.viewportStableHeight) || window.innerHeight;
+    var r = nav && nav.getBoundingClientRect();
+    var bottom = r && r.height ? r.top - 4 : vh;
+    var h = bottom - view.getBoundingClientRect().top;
+    view.style.height = Math.max(470, Math.floor(h)) + 'px';
+    if (typeof pkResizeCanvas === 'function') pkResizeCanvas();
+  }
+  new MutationObserver(function () {
+    var shown = view.style.display !== 'none';
+    if (shown !== view._shown) { view._shown = shown; requestAnimationFrame(fit); }
+  }).observe(view, { attributes: true, attributeFilter: ['style'] });
+  window.addEventListener('resize', fit);
+  if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.onEvent) window.Telegram.WebApp.onEvent('viewportChanged', fit);
 })();
 </script>
 </body>
