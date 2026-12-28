@@ -7275,10 +7275,15 @@ async function pkPlay(forcedMode) {
     const data = res.result;
     pkCurrentRound = data;
 
-    pkGrid = data.grid.map(row => row.map(cell => ({
-      ...cell,
-      maxHp: cell.maxHp || cell.hp || 1
-    })));
+        pkGrid = data.grid.map(row => row.map(cell => {
+      const fullHp = Math.max(1, Number(cell.maxHp) || Number(cell.hp) || 1);
+      return {
+        ...cell,
+        hp: cell.type === 'empty' ? 0 : fullHp,
+        maxHp: fullHp,
+        destroyed: false
+      };
+    }));
 
     pkPickaxe.tier = data.pickaxe.tier;
     pkPickaxe.hp = data.pickaxe.startHp;
