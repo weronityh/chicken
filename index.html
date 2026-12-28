@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-        <link rel="stylesheet" href="styles.css?v=7">
+        <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 <div id="appLoader" class="app-loader">
@@ -979,6 +979,7 @@
             <p id="pkRules" hidden>Выпавшая кирка пробивает слои колонки сверху вниз. Чем редче кирка, тем глубже она копает и выше множитель. Зачарованные книги повышают множитель удара, золотая жила даёт бонус. Пять сундуков в дне шахты открываются кем-то из ударов и добавляют крупный бонус. Итоговый множитель калиброван под возврату ставок 91,5%.</p>
             <div class="pk-bonus">
                 <div id="pkShards"><span id="pkShardText">🔑 Осколки: 0 / 5</span><span class="pk-cells"><i></i><i></i><i></i><i></i><i></i></span></div>
+                <button type="button" id="pkEnchant" aria-pressed="false">✨ Чары +25%</button>
                 <button type="button" id="pkBuy">⚡ Бонус 15x</button>
             </div>
             <!-- Верхний инвентарь 3×5: кирки и зачарованные книги -->
@@ -987,9 +988,9 @@
             </div>
             <!-- Нижняя шахта 5 колонок × 5 рядов + табло множителя под землёй -->
             <div class="pk-mine">
-                <div class="pk-sky"><span id="pkTool"></span><b id="pkWin" role="status"></b></div>
+                <div class="pk-sky"><b id="pkWin" role="status"></b></div>
                 <div id="pkLayers" class="pk-mine-grid" role="grid" aria-label="Шахта"></div>
-                <div class="pk-ground"><div class="pk-grass"></div><div class="pk-soil"><span class="pk-mult-label">Множитель</span><b id="pkMult">0.00x</b></div></div>
+                <div class="pk-ground"><div class="pk-grass"></div><div class="pk-soil"><span class="pk-mult-label">Множитель</span><b id="pkMult">x0.00</b></div></div>
             </div>
             <div class="pk-panel">
                 <div class="pk-bet">
@@ -1000,13 +1001,13 @@
                     <button type="button" data-op="dbl">x2</button>
                 </div>
                 <div class="pk-chips"><button type="button" data-bet="10">10</button><button type="button" data-bet="25">25</button><button type="button" data-bet="50">50</button><button type="button" data-bet="100">100</button><button type="button" data-bet="150">150</button><button type="button" data-bet="150">MAX</button></div>
-                <button type="button" id="pkEnchant" aria-pressed="false">✨ Чары +25%</button>
                 <div class="pk-actions">
                     <button type="button" id="pkTurbo" aria-pressed="false">Турбо</button>
                     <button type="button" id="pkPlay">ИГРАТЬ</button>
                     <button type="button" id="pkAutoBtn" aria-pressed="false">Авто</button>
                 </div>
             </div>
+            <span id="pkTool" aria-hidden="true"></span>
         </section>
 
         <div class="app-toast" id="appToast" role="status" aria-live="polite"></div>
@@ -2142,7 +2143,7 @@
 
 </div>
 
-<script src="app.js?v=11"></script>
+<script src="app.js?v=14"></script>
 <!-- Service Worker отключён, чтобы Telegram WebView не отдавал старый закэшированный HTML -->
 <!-- <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));</script> -->
 <script>
