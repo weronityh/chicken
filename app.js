@@ -6488,31 +6488,36 @@ window.initFishing = fkInit;
 
 /* ---------- Константы ---------- */
 const PK_GRID_W = 5;
-const PK_GRID_H = 120;  // соответствует MINE_H на сервере
-const PK_TIER_COLORS = { wood: '#8d5a2c', stone: '#9aa5ab', iron: '#b9c4cc', diamond: '#4ee6d0' };
+const PK_GRID_H = 120;
+const PK_TIER_COLORS = { wood: '#9c6635', stone: '#94a3b8', iron: '#e2e8f0', diamond: '#2dd4bf' };
 const PK_TIER_NAMES = { wood: 'Дерево', stone: 'Камень', iron: 'Железо', diamond: 'Алмаз' };
 const PK_TIER_HP = { wood: 100, stone: 150, iron: 200, diamond: 400 };
 const PK_REEL_SYMBOLS = [
-  { key: 'empty', label: 'Пусто', color: '#94a3b8' },
-  { key: 'wood',  label: 'Дерево', color: '#8d5a2c' },
-  { key: 'stone', label: 'Камень', color: '#9aa5ab' },
-  { key: 'iron',  label: 'Железо', color: '#b9c4cc' },
-  { key: 'diamond', label: 'Алмаз', color: '#4ee6d0' },
+  { key: 'empty',   label: 'Пусто',  color: '#ef4444' },
+  { key: 'wood',    label: 'Дерево', color: '#9c6635' },
+  { key: 'stone',   label: 'Камень', color: '#94a3b8' },
+  { key: 'iron',    label: 'Железо', color: '#e2e8f0' },
+  { key: 'diamond', label: 'Алмаз',  color: '#2dd4bf' },
 ];
 const PK_BLOCK_COLORS = {
-  empty: '#0f172a', dirt: '#8b5a2b', stone: '#9aa5ab', copper: '#b87333',
-  redstone: '#d4142c', gold: '#d4a017', diamond: '#4ee6d0', emerald: '#2ecc71',
-  tnt: '#d92b3a', arrow: '#00bcd4', workbench: '#8d5a2c'
+  empty:     'transparent',
+  dirt:      '#7c4d25',
+  stone:     '#64748b',
+  copper:    '#d97706',
+  redstone:  '#dc2626',
+  gold:      '#eab308',
+  diamond:   '#06b6d4',
+  emerald:   '#10b981',
+  tnt:       '#ef4444',
+  arrow:     '#3b82f6',
+  workbench: '#b45309'
 };
-const PK_BLOCK_LABELS = {
-  dirt: 'Земля', stone: 'Камень', copper: 'Медь', redstone: 'Редстоун',
-  gold: 'Золото', diamond: 'Алмаз', emerald: 'Изумруд', tnt: 'TNT',
-  arrow: 'Стрела', workbench: 'Верстак', empty: 'Пусто'
+const PK_BLOCK_PAYOUTS = {
+  copper: 0.01, redstone: 0.05, gold: 0.2, diamond: 1.0, emerald: 5.0
 };
 
 const pkEl = id => document.getElementById(id);
 
-/* ---------- Состояние ---------- */
 let pkCanvas, pkCtx, pkAnimId, pkReelOverlay, pkReelCanvas, pkReelCtx, pkReelRaf;
 let pkSlotRaf = 0, pkTimelineRaf = 0;
 let _pickaxeClickHandler = null, _pkResizeListener = null, _pkBetChangeHandler = null;
@@ -6521,9 +6526,28 @@ let pkCameraY = 0, pkTargetCameraY = 0, pkShakeX = 0, pkShakeY = 0;
 let pkTimeline = [], pkTimelineIdx = 0, pkTimelinePlaying = false;
 let pkGrid = [], pkCellSize = 0, pkGridOriginX = 0, pkGridOriginY = 0;
 let pkCurrentRound = null;
-    let pkSpinResult = { tier: 'wood', hp: 100 };
+let pkSpinResult = { tier: 'wood', hp: 100 };
 let pkFreeSpins = 0;
 let pkParticles = [], pkFloatTexts = [];
+let pkWinShown = 0;
+let pkLastFrameTime = 0;
+let _pkOnRoundComplete = null;
+
+let pkPickaxe = {
+  tier: 'wood',
+  hp: 100,
+  maxHp: 100,
+  x: 0,
+  y: 0,
+  vx: 0,
+  vy: 0,
+  angle: 0,
+  angularVel: 6,
+  scale: 1,
+  scaleTimer: 0,
+  hitCooldowns: new Map()
+};
+
 let pkPickaxe = { tier: 'wood', hp: 100, maxHp: 100, col: 2, x: 0, y: 0, scale: 1, rotation: 0 };
 let pkWinShown = 0;
 
@@ -6655,84 +6679,137 @@ function pkInitTextures() {
   });
 }
 
-function pkDrawBlock(ctx, cx, cy, cs, type, hp, maxHp, revealed, rowIdx) {
-  if (type === 'empty') return;
-  pkInitTextures();
-  const texKey = (type === 'dirt' && rowIdx === 0) ? 'dirt_grass' : type;
-  const tex = PK_TEX[texKey] || PK_TEX.stone;
-  ctx.drawImage(tex, cx, cy, cs, cs);
+function pkDrawBlock(ctx, cx, cy, cs, type, hp, maxHp) {
+  if (!type || type === 'empty' || hp <= 0) return;
 
-  // Трещины при повреждении
-  if (maxHp > 1 && hp < maxHp) {
-    const ratio = 1 - hp / maxHp;
-    ctx.strokeStyle = 'rgba(0,0,0,0.75)';
-    ctx.lineWidth = Math.max(1.5, cs * 0.06);
+  const baseColor = PK_BLOCK_COLORS[type] || '#64748b';
+  const isOre = ['copper', 'redstone', 'gold', 'diamond', 'emerald'].includes(type);
+  const bg = isOre ? '#475569' : baseColor;
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(cx, cy, cs, cs);
+
+  const b = Math.max(2, Math.floor(cs * 0.08));
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+  ctx.fillRect(cx, cy, cs, b);
+  ctx.fillRect(cx, cy, b, cs);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+  ctx.fillRect(cx, cy + cs - b, cs, b);
+  ctx.fillRect(cx + cs - b, cy, b, cs);
+
+  if (isOre) {
+    ctx.fillStyle = baseColor;
+    const spots = [
+      [0.2, 0.22, 0.22, 0.18],
+      [0.58, 0.25, 0.2, 0.22],
+      [0.35, 0.52, 0.26, 0.2],
+      [0.18, 0.65, 0.18, 0.18],
+      [0.64, 0.62, 0.2, 0.2]
+    ];
+    for (const [sx, sy, sw, sh] of spots) {
+      ctx.fillRect(cx + cs * sx, cy + cs * sy, cs * sw, cs * sh);
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.fillRect(cx + cs * 0.22, cy + cs * 0.24, cs * 0.08, cs * 0.08);
+    ctx.fillRect(cx + cs * 0.6, cy + cs * 0.27, cs * 0.08, cs * 0.08);
+  }
+
+  if (type === 'tnt') {
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(cx + 2, cy + 2, cs - 4, cs - 4);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(cx + 2, cy + cs * 0.32, cs - 4, cs * 0.36);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = `900 ${Math.floor(cs * 0.26)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('TNT', cx + cs / 2, cy + cs / 2 + 1);
+  } else if (type === 'arrow') {
+    ctx.fillStyle = '#2563eb';
+    ctx.fillRect(cx + 2, cy + 2, cs - 4, cs - 4);
+    ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    const n = Math.floor(4 * ratio) + 1;
-    for (let i = 0; i < n; i++) {
-      const sx = cx + cs * (0.2 + 0.55 * ((i * 3) % 5) / 5);
-      const sy = cy + cs * (0.15 + 0.65 * (i / n));
-      ctx.moveTo(sx, sy);
-      ctx.lineTo(sx + cs * 0.25, sy + cs * 0.22);
+    ctx.moveTo(cx + cs * 0.5, cy + cs * 0.22);
+    ctx.lineTo(cx + cs * 0.78, cy + cs * 0.52);
+    ctx.lineTo(cx + cs * 0.62, cy + cs * 0.52);
+    ctx.lineTo(cx + cs * 0.62, cy + cs * 0.78);
+    ctx.lineTo(cx + cs * 0.38, cy + cs * 0.78);
+    ctx.lineTo(cx + cs * 0.38, cy + cs * 0.52);
+    ctx.lineTo(cx + cs * 0.22, cy + cs * 0.52);
+    ctx.closePath();
+    ctx.fill();
+  } else if (type === 'workbench') {
+    ctx.fillStyle = '#92400e';
+    ctx.fillRect(cx + 2, cy + 2, cs - 4, cs - 4);
+    ctx.fillStyle = '#d97706';
+    ctx.fillRect(cx + cs * 0.16, cy + cs * 0.16, cs * 0.68, cs * 0.68);
+    ctx.strokeStyle = '#451a03';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(cx + cs * 0.25, cy + cs * 0.25, cs * 0.5, cs * 0.5);
+  }
+
+  if (maxHp > 1 && hp < maxHp) {
+    const dmg = 1 - hp / maxHp;
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.75)';
+    ctx.lineWidth = Math.max(1.5, cs * 0.05);
+    ctx.beginPath();
+    const lines = Math.min(5, Math.ceil(dmg * 5));
+    for (let i = 0; i < lines; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      ctx.moveTo(cx + cs * 0.5, cy + cs * 0.5);
+      ctx.lineTo(cx + cs * (0.5 + Math.cos(a) * 0.42), cy + cs * (0.5 + Math.sin(a) * 0.42));
     }
     ctx.stroke();
   }
+
+  ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(cx, cy, cs, cs);
 }
 
-function pkDrawPickaxeSprite(ctx, cx, cy, size, tier, rotation) {
-  const palettes = {
-    wood:    { head: '#a46935', light: '#c9884c', dark: '#5e3818' },
-    stone:   { head: '#9ca3af', light: '#d1d5db', dark: '#4b5563' },
-    iron:    { head: '#e5e7eb', light: '#ffffff', dark: '#6b7280' },
-    diamond: { head: '#2dd4bf', light: '#99f6e4', dark: '#0f766e' }
-  };
-  const pal = palettes[tier] || palettes.wood;
+function pkDrawPickaxe(ctx, centerX, centerY, cs, tier, scale, rotation, hp, maxHp) {
+  const headColor = PK_TIER_COLORS[tier] || '#9c6635';
+  const s = cs * 0.88 * scale;
+
   ctx.save();
-  ctx.translate(cx, cy);
+  ctx.translate(centerX, centerY);
   ctx.rotate(rotation);
-  const p = size / 14;
-  const px = (gx, gy, col, w = 1, h = 1) => {
-    ctx.fillStyle = col;
-    ctx.fillRect(Math.round((gx - 7) * p), Math.round((gy - 7) * p), Math.ceil(w * p), Math.ceil(h * p));
-  };
-  // Диагональная деревянная ручка
-  for (let i = 0; i < 8; i++) {
-    px(2 + i, 11 - i, '#4a2910');
-    px(2.5 + i, 11 - i, '#8b5225');
-  }
-  // Тёмная обводка бойка
-  px(3, 1, pal.dark, 6, 2);
-  px(9, 2, pal.dark, 3, 3);
-  px(10, 4, pal.dark, 2, 5);
-  // Основной цвет бойка
-  px(4, 2, pal.head, 5, 1.5);
-  px(8, 3, pal.head, 2.5, 2.5);
-  px(9.5, 4.5, pal.head, 1.5, 4);
-  // Светлый блик
-  px(5, 2, pal.light, 3, 1);
-  px(9, 3, pal.light, 1.2, 2);
+
+  ctx.fillStyle = '#6b4423';
+  ctx.fillRect(-s * 0.08, -s * 0.15, s * 0.16, s * 0.65);
+  ctx.strokeStyle = '#291709';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(-s * 0.08, -s * 0.15, s * 0.16, s * 0.65);
+
+  ctx.fillStyle = headColor;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.48, -s * 0.18);
+  ctx.quadraticCurveTo(0, -s * 0.52, s * 0.48, -s * 0.18);
+  ctx.lineTo(s * 0.38, -s * 0.05);
+  ctx.quadraticCurveTo(0, -s * 0.32, -s * 0.38, -s * 0.05);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = 'rgba(255,255,255,0.45)';
+  ctx.fillRect(-s * 0.22, -s * 0.33, s * 0.44, s * 0.06);
+
   ctx.restore();
+
+  const barW = Math.max(44, cs * 0.9);
+  const barH = 6;
+  const bx = centerX - barW / 2;
+  const by = centerY - s * 0.65 - 10;
+
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+  ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
+  const pct = Math.max(0, Math.min(1, hp / Math.max(1, maxHp)));
+  ctx.fillStyle = pct > 0.5 ? '#22c55e' : (pct > 0.25 ? '#f59e0b' : '#ef4444');
+  ctx.fillRect(bx, by, barW * pct, barH);
 }
 
-function pkDrawPickaxe(ctx, cx, cy, cs, tier, scale, rotation, hp, maxHp) {
-  const s = cs * scale;
-  const hx = cx + cs * 0.5;
-  const hy = cy + cs * 0.5;
-  pkDrawPickaxeSprite(ctx, hx, hy, s * 1.05, tier, rotation);
-
-  // Сердечко + HP как в оригинале Falling Pickaxe
-  ctx.save();
-  ctx.font = '900 13px system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  const label = `❤️ ${hp}/${maxHp}`;
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-  ctx.strokeText(label, hx, hy - s * 0.72);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillText(label, hx, hy - s * 0.72);
-  ctx.restore();
-}
 
 function pkDrawParticles(ctx, camY) {
   for (let i = pkParticles.length - 1; i >= 0; i--) {
@@ -6910,97 +6987,283 @@ function pkSpinSlot(callback) {
 }
 
 /* ---------- Рендер игрового поля (небо, острова, стены, блоки, кирка) ---------- */
+function pkExplodeTNT(gx, gy) {
+  pkShakeX = 14;
+  pkShakeY = 12;
+  if (!pkSkip && soundOn) pkTone(65, 0.35, 'sawtooth', 0.16, 0, 35);
+  haptic('heavy');
+
+  const cx = pkGridOriginX + (gx + 0.5) * pkCellSize;
+  const cy = pkGridOriginY + (gy + 0.5) * pkCellSize;
+  pkSpawnFloatText(cx, cy, 'BOOM!', '#ef4444');
+
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      const nx = gx + dx;
+      const ny = gy + dy;
+      if (ny < 0 || ny >= PK_GRID_H || nx < 0 || nx >= PK_GRID_W) continue;
+      const cell = pkGrid[ny]?.[nx];
+      if (!cell || cell.type === 'empty' || cell.hp <= 0) continue;
+
+      const bx = pkGridOriginX + (nx + 0.5) * pkCellSize;
+      const by = pkGridOriginY + (ny + 0.5) * pkCellSize;
+      pkSpawnParticles(bx, by, PK_BLOCK_COLORS[cell.type] || '#f97316', 7);
+
+      const payout = PK_BLOCK_PAYOUTS[cell.type] || 0;
+      if (payout > 0) {
+        pkWinShown = +(pkWinShown + payout).toFixed(2);
+        pkSpawnFloatText(bx, by - 10, `+${payout}x`, '#ffd700');
+      }
+      cell.hp = 0;
+      cell.type = 'empty';
+    }
+  }
+}
+
+function pkStepPhysics(dt) {
+  if (!pkTimelinePlaying) return;
+
+  if (pkPickaxe.scaleTimer > 0) {
+    pkPickaxe.scaleTimer -= dt;
+    if (pkPickaxe.scaleTimer <= 0) pkPickaxe.scale = 1;
+  }
+
+  const now = performance.now();
+  for (const [key, ts] of pkPickaxe.hitCooldowns.entries()) {
+    if (now - ts > 65) pkPickaxe.hitCooldowns.delete(key);
+  }
+
+  const speedMult = pkTurbo ? 1.85 : 1.0;
+  const gravity = 1350 * speedMult;
+  const maxFallSpeed = 720 * speedMult;
+  const bounceVy = 320 * speedMult;
+
+  pkPickaxe.angle += pkPickaxe.angularVel * dt * speedMult;
+
+  const subSteps = 6;
+  const subDt = dt / subSteps;
+  const mineLeft = pkGridOriginX;
+  const mineRight = pkGridOriginX + PK_GRID_W * pkCellSize;
+  const radius = pkCellSize * 0.36 * pkPickaxe.scale;
+
+  for (let s = 0; s < subSteps; s++) {
+    pkPickaxe.vy = Math.min(maxFallSpeed, pkPickaxe.vy + gravity * subDt);
+    pkPickaxe.x += pkPickaxe.vx * subDt;
+    pkPickaxe.y += pkPickaxe.vy * subDt;
+
+    if (pkPickaxe.x - radius < mineLeft) {
+      pkPickaxe.x = mineLeft + radius;
+      pkPickaxe.vx = Math.abs(pkPickaxe.vx) * 0.85 + 35;
+      pkPickaxe.angularVel = Math.abs(pkPickaxe.angularVel);
+    } else if (pkPickaxe.x + radius > mineRight) {
+      pkPickaxe.x = mineRight - radius;
+      pkPickaxe.vx = -Math.abs(pkPickaxe.vx) * 0.85 - 35;
+      pkPickaxe.angularVel = -Math.abs(pkPickaxe.angularVel);
+    }
+
+    const minCol = Math.max(0, Math.floor((pkPickaxe.x - radius - pkGridOriginX) / pkCellSize));
+    const maxCol = Math.min(PK_GRID_W - 1, Math.floor((pkPickaxe.x + radius - pkGridOriginX) / pkCellSize));
+    const minRow = Math.max(0, Math.floor((pkPickaxe.y - radius - pkGridOriginY) / pkCellSize));
+    const maxRow = Math.min(PK_GRID_H - 1, Math.floor((pkPickaxe.y + radius - pkGridOriginY) / pkCellSize));
+
+    for (let r = minRow; r <= maxRow; r++) {
+      for (let c = minCol; c <= maxCol; c++) {
+        const cell = pkGrid[r]?.[c];
+        if (!cell || cell.type === 'empty' || cell.hp <= 0) continue;
+
+        const bx1 = pkGridOriginX + c * pkCellSize;
+        const by1 = pkGridOriginY + r * pkCellSize;
+        const bx2 = bx1 + pkCellSize;
+        const by2 = by1 + pkCellSize;
+
+        const closestX = Math.max(bx1, Math.min(pkPickaxe.x, bx2));
+        const closestY = Math.max(by1, Math.min(pkPickaxe.y, by2));
+        const dx = pkPickaxe.x - closestX;
+        const dy = pkPickaxe.y - closestY;
+        const distSq = dx * dx + dy * dy;
+
+        if (distSq < radius * radius) {
+          const dist = Math.sqrt(distSq) || 0.001;
+          const overlap = radius - dist;
+          const nx = dx / dist;
+          const ny = dy / dist;
+          pkPickaxe.x += nx * overlap;
+          pkPickaxe.y += ny * overlap;
+
+          if (Math.abs(ny) >= Math.abs(nx)) {
+            if (ny < 0) {
+              pkPickaxe.vy = -bounceVy;
+              pkPickaxe.vx += (Math.random() - 0.5) * 190;
+              pkPickaxe.vx = Math.max(-260, Math.min(260, pkPickaxe.vx));
+              pkPickaxe.angularVel = (pkPickaxe.vx >= 0 ? 1 : -1) * (5 + Math.random() * 5);
+            } else {
+              pkPickaxe.vy = Math.abs(pkPickaxe.vy) * 0.5;
+            }
+          } else {
+            pkPickaxe.vx = nx * Math.max(90, Math.abs(pkPickaxe.vx) * 0.85);
+          }
+
+          const cellKey = `${r}_${c}`;
+          if (!pkPickaxe.hitCooldowns.has(cellKey)) {
+            pkPickaxe.hitCooldowns.set(cellKey, now);
+            pkHandleBlockHit(c, r, cell);
+          }
+        }
+      }
+    }
+  }
+}
+
+function pkHandleBlockHit(c, r, cell) {
+  if (pkPickaxe.hp <= 0) return;
+
+  const bx = pkGridOriginX + (c + 0.5) * pkCellSize;
+  const by = pkGridOriginY + (r + 0.5) * pkCellSize;
+  const bType = cell.type;
+
+  if (bType === 'tnt') {
+    cell.hp = 0;
+    cell.type = 'empty';
+    pkExplodeTNT(c, r);
+    return;
+  }
+  if (bType === 'arrow') {
+    cell.hp = 0;
+    cell.type = 'empty';
+    pkPickaxe.scale = Math.min(2.1, pkPickaxe.scale + 0.35);
+    pkPickaxe.scaleTimer = 5.0;
+    pkSpawnFloatText(bx, by, 'SIZE UP!', '#38bdf8');
+    pkSpawnParticles(bx, by, '#38bdf8', 10);
+    if (!pkSkip && soundOn) pkTone(780, 0.12, 'sine', 0.07);
+    haptic('medium');
+    return;
+  }
+  if (bType === 'workbench') {
+    cell.hp = 0;
+    cell.type = 'empty';
+    const order = ['wood', 'stone', 'iron', 'diamond'];
+    const idx = order.indexOf(pkPickaxe.tier);
+    if (idx < order.length - 1) pkPickaxe.tier = order[idx + 1];
+    pkPickaxe.maxHp = PK_TIER_HP[pkPickaxe.tier];
+    pkPickaxe.hp = pkPickaxe.maxHp;
+    pkSpawnFloatText(bx, by, 'UPGRADE!', '#10F296');
+    pkSpawnParticles(bx, by, '#10F296', 14);
+    if (!pkSkip && soundOn) pkTone(1047, 0.18, 'triangle', 0.08);
+    haptic('heavy');
+    return;
+  }
+
+  cell.hp -= 1;
+  pkPickaxe.hp = Math.max(0, pkPickaxe.hp - 1);
+  pkShakeX = (Math.random() - 0.5) * 4;
+  pkShakeY = 3;
+
+  if (!pkSkip && soundOn) pkTone(180 + (r % 12) * 14, 0.045, 'square', 0.04);
+  pkSpawnParticles(bx, by, PK_BLOCK_COLORS[bType] || '#94a3b8', 4);
+
+  if (cell.hp <= 0) {
+    const payout = PK_BLOCK_PAYOUTS[bType] || 0;
+    if (payout > 0) {
+      pkWinShown = +(pkWinShown + payout).toFixed(2);
+      pkSpawnFloatText(bx, by, `+${payout}x`, '#ffd700');
+      pkSpawnParticles(bx, by, '#ffd700', 10);
+      if (!pkSkip && soundOn) pkTone(880, 0.09, 'triangle', 0.06);
+    }
+    cell.type = 'empty';
+  }
+
+  const multEl = pkEl('pkMult');
+  const runWin = pkEl('pkRunWin');
+  if (multEl) multEl.textContent = `x${pkWinShown.toFixed(2)}`;
+  if (runWin) {
+    const bet = Number(pkEl('pkBet')?.value) || 0;
+    runWin.textContent = pkWinShown > 0 ? `+${formatStars(bet * pkWinShown)} ⭐` : '';
+  }
+
+  const bottomY = pkGridOriginY + (PK_GRID_H - 1) * pkCellSize;
+  if (pkPickaxe.hp <= 0 || pkPickaxe.y >= bottomY) {
+    pkFinishRound();
+  }
+}
+
+function pkFinishRound() {
+  if (!pkTimelinePlaying) return;
+  pkTimelinePlaying = false;
+  pkSkip = false;
+  pkSpawnParticles(pkPickaxe.x, pkPickaxe.y, PK_TIER_COLORS[pkPickaxe.tier] || '#fff', 18);
+  if (_pkOnRoundComplete) {
+    const cb = _pkOnRoundComplete;
+    _pkOnRoundComplete = null;
+    cb();
+  }
+}
+
 function pkRender(now) {
   if (!pkCtx || !pkCanvas || !pkCanvas.isConnected) {
     if (pkAnimId) { cancelAnimationFrame(pkAnimId); pkAnimId = 0; }
     return;
   }
   if (document.hidden) {
+    pkLastFrameTime = now;
     pkAnimId = requestAnimationFrame(pkRender);
     return;
   }
 
-  const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, PERF.lite ? 1.25 : 3));
+  const rawDt = pkLastFrameTime ? (now - pkLastFrameTime) / 1000 : 0.016;
+  pkLastFrameTime = now;
+  const dt = Math.min(0.033, Math.max(0.001, rawDt));
+
+  if (pkTimelinePlaying) {
+    pkStepPhysics(dt);
+  }
+
+  const dpr = window.devicePixelRatio || 1;
   const w = pkCanvas.width / dpr;
   const h = pkCanvas.height / dpr;
 
-  if (pkTimelinePlaying || pkPickaxe.y > 0) {
-    const targetY = pkGridOriginY + pkPickaxe.y * pkCellSize - h * 0.38;
-    pkTargetCameraY = Math.max(0, targetY);
-    pkCameraY += (pkTargetCameraY - pkCameraY) * 0.18;
+  if (pkTimelinePlaying || pkPickaxe.y > pkGridOriginY) {
+    pkTargetCameraY = Math.max(0, pkPickaxe.y - h * 0.32);
+    pkCameraY += (pkTargetCameraY - pkCameraY) * 0.14;
   }
 
   if (pkShakeX !== 0 || pkShakeY !== 0) {
-    pkShakeX *= 0.85; pkShakeY *= 0.85;
+    pkShakeX *= 0.82;
+    pkShakeY *= 0.82;
     if (Math.abs(pkShakeX) < 0.2) pkShakeX = 0;
     if (Math.abs(pkShakeY) < 0.2) pkShakeY = 0;
   }
 
-  // 1. Голубое небо + зелёные холмы + летающие острова (как в Falling Pickaxe)
-  const sky = pkCtx.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, '#5b9df2');
-  sky.addColorStop(0.65, '#8bc3ff');
-  sky.addColorStop(1, '#b6dcff');
-  pkCtx.fillStyle = sky;
+  pkCtx.fillStyle = '#070c0a';
   pkCtx.fillRect(0, 0, w, h);
 
-  // Облака
-  pkCtx.fillStyle = 'rgba(255,255,255,0.75)';
-  pkCtx.fillRect(w * 0.12, h * 0.12, 54, 14);
-  pkCtx.fillRect(w * 0.65, h * 0.18, 68, 16);
+  const mineLeft = pkGridOriginX + pkShakeX;
+  const mineWidth = PK_GRID_W * pkCellSize;
+  pkCtx.fillStyle = '#0f1714';
+  pkCtx.fillRect(mineLeft, 0, mineWidth, h);
 
-  // Летающие острова на фоне
-  const islandY = h * 0.28 - pkCameraY * 0.08;
-  if (islandY > -60 && islandY < h + 60) {
-    pkCtx.fillStyle = '#4ea832'; pkCtx.fillRect(w * 0.18, islandY, 44, 8);
-    pkCtx.fillStyle = '#865532'; pkCtx.fillRect(w * 0.21, islandY + 8, 32, 10);
-    pkCtx.fillStyle = '#4ea832'; pkCtx.fillRect(w * 0.68, islandY + 24, 34, 6);
-    pkCtx.fillStyle = '#865532'; pkCtx.fillRect(w * 0.70, islandY + 30, 26, 8);
-  }
-
-  // Зелёные холмы внизу неба
-  const hillY = h * 0.62 - pkCameraY * 0.15;
-  pkCtx.fillStyle = '#5ab846';
-  pkCtx.beginPath();
-  pkCtx.moveTo(0, h);
-  pkCtx.lineTo(0, hillY + 20);
-  pkCtx.quadraticCurveTo(w * 0.28, hillY - 30, w * 0.55, hillY + 15);
-  pkCtx.quadraticCurveTo(w * 0.82, hillY - 25, w, hillY + 10);
-  pkCtx.lineTo(w, h);
-  pkCtx.fill();
-
-   // Тёмный фон внутри шахты (от 0-го ряда и вниз), чтобы пустые клетки не были зелёными
-  const shaftTopY = Math.max(0, pkGridOriginY - pkCameraY);
-  pkCtx.fillStyle = '#18202c';
-  pkCtx.fillRect(pkGridOriginX - pkCellSize, shaftTopY, (PK_GRID_W + 2) * pkCellSize, h - shaftTopY);
-  // 2. Стенки шахты по краям
-  pkInitTextures();
-  const wallLeft = pkGridOriginX - pkCellSize;
-  const wallRight = pkGridOriginX + PK_GRID_W * pkCellSize;
-  const startRow = Math.max(0, Math.floor((pkCameraY - pkGridOriginY) / pkCellSize) - 1);
-  const endRow = Math.min(PK_GRID_H - 1, Math.ceil((pkCameraY + h - pkGridOriginY) / pkCellSize) + 1);
-  for (let y = startRow; y <= endRow; y++) {
-    const by = pkGridOriginY + y * pkCellSize - pkCameraY;
-    pkCtx.drawImage(PK_TEX.stone, wallLeft + pkShakeX, by, pkCellSize, pkCellSize);
-    pkCtx.drawImage(PK_TEX.stone, wallRight + pkShakeX, by, pkCellSize, pkCellSize);
-  }
-
-  // 3. Сетка блоков
-  for (let y = startRow; y <= endRow; y++) {
-    const by = pkGridOriginY + y * pkCellSize - pkCameraY;
+  for (let y = 0; y < PK_GRID_H; y++) {
+    const by = pkGridOriginY + y * pkCellSize - pkCameraY + pkShakeY;
+    if (by < -pkCellSize || by > h + pkCellSize) continue;
     for (let x = 0; x < PK_GRID_W; x++) {
-      const bx = pkGridOriginX + x * pkCellSize + pkShakeX;
-      const cell = pkGrid[y] && pkGrid[y][x];
-      if (!cell || cell.hp <= 0) continue;
-      pkDrawBlock(pkCtx, bx, by, pkCellSize, cell.type, cell.hp, cell.maxHp, cell.revealed, y);
+      const cell = pkGrid[y]?.[x];
+      if (!cell || cell.type === 'empty' || cell.hp <= 0) continue;
+      const bx = mineLeft + x * pkCellSize;
+      pkDrawBlock(pkCtx, bx, by, pkCellSize, cell.type, cell.hp, cell.maxHp);
     }
   }
 
-  // 4. Кирка
-  if (pkPickaxe.hp > 0 || pkTimelinePlaying) {
-    const px = pkGridOriginX + pkPickaxe.col * pkCellSize + pkShakeX;
-    const py = pkGridOriginY + pkPickaxe.y * pkCellSize - pkCameraY + pkShakeY;
-    pkDrawPickaxe(pkCtx, px, py, pkCellSize, pkPickaxe.tier, pkPickaxe.scale, pkPickaxe.rotation, pkPickaxe.hp, pkPickaxe.maxHp);
+  if (pkPickaxe.hp > 0 && pkTimelinePlaying) {
+    pkDrawPickaxe(
+      pkCtx,
+      pkPickaxe.x + pkShakeX,
+      pkPickaxe.y - pkCameraY + pkShakeY,
+      pkCellSize,
+      pkPickaxe.tier,
+      pkPickaxe.scale,
+      pkPickaxe.angle,
+      pkPickaxe.hp,
+      pkPickaxe.maxHp
+    );
   }
 
   pkDrawParticles(pkCtx, pkCameraY);
@@ -7008,185 +7271,27 @@ function pkRender(now) {
 
   pkAnimId = requestAnimationFrame(pkRender);
 }
-/* ---------- Плеер таймлайна ---------- */
-function pkPlayTimeline(timeline, onComplete) {
-  pkTimeline = timeline || [];
-  pkTimelineIdx = 0;
+
+function pkStartSimulation(onComplete) {
+  _pkOnRoundComplete = onComplete;
   pkTimelinePlaying = true;
-  pkPickaxe.rotation = 0;
+  pkLastFrameTime = performance.now();
+
+  pkPickaxe.x = pkGridOriginX + (PK_GRID_W * pkCellSize) / 2;
+  pkPickaxe.y = pkGridOriginY - pkCellSize * 0.6;
+  pkPickaxe.vx = (Math.random() - 0.5) * 140;
+  pkPickaxe.vy = 120;
+  pkPickaxe.angle = 0;
+  pkPickaxe.angularVel = (pkPickaxe.vx >= 0 ? 1 : -1) * 6.5;
   pkPickaxe.scale = 1;
+  pkPickaxe.scaleTimer = 0;
+  pkPickaxe.hitCooldowns.clear();
 
-  if (!pkAnimId && !document.hidden) pkAnimId = requestAnimationFrame(pkRender);
-
-  function finishTimeline() {
-    while (pkTimelineIdx < pkTimeline.length) {
-      pkApplyEvent(pkTimeline[pkTimelineIdx]);
-      pkTimelineIdx++;
-    }
-    pkTimelinePlaying = false;
-    pkSkip = false;
-    pkPickaxe.rotation = 0;
-    pkPickaxe.scale = 1;
-    pkTimelineRaf = 0;
-    if (onComplete) onComplete();
-  }
-
-  function playStep() {
-    if (!pkTimelinePlaying) return;
-    if (pkTimelineIdx >= pkTimeline.length) {
-      finishTimeline();
-      return;
-    }
-    const ev = pkTimeline[pkTimelineIdx];
-    const dur = pkSkip || pkTurbo ? 25 : 150;
-
-    const targetX = ev.x;
-    const targetY = ev.y;
-    const startX = pkPickaxe.col;
-    const startY = pkPickaxe.y;
-    const startTime = performance.now();
-
-    function tick(now) {
-      if (!pkTimelinePlaying) return;
-      let t = Math.min(1, (now - startTime) / dur);
-      const bounceArc = ev.action === 'hit' ? -Math.sin(t * Math.PI) * 0.45 : 0;
-      pkPickaxe.col = startX + (targetX - startX) * t;
-      pkPickaxe.y = startY + (targetY - startY) * t + bounceArc;
-      pkPickaxe.rotation += (pkTurbo ? 0.35 : 0.22);
-      if (ev.action === 'break') pkPickaxe.scale = 1 - 0.5 * t;
-
-      if (t < 1) {
-        pkTimelineRaf = requestAnimationFrame(tick);
-      } else {
-        pkPickaxe.col = targetX;
-        pkPickaxe.y = targetY;
-        pkPickaxe.rotation = 0;
-        if (ev.action === 'break') pkPickaxe.scale = 0;
-        pkApplyEvent(ev);
-        pkTimelineIdx++;
-        if (pkSkip) {
-          finishTimeline();
-        } else {
-          playStep();
-        }
-      }
-    }
-    pkTimelineRaf = requestAnimationFrame(tick);
-  }
-
-  playStep();
-}
-
-function pkApplyEvent(ev) {
-  const { action, blockType, hpLeft, currentMultiplier, multAdded } = ev;
-
-  if (blockType !== undefined && ev.x !== undefined && ev.y !== undefined) {
-    const x = Math.round(ev.x), y = Math.round(ev.y);
-    if (y >= 0 && y < PK_GRID_H && x >= 0 && x < PK_GRID_W && pkGrid[y] && pkGrid[y][x]) {
-      pkGrid[y][x].revealed = true;
-      if (action === 'destroy' || action === 'tnt') pkGrid[y][x].hp = 0;
-      else if (action === 'hit') pkGrid[y][x].hp = hpLeft > 0 ? 1 : 0;
-    }
-  }
-
-  // Таймлайн взрыва TNT
-  if (action === 'tnt' && ev.blast) {
-    pkShakeX = 14;
-    pkShakeY = 10;
-    if (!pkSkip && soundOn) pkTone(60, 0.3, 'sawtooth', 0.15, 0, 40);
-    haptic('heavy');
-    pkSpawnFloatText(
-      pkGridOriginX + ev.x * pkCellSize + pkCellSize / 2,
-      pkGridOriginY + ev.y * pkCellSize,
-      'TNT!', '#ff4444'
-    );
-    const blast = ev.blast;
-    for (const b of blast.destroyed) {
-      if (b.y >= 0 && b.y < PK_GRID_H && b.x >= 0 && b.x < PK_GRID_W && pkGrid[b.y] && pkGrid[b.y][b.x]) {
-        pkGrid[b.y][b.x].revealed = true;
-        pkGrid[b.y][b.x].hp = 0;
-        pkSpawnParticles(
-          pkGridOriginX + b.x * pkCellSize + pkCellSize / 2,
-          pkGridOriginY + b.y * pkCellSize + pkCellSize / 2,
-          '#ff4444', PERF.lite ? 4 : 8
-        );
-      }
-    }
-  }
-
-  // Хит / разрушение блока
-  if (action === 'hit' || action === 'destroy') {
-    if (!pkSkip && soundOn) pkTone(150 + Math.round(ev.y) * 12, 0.06, 'square', 0.05);
-    if (action === 'destroy' && multAdded > 0) {
-      pkSpawnFloatText(
-        pkGridOriginX + ev.x * pkCellSize + pkCellSize / 2,
-        pkGridOriginY + ev.y * pkCellSize,
-        `+${currentMultiplier.toFixed(2)}x`, '#ffd700'
-      );
-    }
-    if (action === 'destroy' && (blockType === 'gold' || blockType === 'diamond' || blockType === 'emerald' || blockType === 'tnt')) {
-      const vColor = blockType === 'tnt' ? '#ff4444' : (blockType === 'diamond' || blockType === 'emerald' ? '#4ee6d0' : '#ffd700');
-      pkSpawnParticles(
-        pkGridOriginX + ev.x * pkCellSize + pkCellSize / 2,
-        pkGridOriginY + ev.y * pkCellSize + pkCellSize / 2,
-        vColor, PERF.lite ? 6 : 12
-      );
-      if (!pkSkip && soundOn) pkTone(900, 0.1, 'triangle', 0.06);
-    }
-    if (hpLeft <= 0 && action === 'break') {
-      pkPickaxe.hp = 0;
-      pkSpawnParticles(
-        pkGridOriginX + ev.x * pkCellSize + pkCellSize / 2,
-        pkGridOriginY + ev.y * pkCellSize + pkCellSize / 2,
-        PK_TIER_COLORS[pkPickaxe.tier] || '#888', PERF.lite ? 6 : 12
-      );
-      if (!pkSkip && soundOn) sfxLoss();
-      haptic('heavy');
-    }
-  }
-
-  // Стрела — размер +
-  if (action === 'arrow') {
-    pkPickaxe.scale = 1.85;
-    if (!pkSkip && soundOn) pkTone(800, 0.1, 'sine', 0.06);
-    haptic('light');
-  }
-
-  // Верстак — апгрейд тира
-  if (action === 'workbench') {
-    const order = ['wood', 'stone', 'iron', 'diamond'];
-    const cur = order.indexOf(pkPickaxe.tier);
-    if (cur < order.length - 1) {
-      pkPickaxe.tier = order[cur + 1];
-      pkPickaxe.hp = PK_TIER_HP[pkPickaxe.tier];
-      pkPickaxe.maxHp = pkPickaxe.hp;
-    } else {
-      pkPickaxe.hp = PK_TIER_HP[pkPickaxe.tier];
-      pkPickaxe.maxHp = pkPickaxe.hp;
-    }
-    pkSpawnParticles(
-      pkGridOriginX + ev.x * pkCellSize + pkCellSize / 2,
-      pkGridOriginY + ev.y * pkCellSize + pkCellSize / 2,
-      '#ffd700', PERF.lite ? 6 : 12
-    );
-    if (!pkSkip && soundOn) pkTone(1047, 0.2, 'triangle', 0.08);
-    haptic('heavy');
-  }
-
-  // Обновить HP и множитель
-  pkPickaxe.hp = Math.max(0, hpLeft ?? pkPickaxe.hp);
-  const multEl = pkEl('pkMult');
-  const runWin = pkEl('pkRunWin');
-  if (multEl) {
-    pkWinShown = currentMultiplier ?? 0;
-    multEl.textContent = `x${pkWinShown.toFixed(2)}`;
-    multEl.dataset.value = pkWinShown;
-  }
-  if (runWin) {
-    const bet = Number(pkEl('pkBet').value) || 0;
-    runWin.textContent = pkWinShown > 0 ? `+${formatStars(bet * pkWinShown)} ⭐` : '';
+  if (!pkAnimId && !document.hidden) {
+    pkAnimId = requestAnimationFrame(pkRender);
   }
 }
+
 
 /* ---------- API и игра ---------- */
 async function pkPlay(forcedMode) {
@@ -7204,7 +7309,6 @@ async function pkPlay(forcedMode) {
   pkSkip = false;
   pkTimelinePlaying = false;
   pkSlotRaf = 0;
-  if (pkAnimId) { cancelAnimationFrame(pkAnimId); pkAnimId = 0; }
   pkSync();
 
   updateBalanceUI(balanceNum - bet, true);
@@ -7213,32 +7317,32 @@ async function pkPlay(forcedMode) {
     const mode = pkFreeSpins > 0 ? 'freespin' : (forcedMode === 'bonus_buy' ? 'bonus_buy' : 'normal');
     const res = await api('/api/pickaxe/play', { bet, mode });
     if (!res?.ok) {
-      if (pkAutoPlaying) { pkAutoPlaying = false; const ab = pkEl('pkAutoBtn'); if (ab) ab.setAttribute('aria-pressed', 'false'); }
+      if (pkAutoPlaying) {
+        pkAutoPlaying = false;
+        const ab = pkEl('pkAutoBtn');
+        if (ab) ab.setAttribute('aria-pressed', 'false');
+      }
       updateBalanceUI(balanceNum, true);
-      if (res?._status === 429) { showAppToast(res?.error || 'Слишком быстро'); pkBusy = false; pickaxeBusy = false; pkSync(); return; }
       showAppToast(res?.error || 'Не удалось сыграть');
       pkBusy = false;
       pickaxeBusy = false;
       pkSync();
       return;
     }
+
     const data = res.result;
     pkCurrentRound = data;
 
-    // Сетка из ответа сервера (50×5)
-    pkGrid = data.grid.map(row => row.map(cell => ({ ...cell, hp: cell.maxHp })));
+    pkGrid = data.grid.map(row => row.map(cell => ({
+      ...cell,
+      maxHp: cell.maxHp || cell.hp || 1
+    })));
 
-    pkPickaxe = {
-      tier: data.pickaxe.tier,
-      hp: data.pickaxe.startHp,
-      maxHp: data.pickaxe.startHp,
-      col: 2, x: 2, y: 0,
-      scale: 1, rotation: 0
-    };
+    pkPickaxe.tier = data.pickaxe.tier;
+    pkPickaxe.hp = data.pickaxe.startHp;
+    pkPickaxe.maxHp = data.pickaxe.startHp;
     pkCameraY = 0;
     pkTargetCameraY = 0;
-    pkShakeX = 0;
-    pkShakeY = 0;
     pkWinShown = 0;
 
     const multEl = pkEl('pkMult');
@@ -7248,7 +7352,7 @@ async function pkPlay(forcedMode) {
 
     pkSpinResult = { tier: data.pickaxe.tier, hp: data.pickaxe.startHp };
     pkSlotRaf = 1;
-    setTimeout(() => pkResizeCanvas(), 20);
+    pkResizeCanvas();
 
     await new Promise(resolve => pkSpinSlot((tier) => {
       pkSpinResult.tier = tier;
@@ -7256,7 +7360,6 @@ async function pkPlay(forcedMode) {
       resolve();
     }));
 
-    // Пусто (Крест) — раунд завершён
     if (pkSpinResult.tier === 'empty') {
       pkBusy = false;
       pickaxeBusy = false;
@@ -7272,40 +7375,44 @@ async function pkPlay(forcedMode) {
       return;
     }
 
-    // Проигрываем таймлайн
-    pkPlayTimeline(data.timeline, () => {
-       if (res.pickaxeConsecutiveLosses !== undefined) {
+    pkStartSimulation(() => {
+      if (res.pickaxeConsecutiveLosses !== undefined) {
         const pityEl = pkEl('pkPity');
         if (pityEl) pityEl.textContent = `Гарант: ${res.pickaxeConsecutiveLosses}/7`;
       }
       if (res.pickaxeFreeSpins !== undefined) {
         pkFreeSpins = Number(res.pickaxeFreeSpins) || 0;
       }
+
       pkBusy = false;
       pickaxeBusy = false;
       pkSlotRaf = 0;
+
       const win = Number(data.totalWin) || 0;
+      const finalMult = Number(data.totalMultiplier) || pkWinShown;
       const newBal = Number(res.balance) || 0;
       applyServerBalance(newBal, true);
+
+      if (multEl) multEl.textContent = `x${finalMult.toFixed(2)}`;
       if (win > 0) {
         sfxWin();
         hapticNotify('success');
         const winEl = pkEl('pkWin');
         if (winEl) {
-          winEl.innerHTML = `+${formatStars(win)} ⭐<small>x${data.totalMultiplier.toFixed(2)}</small>`;
-          winEl.animate?.([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.3)', opacity: 1 }, { transform: 'scale(1)' }], { duration: 420 });
+          winEl.innerHTML = `+${formatStars(win)} ⭐<small>x${finalMult.toFixed(2)}</small>`;
         }
       } else {
         sfxLoss();
         const winEl = pkEl('pkWin');
         if (winEl) winEl.innerHTML = '<small>Пусто · попробуйте ещё</small>';
       }
+
       pkSync();
       updateDailyQuestUI();
       updateWithdrawWagerBox();
 
-      if ((pkAutoPlaying) && currentView === 'pickaxe') {
-        window.pkNextTimer = setTimeout(() => { if (currentView === 'pickaxe') pkPlay(); }, 700);
+      if (pkAutoPlaying && currentView === 'pickaxe') {
+        window.pkNextTimer = setTimeout(() => { if (currentView === 'pickaxe') pkPlay(); }, 750);
       }
     });
   } catch (e) {
@@ -7316,7 +7423,6 @@ async function pkPlay(forcedMode) {
     pickaxeBusy = false;
     pkTimelinePlaying = false;
     pkSlotRaf = 0;
-    if (pkAnimId) { cancelAnimationFrame(pkAnimId); pkAnimId = 0; }
     pkSync();
   }
 }
@@ -7367,7 +7473,7 @@ function initPickaxe() {
       const b = e.target.closest('button');
       if (!b) return;
 
-      if (pkBusy && !pkSkip) { pkSkip = true; return; }
+      if (b.id === 'pkSkip' && pkTimelinePlaying) { pkSkip = true; pkFinishRound(); return; }
 
       const v = Number(pkEl('pkBet').value) || 10;
       if (b.dataset.bet) pkSetBet(b.dataset.bet === 'max' ? Math.min(150, Math.max(10, Math.floor(balance))) : b.dataset.bet);
