@@ -6680,27 +6680,37 @@ function pkDrawBlock(ctx, cx, cy, cs, type, hp, maxHp, revealed, rowIdx) {
 }
 
 function pkDrawPickaxeSprite(ctx, cx, cy, size, tier, rotation) {
-  const colors = {
-    wood: ['#9c6334', '#6e421f'],
-    stone: ['#9ca3af', '#6b7280'],
-    iron: ['#e5e7eb', '#9ca3af'],
-    diamond: ['#2dd4bf', '#0d9488']
+  const palettes = {
+    wood:    { head: '#a46935', light: '#c9884c', dark: '#5e3818' },
+    stone:   { head: '#9ca3af', light: '#d1d5db', dark: '#4b5563' },
+    iron:    { head: '#e5e7eb', light: '#ffffff', dark: '#6b7280' },
+    diamond: { head: '#2dd4bf', light: '#99f6e4', dark: '#0f766e' }
   };
-  const [cMain, cDark] = colors[tier] || colors.wood;
+  const pal = palettes[tier] || palettes.wood;
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(rotation);
-  const p = size / 12;
-  // Рукоять (диагональ)
-  ctx.fillStyle = '#6b3e1b';
-  for (let i = -3; i <= 4; i++) ctx.fillRect(i * p * 0.7, i * p * 0.7, p * 1.1, p * 1.1);
-  // Боёк кирки
-  ctx.fillStyle = cDark;
-  ctx.fillRect(-4 * p, -4 * p, 7 * p, 2 * p);
-  ctx.fillRect(1 * p, -3 * p, 2 * p, 6 * p);
-  ctx.fillStyle = cMain;
-  ctx.fillRect(-3.5 * p, -4.5 * p, 6.5 * p, 1.8 * p);
-  ctx.fillRect(1.5 * p, -3.5 * p, 1.8 * p, 5.5 * p);
+  const p = size / 14;
+  const px = (gx, gy, col, w = 1, h = 1) => {
+    ctx.fillStyle = col;
+    ctx.fillRect(Math.round((gx - 7) * p), Math.round((gy - 7) * p), Math.ceil(w * p), Math.ceil(h * p));
+  };
+  // Диагональная деревянная ручка
+  for (let i = 0; i < 8; i++) {
+    px(2 + i, 11 - i, '#4a2910');
+    px(2.5 + i, 11 - i, '#8b5225');
+  }
+  // Тёмная обводка бойка
+  px(3, 1, pal.dark, 6, 2);
+  px(9, 2, pal.dark, 3, 3);
+  px(10, 4, pal.dark, 2, 5);
+  // Основной цвет бойка
+  px(4, 2, pal.head, 5, 1.5);
+  px(8, 3, pal.head, 2.5, 2.5);
+  px(9.5, 4.5, pal.head, 1.5, 4);
+  // Светлый блик
+  px(5, 2, pal.light, 3, 1);
+  px(9, 3, pal.light, 1.2, 2);
   ctx.restore();
 }
 
@@ -6959,6 +6969,10 @@ function pkRender(now) {
   pkCtx.lineTo(w, h);
   pkCtx.fill();
 
+   // Тёмный фон внутри шахты (от 0-го ряда и вниз), чтобы пустые клетки не были зелёными
+  const shaftTopY = Math.max(0, pkGridOriginY - pkCameraY);
+  pkCtx.fillStyle = '#18202c';
+  pkCtx.fillRect(pkGridOriginX - pkCellSize, shaftTopY, (PK_GRID_W + 2) * pkCellSize, h - shaftTopY);
   // 2. Стенки шахты по краям
   pkInitTextures();
   const wallLeft = pkGridOriginX - pkCellSize;
@@ -7035,9 +7049,10 @@ function pkPlayTimeline(timeline, onComplete) {
     function tick(now) {
       if (!pkTimelinePlaying) return;
       let t = Math.min(1, (now - startTime) / dur);
+      const bounceArc = ev.action === 'hit' ? -Math.sin(t * Math.PI) * 0.45 : 0;
       pkPickaxe.col = startX + (targetX - startX) * t;
-      pkPickaxe.y = startY + (targetY - startY) * t;
-      pkPickaxe.rotation = Math.sin(t * Math.PI) * 0.3;
+      pkPickaxe.y = startY + (targetY - startY) * t + bounceArc;
+      pkPickaxe.rotation += (pkTurbo ? 0.35 : 0.22);
       if (ev.action === 'break') pkPickaxe.scale = 1 - 0.5 * t;
 
       if (t < 1) {
