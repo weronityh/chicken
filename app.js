@@ -157,6 +157,14 @@ const whBets = { x2: 0, x3: 0, x5: 0, x10: 0, x50: 0 };
 let fkState = { fishShards: 0, fishFreeSpins: 0, fishFreeBet: 0 };
 let pkState = { pickaxeShards: 0, pickaxeFreeSpins: 0, pickaxeFreeBet: 0 };
 let pkEnchant = false, pkBonusTotal = 0, pkBuyArmed = 0;
+let pkAutoPlaying = false;
+
+/* ---------- КИРКА (Canvas) — состояние совместимости ---------- */
+function pkApplyState(data) {
+  if (!data) return;
+  for (const k in pkState) if (data[k] !== undefined) pkState[k] = Number(data[k]) || 0;
+  pkSync();
+}
 let currentStep = 0, currentBet = 10, isBusy = false, soundOn = _appSettings.soundOn !== false;
 let autoRunning = false, autoLeft = 0, autoTarget = 2, cfgAutoRounds = Math.max(1, Math.floor(Number(_appSettings.cfgAutoRounds)) || 25), cfgAutoStep = Math.max(1, Math.floor(Number(_appSettings.cfgAutoStep)) || 2), lastOutcome = null;
 let playLockedUntil = 0;
@@ -3837,7 +3845,7 @@ function showView(view, opts) {
         autoRunning = false;
     }
     if (currentView !== view) sgOnLeaveView(currentView);
-    if (view !== 'pickaxe') pickaxeAuto = false;
+    if (view !== 'pickaxe') pkAutoPlaying = false;
     if (view !== 'fishing') fishAuto = false;
 
     if (!opts?.fromHistory) {
@@ -6466,807 +6474,765 @@ function fkApplyState(data) {
 }
 window.initFishing = fkInit;
 /* ============================================================
-   КИРКА (#minedrop): трекер 5×3 + башня 5×6 + 5 сундуков
-   Сервер отдаёт готовый сценарий steps; клиент только воспроизводит его.
+   КИРКА (Falling Pickaxe) — движок на HTML5 Canvas
+   Сервер отдаёт JSON с grid + timeline; клиент только воспроизводит.
    ============================================================ */
-const PK_PICK_COLORS = { wood: '#b07a45', stone: '#a9b0b5', iron: '#e2edf5', gold: '#ffd23f', diamond: '#4ee6d0', netherite: '#8b5cf6' };
-const PK_PICK_NAMES = { wood: 'Дерево', stone: 'Камень', iron: 'Железо', gold: 'Золото', diamond: 'Алмаз', netherite: 'Незерит', book: 'Книга', none: 'Без кирки' };
-const PK_BOOK_BOOST = 1.35; // = PICKAXE_BOOK_BOOST в worker.js (в шаге 'book' сервер его не присылает)
-const PK_BLOCK_META = {
-  dirt_grass: { name: 'Трава с землёй', hp: 1, value: 0.02, col: '#5fc23a', tag: '0.02x' },
-  dirt:     { name: 'Дёрн', hp: 1, value: 0.02, col: '#8b5a2b', tag: '0.02x' },
-  cracked:  { name: 'Треснувший камень', hp: 1, value: 0.04, col: '#b9bec2', tag: '0.04x' },
-  stone:    { name: 'Камень', hp: 2, value: 0.06, col: '#8e9498', tag: '0.06x' },
-  redstone: { name: 'Редстоун', hp: 3, value: 0.14, col: '#d92b3a', tag: '0.14x' },
-  gold:     { name: 'Золото', hp: 4, value: 0.36, col: '#ffd23f', tag: '0.36x' },
-  diamond:  { name: 'Алмаз', hp: 5, value: 0.80, col: '#4ee6d0', tag: '0.80x' },
-  obsidian: { name: 'Обсидиан', hp: 6, value: 0.22, col: '#3b1d5e', tag: '0.22x' }
+
+/* ---------- Константы ---------- */
+const PK_GRID_W = 7, PK_GRID_H = 45;
+const PK_TIER_COLORS = { wood: '#8d5a2c', stone: '#9aa5ab', iron: '#b9c4cc', diamond: '#4ee6d0' };
+const PK_TIER_NAMES = { wood: 'Дерево', stone: 'Камень', iron: 'Железо', diamond: 'Алмаз' };
+const PK_BLOCK_COLORS = {
+  miss: null, dirt: '#8b5a2b', stone: '#9aa5ab', obsidian: '#4a2c5a',
+  coal: '#3a3a3a', iron_ore: '#9aa5ab', gold_ore: '#d4a017', diamond_ore: '#4ee6d0',
+  tnt: '#d92b3a', slime: '#7fffd4', size_up: '#00bcd4', workbench: '#8d5a2c'
 };
-const PK_MINE_LAYOUT = [
-  ['dirt_grass', 'dirt_grass', 'dirt_grass', 'dirt_grass', 'dirt_grass'],
-  ['cracked', 'cracked', 'cracked', 'cracked', 'cracked'],
-  ['stone', 'stone', 'stone', 'stone', 'stone'],
-  ['redstone', 'redstone', 'redstone', 'redstone', 'redstone'],
-  ['gold', 'redstone', 'gold', 'gold', 'diamond'],
-  ['gold', 'diamond', 'diamond', 'obsidian', 'obsidian']
-];
-const PK_MINE_COLS = 5;
-const PK_MINE_ROWS = 6;
-const PK_TRACKER_SIZE = 15;
+const PK_BLOCK_LABELS = {
+  dirt: 'Земля', stone: 'Камень', obsidian: 'Обсидиан', coal: 'Уголь',
+  iron_ore: 'Железная руда', gold_ore: 'Золотая руда', diamond_ore: 'Алмазовая руда',
+  tnt: 'TNT', slime: 'Слизь', size_up: 'Размер +', workbench: 'Верстак'
+};
+const PK_CELL_SIZE_MIN = 14;
+
 const pkEl = id => document.getElementById(id);
-let pkSkip = false, pkSkipWaiters = [], pkAnimating = false;
-const pkSleep = ms => new Promise(r => {
-  if (pkSkip) { r(); return; }
-  let done = false;
-  const finish = () => { if (done) return; done = true; pkSkipWaiters = pkSkipWaiters.filter(f => f !== cancel); r(); };
-  const cancel = () => { clearTimeout(t); finish(); };
-  const t = setTimeout(finish, pickaxeTurbo ? ms * 0.5 : ms);
-  pkSkipWaiters.push(cancel);
-});
-function pkEnableSkip() {
-  pkSkip = true;
-  pkSkipWaiters.splice(0).forEach(f => f());
-}
-// Звук только если не идёт скипа — иначе на ускорении не поднимаются десятки осцилляторов в один кадр.
+
 function pkTone(...args) {
   if (pkSkip) return;
   tone(...args);
 }
-let pkReady = false;
-let pkNextTimer = 0, pkBonusKnown = false, pkShownTower = '';
-const pkRound2 = v => Math.round((Number(v) || 0) * 100) / 100;
-const pkFmtX = v => `${pkRound2(v)}x`;
-const pkTowerSig = t => t && Array.isArray(t.columns) ? JSON.stringify([t.columns.map(c => c.map(b => [b.type, Number(b.hp)])), t.opened]) : '';
-let pkBlockEls = {}, pkChestEls = {}, pkCols = [[], [], [], [], []];
-const pkCalm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-function pkPickSvg(type) {
-  const col = PK_PICK_COLORS[type] || PK_PICK_COLORS.wood;
-  return `<svg class="pk-svg pk-svg-pick" viewBox="0 0 32 32" aria-hidden="true"><path d="M6.5 27 L19.5 12.5" stroke="#7a4a22" stroke-width="4.2" stroke-linecap="round"/><path d="M5 26 L9 28" stroke="#5a3416" stroke-width="4.6" stroke-linecap="round"/><path d="M9.5 7.5 C14.5 2 23 2 28 7.5 L24.5 9.8 C21 6.8 16.8 6.8 13.2 10.2 Z" fill="${col}" stroke="#1c1917" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.2 10.2 C11.2 12 10.2 14 10 16.2 L7.4 14.2 C7.5 11.2 8.4 9.2 9.5 7.5 Z" fill="${col}" stroke="#1c1917" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
-}
-function pkTokenSvg() {
-  return `<svg class="pk-svg pk-svg-token" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1.5 21,8.5 17.5,22 6.5,22 3,8.5" fill="#1d9bf0" stroke="#0b3f66" stroke-width="1.6" stroke-linejoin="round"/><polygon points="12,4.5 17.5,9 15,19 9,19 6.5,9" fill="#7dd3fc"/><polygon points="12,7.5 14.2,10 12,15 9.8,10" fill="#e0f2fe"/></svg>`;
-}
-function pkBookSvg() {
-  return `<svg class="pk-svg pk-svg-book" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2" fill="#7c3aed" stroke="#2e1065" stroke-width="1.6"/><rect x="7" y="5.5" width="10" height="3.2" rx="1" fill="#fbbf24"/><path d="M8 12.5h8M8 15.5h6" stroke="#ede9fe" stroke-width="1.6" stroke-linecap="round"/><path d="M4 5.5v13" stroke="#4c1d95" stroke-width="1.6"/></svg>`;
-}
-function pkDefaultTracker() {
-  const cells = [];
-  for (let i = 0; i < PK_TRACKER_SIZE; i++) {
-    const row = Math.floor(i / PK_MINE_COLS), col = i % PK_MINE_COLS;
-    cells.push({ idx: i, row, col, kind: 'empty', pickaxe: null });
+/* ---------- Состояние ---------- */
+let pkCanvas, pkCtx, pkAnimId;
+let pkBusy = false, pkSkip = false, pkTurbo = false;
+let pkCameraY = 0, pkTargetCameraY = 0, pkShakeX = 0, pkShakeY = 0;
+let pkTimeline = [], pkTimelineIdx = 0, pkTimelinePlaying = false;
+let pkGrid = [], pkCellSize = 0, pkGridOriginX = 0, pkGridOriginY = 0;
+let pkCurrentRound = null, pkSpinResult = null;
+let pkParticles = [], pkFloatTexts = [];
+let pkSpinAnimating = false;
+let pkLastFrameTime = 0;
+let pkPickaxe = { tier: 'wood', hp: 100, maxHp: 100, col: 3, x: 0, y: 0, scale: 1, rotation: 0, vx: 0, vy: 0 };
+let pkWinShown = 0;
+
+/* ---------- Canvas ---------- */
+function pkInitCanvas() {
+  const view = pkEl('pickaxeView');
+  if (!view) return;
+  let canvas = view.querySelector('#pkCanvas');
+  if (!canvas) {
+    canvas = document.createElement('canvas');
+    canvas.id = 'pkCanvas';
+    canvas.style.position = 'absolute';
+    canvas.style.top = '0';
+    canvas.style.left = '0';
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    canvas.style.display = 'block';
+    canvas.style.zIndex = '0';
+    canvas.style.pointerEvents = 'none';
+    view.insertBefore(canvas, view.firstChild);
   }
-  return cells;
+  pkCanvas = canvas;
+  pkCtx = pkCanvas.getContext('2d', { alpha: false });
+  pkResizeCanvas();
+  window.addEventListener('resize', () => pkResizeCanvas());
 }
-function pkTntSvg() {
-  return `<svg class="pk-svg pk-svg-tnt" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="4" width="10" height="16" rx="2" fill="#d92b3a" stroke="#8e1a23" stroke-width="1.4"/><rect x="9" y="6" width="6" height="4" rx="1" fill="#fff" opacity=".9"/><rect x="9" y="12" width="6" height="2" fill="#b91a1f" rx="1"/><rect x="7" y="20" width="10" height="2" rx="1" fill="#6b2e14"/><path d="M12 0 L12 4 M11 3 L13 3 M11 5 L13 5" stroke="#d92b3a" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+
+function pkResizeCanvas() {
+  if (!pkCanvas) return;
+  const view = pkEl('pickaxeView');
+  if (!view) return;
+  const dpr = PERF.lite ? Math.min(window.devicePixelRatio || 1, 1.25) : window.devicePixelRatio || 1;
+  const rect = view.getBoundingClientRect();
+  pkCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+  pkCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+  pkCanvas.style.width = rect.width + 'px';
+  pkCanvas.style.height = rect.height + 'px';
+  pkCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  pkCtx.imageSmoothingEnabled = false;
+  pkCalcGridLayout();
 }
-function pkScatterSvg() {
-  return `<svg class="pk-svg pk-svg-scatter" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="#1d9bf0" stroke-width="2.2"/><circle cx="12" cy="12" r="2.6" fill="#1d9bf0"/><path d="M12 5.5 L12 2.2 M18.5 12 L21.8 12 M8.5 12 L2.2 12 M12 18.5 L12 21.8" stroke="#1d9bf0" stroke-width="2" stroke-linecap="round" opacity=".9"/></svg>`;
+
+function pkCalcGridLayout() {
+  if (!pkCanvas) return;
+  const view = pkEl('pickaxeView');
+  const w = pkCanvas.width / (window.devicePixelRatio || 1);
+  const h = pkCanvas.height / (window.devicePixelRatio || 1);
+  const topOffset = 70, bottomOffset = 130;
+  const availW = w - 24;
+  const availH = h - topOffset - bottomOffset;
+  pkCellSize = Math.max(PK_CELL_SIZE_MIN, Math.min(availW / PK_GRID_W, availH / PK_GRID_H));
+  pkGridOriginX = (w - PK_GRID_W * pkCellSize) / 2;
+  pkGridOriginY = topOffset;
 }
-function pkEmptyChestsClient() {
-  return Array.from({ length: PK_MINE_COLS }, (_, c) => ({ col: c, opened: false, bonus: null }));
+
+/* ---------- Процедурная пиксель-графика ---------- */
+function pkDrawPixel(ctx, x, y, color, size = 1) {
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.floor(x), Math.floor(y), size, size);
 }
-function pkDefaultLayers() {  const layers = [];
-  for (let r = 0; r < PK_MINE_ROWS; r++) {
-    for (let c = 0; c < PK_MINE_COLS; c++) {
-      const type = PK_MINE_LAYOUT[r][c], meta = PK_BLOCK_META[type];
-      const idx = r * PK_MINE_COLS + c;
-      layers.push({ id: idx, idx, row: r, col: c, type, hp: meta.hp, maxHp: meta.hp });
+
+function pkDrawBlock(ctx, cx, cy, cs, type, hp, maxHp, revealed) {
+  const c = PK_BLOCK_COLORS[type] || '#555';
+  const dark = type === 'miss' ? '#1a1a2e' : (type === 'dirt' ? '#6d441f' : type === 'stone' ? '#7a8489' : c);
+  ctx.fillStyle = dark;
+  ctx.fillRect(cx, cy, cs, cs);
+  if (!revealed) {
+    ctx.fillStyle = '#2a2a3a';
+    ctx.fillRect(cx, cy, cs, cs);
+    ctx.fillStyle = '#444';
+    ctx.fillRect(cx + 2, cy + 2, cs - 4, cs - 4);
+    return;
+  }
+  ctx.fillStyle = c;
+  ctx.fillRect(cx + 2, cy + 2, cs - 4, cs - 4);
+  // Трещины при неполном HP
+  if (type !== 'miss' && type !== 'tnt' && type !== 'slime' && type !== 'size_up' && type !== 'workbench' && hp < maxHp) {
+    const ratio = 1 - hp / maxHp;
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = Math.max(1, cs * 0.08);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    const n = Math.floor(3 * ratio) + 1;
+    for (let i = 0; i < n; i++) {
+      const sx = cx + cs * (0.25 + 0.5 * Math.sin(i));
+      const sy = cy + cs * (0.2 + 0.6 * (i / n));
+      const ex = sx + cs * (0.2 + 0.3 * Math.cos(i));
+      const ey = sy + cs * (0.15 + 0.4 * Math.sin(i));
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(ex, ey);
+    }
+    ctx.stroke();
+  }
+  // Яркие рамки для спец-блоков
+  if (type === 'tnt') {
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(cx + cs * 0.3, cy + cs * 0.3, cs * 0.4, cs * 0.15);
+    ctx.fillStyle = '#000';
+    ctx.font = `${Math.floor(cs * 0.5)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('TNT', cx + cs / 2, cy + cs / 2 + cs * 0.05);
+  } else if (type === 'slime') {
+    ctx.fillStyle = 'rgba(0, 255, 100, 0.35)';
+    ctx.beginPath();
+    ctx.arc(cx + cs / 2, cy + cs / 2, cs * 0.35, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (type === 'size_up') {
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.moveTo(cx + cs * 0.5, cy + cs * 0.25);
+    ctx.lineTo(cx + cs * 0.35, cy + cs * 0.6);
+    ctx.lineTo(cx + cs * 0.42, cy + cs * 0.6);
+    ctx.lineTo(cx + cs * 0.42, cy + cs * 0.8);
+    ctx.lineTo(cx + cs * 0.58, cy + cs * 0.8);
+    ctx.lineTo(cx + cs * 0.58, cy + cs * 0.6);
+    ctx.lineTo(cx + cs * 0.65, cy + cs * 0.6);
+    ctx.closePath();
+    ctx.fill();
+  } else if (type === 'workbench') {
+    ctx.strokeStyle = '#5d4037';
+    ctx.lineWidth = Math.max(1, cs * 0.06);
+    ctx.strokeRect(cx + cs * 0.2, cy + cs * 0.2, cs * 0.6, cs * 0.6);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(cx + cs * 0.35, cy + cs * 0.3, cs * 0.1, cs * 0.1);
+    ctx.fillRect(cx + cs * 0.55, cy + cs * 0.3, cs * 0.1, cs * 0.1);
+    ctx.fillRect(cx + cs * 0.45, cy + cs * 0.45, cs * 0.1, cs * 0.1);
+  } else if (type === 'coal' || type === 'iron_ore' || type === 'gold_ore' || type === 'diamond_ore') {
+    const oreColor = type === 'coal' ? '#1a1a1a' : type === 'iron_ore' ? '#e8e8e8' : type === 'gold_ore' ? '#ffd700' : '#4ee6d0';
+    ctx.fillStyle = oreColor;
+    const spots = type === 'coal' ? 3 : type === 'iron_ore' ? 4 : type === 'gold_ore' ? 5 : 6;
+    for (let i = 0; i < spots; i++) {
+      const spx = cx + cs * (0.25 + 0.5 * ((i * 7) % 10) / 10);
+      const spy = cy + cs * (0.25 + 0.5 * ((i * 3) % 10) / 10);
+      ctx.fillRect(spx, spy, cs * 0.12, cs * 0.12);
     }
   }
-  return layers;
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(cx, cy, cs, cs);
 }
 
-// Размер башни под доступную область: 5 колонок × 6 слоёв + ряд сундуков.
-function pkFitTower() {
-  const field = pkEl('pkField'), tower = pkEl('pkTower'), chests = pkEl('pkChests');
-  if (!field || !tower || !chests) return;
-  const w = field.clientWidth, h = field.clientHeight;
-  if (!w || !h) return;
-  const gap = 5;
-  const cell = Math.max(20, Math.floor(Math.min((w - 10) / PK_MINE_COLS, (h - 10 - gap) / (PK_MINE_ROWS + 1))));
-  tower.style.width = cell * PK_MINE_COLS + 'px';
-  tower.style.height = cell * PK_MINE_ROWS + 'px';
-  chests.style.width = cell * PK_MINE_COLS + 'px';
-  chests.style.height = cell + 'px';
-  const innerGap = Math.max(2, Math.round(cell * 0.06)) + 'px';
-  tower.style.setProperty('--pk-gap', innerGap);
-  chests.style.setProperty('--pk-gap', innerGap);
+function pkDrawPickaxe(ctx, cx, cy, cs, tier, scale, rotation, hp, maxHp, flashing) {
+  const c = PK_TIER_COLORS[tier] || '#8d5a2c';
+  const s = cs * scale;
+  const hx = cx + s * 0.5;
+  const hy = cy + s * 0.5;
+  ctx.save();
+  ctx.translate(hx, hy);
+  ctx.rotate(rotation);
+  // Рукоять
+  ctx.fillStyle = '#5d4037';
+  ctx.fillRect(-s * 0.08, s * 0.15, s * 0.16, s * 0.55);
+  // Боёк
+  ctx.fillStyle = c;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.35, -s * 0.45);
+  ctx.lineTo(s * 0.35, -s * 0.45);
+  ctx.lineTo(s * 0.1, -s * 0.05);
+  ctx.lineTo(-s * 0.1, -s * 0.05);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#1a1a1a';
+  ctx.lineWidth = Math.max(1, s * 0.04);
+  ctx.stroke();
+  // Блик на бойке
+  ctx.fillStyle = 'rgba(255,255,255,0.4)';
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.2, -s * 0.35);
+  ctx.lineTo(-s * 0.05, -s * 0.35);
+  ctx.lineTo(-s * 0.05, -s * 0.15);
+  ctx.lineTo(-s * 0.2, -s * 0.15);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+  // HP-бар над киркой
+  const barW = s * 1.4;
+  const barH = s * 0.14;
+  const bx = hx - barW / 2;
+  const by = hy - s * 0.75;
+  ctx.fillStyle = '#1a1a1a';
+  ctx.fillRect(bx, by, barW, barH);
+  const pct = Math.max(0, hp / maxHp);
+  ctx.fillStyle = pct > 0.6 ? '#4caf50' : pct > 0.3 ? '#ff9800' : '#f44336';
+  ctx.fillRect(bx + 2, by + 2, (barW - 4) * pct, barH - 4);
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(bx, by, barW, barH);
 }
 
-function pkCellHtml(cell) {
-  const art = { pickaxe: () => pkPickSvg(cell.pickaxe), book: pkBookSvg, tnt: pkTntSvg, scatter: pkScatterSvg }[cell.kind];
-  const cls = 'pk-tcell' + (art ? ` is-${cell.kind === 'pickaxe' ? 'pick' : cell.kind}` : '');
-  return `<div class="${cls}" data-idx="${cell.idx}" data-col="${cell.col}" data-kind="${cell.kind}" role="gridcell">${art ? art() : ''}</div>`;
+function pkDrawParticles(ctx, camY) {
+  for (let i = pkParticles.length - 1; i >= 0; i--) {
+    const p = pkParticles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.15; // гравитация
+    p.life -= 0.025;
+    p.alpha = Math.max(0, p.life);
+    if (p.life <= 0) { pkParticles.splice(i, 1); continue; }
+    ctx.globalAlpha = p.alpha;
+    ctx.fillStyle = p.color;
+    ctx.fillRect(Math.floor(p.x), Math.floor(p.y - camY), p.size, p.size);
+    ctx.globalAlpha = 1;
+  }
 }
-function pkRenderTracker(grid) {
-  pkEl('pkTracker').innerHTML = grid.map(pkCellHtml).join('');
+
+function pkDrawFloatText(ctx, camY) {
+  for (let i = pkFloatTexts.length - 1; i >= 0; i--) {
+    const t = pkFloatTexts[i];
+    t.y -= t.vy;
+    t.life -= 0.02;
+    t.alpha = Math.max(0, t.life);
+    if (t.life <= 0) { pkFloatTexts.splice(i, 1); continue; }
+    ctx.globalAlpha = t.alpha;
+    ctx.fillStyle = t.color || '#ffd700';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(t.text, Math.floor(t.x), Math.floor(t.y - camY));
+    ctx.globalAlpha = 1;
+  }
 }
-// Подсветка скаттеров и книг после остановки колонки.
-function pkMarkLanded(cell) {
-  const glow = { scatter: '#7dd3fc', book: '#c4a2ff' }[cell.dataset.kind];
-  if (!glow) return;
-  cell.style.boxShadow = `inset 0 0 0 2px #fff, 0 0 10px ${glow}`;
-  if (!pkSkip && !pkCalm()) cell.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 260 });
-}
-// Прокрутка 5 колонок сверху вниз: поверх готовой сетки едет временная лента, колонки встают слева направо.
-async function pkSpinTracker(grid) {
-  const data = Array.isArray(grid) && grid.length ? grid : pkDefaultTracker();
-  pkRenderTracker(data);
-  const view = pkEl('pickaxeView');
-  const cells = [...pkEl('pkTracker').children];
-  // финальные символы уже на месте — собственную CSS-анимацию появления отключаем
-  cells.forEach(c => { const svg = c.firstElementChild; if (svg) svg.style.animation = 'none'; });
-  if (pkSkip || pkCalm() || !view.animate) { cells.forEach(pkMarkLanded); return; }
-  const v = view.getBoundingClientRect();
-  const fillers = ['empty', 'wood', 'empty', 'stone', 'iron', 'empty', 'gold', 'book', 'diamond', 'tnt', 'scatter'];
-  await Promise.all(Array.from({ length: PK_MINE_COLS }, async (_, col) => {
-    const column = cells.filter(c => Number(c.dataset.col) === col);
-    if (column.length < 2) return;
-    const rects = column.map(c => c.getBoundingClientRect());
-    const first = rects[0], step = rects[1].top - first.top;
-    const extra = 7 + col;
-    const reel = document.createElement('div');
-    reel.className = 'pk-reel';
-    reel.style.cssText = `position:absolute;left:${first.left - v.left - view.clientLeft}px;top:${first.top - v.top - view.clientTop}px;width:${first.width}px;height:${rects[rects.length - 1].bottom - first.top}px;overflow:hidden;z-index:5;pointer-events:none;background:#56646f`;
-    const strip = document.createElement('div');
-    strip.innerHTML = column.map(c => c.outerHTML).join('') + Array.from({ length: extra }, () => {
-      const sym = fillers[Math.floor(Math.random() * fillers.length)];
-      return pkCellHtml({ idx: -1, col, kind: PK_PICK_COLORS[sym] ? 'pickaxe' : sym, pickaxe: sym });
-    }).join('');
-    [...strip.children].forEach((c, i) => {
-      c.style.cssText = `position:absolute;left:0;top:${i * step}px;width:${first.width}px;height:${first.height}px`;
-      if (c.firstElementChild) c.firstElementChild.style.animation = 'none';
+
+function pkSpawnParticles(x, y, color, count) {
+  const maxParticles = PERF.lite ? Math.ceil(count / 2) : count;
+  for (let i = 0; i < maxParticles; i++) {
+    pkParticles.push({
+      x, y,
+      vx: (Math.random() - 0.5) * 4,
+      vy: (Math.random() - 0.5) * 4 - 1,
+      life: 1,
+      alpha: 1,
+      size: Math.max(2, Math.floor(Math.random() * 4) + 2),
+      color
     });
-    reel.appendChild(strip);
-    view.appendChild(reel);
-    const ms = 600 + col * 87; // 600…950 мс; Turbo вдвое быстрее (pkSleep делит сам)
-    strip.animate([{ transform: `translateY(${-extra * step}px)` }, { transform: 'translateY(0)' }],
-      { duration: pickaxeTurbo ? ms / 2 : ms, easing: 'cubic-bezier(.3,.55,.35,1)', fill: 'forwards' });
-    await pkSleep(ms);
-    reel.remove();
-    column.forEach(pkMarkLanded);
-    pkTone(240 + col * 40, 0.05, 'square', 0.04);
-  }));
-}
-// Очистка только результата раунда: башня и сундуки остаются (серия фриспинов).
-function pkClearRound() {
-  const tool = pkEl('pkTool');
-  tool.getAnimations?.().forEach(a => a.cancel());
-  tool.className = '';
-  pkEl('pkWin').textContent = '';
-  pkEl('pkRunWin').textContent = '';
-  pkShowMult(pkEl('pkMult'), 0);
-  pkEl('pickaxeView').querySelectorAll('.pk-boom, .pk-shard, .pk-pop, .pk-reel').forEach(el => el.remove());
+  }
 }
 
-// Отрисовка башни строго по res.layers (состояние ДО спина).
-// Сундуки — по chestsBefore: res.chests у сервера уже ПОСЛЕ спина и раскрыл бы результат заранее.
-function pkResetMine(res, opts = {}) {
+function pkSpawnFloatText(x, y, text, color) {
+  pkFloatTexts.push({ x, y, vy: 0.8, life: 1, alpha: 1, text, color });
+}
+
+/* ---------- Слот-барабан стартовой кирки ---------- */
+function pkSpinSlot(callback) {
   const view = pkEl('pickaxeView');
-  if (!view) return;
-  // пустой массив layers — это выбитая башня, а не «нет данных»
-  const layers = Array.isArray(res?.layers) ? res.layers : pkDefaultLayers();
-  if (!res) pkShownTower = '';
-  const tracker = Array.isArray(res?.trackerGrid) && res.trackerGrid.length ? res.trackerGrid : pkDefaultTracker();
-  const chestsState = Array.isArray(res?.chestsBefore) ? res.chestsBefore
-    : (Array.isArray(res?.chests) ? res.chests : pkEmptyChestsClient());  // Трекер 5×3: пустые ячейки, кирки, книги, динамит, скаттеры видны сразу.
-  if (!opts.keepTracker) pkRenderTracker(tracker);
-  // Башня 5×6: блоки позиционируются transform'ом, поэтому падение анимируется плавно.
-  pkBlockEls = {}; pkCols = [[], [], [], [], []];
-  const sorted = layers.slice().sort((a, b) => a.row - b.row || a.col - b.col);
-  pkEl('pkTower').innerHTML = sorted.map(l => {
-    const meta = PK_BLOCK_META[l.type] || PK_BLOCK_META.stone;
-    const maxHp = Number(l.maxHp) || meta.hp;
-    const hp = Number(l.hp) || maxHp;
-    (pkCols[l.col] || (pkCols[l.col] = [])).push(l.id);
-    return `<div class="pk-block" data-id="${l.id}" data-col="${l.col}" data-row="${l.row}" data-type="${l.type}" data-hp="${hp}" data-max-hp="${maxHp}" style="--c:${l.col};--r:${l.row}" role="gridcell" aria-label="${meta.name}">
-      <div class="pk-face" data-type="${l.type}"></div>
-      <span class="pk-crack" aria-hidden="true"></span>
-      <span class="pk-val">${meta.tag}</span>
-      <span class="pk-hp"><b style="width:${Math.round(hp / maxHp * 100)}%"></b></span>
-    </div>`;
-  }).join('');
-  pkEl('pkTower').querySelectorAll('.pk-block').forEach(el => { pkBlockEls[Number(el.dataset.id)] = el; });
-  // 5 сундуков под башней: скрытый множитель открывается при пробитии колонки до дна.
-  pkChestEls = {};
-  pkEl('pkChests').innerHTML = chestsState.map(ch => {
-    const opened = !!ch.opened;
-    const tag = opened && Number(ch.bonus) > 0 ? pkFmtX(ch.bonus) : (opened ? 'открыт' : '?x');
-    return `<div class="pk-chest${opened ? ' opened' : ''}" data-col="${ch.col}" style="--c:${ch.col}" role="gridcell" aria-label="Сундук">${opened ? '<i class="pk-chest-body opened"></i>' : '<i class="pk-chest-lid"></i><i class="pk-chest-body"></i>'}<span class="pk-chest-tag">${tag}</span></div>`
-  }).join('');
-  pkEl('pkChests').querySelectorAll('.pk-chest').forEach(el => { pkChestEls[Number(el.dataset.col)] = el; });
-  // Кирка и оверлеи.
-  const tool = pkEl('pkTool');
-  tool.innerHTML = pkPickSvg('wood');
-  tool.className = '';
-  tool.getAnimations?.().forEach(a => a.cancel());
-  tool.style.removeProperty('--pk-x');
-  tool.style.removeProperty('--pk-y');
-  pkEl('pkWin').textContent = '';
-  pkEl('pkRunWin').textContent = '';
-  pkEl('pkMult').textContent = 'x0.00';
-  pkEl('pkMult').dataset.value = 0;
-  pkEl('pkMult').dataset.target = 0;
-  view.querySelectorAll('.pk-boom, .pk-shard, .pk-pop, .pk-reel').forEach(el => el.remove());
-  pkFitTower();
-}
+  if (!view) { callback(); return; }
+  const tiers = ['wood', 'stone', 'iron', 'diamond'];
+  const colors = { wood: '#8d5a2c', stone: '#9aa5ab', iron: '#b9c4cc', diamond: '#4ee6d0' };
+  const slotSize = Math.min(pkCanvas.width / (window.devicePixelRatio || 1) * 0.5, 160);
+  const slotX = (pkCanvas.width / (window.devicePixelRatio || 1) - slotSize) / 2;
+  const slotY = 10;
+  let spinStart = performance.now();
+  const spinDur = 700;
+  let resultTier = pkSpinResult ? pkSpinResult.tier : tiers[Math.floor(Math.random() * tiers.length)];
+  let spinsDone = 0;
+  const totalSpins = 6 + Math.floor(Math.random() * 4);
+  const slotBg = '#2a2a3a';
+  const slotBorder = '#444';
 
-// Показать сохранённую башню (недобитый прогресс фриспинов) при входе во вью.
-function pkRenderSavedTower() {
-  if (!window.pkSavedTower) return;
-  const tower = window.pkSavedTower;
-  const layers = [];
-  for (let c = 0; c < tower.columns.length; c++) {
-    const col = tower.columns[c];
-    const n = col.length;
-    for (let k = 0; k < n; k++) {
-      const b = col[k];
-      const row = PK_MINE_ROWS - n + k;
-      const idx = row * PK_MINE_COLS + c;
-      const meta = PK_BLOCK_META[b.type] || PK_BLOCK_META.stone;
-      layers.push({ id: idx, idx, row, col: c, type: b.type, hp: Number(b.hp) || meta.hp, maxHp: meta.hp, value: Number(b.value) || meta.value, label: meta.name });
+  function drawSlotFrame(tierName) {
+    const dpr = window.devicePixelRatio || 1;
+    pkCtx.fillStyle = slotBg;
+    pkCtx.fillRect(slotX, slotY, slotSize, slotSize);
+    pkCtx.strokeStyle = slotBorder;
+    pkCtx.lineWidth = 3;
+    pkCtx.strokeRect(slotX, slotY, slotSize, slotSize);
+    // Надпись под слотом
+    pkCtx.fillStyle = '#fff';
+    pkCtx.font = 'bold 16px sans-serif';
+    pkCtx.textAlign = 'center';
+    pkCtx.textBaseline = 'middle';
+    pkCtx.fillText(tierName === 'miss' ? 'ПРОМАХ' : PK_TIER_NAMES[tierName], slotX + slotSize / 2, slotY + slotSize + 24);
+    // Рисуем кирку внутри слота (упрощённо)
+    const cs = slotSize * 0.55;
+    const cx = slotX + slotSize / 2;
+    const cy = slotY + slotSize / 2 - 12;
+    if (tierName !== 'miss') {
+      pkDrawPickaxe(pkCtx, cx, cy, cs, tierName, 1, 0, 100, 100, false);
+    } else {
+      pkCtx.fillStyle = '#666';
+      pkCtx.font = 'bold 24px sans-serif';
+      pkCtx.textAlign = 'center';
+      pkCtx.textBaseline = 'middle';
+      pkCtx.fillText('❌', cx, cy);
     }
   }
-  const chests = tower.opened.map((opened, c) => ({
-    col: c, opened, bonus: opened ? (Array.isArray(tower.bonuses) ? Number(tower.bonuses[c]) || null : null) : null
-  }));
-  if (tower.columns.length !== PK_MINE_COLS) { pkResetMine(); return; }
-  pkResetMine({ layers, chests });
-  pkShownTower = pkTowerSig(tower);
+
+  function tick(now) {
+    if (!pkSpinAnimating) { callback(); return; }
+    const elapsed = now - spinStart;
+    const progress = Math.min(elapsed / spinDur, 1);
+    // Быстрая прокрутка: смена символов каждые ~60мс
+    if (Math.floor(elapsed / 60) > spinsDone && progress < 1) {
+      spinsDone++;
+      const randomTier = spinsDone < totalSpins ? tiers[Math.floor(Math.random() * tiers.length)] : resultTier;
+      drawSlotFrame(randomTier);
+      if (!pkSkip && soundOn) pkTone(200 + spinsDone * 30, 0.03, 'square', 0.03);
+    }
+    if (progress < 1) {
+      pkAnimId = requestAnimationFrame(tick);
+    } else {
+      drawSlotFrame(resultTier);
+      pkSpinAnimating = false;
+      if (!pkSkip && soundOn) pkTone(523, 0.15, 'triangle', 0.08);
+      setTimeout(() => callback(resultTier), 300);
+    }
+  }
+
+  pkSpinAnimating = true;
+  drawSlotFrame(tiers[0]);
+  pkAnimId = requestAnimationFrame(tick);
 }
 
-function pkApplyState(data) {
-  if (!data) return;
-  for (const k in pkState) if (data[k] !== undefined) pkState[k] = Number(data[k]) || 0;
-  // Ответ auth: сохраняем башню бонуски и дорисовываем, если игрок уже на экране Кирки.
-  if (data.pickaxeTower !== undefined && !pickaxeBusy) {
-    window.pkSavedTower = data.pickaxeTower;
-    if (pkReady && pkState.pickaxeFreeSpins > 0 && data.pickaxeTower && pkTowerSig(data.pickaxeTower) !== pkShownTower) pkRenderSavedTower();
-  }
-  if (pkReady) pkSync();
-}
+/* ---------- Игровой цикл ---------- */
+function pkRender(now) {
+  if (!pkCtx || !pkCanvas) return;
+  const dt = now - pkLastFrameTime;
+  pkLastFrameTime = now;
 
-// Частицы-осколки: только transform/opacity, цвет зависит от типа блока.
-function pkShatter(block, count) {
-  if (pkCalm() || !block || pkSkip) return;
-  const view = pkEl('pickaxeView');
-  if (!view) return;
-  const v = view.getBoundingClientRect(), r = block.getBoundingClientRect();
-  const size = Math.max(5, Math.round(r.width / 5));
-  const col = (PK_BLOCK_META[block.dataset.type] || {}).col || '#b9bec2';
-  const n = count || 8;
-  for (let i = 0; i < n; i++) {
-    const p = document.createElement('u');
-    p.className = 'pk-shard';
-    p.style.cssText = `left:${r.left - v.left + r.width / 2 - size / 2}px;top:${r.top - v.top + r.height / 2 - size / 2}px;width:${size}px;height:${size}px;background:${col};border:1px solid rgba(0,0,0,.35)`;
-    view.appendChild(p);
-    const dx = (Math.random() - 0.5) * r.width * 2.2, up = -(0.3 + Math.random()) * r.height * 1.1;
-    const anim = p.animate?.([
-      { transform: 'translate3d(0,0,0) rotate(0)', opacity: 1 },
-      { transform: `translate3d(${dx * 0.6}px,${up}px,0) rotate(${dx * 2}deg)`, opacity: 1, offset: 0.45 },
-      { transform: `translate3d(${dx}px,${r.height}px,0) rotate(${dx * 4}deg) scale(.4)`, opacity: 0 }
-    ], { duration: pickaxeTurbo || pkSkip ? 240 : 460, easing: 'ease-out' });
-    if (anim) anim.onfinish = () => p.remove(); else setTimeout(() => p.remove(), 260);
-  }
-}
-function pkSparks(block, count) {
-  if (pkCalm() || !block || pkSkip) return;
-  const view = pkEl('pickaxeView');
-  if (!view) return;
-  const v = view.getBoundingClientRect(), r = block.getBoundingClientRect();
-  const size = Math.max(3, Math.round(r.width / 10));
-  for (let i = 0; i < (count || 4); i++) {
-    const p = document.createElement('u');
-    p.className = 'pk-shard spark';
-    p.style.cssText = `left:${r.left - v.left + r.width / 2 - size / 2}px;top:${r.top - v.top + r.height / 2 - size / 2}px;width:${size}px;height:${size}px`;
-    view.appendChild(p);
-    const a = Math.random() * Math.PI * 2, d = r.width * (0.4 + Math.random() * 0.5);
-    const anim = p.animate?.([
-      { transform: 'translate3d(0,0,0)', opacity: 1 },
-      { transform: `translate3d(${Math.cos(a) * d}px,${Math.sin(a) * d}px,0) scale(.3)`, opacity: 0 }
-    ], { duration: pickaxeTurbo || pkSkip ? 150 : 280, easing: 'ease-out' });
-    if (anim) anim.onfinish = () => p.remove(); else setTimeout(() => p.remove(), 200);
-  }
-}
-function pkShake() {
-  if (pkCalm()) return;
-  pkEl('pkField')?.animate?.([{ transform: 'translate(0,0)' }, { transform: 'translate(-3px,2px)' }, { transform: 'translate(3px,-1px)' }, { transform: 'translate(0,0)' }], { duration: 140 });
-}
-function pkShowMult(el, value) {
-  const v = Number.isFinite(Number(value)) ? Number(value) : 0;
-  el.dataset.value = v;
-  el.textContent = `x${v.toFixed(2)}`;
-  el.classList.toggle('is-up', v > 0);
-}
-function pkTweenMult(el, from, to, dur) {
-  const a = Number.isFinite(from) ? from : 0, b = Number.isFinite(to) ? to : 0;
-  if (pkCalm() || pkSkip || dur <= 0) { pkShowMult(el, b); return Promise.resolve(); }
-  const t0 = performance.now();
-  return new Promise(res => {
-    const tick = () => {
-      const p = Math.min(1, (performance.now() - t0) / dur);
-      pkShowMult(el, a + (b - a) * p);
-      if (p < 1) requestAnimationFrame(tick); else res();
-    };
-    tick();
-  });
-}
-// Координаты кирки относительно #pickaxeView из фактических rect блока.
-function pkToolPlace(tool, layer) {
-  const host = tool.offsetParent || tool.parentElement;
-  if (!layer || !host) return;
-  let lr = layer.getBoundingClientRect();
-  if (layer.classList.contains('pk-block')) {
-    const t = pkEl('pkTower').getBoundingClientRect(), cw = t.width / PK_MINE_COLS, ch = t.height / PK_MINE_ROWS;
-    lr = { left: t.left + cw * Number(layer.dataset.col), top: t.top + ch * Number(layer.dataset.row), width: cw, height: ch };
-  }
-  const hr = host.getBoundingClientRect();
-  const w = tool.offsetWidth || 38;
-  const h = tool.offsetHeight || 38;
-  const x = lr.left - hr.left - host.clientLeft + (lr.width - w) / 2;
-  const y = lr.top - hr.top - host.clientTop + (lr.height - h) / 2;
-  tool.style.setProperty('--pk-x', `${Math.round(x)}px`);
-  tool.style.setProperty('--pk-y', `${Math.round(y)}px`);
-}
-function pkToolAnim(tool, cls) {
-  tool.classList.remove('fly', 'swing');
-  void tool.offsetWidth;
-  if (cls) tool.classList.add(cls);
-}
-// Полёт кирки из ячейки трекера к верхнему блоку колонки.
-async function pkToolToCell(tool, target, fromEl) {
-  pkToolPlace(tool, target);
-  if (!fromEl) { await pkSleep(80); return; }
-  const x = parseFloat(tool.style.getPropertyValue('--pk-x')) || 0;
-  const y = parseFloat(tool.style.getPropertyValue('--pk-y')) || 0;
-  const view = pkEl('pickaxeView').getBoundingClientRect(), r = fromEl.getBoundingClientRect();
-  const sx = r.left - view.left + (r.width - tool.offsetWidth) / 2;
-  const sy = r.top - view.top + (r.height - tool.offsetHeight) / 2;
-  const dur = pkSkip ? 70 : pickaxeTurbo ? 140 : 250;
-  fromEl.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.22)' }, { transform: 'scale(1)' }], { duration: dur + 80 });
-  tool.animate?.([
-    { transform: `translate3d(${sx}px,${sy}px,0) rotate(-30deg) scale(.9)` },
-    { transform: `translate3d(${(sx + x) / 2}px,${Math.min(sy, y) - 26}px,0) rotate(140deg) scale(1.25)`, offset: 0.55 },
-    { transform: `translate3d(${x}px,${y}px,0) rotate(0) scale(1)` }
-  ], { duration: dur, easing: 'cubic-bezier(.3,.7,.3,1)' });
-  await pkSleep(dur);
-  tool.getAnimations?.().forEach(a => a.cancel());
-}
-function pkFloatText(anchor, text, gold) {
-  if (!anchor || !text) return;
-  const view = pkEl('pickaxeView');
-  if (!view) return;
-  if (pkSkip) return;
-  const v = view.getBoundingClientRect(), r = anchor.getBoundingClientRect();
-  const s = document.createElement('span');
-  s.className = 'pk-pop' + (gold ? ' gold' : '');
-  s.textContent = text;
-  s.style.left = `${r.left - v.left + r.width / 2}px`;
-  s.style.top = `${r.top - v.top + r.height / 3}px`;
-  view.appendChild(s);
-  if (pkCalm() || !s.animate) { setTimeout(() => s.remove(), 350); return; }
-  const anim = s.animate([
-    { transform: 'translate(-50%,0) scale(.8)', opacity: 0 },
-    { transform: 'translate(-50%,-10px) scale(1.15)', opacity: 1, offset: .3 },
-    { transform: 'translate(-50%,-36px) scale(1)', opacity: 0 }
-  ], { duration: pickaxeTurbo || pkSkip ? 300 : 560, easing: 'ease-out' });
-  if (anim) anim.onfinish = () => s.remove(); else setTimeout(() => s.remove(), 350);
-}
-function pkTntBoom(st, anchor) {
-  const view = pkEl('pickaxeView');
-  if (!view || !anchor || pkCalm() || pkSkip) return;
-  const v = view.getBoundingClientRect(), r = anchor.getBoundingClientRect();
-  const size = Math.max(64, Math.round(r.width * (st.radius ? 2.6 : 1.7)));
-  const b = document.createElement('span');
-  b.className = 'pk-boom';
-  b.textContent = '💥';
-  b.style.cssText = `left:${r.left - v.left + r.width / 2 - size / 2}px;top:${r.top - v.top + r.height / 2 - size / 2}px;width:${size}px;height:${size}px;font-size:${Math.round(size * 0.78)}px;line-height:${size}px`;
-  view.appendChild(b);
-  const anim = b.animate?.([
-    { transform: 'scale(.3) rotate(-12deg)', opacity: 0 },
-    { transform: 'scale(1.15) rotate(4deg)', opacity: 1, offset: .35 },
-    { transform: 'scale(1.55) rotate(0)', opacity: 0 }
-  ], { duration: pickaxeTurbo || pkSkip ? 240 : 460, easing: 'ease-out' });
-  if (anim) anim.onfinish = () => b.remove(); else setTimeout(() => b.remove(), 300);
-  pkEl('pkField')?.classList.add('is-boom');
-  setTimeout(() => pkEl('pkField')?.classList.remove('is-boom'), pickaxeTurbo || pkSkip ? 160 : 320);
-}
-function pkTopBlockEl(col) {
-  const list = pkCols[col];
-  if (!list || !list.length) return null;
-  return pkBlockEls[list[0]] || null;
-}
-function pkBlockSetHp(el, hp, maxHp) {
-  const pct = Math.max(0, Math.min(100, Math.round(hp / Math.max(1, maxHp) * 100)));
-  const bar = el.querySelector('.pk-hp b');
-  if (bar) bar.style.width = pct + '%';
-  el.dataset.hp = hp;
-  el.dataset.maxHp = maxHp;
-  const ratio = Math.max(0, Math.min(1, hp / Math.max(1, maxHp)));
-  el.classList.toggle('is-damaged', hp < maxHp);
-  el.classList.toggle('is-low', hp < maxHp && ratio <= 0.5);
-  el.classList.toggle('is-crit', hp < maxHp && ratio <= 0.25);
-  el.style.setProperty('--hp-ratio', String(ratio));
-}
-// Разрушение блока: осколки, удаление и плавное падение оставшихся блоков колонки вниз.
-function pkBreakEl(el) {
-  const id = Number(el.dataset.id), col = Number(el.dataset.col);
-  const list = pkCols[col] || [];
-  const k = list.indexOf(id);
-  el.classList.add('broken');
-  pkShatter(el, 8);
-  setTimeout(() => el.remove(), pkSkip ? 40 : 230);
-  if (k < 0) return;
-  list.splice(k, 1);
-  const n = list.length;
-  list.forEach((bid, j) => {
-    const b = pkBlockEls[bid];
-    if (!b) return;
-    const row = PK_MINE_ROWS - n + j;
-    b.dataset.row = row;
-    b.style.setProperty('--r', row);
-  });
-}
-function pkApplyHitRec(rec, viaTnt, gain) {
-  const el = pkBlockEls[rec.id];
-  if (!el) return;
-  if (rec.broken) {
-    if (gain > 0) pkFloatText(el, `+${pkFmtX(gain)}`, ['gold', 'diamond', 'obsidian'].includes(rec.block));
-    if (!viaTnt) pkTone(110 + (rec.id % 5) * 12, 0.1, 'triangle', 0.07, 0, 55);
-    pkBreakEl(el);
-  } else {
-    pkBlockSetHp(el, rec.hpAfter, Number(el.dataset.maxHp) || 1);
-    el.classList.remove('hit-flash'); void el.offsetWidth; el.classList.add('hit-flash');
-    pkSparks(el, viaTnt ? 6 : 4);
-  }
-}
-function pkOpenChest(col, bonus, gain) {
-  const chest = pkChestEls[col];
-  if (!chest) return;
-  chest.classList.add('opened');
-  const inner = chest.querySelector('.pk-chest-tag');
-  if (inner) inner.textContent = Number(bonus) > 0 ? pkFmtX(bonus) : 'открыт';
-  chest.querySelectorAll('.pk-chest-lid').forEach(l => l.remove());
-  chest.querySelector('.pk-chest-body')?.classList.add('opened');
-  if (gain > 0) pkFloatText(chest, `+${pkFmtX(gain)}`, true);
-  [523, 784, 1047].forEach((f, i) => pkTone(f, 0.18, 'triangle', 0.09, i * 0.08));
-  haptic('heavy');
-}
-// Падение динамита в колонку: из ячейки трекера или сверху.
-async function pkTntDrop(target, fromEl) {
-  const view = pkEl('pickaxeView');
-  if (!target || pkSkip || pkCalm() || !view.animate) return;
-  const v = view.getBoundingClientRect(), r = target.getBoundingClientRect();
-  const f = fromEl?.getBoundingClientRect();
-  const size = Math.round(r.width * 0.85);
-  const x = r.left - v.left + (r.width - size) / 2, y = r.top - v.top - size / 3;
-  const sx = f ? f.left - v.left + (f.width - size) / 2 : x, sy = f ? f.top - v.top : y - r.height * 3;
-  const el = document.createElement('span');
-  el.className = 'pk-boom';
-  el.innerHTML = pkTntSvg();
-  el.style.cssText = `position:absolute;left:0;top:0;width:${size}px;height:${size}px;z-index:11;pointer-events:none`;
-  el.firstElementChild.style.cssText = 'width:100%;height:100%';
-  view.appendChild(el);
-  el.animate([{ transform: `translate(${sx}px,${sy}px) rotate(-20deg)` }, { transform: `translate(${x}px,${y}px) rotate(12deg)` }],
-    { duration: pickaxeTurbo ? 140 : 280, easing: 'cubic-bezier(.45,0,.9,.6)', fill: 'forwards' });
-  await pkSleep(280);
-  el.remove();
-}
+  const dpr = window.devicePixelRatio || 1;
+  const w = pkCanvas.width / dpr;
+  const h = pkCanvas.height / dpr;
 
-// Воспроизведение серверного сценария: 120–220 мс на удар, пауза на TNT, плавное падение блоков.
-async function pkRunSteps(res) {
-  pkAnimating = true;
-  pkSync();
-  const tool = pkEl('pkTool'), tracker = pkEl('pkTracker');
-  const steps = (Array.isArray(res.steps) ? res.steps : []).filter(st => st && Number.isFinite(Number(st.mult)));
-  const betNow = Number(res.bet) || Number(pkEl('pkBet').value) || 0;
-  const multEl = pkEl('pkMult'), runWin = pkEl('pkRunWin');
-  const target = Number(res.totalMult ?? res.mult) || 0;
-  // Сервер считает (блоки + сундуки) × 1.35^книги — всплывашки берём из этой же формулы.
-  const bookMult = Math.pow(PK_BOOK_BOOST, Number(res.books) || 0);
-  const chestBonus = col => Number((res.chests || []).find(c => c.col === col)?.bonus) || 0;
-  let shown = 0;
-  const showMult = v => {
-    // не выше итогового: сервер может урезать выигрыш лимитом
-    shown = pkRound2(Math.max(shown, Math.min(Number(v) || 0, target)));
-    pkShowMult(multEl, shown);
-    runWin.textContent = betNow > 0 && shown > 0 ? `+${formatStars(betNow * shown)} ⭐` : '';
-  };
-  // Применяет удары одного шага и делит прирост st.mult по сломанным блокам (сундуки — отдельно).
-  const applyHits = (st, recs, viaTnt) => {
-    const pending = (st.chests || []).reduce((sum, c) => sum + chestBonus(c) * bookMult, 0);
-    const goal = pkRound2(Math.max(shown, Math.min(Number(st.mult) - pending, target)));
-    const lastBroken = recs.filter(r => r.broken).pop();
-    let prev = shown, sum = shown;
-    for (const rec of recs) {
-      let gain = 0;
-      if (rec.broken) {
-        sum += (Number(rec.value) || 0) * bookMult;
-        const next = rec === lastBroken ? goal : Math.min(goal, pkRound2(sum));
-        gain = pkRound2(next - prev);
-        prev = next;
+  // Плавная камера
+  if (pkTimelinePlaying || pkPickaxe.y > 0) {
+    const targetY = pkGridOriginY + pkPickaxe.y * pkCellSize - h * 0.35;
+    pkTargetCameraY = targetY;
+    pkCameraY += (pkTargetCameraY - pkCameraY) * 0.15;
+  }
+
+  // Тряска камеры
+  if (pkShakeX !== 0 || pkShakeY !== 0) {
+    pkShakeX *= 0.85;
+    pkShakeY *= 0.85;
+    if (Math.abs(pkShakeX) < 0.2) pkShakeX = 0;
+    if (Math.abs(pkShakeY) < 0.2) pkShakeY = 0;
+  }
+
+  pkCtx.clearRect(0, 0, w, h);
+
+  // Фон — тёмный градиент с параллаксом
+  const grad = pkCtx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, '#0f172a');
+  grad.addColorStop(0.5, '#1e293b');
+  grad.addColorStop(1, '#0f172a');
+  pkCtx.fillStyle = grad;
+  pkCtx.fillRect(0, 0, w, h);
+
+  // Параллакс-плитка фона
+  pkCtx.fillStyle = 'rgba(30, 41, 59, 0.4)';
+  const bgOffset = (pkCameraY * 0.3) % (pkCellSize * 2);
+  for (let gy = -2; gy < PK_GRID_H + 2; gy++) {
+    for (let gx = 0; gx < PK_GRID_W; gx++) {
+      const bx = pkGridOriginX + gx * pkCellSize;
+      const by = pkGridOriginY + gy * pkCellSize + bgOffset;
+      if (by > -pkCellSize && by < h) {
+        pkCtx.fillStyle = (gx + gy) % 2 === 0 ? 'rgba(45, 55, 72, 0.35)' : 'rgba(55, 65, 82, 0.35)';
+        pkCtx.fillRect(bx, by - h * 0.35, pkCellSize, pkCellSize);
       }
-      pkApplyHitRec(rec, viaTnt, gain);
-    }
-    showMult(goal);
-  };
-  const cellAt = idx => tracker.querySelector(`.pk-tcell[data-idx="${idx}"]`);
-
-  for (let i = 0; i < steps.length; i++) {
-    const st = steps[i];
-    if (st.type === 'book') {
-      const cell = cellAt(st.cell);
-      cell?.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 260 });
-      pkFloatText(cell || tracker, `×${PK_BOOK_BOOST}`, true);
-      [720, 900, 1080].forEach((f, k) => pkTone(f, 0.1, 'triangle', 0.06, k * 0.05));
-      haptic('light');
-      showMult(st.mult);
-      await pkSleep(260);
-    } else if (st.type === 'pickaxe') {
-      tracker.querySelectorAll('.pk-tcell.is-current').forEach(x => x.classList.remove('is-current'));
-      const cell = cellAt(st.cell);
-      cell?.classList.add('is-current');
-      tool.className = '';
-      tool.innerHTML = pkPickSvg(st.pickaxe);
-      tool.style.setProperty('--pk-swing', pickaxeTurbo || pkSkip ? '.1s' : '.18s');
-      tool.classList.add('is-visible');
-      const top = pkTopBlockEl(st.col) || pkChestEls[st.col];
-      await pkToolToCell(tool, top, cell);
-      pkTone(300, 0.05, 'square', 0.045, 0, 180);
-      if (st.tnt) pkFloatText(top, 'TNT!', true);
-      await pkSleep(80);
-    } else if (st.type === 'hit') {
-      const block = pkBlockEls[st.id];
-      if (!block) { showMult(st.mult); continue; }
-      pkToolPlace(tool, block);
-      pkToolAnim(tool, 'swing');
-      await pkSleep(120);
-      const row = Math.floor(Number(st.idx) / PK_MINE_COLS);
-      pkTone(170 + row * 26, 0.08, 'square', 0.06, 0, 70);
-      haptic(row >= 4 ? 'heavy' : 'light');
-      pkShake();
-      applyHits(st, [st], false);
-      await pkSleep(st.broken ? 200 : 80); // даём колонке упасть
-    } else if (st.type === 'tnt') {
-      const anchor = pkTopBlockEl(st.col) || pkChestEls[st.col];
-      await pkTntDrop(anchor, st.cell !== undefined ? cellAt(st.cell) : null);
-      pkTntBoom(st, anchor);
-      pkShake();
-      pkTone(68, 0.34, 'sawtooth', 0.16, 0, 38);
-      haptic('heavy');
-      await pkSleep(180);
-      applyHits(st, st.hits || [], true);
-      await pkSleep(340);
-    } else if (st.type === 'chest') {
-      // при нескольких сундуках подряд каждый добавляет свою долю, последний — доводит до st.mult
-      const goal = steps[i + 1]?.type === 'chest' ? shown + chestBonus(st.col) * bookMult : Number(st.mult);
-      const gain = pkRound2(Math.max(0, Math.min(goal, target) - shown));
-      pkOpenChest(st.col, st.bonus, gain);
-      showMult(goal);
-      await pkSleep(320);
     }
   }
-  tool.classList.remove('is-visible', 'swing');
-  if (target - shown > 0.005) await pkTweenMult(multEl, shown, target, pickaxeTurbo ? 140 : 300);
-  pkShowMult(multEl, target);
-  runWin.textContent = betNow > 0 && target > 0 ? `+${formatStars(betNow * target)} ⭐` : '';
-  pkAnimating = false;
-  pkSync();
+
+  // Сетка блоков
+  for (let y = 0; y < PK_GRID_H; y++) {
+    const by = pkGridOriginY + y * pkCellSize - pkCameraY;
+    if (by < -pkCellSize || by > h) continue;
+    for (let x = 0; x < PK_GRID_W; x++) {
+      const bx = pkGridOriginX + x * pkCellSize + pkShakeX;
+      const cell = pkGrid[y][x];
+      pkDrawBlock(pkCtx, bx, by, pkCellSize, cell.type, cell.hp, cell.hp, cell.revealed);
+    }
+  }
+
+  // Кирка
+  if (pkPickaxe.hp > 0 || pkTimelinePlaying) {
+    const px = pkGridOriginX + pkPickaxe.col * pkCellSize + pkShakeX;
+    const py = pkGridOriginY + pkPickaxe.y * pkCellSize - pkCameraY + pkShakeY;
+    pkDrawPickaxe(pkCtx, px, py, pkCellSize, pkPickaxe.tier, pkPickaxe.scale, pkPickaxe.rotation, pkPickaxe.hp, pkPickaxe.maxHp, false);
+  }
+
+  // Частицы и всплывающий текст
+  pkDrawParticles(pkCtx, pkCameraY);
+  pkDrawFloatText(pkCtx, pkCameraY);
+
+  pkAnimId = requestAnimationFrame(pkRender);
 }
 
-async function pkPlay(forced) {
-  if (pickaxeBusy) return;
-  clearTimeout(pkNextTimer);
+/* ---------- Плеер таймлайна ---------- */
+function pkPlayTimeline(timeline, onComplete) {
+  pkTimeline = timeline || [];
+  pkTimelineIdx = 0;
+  pkTimelinePlaying = true;
+  pkPickaxe.rotation = 0;
+  pkPickaxe.scale = 1;
+
+  function playStep() {
+    if (pkTimelineIdx >= pkTimeline.length) {
+      pkTimelinePlaying = false;
+      if (onComplete) onComplete();
+      return;
+    }
+    const ev = pkTimeline[pkTimelineIdx];
+    const dur = pkSkip || pkTurbo ? 60 : 180;
+
+    // Интерполяция позиции кирки к координатах события
+    const targetX = ev.x;
+    const targetY = ev.y;
+    const startX = pkPickaxe.col;
+    const startY = pkPickaxe.y;
+    let t = 0;
+
+    function tick(now) {
+      if (!pkTimelinePlaying) return;
+      t += 1 / (dur / 16);
+      if (t > 1) t = 1;
+      pkPickaxe.col = startX + (targetX - startX) * t;
+      pkPickaxe.y = startY + (targetY - startY) * t;
+      pkPickaxe.rotation = Math.sin(t * Math.PI) * 0.3;
+      if (ev.action === 'size_up') pkPickaxe.scale = 1 + 0.85 * t;
+      if (ev.action === 'break') pkPickaxe.scale = 1 - 0.5 * t;
+
+      if (t < 1) {
+        pkAnimId = requestAnimationFrame(tick);
+      } else {
+        pkPickaxe.col = targetX;
+        pkPickaxe.y = targetY;
+        pkPickaxe.rotation = 0;
+        if (ev.action === 'break') pkPickaxe.scale = 0;
+        pkApplyEvent(ev);
+        pkTimelineIdx++;
+        playStep();
+      }
+    }
+    pkAnimId = requestAnimationFrame(tick);
+  }
+
+  playStep();
+}
+
+function pkApplyEvent(ev) {
+  const { action, blockType, hpLeft, currentMultiplier, multAdded, destroyedCoords, targetX, targetY } = ev;
+  // Обновить блок в сетке
+  if (blockType && ev.x !== undefined && ev.y !== undefined) {
+    const x = Math.round(ev.x), y = Math.round(ev.y);
+    if (y >= 0 && y < PK_GRID_H && x >= 0 && x < PK_GRID_W) {
+      pkGrid[y][x].revealed = true;
+      if (action === 'destroy' || action === 'tnt') pkGrid[y][x].hp = 0;
+      else if (action === 'hit') pkGrid[y][x].hp = hpLeft > 0 ? 1 : 0;
+    }
+  }
+  // Уничтоженные координаты (TNT)
+  if (destroyedCoords) {
+    for (const [dx, dy] of destroyedCoords) {
+      if (dy >= 0 && dy < PK_GRID_H && dx >= 0 && dx < PK_GRID_W) {
+        pkGrid[dy][dx].revealed = true;
+        pkGrid[dy][dx].hp = 0;
+        pkSpawnParticles(pkGridOriginX + dx * pkCellSize + pkCellSize / 2,
+                         pkGridOriginY + dy * pkCellSize + pkCellSize / 2,
+                         PK_BLOCK_COLORS[pkGrid[dy][dx].type] || '#888', PERF.lite ? 4 : 8);
+      }
+    }
+    pkShakeX = 12;
+    pkShakeY = 8;
+    if (!pkSkip && soundOn) pkTone(60, 0.3, 'sawtooth', 0.15, 0, 40);
+    haptic('heavy');
+    pkSpawnFloatText(pkGridOriginX + targetX * pkCellSize + pkCellSize / 2,
+                     pkGridOriginY + targetY * pkCellSize,
+                     'TNT!', '#ff4444');
+  }
+  // Хит / разрушение блока
+  if (action === 'hit' || action === 'destroy') {
+    if (!pkSkip && soundOn) pkTone(150 + Math.round(ev.y) * 12, 0.06, 'square', 0.05);
+    if (action === 'destroy' && multAdded > 0) {
+      pkSpawnFloatText(pkGridOriginX + ev.x * pkCellSize + pkCellSize / 2,
+                       pkGridOriginY + ev.y * pkCellSize,
+                       `+${currentMultiplier.toFixed(2)}x`, '#ffd700');
+    }
+    if (hpLeft <= 0 && action === 'break') {
+      pkPickaxe.hp = 0;
+      pkSpawnParticles(pkGridOriginX + ev.x * pkCellSize + pkCellSize / 2,
+                       pkGridOriginY + ev.y * pkCellSize + pkCellSize / 2,
+                       PK_TIER_COLORS[pkPickaxe.tier] || '#888', PERF.lite ? 6 : 12);
+      if (!pkSkip && soundOn) sfxLoss();
+      haptic('heavy');
+    }
+  }
+  // Слизь — отскок
+  if (action === 'slime') {
+    pkPickaxe.vy = -3;
+    pkPickaxe.vx = Math.random() < 0.5 ? -1 : 1;
+    pkSpawnParticles(pkGridOriginX + ev.x * pkCellSize + pkCellSize / 2,
+                     pkGridOriginY + ev.y * pkCellSize + pkCellSize / 2,
+                     '#7fffd4', PERF.lite ? 4 : 8);
+    if (!pkSkip && soundOn) pkTone(400, 0.1, 'triangle', 0.06);
+  }
+  // Размер +
+  if (action === 'size_up') {
+    pkPickaxe.scale = 1.85;
+    if (!pkSkip && soundOn) pkTone(800, 0.1, 'sine', 0.06);
+    haptic('light');
+  }
+  // Верстак — апгрейд тира
+  if (action === 'workbench') {
+    const order = ['wood', 'stone', 'iron', 'diamond'];
+    const cur = order.indexOf(pkPickaxe.tier);
+    if (cur < order.length - 1) {
+      pkPickaxe.tier = order[cur + 1];
+      const stats = { wood: { hp: 100, dmg: 10 }, stone: { hp: 150, dmg: 15 }, iron: { hp: 200, dmg: 25 }, diamond: { hp: 400, dmg: 40 } };
+      const st = stats[pkPickaxe.tier];
+      pkPickaxe.hp = st.hp;
+      pkPickaxe.maxHp = st.hp;
+    }
+    pkSpawnParticles(pkGridOriginX + ev.x * pkCellSize + pkCellSize / 2,
+                     pkGridOriginY + ev.y * pkCellSize + pkCellSize / 2,
+                     '#ffd700', PERF.lite ? 6 : 12);
+    if (!pkSkip && soundOn) pkTone(1047, 0.2, 'triangle', 0.08);
+    haptic('heavy');
+  }
+  // Обновить HP и множитель
+  pkPickaxe.hp = Math.max(0, hpLeft ?? pkPickaxe.hp);
+  const multEl = pkEl('pkMult');
+  const runWin = pkEl('pkRunWin');
+  if (multEl) {
+    pkWinShown = currentMultiplier ?? 0;
+    multEl.textContent = `x${pkWinShown.toFixed(2)}`;
+    multEl.dataset.value = pkWinShown;
+  }
+  if (runWin) {
+    const bet = Number(pkEl('pkBet').value) || 0;
+    runWin.textContent = pkWinShown > 0 ? `+${formatStars(bet * pkWinShown)} ⭐` : '';
+  }
+}
+
+/* ---------- API и игра ---------- */
+async function pkPlay(forcedMode) {
+  if (pkBusy) return;
+  clearTimeout(window.pkNextTimer);
   pkSetBet(pkEl('pkBet').value);
   const bet = Number(pkEl('pkBet').value);
-  const mode = pkState.pickaxeFreeSpins > 0 ? 'freespin' : forced === 'bonus_buy' ? 'bonus_buy' : pkEnchant ? 'enchant' : 'normal';
-  const cost = bet * { normal: 1, enchant: 1.25, bonus_buy: 15, freespin: 0 }[mode];
-  if (balance < cost) {
-    pickaxeAuto = false;
-    pkSync();
+  const mode = forcedMode === 'bonus_buy' ? 'bonus_buy' : 'normal';
+  const cost = mode === 'bonus_buy' ? bet * 15 : bet;
+  const balanceNum = Number(balance) || 0;
+  if (balanceNum < cost) {
     showAppToast('Недостаточно звёзд');
     return;
   }
+  pkBusy = true;
   pickaxeBusy = true;
   pkSkip = false;
-  pkSkipWaiters.length = 0;
   pkSync();
-  // Во фриспинах недобитую башню не трогаем, новое поле — только перед свежей башней.
-  if (mode === 'freespin') pkClearRound(); else pkResetMine();
-  pkEl('pkRunWin').textContent = 'Тап — ускорить';
-  let debited = false, pkFailed = true, retryAfter = 0, resync = false;
-  const shardsBefore = pkState.pickaxeShards;
+
+  updateBalanceUI(balanceNum - cost, true);
+
   try {
-    updateBalanceUI(balance - cost, true);
-    debited = true;
-    const res = await api('/api/pickaxe/play', { bet, mode });
+    const res = await api('/api/pickaxe/play', { bet, mode, buyBonus: forcedMode === 'bonus_buy' ? 'diamond' : undefined });
     if (!res?.ok) {
-      // 409/429 и прочие отказы: возвращаем оптимистично списанную ставку и показываем причину.
-      const status = Number(res?._status) || 0;
-      updateBalanceUI(balance + cost, true);
-      debited = false;
-      if (res) pkApplyState(res);
-      pkEl('pkWin').innerHTML = '';
-      pkEl('pkRunWin').textContent = '';
-      if (status === 429) {
-        retryAfter = 750;
-        pkFailed = false; // авто/серия фриспинов подождёт и повторит
-        showAppToast(res?.error || 'Слишком быстро, попробуйте ещё раз');
-      } else {
-        pickaxeAuto = false;
-        resync = true;
-        showAppToast(status === 409 ? (res?.error || 'Конфликт запроса, попробуйте снова') : (res?.error || 'Не удалось сыграть'));
-      }
+      updateBalanceUI(balanceNum, true);
+      if (res?._status === 429) { showAppToast(res?.error || 'Слишком быстро'); return; }
+      showAppToast(res?.error || 'Не удалось сыграть');
+      pkBusy = false;
+      pickaxeBusy = false;
+      pkSync();
       return;
     }
-    debited = false;
-    try {
-      pkSkip = false;
-      pkAnimating = true;
-      pkSync();
-      pkResetMine(res, { keepTracker: true });
-      const mult = Number(res.totalMult ?? res.mult) || 0;
-      pkEl('pkMult').dataset.target = mult;
-      pkEl('pkRunWin').textContent = 'Тап — ускорить';
-      await pkSpinTracker(res.trackerGrid);
-      await pkRunSteps({ ...res, bet: Number(res.bet) || bet });
+    const data = res.result;
+    pkCurrentRound = data;
+    pkGrid = data.grid.map(row => row.map(cell => ({ ...cell })));
+    pkPickaxe = {
+      tier: data.initialPickaxe.tier,
+      hp: data.initialPickaxe.startHp,
+      maxHp: data.initialPickaxe.startHp,
+      col: data.initialPickaxe.startColumn,
+      x: data.initialPickaxe.startColumn,
+      y: 0,
+      scale: 1,
+      rotation: 0,
+      vx: 0, vy: 0
+    };
+    pkCameraY = 0;
+    pkShakeX = 0;
+    pkShakeY = 0;
+    pkWinShown = 0;
 
-      const resBet = Number(res.bet) || bet;
-      const resWin = Number(res.win) || 0;
-      const fsLeft = Number(res.pickaxeFreeSpins) || 0;
-      const resShards = Number(res.pickaxeShards) || 0;
-      const scatters = Number(res.scatterCount) >= 3;
-      const inSeries = res.mode === 'freespin' || res.mode === 'bonus_buy';
-      const fsFromShards = !scatters && res.mode === 'normal' && fsLeft > 0 && resShards === 0 && shardsBefore >= 4;
-      const shardGain = resShards > (shardsBefore || 0);
-      let note = '';
-      if (inSeries) { if (scatters) note = ' · +2 фриспина'; }
-      else if (scatters && fsLeft) note = ' · 3 скаттера → 5 фриспинов!';
-      else if (fsFromShards) note = ' · 🔑 5 осколков → 5 фриспинов!';
-      else if (shardGain) note = ' · 🔑 осколок +1';
-      if (res.mode === 'bonus_buy' || (!inSeries && fsLeft > 0)) { pkBonusTotal = 0; pkBonusKnown = true; }
-      if (inSeries) pkBonusTotal = pkRound2(pkBonusTotal + resWin);
+    // Слот-барабан стартовой кирки
+    const multEl = pkEl('pkMult');
+    const runWin = pkEl('pkRunWin');
+    if (multEl) multEl.textContent = 'x0.00';
+    if (runWin) runWin.textContent = '';
 
-      // Набегающий счётчик убираем — итог показываем один раз в #pkWin.
-      pkEl('pkRunWin').textContent = '';
-      const winEl = pkEl('pkWin');
-      const seriesOver = inSeries && !fsLeft;
-      const headline = seriesOver && pkBonusKnown ? pkBonusTotal : resWin;
-      let sub;
-      if (seriesOver) sub = pkBonusKnown ? `бонус завершён · последний удар +${formatStars(resWin)}` : 'бонус завершён';
-      else if (inSeries) sub = `x${mult.toFixed(2)}${pkBonusKnown ? ` · всего +${formatStars(pkBonusTotal)}` : ''}${note}`;
-      else sub = `${formatStars(resBet)} → x${mult.toFixed(2)}${note}`;
-      if (headline > 0) {
-        winEl.innerHTML = `+${formatStars(headline)} ⭐<small>${sub}</small>`;
-        sfxWin(); haptic('heavy'); hapticNotify('success');
-        winEl.animate?.([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.3)', opacity: 1 }, { transform: 'scale(1)' }], { duration: 420 });
+    pkSpinResult = { tier: data.initialPickaxe.tier, hp: data.initialPickaxe.startHp };
+    pkSpinAnimating = true;
+
+    await new Promise(resolve => pkSpinSlot((tier) => {
+      pkSpinResult.tier = tier;
+      resolve();
+    }));
+
+    // Проигрываем таймлайн
+    pkPlayTimeline(data.timeline, () => {
+      pkBusy = false;
+      pickaxeBusy = false;
+      const win = Number(data.totalWin) || 0;
+      const newBal = Number(res.newBalance) || 0;
+      applyServerBalance(newBal, true);
+      if (win > 0) {
+        sfxWin();
+        hapticNotify('success');
+        const winEl = pkEl('pkWin');
+        if (winEl) {
+          winEl.innerHTML = `+${formatStars(win)} ⭐<small>x${data.totalMultiplier.toFixed(2)}</small>`;
+          winEl.animate?.([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.3)', opacity: 1 }, { transform: 'scale(1)' }], { duration: 420 });
+        }
+        // Чип в историю
+        const chip = document.createElement('span');
+        chip.textContent = `x${data.totalMultiplier.toFixed(2)}`;
+        chip.className = 'win';
+        const strip = pkEl('pickaxeHistoryStrip');
+        if (strip) { strip.prepend(chip); while (strip.children.length > 12) strip.lastChild.remove(); }
       } else {
-        winEl.innerHTML = `<small>${note ? 'Пусто' + note : 'Пусто · попробуйте ещё'}</small>`;
+        sfxLoss();
+        const winEl = pkEl('pkWin');
+        if (winEl) winEl.innerHTML = '<small>Пусто · попробуйте ещё</small>';
       }
-      window.pkSavedTower = fsLeft > 0 ? res.towerAfter : null;
-      pkShownTower = pkTowerSig(window.pkSavedTower);
-    } finally {
-      // Синхронизация баланса, фриспинов и осколков после каждого раунда.
-      sgApplyUserData(res, true);
-      pkApplyState(res);
-    }
-    const chip = document.createElement('span');
-    const chipMult = Number(res.totalMult ?? res.mult) || 0;
-    const chipWin = Number(res.win) || 0;
-    chip.textContent = `x${chipMult.toFixed(2)}`;
-    chip.className = chipWin > 0 ? 'win' : 'loss';
-    chip.title = `${PK_PICK_NAMES[res.pickaxe] || 'Кирка'} · ставка ${formatStars(Number(res.bet) || bet)} → ${formatStars(chipWin)} ⭐`;
-    chip.style.color = PK_PICK_COLORS[res.pickaxe] || '#fff';
-    pkEl('pickaxeHistoryStrip').prepend(chip);
-    while (pkEl('pickaxeHistoryStrip').children.length > 12) pkEl('pickaxeHistoryStrip').lastChild.remove();
-    pkFailed = false;
-    if (!pkState.pickaxeFreeSpins) await pkSleep(480);
+      pkSync();
+      updateDailyQuestUI();
+      updateWithdrawWagerBox();
+
+      // Авто / фриспины
+      if ((pkState.pickaxeFreeSpins > 0 || pkAutoPlaying) && currentView === 'pickaxe') {
+        window.pkNextTimer = setTimeout(() => {
+          if (currentView === 'pickaxe') pkPlay();
+        }, 700);
+      }
+    });
   } catch (e) {
     console.error('pickaxe:', e);
-    pickaxeAuto = false;
-    if (debited) updateBalanceUI(balance + cost, true);
+    updateBalanceUI(balanceNum, true);
     showAppToast('Ошибка сети, попробуйте ещё раз');
-    resync = true; // сервер мог успеть провести раунд
-  } finally {
-    pkAnimating = false;
+    pkBusy = false;
     pickaxeBusy = false;
     pkSync();
-    const series = pkState.pickaxeFreeSpins > 0 && !pkFailed;
-    if (resync) authUser();
-    if ((series || pickaxeAuto) && currentView === 'pickaxe') {
-      pkNextTimer = setTimeout(() => {
-        if (currentView === 'pickaxe' && (pickaxeAuto || pkState.pickaxeFreeSpins > 0)) pkPlay();
-      }, retryAfter || (series ? 700 : 650));
-    }
   }
 }
-function pkSync() {
-    const fs = pkState.pickaxeFreeSpins;
-    const bet = Number(pkEl('pkBet').value) || 10;
-    const busy = pickaxeBusy;
-    pkEl('pkPlay').disabled = busy;
-    pkEl('pkPlay').textContent = busy ? 'КИРКА БЬЁТ…' : fs ? `БЕСПЛАТНЫЙ УДАР (${fs})` : pkEnchant ? `ИГРАТЬ ${formatStars(bet * 1.25)} ⭐` : `ИГРАТЬ · ${formatStars(bet)} ⭐`;
-    pkEl('pkBuy').disabled = busy || fs > 0;
-    pkEl('pkBuy').textContent = pkBuyArmed ? `Купить за ${bet * 15} ⭐?` : `⚡ 5 фриспинов · ${bet * 15} ⭐`;
-    pkEl('pkEnchant').disabled = busy || fs > 0;
-    pkEl('pkEnchant').setAttribute('aria-pressed', pkEnchant);
-    // Пока идёт раунд, ставка и выход заблокированы.
-    const betInput = pkEl('pkBet');
-    if (betInput) betInput.disabled = busy;
-    pkEl('pickaxeView')?.querySelectorAll('.pk-bet button, .pk-chips button').forEach(b => { b.disabled = busy; });
-    const skipBtn = pkEl('pkSkip');
-    if (skipBtn) { skipBtn.hidden = !(busy && pkAnimating); skipBtn.disabled = !(busy && pkAnimating); }
-    pkEl('pickaxeView')?.classList.toggle('is-busy', busy);
-    const badge = pkEl('pkModeBadge');
-    if (badge) {
-      if (fs) { badge.textContent = `🔥 ФРИСПИН ${fs}`; badge.className = 'pk-mode free'; }
-      else if (pkEnchant) { badge.textContent = '✨ ЧАРЫ'; badge.className = 'pk-mode enchant'; }
-      else { badge.textContent = 'ОБЫЧНЫЙ'; badge.className = 'pk-mode'; }
-    }
-    pkEl('pickaxeView').classList.toggle('is-enchant', pkEnchant && !fs);
-    pkEl('pkShardText').textContent = fs ? `🔥 ФРИСПИНЫ: ${fs} осталось` : `🔑 Осколки: ${pkState.pickaxeShards} / 5`;
-    pkEl('pkShards').classList.toggle('free', fs > 0);
-    document.querySelectorAll('#pkShards i').forEach((c, i) => c.classList.toggle('on', i < pkState.pickaxeShards));
-    pkEl('pkAutoBtn').setAttribute('aria-pressed', pickaxeAuto);
-    pkEl('pkAutoBtn').textContent = pickaxeAuto ? 'Стоп' : 'Авто';
-    pkEl('pkSoundBtn').classList.toggle('off', !soundOn);
-}
+
 function pkSetBet(v) {
-    pkEl('pkBet').value = Math.min(150, Math.max(10, Math.floor(Number(v) || 10)));
+  const el = pkEl('pkBet');
+  if (!el) return;
+  el.value = Math.min(150, Math.max(10, Math.floor(Number(v) || 10)));
 }
+
+function pkSync() {
+  const fs = pkState.pickaxeFreeSpins;
+  const bet = Number(pkEl('pkBet').value) || 10;
+  const busy = pkBusy;
+  const playBtn = pkEl('pkPlay');
+  if (playBtn) {
+    playBtn.disabled = busy;
+    playBtn.textContent = busy ? 'КИРКА ПАДАЕТ…' : fs ? `БЕСПЛАТНЫЙ УДАР (${fs})` : `ИГРАТЬ · ${formatStars(bet)} ⭐`;
+  }
+  const buyBtn = pkEl('pkBuy');
+  if (buyBtn) {
+    buyBtn.disabled = busy || fs > 0;
+    buyBtn.textContent = `⚡ 5 фриспинов · ${bet * 15} ⭐`;
+  }
+  const enchBtn = pkEl('pkEnchant');
+  if (enchBtn) {
+    enchBtn.disabled = busy || fs > 0;
+    enchBtn.setAttribute('aria-pressed', 'false');
+  }
+  const skipBtn = pkEl('pkSkip');
+  if (skipBtn) { skipBtn.hidden = !(busy && pkTimelinePlaying); skipBtn.disabled = !(busy && pkTimelinePlaying); }
+  const viewEl = pkEl('pickaxeView');
+  if (viewEl) viewEl.classList.toggle('is-busy', busy);
+  const badge = pkEl('pkModeBadge');
+  if (badge) { badge.textContent = fs ? `🔥 ФРИСПИН ${fs}` : 'ОБЫЧНЫЙ'; badge.className = fs ? 'pk-mode free' : 'pk-mode'; }
+  const shardText = pkEl('pkShardText');
+  if (shardText) shardText.textContent = fs ? `🔥 ФРИСПИНЫ: ${fs} осталось` : `🔑 Осколки: ${pkState.pickaxeShards} / 5`;
+  const shards = pkEl('pkShards');
+  if (shards) shards.classList.toggle('free', fs > 0);
+  document.querySelectorAll('#pkShards i').forEach((c, i) => c.classList.toggle('on', i < pkState.pickaxeShards));
+  const autoBtn = pkEl('pkAutoBtn');
+  if (autoBtn) { autoBtn.setAttribute('aria-pressed', pkAutoPlaying ? 'true' : 'false'); autoBtn.textContent = pkAutoPlaying ? 'Стоп' : 'Авто'; }
+  const soundBtn = pkEl('pkSoundBtn');
+  if (soundBtn) soundBtn.classList.toggle('off', !soundOn);
+  const betInput = pkEl('pkBet');
+  if (betInput) betInput.disabled = busy;
+  viewEl?.querySelectorAll('.pk-bet button, .pk-chips button').forEach(b => { b.disabled = busy; });
+}
+
 function initPickaxe() {
-    if (!pickaxeBusy) {
-        if (pkState.pickaxeFreeSpins > 0 && window.pkSavedTower) pkRenderSavedTower();
-        else pkResetMine();
-        pkEl('pkTool').innerHTML = pkPickSvg('wood');
-        requestAnimationFrame(pkFitTower);
+  pkInitCanvas();
+  pkResizeCanvas();
+  pkSync();
+  if (pkState.pickaxeFreeSpins > 0) {
+    // Восстанавливаем состояние при входе во вью — без рендера башни, просто показываем
+  }
+  pkEl('pickaxeView').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (pkBusy && !pkSkip) { pkSkip = true; return; }
+    if (!b) return;
+    const v = Number(pkEl('pkBet').value) || 10;
+    if (b.dataset.bet) pkSetBet(b.dataset.bet === 'max' ? Math.min(150, Math.max(10, Math.floor(balance))) : b.dataset.bet);
+    if (b.dataset.op) pkSetBet({ minus: v - 5, plus: v + 5, half: v / 2, dbl: v * 2 }[b.dataset.op]);
+    if (b.id === 'pkRulesBtn') {
+      const rules = pkEl('pkRules');
+      if (rules) { rules.hidden = !rules.hidden; if (!rules.hidden) { try { localStorage.setItem('pk_rules_seen', '1'); } catch (e) {} } }
     }
+    if (b.id === 'pkRulesClose') { pkEl('pkRules')?.classList.add('hidden'); try { localStorage.setItem('pk_rules_seen', '1'); } catch (e) {} }
+    if (b.id === 'pkSoundBtn') { soundOn = !soundOn; saveSetting('soundOn', soundOn); }
+    if (b.id === 'pkTurbo') { pkTurbo = !pkTurbo; b.setAttribute('aria-pressed', pkTurbo); }
+    if (b.id === 'pkAutoBtn') { pkAutoPlaying = !pkAutoPlaying; b.setAttribute('aria-pressed', pkAutoPlaying); if (pkAutoPlaying && !pkBusy) pkPlay(); else if (!pkAutoPlaying) clearTimeout(window.pkNextTimer); }
+    if (b.id === 'pkPlay') pkPlay();
+    if (b.id === 'pkSkip') pkSkip = true;
+    if (b.id === 'pkBuy') { pkPlay('bonus_buy'); }
     pkSync();
-    if (pkReady) { requestAnimationFrame(pkFitTower); return; }
-    pkReady = true;
-    try {
-        if (!localStorage.getItem('pk_rules_seen')) pkEl('pkRules').hidden = false;
-    } catch (e) {}
-    window.addEventListener('resize', () => { if (currentView === 'pickaxe') pkFitTower(); });
-    if (window.ResizeObserver && pkEl('pkField')) {
-        try { new ResizeObserver(() => { if (currentView === 'pickaxe') pkFitTower(); }).observe(pkEl('pkField')); } catch (e) {}
-    }
-    pkEl('pickaxeView').addEventListener('click', e => {
-        const b = e.target.closest('button');
-        const live = b && ['pkAutoBtn', 'pkTurbo', 'pkSoundBtn'].includes(b.id);
-        if (pickaxeBusy && !live) { if (pkAnimating) pkEnableSkip(); return; }
-        if (!b) return;
-        const v = Number(pkEl('pkBet').value) || 10;
-        if (b.dataset.bet) pkSetBet(b.dataset.bet === 'max' ? Math.min(150, Math.max(10, Math.floor(balance))) : b.dataset.bet);
-        if (b.dataset.op) pkSetBet({ minus: v - 5, plus: v + 5, half: v / 2, dbl: v * 2 }[b.dataset.op]);
-        if (b.id === 'pkRulesBtn') {
-            const rules = pkEl('pkRules');
-            rules.hidden = !rules.hidden;
-            if (!rules.hidden) { try { localStorage.setItem('pk_rules_seen', '1'); } catch (e) {} }
-        }
-        if (b.id === 'pkRulesClose') {
-            pkEl('pkRules').hidden = true;
-            try { localStorage.setItem('pk_rules_seen', '1'); } catch (e) {}
-        }
-        if (b.id === 'pkSoundBtn') { soundOn = !soundOn; saveSetting('soundOn', soundOn); }
-        if (b.id === 'pkTurbo') { pickaxeTurbo = !pickaxeTurbo; b.setAttribute('aria-pressed', pickaxeTurbo); }
-        if (b.id === 'pkAutoBtn') { pickaxeAuto = !pickaxeAuto; if (pickaxeAuto && !pickaxeBusy) pkPlay(); else if (!pickaxeAuto && !pkState.pickaxeFreeSpins) clearTimeout(pkNextTimer); }
-        if (b.id === 'pkEnchant') pkEnchant = !pkEnchant;
-        if (b.id === 'pkPlay') pkPlay();
-        if (b.id === 'pkSkip') pkEnableSkip();
-        // Покупка подтверждается вторым нажатием в течение 3 секунд
-        if (b.id === 'pkBuy') {
-            const confirmed = pkBuyArmed;
-            clearTimeout(pkBuyArmed);
-            pkBuyArmed = confirmed ? 0 : setTimeout(() => { pkBuyArmed = 0; pkSync(); }, 3000);
-            if (confirmed) pkPlay('bonus_buy');
-        } else if (pkBuyArmed) { clearTimeout(pkBuyArmed); pkBuyArmed = 0; }
-        pkSync();
-    });
-    pkEl('pkBet').addEventListener('change', e => { pkSetBet(e.target.value); pkSync(); });
+  });
+  pkEl('pkBet').addEventListener('change', e => { pkSetBet(e.target.value); pkSync(); });
+  // Запуск анимации
+  if (!pkAnimId) pkAnimId = requestAnimationFrame(pkRender);
 }
+
+/* ============================================================ */
 
 
 async function loadAdminAccess() {
