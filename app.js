@@ -6548,8 +6548,7 @@ let pkPickaxe = {
   hitCooldowns: new Map()
 };
 
-let pkPickaxe = { tier: 'wood', hp: 100, maxHp: 100, col: 2, x: 0, y: 0, scale: 1, rotation: 0 };
-let pkWinShown = 0;
+
 
 /* ---------- Аудио ---------- */
 function pkTone(...args) {
@@ -6893,7 +6892,7 @@ function pkDrawReelSymbol(ctx, cx, cy, r, key) {
     ctx.moveTo(cx + r * 0.45, cy - r * 0.45); ctx.lineTo(cx - r * 0.45, cy + r * 0.45);
     ctx.stroke();
   } else {
-    pkDrawPickaxeSprite(ctx, cx, cy, r * 1.4, key, -0.35);
+    pkDrawPickaxe(ctx, cx, cy, r * 1.45, key, 1, -0.4, 1, 1);
   }
 }
 
@@ -7488,7 +7487,6 @@ function initPickaxe() {
       if (b.id === 'pkTurbo') { pkTurbo = !pkTurbo; b.setAttribute('aria-pressed', pkTurbo); }
       if (b.id === 'pkAutoBtn') { pkAutoPlaying = !pkAutoPlaying; b.setAttribute('aria-pressed', pkAutoPlaying); if (pkAutoPlaying && !pkBusy) pkPlay(); else if (!pkAutoPlaying) clearTimeout(window.pkNextTimer); }
       if (b.id === 'pkPlay') pkPlay();
-      if (b.id === 'pkSkip') pkSkip = true;
       pkSync();
     };
   }
