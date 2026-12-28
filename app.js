@@ -6534,9 +6534,10 @@ function pkInitCanvas() {
     canvas.style.width = '100%';
     canvas.style.height = '100%';
     canvas.style.display = 'block';
-    canvas.style.zIndex = '0';
+    canvas.style.zIndex = '5';
     canvas.style.pointerEvents = 'none';
-    view.insertBefore(canvas, view.firstChild);
+    const mine = view.querySelector('.pk-mine');
+    (mine || view).insertBefore(canvas, (mine || view).firstChild);
   }
   pkCanvas = canvas;
   pkCtx = pkCanvas.getContext('2d', { alpha: false });
@@ -6552,8 +6553,10 @@ function pkResizeCanvas() {
   if (!pkCanvas) return;
   const view = pkEl('pickaxeView');
   if (!view) return;
+  const mine = view.querySelector('.pk-mine');
+  if (!mine) return;
   const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, PERF.lite ? 1.25 : 3));
-  const rect = view.getBoundingClientRect();
+  const rect = mine.getBoundingClientRect();
   const cssW = Math.max(1, Math.floor(rect.width));
   const cssH = Math.max(1, Math.floor(rect.height));
   pkCanvas.width = Math.max(1, Math.floor(cssW * dpr));
@@ -6927,6 +6930,9 @@ function pkPlayTimeline(timeline, onComplete) {
   pkPickaxe.rotation = 0;
   pkPickaxe.scale = 1;
 
+  // Перезапускаем рендер-цикл, чтобы холст рисовал падающую кирку во время таймлайна
+  if (!pkAnimId && !document.hidden) pkAnimId = requestAnimationFrame(pkRender);
+
   function finishTimeline() {
     // При ускорении мгновенно применяем все оставшиеся события к сетке
     while (pkTimelineIdx < pkTimeline.length) {
@@ -6954,12 +6960,11 @@ function pkPlayTimeline(timeline, onComplete) {
     const targetY = ev.y;
     const startX = pkPickaxe.col;
     const startY = pkPickaxe.y;
-    let t = 0;
+    const startTime = performance.now();
 
     function tick(now) {
       if (!pkTimelinePlaying) return;
-      t += 1 / (dur / 16);
-      if (t > 1) t = 1;
+      let t = Math.min(1, (now - startTime) / dur);
       pkPickaxe.col = startX + (targetX - startX) * t;
       pkPickaxe.y = startY + (targetY - startY) * t;
       pkPickaxe.rotation = Math.sin(t * Math.PI) * 0.3;
