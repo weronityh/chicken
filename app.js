@@ -6537,8 +6537,8 @@ function pkInitCanvas() {
     canvas.style.display = 'block';
     canvas.style.zIndex = '5';
     canvas.style.pointerEvents = 'none';
-    const mine = view.querySelector('.pk-mine');
-    (mine || view).insertBefore(canvas, (mine || view).firstChild);
+    const mineWrap = view.querySelector('.pk-mine-wrap');
+    (mineWrap || view).appendChild(canvas);
   }
   pkCanvas = canvas;
   pkCtx = pkCanvas.getContext('2d', { alpha: false });
@@ -6554,10 +6554,10 @@ function pkResizeCanvas() {
   if (!pkCanvas) return;
   const view = pkEl('pickaxeView');
   if (!view) return;
-  const mine = view.querySelector('.pk-mine');
-  if (!mine) return;
+  const mineWrap = view.querySelector('.pk-mine-wrap');
+  if (!mineWrap) return;
   const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, PERF.lite ? 1.25 : 3));
-  const rect = mine.getBoundingClientRect();
+  const rect = mineWrap.getBoundingClientRect();
   const cssW = Math.max(1, Math.floor(rect.width));
   const cssH = Math.max(1, Math.floor(rect.height));
   pkCanvas.width = Math.max(1, Math.floor(cssW * dpr));
@@ -6878,11 +6878,13 @@ function pkDrawReelSymbol(ctx, cx, cy, r, key) {
 function pkSpinSlot(callback) {
   const view = pkEl('pickaxeView');
   if (!view) { callback('miss'); return; }
+  const reelWrap = view.querySelector('.pk-reel-wrap');
+  if (reelWrap) reelWrap.style.display = 'none';
   pkEnsureReelOverlay();
-  pkResizeReelOverlay();
   pkReelOverlay.style.display = 'flex';
   pkReelOverlay.style.alignItems = 'center';
   pkReelOverlay.style.justifyContent = 'center';
+  pkResizeReelOverlay();
 
   const symbols = PK_REEL_SYMBOLS;
   const n = symbols.length;
@@ -6974,26 +6976,28 @@ function pkSpinSlot(callback) {
     drawFrame(angle);
     if (progress < 1) {
       pkReelOverlayRaf = requestAnimationFrame(tick);
-    } else {
-      drawFrame(targetAngle);
-      pkSpinAnimating = false;
-      pkReelOverlayRaf = 0;
-      if (!pkSkip && soundOn) pkTone(523, 0.15, 'triangle', 0.08);
-      let fadeStart = performance.now();
-      const fadeDur = 350;
-      function fadeTick(fNow) {
-        const fProgress = Math.min(1, (fNow - fadeStart) / fadeDur);
-        pkReelOverlay.style.opacity = String(1 - fProgress);
-        if (fProgress < 1) {
-          pkReelOverlayRaf = requestAnimationFrame(fadeTick);
         } else {
-          pkReelOverlay.style.display = 'none';
-          pkReelOverlay.style.opacity = '1';
-          callback(resultKey);
+          drawFrame(targetAngle);
+          pkSpinAnimating = false;
+          pkReelOverlayRaf = 0;
+          if (!pkSkip && soundOn) pkTone(523, 0.15, 'triangle', 0.08);
+          let fadeStart = performance.now();
+          const fadeDur = 350;
+          function fadeTick(fNow) {
+            const fProgress = Math.min(1, (fNow - fadeStart) / fadeDur);
+            pkReelOverlay.style.opacity = String(1 - fProgress);
+            if (fProgress < 1) {
+              pkReelOverlayRaf = requestAnimationFrame(fadeTick);
+            } else {
+              pkReelOverlay.style.display = 'none';
+              pkReelOverlay.style.opacity = '1';
+              const reelWrap = view.querySelector('.pk-reel-wrap');
+              if (reelWrap) reelWrap.style.display = '';
+              callback(resultKey);
+            }
+          }
+          pkReelOverlayRaf = requestAnimationFrame(fadeTick);
         }
-      }
-      pkReelOverlayRaf = requestAnimationFrame(fadeTick);
-    }
   }
 
   drawFrame(0);
