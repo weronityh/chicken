@@ -3066,9 +3066,10 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
             background: rgba(255,255,255,0.06); overflow: hidden; z-index: 4;
         }
         .banner-progress {
-            height: 100%; width: 0%; background: #00E68A;
+            height: 100%; width: 100%; background: #00E68A;
             border-radius: 3px; box-shadow: 0 0 10px rgba(0,230,138,0.6);
-            transition: width 5s linear;
+            transform: scaleX(0); transform-origin: left center;
+            transition: transform 5s linear; will-change: transform;
         }
         .banner-dots {
             position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
@@ -3076,7 +3077,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         }
         .banner-dot {
             width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.25);
-            border: none; padding: 0; cursor: pointer; transition: all 0.2s ease;
+            border: none; padding: 0; cursor: pointer; transition: background-color 0.2s ease, box-shadow 0.2s ease;
         }
         .banner-dot.active { background: #00E68A; width: 24px; border-radius: 4px; box-shadow: 0 0 8px rgba(0,230,138,0.7); }
 
@@ -4166,7 +4167,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .bonus-rp-submit { width: 100%; margin-top: 4px; }
         .bonus-rp-progress-text { font-size: 12px; font-weight: 700; color: #8B94A5; }
         .rp-progress { height: 8px; border-radius: 99px; overflow: hidden; background: #0C1310; margin-top: 8px; }
-        .rp-progress > div { height: 100%; width: 0%; border-radius: 99px; background: var(--rp-green-grad); transition: width 0.25s ease; }
+        .rp-progress > div { height: 100%; width: 100%; border-radius: 99px; background: var(--rp-green-grad); transform: scaleX(0); transform-origin: left center; transition: transform 0.25s ease; will-change: transform; }
         .rp-input {
             width: 100%; height: 48px; border-radius: 15px; padding: 0 14px;
             background: #080D0B; border: 1px solid rgba(255, 255, 255, 0.07); color: #fff;
@@ -6331,10 +6332,13 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     box-shadow: 0 10px 26px rgba(255,184,46,.38), 0 2px 0 rgba(120,70,0,.6), inset 0 1.5px 0 rgba(255,255,255,.6);
 }
 #coinflipView .sg-action-btn::after {
-    content: ''; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; pointer-events: none;
-    background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); animation: cfBtnShine 3.4s ease-in-out infinite;
+    content: ''; position: absolute; top: 0; bottom: 0; width: 40%; left: 0; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent);
+    transform: translate3d(-150%, 0, 0); will-change: transform;
+    animation: cfBtnShine 3.4s ease-in-out infinite;
 }
-@keyframes cfBtnShine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+/* Блик едет через transform, а не через left: анимация остаётся на композиторе. */
+@keyframes cfBtnShine { 0%, 60% { transform: translate3d(-150%, 0, 0); } 100% { transform: translate3d(325%, 0, 0); } }
 #coinflipView .sg-action-btn:disabled::after { animation: none; }
 
 /* ================= MINES ================= */
@@ -6355,7 +6359,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 }
 .mines-pill.gem { color: #8dffc9; background: rgba(8,50,32,.6); border-color: rgba(52,235,140,.35); }
 .mines-progress { flex: 1; height: 7px; border-radius: 99px; overflow: hidden; background: rgba(255,255,255,.07); box-shadow: inset 0 1px 2px rgba(0,0,0,.5); }
-.mines-progress i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #19f58a, #ffd166); box-shadow: 0 0 10px rgba(255,209,102,.6); transition: width .35s cubic-bezier(.2,.8,.25,1); }
+.mines-progress i { display: block; height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, #19f58a, #ffd166); box-shadow: 0 0 10px rgba(255,209,102,.6); transform: scaleX(0); transform-origin: left center; transition: transform .35s cubic-bezier(.2,.8,.25,1); }
 #minesView .mines-grid {
     gap: 7px; max-width: 340px;
     width: var(--mines-grid-size, min(300px, 100%));
@@ -6381,11 +6385,10 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
 @keyframes minesGemPop { 0% { transform: scale(.4) rotate(-14deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
 #minesView .mines-grid.is-intro .mine-cell { animation: minesCellIn .42s cubic-bezier(.2,.9,.3,1.3) both; animation-delay: calc(var(--n, 0) * 16ms); }
 @keyframes minesCellIn { 0% { opacity: 0; transform: scale(.55) translateY(10px); } 100% { opacity: 1; transform: none; } }
-#minesView .sg-action-btn.is-cashout { animation: minesCashPulse 1.4s ease-in-out infinite; }
-@keyframes minesCashPulse { 0%, 100% { box-shadow: 0 8px 22px rgba(255,184,46,.35), inset 0 1.5px 0 rgba(255,255,255,.6); } 50% { box-shadow: 0 8px 34px rgba(255,200,60,.7), inset 0 1.5px 0 rgba(255,255,255,.6); } }
+/* Пульс кнопки «Забрать» вынесен на ::after и анимирует только opacity/transform (см. блок апгрейда визуала сапёра). */
 @media (max-width: 360px) { .sg-quick-bets .sg-bet-chip { font-size: 12px; } .cf-pick-name { font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) {
-    #coinflipView .cf-sparks i, #coinflipView .sg-action-btn::after, #minesView .sg-action-btn.is-cashout { animation: none !important; }
+    #coinflipView .cf-sparks i, #coinflipView .sg-action-btn::after, #minesView .sg-action-btn.is-cashout::after { animation: none !important; }
 }
 
 /* =====================================================================
@@ -7100,11 +7103,12 @@ div.adm-user-row:active { transform: none; }
 .adm-wager-bar > span {
     display: block;
     height: 100%;
-    width: 0;
+    width: 100%;
     border-radius: inherit;
     background: linear-gradient(90deg, #0fae6c 0%, #3ff09a 100%);
     box-shadow: 0 0 10px rgba(63, 240, 154, 0.35);
-    transition: width 0.25s ease;
+    transform: scaleX(0); transform-origin: left center;
+    transition: transform 0.25s ease;
 }
 .adm-wager-bar.done > span { background: linear-gradient(90deg, #eab53c 0%, #ffe08a 100%); box-shadow: 0 0 10px rgba(245, 185, 66, 0.3); }
 .adm-wager-hint { font-size: 10.5px; font-weight: 600; line-height: 1.45; color: #7fa390; }
@@ -7689,10 +7693,21 @@ html, body { overflow-x: hidden; max-width: 100%; }
     box-shadow: 0 0 26px rgba(30,230,130,.42), 0 8px 20px rgba(0,0,0,.4), inset 0 1.5px 0 rgba(255,255,255,.38);
 }
 #minesView .sg-action-btn .inline-star { width: 23px; height: 23px; }
-#minesView .sg-action-btn.is-cashout { animation: minesCashGlow 1.6s ease-in-out infinite; }
-@keyframes minesCashGlow {
-    0%, 100% { box-shadow: 0 0 22px rgba(30,230,130,.36), 0 8px 20px rgba(0,0,0,.4), inset 0 1.5px 0 rgba(255,255,255,.38); }
-    50% { box-shadow: 0 0 38px rgba(30,240,140,.62), 0 8px 20px rgba(0,0,0,.4), inset 0 1.5px 0 rgba(255,255,255,.38); }
+/* Пульс свечения: статичная тень на кнопке + opacity/scale на псевдоэлементе.
+   Раньше анимировался box-shadow (перерисовка кнопки каждый кадр), теперь — только композитор. */
+#minesView .sg-action-btn.is-cashout {
+    position: relative; overflow: visible; isolation: isolate;
+    animation: none;
+}
+#minesView .sg-action-btn.is-cashout::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+    box-shadow: 0 0 38px rgba(30,240,140,.62), inset 0 1.5px 0 rgba(255,255,255,.38);
+    opacity: .55; will-change: opacity, transform;
+    animation: minesCashGlowPulse 1.6s ease-in-out infinite;
+}
+@keyframes minesCashGlowPulse {
+    0%, 100% { opacity: .38; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.015); }
 }
 @media (max-height: 720px) { #minesView .sg-action-btn, #minesView .sg-action-btn.is-cashout { height: 54px; min-height: 54px; } #minesView .sg-settings-btn { min-height: 46px; } }
 @media (max-height: 640px) { #minesView .sg-action-btn, #minesView .sg-action-btn.is-cashout { height: 46px; min-height: 46px; } #minesView .sg-settings-btn { min-height: 40px; } #minesView .mines-top { padding: 8px 12px; } #minesView .mines-stat { height: 38px; } }
@@ -8125,16 +8140,34 @@ html.perf-lite .rocket-star-layer,
 html.perf-lite #coinflipView .cf-sparks i,
 html.perf-lite #coinflipView .cf-pedestal i,
 html.perf-lite #coinflipView .sg-action-btn::after,
-html.perf-lite #minesView .sg-action-btn.is-cashout,
+html.perf-lite #minesView .sg-action-btn.is-cashout::after,
 html.perf-lite #upgPointerWrap.tense .upg-ray,
 html.perf-lite .upg-wheel-box.upg-tense,
 html.perf-lite .upg-wheel-box.upg-win,
 html.perf-lite .upg-wheel-box.upg-lose,
 html.perf-lite .sl-cell.hit img,
 html.perf-lite .cases-wheel-card.winner,
-html.perf-lite .cases-wheel-card.near-miss {
+html.perf-lite .cases-wheel-card.near-miss,
+html.perf-lite .cases-win-img {
     animation: none !important;
 }
+
+/* ===== perf-lite: точечно для колеса кейсов, сапёра и ракеты ===== */
+/* Колесо кейсов: убираем transition/фильтры с 30+ карточек, пока идёт прокрут */
+html.perf-lite .cases-wheel-card,
+html.perf-lite .cases-wheel-card::before { transition: none !important; }
+html.perf-lite .cases-wheel-card-img,
+html.perf-lite .cases-wheel-card.center .cases-wheel-card-img,
+html.perf-lite .cases-wheel-card.winner .cases-wheel-card-img,
+html.perf-lite .cases-wheel-card.near-miss .cases-wheel-card-img { filter: none !important; }
+html.perf-lite .cases-wheel-beam { box-shadow: none; }
+html.perf-lite .sg-fx-p { box-shadow: none !important; }
+/* Сапёр: не держим 25 постоянных will-change-слоёв и лишние фильтры */
+html.perf-lite #minesView .mine-inner { will-change: auto; }
+html.perf-lite #minesView .mine-safe-img { filter: none !important; }
+/* Ракета: статичный blur тумана тоже отключаем */
+html.perf-lite .rocket-fog { filter: none !important; }
+html.perf-lite .rocket-trail-line { filter: none !important; }
 
 /* ===== PREMIUM TUNE: палитра, тени, шум, отклик ===== */
 :root {
@@ -8962,74 +8995,73 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 }
 
 /* ===== КИРКА ===== */
-#pickaxeView{display:flex;flex-direction:column;gap:8px;width:100%;max-width:480px;margin:0 auto;padding-top:calc(var(--game-header-clearance,58px)+2px)!important;padding-bottom:calc(88px+env(safe-area-inset-bottom,0px))!important;padding-left:10px;padding-right:10px;box-sizing:border-box;overflow:hidden!important;min-height:0;flex:1;justify-content:space-between;color:#e8fff4;font-family:ui-monospace,monospace}
-#pickaxeView button,#pkBet{min-height:38px;border:2px solid #1f5c46;border-radius:6px;background:#0f2b22;color:inherit;font:700 13px ui-monospace,monospace}
+#pickaxeView{position:relative;width:100%;max-width:480px;margin:0 auto;padding-inline:10px;box-sizing:border-box;color:#e8fff4;font-family:ui-monospace,monospace}
+#pickaxeView button,#pkBet{height:clamp(32px,4.8dvh,40px);min-height:0;padding:0 4px;border:2px solid #1f5c46;border-radius:8px;background:#0f2b22;color:inherit;font:700 clamp(11px,3.2vw,13px) ui-monospace,monospace;touch-action:manipulation}
+#pickaxeView button:active:not(:disabled){transform:translateY(2px)}
 #pickaxeView button:focus-visible{outline:2px solid #ffd23f}
-#pickaxeView .pk-chips button{font-size:clamp(10.5px,3vw,13px);padding:0 2px}
-#pickaxeView [aria-pressed=true]{background:#1f7a55;border-color:#5dffb0}
-.pk-head{display:flex;gap:6px;align-items:center}.pk-head button{width:38px;flex:none}#pkSoundBtn.off{opacity:.4}
-.pk-hist{flex:1;min-width:0;display:flex;gap:6px;overflow:hidden;white-space:nowrap}
-#pkRules{margin:0;font-size:12px;line-height:1.5}
-.pk-bonus{display:flex;gap:6px;align-items:stretch;flex:0 0 auto}
-#pkShards{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:clamp(10.5px,3vw,12px);white-space:nowrap}
-.pk-cells{display:flex;gap:3px}.pk-cells i{flex:1;height:8px;border:2px solid #1f5c46;background:#081a14}
-.pk-cells i.on{background:#ffd23f;border-color:#fff0a0}
-#pkShards.free{color:#ffd23f;font-weight:700}#pkShards.free .pk-cells{display:none}
-#pickaxeView #pkBuy{flex:none;max-width:58%;padding:0 6px;font-size:clamp(10.5px,3vw,13px);border-color:#ffd23f}
 #pickaxeView button:disabled{opacity:.5}
-
-/* Верхний инвентарь 3×5 в стиле инвентаря Minecraft */
-.pk-inventory{flex:0 0 auto}
-.pk-reel-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;background:#b8bfc6;border:2px solid #2b3036;padding:3px;border-radius:6px}
-.pk-inv-slot{aspect-ratio:1/1;background:#8b939c;border-top:2px solid #4e545c;border-left:2px solid #4e545c;border-right:2px solid #d5dce3;border-bottom:2px solid #d5dce3;border-radius:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;position:relative;font:700 10px ui-monospace,monospace}
+#pickaxeView [aria-pressed=true]{background:#1f7a55;border-color:#5dffb0}
+.pk-head,.pk-bonus{display:flex;gap:6px;align-items:center}
+#pickaxeView .pk-head button{width:36px;flex:none}#pkSoundBtn.off{opacity:.4}
+.pk-hist{flex:1;min-width:0;display:flex;gap:6px;overflow:hidden;white-space:nowrap}
+#pkRules{position:absolute;z-index:8;left:10px;right:10px;top:46px;margin:0;padding:10px;background:#0f2b22;border:2px solid #5dffb0;border-radius:8px;font-size:12px;line-height:1.5}
+#pkShards{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:clamp(9.5px,2.7vw,12px);white-space:nowrap;overflow:hidden}
+.pk-cells{display:flex;gap:3px}.pk-cells i{flex:1;height:6px;border:1px solid #1f5c46;background:#081a14}
+.pk-cells i.on{background:#ffd23f}
+#pkShards.free{color:#ffd23f}#pkShards.free .pk-cells{display:none}
+#pickaxeView #pkBuy{flex:none;border-color:#ffd23f;font-size:clamp(9.5px,2.8vw,12px)}
+#pickaxeView #pkEnchant{flex:none;font-size:clamp(9.5px,2.8vw,12px)}
+.pk-inventory{display:flex;justify-content:center}
+.pk-reel-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:clamp(34px,calc((100vh - 560px) / 3.5),58px);gap:3px;width:min(100%,340px);padding:3px;box-sizing:border-box;background:#b8bfc6;border:2px solid #2b3036;border-radius:6px}
+@supports (height:100dvh){.pk-reel-grid{grid-auto-rows:clamp(34px,calc((100dvh - 560px) / 3.5),58px)}}
+.pk-inv-slot{position:relative;min-width:0;background:#8b939c;border:2px solid;border-color:#4e545c #d5dce3 #d5dce3 #4e545c;border-radius:3px}
 .pk-inv-slot.stopped{border-color:#2b3036}
-.pk-inv-slot.book{box-shadow:0 0 10px #a970ff}
-.pk-inv-slot.book.book-glow{animation:pkBookGlow 1.2s ease-in-out infinite alternate}
-.pk-inv-slot.book.book-flash{animation:pkBookFlash 0.6s ease-out}
-.pk-inv-item{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;gap:2px}
-.pk-inv-item svg{width:26px;height:26px}
-.pk-inv-label{font-size:9px;overflow:hidden;text-align:center;line-height:1.1;max-height:34px}
-.pk-inv-item.empty{opacity:0.55}
+.pk-inv-slot.book-glow{box-shadow:0 0 10px 2px #a970ff}
+.pk-inv-slot.book-flash{animation:pkBookFlash .6s ease-out}
+.pk-inv-item{position:absolute;inset:3px;display:flex;align-items:center;justify-content:center}
+.pk-inv-item img,#pkTool img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+.pk-inv-slot.stopped img{animation:pkPop .22s ease-out}
 
-/* Нижняя шахта 5 колонок × 5 рядов + табло множителя под землёй */
-.pk-mine{display:flex;flex-direction:column;flex:1 1 0;min-height:0;position:relative;border:2px solid #1f5c46;border-radius:8px;overflow:hidden;background:#0b1410}
-.pk-sky{height:44px;flex:none;background:#17495a;border-bottom:8px solid #3f9b4a;display:flex;align-items:center;justify-content:space-between;padding:0 8px;position:relative}
-#pkTool{position:absolute;width:34px;height:34px;z-index:4;transition:left .2s ease,top .2s ease,transform .2s;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.6))}
-#pkTool.fly{animation:pkFly .35s ease-out}
-#pkTool.swing svg{animation:pkSwing .26s ease-in}
+.pk-mine{display:flex;flex-direction:column;position:relative;border:2px solid #1f5c46;border-radius:10px;overflow:hidden;background:#06120e}
+.pk-sky{height:24px;flex:none;display:flex;align-items:center;justify-content:center;background:#17495a;border-bottom:4px solid #3f9b4a}
 #pkWin{color:#ffd23f;font-size:17px;text-shadow:2px 2px #000}
-.pk-mine-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px;background:#06120e;flex:1 1 0;min-height:0}
-.pk-block{aspect-ratio:1/1;position:relative;border:2px solid #181a1f;box-shadow:inset 2px 2px 0 rgba(255,255,255,0.35),inset -2px -2px 0 rgba(0,0,0,0.35);border-radius:2px;image-rendering:pixelated;background:#6f7678;overflow:hidden}
-.pk-block[data-type="stone"]{background-color:#6f7678}
-.pk-block[data-type="redstone"]{background-color:#6f7678}
-.pk-block[data-type="gold"]{background-color:#f0c419}
-.pk-block[data-type="diamond"]{background-color:#6f7678}
-.pk-block[data-type="obsidian"]{background-color:#231f20}
-.pk-block[data-type="chest"]{background-color:#8b5a2b}
-.pk-block.broken{opacity:0.35}
-.pk-block.opened{box-shadow:inset 0 0 0 2px #ffd23f,inset 0 0 16px #ffd23f;background-color:#ffd23f}
-.pk-block em{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
-@keyframes pkBookGlow{from{box-shadow:0 0 8px #a970ff}to{box-shadow:0 0 16px #d68cff,0 0 28px #a970ff}}
-@keyframes pkBookFlash{0%{filter:brightness(1.5) hue-rotate(40deg)}100%{filter:brightness(1)}}
-@keyframes pkFly{0%{transform:translate3d(0,-40px,0)}100%{transform:translate3d(0,0,0)}}
-@keyframes pkSwing{0%{transform:rotate(-55deg)}100%{transform:rotate(45deg)}}
+.pk-mine-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:3px;padding:5px;justify-content:center;align-content:center}
+/* квадратные блоки: сторона = меньшее из доступной ширины и высоты шахты */
+@supports (width:1cqmin){
+  #pickaxeView .pk-mine{container-type:size}
+  #pickaxeView #pkLayers{--cell:min(calc((100cqw - 22px) / 5),calc((100cqh - 80px) / 5),64px);grid-template-columns:repeat(5,var(--cell))!important;grid-template-rows:repeat(5,var(--cell))!important}
+}
+.pk-block{position:relative;min-width:0;min-height:0;border-radius:3px;background:#020806;box-shadow:inset 0 2px 6px #000}
+.pk-block i{position:absolute;inset:0;border-radius:3px;background:#6f7678 center/cover no-repeat;image-rendering:pixelated}
+.pk-block.broken i{animation:pkCrumble .25s ease-in forwards}
+.pk-block.opened{box-shadow:0 0 14px 3px #ffd23f}
+.pk-block.opened i{animation:pkChest .65s ease-out forwards}
+.pk-ground{flex:none;height:30px;margin-top:auto;border-top:4px solid #3f9b4a;background:#5d3d24}
+.pk-grass{display:none}
+.pk-soil{display:flex;gap:8px;align-items:center;justify-content:center;height:100%}
+.pk-mult-label{font-size:10px;color:#d5dce3}
+#pkMult{font-size:18px;color:#4ee6d0;text-shadow:2px 2px #000}
 
-/* Табло множителя под землёй: трава сверху, земля снизу */
-.pk-ground{flex:none;border-top:6px solid #3f9b4a;background:#5d3d24;position:relative;overflow:hidden}
-.pk-grass{position:absolute;left:0;right:0;height:10px;background:#7cb342;border-bottom:3px solid #558b2f}
-.pk-soil{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:6px 4px}
-.pk-mult-label{font-size:9px;color:#b8bfc6;opacity:0.8}
-#pkMult{font:700 20px ui-monospace,monospace;color:#4ee6d0;text-shadow:2px 2px #000}
+#pkTool{position:absolute;left:0;top:0;width:36px;height:36px;z-index:6;pointer-events:none;opacity:0;transform:translate3d(var(--pk-x,0),var(--pk-y,0),0);transition:transform .14s ease-out,opacity .15s}
+#pkTool.is-visible{opacity:1}
+#pkTool img{transform-origin:75% 80%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))}
+#pkTool.swing img{animation:pkSwing var(--pk-swing,.24s) cubic-bezier(.6,0,.9,.6)}
+.pk-shard{position:absolute;z-index:5;pointer-events:none;background-size:400% 400%;image-rendering:pixelated}
+.pk-shard.gold{background:#ffd23f;border-radius:50%}
 
-#pkBet{width:100%;min-width:0;text-align:center;font-size:16px}
-#pickaxeView #pkPlay{min-height:50px;background:#20b26b;border-color:#5dffb0;color:#03140c;font-size:18px}
-#pickaxeView #pkPlay:disabled{opacity:.55}
-#pickaxeView #pkPlay{padding:0 4px;font-size:clamp(12px,3.8vw,17px);line-height:1.2}
-#pickaxeView.is-enchant #pkPlay,#pickaxeView.is-enchant #pkEnchant{background:#3a2060;border-color:#a970ff;color:#fff;box-shadow:0 0 12px #a970ff}
-.lobby-game-pickaxe .lobby-game-art-inner{display:flex;align-items:center;justify-content:center;background:#0f2b22}
-.pk-panel{display:flex;flex-direction:column;gap:6px}
-.pk-bet,.pk-chips,.pk-actions{display:grid;gap:6px}
+.pk-panel{display:flex;flex-direction:column;gap:5px}
+.pk-bet,.pk-chips,.pk-actions{display:grid;gap:5px}
 .pk-bet{grid-template-columns:40px minmax(0,1fr) 40px 44px 44px}.pk-chips{grid-template-columns:repeat(6,minmax(0,1fr))}.pk-actions{grid-template-columns:1fr 2fr 1fr}
+#pkBet{width:100%;min-width:0;text-align:center;font-size:16px!important}
+#pickaxeView #pkPlay{height:clamp(40px,6dvh,50px);background:#20b26b;border-color:#5dffb0;color:#03140c;font-size:clamp(13px,3.8vw,17px)}
+#pickaxeView.is-enchant #pkPlay,#pickaxeView.is-enchant #pkEnchant{background:#3a2060;border-color:#a970ff;color:#fff}
+.lobby-game-pickaxe .lobby-game-art-inner{display:flex;align-items:center;justify-content:center;background:#0f2b22}
+@keyframes pkBookFlash{0%{filter:brightness(1.8)}100%{filter:none}}
+@keyframes pkPop{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes pkSwing{0%{transform:rotate(0)}55%{transform:rotate(-65deg)}100%{transform:rotate(40deg)}}
+@keyframes pkCrumble{35%{transform:scale(1.12);filter:brightness(1.8)}100%{transform:scale(.2);opacity:0}}
+@keyframes pkChest{15%{transform:scale(1.15,.8)}35%{transform:translateY(-18%) rotate(-8deg) scale(1.15)}50%{transform:translateY(-18%) rotate(8deg) scale(1.2)}70%{transform:scale(1.35);filter:brightness(2)}100%{transform:scale(1.05);filter:brightness(1.1);opacity:.55}}
+@media (prefers-reduced-motion:reduce){#pickaxeView *{animation-duration:.01ms!important}}
 
 /* ===== РЫБАЛКА (Fish Boom 1:1) — премиум сцена ===== */
 #fishingView{display:flex;flex-direction:column;gap:6px;width:100%;max-width:480px;margin:0 auto;padding:6px 8px 100px;box-sizing:border-box;min-height:0;flex:1;color:#e8fff4;overflow-y:auto}
@@ -9180,15 +9212,13 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
     flex:1 1 0 !important;min-height:0 !important;
     gap:6px !important;
 }
-/* 2. Кирка (#pickaxeView) */
-#pickaxeView .pk-head,#pickaxeView .pk-bonus,#pickaxeView .pk-panel{flex:0 0 auto !important;}
-#pickaxeView .pk-reel{height:clamp(62px,10dvh,78px) !important;flex:0 0 auto !important;overflow:hidden !important;}
-#pickaxeView .pk-card{height:calc(100% - 10px) !important;}
-#pickaxeView .pk-mine{flex:1 1 0 !important;min-height:0 !important;display:flex !important;flex-direction:column !important;position:relative !important;}
-#pickaxeView .pk-sky{height:clamp(24px,4dvh,38px) !important;flex:none !important;}
-#pickaxeView #pkLayers{flex:1 1 0 !important;min-height:0 !important;display:grid !important;}
-#pickaxeView .pk-layer{aspect-ratio:auto !important;height:100% !important;min-height:0 !important;}
-#pickaxeView #pkPlay{min-height:44px !important;height:44px !important;}
+/* 2. Кирка (#pickaxeView): шахта забирает всю свободную высоту */
+#pickaxeView{padding-top:4px !important;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px)) !important;gap:5px !important}
+#pickaxeView .pk-head,#pickaxeView .pk-bonus,#pickaxeView .pk-inventory,#pickaxeView .pk-panel{flex:0 0 auto}
+#pickaxeView .pk-mine{flex:1 1 0;min-height:0}
+#pickaxeView #pkLayers{flex:1 1 0;min-height:0}
+@media (max-height:700px){#pickaxeView .pk-chips{display:none}}
+@media (max-height:560px){#pickaxeView{overflow-y:auto !important;justify-content:flex-start !important}#pickaxeView .pk-mine{flex:0 0 260px}}
 /* 3. Рыбалка (#fishingView) */
 #fishingView .fk-top,#fishingView #fkBuy,#fishingView .fk-controls{flex:0 0 auto !important;gap:4px !important;}
 #fishingView #fkSea{flex:1 1 0 !important;min-height:0 !important;display:flex !important;flex-direction:column !important;justify-content:space-between !important;position:relative !important;overflow:hidden !important;}
