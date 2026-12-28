@@ -6962,7 +6962,7 @@ pkSpawnParticles(bx, by, PK_BLOCK_COLORS[cell.type] || '#f97316', 7);
 const payout = PK_BLOCK_PAYOUTS[cell.type] || 0;
 if (payout > 0) {
 pkWinShown = +(pkWinShown + payout).toFixed(2);
-pkSpawnFloatText(bx, by - 10, +${payout}x, '#ffd700');
+pkSpawnFloatText(bx, by - 10, `+${payout}x`, '#ffd700');
 }
 cell.hp = 0;
 cell.type = 'empty';
@@ -7038,7 +7038,7 @@ pkPickaxe.vy = Math.abs(pkPickaxe.vy) * 0.5;
 } else {
 pkPickaxe.vx = nx * Math.max(90, Math.abs(pkPickaxe.vx) * 0.85);
 }
-const cellKey = ${r}_${c};
+const cellKey = r + '_' + c;
 if (!pkPickaxe.hitCooldowns.has(cellKey)) {
 pkPickaxe.hitCooldowns.set(cellKey, now);
 pkHandleBlockHit(c, r, cell);
@@ -7094,7 +7094,7 @@ if (cell.hp <= 0) {
 const payout = PK_BLOCK_PAYOUTS[bType] || 0;
 if (payout > 0) {
 pkWinShown = +(pkWinShown + payout).toFixed(2);
-pkSpawnFloatText(bx, by, +${payout}x, '#ffd700');
+pkSpawnFloatText(bx, by, '+' + payout + 'x', '#ffd700');
 pkSpawnParticles(bx, by, '#ffd700', 10);
 if (!pkSkip && soundOn) pkTone(880, 0.09, 'triangle', 0.06);
 }
@@ -7102,10 +7102,10 @@ cell.type = 'empty';
 }
 const multEl = pkEl('pkMult');
 const runWin = pkEl('pkRunWin');
-if (multEl) multEl.textContent = x${pkWinShown.toFixed(2)};
+if (multEl) multEl.textContent = 'x' + pkWinShown.toFixed(2);
 if (runWin) {
-const bet = Number(pkEl('pkBet')?.value) || 0;
-runWin.textContent = pkWinShown > 0 ? +${formatStars(bet * pkWinShown)} ⭐ : '';
+  const bet = Number(pkEl('pkBet')?.value) || 0;
+  runWin.textContent = pkWinShown > 0 ? '+' + formatStars(bet * pkWinShown) + ' ⭐' : '';
 }
 const bottomY = pkGridOriginY + (PK_GRID_H - 1) * pkCellSize;
 if (pkPickaxe.hp <= 0 || pkPickaxe.y >= bottomY) {
