@@ -7330,10 +7330,11 @@ async function pkPlay(forcedMode) {
       pickaxeBusy = false;
       pkSlotRaf = 0;
 
-           const win = Math.max(Number(data.totalWin) || 0, +(bet * pkWinShown).toFixed(2));
-      const finalMult = Number(data.totalMultiplier) || pkWinShown;
-      const newBal = Math.max(Number(res.balance) || 0, +(balanceNum - bet + win).toFixed(2));
-applyServerBalance(newBal, true);
+            const win = Number(data.totalWin) || 0;
+      const finalMult = Number(data.totalMultiplier) || 0;
+      const newBal = Number(res.balance) || 0;
+      applyServerBalance(newBal, true);
+
 
       if (multEl) multEl.textContent = `x${finalMult.toFixed(2)}`;
       if (win > 0) {
