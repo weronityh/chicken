@@ -6483,13 +6483,44 @@ const pkSleep = ms => new Promise(r => setTimeout(r, pickaxeTurbo ? ms / 2 : ms)
 let pkReady = false;
 
 const PK_IMG = ''; // папка с .webp, например 'img/'
-const pkSrc = name => `${PK_IMG}${name}.webp`;
+const PK_CUT = {}; // версии картинок без чёрного фона
+const pkSrc = name => PK_CUT[name] || `${PK_IMG}${name}.webp`;
+function pkRemoveBlack(name, im) {
+  try {
+    const k = Math.min(1, 128 / Math.max(im.naturalWidth, im.naturalHeight));
+    const w = Math.round(im.naturalWidth * k), h = Math.round(im.naturalHeight * k);
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.drawImage(im, 0, 0, w, h);
+    const data = ctx.getImageData(0, 0, w, h), px = data.data, stack = [], seen = new Uint8Array(w * h);
+    for (let x = 0; x < w; x++) stack.push(x, x + (h - 1) * w);
+    for (let y = 0; y < h; y++) stack.push(y * w, y * w + w - 1);
+    while (stack.length) {
+      const p = stack.pop();
+      if (seen[p]) continue;
+      seen[p] = 1;
+      const i = p * 4;
+      if (px[i + 3] > 20 && Math.max(px[i], px[i + 1], px[i + 2]) > 24) continue;
+      px[i + 3] = 0;
+      if (p % w) stack.push(p - 1);
+      if (p % w < w - 1) stack.push(p + 1);
+      if (p >= w) stack.push(p - w);
+      if (p < w * (h - 1)) stack.push(p + w);
+    }
+    ctx.putImageData(data, 0, 0);
+    PK_CUT[name] = cv.toDataURL();
+    document.querySelectorAll(`#pickaxeView img[src$="${name}.webp"]`).forEach(el => { el.src = PK_CUT[name]; });
+  } catch (e) { console.warn('pickaxe image:', name, e); }
+}
 const pkImgCache = ['stone','redstone','gold','diamond','obsidian','chest','book','wood_pick','stone_pick','iron_pick','gold_pick','diamond_pick','netherite_pick'];
 let pkPreloaded = false;
 function pkPreload() {
   if (pkPreloaded) return;
   pkPreloaded = true;
-  pkImgCache.forEach((n, i) => { const im = new Image(); im.src = pkSrc(n); pkImgCache[i] = im; });
+  pkImgCache.forEach(n => {
+    const im = new Image();
+    if (n === 'book' || n.endsWith('_pick')) im.onload = () => pkRemoveBlack(n, im);
+    im.src = pkSrc(n);
+  });
 }
 function pkBuildMineGridApp() {
   const g = [];
@@ -6510,19 +6541,14 @@ function pkInvItem(type) {
   if (!PK_COLORS[type]) return `<div class="pk-inv-item empty"></div>`;
   return `<div class="pk-inv-item" data-type="${type}">${pkSprite(type)}</div>`;
 }
-const PK_REEL_SLOTS = 15; // инвентарь всегда 5 колонок × 3 ряда
-const PK_INV_HTML = {};
-function pkInvHtml(type) {
-  if (!(type in PK_INV_HTML)) PK_INV_HTML[type] = pkInvItem(type);
-  return PK_INV_HTML[type];
+const pkReelBox = () => pkEl('pkReelGrid').parentElement;
+function pkReelItems(types) {
+  pkEl('pkReelGrid').innerHTML = `<div class="pk-strip">${types.map(t => `<div class="pk-inv-slot">${pkInvItem(t)}</div>`).join('')}</div>`;
+  return pkEl('pkReelGrid').firstChild;
 }
-function pkRenderReelGrid(reelGrid) {
-  const box = pkEl('pkReelGrid');
-  const cells = Array.isArray(reelGrid) ? reelGrid : [];
-  let html = '';
-  // Ровно 15 слотов: сетка не «прыгает» и не меняет число рядов, даже если массив короче
-  for (let i = 0; i < PK_REEL_SLOTS; i++) html += `<div class="pk-inv-slot" data-cell="${i}">${pkInvHtml(cells[i] ?? null)}</div>`;
-  box.innerHTML = html;
+function pkRenderReelGrid() {
+  pkReelItems(['stone', 'diamond', 'iron']);
+  pkReelBox().classList.remove('is-away');
 }
 function pkResetMine(customGrid) {
   pkPreload();
@@ -6589,42 +6615,23 @@ function pkTweenMult(el, from, to, dur) {
     tick();
   });
 }
-async function pkReelSpin(reelGrid) {
-  const box = pkEl('pkReelGrid');
-  const slots = Array.from(box.children);
-  const types = Object.keys(PK_COLORS);
-  const ms = pickaxeTurbo ? 600 : 1000;
-  const stopDelay = 130;
-  const t0 = performance.now();
-  // Слоты не пересоздаются: меняется только содержимое, размеры заданы CSS (aspect-ratio + absolute),
-  // поэтому прокрутка не вызывает reflow сетки и не сдвигает соседние ряды.
-  const setSlot = (slot, type) => {
-    if (slot._pkType === type) return;
-    slot._pkType = type;
-    slot.innerHTML = pkInvHtml(type);
-  };
-  for (let i = 0; i < slots.length; i++) {
-    const slot = slots[i];
-    slot.classList.remove('stopped', 'book-glow', 'book-flash');
-    slot._pkType = null;
-    const stopTime = t0 + ms + i * stopDelay;
-    let prev = null;
-    while (performance.now() < stopTime) {
-      let t = types[Math.floor(Math.random() * types.length)];
-      if (t === prev) t = types[(types.indexOf(t) + 1) % types.length];
-      prev = t;
-      setSlot(slot, t);
-      slot.classList.toggle('book-glow', t === 'book');
-      await pkSleep(pickaxeTurbo ? 35 : 70);
-    }
-    const result = reelGrid?.[i] ?? null;
-    setSlot(slot, result);
-    slot.classList.remove('book-glow', 'book-flash');
-    slot.classList.add('stopped');
-    if (result === 'book') slot.classList.add('book-glow');
-    tone(350 + i * 25, 0.05, 'square', 0.04);
-    await pkSleep(pickaxeTurbo ? 20 : 40);
-  }
+// Прокрутка ленты: под стрелкой (в центре) останавливается type
+async function pkReelSpin(type) {
+  const types = Object.keys(PK_NAMES).filter(t => t !== 'book');
+  const list = Array.from({ length: 18 }, () => types[Math.floor(Math.random() * types.length)]);
+  const win = list.length - 2;
+  list[win] = type;
+  const strip = pkReelItems(list);
+  pkReelBox().classList.remove('is-away');
+  const ms = pickaxeTurbo ? 500 : 1100;
+  const to = `translate3d(${-(win - 1) * strip.firstChild.offsetWidth}px,0,0)`;
+  strip.style.transform = to;
+  strip.animate?.([{ transform: 'translate3d(0,0,0)' }, { transform: to }], { duration: ms, easing: 'cubic-bezier(.12,.7,.15,1)' });
+  [0, .08, .17, .28, .42, .6, .85].forEach((p, i) => setTimeout(() => tone(380 + i * 30, 0.04, 'square', 0.035), p * ms * 0.8));
+  await new Promise(r => setTimeout(r, ms));
+  strip.children[win].classList.add('is-win', type === 'book' ? 'book-glow' : 'stopped');
+  haptic('light');
+  await pkSleep(350);
 }
 // Ставит кирку точно по центру блока: координаты берутся из фактических rect,
 // а не из процентов, поэтому не зависят от padding/gap сетки и размера экрана.
@@ -6648,7 +6655,7 @@ function pkToolAnim(tool, cls) {
 }
 // Полёт кирки по дуге из слота инвентаря к верхнему блоку колонки
 async function pkFlyFrom(tool, type) {
-  const slot = pkEl('pkReelGrid').querySelector(`.stopped [data-type="${type}"]`);
+  const slot = pkEl('pkReelGrid').querySelector(`.is-win [data-type="${type}"]`);
   const x = parseFloat(tool.style.getPropertyValue('--pk-x')) || 0;
   const y = parseFloat(tool.style.getPropertyValue('--pk-y')) || 0;
   let sx = x, sy = y - 60;
@@ -6670,14 +6677,19 @@ async function pkStrikes(strikes, mineGrid) {
   const blocks = Array.from(pkEl('pkLayers').children);
   if (!tool || !blocks.length) return;
   tool.style.setProperty('--pk-swing', pickaxeTurbo ? '.12s' : '.24s');
-  let done = 0;
-  const total = Math.max(1, strikes.length);
+  const value = i => blocks[i]?.dataset.type === 'chest' ? PK_CHEST_BONUS : PK_BLOCK_VALUE[blocks[i]?.dataset.type] || 0;
+  const total = strikes.flatMap(s => s.brokenCells || []).reduce((sum, i) => sum + value(i), 0) || 1;
+  const target = Number(pkEl('pkMult').dataset.target) || 0;
+  let done = 0, shown = null;
   for (const s of strikes) {
+    if (s.pickaxe !== shown) await pkReelSpin(shown = s.pickaxe);
     tool.innerHTML = pkSprite(s.pickaxe);
     pkToolAnim(tool);
     pkToolPlace(tool, blocks[s.col]);
     tool.classList.add('is-visible');
-    await pkFlyFrom(tool, s.pickaxe);
+    const flight = pkFlyFrom(tool, s.pickaxe);
+    pkReelBox().classList.add('is-away');
+    await flight;
     for (const idx of s.brokenCells || []) {
       const block = blocks[idx];
       if (!block) continue;
@@ -6689,6 +6701,8 @@ async function pkStrikes(strikes, mineGrid) {
       haptic(row >= 3 ? 'heavy' : 'light');
       pkShake();
       pkBreakBlock(block);
+      done += value(idx);
+      pkShowMult(pkEl('pkMult'), target * done / total);
       if (chest) {
         haptic('heavy');
         [523, 784, 1047].forEach((f, i) => tone(f, 0.18, 'triangle', 0.09, i * 0.08));
@@ -6696,8 +6710,6 @@ async function pkStrikes(strikes, mineGrid) {
       }
       await pkSleep(110);
     }
-    done++;
-    pkShowMult(pkEl('pkMult'), (done / total) * Number(pkEl('pkMult').dataset.target || 0));
     await pkSleep(220);
   }
   tool.classList.remove('is-visible', 'swing');
@@ -6734,18 +6746,16 @@ async function pkPlay(forced) {
       // Убедиться, что поле шахты совпадает с серверным исходом
       pkResetMine(res.mineGrid);
       // Этап 1: верхний инвентарь 3×5 — прокрутка и остановка на выпавших кирках и книгах
-      pkEl('pkMult').dataset.target = res.mult;
-      pkRenderReelGrid(res.reelGrid);
-      await pkReelSpin(res.reelGrid);
-      // Книги вспыхивают фиолетовым сиянием
-      pkEl('pkReelGrid').querySelectorAll('.pk-inv-slot.book-glow').forEach(s => s.classList.add('book-flash'));
-      await pkSleep(400);
+      const mult = Number(res.mult ?? res.multiplier) || (Number(res.win) || 0) / bet;
+      if (!mult) console.warn('pickaxe: сервер вернул нулевой множитель', res);
+      pkEl('pkMult').dataset.target = mult;
+      if (res.reelGrid?.includes('book')) await pkReelSpin('book');
       // Этап 2: удары кирками по колонкам шахты
       await pkStrikes(res.strikes, res.mineGrid);
       // Итоговый множитель под землёй накручивается до res.mult
-      await pkTweenMult(pkEl('pkMult'), Number(pkEl('pkMult').dataset.value) || 0, Number(res.mult) || 0, 500);
+      await pkTweenMult(pkEl('pkMult'), Number(pkEl('pkMult').dataset.value) || 0, mult, 500);
       pkEl('pkWin').textContent = res.win > 0 ? `+${formatStars(res.win)} ⭐` : '';
-      if (res.mult >= 1) {
+      if (mult >= 1) {
         sfxWin(); haptic('heavy'); hapticNotify('success');
         pkEl('pkWin').animate?.([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.35)', opacity: 1 }, { transform: 'scale(1)' }], { duration: 450 });
       }
