@@ -970,54 +970,67 @@
             </div>
         </section>
 
-        <section id="pickaxeView" class="game-view" style="display:none;" aria-label="Кирка">
+        <section id="pickaxeView" class="game-view" style="display:none;" aria-label="Кирка — Falling Pickaxe">
             <div class="pk-head">
                 <button type="button" id="pkRulesBtn" aria-label="Правила">?</button>
                 <button type="button" id="pkSoundBtn" aria-label="Звук">♪</button>
             </div>
-            <div id="pkRules" hidden>
-                <b>⛏ Как играть в «Кирку»</b>
-                <ul>
-                    <li>Крутите слот-барабан: выпадает Пусто, Деревянная, Каменная, Железная или Алмазная кирка.</li>
-                    <li>Если 7 раз подряд выпадало Пусто, на 8-й спин гарантированно выпадает кирка (любая из четырёх).</li>
-                    <li>Кирка падает по шахте сверху вниз, 파괴я блоки. Каждый удар тратит 1 HP кирки. При HP=0 раунд заканчивается.</li>
-                    <li>Блоки: Земля/Камень (HP 1, ×0), Медь (HP 5, ×0.01), Редстоун (HP 10, ×0.05), Золото (HP 15, ×0.2), Алмаз (HP 20, ×1), Изумруд (HP 30, ×5).</li>
-                    <li>TNT взрывается при контакте, уничтожая соседние блоки в радиусе. Стрела увеличивает размер кирки ×1.5. Верстак восстанавливает HP и апгрейдит тир.</li>
-                    <li>Характеристики кирки: Дерево 100 HP, Камень 150 HP, Железо 200 HP, Алмаз 400 HP.</li>
-                </ul>
-                <button type="button" id="pkRulesClose">Понятно</button>
+            <div id="pkRules" class="pk-rules" hidden>
+                <div class="pk-rules-inner">
+                    <b>⛏ Как играть в «Кирку»</b>
+                    <ul>
+                        <li>Нажмите <b>ИГРАТЬ</b> — слот-барабан выберет кирку (Дерево, Камень, Железо, Алмаз) или Пусто (Cross).</li>
+                        <li>Если 7 раз подряд выпадало Пусто, на 8-й спин гарантированно выпадает кирка.</li>
+                        <li>Кирка падает по вертикальной шахте сверху вниз, разрушая блоки. Каждый удар тратит 1 HP кирки.</li>
+                        <li>Блоки: Земля/Камень (HP 1), Медь (HP 5), Редстоун (HP 10), Золото (HP 15), Алмаз (HP 20), Изумруд (HP 30).</li>
+                        <li>TNT взрывается при контакте, уничтожая соседние блоки. Стрела увеличивает размер кирки ×1.5. Верстак восстанавливает HP и апгрейдит тир.</li>
+                        <li>Характеристики кирки: Дерево 100 HP, Камень 150 HP, Железо 200 HP, Алмаз 400 HP.</li>
+                    </ul>
+                    <button type="button" id="pkRulesClose">Понятно</button>
+                </div>
             </div>
-            <div class="pk-reel-wrap">
-                <canvas id="pkReelCanvas" width="280" height="120" aria-label="Слот-барабан"></canvas>
-                <div id="pkReelResult" class="pk-reel-result">—</div>
+
+            <div class="pk-reel-overlay" id="pkReelOverlay" style="display:none">
+                <canvas id="pkReelCanvas" class="pk-reel-canvas"></canvas>
+                <div id="pkReelResult" class="pk-reel-result"></div>
             </div>
+
             <div class="pk-mine-wrap">
-                <canvas id="pkCanvas" aria-label="Шахта"></canvas>
+                <canvas id="pkCanvas" class="pk-mine-canvas" aria-label="Шахта"></canvas>
                 <div id="pkMultOverlay" class="pk-mult-overlay">
                     <span class="pk-mult-label">Множитель</span>
                     <b id="pkMult">x0.00</b>
                 </div>
             </div>
+
             <div class="pk-win-bar">
                 <b id="pkWin" role="status"></b>
             </div>
+
             <div class="pk-panel">
                 <div class="pk-bet">
-                    <button type="button" data-op="minus">-</button>
+                    <button type="button" data-op="minus">−</button>
                     <input id="pkBet" type="number" inputmode="numeric" min="10" max="150" value="10" aria-label="Ставка">
                     <button type="button" data-op="plus">+</button>
                     <button type="button" data-op="half">1/2</button>
-                    <button type="button" data-op="dbl">x2</button>
+                    <button type="button" data-op="dbl">×2</button>
+                    <button type="button" data-bet="max">MAX</button>
                 </div>
-                <div class="pk-chips"><button type="button" data-bet="10">10</button><button type="button" data-bet="25">25</button><button type="button" data-bet="50">50</button><button type="button" data-bet="100">100</button><button type="button" data-bet="150">150</button><button type="button" data-bet="max">MAX</button></div>
+                <div class="pk-chips">
+                    <button type="button" data-bet="10">10</button>
+                    <button type="button" data-bet="25">25</button>
+                    <button type="button" data-bet="50">50</button>
+                    <button type="button" data-bet="100">100</button>
+                    <button type="button" data-bet="150">150</button>
+                </div>
                 <div class="pk-actions">
                     <button type="button" id="pkTurbo" aria-pressed="false">Турбо</button>
                     <button type="button" id="pkPlay">ИГРАТЬ</button>
                     <button type="button" id="pkAutoBtn" aria-pressed="false">Авто</button>
                 </div>
             </div>
-            <button type="button" id="pkSkip" class="pk-skip" hidden>⏩ Ускорить</button>
-            <span id="pkTool" aria-hidden="true"></span>
+
+            <button type="button" id="pkSkip" class="pk-skip" hidden>⏩</button>
         </section>
 
         <div class="app-toast" id="appToast" role="status" aria-live="polite"></div>
