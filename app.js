@@ -6941,298 +6941,252 @@ callback(resultKey);
 pkReelRaf = requestAnimationFrame(tick);
 }
 /* ---------- Рендер игрового поля (небо, острова, стены, блоки, кирка) ---------- */
-function pkExplodeTNT(gx, gy) {
-pkShakeX = 14;
-pkShakeY = 12;
-if (!pkSkip && soundOn) pkTone(65, 0.35, 'sawtooth', 0.16, 0, 35);
-haptic('heavy');
-const cx = pkGridOriginX + (gx + 0.5) * pkCellSize;
-const cy = pkGridOriginY + (gy + 0.5) * pkCellSize;
-pkSpawnFloatText(cx, cy, 'BOOM!', '#ef4444');
-for (let dy = -1; dy <= 1; dy++) {
-for (let dx = -1; dx <= 1; dx++) {
-const nx = gx + dx;
-const ny = gy + dy;
-if (ny < 0 || ny >= PK_GRID_H || nx < 0 || nx >= PK_GRID_W) continue;
-const cell = pkGrid[ny]?.[nx];
-if (!cell || cell.type === 'empty' || cell.hp <= 0) continue;
-const bx = pkGridOriginX + (nx + 0.5) * pkCellSize;
-const by = pkGridOriginY + (ny + 0.5) * pkCellSize;
-pkSpawnParticles(bx, by, PK_BLOCK_COLORS[cell.type] || '#f97316', 7);
-const payout = PK_BLOCK_PAYOUTS[cell.type] || 0;
-if (payout > 0) {
-pkWinShown = +(pkWinShown + payout).toFixed(2);
-pkSpawnFloatText(bx, by - 10, '+' + payout + 'x', '#ffd700');
+function pkExplodeTNT(gx, gy, payoutAdded = 0) {
+  pkShakeX = 14;
+  pkShakeY = 12;
+  if (!pkSkip && soundOn) pkTone(65, 0.35, 'sawtooth', 0.16, 0, 35);
+  haptic('heavy');
+
+  const cx = pkGridOriginX + (gx + 0.5) * pkCellSize;
+  const cy = pkGridOriginY + (gy + 0.5) * pkCellSize;
+  pkSpawnFloatText(cx, cy, 'TNT!', '#ef4444');
+  if (payoutAdded > 0) {
+    pkSpawnFloatText(cx, cy - 18, '+' + payoutAdded + 'x', '#ffd700');
+  }
+
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      const nx = gx + dx;
+      const ny = gy + dy;
+      if (ny < 0 || ny >= PK_GRID_H || nx < 0 || nx >= PK_GRID_W) continue;
+      const cell = pkGrid[ny]?.[nx];
+      if (!cell || cell.type === 'empty' || cell.hp <= 0) continue;
+
+      const bx = pkGridOriginX + (nx + 0.5) * pkCellSize;
+      const by = pkGridOriginY + (ny + 0.5) * pkCellSize;
+      pkSpawnParticles(bx, by, PK_BLOCK_COLORS[cell.type] || '#f97316', 6);
+      cell.hp = 0;
+      cell.type = 'empty';
+    }
+  }
 }
-cell.hp = 0;
-cell.type = 'empty';
-}
-}
-}
+
+let pkSimElapsed = 0;
+let pkEventCursor = 0;
+
 function pkStepPhysics(dt) {
-if (!pkTimelinePlaying) return;
-if (pkPickaxe.scaleTimer > 0) {
-pkPickaxe.scaleTimer -= dt;
-if (pkPickaxe.scaleTimer <= 0) pkPickaxe.scale = 1;
+  if (!pkTimelinePlaying || !pkTimeline.length) return;
+
+  const speedMult = pkTurbo ? 2.2 : 1.25;
+  pkSimElapsed += dt * speedMult;
+  pkPickaxe.angle += pkPickaxe.angularVel * dt * speedMult;
+
+  const multEl = pkEl('pkMult');
+  const runWin = pkEl('pkRunWin');
+  const bet = Number(pkEl('pkBet')?.value) || 0;
+
+  while (pkEventCursor < pkTimeline.length && pkTimeline[pkEventCursor].t <= pkSimElapsed) {
+    const ev = pkTimeline[pkEventCursor++];
+    pkPickaxe.hp = ev.hpLeft;
+    pkPickaxe.maxHp = ev.maxHp;
+    pkPickaxe.tier = ev.tier;
+    pkPickaxe.scale = ev.scale || 1;
+    pkWinShown = Number(ev.mult) || 0;
+
+    if (multEl) multEl.textContent = 'x' + pkWinShown.toFixed(2);
+    if (runWin) runWin.textContent = pkWinShown > 0 ? '+' + formatStars(bet * pkWinShown) + ' ⭐' : '';
+
+    if (ev.action === 'pos') {
+      const prevX = pkPickaxe.x;
+      pkPickaxe.x = pkGridOriginX + ev.nx * (PK_GRID_W * pkCellSize);
+      pkPickaxe.y = pkGridOriginY + ev.ny * pkCellSize;
+      if (Math.abs(pkPickaxe.x - prevX) > 0.5) {
+        pkPickaxe.angularVel = (pkPickaxe.x > prevX ? 1 : -1) * 7.5;
+      }
+    } else if (ev.action === 'hit' || ev.action === 'destroy') {
+      const cell = pkGrid[ev.y]?.[ev.x];
+      const bx = pkGridOriginX + (ev.x + 0.5) * pkCellSize;
+      const by = pkGridOriginY + (ev.y + 0.5) * pkCellSize;
+      pkShakeX = (Math.random() - 0.5) * 4;
+      pkShakeY = 3;
+      if (!pkSkip && soundOn) pkTone(180 + (ev.y % 12) * 14, 0.04, 'square', 0.04);
+      pkSpawnParticles(bx, by, PK_BLOCK_COLORS[ev.blockType] || '#94a3b8', 4);
+      if (cell) {
+        cell.hp = ev.blockHp;
+        if (ev.action === 'destroy' || cell.hp <= 0) {
+          cell.type = 'empty';
+          if (ev.multAdded > 0) {
+            pkSpawnFloatText(bx, by, '+' + ev.multAdded + 'x', '#ffd700');
+            pkSpawnParticles(bx, by, '#ffd700', 8);
+            if (!pkSkip && soundOn) pkTone(880, 0.08, 'triangle', 0.06);
+          }
+        }
+      }
+    } else if (ev.action === 'tnt') {
+      const cell = pkGrid[ev.y]?.[ev.x];
+      if (cell) { cell.hp = 0; cell.type = 'empty'; }
+      pkExplodeTNT(ev.x, ev.y, ev.blast?.tntPayout || 0);
+    } else if (ev.action === 'arrow') {
+      const cell = pkGrid[ev.y]?.[ev.x];
+      if (cell) { cell.hp = 0; cell.type = 'empty'; }
+      const bx = pkGridOriginX + (ev.x + 0.5) * pkCellSize;
+      const by = pkGridOriginY + (ev.y + 0.5) * pkCellSize;
+      pkSpawnFloatText(bx, by, 'SIZE UP!', '#38bdf8');
+      pkSpawnParticles(bx, by, '#38bdf8', 10);
+      if (!pkSkip && soundOn) pkTone(780, 0.12, 'sine', 0.07);
+      haptic('medium');
+    } else if (ev.action === 'workbench') {
+      const cell = pkGrid[ev.y]?.[ev.x];
+      if (cell) { cell.hp = 0; cell.type = 'empty'; }
+      const bx = pkGridOriginX + (ev.x + 0.5) * pkCellSize;
+      const by = pkGridOriginY + (ev.y + 0.5) * pkCellSize;
+      pkSpawnFloatText(bx, by, 'UPGRADE!', '#10F296');
+      pkSpawnParticles(bx, by, '#10F296', 14);
+      if (!pkSkip && soundOn) pkTone(1047, 0.18, 'triangle', 0.08);
+      haptic('heavy');
+    }
+  }
+
+  if (pkEventCursor >= pkTimeline.length || pkPickaxe.hp <= 0) {
+    pkFinishRound();
+  }
 }
-const now = performance.now();
-for (const [key, ts] of pkPickaxe.hitCooldowns.entries()) {
-if (now - ts > 65) pkPickaxe.hitCooldowns.delete(key);
-}
-  const speedMult = pkTurbo ? 2.4 : 1.45;
-  const gravity = 2800 * speedMult;
-  const maxFallSpeed = 1150 * speedMult;
-  const bounceVy = 260 * speedMult;
-pkPickaxe.angle += pkPickaxe.angularVel * dt * speedMult;
-const subSteps = 6;
-const subDt = dt / subSteps;
-const mineLeft = pkGridOriginX;
-const mineRight = pkGridOriginX + PK_GRID_W * pkCellSize;
-const radius = pkCellSize * 0.36 * pkPickaxe.scale;
-for (let s = 0; s < subSteps; s++) {
-pkPickaxe.vy = Math.min(maxFallSpeed, pkPickaxe.vy + gravity * subDt);
-pkPickaxe.x += pkPickaxe.vx * subDt;
-pkPickaxe.y += pkPickaxe.vy * subDt;
-if (pkPickaxe.x - radius < mineLeft) {
-pkPickaxe.x = mineLeft + radius;
-pkPickaxe.vx = Math.abs(pkPickaxe.vx) * 0.85 + 35;
-pkPickaxe.angularVel = Math.abs(pkPickaxe.angularVel);
-} else if (pkPickaxe.x + radius > mineRight) {
-pkPickaxe.x = mineRight - radius;
-pkPickaxe.vx = -Math.abs(pkPickaxe.vx) * 0.85 - 35;
-pkPickaxe.angularVel = -Math.abs(pkPickaxe.angularVel);
-}
-const minCol = Math.max(0, Math.floor((pkPickaxe.x - radius - pkGridOriginX) / pkCellSize));
-const maxCol = Math.min(PK_GRID_W - 1, Math.floor((pkPickaxe.x + radius - pkGridOriginX) / pkCellSize));
-const minRow = Math.max(0, Math.floor((pkPickaxe.y - radius - pkGridOriginY) / pkCellSize));
-const maxRow = Math.min(PK_GRID_H - 1, Math.floor((pkPickaxe.y + radius - pkGridOriginY) / pkCellSize));
-for (let r = minRow; r <= maxRow; r++) {
-for (let c = minCol; c <= maxCol; c++) {
-const cell = pkGrid[r]?.[c];
-if (!cell || cell.type === 'empty' || cell.hp <= 0) continue;
-const bx1 = pkGridOriginX + c * pkCellSize;
-const by1 = pkGridOriginY + r * pkCellSize;
-const bx2 = bx1 + pkCellSize;
-const by2 = by1 + pkCellSize;
-const closestX = Math.max(bx1, Math.min(pkPickaxe.x, bx2));
-const closestY = Math.max(by1, Math.min(pkPickaxe.y, by2));
-const dx = pkPickaxe.x - closestX;
-const dy = pkPickaxe.y - closestY;
-const distSq = dx * dx + dy * dy;
-if (distSq < radius * radius) {
-const dist = Math.sqrt(distSq) || 0.001;
-const overlap = radius - dist;
-const nx = dx / dist;
-const ny = dy / dist;
-pkPickaxe.x += nx * overlap;
-pkPickaxe.y += ny * overlap;
-if (Math.abs(ny) >= Math.abs(nx)) {
-if (ny < 0) {
-pkPickaxe.vy = -bounceVy;
-pkPickaxe.vx += (Math.random() - 0.5) * 190;
-pkPickaxe.vx = Math.max(-260, Math.min(260, pkPickaxe.vx));
-pkPickaxe.angularVel = (pkPickaxe.vx >= 0 ? 1 : -1) * (5 + Math.random() * 5);
-} else {
-pkPickaxe.vy = Math.abs(pkPickaxe.vy) * 0.5;
-}
-} else {
-pkPickaxe.vx = nx * Math.max(90, Math.abs(pkPickaxe.vx) * 0.85);
-}
-const cellKey = r + '_' + c;
-if (!pkPickaxe.hitCooldowns.has(cellKey)) {
-pkPickaxe.hitCooldowns.set(cellKey, now);
-pkHandleBlockHit(c, r, cell);
-}
-}
-}
-}
-}
-}
-function pkHandleBlockHit(c, r, cell) {
-if (pkPickaxe.hp <= 0) return;
-const bx = pkGridOriginX + (c + 0.5) * pkCellSize;
-const by = pkGridOriginY + (r + 0.5) * pkCellSize;
-const bType = cell.type;
-if (bType === 'tnt') {
-cell.hp = 0;
-cell.type = 'empty';
-pkExplodeTNT(c, r);
-return;
-}
-if (bType === 'arrow') {
-cell.hp = 0;
-cell.type = 'empty';
-pkPickaxe.scale = Math.min(2.1, pkPickaxe.scale + 0.35);
-pkPickaxe.scaleTimer = 5.0;
-pkSpawnFloatText(bx, by, 'SIZE UP!', '#38bdf8');
-pkSpawnParticles(bx, by, '#38bdf8', 10);
-if (!pkSkip && soundOn) pkTone(780, 0.12, 'sine', 0.07);
-haptic('medium');
-return;
-}
-if (bType === 'workbench') {
-cell.hp = 0;
-cell.type = 'empty';
-const order = ['wood', 'stone', 'iron', 'diamond'];
-const idx = order.indexOf(pkPickaxe.tier);
-if (idx < order.length - 1) pkPickaxe.tier = order[idx + 1];
-pkPickaxe.maxHp = PK_TIER_HP[pkPickaxe.tier];
-pkPickaxe.hp = pkPickaxe.maxHp;
-pkSpawnFloatText(bx, by, 'UPGRADE!', '#10F296');
-pkSpawnParticles(bx, by, '#10F296', 14);
-if (!pkSkip && soundOn) pkTone(1047, 0.18, 'triangle', 0.08);
-haptic('heavy');
-return;
-}
-cell.hp -= 1;
-pkPickaxe.hp = Math.max(0, pkPickaxe.hp - 1);
-pkShakeX = (Math.random() - 0.5) * 4;
-pkShakeY = 3;
-if (!pkSkip && soundOn) pkTone(180 + (r % 12) * 14, 0.045, 'square', 0.04);
-pkSpawnParticles(bx, by, PK_BLOCK_COLORS[bType] || '#94a3b8', 4);
-if (cell.hp <= 0) {
-const payout = PK_BLOCK_PAYOUTS[bType] || 0;
-if (payout > 0) {
-pkWinShown = +(pkWinShown + payout).toFixed(2);
-pkSpawnFloatText(bx, by, '+' + payout + 'x', '#ffd700');
-pkSpawnParticles(bx, by, '#ffd700', 10);
-if (!pkSkip && soundOn) pkTone(880, 0.09, 'triangle', 0.06);
-}
-cell.type = 'empty';
-}
-const multEl = pkEl('pkMult');
-const runWin = pkEl('pkRunWin');
-if (multEl) multEl.textContent = 'x' + pkWinShown.toFixed(2);
-if (runWin) {
-const bet = Number(pkEl('pkBet')?.value) || 0;
-runWin.textContent = pkWinShown > 0 ? '+' + formatStars(bet * pkWinShown) + ' ⭐' : '';
-}
-const bottomY = pkGridOriginY + (PK_GRID_H - 1) * pkCellSize;
-if (pkPickaxe.hp <= 0 || pkPickaxe.y >= bottomY) {
-pkFinishRound();
-}
-}
+
 function pkFinishRound() {
-if (!pkTimelinePlaying) return;
-pkTimelinePlaying = false;
-pkSkip = false;
-pkSpawnParticles(pkPickaxe.x, pkPickaxe.y, PK_TIER_COLORS[pkPickaxe.tier] || '#fff', 18);
-if (_pkOnRoundComplete) {
-const cb = _pkOnRoundComplete;
-_pkOnRoundComplete = null;
-cb();
+  if (!pkTimelinePlaying) return;
+  pkTimelinePlaying = false;
+  pkSkip = false;
+  pkSpawnParticles(pkPickaxe.x, pkPickaxe.y, PK_TIER_COLORS[pkPickaxe.tier] || '#fff', 18);
+  if (_pkOnRoundComplete) {
+    const cb = _pkOnRoundComplete;
+    _pkOnRoundComplete = null;
+    cb();
+  }
 }
-}
+
 function pkRender(now) {
-if (!pkCtx || !pkCanvas || !pkCanvas.isConnected) {
-if (pkAnimId) { cancelAnimationFrame(pkAnimId); pkAnimId = 0; }
-return;
+  if (!pkCtx || !pkCanvas || !pkCanvas.isConnected) {
+    if (pkAnimId) { cancelAnimationFrame(pkAnimId); pkAnimId = 0; }
+    return;
+  }
+  if (document.hidden) {
+    pkLastFrameTime = now;
+    pkAnimId = requestAnimationFrame(pkRender);
+    return;
+  }
+
+  const rawDt = pkLastFrameTime ? (now - pkLastFrameTime) / 1000 : 0.016;
+  pkLastFrameTime = now;
+  const dt = Math.min(0.033, Math.max(0.001, rawDt));
+
+  if (pkTimelinePlaying) {
+    pkStepPhysics(dt);
+  }
+
+  const dpr = window.devicePixelRatio || 1;
+  const w = pkCanvas.width / dpr;
+  const h = pkCanvas.height / dpr;
+
+  if (pkTimelinePlaying || pkPickaxe.y > pkGridOriginY) {
+    pkTargetCameraY = Math.max(0, pkPickaxe.y - h * 0.36);
+    pkCameraY += (pkTargetCameraY - pkCameraY) * 0.16;
+  }
+
+  if (pkShakeX !== 0 || pkShakeY !== 0) {
+    pkShakeX *= 0.82;
+    pkShakeY *= 0.82;
+    if (Math.abs(pkShakeX) < 0.2) pkShakeX = 0;
+    if (Math.abs(pkShakeY) < 0.2) pkShakeY = 0;
+  }
+
+  const skyGrad = pkCtx.createLinearGradient(0, 0, 0, h);
+  skyGrad.addColorStop(0, '#60a5fa');
+  skyGrad.addColorStop(0.65, '#93c5fd');
+  skyGrad.addColorStop(1, '#bfdbfe');
+  pkCtx.fillStyle = skyGrad;
+  pkCtx.fillRect(0, 0, w, h);
+
+  pkCtx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+  pkCtx.fillRect(w * 0.08, h * 0.12, 54, 14);
+  pkCtx.fillRect(w * 0.62, h * 0.18, 68, 16);
+  pkCtx.fillStyle = '#4ade80';
+  pkCtx.beginPath();
+  pkCtx.moveTo(0, h);
+  pkCtx.lineTo(0, h * 0.72);
+  pkCtx.lineTo(w * 0.35, h * 0.56);
+  pkCtx.lineTo(w * 0.75, h * 0.68);
+  pkCtx.lineTo(w, h * 0.58);
+  pkCtx.lineTo(w, h);
+  pkCtx.closePath();
+  pkCtx.fill();
+
+  pkInitTextures();
+  const mineLeft = pkGridOriginX + pkShakeX;
+  const mineWidth = PK_GRID_W * pkCellSize;
+  const shaftTopY = Math.max(0, pkGridOriginY - pkCameraY);
+
+  pkCtx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+  pkCtx.fillRect(mineLeft, shaftTopY, mineWidth, h - shaftTopY);
+
+  const startRow = Math.max(0, Math.floor((pkCameraY - pkGridOriginY) / pkCellSize) - 1);
+  const endRow = Math.min(PK_GRID_H - 1, Math.ceil((pkCameraY + h - pkGridOriginY) / pkCellSize) + 1);
+
+  for (let y = startRow; y <= endRow; y++) {
+    const by = pkGridOriginY + y * pkCellSize - pkCameraY + pkShakeY;
+    pkCtx.drawImage(PK_TEX.stone, mineLeft - pkCellSize, by, pkCellSize, pkCellSize);
+    pkCtx.drawImage(PK_TEX.stone, mineLeft + mineWidth, by, pkCellSize, pkCellSize);
+  }
+
+  for (let y = startRow; y <= endRow; y++) {
+    const by = pkGridOriginY + y * pkCellSize - pkCameraY + pkShakeY;
+    for (let x = 0; x < PK_GRID_W; x++) {
+      const cell = pkGrid[y]?.[x];
+      if (!cell || cell.type === 'empty' || cell.hp <= 0) continue;
+      const bx = mineLeft + x * pkCellSize;
+      pkDrawBlock(pkCtx, bx, by, pkCellSize, cell.type, cell.hp, cell.maxHp, y);
+    }
+  }
+
+  if (pkPickaxe.hp > 0 && pkTimelinePlaying) {
+    pkDrawPickaxe(
+      pkCtx,
+      pkPickaxe.x + pkShakeX,
+      pkPickaxe.y - pkCameraY + pkShakeY,
+      pkCellSize,
+      pkPickaxe.tier,
+      pkPickaxe.scale,
+      pkPickaxe.angle,
+      pkPickaxe.hp,
+      pkPickaxe.maxHp,
+      true
+    );
+  }
+
+  pkDrawParticles(pkCtx, pkCameraY);
+  pkDrawFloatText(pkCtx, pkCameraY);
+
+  pkAnimId = requestAnimationFrame(pkRender);
 }
-if (document.hidden) {
-pkLastFrameTime = now;
-pkAnimId = requestAnimationFrame(pkRender);
-return;
-}
-const rawDt = pkLastFrameTime ? (now - pkLastFrameTime) / 1000 : 0.016;
-pkLastFrameTime = now;
-const dt = Math.min(0.033, Math.max(0.001, rawDt));
-if (pkTimelinePlaying) {
-pkStepPhysics(dt);
-}
-const dpr = window.devicePixelRatio || 1;
-const w = pkCanvas.width / dpr;
-const h = pkCanvas.height / dpr;
-if (pkTimelinePlaying || pkPickaxe.y > pkGridOriginY) {
-pkTargetCameraY = Math.max(0, pkPickaxe.y - h * 0.36);
-pkCameraY += (pkTargetCameraY - pkCameraY) * 0.14;
-}
-if (pkShakeX !== 0 || pkShakeY !== 0) {
-pkShakeX *= 0.82;
-pkShakeY *= 0.82;
-if (Math.abs(pkShakeX) < 0.2) pkShakeX = 0;
-if (Math.abs(pkShakeY) < 0.2) pkShakeY = 0;
-}
-// 1. Дневной фон в стиле Minecraft (небо, облака, зелёные холмы)
-const skyGrad = pkCtx.createLinearGradient(0, 0, 0, h);
-skyGrad.addColorStop(0, '#60a5fa');
-skyGrad.addColorStop(0.65, '#93c5fd');
-skyGrad.addColorStop(1, '#bfdbfe');
-pkCtx.fillStyle = skyGrad;
-pkCtx.fillRect(0, 0, w, h);
-// Облака и дальние горы
-pkCtx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-pkCtx.fillRect(w * 0.08, h * 0.12, 54, 14);
-pkCtx.fillRect(w * 0.62, h * 0.18, 68, 16);
-pkCtx.fillStyle = '#4ade80';
-pkCtx.beginPath();
-pkCtx.moveTo(0, h);
-pkCtx.lineTo(0, h * 0.72);
-pkCtx.lineTo(w * 0.35, h * 0.56);
-pkCtx.lineTo(w * 0.75, h * 0.68);
-pkCtx.lineTo(w, h * 0.58);
-pkCtx.lineTo(w, h);
-pkCtx.closePath();
-pkCtx.fill();
-// 2. Тёмный фон пробитой шахты + каменные стены по краям
-pkInitTextures();
-const mineLeft = pkGridOriginX + pkShakeX;
-const mineWidth = PK_GRID_W * pkCellSize;
-const shaftTopY = Math.max(0, pkGridOriginY - pkCameraY);
-pkCtx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-pkCtx.fillRect(mineLeft, shaftTopY, mineWidth, h - shaftTopY);
-const startRow = Math.max(0, Math.floor((pkCameraY - pkGridOriginY) / pkCellSize) - 1);
-const endRow = Math.min(PK_GRID_H - 1, Math.ceil((pkCameraY + h - pkGridOriginY) / pkCellSize) + 1);
-for (let y = startRow; y <= endRow; y++) {
-const by = pkGridOriginY + y * pkCellSize - pkCameraY + pkShakeY;
-pkCtx.drawImage(PK_TEX.stone, mineLeft - pkCellSize, by, pkCellSize, pkCellSize);
-pkCtx.drawImage(PK_TEX.stone, mineLeft + mineWidth, by, pkCellSize, pkCellSize);
-}
-// 3. Сетка блоков шахты
-for (let y = startRow; y <= endRow; y++) {
-const by = pkGridOriginY + y * pkCellSize - pkCameraY + pkShakeY;
-for (let x = 0; x < PK_GRID_W; x++) {
-const cell = pkGrid[y]?.[x];
-if (!cell || cell.type === 'empty' || cell.hp <= 0) continue;
-const bx = mineLeft + x * pkCellSize;
-pkDrawBlock(pkCtx, bx, by, pkCellSize, cell.type, cell.hp, cell.maxHp, y);
-}
-}
-// 4. Кирка + сердечко HP
-if (pkPickaxe.hp > 0 && pkTimelinePlaying) {
-pkDrawPickaxe(
-pkCtx,
-pkPickaxe.x + pkShakeX,
-pkPickaxe.y - pkCameraY + pkShakeY,
-pkCellSize,
-pkPickaxe.tier,
-pkPickaxe.scale,
-pkPickaxe.angle,
-pkPickaxe.hp,
-pkPickaxe.maxHp,
-true
-);
-}
-pkDrawParticles(pkCtx, pkCameraY);
-pkDrawFloatText(pkCtx, pkCameraY);
-pkAnimId = requestAnimationFrame(pkRender);
-}
+
 function pkStartSimulation(onComplete) {
-_pkOnRoundComplete = onComplete;
-pkTimelinePlaying = true;
-pkLastFrameTime = performance.now();
-pkPickaxe.x = pkGridOriginX + (PK_GRID_W * pkCellSize) / 2;
-pkPickaxe.y = pkGridOriginY - pkCellSize * 0.6;
-pkPickaxe.vx = (Math.random() - 0.5) * 140;
-pkPickaxe.vy = 120;
-pkPickaxe.angle = 0;
-pkPickaxe.angularVel = (pkPickaxe.vx >= 0 ? 1 : -1) * 6.5;
-pkPickaxe.scale = 1;
-pkPickaxe.scaleTimer = 0;
-pkPickaxe.hitCooldowns.clear();
-if (!pkAnimId && !document.hidden) {
-pkAnimId = requestAnimationFrame(pkRender);
+  _pkOnRoundComplete = onComplete;
+  pkTimeline = Array.isArray(pkCurrentRound?.timeline) ? pkCurrentRound.timeline : [];
+  pkSimElapsed = 0;
+  pkEventCursor = 0;
+  pkTimelinePlaying = true;
+  pkLastFrameTime = performance.now();
+
+  pkPickaxe.x = pkGridOriginX + (PK_GRID_W * pkCellSize) / 2;
+  pkPickaxe.y = pkGridOriginY - pkCellSize * 0.6;
+  pkPickaxe.angle = 0;
+  pkPickaxe.angularVel = 6.5;
+  pkPickaxe.scale = 1;
+
+  if (!pkAnimId && !document.hidden) {
+    pkAnimId = requestAnimationFrame(pkRender);
+  }
 }
-}
+
 
 
 /* ---------- API и игра ---------- */
