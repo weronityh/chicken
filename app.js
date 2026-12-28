@@ -7226,7 +7226,7 @@ async function pkPlay(forcedMode) {
     pkCurrentRound = data;
 
     // Сетка из ответа сервера (50×5)
-    pkGrid = data.grid.map(row => row.map(cell => ({ ...cell })));
+    pkGrid = data.grid.map(row => row.map(cell => ({ ...cell, hp: cell.maxHp })));
 
     pkPickaxe = {
       tier: data.pickaxe.tier,
