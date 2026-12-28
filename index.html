@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-        <link rel="stylesheet" href="styles.css?v=10">
+        <link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
 <div id="appLoader" class="app-loader">
@@ -983,12 +983,8 @@
                 <button type="button" id="pkBuy">⚡ Бонус 15x</button>
             </div>
             <!-- Верхний инвентарь 3×5: кирки и зачарованные книги -->
-            <div class="pk-inventory">
-                <div id="pkReelGrid" class="pk-reel-grid" role="grid" aria-label="Инвентарь кирок"></div>
-            </div>
-            <!-- Нижняя шахта 5 колонок × 5 рядов + табло множителя под землёй -->
             <div class="pk-mine">
-                <div class="pk-sky"><b id="pkWin" role="status"></b></div>
+                <div class="pk-sky"><div class="pk-inventory" aria-label="Выпадающая кирка"><div id="pkReelGrid" class="pk-reel"></div></div><b id="pkWin" role="status"></b></div>
                 <div id="pkLayers" class="pk-mine-grid" role="grid" aria-label="Шахта"></div>
                 <div class="pk-ground"><div class="pk-grass"></div><div class="pk-soil"><span class="pk-mult-label">Множитель</span><b id="pkMult">x0.00</b></div></div>
             </div>
@@ -2143,7 +2139,7 @@
 
 </div>
 
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 <!-- Service Worker отключён, чтобы Telegram WebView не отдавал старый закэшированный HTML -->
 <!-- <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));</script> -->
 <script>
