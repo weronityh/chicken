@@ -6696,7 +6696,9 @@ const PK_SPRITE_FILES = {
   block_emerald: 'emerald.webp',
   block_tnt: 'tnt.webp',
   block_arrow: 'arrow.webp',
-  block_workbench: 'workbench.webp'
+  block_workbench: 'workbench.webp',
+wall: 'wall.webp'
+
 };
 
 function pkLoadSprites() {
