@@ -155,7 +155,7 @@ let fishBusy = false, fishAuto = false, fishTurbo = false, fkReady = false, fkTo
 let wheelBusy = false, whReady = false, whChip = 10, whRot = 0;
 const whBets = { x2: 0, x3: 0, x5: 0, x10: 0, x50: 0 };
 let fkState = { fishShards: 0, fishFreeSpins: 0, fishFreeBet: 0 };
-let pkState = { pickaxeShards: 0, pickaxeFreeSpins: 0, pickaxeFreeBet: 0 };
+let pkState = { pickaxeShards: 0, pickaxeFreeSpins: 0, pickaxeFreeBet: 0, pickaxeConsecutiveLosses: 0 };
 let pkEnchant = false, pkBonusTotal = 0, pkBuyArmed = 0;
 let pkAutoPlaying = false;
 
@@ -7113,8 +7113,9 @@ async function pkPlay(forcedMode) {
       pkBusy = false;
       pickaxeBusy = false;
       const win = Number(data.totalWin) || 0;
-      const newBal = Number(res.newBalance) || 0;
+      const newBal = Number(res.balance) || 0;
       applyServerBalance(newBal, true);
+      pkApplyState(res);
       if (win > 0) {
         sfxWin();
         hapticNotify('success');
