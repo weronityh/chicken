@@ -6979,10 +6979,10 @@ const now = performance.now();
 for (const [key, ts] of pkPickaxe.hitCooldowns.entries()) {
 if (now - ts > 65) pkPickaxe.hitCooldowns.delete(key);
 }
-const speedMult = pkTurbo ? 1.85 : 1.0;
-const gravity = 1350 * speedMult;
-const maxFallSpeed = 720 * speedMult;
-const bounceVy = 320 * speedMult;
+  const speedMult = pkTurbo ? 2.4 : 1.45;
+  const gravity = 2800 * speedMult;
+  const maxFallSpeed = 1150 * speedMult;
+  const bounceVy = 260 * speedMult;
 pkPickaxe.angle += pkPickaxe.angularVel * dt * speedMult;
 const subSteps = 6;
 const subDt = dt / subSteps;
