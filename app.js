@@ -7433,7 +7433,7 @@ function pkSetBet(v) {
 }
 
 function pkSync() {
-  const bet = Number(pkEl('pkBet').value) || 10;
+  const bet = Number(pkEl('pkBet')?.value) || 10;
   const balanceNum = Number(balance) || 0;
   const busy = pkBusy;
   const playBtn = pkEl('pkPlay');
@@ -7494,11 +7494,11 @@ function initPickaxe() {
   pickaxeViewEl.removeEventListener('click', _pickaxeClickHandler);
   pickaxeViewEl.addEventListener('click', _pickaxeClickHandler);
 
-  pkEl('pkBet').removeEventListener('change', _pkBetChangeHandler);
+   pkEl('pkBet')?.removeEventListener('change', _pkBetChangeHandler);
   if (!_pkBetChangeHandler) {
     _pkBetChangeHandler = e => { pkSetBet(e.target.value); pkSync(); };
   }
-  pkEl('pkBet').addEventListener('change', _pkBetChangeHandler);
+  pkEl('pkBet')?.addEventListener('change', _pkBetChangeHandler);
 
   if (!pkAnimId && !document.hidden) pkAnimId = requestAnimationFrame(pkRender);
 }
