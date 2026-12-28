@@ -9061,4 +9061,23 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 @media (max-height:700px){#pickaxeView .pk-chips{display:none}}
 @media (max-height:560px){#pickaxeView{overflow-y:auto;justify-content:flex-start}#pickaxeView .pk-mine-wrap{min-height:220px}}
 @media (prefers-reduced-motion:reduce){#pkCanvas{image-rendering:pixelated}}
+/* ===== Falling Pickaxe UI fixes ===== */
+#pickaxeView .pk-head { justify-content: space-between; gap: 8px; }
+.pk-head-btns { display: flex; align-items: center; gap: 6px; }
+.pk-pity {
+  padding: 5px 10px; border-radius: 10px;
+  background: rgba(16, 42, 38, 0.9); border: 1px solid rgba(93, 255, 176, 0.35);
+  color: #5dffb0; font-size: 11px; font-weight: 800; white-space: nowrap;
+}
+#pickaxeView .pk-buy-btn {
+  width: auto !important; padding: 0 10px !important;
+  background: linear-gradient(180deg, #f59e0b, #d97706) !important;
+  border-color: #fde68a !important; color: #1f1000 !important;
+  font-size: 11.5px !important; font-weight: 900 !important;
+}
+#pickaxeView .pk-bet {
+  grid-template-columns: clamp(32px,9vw,40px) minmax(0,1fr) clamp(32px,9vw,40px) clamp(36px,10vw,46px) clamp(36px,10vw,46px) clamp(40px,11vw,50px) !important;
+}
+#pickaxeView .pk-chips { grid-template-columns: repeat(5, 1fr) !important; }
+#pkRunWin { font-size: 14px; font-weight: 900; color: #10F296; }
 #pickaxeView{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px)) !important}
