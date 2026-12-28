@@ -6541,6 +6541,7 @@ function pkInitCanvas() {
   pkCanvas = canvas;
   pkCtx = pkCanvas.getContext('2d', { alpha: false });
   pkResizeCanvas();
+  setTimeout(() => pkResizeCanvas(), 20);
   if (!_pkResizeListener) {
     _pkResizeListener = () => pkResizeCanvas();
     window.addEventListener('resize', _pkResizeListener);
@@ -7143,6 +7144,7 @@ async function pkPlay() {
 
     pkSpinResult = { tier: data.initialPickaxe.tier, hp: data.initialPickaxe.startHp };
     pkSpinAnimating = true;
+    setTimeout(() => pkResizeCanvas(), 20);
 
     await new Promise(resolve => pkSpinSlot((tier) => {
       pkSpinResult.tier = tier;
