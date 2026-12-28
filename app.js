@@ -1142,7 +1142,7 @@ function updateDailyQuestUI() {
     if (title) title.innerHTML = `Ежедневный квест (+${formatStars(dailyQuestReward)} <img class="inline-star" src="goldstar.webp" alt="⭐">)`;
     if (desc) desc.innerHTML = withGoldStars(`Вам необходимо совершить ставок на ${formatStars(dailyQuestTarget)} ⭐ для получения бонуса`);
     if (progressText) progressText.innerHTML = withGoldStars(`${formatStars(dailyWagered)} / ${formatStars(dailyQuestTarget)} ⭐`);
-    if (fill) fill.style.width = `${Math.max(0, Math.min(100, dailyQuestTarget > 0 ? (dailyWagered / dailyQuestTarget) * 100 : 0)).toFixed(1)}%`;
+    if (fill) fill.style.transform = `scaleX(${Math.max(0, Math.min(1, dailyQuestTarget > 0 ? dailyWagered / dailyQuestTarget : 0)).toFixed(3)})`;
     if (!btn) return;
     btn.disabled = false;
     btn.style.opacity = '1';
@@ -1380,10 +1380,10 @@ function bannerGoTo(idx, resetTimer = true) {
     const prog = document.getElementById('bannerProgress');
     if (prog) {
         prog.style.transition = 'none';
-        prog.style.width = '0%';
+        prog.style.transform = 'scaleX(0)';
         void prog.offsetWidth;
-        prog.style.transition = 'width 5s linear';
-        prog.style.width = '100%';
+        prog.style.transition = 'transform 5s linear';
+        prog.style.transform = 'scaleX(1)';
     }
     updateBannerHappyHour();
     updateBannerQuest();
@@ -2696,7 +2696,7 @@ function admResetPlayerDetailsView() {
     setText('admPWagerReq', '…');
     setText('admPWagerLeft', '…');
     const fill = document.getElementById('admPWagerFill');
-    if (fill) fill.style.width = '0%';
+    if (fill) fill.style.transform = 'scaleX(0)';
     const bar = document.getElementById('admPWagerBar');
     if (bar) bar.classList.remove('done');
     const badge = document.getElementById('admPWagerBadge');
@@ -2767,7 +2767,7 @@ function adminRenderPlayerDetails(p) {
     setText('admPWagerReq', req > 0 ? `${formatStars(req)} ⭐` : 'Не требуется');
     setText('admPWagerLeft', wagerDone ? '0 ⭐' : `${formatStars(left)} ⭐`);
     const fill = document.getElementById('admPWagerFill');
-    if (fill) fill.style.width = `${wagerDone ? 100 : pct}%`;
+    if (fill) fill.style.transform = `scaleX(${((wagerDone ? 100 : pct) / 100).toFixed(4)})`;
     const bar = document.getElementById('admPWagerBar');
     if (bar) bar.classList.toggle('done', wagerDone);
     const badge = document.getElementById('admPWagerBadge');
@@ -3954,6 +3954,15 @@ const rocketAutoToggle = document.getElementById('rocketAutoToggle');
 const rocketAutoInput = document.getElementById('rocketAutoCashout');
 const rocketParticipantsEl = document.getElementById('rocketParticipants');
 const rocketParticipantsStateEl = document.getElementById('rocketParticipantsState');
+// Кэш DOM-ссылок и последних записанных значений для горячих обновлений Ракетки
+const rkPartsCountEl = document.getElementById('rocketPartsCount');
+const rkPartsBankEl = document.getElementById('rocketPartsBank');
+let _rocketBetChips = null;
+const rkUiState = { lockSig: '', actionSig: '', partsSig: '' };
+let rocketMultText = '';
+let rocketMultCrashed = null;
+let rocketMultNumNode = null;
+let rocketStateHtmlCache = null;
 
 function rocketNumber(source, keys) {
     if (!source || typeof source !== 'object') return 0;
@@ -4022,8 +4031,28 @@ function addRocketCrashToHistory(value) {
 
 function updateRocketMultUI() {
     if (!rocketMultEl) return;
-    rocketMultEl.classList.toggle('crashed', rocketPhase === 'crashed');
-    rocketMultEl.innerHTML = `${rocketMultiplier.toFixed(2)}<span>x</span>`;
+    const crashed = rocketPhase === 'crashed';
+    const txt = rocketMultiplier.toFixed(2);
+    // Раньше innerHTML переписывался каждый кадр; теперь только при смене сотых или статуса краша.
+    if (txt === rocketMultText && crashed === rocketMultCrashed) return;
+    rocketMultText = txt;
+    rocketMultCrashed = crashed;
+    rocketMultEl.classList.toggle('crashed', crashed);
+    if (!rocketMultNumNode || rocketMultNumNode.parentNode !== rocketMultEl) {
+        const span = rocketMultEl.querySelector('span');
+        if (!span) {
+            rocketMultEl.innerHTML = `${txt}<span>x</span>`;
+            rocketMultNumNode = rocketMultEl.firstChild;
+            return;
+        }
+        let first = rocketMultEl.firstChild;
+        if (!first || first.nodeType !== 3) {
+            first = document.createTextNode(txt);
+            rocketMultEl.insertBefore(first, span);
+        }
+        rocketMultNumNode = first;
+    }
+    if (rocketMultNumNode.nodeValue !== txt) rocketMultNumNode.nodeValue = txt;
 }
 
 function rocketBetFromInput() {
@@ -4034,66 +4063,91 @@ function rocketBetFromInput() {
 function syncRocketBetUI(forceValue) {
     rocketBetAmount = rocketBetAmount || 10;
     if (rocketBetInput && (forceValue || document.activeElement !== rocketBetInput)) {
-        rocketBetInput.value = String(Math.floor(rocketBetAmount));
+        const betStr = String(Math.floor(rocketBetAmount));
+        if (rocketBetInput.value !== betStr) rocketBetInput.value = betStr;
     }
     const myBetStatus = String((rocketMyBet && rocketMyBet.status) || '').toLowerCase();
     const betPlaced = rocketBetActive || myBetStatus === 'active' || myBetStatus === 'won';
     const locked = betPlaced || rocketStarting || rocketCashing || rocketPhase !== 'waiting';
-    if (rocketBetInput) rocketBetInput.disabled = locked;
-    document.querySelectorAll('.rocket-bet-chip').forEach(btn => { btn.disabled = locked; });
-    if (rocketAutoToggle) rocketAutoToggle.disabled = betPlaced || rocketStarting || rocketCashing;
-    if (rocketAutoInput) rocketAutoInput.disabled = betPlaced || rocketStarting || rocketCashing;
+    const autoLocked = betPlaced || rocketStarting || rocketCashing;
+
+    // Блокировки полей и чипов меняются только при смене фазы/статуса ставки.
+    const lockSig = `${locked ? 1 : 0}${autoLocked ? 1 : 0}`;
+    if (lockSig !== rkUiState.lockSig) {
+        rkUiState.lockSig = lockSig;
+        if (rocketBetInput) rocketBetInput.disabled = locked;
+        if (!_rocketBetChips) _rocketBetChips = Array.from(document.querySelectorAll('.rocket-bet-chip'));
+        for (const btn of _rocketBetChips) { if (btn.disabled !== locked) btn.disabled = locked; }
+        if (rocketAutoToggle) rocketAutoToggle.disabled = autoLocked;
+        if (rocketAutoInput) rocketAutoInput.disabled = autoLocked;
+    }
 
     if (!rocketActionBtn) return;
-    rocketActionBtn.classList.remove('is-cashout', 'is-gold');
-    rocketActionBtn.disabled = false;
     const activeBetAmount = Number(rocketMyBet && (rocketMyBet.bet ?? rocketMyBet.amount)) || rocketBetAmount;
+    let actionKey = '', actionContent = '', actionAsHtml = false;
+    let actionCashout = false, actionGold = false, actionDisabled = false;
     if (rocketStarting) {
-        rocketActionBtn.textContent = 'Загрузка…';
-        rocketActionBtn.disabled = true;
+        actionKey = 'starting'; actionContent = 'Загрузка…'; actionDisabled = true;
     } else if (rocketCashing && !rocketCashedOut) {
-        rocketActionBtn.textContent = 'Забираем…';
-        rocketActionBtn.classList.add('is-cashout');
-        rocketActionBtn.disabled = true;
+        actionKey = 'cashing'; actionContent = 'Забираем…'; actionCashout = true; actionDisabled = true;
     } else if (rocketPhase === 'flying') {
         if (rocketBetActive && !rocketCashedOut) {
-            const win = rocketBetAmount * rocketMultiplier;
-            rocketActionBtn.innerHTML = `<img class="inline-star" src="goldstar.webp" alt="⭐"> Забрать +${win.toFixed(2)} ★`;
-            rocketActionBtn.classList.add('is-cashout');
-            if (rocketMultiplier >= 1.01) rocketActionBtn.classList.add('is-gold');
+            const winTxt = (rocketBetAmount * rocketMultiplier).toFixed(2);
+            actionKey = 'fly-win:' + winTxt;
+            actionContent = `<img class="inline-star" src="goldstar.webp" alt="⭐"> Забрать +${winTxt} ★`;
+            actionAsHtml = true; actionCashout = true; actionGold = rocketMultiplier >= 1.01;
         } else if (rocketCashedOut) {
             const win = rocketCashoutWin > 0 ? rocketCashoutWin : rocketBetAmount * rocketCashoutMult;
-            rocketActionBtn.innerHTML = `<img class="inline-star" src="goldstar.webp" alt="⭐"> Забрано +${win.toFixed(2)} ★`;
-            rocketActionBtn.classList.add('is-cashout');
-            rocketActionBtn.disabled = true;
+            const winTxt = Number(win).toFixed(2);
+            actionKey = 'fly-won:' + winTxt;
+            actionContent = `<img class="inline-star" src="goldstar.webp" alt="⭐"> Забрано +${winTxt} ★`;
+            actionAsHtml = true; actionCashout = true; actionDisabled = true;
         } else {
-            rocketActionBtn.textContent = 'Раунд идёт • наблюдаем';
-            rocketActionBtn.disabled = true;
+            actionKey = 'fly-watch'; actionContent = 'Раунд идёт • наблюдаем'; actionDisabled = true;
         }
     } else if (rocketPhase === 'crashed') {
-        rocketActionBtn.textContent = 'Краш • ждём новый раунд';
-        rocketActionBtn.disabled = true;
+        actionKey = 'crashed'; actionContent = 'Краш • ждём новый раунд'; actionDisabled = true;
     } else if (betPlaced) {
-        rocketActionBtn.innerHTML = `<img class="inline-star" src="goldstar.webp" alt="⭐"> Ставка принята (${formatStars(activeBetAmount)} <img class="inline-star" src="goldstar.webp" alt="⭐">)`;
-        rocketActionBtn.disabled = true;
+        actionKey = 'bet-placed:' + activeBetAmount;
+        actionContent = `<img class="inline-star" src="goldstar.webp" alt="⭐"> Ставка принята (${formatStars(activeBetAmount)} <img class="inline-star" src="goldstar.webp" alt="⭐">)`;
+        actionAsHtml = true; actionDisabled = true;
     } else {
-        rocketActionBtn.textContent = 'Сделать ставку';
+        actionKey = 'place'; actionContent = 'Сделать ставку';
+    }
+    const actionSig = actionKey + '|' + (actionCashout ? 1 : 0) + (actionGold ? 1 : 0) + (actionDisabled ? 1 : 0);
+    if (actionSig !== rkUiState.actionSig) {
+        rkUiState.actionSig = actionSig;
+        rocketActionBtn.classList.toggle('is-cashout', actionCashout);
+        rocketActionBtn.classList.toggle('is-gold', actionGold);
+        if (rocketActionBtn.disabled !== actionDisabled) rocketActionBtn.disabled = actionDisabled;
+        if (actionAsHtml) rocketActionBtn.innerHTML = actionContent;
+        else rocketActionBtn.textContent = actionContent;
     }
 
     try { if (typeof rkSyncSheet === 'function') rkSyncSheet(); } catch (e) {}
     // Participants stats bar
-    const partsCountEl = document.getElementById('rocketPartsCount');
-    const partsBankEl = document.getElementById('rocketPartsBank');
-    if (partsCountEl || partsBankEl) {
+    if (rkPartsCountEl || rkPartsBankEl) {
         const bets = Array.isArray(rocketBets) ? rocketBets : [];
-        const totalBank = bets.reduce((s, b) => s + (Number(b.bet ?? b.amount ?? 0)), 0);
-        if (partsCountEl) partsCountEl.textContent = bets.length;
-        if (partsBankEl) partsBankEl.textContent = formatStars(totalBank);
+        let totalBank = 0;
+        for (let i = 0; i < bets.length; i++) {
+            const b = bets[i];
+            totalBank += Number((b && (b.bet ?? b.amount)) ?? 0) || 0;
+        }
+        const partsSig = bets.length + '|' + totalBank;
+        if (partsSig !== rkUiState.partsSig) {
+            rkUiState.partsSig = partsSig;
+            if (rkPartsCountEl) rkPartsCountEl.textContent = String(bets.length);
+            if (rkPartsBankEl) rkPartsBankEl.textContent = formatStars(totalBank);
+        }
     }
 }
 
 function rocketStatusText(text) {
-    if (rocketStateEl) rocketStateEl.innerHTML = withGoldStars(text);
+    if (!rocketStateEl) return;
+    const html = withGoldStars(text);
+    if (html === rocketStateHtmlCache) return;
+    rocketStateHtmlCache = html;
+    rocketStateEl.innerHTML = html;
 }
 
 function renderRocketParticipants() {
@@ -4240,12 +4294,16 @@ function rkDrawBackdrop(ctx, w, h, t, now) {
     if (!RK.layers.length) rkInitScene(w, h);
 
     ctx.clearRect(0, 0, w, h);
-    const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, '#020a06'); g.addColorStop(1, '#05140d');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    const neb = ctx.createRadialGradient(w * 0.75, h * 0.3, 0, w * 0.75, h * 0.3, w * 0.6);
-    neb.addColorStop(0, 'rgba(16,242,150,0.08)'); neb.addColorStop(1, 'rgba(16,242,150,0)');
-    ctx.fillStyle = neb; ctx.fillRect(0, 0, w, h);
+    // Градиенты фона зависят только от размера сцены — кэшируем, не создаём каждый кадр.
+    if (!RK.bgGrad || RK.bgGrad.w !== w || RK.bgGrad.h !== h) {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#020a06'); g.addColorStop(1, '#05140d');
+        const neb = ctx.createRadialGradient(w * 0.75, h * 0.3, 0, w * 0.75, h * 0.3, w * 0.6);
+        neb.addColorStop(0, 'rgba(16,242,150,0.08)'); neb.addColorStop(1, 'rgba(16,242,150,0)');
+        RK.bgGrad = { w, h, sky: g, neb };
+    }
+    ctx.fillStyle = RK.bgGrad.sky; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = RK.bgGrad.neb; ctx.fillRect(0, 0, w, h);
 
     // звёзды: на старте почти неподвижны, в полёте уплывают вниз-влево
     const drift = flying ? (18 + Math.min(70, mult * 7)) * dt : 0;
@@ -4283,11 +4341,18 @@ function rkDrawBackdrop(ctx, w, h, t, now) {
         RK.off[i] += L.speed * spMul * dt;
         const yBase = L.base * h + sink * (i ? 1 : 0.8) * h * 0.38;
         if (yBase > h + 70) return;
-        const pos = L.bumps.map(b => ({ x: (((b.x - RK.off[i]) % L.P) + L.P) % L.P - 80, r: b.r, dy: b.dy }));
+        // Без map()/новых объектов на кадр: координаты считаем на месте для rim и заливки.
+        const off = RK.off[i], P = L.P;
         ctx.fillStyle = L.rim;
-        for (const b of pos) { ctx.beginPath(); ctx.arc(b.x, yBase + b.dy - 2, b.r, 0, Math.PI * 2); ctx.fill(); }
+        for (const b of L.bumps) {
+            const x = (((b.x - off) % P) + P) % P - 80;
+            ctx.beginPath(); ctx.arc(x, yBase + b.dy - 2, b.r, 0, Math.PI * 2); ctx.fill();
+        }
         ctx.fillStyle = L.col;
-        for (const b of pos) { ctx.beginPath(); ctx.arc(b.x, yBase + b.dy, b.r, 0, Math.PI * 2); ctx.fill(); }
+        for (const b of L.bumps) {
+            const x = (((b.x - off) % P) + P) % P - 80;
+            ctx.beginPath(); ctx.arc(x, yBase + b.dy, b.r, 0, Math.PI * 2); ctx.fill();
+        }
         ctx.fillRect(0, yBase, w, h - yBase + 2);
     });
 }
@@ -5037,8 +5102,16 @@ function stopRocketCanvasLoop() {
     cancelAnimationFrame(rocketRaf);
     rocketRaf = 0;
 }
+let rocketLastFrameAt = 0;
 function rocketDrawFrame(now) {
     if (currentView !== 'rocket' || document.hidden || window.__rkCovered) { rocketRaf = 0; return; }
+    // На слабых устройствах (perf-lite) canvas-сцена рисуется в ~30 FPS: логика множителя
+    // считается по Date.now(), поэтому математика и тайминги раунда не меняются.
+    if (PERF.lite && rocketLastFrameAt && now - rocketLastFrameAt < 32) {
+        rocketRaf = requestAnimationFrame(rocketDrawFrame);
+        return;
+    }
+    rocketLastFrameAt = now;
     if (rocketFlying) updateRocketTick();
     drawRocketScene(now);
     rocketRaf = requestAnimationFrame(rocketDrawFrame);
@@ -5082,12 +5155,14 @@ function syncRocketBgTick() {
 let rocketCountdownRaf = 0;
 let rocketCountdownCurrent = 0;
 let rocketCountdownTarget = 0;
+const rkCountdownWrapEl = document.getElementById('rocketCountdownWrap');
+const rkCountdownNumEl = document.getElementById('rocketCountdown');
+const rkCountdownArcEl = document.getElementById('rocketRingArc');
+let rkCountdownArcLast = '';
 function rocketCountdownTick() {
     if (document.hidden) { rocketCountdownRaf = 0; return; }
-    const wrapEl = document.getElementById('rocketCountdownWrap');
-    const numEl = document.getElementById('rocketCountdown');
     if (rocketPhase !== 'waiting' || currentView !== 'rocket') {
-        if (wrapEl) wrapEl.classList.add('hidden');
+        if (rkCountdownWrapEl && !rkCountdownWrapEl.classList.contains('hidden')) rkCountdownWrapEl.classList.add('hidden');
         rocketCountdownRaf = 0;
         return;
     }
@@ -5096,22 +5171,25 @@ function rocketCountdownTick() {
     const seconds = Math.ceil(left / 1000);
     rocketCountdownTarget = seconds;
 
-    if (wrapEl) wrapEl.classList.remove('hidden');
+    if (rkCountdownWrapEl && rkCountdownWrapEl.classList.contains('hidden')) rkCountdownWrapEl.classList.remove('hidden');
     if (!window.__rkCdMax || left > window.__rkCdMax) window.__rkCdMax = Math.max(1000, left);
-    const rkArc = document.getElementById('rocketRingArc');
-    if (rkArc) rkArc.style.strokeDashoffset = String(289.03 * (1 - Math.max(0, Math.min(1, left / window.__rkCdMax))));
+    if (rkCountdownArcEl) {
+        const arcOffset = String(289.03 * (1 - Math.max(0, Math.min(1, left / window.__rkCdMax))));
+        if (arcOffset !== rkCountdownArcLast) {
+            rkCountdownArcLast = arcOffset;
+            rkCountdownArcEl.style.strokeDashoffset = arcOffset;
+        }
+    }
 
     // Плавная смена цифры
     if (rocketCountdownCurrent !== rocketCountdownTarget) {
         rocketCountdownCurrent = rocketCountdownTarget;
-        if (numEl) {
-            numEl.textContent = rocketCountdownCurrent >= 1 ? rocketCountdownCurrent : '';
+        if (rkCountdownNumEl) {
+            rkCountdownNumEl.textContent = rocketCountdownCurrent >= 1 ? String(rocketCountdownCurrent) : '';
         }
-    } else if (rocketCountdownCurrent >= 1) {
-        // keep visible
     }
 
-    // Текст статуса внизу
+    // Текст статуса внизу (rocketStatusText сам пропускает запись, если строка не изменилась)
     rocketStatusText(`Ставки: ${Math.max(0, rocketCountdownCurrent)}с`);
 
     rocketCountdownRaf = requestAnimationFrame(rocketCountdownTick);
@@ -5122,10 +5200,10 @@ function startRocketCountdown() {
 }
 function stopRocketCountdown() {
     window.__rkCdMax = 0;
+    rkCountdownArcLast = '';
     cancelAnimationFrame(rocketCountdownRaf);
     rocketCountdownRaf = 0;
-    const el = document.getElementById('rocketCountdownWrap');
-    if (el) el.classList.add('hidden');
+    if (rkCountdownWrapEl) rkCountdownWrapEl.classList.add('hidden');
 }
 
 // Отсчёт запускается/останавливается точечно из pollRocketStatus() и showView('rocket').
@@ -5375,7 +5453,7 @@ function rollbackRocketOptimistic(showCrash, crashPoint) {
     syncRocketBgTick();
     rocketMyBet = opt.prevMyBet && typeof opt.prevMyBet === 'object' ? { ...opt.prevMyBet } : opt.prevMyBet;
     rocketBets = opt.prevBets.map(b => (b && typeof b === 'object' ? { ...b } : b));
-    if (rocketStateEl) rocketStateEl.innerHTML = opt.prevStatusHtml;
+    if (rocketStateEl) { rocketStateEl.innerHTML = opt.prevStatusHtml; rocketStateHtmlCache = opt.prevStatusHtml; }
     hideAppToastImmediately();
 
     if (showCrash) {
@@ -5652,6 +5730,9 @@ rocketActionBtn?.addEventListener('click', () => {
 /* ===== Шторка «Ставка в Ракетке» ===== */
 const rkSheetEl = document.getElementById('rkSheet');
 const rkBackdropEl = document.getElementById('rkSheetBackdrop');
+const rkPlaceBtnEl = document.getElementById('rkPlaceBtn');
+let rkSheetChips = null;
+let rkSheetSig = '';
 function rkPositionSheet() {
     const nav = document.querySelector('.cr-bottom-nav');
     let bottom = 0;
@@ -5672,14 +5753,18 @@ function rkCloseSheet() {
     rkBackdropEl && rkBackdropEl.classList.remove('open');
 }
 function rkSyncSheet() {
-    const btn = document.getElementById('rkPlaceBtn');
+    const btn = rkPlaceBtnEl;
     if (!btn) return;
     const amt = Math.max(10, Math.floor(Number(rocketBetInput && rocketBetInput.value) || rocketBetAmount || 10));
-    btn.innerHTML = `Поставить ${amt} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
     const blocked = rocketBetActive || rocketStarting || rocketCashing || rocketPhase !== 'waiting';
+    const sig = amt + '|' + (blocked ? 1 : 0);
+    if (sig === rkSheetSig) return;
+    rkSheetSig = sig;
+    btn.innerHTML = `Поставить ${amt} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
     btn.disabled = blocked;
     if (blocked) rkCloseSheet();
-    document.querySelectorAll('#rkSheet .rocket-bet-chip[data-rocket-bet]').forEach(b => b.classList.toggle('on', Number(b.dataset.rocketBet) === amt));
+    if (!rkSheetChips) rkSheetChips = Array.from(document.querySelectorAll('#rkSheet .rocket-bet-chip[data-rocket-bet]'));
+    for (const b of rkSheetChips) b.classList.toggle('on', Number(b.dataset.rocketBet) === amt);
 }
 // кнопка на экране: до старта открывает шторку, в полёте остаётся «Забрать»
 rocketViewEl?.addEventListener('click', (e) => {
@@ -6397,18 +6482,14 @@ const pkEl = id => document.getElementById(id);
 const pkSleep = ms => new Promise(r => setTimeout(r, pickaxeTurbo ? ms / 2 : ms));
 let pkReady = false;
 
-const PK_DOTS = [[2, 2], [6, 3], [10, 2], [13, 5], [3, 6], [9, 4], [9, 6], [14, 5], [5, 6], [12, 3]].map(([x, y]) => `M${x} ${y}h1v1h-1z`).join('');
-function pkBlockSvg(base, dot) {
-  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 16 8" shape-rendering="crispEdges"><rect width="16" height="8" fill="${base}"/><path fill="${dot}" d="${PK_DOTS}"/></svg>`)}`;
-}
-let pkBlockStylesInjected = false;
-function pkInjectBlockStyles() {
-  if (pkBlockStylesInjected) return;
-  pkBlockStylesInjected = true;
-  const style = document.createElement('style');
-  style.id = 'pk-block-textures';
-  style.textContent = Object.entries(PK_BLOCK).map(([type, [base, dot]]) => `.pk-block[data-type="${type}"]{background-image:url("${pkBlockSvg(base, dot)}");}`).join('');
-  document.head.appendChild(style);
+const PK_IMG = ''; // папка с .webp, например 'img/'
+const pkSrc = name => `${PK_IMG}${name}.webp`;
+const pkImgCache = ['stone','redstone','gold','diamond','obsidian','chest','book','wood_pick','stone_pick','iron_pick','gold_pick','diamond_pick','netherite_pick'];
+let pkPreloaded = false;
+function pkPreload() {
+  if (pkPreloaded) return;
+  pkPreloaded = true;
+  pkImgCache.forEach((n, i) => { const im = new Image(); im.src = pkSrc(n); pkImgCache[i] = im; });
 }
 function pkBuildMineGridApp() {
   const g = [];
@@ -6422,58 +6503,87 @@ function pkBuildMineGridApp() {
   return g;
 }
 function pkSprite(type) {
-  const c = PK_COLORS[type] || PK_COLORS.wood;
-  if (type === 'book') {
-    return `<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect width="12" height="12" rx="1" fill="${c[0]}"/><path fill="${c[1]}" d="M3 2h6v8H3zM7 4h1v2H7zM7 7h1v1H7z"/><path fill="#ffd23f" d="M9 6h1v1H9zM5 9h1v1H5z"/></svg>`;
-  }
-  return `<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="${c[0]}" d="M3 1h5v1h2v1h1v5h-1V5H9V4H8V3H3z"/><path fill="#8a5a2e" d="M7 4h1v1H7zM6 5h1v1H6zM5 6h1v1H5zM4 7h1v1H4zM3 8h1v1H3zM2 9h1v1H2zM1 10h1v1H1z"/></svg>`;
+  const name = type === 'book' ? 'book' : `${PK_COLORS[type] ? type : 'wood'}_pick`;
+  return `<img src="${pkSrc(name)}" alt="${PK_NAMES[type] || ''}" draggable="false" decoding="async">`;
 }
 function pkInvItem(type) {
-  if (type === 'book') return `<div class="pk-inv-item book" data-type="book">${pkSprite('book')}<span class="pk-inv-label">${PK_NAMES.book}</span></div>`;
-  if (PK_COLORS[type]) return `<div class="pk-inv-item" data-type="${type}">${pkSprite(type)}<span class="pk-inv-label">${PK_NAMES[type]}</span></div>`;
-  return `<div class="pk-inv-item empty"></div>`;
+  if (!PK_COLORS[type]) return `<div class="pk-inv-item empty"></div>`;
+  return `<div class="pk-inv-item" data-type="${type}">${pkSprite(type)}</div>`;
+}
+const PK_REEL_SLOTS = 15; // инвентарь всегда 5 колонок × 3 ряда
+const PK_INV_HTML = {};
+function pkInvHtml(type) {
+  if (!(type in PK_INV_HTML)) PK_INV_HTML[type] = pkInvItem(type);
+  return PK_INV_HTML[type];
 }
 function pkRenderReelGrid(reelGrid) {
   const box = pkEl('pkReelGrid');
-  box.innerHTML = reelGrid.map((type, i) => `<div class="pk-inv-slot" data-cell="${i}">${pkInvItem(type)}</div>`).join('');
+  const cells = Array.isArray(reelGrid) ? reelGrid : [];
+  let html = '';
+  // Ровно 15 слотов: сетка не «прыгает» и не меняет число рядов, даже если массив короче
+  for (let i = 0; i < PK_REEL_SLOTS; i++) html += `<div class="pk-inv-slot" data-cell="${i}">${pkInvHtml(cells[i] ?? null)}</div>`;
+  box.innerHTML = html;
 }
 function pkResetMine(customGrid) {
-  pkInjectBlockStyles();
+  pkPreload();
   const grid = customGrid || pkBuildMineGridApp();
-  pkEl('pkLayers').innerHTML = grid.map((type, idx) => `<div class="pk-block" data-cell="${idx}" data-type="${type}"><em></em></div>`).join('');
-  pkEl('pkTool').innerHTML = pkSprite('wood');
-  pkEl('pkTool').className = '';
-  pkEl('pkTool').style.transform = '';
-  pkEl('pkTool').style.left = '';
-  pkEl('pkTool').style.top = '';
+  pkEl('pkLayers').innerHTML = grid.map((type, idx) => `<div class="pk-block" data-cell="${idx}" data-type="${type}" aria-label="${PK_BLOCK[type]?.[2] || ''}"><i style="background-image:url('${pkSrc(type)}')"></i></div>`).join('');
+  const tool = pkEl('pkTool');
+  tool.innerHTML = pkSprite('wood');
+  tool.className = '';
+  tool.getAnimations?.().forEach(a => a.cancel());
+  tool.style.removeProperty('--pk-x');
+  tool.style.removeProperty('--pk-y');
   pkEl('pkWin').textContent = '';
-  pkEl('pkMult').textContent = '0.00x';
+  pkEl('pkMult').textContent = 'x0.00';
+  pkEl('pkMult').dataset.value = 0;
 }
 function pkApplyState(data) {
   for (const k in pkState) if (data[k] !== undefined) pkState[k] = Number(data[k]) || 0;
   if (pkReady) pkSync();
 }
-function pkShatter(layer, color) {
-  for (let i = 0; i < 10; i++) {
+const pkCalm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Осколки из кусочков текстуры; анимируются только transform и opacity
+function pkShatter(block) {
+  if (pkCalm()) return;
+  const view = pkEl('pickaxeView'), v = view.getBoundingClientRect(), r = block.getBoundingClientRect();
+  const size = Math.max(6, r.width / 4), chest = block.dataset.type === 'chest';
+  for (let i = 0; i < (chest ? 12 : 8); i++) {
     const p = document.createElement('u');
-    p.style.background = color;
-    p.style.left = `${Math.random() * 100}%`;
-    p.style.top = `${Math.random() * 100}%`;
-    layer.appendChild(p);
-    p.animate([{ transform: 'translate3d(0,0,0)', opacity: 1 }, { transform: `translate3d(${(Math.random() - 0.5) * 140}px,${Math.random() * 60 - 25}px,0)`, opacity: 0 }], { duration: 450, easing: 'ease-out' }).onfinish = () => p.remove();
+    p.className = chest ? 'pk-shard gold' : 'pk-shard';
+    p.style.cssText = `left:${r.left - v.left + r.width / 2 - size / 2}px;top:${r.top - v.top + r.height / 2 - size / 2}px;width:${size}px;height:${size}px`;
+    if (!chest) {
+      p.style.backgroundImage = `url('${pkSrc(block.dataset.type)}')`;
+      p.style.backgroundPosition = `${Math.random() * 100}% ${Math.random() * 100}%`;
+    }
+    view.appendChild(p);
+    const dx = (Math.random() - 0.5) * r.width * 2.4, up = -(0.3 + Math.random()) * r.height;
+    p.animate([
+      { transform: 'translate3d(0,0,0) rotate(0)', opacity: 1 },
+      { transform: `translate3d(${dx * 0.6}px,${up}px,0) rotate(${dx * 2}deg)`, opacity: 1, offset: 0.45 },
+      { transform: `translate3d(${dx}px,${r.height}px,0) rotate(${dx * 4}deg) scale(.4)`, opacity: 0 }
+    ], { duration: pickaxeTurbo ? 320 : 520, easing: 'ease-out' }).onfinish = () => p.remove();
   }
 }
-function pkBreakBlock(layer) {
-  if (!layer || layer.classList.contains('broken')) return;
-  layer.classList.add('broken');
-  pkShatter(layer, (PK_BLOCK[layer.dataset.type] || PK_BLOCK.stone)[1]);
+function pkBreakBlock(block) {
+  if (!block || block.classList.contains('broken') || block.classList.contains('opened')) return;
+  block.classList.add(block.dataset.type === 'chest' ? 'opened' : 'broken');
+  pkShatter(block);
+}
+function pkShake() {
+  if (pkCalm()) return;
+  pkEl('pkLayers').animate?.([{ transform: 'translateX(0)' }, { transform: 'translate(-3px,2px)' }, { transform: 'translate(3px,-1px)' }, { transform: 'translateX(0)' }], { duration: 140 });
+}
+function pkShowMult(el, value) {
+  el.dataset.value = value;
+  el.textContent = `x${value.toFixed(2)}`;
 }
 function pkTweenMult(el, from, to, dur) {
   const t0 = performance.now();
   return new Promise(res => {
     const tick = () => {
       const p = Math.min(1, (performance.now() - t0) / dur);
-      el.textContent = `x${(from + (to - from) * p).toFixed(2)}x`;
+      pkShowMult(el, from + (to - from) * p);
       if (p < 1) requestAnimationFrame(tick); else res();
     };
     tick();
@@ -6486,57 +6596,111 @@ async function pkReelSpin(reelGrid) {
   const ms = pickaxeTurbo ? 600 : 1000;
   const stopDelay = 130;
   const t0 = performance.now();
+  // Слоты не пересоздаются: меняется только содержимое, размеры заданы CSS (aspect-ratio + absolute),
+  // поэтому прокрутка не вызывает reflow сетки и не сдвигает соседние ряды.
+  const setSlot = (slot, type) => {
+    if (slot._pkType === type) return;
+    slot._pkType = type;
+    slot.innerHTML = pkInvHtml(type);
+  };
   for (let i = 0; i < slots.length; i++) {
+    const slot = slots[i];
+    slot.classList.remove('stopped', 'book-glow', 'book-flash');
+    slot._pkType = null;
     const stopTime = t0 + ms + i * stopDelay;
+    let prev = null;
     while (performance.now() < stopTime) {
-      const t = types[Math.floor(Math.random() * types.length)];
-      slots[i].innerHTML = pkInvItem(t);
-      slots[i].classList.toggle('book-glow', t === 'book');
+      let t = types[Math.floor(Math.random() * types.length)];
+      if (t === prev) t = types[(types.indexOf(t) + 1) % types.length];
+      prev = t;
+      setSlot(slot, t);
+      slot.classList.toggle('book-glow', t === 'book');
       await pkSleep(pickaxeTurbo ? 35 : 70);
-      if (performance.now() >= stopTime) break;
     }
-    slots[i].innerHTML = pkInvItem(reelGrid[i]);
-    slots[i].classList.add('stopped');
-    if (reelGrid[i] === 'book') slots[i].classList.add('book-glow');
+    const result = reelGrid?.[i] ?? null;
+    setSlot(slot, result);
+    slot.classList.remove('book-glow', 'book-flash');
+    slot.classList.add('stopped');
+    if (result === 'book') slot.classList.add('book-glow');
     tone(350 + i * 25, 0.05, 'square', 0.04);
     await pkSleep(pickaxeTurbo ? 20 : 40);
   }
 }
+// Ставит кирку точно по центру блока: координаты берутся из фактических rect,
+// а не из процентов, поэтому не зависят от padding/gap сетки и размера экрана.
+function pkToolPlace(tool, layer) {
+  const host = tool.offsetParent || tool.parentElement;
+  if (!layer || !host) return;
+  const lr = layer.getBoundingClientRect();
+  const hr = host.getBoundingClientRect();
+  const w = tool.offsetWidth || 34;
+  const h = tool.offsetHeight || 34;
+  const x = lr.left - hr.left - host.clientLeft + (lr.width - w) / 2;
+  const y = lr.top - hr.top - host.clientTop + (lr.height - h) / 2;
+  tool.style.setProperty('--pk-x', `${Math.round(x)}px`);
+  tool.style.setProperty('--pk-y', `${Math.round(y)}px`);
+}
+// Перезапуск CSS-анимации: снять классы, форсировать reflow, повесить нужный класс
+function pkToolAnim(tool, cls) {
+  tool.classList.remove('fly', 'swing');
+  void tool.offsetWidth;
+  if (cls) tool.classList.add(cls);
+}
+// Полёт кирки по дуге из слота инвентаря к верхнему блоку колонки
+async function pkFlyFrom(tool, type) {
+  const slot = pkEl('pkReelGrid').querySelector(`.stopped [data-type="${type}"]`);
+  const x = parseFloat(tool.style.getPropertyValue('--pk-x')) || 0;
+  const y = parseFloat(tool.style.getPropertyValue('--pk-y')) || 0;
+  let sx = x, sy = y - 60;
+  if (slot) {
+    const r = slot.getBoundingClientRect(), h = pkEl('pickaxeView').getBoundingClientRect();
+    sx = r.left - h.left + (r.width - tool.offsetWidth) / 2;
+    sy = r.top - h.top + (r.height - tool.offsetHeight) / 2;
+    slot.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 240 });
+  }
+  tool.animate?.([
+    { transform: `translate3d(${sx}px,${sy}px,0) rotate(0) scale(1)` },
+    { transform: `translate3d(${(sx + x) / 2}px,${Math.min(sy, y) - 28}px,0) rotate(200deg) scale(1.45)`, offset: 0.55 },
+    { transform: `translate3d(${x}px,${y}px,0) rotate(360deg) scale(1)` }
+  ], { duration: pickaxeTurbo ? 210 : 420, easing: 'cubic-bezier(.3,.7,.3,1)' });
+  await pkSleep(420);
+}
 async function pkStrikes(strikes, mineGrid) {
   const tool = pkEl('pkTool');
-  const layers = Array.from(pkEl('pkLayers').children);
-  const colW = 100 / PK_MINE_COLS;
+  const blocks = Array.from(pkEl('pkLayers').children);
+  if (!tool || !blocks.length) return;
+  tool.style.setProperty('--pk-swing', pickaxeTurbo ? '.12s' : '.24s');
   let done = 0;
-  const total = strikes.length;
+  const total = Math.max(1, strikes.length);
   for (const s of strikes) {
     tool.innerHTML = pkSprite(s.pickaxe);
-    tool.style.left = `calc(${s.col} * ${colW}% + ${colW / 2}% - 14px)`;
-    tool.className = 'fly';
-    await pkSleep(350);
-    for (const idx of s.brokenCells) {
-      const layer = layers[idx];
-      if (!layer) continue;
-      const r = Math.floor(idx / PK_MINE_COLS);
-      tool.style.top = `calc(${(r + 0.5) * 100 / PK_MINE_ROWS}% - 14px)`;
-      tool.className = 'swing';
-      void tool.offsetWidth;
-      await pkSleep(220);
-      tone(180 + r * 45, 0.08, 'square', 0.05);
-      haptic('light');
-      pkBreakBlock(layer);
-      await pkSleep(90);
-      if (layer.dataset.type === 'chest') {
-        layer.classList.add('opened');
-        tone(700, 0.25, 'triangle', 0.1);
+    pkToolAnim(tool);
+    pkToolPlace(tool, blocks[s.col]);
+    tool.classList.add('is-visible');
+    await pkFlyFrom(tool, s.pickaxe);
+    for (const idx of s.brokenCells || []) {
+      const block = blocks[idx];
+      if (!block) continue;
+      const row = Math.floor(idx / PK_MINE_COLS), chest = block.dataset.type === 'chest';
+      pkToolPlace(tool, block);
+      pkToolAnim(tool, 'swing');
+      await pkSleep(190); // момент касания
+      tone(190 + row * 40, 0.09, 'square', 0.06, 0, 80);
+      haptic(row >= 3 ? 'heavy' : 'light');
+      pkShake();
+      pkBreakBlock(block);
+      if (chest) {
         haptic('heavy');
-        await pkSleep(250);
+        [523, 784, 1047].forEach((f, i) => tone(f, 0.18, 'triangle', 0.09, i * 0.08));
+        await pkSleep(400);
       }
+      await pkSleep(110);
     }
     done++;
-    const part = +((done / total) * Number(pkEl('pkMult').dataset.target || 0)).toFixed(2);
-    pkEl('pkMult').textContent = `x${part}x`;
-    await pkSleep(300);
+    pkShowMult(pkEl('pkMult'), (done / total) * Number(pkEl('pkMult').dataset.target || 0));
+    await pkSleep(220);
   }
+  tool.classList.remove('is-visible', 'swing');
 }
 async function pkPlay(forced) {
   if (pickaxeBusy) return;
@@ -6579,9 +6743,12 @@ async function pkPlay(forced) {
       // Этап 2: удары кирками по колонкам шахты
       await pkStrikes(res.strikes, res.mineGrid);
       // Итоговый множитель под землёй накручивается до res.mult
-      await pkTweenMult(pkEl('pkMult'), 0, res.mult, 700);
+      await pkTweenMult(pkEl('pkMult'), Number(pkEl('pkMult').dataset.value) || 0, Number(res.mult) || 0, 500);
       pkEl('pkWin').textContent = res.win > 0 ? `+${formatStars(res.win)} ⭐` : '';
-      if (res.mult >= 1) { sfxWin(); hapticNotify('success'); }
+      if (res.mult >= 1) {
+        sfxWin(); haptic('heavy'); hapticNotify('success');
+        pkEl('pkWin').animate?.([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.35)', opacity: 1 }, { transform: 'scale(1)' }], { duration: 450 });
+      }
     } finally {
       sgApplyUserData(res, true);
       pkApplyState(res);
@@ -6627,7 +6794,8 @@ function pkSetBet(v) {
 function initPickaxe() {
     if (!pickaxeBusy) {
         pkResetMine();
-        pkEl('pkReelGrid').innerHTML = '';
+        // 15 пустых слотов сразу: сетка инвентаря занимает финальное место ещё до первого спина
+        pkRenderReelGrid([]);
         pkEl('pkTool').innerHTML = pkSprite('wood');
     }
     pkSync();
@@ -7142,7 +7310,8 @@ const SGFx = (() => {
         if (!Number.isFinite(x) || !Number.isFinite(y)) return;
         const l = getLayer();
         const colors = opts.colors || ['#ffd166', '#ffe9a6', '#ffb020', '#7dffc0', '#ffffff'];
-        const count = Math.max(1, opts.count || 16);
+        // В облегчённом режиме меньше DOM-частиц, визуально тот же праздник.
+        const count = Math.max(1, Math.round((opts.count || 16) * (PERF.lite ? 0.55 : 1)));
         const spread = opts.spread == null ? 70 : opts.spread;
         const gravity = opts.gravity == null ? 110 : opts.gravity;
         const dur = opts.duration || 720;
@@ -7204,7 +7373,7 @@ const SGFx = (() => {
         el.style.marginLeft = `${-r1}px`;
         el.style.marginTop = `${-r1}px`;
         el.style.border = `${opts.width || 3}px solid ${opts.color || '#ffd166'}`;
-        el.style.boxShadow = `0 0 18px ${opts.color || '#ffd166'}, inset 0 0 12px ${opts.color || '#ffd166'}`;
+        if (!PERF.lite) el.style.boxShadow = `0 0 18px ${opts.color || '#ffd166'}, inset 0 0 12px ${opts.color || '#ffd166'}`;
         el.style.transform = `scale(${r0 / r1})`;
         el.style.opacity = String(op);
         l.appendChild(el);
@@ -7849,20 +8018,27 @@ function mnSave() {
 function renderMinesGrid(intro) {
     const s = SG.mines, grid = mnEl('minesGrid');
     if (!grid) return;
-    if (grid.children.length !== 25) {
+    if (grid.children.length !== 25 || !grid._mnCells) {
         grid.innerHTML = Array.from({ length: 25 }, (_, i) => `<button type="button" class="mine-cell" data-cell="${i}" style="--n:${i}" aria-label="Клетка ${i + 1}"><span class="mine-inner"><span class="mine-face mine-face-front"></span><span class="mine-face mine-face-back" style="font-size:26px"></span></span></button>`).join('');
+        grid._mnCells = Array.from(grid.children, cell => ({ cell, back: cell.querySelector('.mine-face-back'), sig: -1 }));
     }
-    [...grid.children].forEach((cell, i) => {
+    // Пишем в DOM только изменившиеся клетки: 25 querySelector/classList на каждый клик больше не нужны.
+    const cells = grid._mnCells;
+    for (let i = 0; i < cells.length; i++) {
         const bomb = s.bombs.includes(i), safe = !bomb && s.opened.includes(i);
-        cell.classList.toggle('is-safe', safe);
-        cell.classList.toggle('is-mine', bomb);
-        cell.classList.toggle('is-hit', bomb && i === s.hit);
-        cell.classList.toggle('is-dim', bomb && i !== s.hit);
-        const back = cell.querySelector('.mine-face-back');
-        back.classList.toggle('is-safe', safe);
-        back.classList.toggle('is-mine', bomb);
-        if (safe || bomb) back.textContent = bomb ? '💣' : '💎';
-    });
+        const hit = bomb && i === s.hit, dim = bomb && i !== s.hit;
+        const rec = cells[i];
+        const sig = (safe ? 1 : 0) | (bomb ? 2 : 0) | (hit ? 4 : 0) | (dim ? 8 : 0);
+        if (rec.sig === sig) continue;
+        rec.sig = sig;
+        rec.cell.classList.toggle('is-safe', safe);
+        rec.cell.classList.toggle('is-mine', bomb);
+        rec.cell.classList.toggle('is-hit', hit);
+        rec.cell.classList.toggle('is-dim', dim);
+        rec.back.classList.toggle('is-safe', safe);
+        rec.back.classList.toggle('is-mine', bomb);
+        rec.back.textContent = bomb ? '💣' : (safe ? '💎' : '');
+    }
     grid.classList.toggle('is-locked', !s.active || s.busy);
     if (intro) { grid.classList.add('is-intro'); setTimeout(() => grid.classList.remove('is-intro'), 900); }
 }
