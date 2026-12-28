@@ -7011,7 +7011,7 @@ let pkEventCursor = 0;
 function pkStepPhysics(dt) {
   if (!pkTimelinePlaying || !pkTimeline.length) return;
 
-  const speedMult = pkTurbo ? 2.2 : 1.25;
+  const speedMult = pkTurbo ? 1.15 : 0.62;
   pkSimElapsed += dt * speedMult;
   pkPickaxe.angle += pkPickaxe.angularVel * dt * speedMult;
 
