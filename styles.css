@@ -9035,7 +9035,8 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 #pickaxeView #pkEnchant{border-color:#54b7a6;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 10px rgba(72,200,170,.25),0 2px 0 rgba(0,0,0,.35)}
 #pickaxeView #pkBuy{border-color:var(--pk-gold);background:linear-gradient(180deg,#1b4c49,#123a38);color:#fff3c4;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 12px rgba(255,215,106,.35),0 2px 0 rgba(0,0,0,.35)}
 
-.pk-mine{display:flex;flex-direction:column;position:relative;border:3px solid var(--pk-border);border-radius:12px;overflow:hidden;background:#6cc0f2;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 6px 18px rgba(8,36,60,.35)}
+.pk-mine{display:flex;flex-direction:column;position:relative;min-height:280px;max-height:45vh;border:3px solid var(--pk-border);border-radius:12px;overflow:hidden;background:#6cc0f2;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 6px 18px rgba(8,36,60,.35)}
+#pkCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
 /* Небо + трекер 5×3 */
 .pk-sky{position:relative;flex:none;display:flex;align-items:flex-start;justify-content:center;padding:6px 6px 24px;min-height:clamp(104px,16dvh,140px);box-sizing:border-box;border-bottom:3px solid #2b6f9e;overflow:hidden;background:linear-gradient(180deg,#3d9be0 0%,#6cc0f2 62%,#a6dfff 100%)}
 .pk-sky::before{content:"";position:absolute;left:4%;top:12%;width:14px;height:8px;background:#fff;opacity:.8;box-shadow:14px -6px 0 #fff,28px 0 0 #fff,42px 6px 0 #fff,10px 8px 0 #fff,26px 8px 0 #fff,62px -2px 0 #fff,76px 4px 0 #fff,90px 4px 0 #fff}
