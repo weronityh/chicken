@@ -3940,6 +3940,8 @@ function showView(view, opts) {
     } else if (view === 'fishing') {
         window.initFishing();
     } else if (view === 'pickaxe') {
+        // При открытии вкладки «Кирка» синхронизируем баланс и фриспины с сервера
+        authUser();
         initPickaxe();
     } else if (view === 'mines' || view === 'coinflip') {
         sgOnEnterView(view);
@@ -7296,6 +7298,10 @@ async function pkPlay() {
   try {
     const res = await api('/api/pickaxe/play', { bet });
     if (!res?.ok) {
+      // Сервер отклонил запрос — сбрасываем локальные фриспины, чтобы интерфейс не показывал их дальше
+      pkState.pickaxeFreeSpins = 0;
+      // При любой ошибке сервера выключаем авто-игру, чтобы не было бесконечного спама запросами
+      if (pkAutoPlaying) { pkAutoPlaying = false; const ab = pkEl('pkAutoBtn'); if (ab) ab.setAttribute('aria-pressed', 'false'); }
       updateBalanceUI(balanceNum, true);
       if (res?._status === 429) { showAppToast(res?.error || 'Слишком быстро'); pkBusy = false; pickaxeBusy = false; pkSync(); return; }
       showAppToast(res?.error || 'Не удалось сыграть');
@@ -7417,11 +7423,15 @@ function pkSetBet(v) {
 function pkSync() {
   const fs = pkState.pickaxeFreeSpins;
   const bet = Number(pkEl('pkBet').value) || 10;
+  const balanceNum = Number(balance) || 0;
   const busy = pkBusy;
   const playBtn = pkEl('pkPlay');
   if (playBtn) {
     playBtn.disabled = busy;
-    playBtn.textContent = busy ? 'КИРКА ПАДАЕТ…' : fs ? `БЕСПЛАТНЫЙ УДАР (${fs})` : `ИГРАТЬ · ${formatStars(bet)} ⭐`;
+    // Если средств недостаточно и фриспинов не осталось — принудительно платный режим,
+    // чтобы не предлагать невалидный бесплатный удар и не слать неверный запрос на сервер
+    const forcePaid = balanceNum < bet && pkState.pickaxeFreeSpins <= 0;
+    playBtn.textContent = busy ? 'КИРКА ПАДАЕТ…' : (fs > 0 && !forcePaid) ? `БЕСПЛАТНЫЙ УДАР (${fs})` : `ИГРАТЬ · ${formatStars(bet)} ⭐`;
   }
   const skipBtn = pkEl('pkSkip');
   if (skipBtn) { skipBtn.hidden = !(busy && pkTimelinePlaying); skipBtn.disabled = !(busy && pkTimelinePlaying); }
