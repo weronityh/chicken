@@ -3848,6 +3848,11 @@ function showView(view, opts) {
     if (view !== 'pickaxe') pkAutoPlaying = false;
     if (view !== 'fishing') fishAuto = false;
 
+    // Остановить анимацию кирки при уходе с экрана — предотвращаем параллельные игровые циклы
+    if (currentView === 'pickaxe' && view !== 'pickaxe') {
+        pkDestroyPickaxe();
+    }
+
     if (!opts?.fromHistory) {
         if (view === 'lobby') {
             navHistory = [];
@@ -6502,7 +6507,8 @@ function pkTone(...args) {
 }
 
 /* ---------- Состояние ---------- */
-let pkCanvas, pkCtx, pkAnimId;
+let pkCanvas, pkCtx, pkAnimId, pkSlotRaf = 0, pkTimelineRaf = 0;
+let _pickaxeClickHandler = null, _pkResizeListener = null, _pkBetChangeHandler = null;
 let pkBusy = false, pkSkip = false, pkTurbo = false;
 let pkCameraY = 0, pkTargetCameraY = 0, pkShakeX = 0, pkShakeY = 0;
 let pkTimeline = [], pkTimelineIdx = 0, pkTimelinePlaying = false;
@@ -6515,6 +6521,7 @@ let pkPickaxe = { tier: 'wood', hp: 100, maxHp: 100, col: 3, x: 0, y: 0, scale: 
 let pkWinShown = 0;
 
 /* ---------- Canvas ---------- */
+
 function pkInitCanvas() {
   const view = pkEl('pickaxeView');
   if (!view) return;
@@ -6535,34 +6542,39 @@ function pkInitCanvas() {
   pkCanvas = canvas;
   pkCtx = pkCanvas.getContext('2d', { alpha: false });
   pkResizeCanvas();
-  window.addEventListener('resize', () => pkResizeCanvas());
+  if (!_pkResizeListener) {
+    _pkResizeListener = () => pkResizeCanvas();
+    window.addEventListener('resize', _pkResizeListener);
+  }
 }
 
 function pkResizeCanvas() {
   if (!pkCanvas) return;
   const view = pkEl('pickaxeView');
   if (!view) return;
-  const dpr = PERF.lite ? Math.min(window.devicePixelRatio || 1, 1.25) : window.devicePixelRatio || 1;
+  const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, PERF.lite ? 1.25 : 3));
   const rect = view.getBoundingClientRect();
-  pkCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
-  pkCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
-  pkCanvas.style.width = rect.width + 'px';
-  pkCanvas.style.height = rect.height + 'px';
+  const cssW = Math.max(1, Math.floor(rect.width));
+  const cssH = Math.max(1, Math.floor(rect.height));
+  pkCanvas.width = Math.max(1, Math.floor(cssW * dpr));
+  pkCanvas.height = Math.max(1, Math.floor(cssH * dpr));
+  pkCanvas.style.width = cssW + 'px';
+  pkCanvas.style.height = cssH + 'px';
   pkCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   pkCtx.imageSmoothingEnabled = false;
-  pkCalcGridLayout();
+  pkCalcGridLayout(cssW, cssH);
 }
 
-function pkCalcGridLayout() {
-  if (!pkCanvas) return;
+function pkCalcGridLayout(cssW, cssH) {
   const view = pkEl('pickaxeView');
-  const w = pkCanvas.width / (window.devicePixelRatio || 1);
-  const h = pkCanvas.height / (window.devicePixelRatio || 1);
+  if (!view) return;
+  const w = cssW || view.clientWidth;
+  const h = cssH || view.clientHeight;
   const topOffset = 70, bottomOffset = 130;
-  const availW = w - 24;
-  const availH = h - topOffset - bottomOffset;
+  const availW = Math.max(1, w - 24);
+  const availH = Math.max(1, h - topOffset - bottomOffset);
   pkCellSize = Math.max(PK_CELL_SIZE_MIN, Math.min(availW / PK_GRID_W, availH / PK_GRID_H));
-  pkGridOriginX = (w - PK_GRID_W * pkCellSize) / 2;
+  pkGridOriginX = Math.max(0, (w - PK_GRID_W * pkCellSize) / 2);
   pkGridOriginY = topOffset;
 }
 
@@ -6759,8 +6771,8 @@ function pkSpinSlot(callback) {
   if (!view) { callback(); return; }
   const tiers = ['wood', 'stone', 'iron', 'diamond'];
   const colors = { wood: '#8d5a2c', stone: '#9aa5ab', iron: '#b9c4cc', diamond: '#4ee6d0' };
-  const slotSize = Math.min(pkCanvas.width / (window.devicePixelRatio || 1) * 0.5, 160);
-  const slotX = (pkCanvas.width / (window.devicePixelRatio || 1) - slotSize) / 2;
+  const slotSize = Math.min((pkCanvas.width / (window.devicePixelRatio || 1)) * 0.5, 160);
+  const slotX = ((pkCanvas.width / (window.devicePixelRatio || 1)) - slotSize) / 2;
   const slotY = 10;
   let spinStart = performance.now();
   const spinDur = 700;
@@ -6810,10 +6822,11 @@ function pkSpinSlot(callback) {
       if (!pkSkip && soundOn) pkTone(200 + spinsDone * 30, 0.03, 'square', 0.03);
     }
     if (progress < 1) {
-      pkAnimId = requestAnimationFrame(tick);
+      pkSlotRaf = requestAnimationFrame(tick);
     } else {
       drawSlotFrame(resultTier);
       pkSpinAnimating = false;
+      pkSlotRaf = 0;
       if (!pkSkip && soundOn) pkTone(523, 0.15, 'triangle', 0.08);
       setTimeout(() => callback(resultTier), 300);
     }
@@ -6821,12 +6834,20 @@ function pkSpinSlot(callback) {
 
   pkSpinAnimating = true;
   drawSlotFrame(tiers[0]);
-  pkAnimId = requestAnimationFrame(tick);
+  pkSlotRaf = requestAnimationFrame(tick);
 }
 
 /* ---------- Игровой цикл ---------- */
 function pkRender(now) {
-  if (!pkCtx || !pkCanvas) return;
+  if (!pkCtx || !pkCanvas || !pkCanvas.isConnected) {
+    if (pkAnimId) { cancelAnimationFrame(pkAnimId); pkAnimId = 0; }
+    return;
+  }
+  if (document.hidden) {
+    pkAnimId = requestAnimationFrame(pkRender);
+    return;
+  }
+
   const dt = now - pkLastFrameTime;
   pkLastFrameTime = now;
 
@@ -6873,7 +6894,7 @@ function pkRender(now) {
     }
   }
 
-  // Сетка блоков
+  // Сетка блоков (строго из pkGrid с учетом pkCameraY)
   for (let y = 0; y < PK_GRID_H; y++) {
     const by = pkGridOriginY + y * pkCellSize - pkCameraY;
     if (by < -pkCellSize || by > h) continue;
@@ -6906,16 +6927,29 @@ function pkPlayTimeline(timeline, onComplete) {
   pkPickaxe.rotation = 0;
   pkPickaxe.scale = 1;
 
+  function finishTimeline() {
+    // При ускорении мгновенно применяем все оставшиеся события к сетке
+    while (pkTimelineIdx < pkTimeline.length) {
+      pkApplyEvent(pkTimeline[pkTimelineIdx]);
+      pkTimelineIdx++;
+    }
+    pkTimelinePlaying = false;
+    pkSkip = false;
+    pkPickaxe.rotation = 0;
+    pkPickaxe.scale = 1;
+    pkTimelineRaf = 0;
+    if (onComplete) onComplete();
+  }
+
   function playStep() {
+    if (!pkTimelinePlaying) return;
     if (pkTimelineIdx >= pkTimeline.length) {
-      pkTimelinePlaying = false;
-      if (onComplete) onComplete();
+      finishTimeline();
       return;
     }
     const ev = pkTimeline[pkTimelineIdx];
-    const dur = pkSkip || pkTurbo ? 60 : 180;
+    const dur = pkSkip || pkTurbo ? 30 : 180;
 
-    // Интерполяция позиции кирки к координатах события
     const targetX = ev.x;
     const targetY = ev.y;
     const startX = pkPickaxe.col;
@@ -6933,7 +6967,7 @@ function pkPlayTimeline(timeline, onComplete) {
       if (ev.action === 'break') pkPickaxe.scale = 1 - 0.5 * t;
 
       if (t < 1) {
-        pkAnimId = requestAnimationFrame(tick);
+        pkTimelineRaf = requestAnimationFrame(tick);
       } else {
         pkPickaxe.col = targetX;
         pkPickaxe.y = targetY;
@@ -6941,10 +6975,14 @@ function pkPlayTimeline(timeline, onComplete) {
         if (ev.action === 'break') pkPickaxe.scale = 0;
         pkApplyEvent(ev);
         pkTimelineIdx++;
-        playStep();
+        if (pkSkip) {
+          finishTimeline();
+        } else {
+          playStep();
+        }
       }
     }
-    pkAnimId = requestAnimationFrame(tick);
+    pkTimelineRaf = requestAnimationFrame(tick);
   }
 
   playStep();
@@ -7060,6 +7098,9 @@ async function pkPlay(forcedMode) {
   pkBusy = true;
   pickaxeBusy = true;
   pkSkip = false;
+  pkTimelinePlaying = false;
+  pkSpinAnimating = false;
+  if (pkAnimId) { cancelAnimationFrame(pkAnimId); pkAnimId = 0; }
   pkSync();
 
   updateBalanceUI(balanceNum - cost, true);
@@ -7068,7 +7109,7 @@ async function pkPlay(forcedMode) {
     const res = await api('/api/pickaxe/play', { bet, mode, buyBonus: forcedMode === 'bonus_buy' ? 'diamond' : undefined });
     if (!res?.ok) {
       updateBalanceUI(balanceNum, true);
-      if (res?._status === 429) { showAppToast(res?.error || 'Слишком быстро'); return; }
+      if (res?._status === 429) { showAppToast(res?.error || 'Слишком быстро'); pkBusy = false; pickaxeBusy = false; pkSync(); return; }
       showAppToast(res?.error || 'Не удалось сыграть');
       pkBusy = false;
       pickaxeBusy = false;
@@ -7090,6 +7131,7 @@ async function pkPlay(forcedMode) {
       vx: 0, vy: 0
     };
     pkCameraY = 0;
+    pkTargetCameraY = 0;
     pkShakeX = 0;
     pkShakeY = 0;
     pkWinShown = 0;
@@ -7105,6 +7147,7 @@ async function pkPlay(forcedMode) {
 
     await new Promise(resolve => pkSpinSlot((tier) => {
       pkSpinResult.tier = tier;
+      pkSpinAnimating = false;
       resolve();
     }));
 
@@ -7124,7 +7167,6 @@ async function pkPlay(forcedMode) {
           winEl.innerHTML = `+${formatStars(win)} ⭐<small>x${data.totalMultiplier.toFixed(2)}</small>`;
           winEl.animate?.([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.3)', opacity: 1 }, { transform: 'scale(1)' }], { duration: 420 });
         }
-        // Чип в историю
         const chip = document.createElement('span');
         chip.textContent = `x${data.totalMultiplier.toFixed(2)}`;
         chip.className = 'win';
@@ -7152,6 +7194,9 @@ async function pkPlay(forcedMode) {
     showAppToast('Ошибка сети, попробуйте ещё раз');
     pkBusy = false;
     pickaxeBusy = false;
+    pkTimelinePlaying = false;
+    pkSpinAnimating = false;
+    if (pkAnimId) { cancelAnimationFrame(pkAnimId); pkAnimId = 0; }
     pkSync();
   }
 }
@@ -7205,32 +7250,81 @@ function initPickaxe() {
   pkInitCanvas();
   pkResizeCanvas();
   pkSync();
-  if (pkState.pickaxeFreeSpins > 0) {
-    // Восстанавливаем состояние при входе во вью — без рендера башни, просто показываем
+
+  // Остановка предыдущих циклов при повторном входе
+  if (pkAnimId) { cancelAnimationFrame(pkAnimId); pkAnimId = 0; }
+  pkSlotRaf = 0;
+  pkTimelinePlaying = false;
+  pkSpinAnimating = false;
+  pkSkip = false;
+
+  const pickaxeViewEl = pkEl('pickaxeView');
+  if (!pickaxeViewEl) return;
+
+  // Используем флаг pkBusy для защиты от повторного клика
+  if (!_pickaxeClickHandler) {
+    _pickaxeClickHandler = (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+
+      // Любой клик во время анимации — ускорение (pkSkip)
+      if (pkBusy && !pkSkip) { pkSkip = true; return; }
+
+      const v = Number(pkEl('pkBet').value) || 10;
+      if (b.dataset.bet) pkSetBet(b.dataset.bet === 'max' ? Math.min(150, Math.max(10, Math.floor(balance))) : b.dataset.bet);
+      if (b.dataset.op) pkSetBet({ minus: v - 5, plus: v + 5, half: v / 2, dbl: v * 2 }[b.dataset.op]);
+      if (b.id === 'pkRulesBtn') {
+        const rules = pkEl('pkRules');
+        if (rules) { rules.hidden = !rules.hidden; if (!rules.hidden) { try { localStorage.setItem('pk_rules_seen', '1'); } catch (e) {} } }
+      }
+      if (b.id === 'pkRulesClose') { pkEl('pkRules')?.classList.add('hidden'); try { localStorage.setItem('pk_rules_seen', '1'); } catch (e) {} }
+      if (b.id === 'pkSoundBtn') { soundOn = !soundOn; saveSetting('soundOn', soundOn); }
+      if (b.id === 'pkTurbo') { pkTurbo = !pkTurbo; b.setAttribute('aria-pressed', pkTurbo); }
+      if (b.id === 'pkAutoBtn') { pkAutoPlaying = !pkAutoPlaying; b.setAttribute('aria-pressed', pkAutoPlaying); if (pkAutoPlaying && !pkBusy) pkPlay(); else if (!pkAutoPlaying) clearTimeout(window.pkNextTimer); }
+      if (b.id === 'pkPlay') pkPlay();
+      if (b.id === 'pkSkip') pkSkip = true;
+      if (b.id === 'pkBuy') { pkPlay('bonus_buy'); }
+      pkSync();
+    };
   }
-  pkEl('pickaxeView').addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (pkBusy && !pkSkip) { pkSkip = true; return; }
-    if (!b) return;
-    const v = Number(pkEl('pkBet').value) || 10;
-    if (b.dataset.bet) pkSetBet(b.dataset.bet === 'max' ? Math.min(150, Math.max(10, Math.floor(balance))) : b.dataset.bet);
-    if (b.dataset.op) pkSetBet({ minus: v - 5, plus: v + 5, half: v / 2, dbl: v * 2 }[b.dataset.op]);
-    if (b.id === 'pkRulesBtn') {
-      const rules = pkEl('pkRules');
-      if (rules) { rules.hidden = !rules.hidden; if (!rules.hidden) { try { localStorage.setItem('pk_rules_seen', '1'); } catch (e) {} } }
-    }
-    if (b.id === 'pkRulesClose') { pkEl('pkRules')?.classList.add('hidden'); try { localStorage.setItem('pk_rules_seen', '1'); } catch (e) {} }
-    if (b.id === 'pkSoundBtn') { soundOn = !soundOn; saveSetting('soundOn', soundOn); }
-    if (b.id === 'pkTurbo') { pkTurbo = !pkTurbo; b.setAttribute('aria-pressed', pkTurbo); }
-    if (b.id === 'pkAutoBtn') { pkAutoPlaying = !pkAutoPlaying; b.setAttribute('aria-pressed', pkAutoPlaying); if (pkAutoPlaying && !pkBusy) pkPlay(); else if (!pkAutoPlaying) clearTimeout(window.pkNextTimer); }
-    if (b.id === 'pkPlay') pkPlay();
-    if (b.id === 'pkSkip') pkSkip = true;
-    if (b.id === 'pkBuy') { pkPlay('bonus_buy'); }
-    pkSync();
-  });
-  pkEl('pkBet').addEventListener('change', e => { pkSetBet(e.target.value); pkSync(); });
-  // Запуск анимации
-  if (!pkAnimId) pkAnimId = requestAnimationFrame(pkRender);
+
+  // Убираем старые обработчики, чтобы не навешивать их повторно
+  pickaxeViewEl.removeEventListener('click', _pickaxeClickHandler);
+  pickaxeViewEl.addEventListener('click', _pickaxeClickHandler);
+
+  pkEl('pkBet').removeEventListener('change', _pkBetChangeHandler);
+  if (!_pkBetChangeHandler) {
+    _pkBetChangeHandler = e => { pkSetBet(e.target.value); pkSync(); };
+  }
+  pkEl('pkBet').addEventListener('change', _pkBetChangeHandler);
+  // Запуск анимации — один единственный цикл
+  if (!pkAnimId && !document.hidden) pkAnimId = requestAnimationFrame(pkRender);
+}
+
+function pkDestroyPickaxe() {
+  pkTimelinePlaying = false;
+  pkSpinAnimating = false;
+  pkSkip = false;
+  pkBusy = false;
+  pickaxeBusy = false;
+  if (pkAnimId) { cancelAnimationFrame(pkAnimId); pkAnimId = 0; }
+  if (pkSlotRaf) { cancelAnimationFrame(pkSlotRaf); pkSlotRaf = 0; }
+  if (pkTimelineRaf) { cancelAnimationFrame(pkTimelineRaf); pkTimelineRaf = 0; }
+  clearTimeout(window.pkNextTimer);
+  window.pkNextTimer = null;
+  pkAutoPlaying = false;
+  const pickaxeViewEl = pkEl('pickaxeView');
+  if (pickaxeViewEl && _pickaxeClickHandler) {
+    pickaxeViewEl.removeEventListener('click', _pickaxeClickHandler);
+  }
+  if (_pkResizeListener) {
+    window.removeEventListener('resize', _pkResizeListener);
+    _pkResizeListener = null;
+  }
+  const pkBetEl = pkEl('pkBet');
+  if (pkBetEl && _pkBetChangeHandler) {
+    pkBetEl.removeEventListener('change', _pkBetChangeHandler);
+  }
 }
 
 /* ============================================================ */
