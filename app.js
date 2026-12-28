@@ -7167,7 +7167,7 @@ function pkRender(now) {
 
   for (let y = startRow; y <= endRow; y++) {
     const by = pkGridOriginY + y * pkCellSize - pkCameraY + pkShakeY;
-    const wallImg = (PK_SPRITES.block_stone && PK_SPRITES.block_stone.complete && PK_SPRITES.block_stone.naturalWidth > 0) ? PK_SPRITES.block_stone : PK_TEX.stone;
+    const wallImg = (PK_SPRITES.wall && PK_SPRITES.wall.complete && PK_SPRITES.wall.naturalWidth > 0) ? PK_SPRITES.wall : PK_TEX.stone;
 pkCtx.drawImage(wallImg, mineLeft - pkCellSize, by, pkCellSize, pkCellSize);
 pkCtx.drawImage(wallImg, mineLeft + mineWidth, by, pkCellSize, pkCellSize);
 
