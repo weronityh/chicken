@@ -9031,12 +9031,11 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 .pk-cells i.on{background:linear-gradient(180deg,#7dd3fc,#1d9bf0);border-color:#bae6fd;box-shadow:0 0 7px rgba(125,211,252,.9)}
 #pkShards.free{color:var(--pk-gold)}
 #pkShards.free .pk-cells{display:none}
-#pickaxeView #pkEnchant,#pickaxeView #pkBuy{min-width:0;height:clamp(36px,5.6dvh,44px);padding:0 4px;font-size:clamp(9px,2.65vw,12px);white-space:nowrap;overflow:hidden}
-#pickaxeView #pkEnchant{border-color:#54b7a6;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 10px rgba(72,200,170,.25),0 2px 0 rgba(0,0,0,.35)}
-#pickaxeView #pkBuy{border-color:var(--pk-gold);background:linear-gradient(180deg,#1b4c49,#123a38);color:#fff3c4;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 12px rgba(255,215,106,.35),0 2px 0 rgba(0,0,0,.35)}
-
-.pk-mine{display:flex;flex-direction:column;position:relative;min-height:280px;max-height:45vh;border:3px solid var(--pk-border);border-radius:12px;overflow:hidden;background:#6cc0f2;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 6px 18px rgba(8,36,60,.35)}
+.pk-mine{display:flex;flex-direction:column;position:relative;min-height:280px;max-height:45vh;border:3px solid var(--pk-border);border-radius:12px;overflow:hidden;background:#0a141a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 6px 18px rgba(8,36,60,.35)}
 #pkCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+#pkTracker,#pkTower,#pkChests{display:none}
+#pkMult{position:relative;z-index:10;font-size:clamp(19px,5.4vw,25px);font-weight:900;color:var(--pk-mint);text-shadow:0 2px 3px rgba(0,0,0,.55);letter-spacing:.02em}
+.pk-runwin{position:relative;z-index:10;font-weight:800;font-size:clamp(10px,2.7vw,12px);color:#ffe08a;white-space:nowrap;text-shadow:0 1px 2px #000}
 /* Небо + трекер 5×3 */
 .pk-sky{position:relative;flex:none;display:flex;align-items:flex-start;justify-content:center;padding:6px 6px 24px;min-height:clamp(104px,16dvh,140px);box-sizing:border-box;border-bottom:3px solid #2b6f9e;overflow:hidden;background:linear-gradient(180deg,#3d9be0 0%,#6cc0f2 62%,#a6dfff 100%)}
 .pk-sky::before{content:"";position:absolute;left:4%;top:12%;width:14px;height:8px;background:#fff;opacity:.8;box-shadow:14px -6px 0 #fff,28px 0 0 #fff,42px 6px 0 #fff,10px 8px 0 #fff,26px 8px 0 #fff,62px -2px 0 #fff,76px 4px 0 #fff,90px 4px 0 #fff}
@@ -9051,9 +9050,9 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 .pk-tcell.is-book{background:linear-gradient(180deg,#e2d1ff,#a67cf0)}
 .pk-tcell.is-current{z-index:2;box-shadow:inset 0 0 0 2px #fff,0 0 12px #fff}
 .pk-tcell.is-charged{background:linear-gradient(180deg,#ffe27a,#ffb938);box-shadow:inset 0 0 0 2px #fff7cc,0 0 10px #ffd76a}
-#pkWin{position:absolute;right:6px;bottom:4px;z-index:4;max-width:48%;color:#fff;font-size:clamp(15px,4.6vw,21px);font-weight:900;line-height:1.05;text-align:right;text-shadow:0 2px 0 #1c4f78,0 0 6px rgba(0,0,0,.35);pointer-events:none}
+#pkWin{position:absolute;right:6px;bottom:4px;z-index:10;max-width:48%;color:#fff;font-size:clamp(15px,4.6vw,21px);font-weight:900;line-height:1.05;text-align:right;text-shadow:0 2px 0 #1c4f78,0 0 6px rgba(0,0,0,.35);pointer-events:none}
 #pkWin small{display:block;margin-top:2px;color:#fff7d6;font-size:clamp(8.5px,2.4vw,10.5px);font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.65)}
-.pk-mode{position:absolute;left:6px;bottom:5px;z-index:4;padding:3px 7px;border-radius:6px;background:rgba(9,38,60,.82);border:1px solid #7dd3fc;color:#e0f2fe;font:800 clamp(8px,2.25vw,10px)/1.25 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.03em;white-space:nowrap;pointer-events:none}
+.pk-mode{position:absolute;left:6px;bottom:5px;z-index:10;padding:3px 7px;border-radius:6px;background:rgba(9,38,60,.82);border:1px solid #7dd3fc;color:#e0f2fe;font:800 clamp(8px,2.25vw,10px)/1.25 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.03em;white-space:nowrap;pointer-events:none}
 .pk-mode.enchant{color:#e9d5ff;border-color:#c084fc}
 .pk-mode.free{color:#ffe08a;border-color:var(--pk-gold)}
 
@@ -9315,7 +9314,7 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 
 
 /* ===== КИРКА: пиксельный вид ===== */
-#pickaxeView .pk-mine{border:2px solid #17344f;background:linear-gradient(180deg,#4da6e8,#98dbff)}
+#pickaxeView .pk-mine{border:2px solid #17344f;background:#0a141a}
 #pickaxeView .pk-mine::before{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 7' preserveAspectRatio='xMidYMid meet' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M6 0h8v2h4v2h3v3H0V4h2V2h4z'/%3E%3Cpath fill='%23d6efff' d='M0 6h21v1h-21z'/%3E%3C/svg%3E") -18px 24%/96px 32px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 7' preserveAspectRatio='xMidYMid meet' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M6 0h8v2h4v2h3v3H0V4h2V2h4z'/%3E%3Cpath fill='%23d6efff' d='M0 6h21v1h-21z'/%3E%3C/svg%3E") calc(100% + 20px) 38%/112px 37px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 7' preserveAspectRatio='xMidYMid meet' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M6 0h8v2h4v2h3v3H0V4h2V2h4z'/%3E%3Cpath fill='%23d6efff' d='M0 6h21v1h-21z'/%3E%3C/svg%3E") 6% 66%/70px 23px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 7' preserveAspectRatio='xMidYMid meet' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M6 0h8v2h4v2h3v3H0V4h2V2h4z'/%3E%3Cpath fill='%23d6efff' d='M0 6h21v1h-21z'/%3E%3C/svg%3E") 96% 72%/84px 28px no-repeat}
 #pickaxeView .pk-sky,#pickaxeView .pk-field{background:none;border:0}
 #pickaxeView .pk-sky::before,#pickaxeView .pk-sky::after,#pickaxeView .pk-field::before,#pickaxeView .pk-field::after{display:none}
