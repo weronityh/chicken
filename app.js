@@ -156,7 +156,6 @@ let wheelBusy = false, whReady = false, whChip = 10, whRot = 0;
 const whBets = { x2: 0, x3: 0, x5: 0, x10: 0, x50: 0 };
 let fkState = { fishShards: 0, fishFreeSpins: 0, fishFreeBet: 0 };
 let pkState = { pickaxeShards: 0, pickaxeFreeSpins: 0, pickaxeFreeBet: 0, pickaxeConsecutiveLosses: 0 };
-let pkEnchant = false, pkBonusTotal = 0, pkBuyArmed = 0;
 let pkAutoPlaying = false;
 
 /* ---------- КИРКА (Canvas) — состояние совместимости ---------- */
@@ -7083,13 +7082,13 @@ function pkApplyEvent(ev) {
 }
 
 /* ---------- API и игра ---------- */
-async function pkPlay(forcedMode) {
+async function pkPlay() {
   if (pkBusy) return;
   clearTimeout(window.pkNextTimer);
   pkSetBet(pkEl('pkBet').value);
   const bet = Number(pkEl('pkBet').value);
-  const mode = forcedMode === 'bonus_buy' ? 'bonus_buy' : 'normal';
-  const cost = mode === 'bonus_buy' ? bet * 15 : bet;
+  const mode = 'normal';
+  const cost = bet;
   const balanceNum = Number(balance) || 0;
   if (balanceNum < cost) {
     showAppToast('Недостаточно звёзд');
@@ -7106,7 +7105,7 @@ async function pkPlay(forcedMode) {
   updateBalanceUI(balanceNum - cost, true);
 
   try {
-    const res = await api('/api/pickaxe/play', { bet, mode, buyBonus: forcedMode === 'bonus_buy' ? 'diamond' : undefined });
+    const res = await api('/api/pickaxe/play', { bet });
     if (!res?.ok) {
       updateBalanceUI(balanceNum, true);
       if (res?._status === 429) { showAppToast(res?.error || 'Слишком быстро'); pkBusy = false; pickaxeBusy = false; pkSync(); return; }
@@ -7216,16 +7215,6 @@ function pkSync() {
     playBtn.disabled = busy;
     playBtn.textContent = busy ? 'КИРКА ПАДАЕТ…' : fs ? `БЕСПЛАТНЫЙ УДАР (${fs})` : `ИГРАТЬ · ${formatStars(bet)} ⭐`;
   }
-  const buyBtn = pkEl('pkBuy');
-  if (buyBtn) {
-    buyBtn.disabled = busy || fs > 0;
-    buyBtn.textContent = `⚡ 5 фриспинов · ${bet * 15} ⭐`;
-  }
-  const enchBtn = pkEl('pkEnchant');
-  if (enchBtn) {
-    enchBtn.disabled = busy || fs > 0;
-    enchBtn.setAttribute('aria-pressed', 'false');
-  }
   const skipBtn = pkEl('pkSkip');
   if (skipBtn) { skipBtn.hidden = !(busy && pkTimelinePlaying); skipBtn.disabled = !(busy && pkTimelinePlaying); }
   const viewEl = pkEl('pickaxeView');
@@ -7283,7 +7272,6 @@ function initPickaxe() {
       if (b.id === 'pkAutoBtn') { pkAutoPlaying = !pkAutoPlaying; b.setAttribute('aria-pressed', pkAutoPlaying); if (pkAutoPlaying && !pkBusy) pkPlay(); else if (!pkAutoPlaying) clearTimeout(window.pkNextTimer); }
       if (b.id === 'pkPlay') pkPlay();
       if (b.id === 'pkSkip') pkSkip = true;
-      if (b.id === 'pkBuy') { pkPlay('bonus_buy'); }
       pkSync();
     };
   }
