@@ -6483,7 +6483,7 @@ window.initFishing = fkInit;
 
 /* ---------- Константы ---------- */
 const PK_GRID_W = 5;
-const PK_GRID_H = 50;   // соответствует MINE_H на сервере
+const PK_GRID_H = 120;  // соответствует MINE_H на сервере
 const PK_TIER_COLORS = { wood: '#8d5a2c', stone: '#9aa5ab', iron: '#b9c4cc', diamond: '#4ee6d0' };
 const PK_TIER_NAMES = { wood: 'Дерево', stone: 'Камень', iron: 'Железо', diamond: 'Алмаз' };
 const PK_TIER_HP = { wood: 100, stone: 150, iron: 200, diamond: 400 };
@@ -6516,6 +6516,8 @@ let pkCameraY = 0, pkTargetCameraY = 0, pkShakeX = 0, pkShakeY = 0;
 let pkTimeline = [], pkTimelineIdx = 0, pkTimelinePlaying = false;
 let pkGrid = [], pkCellSize = 0, pkGridOriginX = 0, pkGridOriginY = 0;
 let pkCurrentRound = null;
+    let pkSpinResult = { tier: 'wood', hp: 100 };
+let pkFreeSpins = 0;
 let pkParticles = [], pkFloatTexts = [];
 let pkPickaxe = { tier: 'wood', hp: 100, maxHp: 100, col: 2, x: 0, y: 0, scale: 1, rotation: 0 };
 let pkWinShown = 0;
@@ -6572,17 +6574,14 @@ function pkResizeCanvas() {
   pkCalcGridLayout(cssW, cssH);
 }
 
-function pkCalcGridLayout(cssW, cssH) {
+function pkCalcGridLayout(cssW) {
   const view = pkEl('pickaxeView');
   if (!view) return;
   const w = cssW || view.clientWidth;
-  const h = cssH || view.clientHeight;
-  const topOffset = 70, bottomOffset = 130;
   const availW = Math.max(1, w - 24);
-  const availH = Math.max(1, h - topOffset - bottomOffset);
-  pkCellSize = Math.max(10, Math.min(availW / PK_GRID_W, availH / PK_GRID_H));
+  pkCellSize = Math.max(36, Math.min(Math.floor(availW / PK_GRID_W), 56));
   pkGridOriginX = Math.max(0, (w - PK_GRID_W * pkCellSize) / 2);
-  pkGridOriginY = topOffset;
+  pkGridOriginY = 36;
 }
 
 /* ---------- Рисование блоков ---------- */
@@ -7256,7 +7255,7 @@ function pkApplyEvent(ev) {
 }
 
 /* ---------- API и игра ---------- */
-async function pkPlay() {
+async function pkPlay(forcedMode) {
   if (pkBusy) return;
   clearTimeout(window.pkNextTimer);
   pkSetBet(pkEl('pkBet').value);
@@ -7277,7 +7276,8 @@ async function pkPlay() {
   updateBalanceUI(balanceNum - bet, true);
 
   try {
-    const res = await api('/api/pickaxe/play', { bet });
+    const mode = pkFreeSpins > 0 ? 'freespin' : (forcedMode === 'bonus_buy' ? 'bonus_buy' : 'normal');
+    const res = await api('/api/pickaxe/play', { bet, mode });
     if (!res?.ok) {
       if (pkAutoPlaying) { pkAutoPlaying = false; const ab = pkEl('pkAutoBtn'); if (ab) ab.setAttribute('aria-pressed', 'false'); }
       updateBalanceUI(balanceNum, true);
@@ -7340,6 +7340,13 @@ async function pkPlay() {
 
     // Проигрываем таймлайн
     pkPlayTimeline(data.timeline, () => {
+       if (res.pickaxeConsecutiveLosses !== undefined) {
+        const pityEl = pkEl('pkPity');
+        if (pityEl) pityEl.textContent = `Гарант: ${res.pickaxeConsecutiveLosses}/7`;
+      }
+      if (res.pickaxeFreeSpins !== undefined) {
+        pkFreeSpins = Number(res.pickaxeFreeSpins) || 0;
+      }
       pkBusy = false;
       pickaxeBusy = false;
       pkSlotRaf = 0;
@@ -7435,7 +7442,8 @@ function initPickaxe() {
         const rules = pkEl('pkRules');
         if (rules) { rules.hidden = !rules.hidden; if (!rules.hidden) { try { localStorage.setItem('pk_rules_seen', '1'); } catch (e) {} } }
       }
-      if (b.id === 'pkRulesClose') { pkEl('pkRules')?.classList.add('hidden'); try { localStorage.setItem('pk_rules_seen', '1'); } catch (e) {} }
+      if (b.id === 'pkRulesClose') { const r = pkEl('pkRules'); if (r) r.hidden = true; try { localStorage.setItem('pk_rules_seen', '1'); } catch (e) {} }
+      if (b.id === 'pkBuyBtn' && !pkBusy) pkPlay('bonus_buy');
       if (b.id === 'pkSoundBtn') { soundOn = !soundOn; saveSetting('soundOn', soundOn); }
       if (b.id === 'pkTurbo') { pkTurbo = !pkTurbo; b.setAttribute('aria-pressed', pkTurbo); }
       if (b.id === 'pkAutoBtn') { pkAutoPlaying = !pkAutoPlaying; b.setAttribute('aria-pressed', pkAutoPlaying); if (pkAutoPlaying && !pkBusy) pkPlay(); else if (!pkAutoPlaying) clearTimeout(window.pkNextTimer); }
