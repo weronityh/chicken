@@ -6796,7 +6796,7 @@ async function pkPlay(forced) {
   pkSkipWaiters.length = 0;
   pkSync();
   pkResetMine();
-  pkEl('pkWin').innerHTML = '<small>Тап — ускорить</small>';
+  pkEl('pkRunWin').textContent = 'Тап — ускорить';
   let debited = false, pkFailed = true;
   const shardsBefore = pkState.pickaxeShards;
   try {
@@ -6808,6 +6808,7 @@ async function pkPlay(forced) {
       updateBalanceUI(balance + cost, true);
       if (res) pkApplyState(res);
       pkEl('pkWin').innerHTML = '';
+      pkEl('pkRunWin').textContent = '';
       showAppToast(res?.error || 'Не удалось сыграть');
       return;
     }
@@ -6827,15 +6828,18 @@ async function pkPlay(forced) {
       const resBet = Number(res.bet) || bet;
       const resWin = Number(res.win) || 0;
       const winEl = pkEl('pkWin');
-      const shardGain = pkState.pickaxeShards > shardsBefore || (res.pickaxeShards || 0) > (shardsBefore || 0);
+      const resShards = Number(res.pickaxeShards) || 0;
+      const fsFromShards = res.mode === 'normal' && (Number(res.pickaxeFreeSpins) || 0) > 0 && resShards === 0 && shardsBefore >= 4;
+      const shardGain = resShards > (shardsBefore || 0);
+      const bonusNote = fsFromShards ? ' · 🔑 5 осколков → 5 фриспинов!' : shardGain ? ' · 🔑 осколок +1' : '';
       if (resWin > 0) {
-        winEl.innerHTML = `+${formatStars(resWin)} ⭐<small>Ставка ${formatStars(resBet)} → x${mult.toFixed(2)}</small>`;
+        winEl.innerHTML = `+${formatStars(resWin)} ⭐<small>Ставка ${formatStars(resBet)} → x${mult.toFixed(2)}${bonusNote}</small>`;
         pkEl('pkRunWin').textContent = `+${formatStars(resWin)} ⭐`;
         sfxWin(); haptic('heavy'); hapticNotify('success');
         winEl.animate?.([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.35)', opacity: 1 }, { transform: 'scale(1)' }], { duration: 420 });
       } else {
         pkEl('pkRunWin').textContent = '';
-        winEl.innerHTML = `<small>${shardGain ? 'Пусто · 🔑 осколок +1' : 'Пусто · попробуйте ещё'}</small>`;
+        winEl.innerHTML = `<small>${shardGain ? 'Пусто' + bonusNote : fsFromShards ? 'Пусто' + bonusNote : 'Пусто · попробуйте ещё'}</small>`;
       }
     } finally {
       sgApplyUserData(res, true);
@@ -6875,7 +6879,7 @@ function pkSync() {
     const badge = pkEl('pkModeBadge');
     if (badge) {
       if (fs) { badge.textContent = `🔥 ФРИСПИН ${fs}`; badge.className = 'pk-mode free'; }
-      else if (pkEnchant) { badge.textContent = '✨ ЧАРЫ ×1.25'; badge.className = 'pk-mode enchant'; }
+      else if (pkEnchant) { badge.textContent = '✨ ЧАРЫ'; badge.className = 'pk-mode enchant'; }
       else { badge.textContent = 'ОБЫЧНЫЙ'; badge.className = 'pk-mode'; }
     }
     pkEl('pickaxeView').classList.toggle('is-enchant', pkEnchant && !fs);
