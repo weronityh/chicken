@@ -8994,90 +8994,58 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
     }
 }
 
-/* =====       (Falling Pickaxe):     -        + Canvas       ===== */
-#pickaxeView{
-  position:relative;width:100%;max-width:480px;margin:0 auto;padding-inline:10px;box-sizing:border-box;
-  color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  background:linear-gradient(180deg,#0a100d 0%,#070c0a 100%);
-  user-select:none;-webkit-user-select:none;overflow:hidden;
-}
-#pickaxeView button,#pkBet{
-  min-height:0;padding:0 6px;border:2px solid #3a897d;border-radius:10px;
-  background:linear-gradient(180deg,#1a5250 0%,#0f3634 55%,#0b2b29 100%);
-  color:#eafff9;font:800 clamp(11px,3.1vw,14px)/1 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 0 rgba(0,0,0,.25),0 2px 0 rgba(0,0,0,.35);
-  text-shadow:0 1px 1px rgba(0,0,0,.45);touch-action:manipulation;
-}
-#pickaxeView button:active:not(:disabled){transform:translateY(2px)}
-#pickaxeView button:focus-visible{outline:2px solid #00e68a}
-#pickaxeView button:disabled{opacity:.5;cursor:not-allowed}
-#pickaxeView [aria-pressed=true]{background:linear-gradient(180deg,#2f9b70,#1f7a55);border-color:#5dffb0}
+/* ===== Falling Pickaxe (#pickaxeView) ===== */
+#pickaxeView{position:relative;overflow-x:hidden;overflow-y:auto;max-width:480px;color:#fff;background:#070C0A;font-family:Montserrat,system-ui,sans-serif;user-select:none;-webkit-user-select:none;flex-direction:column;gap:6px;box-sizing:border-box;width:100%;margin:0 auto;padding:6px 8px 8px}
+#pickaxeView *{box-sizing:border-box}
+#pickaxeView button{font-family:Montserrat,system-ui,sans-serif;font-weight:800;margin:0;min-width:0;min-height:0;cursor:pointer;touch-action:manipulation;color:#E8FFF5;background:#10201A;border:1px solid rgba(16,242,150,.22);border-radius:10px;padding:0}
+#pickaxeView button:disabled{opacity:.45;cursor:default}
+#pickaxeView button:focus-visible,#pickaxeView input:focus-visible{outline:2px solid #10F296;outline-offset:1px}
 
-/*           */
-.pk-head{display:flex;justify-content:flex-end;gap:6px;min-height:clamp(32px,4.8dvh,40px);align-items:center}
-#pickaxeView .pk-head button{width:clamp(32px,8.6vw,40px);height:clamp(32px,8.6vw,40px);padding:0;font-size:clamp(16px,4.4vw,21px);border-radius:10px;color:#ffe08a}
-#pkSoundBtn.off{opacity:.4}
+#pickaxeView .pk-head{display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:0}
+#pickaxeView #pkPity{margin:0;padding:0 10px;height:30px;line-height:28px;font-size:12px;font-weight:800;white-space:nowrap;color:#BFFFE2;background:rgba(16,242,150,.08);border:1px solid rgba(16,242,150,.25);border-radius:8px}
+#pickaxeView .pk-head-btns{display:flex;gap:6px;margin:0}
+#pickaxeView .pk-head-btns button{flex:none;width:36px;height:36px;font-size:15px}
+#pickaxeView .pk-head-btns #pkBuyBtn{width:auto;padding:0 12px;font-size:12px;white-space:nowrap;color:#FFD66B;border-color:rgba(255,214,107,.45)}
+#pickaxeView #pkSoundBtn.off{opacity:.45;text-decoration:line-through}
 
-/*         */
+#pickaxeView .pk-mine-wrap{position:relative;flex:1 1 0;min-height:280px;height:auto;max-height:none;width:100%;aspect-ratio:auto;margin:0;padding:0;overflow:hidden;border:0;border-radius:14px}
+#pickaxeView #pkCanvas{position:absolute;inset:0;display:block;max-height:none;border:0;image-rendering:pixelated;margin:0;border-radius:inherit}
+#pickaxeView .pk-mine-wrap::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(16,242,150,.3);pointer-events:none;z-index:9}
+
+#pickaxeView #pkMultOverlay{position:absolute;top:6px;left:50%;right:auto;bottom:auto;transform:translateX(-50%);z-index:10;display:flex;flex-direction:row;align-items:baseline;gap:8px;width:max-content;height:auto;margin:0;padding:5px 14px;white-space:nowrap;pointer-events:none;background:rgba(7,12,10,.85);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid #10F296;border-radius:999px;box-shadow:0 0 12px rgba(16,242,150,.4)}
+#pickaxeView .pk-mult-label{font-size:10px;font-weight:800;text-transform:uppercase;color:#9FCDB9;margin:0}
+#pickaxeView #pkMult{font-size:20px;line-height:1.1;margin:0;color:#10F296;font-variant-numeric:tabular-nums}
+
+#pickaxeView .pk-win-bar{position:absolute;left:8px;right:8px;bottom:8px;top:auto;z-index:10;display:flex;align-items:flex-end;gap:8px;height:auto;min-height:0;margin:0;padding:0;background:none;border:0;pointer-events:none}
+#pickaxeView #pkWin,#pickaxeView #pkRunWin{position:static;transform:none;max-width:49%;min-height:0;margin:0;padding:6px 10px;font-size:14px;font-weight:800;line-height:1.2;text-align:left;color:#10F296;background:rgba(7,12,10,.85);border:1px solid rgba(16,242,150,.35);border-radius:10px}
+#pickaxeView #pkRunWin{margin-left:auto;text-align:right;color:#FFD66B}
+#pickaxeView #pkWin:empty,#pickaxeView #pkRunWin:empty{display:none}
+#pickaxeView #pkWin small{display:block;font-size:11px;color:#BFD8CD}
+
+#pickaxeView .pk-panel{display:flex;flex:none;flex-direction:column;gap:6px;margin:0;padding:0;background:none;border:0;box-shadow:none}
+#pickaxeView .pk-bet{display:flex;flex-wrap:nowrap;align-items:stretch;gap:4px;height:42px;margin:0;padding:0;background:none;border:0}
+#pickaxeView .pk-bet button{flex:0 0 38px;width:38px;height:42px;font-size:12px}
+#pickaxeView .pk-bet button[data-op="minus"],#pickaxeView .pk-bet button[data-op="plus"]{font-size:19px}
+#pickaxeView .pk-bet button[data-bet="max"]{flex-basis:46px;width:46px;color:#10F296}
+#pickaxeView #pkBet{flex:1 1 0;width:0;min-width:0;height:42px;margin:0;padding:0;text-align:center;font:800 17px Montserrat,system-ui,sans-serif;color:#fff;background:#07100C;border:1px solid rgba(16,242,150,.35);border-radius:10px;-moz-appearance:textfield}
+#pickaxeView #pkBet::-webkit-inner-spin-button{-webkit-appearance:none}
+#pickaxeView .pk-chips{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0;padding:0}
+#pickaxeView .pk-chips button{height:28px;font-size:12px;border-radius:8px;color:#BFD8CD}
+#pickaxeView .pk-actions{display:grid;grid-template-columns:70px minmax(0,1fr) 70px;gap:6px;margin:0;padding:0}
+#pickaxeView .pk-actions:has(#pkSkip:not([hidden])){grid-template-columns:62px minmax(0,1fr) 62px 46px}
+#pickaxeView .pk-actions button{width:auto;height:48px;font-size:12px;border-radius:12px}
+#pickaxeView #pkTurbo[aria-pressed="true"],#pickaxeView #pkAutoBtn[aria-pressed="true"]{color:#10F296;border-color:#10F296;background:rgba(16,242,150,.16)}
+#pickaxeView #pkPlay{font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;color:#03130B;background:#10F296;border-color:#10F296;box-shadow:0 0 14px rgba(16,242,150,.45)}
+#pickaxeView #pkSkip{position:static;transform:none;font-size:17px}
+#pickaxeView #pkSkip[hidden]{display:none}
+
+#pickaxeView button:active:not(:disabled){transform:translateY(1px)}
+#pickaxeView.is-busy .pk-panel{pointer-events:none}
+#pickaxeView.is-busy .pk-actions{pointer-events:auto}
 #pkRules{position:absolute;z-index:20;left:8px;right:8px;top:46px;margin:0;padding:10px 12px;max-height:calc(100% - 60px);overflow-y:auto;box-sizing:border-box;background:#0b2a28;border:2px solid #5dffb0;border-radius:12px;color:#eafff9;font-size:clamp(10.5px,2.9vw,12px);line-height:1.45;box-shadow:0 12px 34px rgba(0,0,0,.6)}
 #pkRules b{display:block;margin-bottom:5px;font-size:clamp(12px,3.2vw,14px);color:#ffe08a}
 #pkRules ul{margin:0 0 8px;padding-left:16px;display:flex;flex-direction:column;gap:4px}
 #pkRulesClose{width:100%!important;height:36px!important;background:linear-gradient(180deg,#2ed17f,#139152)!important;border-color:#ffd76a!important;color:#fff!important;font-size:13px!important}
-
-/*     -        (                     ) */
 .pk-reel-overlay{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(8,12,20,0.75);pointer-events:none}
 .pk-reel-canvas{position:relative;width:min(80vw,340px);height:min(80vw,340px);display:block}
 .pk-reel-result{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);font:900 clamp(16px,5vw,24px) "Luckiest Guy",cursive;color:#ffd76a;text-shadow:0 2px 8px rgba(0,0,0,.7);white-space:nowrap;pointer-events:none}
-
-/*       (Canvas) */
-.pk-mine-wrap{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 0 4px}
-#pkCanvas{display:block;width:100%;height:100%;max-height:clamp(240px,42dvh,360px);border-radius:10px;border:2px solid #235a82;background:#0a141a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15),0 6px 18px rgba(8,36,60,.35)}
-#pkMultOverlay{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
-.pk-mult-label{font-size:clamp(10px,2.6vw,13px);font-weight:800;color:#8aa694;letter-spacing:.04em;text-transform:uppercase}
-#pkMult{position:relative;z-index:10;font-size:clamp(19px,5.4vw,26px);font-weight:900;color:#00e68a;text-shadow:0 2px 8px rgba(0,0,0,.55);letter-spacing:.02em;line-height:1}
-
-/*                          */
-.pk-win-bar{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;min-height:clamp(24px,4dvh,32px)}
-#pkWin{font:900 clamp(16px,4.5vw,22px)/1.05 "Luckiest Guy",cursive;color:#ffe08a;text-shadow:0 2px 6px rgba(0,0,0,.5);white-space:nowrap}
-
-/*                          */
-.pk-panel{display:flex;flex-direction:column;gap:6px}
-.pk-bet,.pk-chips,.pk-actions{display:grid;gap:6px}
-.pk-bet{grid-template-columns:clamp(36px,10vw,46px) minmax(0,1fr) clamp(36px,10vw,46px) clamp(40px,11.5vw,54px) clamp(40px,11.5vw,54px);align-items:stretch}
-#pickaxeView .pk-bet button{height:clamp(40px,6.2dvh,52px);font-size:clamp(14px,4vw,19px);border-radius:10px;padding:0}
-#pkBet{width:100%;min-width:0;height:clamp(40px,6.2dvh,52px);text-align:center;font-size:clamp(19px,5.4vw,25px)!important;font-weight:800;color:#f4fffb;background:linear-gradient(180deg,#0a2423,#0d2e2c);border:2px solid #2f736a;border-radius:12px;box-shadow:inset 0 2px 8px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.08);-moz-appearance:textfield}
-#pkBet::-webkit-inner-spin-button,#pkBet::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.pk-chips{grid-template-columns:repeat(6,1fr)}
-.pk-actions{grid-template-columns:1fr 2fr 1fr}
-.pk-actions button{height:clamp(40px,6.4dvh,54px);font-size:clamp(12px,3.4vw,15px);border-radius:12px}
-#pickaxeView #pkPlay{height:clamp(44px,7dvh,58px);background:linear-gradient(180deg,#2ed17f 0%,#1aab64 55%,#139152 100%);border-color:#ffd76a;color:#fff;font-size:clamp(15px,4.5vw,21px);font-weight:900;letter-spacing:.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 0 rgba(0,0,0,.2),0 3px 0 #0b5d38,0 0 14px rgba(56,224,140,.3);text-shadow:0 1px 2px rgba(0,0,0,.45)}
-#pickaxeView #pkPlay:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 0 #0b5d38}
-#pickaxeView.is-busy .pk-panel{opacity:.85;pointer-events:none}
-
-/*                  */
-#pkSkip{position:absolute;right:10px;top:46%;z-index:12;height:36px;padding:0 12px;border-radius:999px;border-color:#7a4a10;background:linear-gradient(180deg,#ffe27a,#f0b429);color:#3a2107;font-size:12px;text-shadow:none;box-shadow:0 4px 12px rgba(0,0,0,.35)}
-#pkSkip.hidden{display:none}
-
-@media (max-height:700px){#pickaxeView .pk-chips{display:none}}
-@media (max-height:560px){#pickaxeView{overflow-y:auto;justify-content:flex-start}#pickaxeView .pk-mine-wrap{min-height:220px}}
-@media (prefers-reduced-motion:reduce){#pkCanvas{image-rendering:pixelated}}
-/* ===== Falling Pickaxe UI fixes ===== */
-#pickaxeView .pk-head { justify-content: space-between; gap: 8px; }
-.pk-head-btns { display: flex; align-items: center; gap: 6px; }
-.pk-pity {
-  padding: 5px 10px; border-radius: 10px;
-  background: rgba(16, 42, 38, 0.9); border: 1px solid rgba(93, 255, 176, 0.35);
-  color: #5dffb0; font-size: 11px; font-weight: 800; white-space: nowrap;
-}
-#pickaxeView .pk-buy-btn {
-  width: auto !important; padding: 0 10px !important;
-  background: linear-gradient(180deg, #f59e0b, #d97706) !important;
-  border-color: #fde68a !important; color: #1f1000 !important;
-  font-size: 11.5px !important; font-weight: 900 !important;
-}
-#pickaxeView .pk-bet {
-  grid-template-columns: clamp(32px,9vw,40px) minmax(0,1fr) clamp(32px,9vw,40px) clamp(36px,10vw,46px) clamp(36px,10vw,46px) clamp(40px,11vw,50px) !important;
-}
-#pickaxeView .pk-chips { grid-template-columns: repeat(5, 1fr) !important; }
-#pkRunWin { font-size: 14px; font-weight: 900; color: #10F296; }
-#pickaxeView{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px)) !important}
