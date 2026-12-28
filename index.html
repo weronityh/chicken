@@ -984,19 +984,19 @@
                     <li>Ценность блоков: камень ×0.05, редстоун ×0.18, золото ×0.5, алмаз ×1.1, обсидиан ×0.12.</li>
                     <li>Сундук на дне даёт +2x, каждая книга +35%, золотая жила (3+ золотых блока) +25% к множителю.</li>
                     <li>✨ Чары: ставка ×1.25, но дорогие кирки выпадают чаще.</li>
-                    <li>⚡ Бонус: 5 фриспинов за 15 ставок. 🔑 Осколок даёт пустой обычный спин; 5 осколков = 5 фриспинов.</li>
+                    <li>⚡ Бонус: 5 фриспинов за 15 ставок. 🔑 Осколок выпадает за обычный спин с шансом 5%; 5 осколков = 5 фриспинов.</li>
                     <li>Во время анимации тап по экрану ускоряет её.</li>
                 </ul>
                 <button type="button" id="pkRulesClose">Понятно</button>
             </div>
             <div class="pk-bonus">
-                <div id="pkShards" title="Осколок даёт пустой обычный спин (x0). 5 осколков = 5 фриспинов"><span id="pkShardText">🔑 Осколки: 0 / 5</span><span class="pk-cells"><i></i><i></i><i></i><i></i><i></i></span></div>
+                <div id="pkShards" title="Осколок выпадает за обычный спин с шансом 5%. 5 осколков = 5 фриспинов"><span id="pkShardText">🔑 Осколки: 0 / 5</span><span class="pk-cells"><i></i><i></i><i></i><i></i><i></i></span></div>
                 <button type="button" id="pkEnchant" aria-pressed="false" title="Ставка ×1.25, дорогие кирки выпадают чаще">✨ Чары ×1.25</button>
                 <button type="button" id="pkBuy" title="Купить 5 фриспинов за 15 ставок">⚡ 5 фриспинов</button>
             </div>
             <!-- Верхний инвентарь 3×5: кирки и зачарованные книги -->
             <div class="pk-mine">
-                <div class="pk-sky"><span id="pkModeBadge" class="pk-mode">ОБЫЧНЫЙ</span><div class="pk-inventory" aria-label="Выпадающая кирка"><div id="pkReelGrid" class="pk-reel"></div></div><b id="pkWin" role="status"></b></div>
+                <div class="pk-sky"><span id="pkModeBadge" class="pk-mode">ОБЫЧНЫЙ</span><div class="pk-inventory" aria-label="Выпадающая кирка"><div id="pkReelGrid" class="pk-reel"></div><span class="pk-reel-focus" aria-hidden="true"></span></div><b id="pkWin" role="status"></b></div>
                 <div id="pkLayers" class="pk-mine-grid" role="grid" aria-label="Шахта"></div>
                 <div class="pk-ground"><div class="pk-grass"></div><div class="pk-soil"><span class="pk-mult-label">Множитель</span><b id="pkMult">x0.00</b><span id="pkRunWin" class="pk-runwin"></span></div></div>
             </div>
