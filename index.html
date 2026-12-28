@@ -970,21 +970,25 @@
             </div>
         </section>
 
-        <section id="pickaxeView" class="game-view" style="display:none;" aria-label="Кирка — Falling Pickaxe">
+       <section id="pickaxeView" class="game-view" style="display:none;" aria-label="Кирка — Falling Pickaxe">
             <div class="pk-head">
-                <button type="button" id="pkRulesBtn" aria-label="Правила">?</button>
-                <button type="button" id="pkSoundBtn" aria-label="Звук">♪</button>
+                <div class="pk-pity" id="pkPity">Гарант: 0/7</div>
+                <div class="pk-head-btns">
+                    <button type="button" id="pkBuyBtn" class="pk-buy-btn">⚡ Бонус 15×</button>
+                    <button type="button" id="pkRulesBtn" aria-label="Правила">?</button>
+                    <button type="button" id="pkSoundBtn" aria-label="Звук">♪</button>
+                </div>
             </div>
             <div id="pkRules" class="pk-rules" hidden>
                 <div class="pk-rules-inner">
-                    <b>⛏ Как играть в «Кирку»</b>
+                    <b>⛏ Falling Pickaxe</b>
                     <ul>
-                        <li>Нажмите <b>ИГРАТЬ</b> — слот-барабан выберет кирку (Дерево, Камень, Железо, Алмаз) или Пусто (Cross).</li>
-                        <li>Если 7 раз подряд выпадало Пусто, на 8-й спин гарантированно выпадает кирка.</li>
-                        <li>Кирка падает по вертикальной шахте сверху вниз, разрушая блоки. Каждый удар тратит 1 HP кирки.</li>
-                        <li>Блоки: Земля/Камень (HP 1), Медь (HP 5), Редстоун (HP 10), Золото (HP 15), Алмаз (HP 20), Изумруд (HP 30).</li>
-                        <li>TNT взрывается при контакте, уничтожая соседние блоки. Стрела увеличивает размер кирки ×1.5. Верстак восстанавливает HP и апгрейдит тир.</li>
-                        <li>Характеристики кирки: Дерево 100 HP, Камень 150 HP, Железо 200 HP, Алмаз 400 HP.</li>
+                        <li><b>ИГРАТЬ</b> крутит барабан: Пусто (Крест) или Кирка (Дерево 100 HP, Камень 150 HP, Железо 200 HP, Алмаз 400 HP).</li>
+                        <li>7 пустых спинов подряд — на 8-й гарантированно выпадает кирка.</li>
+                        <li>Кирка падает и отскакивает по 5-колоночной шахте, разрушая блоки.</li>
+                        <li><b>Блоки:</b> Земля/Камень, Медь (+0.02×), Редстоун (+0.08×), Золото (+0.25×), Алмаз (+1×), Изумруд (+4×).</li>
+                        <li><b>TNT</b> взрывает 3×3 вокруг, <b>Стрела</b> увеличивает кирку ×1.5, <b>Верстак</b> чинит HP и улучшает тир.</li>
+                        <li><b>Бонус 15×</b> даёт 4 бесплатных спина с повышенным шансом на редкие кирки.</li>
                     </ul>
                     <button type="button" id="pkRulesClose">Понятно</button>
                 </div>
@@ -1005,6 +1009,7 @@
 
             <div class="pk-win-bar">
                 <b id="pkWin" role="status"></b>
+                <span id="pkRunWin"></span>
             </div>
 
             <div class="pk-panel">
