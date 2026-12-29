@@ -6558,7 +6558,7 @@ window.initFishing = fkInit;
    ============================================================ */
 
 /* ---------- Константы ---------- */
-const PK_GRID_W = 5;
+const PK_GRID_W = 7;
 const PK_GRID_H = 120;
 const PK_TIER_COLORS = { wood: '#9c6635', stone: '#94a3b8', iron: '#e2e8f0', diamond: '#2dd4bf' };
 const PK_TIER_NAMES = { wood: 'Дерево', stone: 'Камень', iron: 'Железо', diamond: 'Алмаз' };
@@ -6700,7 +6700,7 @@ function pkCalcGridLayout(cssW, cssH) {
   const w = cssW || view.clientWidth;
   const h = cssH || 420;
   const availW = Math.max(1, w - 24);
-  pkCellSize = Math.max(36, Math.min(Math.floor(availW / PK_GRID_W), 58));
+  pkCellSize = Math.max(28, Math.min(Math.floor(availW / PK_GRID_W), 58));
   pkGridOriginX = Math.max(0, (w - PK_GRID_W * pkCellSize) / 2);
   pkGridOriginY = Math.max(190, Math.floor(h * 0.52));
 }
@@ -6820,7 +6820,7 @@ function pkLoadSprites() {
   PK_SPRITES._started = true;
   for (const [key, src] of Object.entries(PK_SPRITE_FILES)) {
     const img = new Image();
-    img.src = src + '?v=2';
+    img.src = src;
     PK_SPRITES[key] = img;
   }
 }
@@ -11658,7 +11658,7 @@ function rpTrack(path, payload, data) {
         if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'fishing', b: cost, w: win });
     } else if (path === '/api/pickaxe/play' && data.ok) {
         const bet = Number(payload && payload.bet) || 0;
-        const win = Number(data.win) || 0;
+        const win = Number(data.result?.totalWin ?? data.win) || 0;
         rpPush({ t: Date.now(), k: 's', g: 'pickaxe', b: Number(data.cost) || 0 });
         if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'pickaxe', b: bet, w: win });
     } else if (path === '/api/slots/spin' && data.ok) {
