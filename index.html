@@ -973,7 +973,6 @@
        <section id="pickaxeView" style="display:none; flex-direction:column; height:100%; overflow:hidden; position:relative; padding-bottom: 84px; box-sizing: border-box;">
 
             <div class="pk-head">
-                <div class="pk-pity" id="pkPity">Гарант: 0/7</div>
                 <div class="pk-head-btns">
                     <button type="button" id="pkBuyBtn" class="pk-buy-btn">⚡ Бонус 15×</button>
                     <button type="button" id="pkRulesBtn" aria-label="Правила">?</button>
@@ -1002,14 +1001,10 @@
 
             <div class="pk-mine-wrap">
                 <canvas id="pkCanvas" class="pk-mine-canvas" aria-label="Шахта"></canvas>
-                <div id="pkMultOverlay" class="pk-mult-overlay">
-                    <span class="pk-mult-label">Множитель</span>
+                <div id="pkMultOverlay" class="pk-mult-overlay" role="status" aria-live="polite">
                     <b id="pkMult">x0.00</b>
                 </div>
-                <div class="pk-win-bar">
-                    <b id="pkWin" role="status"></b>
-                    <span id="pkRunWin"></span>
-                </div>
+                <button type="button" id="pkSkip" class="pk-skip" aria-label="Пропустить" hidden>⏩</button>
             </div>
 
             <div class="pk-panel">
@@ -1032,7 +1027,6 @@
                     <button type="button" id="pkTurbo" aria-pressed="false">Турбо</button>
                     <button type="button" id="pkPlay">ИГРАТЬ</button>
                     <button type="button" id="pkAutoBtn" aria-pressed="false">Авто</button>
-                    <button type="button" id="pkSkip" class="pk-skip" aria-label="Пропустить" hidden>⏩</button>
                 </div>
             </div>
         </section>
