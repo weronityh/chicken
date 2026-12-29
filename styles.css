@@ -6947,9 +6947,10 @@ div.adm-user-row:active { transform: none; }
     overflow-y: auto;
 }
 .adm-player-head {
-    display: flex; align-items: center; gap: 9px;
+    display: flex; align-items: center; justify-content: space-between; gap: 9px;
     padding: 13px 12px 10px;
     border-bottom: 1px solid rgba(245, 185, 66, 0.12);
+    overflow: hidden;
 }
 .adm-player-back {
     height: 34px; padding: 0 12px;
@@ -6964,7 +6965,7 @@ div.adm-user-row:active { transform: none; }
 .adm-player-back:active { transform: scale(0.95); }
 .adm-player-name {
     flex: 1; min-width: 0;
-    text-align: center;
+    text-align: left;
     font-size: 15px; font-weight: 900; color: #fff;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
