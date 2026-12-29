@@ -423,14 +423,14 @@
 
                 <div class="bet-input-row">
                     <button class="bet-edge-btn" id="minBetBtn">MIN</button>
-                    <input type="number" class="bet-val" id="betInput" value="10" min="10" max="150" inputmode="numeric">
+                    <input type="number" class="bet-val" id="betInput" value="1" min="1" max="150" inputmode="numeric">
                     <button class="bet-edge-btn" id="maxBetBtn">MAX</button>
                 </div>
                 <div class="quick-bets">
-                    <button class="q-bet active" data-bet="10">10 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                    <button class="q-bet active" data-bet="1">1 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                    <button class="q-bet" data-bet="5">5 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                    <button class="q-bet" data-bet="10">10 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
                     <button class="q-bet" data-bet="25">25 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
-                    <button class="q-bet" data-bet="50">50 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
-                    <button class="q-bet" data-bet="100">100 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
                 </div>
                 <div class="diff-box" id="diffBox">
                     <button class="diff-trigger" id="diffTrigger" type="button">
@@ -539,13 +539,13 @@
                 <h3>Ставка в Ракетке</h3>
                 <div class="rk-label">Сумма, <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
                 <div class="rk-input-wrap">
-                    <input id="rocketBetInput" type="number" min="10" max="150" step="1" value="10" inputmode="numeric" aria-label="Сумма ставки">
+                    <input id="rocketBetInput" type="number" min="1" max="150" step="1" value="1" inputmode="numeric" aria-label="Сумма ставки">
                 </div>
                 <div class="rk-chips" id="rocketBetChipRow">
+                    <button type="button" class="rocket-bet-chip" data-rocket-bet="1">1 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                    <button type="button" class="rocket-bet-chip" data-rocket-bet="5">5 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
                     <button type="button" class="rocket-bet-chip" data-rocket-bet="10">10 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
                     <button type="button" class="rocket-bet-chip" data-rocket-bet="25">25 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
-                    <button type="button" class="rocket-bet-chip" data-rocket-bet="50">50 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
-                    <button type="button" class="rocket-bet-chip" data-rocket-bet="100">100 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
                     <button type="button" class="rocket-bet-chip rk-all" id="rocketMaxBtn">Всё</button>
                 </div>
                 <div class="rk-auto">
@@ -613,7 +613,7 @@
                             <button type="button" id="slotsBetMinus" class="sl-bet-step" aria-label="Уменьшить ставку на 20">−</button>
                             <label class="sl-bet-field" for="slotsBetInput">
                                 <img class="sl-bet-star" src="goldstar.webp" alt="⭐">
-                                <input id="slotsBetInput" type="number" inputmode="numeric" min="10" max="150" step="10" value="10" aria-label="Ставка от 10 до 150">
+                                <input id="slotsBetInput" type="number" inputmode="numeric" min="1" max="150" step="1" value="1" aria-label="Ставка от 1 до 150">
                             </label>
                             <button type="button" id="slotsBetPlus" class="sl-bet-step" aria-label="Увеличить ставку на 20">+</button>
                         </div>
@@ -647,8 +647,8 @@
                     <div class="mines-step-val" id="minesCountLabel" style="flex:1;display:flex;align-items:center;justify-content:center;">💣 3</div>
                     <button type="button" class="mines-step-btn" id="minesPlusBtn" aria-label="Больше мин">+</button>
                 </div>
-                <div class="sg-quick-bets" data-game="mines"><button type="button" class="sg-bet-chip" data-game="mines" data-sg-bet="10">10</button><button type="button" class="sg-bet-chip" data-game="mines" data-sg-bet="25">25</button><button type="button" class="sg-bet-chip" data-game="mines" data-sg-bet="50">50</button><button type="button" class="sg-bet-chip" data-game="mines" data-sg-bet="100">100</button><button type="button" class="sg-bet-chip sg-all" data-game="mines" data-sg-bet="all">ВСЁ</button></div>
-                <input id="minesBetInput" type="number" inputmode="numeric" min="10" max="150" value="10" aria-label="Ставка от 10 до 150" style="width:100%;box-sizing:border-box;height:42px;border-radius:14px;border:1px solid rgba(52,235,140,.3);background:rgba(8,24,17,.92);color:#fff;text-align:center;font-size:16px;font-weight:800;">
+                <div class="sg-quick-bets" data-game="mines"><button type="button" class="sg-bet-chip" data-game="mines" data-sg-bet="1">1</button><button type="button" class="sg-bet-chip" data-game="mines" data-sg-bet="5">5</button><button type="button" class="sg-bet-chip" data-game="mines" data-sg-bet="10">10</button><button type="button" class="sg-bet-chip" data-game="mines" data-sg-bet="25">25</button><button type="button" class="sg-bet-chip sg-all" data-game="mines" data-sg-bet="all">ВСЁ</button></div>
+                <input id="minesBetInput" type="number" inputmode="numeric" min="1" max="150" value="1" aria-label="Ставка от 1 до 150" style="width:100%;box-sizing:border-box;height:42px;border-radius:14px;border:1px solid rgba(52,235,140,.3);background:rgba(8,24,17,.92);color:#fff;text-align:center;font-size:16px;font-weight:800;">
                 <button type="button" class="sg-action-btn" id="minesActionBtn">ИГРАТЬ • 10 ⭐</button>
             </div>
         </section>
@@ -671,8 +671,8 @@
                     <button type="button" class="cf-pick-btn" data-cf-side="tails" aria-pressed="false"><span class="cf-pick-ico">⭐</span><span class="cf-pick-name">Решка</span><span class="cf-pick-x">x2.00</span></button>
                 </div>
                 <div style="text-align:center;font-size:11px;line-height:1.35;color:#8aa694;">Угадай сторону и удвой ставку • x2.00</div>
-                <div class="sg-quick-bets" data-game="coinflip"><button type="button" class="sg-bet-chip" data-game="coinflip" data-sg-bet="10">10</button><button type="button" class="sg-bet-chip" data-game="coinflip" data-sg-bet="25">25</button><button type="button" class="sg-bet-chip" data-game="coinflip" data-sg-bet="50">50</button><button type="button" class="sg-bet-chip" data-game="coinflip" data-sg-bet="100">100</button><button type="button" class="sg-bet-chip sg-all" data-game="coinflip" data-sg-bet="all">ВСЁ</button></div>
-                <input id="coinflipBetInput" type="number" inputmode="numeric" min="10" max="150" value="10" aria-label="Ставка от 10 до 150" style="width:100%;box-sizing:border-box;height:42px;border-radius:14px;border:1px solid rgba(52,235,140,.3);background:rgba(8,24,17,.92);color:#fff;text-align:center;font-size:16px;font-weight:800;">
+                <div class="sg-quick-bets" data-game="coinflip"><button type="button" class="sg-bet-chip" data-game="coinflip" data-sg-bet="1">1</button><button type="button" class="sg-bet-chip" data-game="coinflip" data-sg-bet="5">5</button><button type="button" class="sg-bet-chip" data-game="coinflip" data-sg-bet="10">10</button><button type="button" class="sg-bet-chip" data-game="coinflip" data-sg-bet="25">25</button><button type="button" class="sg-bet-chip sg-all" data-game="coinflip" data-sg-bet="all">ВСЁ</button></div>
+                <input id="coinflipBetInput" type="number" inputmode="numeric" min="1" max="150" value="1" aria-label="Ставка от 1 до 150" style="width:100%;box-sizing:border-box;height:42px;border-radius:14px;border:1px solid rgba(52,235,140,.3);background:rgba(8,24,17,.92);color:#fff;text-align:center;font-size:16px;font-weight:800;">
                 <button type="button" class="sg-action-btn" id="coinflipPlayBtn">БРОСИТЬ • 10 ⭐</button>
             </div>
         </section>
@@ -905,7 +905,7 @@
             </div>
             <p id="whRules" hidden>Поставьте на один или несколько цветов. Выигрывают только ставки на выпавший икс. Шансы выпадения: x2 — 43%, x3 — 28,7%, x5 — 17,4%, x10 — 9,1%, x50 — 1,8%. Они не равны доле секторов на колесе и могут немного смещаться в пользу x10.</p>
             <div class="wh-stage"><canvas id="whCanvas" width="640" height="640"></canvas><i id="whPointer"></i><b id="whCenter" role="status">x50</b></div>
-            <div class="wh-chips"><button type="button" data-chip="10" aria-pressed="true">10</button><button type="button" data-chip="25" aria-pressed="false">25</button><button type="button" data-chip="50" aria-pressed="false">50</button><button type="button" data-chip="100" aria-pressed="false">100</button><button type="button" id="whClear">Очистить</button></div>
+            <div class="wh-chips"><button type="button" data-chip="1" aria-pressed="true">1</button><button type="button" data-chip="5" aria-pressed="false">5</button><button type="button" data-chip="10" aria-pressed="false">10</button><button type="button" data-chip="25" aria-pressed="false">25</button><button type="button" id="whClear">Очистить</button></div>
             <div class="wh-spots"><button type="button" class="wh-x2" data-spot="x2"><b>x2</b><span>0</span></button><button type="button" class="wh-x3" data-spot="x3"><b>x3</b><span>0</span></button><button type="button" class="wh-x5" data-spot="x5"><b>x5</b><span>0</span></button><button type="button" class="wh-x10" data-spot="x10"><b>x10</b><span>0</span></button><button type="button" class="wh-x50" data-spot="x50"><b>x50</b><span>0</span></button></div>
             <button type="button" id="whSpin">КРУТИТЬ • 0 ⭐</button>
         </section>
@@ -959,10 +959,10 @@
             <div class="fk-controls">
                 <div class="fk-bet-row">
                     <button type="button" data-op="minus" class="fk-bet-btn">−</button>
-                    <input id="fkBet" type="number" inputmode="numeric" min="10" max="150" value="10" aria-label="Ставка" class="fk-bet-input">
+                    <input id="fkBet" type="number" inputmode="numeric" min="1" max="150" value="1" aria-label="Ставка" class="fk-bet-input">
                     <button type="button" data-op="plus" class="fk-bet-btn">+</button>
                 </div>
-                <div class="fk-chips"><button type="button" data-bet="10" class="fk-chip">10</button><button type="button" data-bet="25" class="fk-chip">25</button><button type="button" data-bet="50" class="fk-chip">50</button><button type="button" data-bet="100" class="fk-chip">100</button><button type="button" data-bet="150" class="fk-chip">150</button><button type="button" data-bet="max" class="fk-chip fk-chip-max">MAX</button></div>
+                <div class="fk-chips"><button type="button" data-bet="1" class="fk-chip">1</button><button type="button" data-bet="5" class="fk-chip">5</button><button type="button" data-bet="10" class="fk-chip">10</button><button type="button" data-bet="25" class="fk-chip">25</button><button type="button" data-bet="50" class="fk-chip">50</button><button type="button" data-bet="max" class="fk-chip fk-chip-max">MAX</button></div>
                 <div class="fk-actions"><button type="button" id="fkTurbo" aria-pressed="false" class="fk-toggle-btn">Турбо</button><button type="button" id="fkCast" class="fk-cast-btn">ЗАБРОСИТЬ • 10 ⭐</button><button type="button" id="fkAutoBtn" aria-pressed="false" class="fk-toggle-btn">Авто</button></div>
             </div>
         </section>
@@ -1007,18 +1007,18 @@
             <div class="pk-panel">
                 <div class="pk-bet">
                     <button type="button" data-op="minus">−</button>
-                    <input id="pkBet" type="number" inputmode="numeric" min="10" max="150" value="10" aria-label="Ставка">
+                    <input id="pkBet" type="number" inputmode="numeric" min="1" max="150" value="1" aria-label="Ставка">
                     <button type="button" data-op="plus">+</button>
                     <button type="button" data-op="half">1/2</button>
                     <button type="button" data-op="dbl">×2</button>
                     <button type="button" data-bet="max">MAX</button>
                 </div>
                 <div class="pk-chips">
+                    <button type="button" data-bet="1">1</button>
+                    <button type="button" data-bet="5">5</button>
                     <button type="button" data-bet="10">10</button>
                     <button type="button" data-bet="25">25</button>
                     <button type="button" data-bet="50">50</button>
-                    <button type="button" data-bet="100">100</button>
-                    <button type="button" data-bet="150">150</button>
                 </div>
                 <div class="pk-actions">
                     <button type="button" id="pkTurbo" aria-pressed="false">Турбо</button>
@@ -1097,22 +1097,22 @@
 
                     <div class="rc-lbl">Сумма пополнения</div>
                     <div class="rc-amount">
-                        <input type="number" id="customDepositInput" value="100" min="100" max="500" inputmode="numeric" placeholder="100" autocomplete="off">
+                        <input type="number" id="customDepositInput" value="10" min="10" max="500" inputmode="numeric" placeholder="10" autocomplete="off">
                         <img class="rc-amount-star" src="goldstar.webp" alt="⭐">
                     </div>
                     <div id="firstDepPreview" class="rc-bonus" style="display:none;"></div>
 
                     <div class="rc-chips" id="depositChips">
+                        <button type="button" class="rc-add" data-add="10">10 <img src="goldstar.webp" alt="⭐"></button>
+                        <button type="button" class="rc-add" data-add="25">25 <img src="goldstar.webp" alt="⭐"></button>
+                        <button type="button" class="rc-add" data-add="50">50 <img src="goldstar.webp" alt="⭐"></button>
                         <button type="button" class="rc-add" data-add="100">100 <img src="goldstar.webp" alt="⭐"></button>
-                        <button type="button" class="rc-add" data-add="200">200 <img src="goldstar.webp" alt="⭐"></button>
-                        <button type="button" class="rc-add" data-add="300">300 <img src="goldstar.webp" alt="⭐"></button>
-                        <button type="button" class="rc-add" data-add="400">400 <img src="goldstar.webp" alt="⭐"></button>
-                        <button type="button" class="rc-add" data-add="500">500 <img src="goldstar.webp" alt="⭐"></button>
+                        <button type="button" class="rc-add" data-add="250">250 <img src="goldstar.webp" alt="⭐"></button>
                     </div>
 
                     <button class="rc-submit" id="depositSubmitBtn" type="button" onclick="document.getElementById('customDepositInput').blur(); buyStars(document.getElementById('customDepositInput').value)">Оплатить звёздами</button>
                     <p class="rc-hint">При нажатии кнопки «Оплатить звёздами» вы подтверждаете своё совершеннолетие (18+).</p>
-                    <p class="rc-hint">Мин. 100 <img src="goldstar.webp" alt="⭐"> • Макс. 500 <img src="goldstar.webp" alt="⭐"> • Мгновенно</p>
+                    <p class="rc-hint">Мин. 10 <img src="goldstar.webp" alt="⭐"> • Макс. 500 <img src="goldstar.webp" alt="⭐"> • Мгновенно</p>
                     <p class="rc-hint">🔒 Официальный платёж Telegram Stars</p>
                 </div>
 
@@ -1139,7 +1139,7 @@
                     </div>
 
                     <div id="withdrawStreakLockHint" class="rc-banner" style="display:none; color:#FFB84D;">
-                        Вывод бонусных звёзд откроется после получения награды 7-го дня стрика (или после пополнения от 100 ⭐).
+                        Вывод бонусных звёзд откроется после получения награды 7-го дня стрика (или после пополнения от 10 ⭐).
                     </div>
 
                     <div id="withdrawBonusTargetBox" class="rc-banner good" style="display:none;">
@@ -1154,22 +1154,22 @@
 
                     <div class="rc-lbl">Сумма вывода</div>
                     <div class="rc-amount">
-                        <input type="number" id="withdrawInput" min="250" step="1" inputmode="numeric" placeholder="Сумма, от 250" autocomplete="off">
+                        <input type="number" id="withdrawInput" min="50" step="1" inputmode="numeric" placeholder="Сумма, от 50" autocomplete="off">
                         <img class="rc-amount-star" src="goldstar.webp" alt="⭐" style="display:none;">
                         <button class="rc-max" id="withdrawMaxBtn" type="button">Макс</button>
                     </div>
 
                     <div class="rc-chips" id="withdrawChips">
+                        <button class="cashier-chip" type="button" data-amount="50">50 <img src="goldstar.webp" alt="⭐"></button>
+                        <button class="cashier-chip" type="button" data-amount="100">100 <img src="goldstar.webp" alt="⭐"></button>
                         <button class="cashier-chip" type="button" data-amount="250">250 <img src="goldstar.webp" alt="⭐"></button>
                         <button class="cashier-chip" type="button" data-amount="500">500 <img src="goldstar.webp" alt="⭐"></button>
-                        <button class="cashier-chip" type="button" data-amount="1000">1 000 <img src="goldstar.webp" alt="⭐"></button>
-                        <button class="cashier-chip" type="button" data-amount="2500">2 500 <img src="goldstar.webp" alt="⭐"></button>
                     </div>
 
                     <div class="rc-err" id="withdrawError" aria-live="polite"></div>
 
-                    <button class="rc-submit" id="withdrawSubmitBtn" type="button">Вывести 250 <img src="goldstar.webp" alt="⭐"> →</button>
-                    <p class="rc-hint">Минимум 250 <img src="goldstar.webp" alt="⭐"> • Обработка: до 15 минут</p>
+                    <button class="rc-submit" id="withdrawSubmitBtn" type="button">Вывести 50 <img src="goldstar.webp" alt="⭐"> →</button>
+                    <p class="rc-hint">Минимум 50 <img src="goldstar.webp" alt="⭐"> • Обработка: до 15 минут</p>
                     <p class="rc-hint">🔒 Вывод на баланс вашего Telegram-аккаунта</p>
                 </div>
 
@@ -1280,14 +1280,14 @@
                 <button class="rc-circle" type="button" onclick="closeBonusModals(); openBonusesHub()" aria-label="Назад">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
                 </button>
-                <h2 class="rc-title">Кэшбэк 10%</h2>
+                <h2 class="rc-title" id="cashbackModalTitle">Кэшбэк 10%</h2>
                 <button class="rc-circle" type="button" onclick="closeModals()" aria-label="Закрыть">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
                 </button>
             </div>
             <div class="rc-body">
                 <section class="rp-card bonus-rp-detail">
-                    <div class="bonus-rp-detail-title">Возврат 10% от чистого минуса</div>
+                    <div class="bonus-rp-detail-title" id="cashbackModalDesc">Возврат 10% от чистого минуса</div>
                     <div class="bonus-rp-detail-desc">Кэшбэк начисляется раз в 24 часа. Для вывода его нужно отыграть (вейджер x2).</div>
                     <div id="cashbackInfo" class="bonus-rp-amount"></div>
                     <div id="cbModalTimer" class="bonus-rp-amount" style="margin-top:8px; font-size:13px; color:#ffd23a; font-weight:800;"></div>
@@ -1798,69 +1798,57 @@
     </div>
 
     <div class="modal-bg" id="adminModal">
-        <div class="modal-card adm-modal">
-            <!-- Sticky header -->
-            <div class="adm-head">
-                <div class="adm-head-top">
-                    <div class="adm-head-title">
-                        <span class="adm-crown">👑</span>
-                        <div>
-                            <h3>Админ-панель</h3>
-                            <p>SermatPlay control center</p>
-                        </div>
+        <div class="adm-wrap">
+            <!-- Header -->
+            <div class="adm-header">
+                <div class="adm-brand">
+                    <span class="adm-brand-ico">👑</span>
+                    <div>
+                        <div class="adm-brand-title">Админ-панель Pro</div>
+                        <div class="adm-brand-sub">SermatPlay control center</div>
                     </div>
-                    <button class="adm-close" type="button" onclick="closeModals()" aria-label="Закрыть">✕</button>
                 </div>
-                <div class="adm-tabs" role="tablist">
-                    <button class="adm-tab active" id="adminTabStatsBtn" type="button">📊 Касса и стата</button>
-                    <button class="adm-tab" id="adminTabPlayersBtn" type="button">👥 Игроки</button>
-                    <button class="adm-tab" id="adminTabPromosBtn" type="button">🎁 Промо и акции</button>
-                    <button class="adm-tab" id="adminTabSportBtn" type="button">🔐 Доступ</button>
-                </div>
+                <button class="adm-close" type="button" onclick="closeModals()" aria-label="Закрыть">✕</button>
             </div>
 
-            <div class="adm-body">
-                <!-- ================= STATS / CASH DESK ================= -->
-                <div id="adminStatsTab" class="adm-panel">
-                    <button class="adm-btn gold" id="admPayoutRaceBtn" type="button" style="width:100%;">🏆 Выплатить призы вчерашней Гонки дня</button>
-                    <div class="adm-profit-card">
-                        <div class="adm-profit-label">💎 Чистый профит (реальный)</div>
-                        <div class="adm-profit-val" id="adminNetProfit">—</div>
-                        <div class="adm-profit-sub" id="adminProfitSub">Пополнено: — <span class="sep">•</span> Выведено (с депом): —</div>
-                    </div>
+            <!-- Tabs -->
+            <div class="adm-tabs" role="tablist">
+                <button class="adm-tab active" id="admTabOverview" type="button" role="tab" aria-selected="true">📊 Обзор</button>
+                <button class="adm-tab" id="admTabWithdraws" type="button" role="tab" aria-selected="false">💸 Выводы</button>
+                <button class="adm-tab" id="admTabPlayers" type="button" role="tab" aria-selected="false">👥 Игроки</button>
+                <button class="adm-tab" id="admTabPromo" type="button" role="tab" aria-selected="false">🎁 Промо / Рассылка</button>
+                <button class="adm-tab" id="admTabAccess" type="button" role="tab" aria-selected="false">🔐 Доступ</button>
+            </div>
 
+            <!-- Scrollable panels -->
+            <div class="adm-panels" id="admPanels">
+
+                <!-- ================= OVERVIEW / КАССА ================= -->
+                <div class="adm-panel active" id="admPanelOverview">
+                    <div class="adm-row-title">
+                        <span class="adm-ico">💎</span>
+                        <span>Чистый профит казино</span>
+                    </div>
                     <div class="adm-stat-grid">
                         <div class="adm-stat-card">
-                            <div class="adm-stat-top">
-                                <span class="adm-stat-label">Онлайн сейчас</span>
-                                <span class="adm-stat-ico">🟢</span>
-                            </div>
-                            <div class="adm-stat-val green" id="adminOnlineNow">—</div>
-                            <div class="adm-stat-sub" id="adminOnlineSub">за 15 мин <span class="sep">•</span> за сутки —</div>
+                            <div class="adm-stat-top"><span class="adm-stat-label">Чистый профит</span><span class="adm-stat-ico">💎</span></div>
+                            <div class="adm-stat-val gold" id="admOverviewNetProfit">—</div>
+                            <div class="adm-stat-sub" id="admOverviewProfitSub">Пополнено: — • Выведено (с деп.): —</div>
                         </div>
                         <div class="adm-stat-card">
-                            <div class="adm-stat-top">
-                                <span class="adm-stat-label">Всего игроков</span>
-                                <span class="adm-stat-ico">👥</span>
-                            </div>
-                            <div class="adm-stat-val" id="adminUsersCount">—</div>
+                            <div class="adm-stat-top"><span class="adm-stat-label">Всего игроков</span><span class="adm-stat-ico">👥</span></div>
+                            <div class="adm-stat-val" id="admOverviewUsers">—</div>
                             <div class="adm-stat-sub">аккаунтов в базе</div>
                         </div>
                         <div class="adm-stat-card">
-                            <div class="adm-stat-top">
-                                <span class="adm-stat-label">Баланс реальных игроков</span>
-                                <span class="adm-stat-ico">💰</span>
-                            </div>
-                            <div class="adm-stat-val gold" id="adminBalanceReal">—</div>
-                            <div class="adm-stat-sub" id="adminBalanceTotal">общий: —</div>
+                            <div class="adm-stat-top"><span class="adm-stat-label">Онлайн 15 мин</span><span class="adm-stat-ico">🟢</span></div>
+                            <div class="adm-stat-val green" id="admOverviewOnline15">—</div>
+                            <div class="adm-stat-sub" id="admOverviewOnlineSub">за 24 ч: —</div>
                         </div>
                         <div class="adm-stat-card">
-                            <div class="adm-stat-top">
-                                <span class="adm-stat-label">Оборот игр</span>
-                                <span class="adm-stat-ico">🎮</span>
-                            </div>
-                            <div class="adm-stat-sub" style="margin-top:2px;">Выиграно: <b id="adminWon">—</b></div>
-                            <div class="adm-stat-sub">Проиграно: <b id="adminLost">—</b></div>
+                            <div class="adm-stat-top"><span class="adm-stat-label">Оборот игр</span><span class="adm-stat-ico">🎮</span></div>
+                            <div class="adm-stat-val" id="admOverviewTurnover">—</div>
+                            <div class="adm-stat-sub">сумма ставок</div>
                         </div>
                     </div>
 
@@ -1869,54 +1857,92 @@
                         <div class="adm-stat-grid">
                             <div class="adm-stat-card">
                                 <div class="adm-stat-top"><span class="adm-stat-label">Оборот кейсов</span></div>
-                                <div class="adm-stat-val" id="adminCasesTotalBet">—</div>
+                                <div class="adm-stat-val" id="admOverviewCasesBet">—</div>
                                 <div class="adm-stat-sub">ставок на открытие</div>
                             </div>
                             <div class="adm-stat-card">
                                 <div class="adm-stat-top"><span class="adm-stat-label">Выдано призами</span></div>
-                                <div class="adm-stat-val" id="adminCasesTotalOut">—</div>
+                                <div class="adm-stat-val" id="admOverviewCasesOut">—</div>
                                 <div class="adm-stat-sub">в подарках и звёздах</div>
                             </div>
                             <div class="adm-stat-card">
                                 <div class="adm-stat-top"><span class="adm-stat-label">Призовой резерв</span></div>
-                                <div class="adm-stat-val gold" id="adminCasesPool">—</div>
+                                <div class="adm-stat-val gold" id="admOverviewCasesPool">—</div>
                                 <div class="adm-stat-sub">текущий буфер кассы</div>
                             </div>
                             <div class="adm-stat-card">
                                 <div class="adm-stat-top"><span class="adm-stat-label">Прибыль кассы</span></div>
-                                <div class="adm-stat-val" id="adminCasesHouseProfit">—</div>
+                                <div class="adm-stat-val" id="admOverviewCasesProfit">—</div>
                                 <div class="adm-stat-sub">house edge от ставок</div>
                             </div>
                         </div>
                         <div class="adm-input-row" style="margin-top:10px; gap:8px; align-items:center;">
-                            <input id="adminCasesSetPool" class="adm-input" type="number" step="0.01" min="-500" max="500000" placeholder="Новый pool ⭐" inputmode="decimal">
-                            <button class="adm-btn ghost" id="adminCasesSetPoolBtn" type="button" style="height:44px;">Установить резерв</button>
+                            <input id="admOverviewCasesPoolInput" class="adm-input" type="number" step="0.01" min="-500" max="500000" placeholder="Новый pool ⭐" inputmode="decimal">
+                            <button class="adm-btn ghost" id="admOverviewCasesPoolBtn" type="button" style="height:44px;">Установить резерв</button>
                         </div>
-                        <div id="adminCasesSetStatus" class="adm-card-desc" style="margin-top:6px;"></div>
+                        <div id="admOverviewCasesPoolStatus" class="adm-card-desc" style="margin-top:6px;"></div>
+                    </div>
+
+                    <div class="adm-actions">
+                        <button class="adm-btn gold" id="admOverviewPayoutRaceBtn" type="button">🏆 Выплатить призы вчерашней Гонки дня</button>
+                        <button class="adm-btn ghost" id="admOverviewRefreshBtn" type="button">↻ Обновить</button>
+                        <span id="admOverviewRefreshHint" class="adm-card-desc" style="font-size:11px;"></span>
                     </div>
                 </div>
 
-                <!-- ================= PLAYERS ================= -->
-                <div id="adminPlayersTab" class="adm-panel" style="display:none;">
+                <!-- ================= ВЫВОДЫ ================= -->
+                <div class="adm-panel" id="admPanelWithdraws">
+                    <div class="adm-row-title">
+                        <span class="adm-ico">💸</span>
+                        <span>Управление выводами</span>
+                    </div>
+                    <div class="adm-toolbar">
+                        <span id="admWithdrawsPendingCount" class="adm-pill">Ожидают: 0</span>
+                        <div class="adm-seg" role="group">
+                            <button class="adm-seg-btn active" data-wd-status="pending" type="button">В ожидании</button>
+                            <button class="adm-seg-btn" data-wd-status="done" type="button">Выплачено</button>
+                            <button class="adm-seg-btn" data-wd-status="all" type="button">Все</button>
+                        </div>
+                        <button class="adm-btn ghost" id="admWithdrawsRefreshBtn" type="button">↻ Обновить</button>
+                    </div>
+                    <div class="adm-users-list" id="admWithdrawsList">
+                        <div class="adm-empty">Нажмите «Обновить» для загрузки заявок</div>
+                    </div>
+                </div>
+
+                <!-- ================= ИГРОКИ ================= -->
+                <div class="adm-panel" id="admPanelPlayers">
+                    <div class="adm-row-title">
+                        <span class="adm-ico">👥</span>
+                        <span>Игроки</span>
+                    </div>
                     <div class="adm-search">
                         <span class="adm-search-ico">🔍</span>
-                        <input type="text" class="adm-search-input" id="admSearchInput" placeholder="Поиск по @username или Telegram ID..." autocomplete="off" spellcheck="false">
+                        <input type="text" class="adm-search-input" id="admPlayersSearch" placeholder="Поиск по @username или Telegram ID..." autocomplete="off" spellcheck="false" enterkeyhint="done">
                     </div>
-                    <div class="adm-section-label">Все игроки <span id="adminPlayersCount">нажмите на игрока</span></div>
-                    <div class="adm-users-list" id="adminUsersList">
+                    <div class="adm-chips" role="group">
+                        <button class="adm-chip active" data-filter="all" type="button">Все</button>
+                        <button class="adm-chip" data-filter="online" type="button">Онлайн</button>
+                        <button class="adm-chip" data-filter="24h" type="button">За 24 ч</button>
+                        <button class="adm-chip" data-filter="donated" type="button">С депозитом</button>
+                    </div>
+                    <div class="adm-users-list" id="admPlayersList">
                         <div class="adm-empty">Загрузка списка игроков...</div>
+                    </div>
+                    <div class="adm-more-row" style="display:none;" id="admPlayersMoreRow">
+                        <button class="adm-btn ghost" id="admPlayersMoreBtn" type="button">Показать ещё</button>
                     </div>
                 </div>
 
-                <!-- ================= PROMOS ================= -->
-                <div id="adminPromosTab" class="adm-panel" style="display:none;">
+                <!-- ================= ПРОМО / РАССЫЛКА ================= -->
+                <div class="adm-panel" id="admPanelPromo">
                     <div class="adm-card gold">
-                        <div class="adm-card-title"><span class="ico">⚡</span>Быстрое создание промокода</div>
+                        <div class="adm-card-title"><span class="ico">🎁</span>Быстрое создание промокода</div>
                         <div>
                             <div class="adm-field-label">Тип награды</div>
                             <div class="adm-seg" id="admPromoTypeSeg">
                                 <button class="adm-seg-btn active" type="button" data-promo-type="stars"><img class="inline-star" src="goldstar.webp" alt="⭐"> Звёзды на баланс</button>
-                                <button class="adm-seg-btn" type="button" data-promo-type="deposit_pct">% К депозиту</button>
+                                <button class="adm-seg-btn" type="button" data-promo-type="deposit_pct">% к депозиту</button>
                             </div>
                             <select id="admPromoType" style="display:none;">
                                 <option value="stars">Звёзды на баланс (⭐)</option>
@@ -1926,13 +1952,13 @@
                         <div>
                             <div class="adm-field-label">Код промокода</div>
                             <div class="adm-input-row">
-                                <input id="admPromoCode" class="adm-input" placeholder="Например BONUS50" style="text-transform:uppercase;" autocomplete="off" spellcheck="false">
+                                <input id="admPromoCode" class="adm-input" placeholder="Например BONUS50" style="text-transform:uppercase;" autocomplete="off" spellcheck="false" enterkeyhint="done">
                                 <button class="adm-input-icon-btn" id="admPromoGenBtn" type="button" title="Сгенерировать случайный код" aria-label="Сгенерировать код">🎲</button>
                             </div>
                         </div>
                         <div>
                             <div class="adm-field-label" id="admPromoValueLabel">Значение (звёзды <img class="inline-star" src="goldstar.webp" alt="⭐">)</div>
-                            <input id="admPromoValue" class="adm-input" type="number" min="1" placeholder="Например 50" inputmode="numeric">
+                            <input id="admPromoValue" class="adm-input" type="number" min="1" placeholder="Например 50" inputmode="numeric" enterkeyhint="done">
                         </div>
                         <div class="adm-grid-2">
                             <div>
@@ -1948,14 +1974,13 @@
                     </div>
 
                     <div class="adm-section-label">Созданные промокоды</div>
-                    <div class="adm-users-list" id="adminPromosList">
+                    <div class="adm-promos-grid" id="admPromosList">
                         <div class="adm-empty">Загрузка промокодов...</div>
                     </div>
 
                     <div class="adm-card">
-                        <div class="adm-card-title"><span class="ico">🎁</span>Глобальные акции</div>
+                        <div class="adm-card-title"><span class="ico">⚡</span>Глобальные акции</div>
                         <div class="adm-card-desc">Настройки действуют на всех игроков.</div>
-
                         <div class="adm-toggle-row">
                             <div class="adm-toggle-copy">
                                 <div class="adm-toggle-title">⚡ Счастливый час</div>
@@ -1970,16 +1995,13 @@
                             </div>
                             <button class="adm-btn ghost" id="admSaveHappyHourBtn" type="button" style="align-self:flex-end; height:44px;">Сохранить</button>
                         </div>
-
                         <button class="adm-btn gold" id="admSavePromoConfigBtn" type="button">Сохранить акции</button>
                     </div>
 
                     <div class="adm-card">
                         <div class="adm-card-title"><span class="ico">📣</span>Рассылка игрокам в бота</div>
                         <div class="adm-card-desc">Отправит сообщение всем игрокам в Telegram с кнопкой «Начать выигрывать».</div>
-
-                        <textarea id="admBroadcastText" class="adm-input" rows="3" style="height: auto; min-height: 82px; padding: 10px 12px; line-height: 1.4; resize: vertical; user-select: text; -webkit-user-select: text;" placeholder="Текст рассылки..."></textarea>
-
+                        <textarea id="admBroadcastText" class="adm-input" rows="3" style="height: auto; min-height: 82px; padding: 10px 12px; line-height: 1.4; resize: vertical;" placeholder="Текст рассылки..." enterkeyhint="done"></textarea>
                         <div class="adm-grid-2">
                             <button class="adm-btn ghost" id="admBroadcastTestBtn" type="button">👁 Тест себе</button>
                             <button class="adm-btn green" id="admBroadcastBtn" type="button">📣 Отправить всем</button>
@@ -1988,10 +2010,14 @@
                     </div>
                 </div>
 
-                <!-- ================= ACCESS ================= -->
-                <div id="adminSportsTab" class="adm-panel" style="display:none;">
+                <!-- ================= ДОСТУП ================= -->
+                <div class="adm-panel" id="admPanelAccess">
+                    <div class="adm-row-title">
+                        <span class="adm-ico">🔐</span>
+                        <span>Доступ к разделам сайта</span>
+                    </div>
                     <div class="adm-card">
-                        <div class="adm-card-title"><span class="ico">🔐</span>Доступ к разделам сайта</div>
+                        <div class="adm-card-title"><span class="ico">🔐</span>Закрытие разделов</div>
                         <div class="adm-card-desc">Закрытые разделы не будут доступны обычным пользователям.</div>
                         <div class="adm-access-list">
                             <div class="access-row adm-access-row" data-section="cashier">
@@ -2002,7 +2028,7 @@
                                         <div class="adm-access-sub">Пополнение и вывод средств</div>
                                     </div>
                                 </div>
-                                <button class="access-toggle" type="button">Закрыт</button>
+                                <button class="access-toggle adm-access-toggle" type="button">Закрыт</button>
                             </div>
                             <div class="access-row adm-access-row" data-section="home">
                                 <div class="adm-access-left">
@@ -2012,7 +2038,7 @@
                                         <div class="adm-access-sub">Лобби с играми</div>
                                     </div>
                                 </div>
-                                <button class="access-toggle" type="button">Закрыт</button>
+                                <button class="access-toggle adm-access-toggle" type="button">Закрыт</button>
                             </div>
                             <div class="access-row adm-access-row" data-section="bonuses">
                                 <div class="adm-access-left">
@@ -2022,7 +2048,7 @@
                                         <div class="adm-access-sub">Кэшбэк, квесты, промокоды, рефералы</div>
                                     </div>
                                 </div>
-                                <button class="access-toggle" type="button">Закрыт</button>
+                                <button class="access-toggle adm-access-toggle" type="button">Закрыт</button>
                             </div>
                             <div class="access-row adm-access-row" data-section="profile">
                                 <div class="adm-access-left">
@@ -2032,77 +2058,67 @@
                                         <div class="adm-access-sub">Статистика, настройки, поддержка</div>
                                     </div>
                                 </div>
-                                <button class="access-toggle" type="button">Закрыт</button>
+                                <button class="access-toggle adm-access-toggle" type="button">Закрыт</button>
                             </div>
                         </div>
                     </div>
-                    <!-- Блок матчей скрыт: нет серверных эндпоинтов для приёма ставок -->
-               </div>
-         </div>
-     </div>
- </div>
+                    <div class="adm-card-desc" style="font-size:11px; color:#5a7064;">Изменения вступают в силу сразу для всех пользователей мини-апп.</div>
+                </div>
+
+            </div>
+        </div>
+    </div>
 
     <div class="modal-bg" id="adminPlayerModal">
-        <div class="modal-card adm-player-card">
+        <div class="adm-player-wrap">
             <div class="adm-player-head">
                 <button class="adm-player-back" id="admBackToListBtn" type="button">← Игроки</button>
                 <span class="adm-player-name" id="admPlayerTitle">Игрок</span>
                 <button class="adm-player-close" type="button" onclick="closeModals()" aria-label="Закрыть">✕</button>
             </div>
-            <div class="adm-player-sub" id="admPlayerSub">@username</div>
+            <div class="adm-player-sub" id="admPlayerSub">@username • ID</div>
 
-            <div class="adm-player-body">
-                <div class="adm-pstats">
-                    <div class="adm-pstat gold">
-                        <small>Баланс сейчас</small>
-                        <b id="admPBalance">0 <img class="inline-star" src="goldstar.webp" alt="⭐"></b>
-                    </div>
-                    <div class="adm-pstat green">
-                        <small>Депнул своих</small>
-                        <b id="admPDonated">0 <img class="inline-star" src="goldstar.webp" alt="⭐"></b>
-                    </div>
-                    <div class="adm-pstat">
-                        <small>Выиграно всего</small>
-                        <b id="admPWon" style="color:#3ff09a;">0 <img class="inline-star" src="goldstar.webp" alt="⭐"></b>
-                    </div>
-                    <div class="adm-pstat">
-                        <small>Проиграно всего</small>
-                        <b id="admPLost" style="color:#ff8b84;">0 <img class="inline-star" src="goldstar.webp" alt="⭐"></b>
-                    </div>
-                    <div class="adm-pstat wide" id="admPStatRtp">
-                        <div>
-                            <small>Режим шансов</small>
-                            <b id="admPRtpMode">Авто</b>
-                        </div>
-                        <div class="rtp-now">
-                            <span id="admPRtpPct">(90%)</span>
-                        </div>
+            <!-- Компактная сводка вверху -->
+            <div class="adm-player-summary">
+                <div class="adm-summary-ava" id="admSummaryAva">U</div>
+                <div class="adm-summary-info">
+                    <div class="adm-summary-name" id="admSummaryName">Игрок</div>
+                    <div class="adm-summary-meta">
+                        <span id="admSummaryTgId">ID</span>
+                        <span class="adm-summary-sep">·</span>
+                        <span id="admSummaryLastSeen">Последний вход: —</span>
                     </div>
                 </div>
-
-                <div class="adm-block adm-fin-block">
-                    <div class="adm-block-title">📊 Финансовый дашборд <span class="adm-code-note" id="admPFinanceNote"></span></div>
-                    <div class="adm-fin-grid">
-                        <div class="adm-fin-card wide">
-                            <small>Чистый профит казино</small>
-                            <b id="admPNetProfit">…</b>
-                        </div>
-                        <div class="adm-fin-card">
-                            <small>Оборот ставок</small>
-                            <b id="admPTurnover">…</b>
-                        </div>
-                        <div class="adm-fin-card">
-                            <small>Сыграно игр</small>
-                            <b id="admPGamesPlayed">…</b>
-                        </div>
+                <div class="adm-summary-stats">
+                    <div class="adm-summary-stat">
+                        <small>Баланс</small>
+                        <b id="admSummaryBalance">0 <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:14px;height:14px;vertical-align:-1px;"></b>
                     </div>
-                    <div class="adm-fin-formula" id="admPProfitFormula">Депозиты − (выведено + баланс)</div>
+                    <div class="adm-summary-stat">
+                        <small>Бонусный</small>
+                        <b id="admSummaryBonus">0 <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:14px;height:14px;vertical-align:-1px;"></b>
+                    </div>
+                    <div class="adm-summary-stat">
+                        <small>Депозиты</small>
+                        <b id="admSummaryDeposits">0 <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:14px;height:14px;vertical-align:-1px;"></b>
+                    </div>
+                    <div class="adm-summary-stat">
+                        <small>Выводы</small>
+                        <b id="admSummaryWithdraws">0 <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:14px;height:14px;vertical-align:-1px;"></b>
+                    </div>
+                    <div class="adm-summary-stat adm-summary-profit">
+                        <small>Профит казино</small>
+                        <b id="admSummaryProfit">—</b>
+                    </div>
                 </div>
+            </div>
 
+            <div class="adm-player-body" id="admPlayerBody">
+                <!-- Управление балансом -->
                 <div class="adm-block">
-                    <div class="adm-block-title">Изменить баланс <span class="adm-code-note">сумма в звёздах</span></div>
+                    <div class="adm-block-title">💰 Управление балансом <span class="adm-code-note">сумма в звёздах</span></div>
                     <div class="adm-amount-wrap">
-                        <input type="number" class="adm-input auto-select" id="admPlayerAmount" placeholder="Введите сумму" min="1" inputmode="numeric">
+                        <input type="number" class="adm-input auto-select" id="admPlayerAmount" placeholder="Введите сумму" min="1" inputmode="numeric" enterkeyhint="done">
                         <img class="inline-star adm-amount-star" src="goldstar.webp" alt="⭐">
                     </div>
                     <div class="adm-presets">
@@ -2112,7 +2128,7 @@
                         <button class="adm-preset adm-q" data-adm-amt="500" type="button">500</button>
                         <button class="adm-preset adm-q" data-adm-amt="1000" type="button">1000</button>
                     </div>
-                    <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#b7d3c4;cursor:pointer;padding:2px 2px 4px;">
+                    <label class="adm-real-deposit-label" style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#b7d3c4;cursor:pointer;padding:4px 0;">
                         <input type="checkbox" id="admAsRealDeposit" style="width:16px;height:16px;accent-color:#00E68A;">
                         <span>Как реальный депозит (за наличные)</span>
                     </label>
@@ -2122,73 +2138,88 @@
                     </div>
                 </div>
 
+                <!-- Выдать подарок -->
                 <div class="adm-block">
-                    <div class="adm-block-title">Режим шансов (RTP)</div>
-                    <div class="adm-rtp-grid">
-                        <button class="rtp-mode-btn adm-rtp-btn active" data-rtp="auto" type="button">🤖 Авто</button>
-                        <button class="rtp-mode-btn adm-rtp-btn" data-rtp="novice" type="button">🟢 Как 1-й деп</button>
-                        <button class="rtp-mode-btn adm-rtp-btn" data-rtp="experienced" type="button">🟡 Как 2-й+ деп</button>
-                        <button class="rtp-mode-btn adm-rtp-btn" data-rtp="fixed95" type="button">🔥 Стример 95%</button>
-                        <button class="rtp-mode-btn adm-rtp-btn" data-rtp="streamer" type="button" style="grid-column: span 2;">🎬 Реклама / Стример (+Плюс)</button>
+                    <div class="adm-block-title">🎁 Выдать подарок <span class="adm-code-note">из каталога CASE_GIFTS (без звёзд)</span></div>
+                    <div class="adm-gift-picker">
+                        <input type="text" class="adm-input" id="admGiftSearch" placeholder="Поиск подарка по названию или цене..." autocomplete="off" spellcheck="false" enterkeyhint="done">
+                        <div class="adm-gift-list" id="admGiftList"></div>
                     </div>
-                </div>
-
-                <div class="adm-block adm-wager-block">
-                    <div class="adm-block-title">🎯 Вейджер (отыгрыш) <span class="adm-badge muted" id="admPWagerBadge">…</span></div>
-                    <div class="adm-wager-row">
-                        <div class="adm-wager-cell">
-                            <small>Отыграно</small>
-                            <b id="admPWagerDone">…</b>
-                        </div>
-                        <div class="adm-wager-cell">
-                            <small>Нужно отыграть</small>
-                            <b id="admPWagerReq">…</b>
-                        </div>
-                        <div class="adm-wager-cell">
-                            <small>Осталось</small>
-                            <b id="admPWagerLeft">…</b>
+                    <div class="adm-gift-preview">
+                        <div class="adm-gift-preview-card">
+                            <img class="adm-gift-preview-img" id="admGiftPreviewImg" src="goldstar.webp" alt="">
+                            <div class="adm-gift-preview-info">
+                                <div class="adm-gift-preview-name" id="admGiftPreviewName">Подарок</div>
+                                <div class="adm-gift-preview-price" id="admGiftPreviewPrice">— ⭐</div>
+                                <input type="hidden" id="admGiftSelectedId">
+                                <input type="hidden" id="admGiftSelectedItemId">
+                            </div>
+                            <button class="adm-btn gold" id="admGiveGiftBtn" type="button" disabled>🎁 Выдать подарок</button>
                         </div>
                     </div>
-                    <div class="adm-wager-bar" id="admPWagerBar"><span id="admPWagerFill"></span></div>
-                    <div class="adm-wager-hint" id="admPWagerHint">Загрузка данных вейджера…</div>
-                    <button class="adm-btn danger-soft" id="admPlayerResetWagerBtn" type="button">🔓 Сбросить вейджер</button>
-                    <div class="adm-reset-hint">Обнулит requiredWager и бонусную цель вывода — игрок сможет вывести средства без отыгрыша.</div>
                 </div>
 
+                <!-- Инвентарь подарков -->
                 <div class="adm-block">
-                    <div class="adm-block-title">🔔 Уведомления о заносе</div>
-                    <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:#b7d3c4;cursor:pointer;padding:6px 0;">
-                        <input type="checkbox" id="admPlayerNotify" style="width:20px;height:20px;accent-color:#00E68A;">
-                        <span>Отправлять сообщение о заносе в общий чат (от x1.5 от ставки)</span>
-                    </label>
-                </div>
-
-                <div class="adm-block">
-                    <div class="adm-block-title">🕹 Последние игры <span class="adm-code-note" id="admPGamesCount"></span></div>
-                    <div class="adm-hist-list scroll" id="admPGamesList">
-                        <div class="adm-empty">Загрузка...</div>
-                    </div>
-                </div>
-
-                <div class="adm-block">
-                    <div class="adm-block-title">💳 Пополнения и выводы</div>
-                    <div class="adm-sub-title">Пополнения <span id="admPDepCount"></span></div>
-                    <div class="adm-hist-list scroll" id="admPDepositsList">
-                        <div class="adm-empty">Загрузка...</div>
-                    </div>
-                    <div class="adm-sub-title">Заявки на вывод <span id="admPWithdrawCount"></span></div>
-                    <div class="adm-hist-list scroll" id="admPWithdrawsList">
-                        <div class="adm-empty">Загрузка...</div>
-                    </div>
-                </div>
-
-                <div class="adm-block">
-                    <div class="adm-block-title">🎁 Инвентарь подарков <span id="admInvTotal">0</span> <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+                    <div class="adm-block-title">🎒 Инвентарь подарков <span id="admInvTotal">0</span></div>
                     <div class="adm-inv-grid" id="admInvGrid">
                         <div class="adm-empty">Инвентарь пуст</div>
                     </div>
                 </div>
 
+                <!-- Шансы (RTP) и Вейджер -->
+                <div class="adm-block">
+                    <div class="adm-block-title">🎰 Шансы (RTP) и вейджер</div>
+                    <div class="adm-rtp-grid">
+                        <button class="rtp-mode-btn adm-rtp-btn active" data-rtp="auto" type="button">🤖 Авто</button>
+                        <button class="rtp-mode-btn adm-rtp-btn" data-rtp="novice" type="button">🟢 1-й деп</button>
+                        <button class="rtp-mode-btn adm-rtp-btn" data-rtp="experienced" type="button">🟡 2-й+ деп</button>
+                        <button class="rtp-mode-btn adm-rtp-btn" data-rtp="fixed95" type="button">🔥 95%</button>
+                        <button class="rtp-mode-btn adm-rtp-btn" data-rtp="streamer" type="button">🎬 Стример</button>
+                    </div>
+                    <label class="adm-notify-label" style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#b7d3c4;cursor:pointer;padding:6px 0 2px;">
+                        <input type="checkbox" id="admPlayerNotify" style="width:16px;height:16px;accent-color:#00E68A;">
+                        <span>Уведомления о заносе в общий чат (от x1.5 от ставки)</span>
+                    </label>
+                    <div class="adm-wager-block">
+                        <div class="adm-block-title" style="margin-top:8px;">🎯 Вейджер (отыгрыш) <span class="adm-badge muted" id="admPWagerBadge">…</span></div>
+                        <div class="adm-wager-row">
+                            <div class="adm-wager-cell"><small>Отыграно</small><b id="admPWagerDone">…</b></div>
+                            <div class="adm-wager-cell"><small>Нужно отыграть</small><b id="admPWagerReq">…</b></div>
+                            <div class="adm-wager-cell"><small>Осталось</small><b id="admPWagerLeft">…</b></div>
+                        </div>
+                        <div class="adm-wager-bar" id="admPWagerBar"><span id="admPWagerFill"></span></div>
+                        <div class="adm-wager-hint" id="admPWagerHint">Загрузка данных вейджера…</div>
+                        <button class="adm-btn danger-soft" id="admPlayerResetWagerBtn" type="button">🔓 Сбросить вейджер</button>
+                        <div class="adm-reset-hint">Обнулит requiredWager и бонусную цель вывода.</div>
+                    </div>
+                </div>
+
+                <!-- История (вкладки внутри карточки) -->
+                <div class="adm-block">
+                    <div class="adm-block-title">🕹 История</div>
+                    <div class="adm-history-tabs" role="tablist">
+                        <button class="adm-history-tab active" data-history="games" type="button" role="tab">Игры</button>
+                        <button class="adm-history-tab" data-history="deposits" type="button" role="tab">Пополнения</button>
+                        <button class="adm-history-tab" data-history="withdraws" type="button" role="tab">Выводы</button>
+                    </div>
+                    <div class="adm-history-panels">
+                        <div class="adm-history-panel active" id="admHistGames">
+                            <div class="adm-hist-list scroll" id="admPGamesList"><div class="adm-empty">Загрузка...</div></div>
+                            <span id="admPGamesCount" class="adm-code-note"></span>
+                        </div>
+                        <div class="adm-history-panel" id="admHistDeposits">
+                            <div class="adm-hist-list scroll" id="admPDepositsList"><div class="adm-empty">Загрузка...</div></div>
+                            <span id="admPDepCount" class="adm-code-note"></span>
+                        </div>
+                        <div class="adm-history-panel" id="admHistWithdraws">
+                            <div class="adm-hist-list scroll" id="admPWithdrawsList"><div class="adm-empty">Загрузка...</div></div>
+                            <span id="admPWithdrawCount" class="adm-code-note"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Сброс аккаунта в самом низу -->
                 <div class="adm-reset-zone">
                     <button class="adm-btn danger-soft" id="admPlayerResetBtn" type="button">🧹 Сбросить баланс и круг игрока</button>
                     <div class="adm-reset-hint">Обнулит баланс и начнёт круг заново. Потребуется подтверждение.</div>
