@@ -1622,6 +1622,33 @@
         </div>
     </div>
 
+    <!-- Подтверждение покупки бонус-раунда 15× (Кирка / Рыбалка) -->
+    <div class="modal-bg" id="bonusBuyModal" role="dialog" aria-modal="true" aria-labelledby="bonusBuyTitle" aria-describedby="bonusBuyDesc">
+        <div class="bonus-buy-card" id="bonusBuyCard">
+            <button type="button" class="cases-win-close" id="bonusBuyCloseBtn" aria-label="Закрыть">✕</button>
+            <div class="bonus-buy-art" id="bonusBuyArt" data-game="pickaxe">
+                <!-- Свой баннер 16:9 подставляется в data-src-pickaxe / data-src-fishing (или замените src у #bonusBuyImg) -->
+                <img id="bonusBuyImg" class="bonus-buy-img" alt="" decoding="async" style="display:none"
+                     data-src-pickaxe="bonus_buy_pickaxe.webp" data-src-fishing="bonus_buy_fishing.webp">
+                <div class="bonus-buy-art-fallback" id="bonusBuyArtFallback" aria-hidden="true">
+                    <span class="bonus-buy-art-ico" id="bonusBuyArtIco">⛏</span>
+                    <span class="bonus-buy-art-tag" id="bonusBuyArtTag">Бонус 15× · Кирка</span>
+                </div>
+            </div>
+            <div class="bonus-buy-kicker">⚡ Бонус 15×</div>
+            <h2 class="bonus-buy-title" id="bonusBuyTitle">⚡ Бонус-раунд · Кирка</h2>
+            <p class="bonus-buy-desc" id="bonusBuyDesc">4 спина подряд с повышенным шансом на редкие кирки и глубокие слои. Все 4 спина прокрутятся автоматически!</p>
+            <div class="bonus-buy-price">
+                <span class="bonus-buy-price-label">Стоимость бонуса</span>
+                <span class="bonus-buy-price-val"><span id="bonusBuyAmount">150</span> <img class="inline-star" src="goldstar.webp" alt="⭐"></span>
+            </div>
+            <div class="bonus-buy-actions">
+                <button type="button" class="bonus-buy-btn confirm" id="bonusBuyConfirmBtn">Купить и крутить · 150 ⭐</button>
+                <button type="button" class="bonus-buy-btn cancel" id="bonusBuyCancelBtn">Отмена</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Стрик входа (7 дней) -->
     <!-- Окно действий с подарком в профиле -->
     <div class="modal-bg" id="rpGiftModal">
