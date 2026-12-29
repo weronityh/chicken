@@ -6568,6 +6568,7 @@ function pkInitCanvas() {
     canvas.style.position = 'absolute';
     canvas.style.top = '0'; canvas.style.left = '0';
     canvas.style.width = '100%'; canvas.style.height = '100%';
+canvas.style.maxHeight = 'none';
     canvas.style.display = 'block';
     canvas.style.zIndex = '5';
     canvas.style.pointerEvents = 'none';
@@ -7297,6 +7298,9 @@ async function pkPlay(forcedMode) {
     const runWin = pkEl('pkRunWin');
     if (multEl) multEl.textContent = 'x0.00';
     if (runWin) runWin.textContent = '';
+     const winEl = pkEl('pkWin');
+if (winEl) winEl.innerHTML = '';
+
 
     pkSpinResult = { tier: data.pickaxe.tier, hp: data.pickaxe.startHp };
     pkSlotRaf = 1;
