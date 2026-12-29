@@ -9045,3 +9045,271 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 .pk-reel-overlay{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(8,12,20,0.75);pointer-events:none}
 .pk-reel-canvas{position:relative;width:min(80vw,340px);height:min(80vw,340px);display:block}
 .pk-reel-result{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);font:900 clamp(16px,5vw,24px) "Luckiest Guy",cursive;color:#ffd76a;text-shadow:0 2px 8px rgba(0,0,0,.7);white-space:nowrap;pointer-events:none}
+
+/* ==========================================================================
+   BONUS BUY CONFIRM MODAL — подтверждение покупки бонус-раунда 15×
+   (Кирка / Рыбалка): изумрудно-золотая стилистика #0E1713 / #10F296 / золото
+   ========================================================================== */
+#chickenScreen #bonusBuyModal.modal-bg {
+    z-index: 136;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(2, 7, 4, 0.84);
+    -webkit-backdrop-filter: blur(7px);
+    backdrop-filter: blur(7px);
+}
+#chickenScreen #bonusBuyModal.modal-bg.open .bonus-buy-card {
+    animation: casesWinPop 0.28s cubic-bezier(0.2, 1.25, 0.4, 1) both;
+}
+.bonus-buy-card {
+    --bb-green: #10F296;
+    --bb-gold: #FFD04A;
+    position: relative;
+    width: 100%;
+    max-width: 360px;
+    max-height: calc(100dvh - 36px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-sizing: border-box;
+    border-radius: 26px;
+    padding: 16px 16px 18px;
+    text-align: center;
+    color: #fff;
+    font-family: var(--rp-font, Montserrat, system-ui, -apple-system, "Segoe UI", sans-serif);
+    background:
+        radial-gradient(ellipse 95% 50% at 50% 0%, rgba(16, 242, 150, 0.22) 0%, transparent 70%),
+        radial-gradient(ellipse 80% 42% at 50% 100%, rgba(255, 208, 74, 0.10) 0%, transparent 70%),
+        linear-gradient(180deg, #0E1713 0%, #0A110E 55%, #070C0A 100%);
+    border: 1px solid rgba(16, 242, 150, 0.34);
+    box-shadow: 0 26px 70px rgba(0, 0, 0, 0.85), 0 0 52px rgba(16, 242, 150, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.bonus-buy-card .cases-win-close {
+    z-index: 6;
+    background: rgba(7, 12, 10, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+.bonus-buy-card .cases-win-close:active { background: rgba(16, 242, 150, 0.2); color: #fff; }
+
+/* --- Баннер 16:9 + заглушка, если картинка ещё не загружена --- */
+.bonus-buy-art {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin-bottom: 14px;
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+        radial-gradient(120% 120% at 14% 8%, rgba(255, 208, 74, 0.24) 0%, transparent 55%),
+        radial-gradient(125% 130% at 86% 100%, rgba(16, 242, 150, 0.32) 0%, transparent 62%),
+        linear-gradient(145deg, #12271E 0%, #0B1813 55%, #07100C 100%);
+    border: 1px solid rgba(16, 242, 150, 0.32);
+    box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.55), 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+.bonus-buy-art::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.045) 0 2px, transparent 2px 18px);
+}
+.bonus-buy-art::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 150px;
+    height: 150px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(255, 208, 74, 0.22) 0%, rgba(16, 242, 150, 0.10) 45%, transparent 70%);
+}
+.bonus-buy-img {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 18px;
+}
+.bonus-buy-art-fallback {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+.bonus-buy-art-ico {
+    width: 66px;
+    height: 66px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    line-height: 1;
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(16, 242, 150, 0.24), rgba(16, 242, 150, 0.06));
+    border: 1px solid rgba(16, 242, 150, 0.44);
+    box-shadow: 0 0 28px rgba(16, 242, 150, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+}
+.bonus-buy-art-tag {
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--bb-gold, #FFD04A);
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: rgba(0, 0, 0, 0.36);
+    border: 1px solid rgba(255, 208, 74, 0.34);
+}
+/* Рыбалка — бирюзовый акцент на баннере-заглушке */
+.bonus-buy-art[data-game="fishing"] {
+    background:
+        radial-gradient(120% 120% at 14% 8%, rgba(255, 208, 74, 0.20) 0%, transparent 55%),
+        radial-gradient(125% 130% at 86% 100%, rgba(56, 189, 248, 0.34) 0%, transparent 62%),
+        linear-gradient(145deg, #0F2530 0%, #0A1820 55%, #060F14 100%);
+    border-color: rgba(56, 189, 248, 0.34);
+}
+.bonus-buy-art[data-game="fishing"] .bonus-buy-art-ico {
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.26), rgba(56, 189, 248, 0.06));
+    border-color: rgba(56, 189, 248, 0.46);
+    box-shadow: 0 0 28px rgba(56, 189, 248, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* --- Тексты --- */
+.bonus-buy-kicker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 24px;
+    padding: 0 11px;
+    margin-bottom: 8px;
+    border-radius: 99px;
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: var(--bb-gold, #FFD04A);
+    background: rgba(255, 208, 74, 0.10);
+    border: 1px solid rgba(255, 208, 74, 0.34);
+}
+.bonus-buy-title {
+    margin: 0 0 8px;
+    font-size: clamp(18px, 5vw, 21px);
+    font-weight: 900;
+    line-height: 1.2;
+    color: #fff;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+.bonus-buy-desc {
+    margin: 0 auto 12px;
+    max-width: 312px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #B9C9C1;
+}
+.bonus-buy-price {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    border-radius: 16px;
+    background: #0C1310;
+    border: 1px solid rgba(255, 208, 74, 0.22);
+    text-align: left;
+}
+.bonus-buy-price-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #8B94A5;
+}
+.bonus-buy-price-val {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 18px;
+    font-weight: 900;
+    color: #FFD04A;
+    font-variant-numeric: tabular-nums;
+}
+.bonus-buy-price-val .inline-star {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+
+/* --- Кнопки --- */
+.bonus-buy-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.bonus-buy-btn {
+    width: 100%;
+    height: 52px;
+    border-radius: 16px;
+    border: none;
+    font: inherit;
+    font-size: clamp(13.5px, 3.8vw, 15px);
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.1s ease, filter 0.15s ease, opacity 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+.bonus-buy-btn:active { transform: scale(0.97); }
+.bonus-buy-btn.confirm {
+    color: #201302;
+    background: linear-gradient(180deg, #FFE07A 0%, #FFC93C 48%, #F5A623 100%);
+    box-shadow: 0 10px 24px rgba(245, 166, 35, 0.34), inset 0 1.5px 0 rgba(255, 255, 255, 0.65), inset 0 -2px 0 rgba(140, 80, 0, 0.28);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.bonus-buy-btn.confirm:active { filter: brightness(0.96); }
+.bonus-buy-btn.cancel {
+    height: 46px;
+    color: #B6F5D6;
+    background: rgba(16, 242, 150, 0.08);
+    border: 1px solid rgba(16, 242, 150, 0.34);
+}
+.bonus-buy-btn:disabled { opacity: 0.55; cursor: default; transform: none; }
+
+/* Лёгкий режим для слабых устройств: без blur */
+html.perf-lite #chickenScreen #bonusBuyModal.modal-bg,
+html.perf-lite .bonus-buy-card .cases-win-close {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+@media (max-width: 360px) {
+    #chickenScreen #bonusBuyModal.modal-bg { padding: 12px; }
+    .bonus-buy-card { padding: 13px 12px 14px; border-radius: 22px; }
+    .bonus-buy-art { margin-bottom: 11px; border-radius: 15px; }
+    .bonus-buy-art-ico { width: 54px; height: 54px; font-size: 28px; border-radius: 17px; }
+    .bonus-buy-desc { font-size: 12.5px; }
+    .bonus-buy-btn { height: 48px; }
+    .bonus-buy-btn.cancel { height: 42px; }
+}
