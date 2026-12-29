@@ -6598,6 +6598,7 @@ function pkResizeCanvas() {
   pkCanvas.height = Math.max(1, Math.floor(cssH * dpr));
   pkCanvas.style.width = cssW + 'px';
   pkCanvas.style.height = cssH + 'px';
+   pkCanvas.style.setProperty('height', cssH + 'px', 'important');
   pkCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   pkCtx.imageSmoothingEnabled = false;
   pkCalcGridLayout(cssW, cssH);
@@ -6610,7 +6611,7 @@ function pkCalcGridLayout(cssW) {
   const availW = Math.max(1, w - 24);
   pkCellSize = Math.max(36, Math.min(Math.floor(availW / PK_GRID_W), 56));
   pkGridOriginX = Math.max(0, (w - PK_GRID_W * pkCellSize) / 2);
-  pkGridOriginY = 36;
+  pkGridOriginY = 68;
 }
 
 /* ---------- Пиксель-арт текстуры и рисование (1-в-1 Falling Pickaxe) ---------- */
