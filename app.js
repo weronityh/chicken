@@ -179,6 +179,50 @@ let leaderboardTab = 'race', leaderboardData = null, leaderboardReqSeq = 0;
 let isAdminUser = false, adminPromosCache = [], adminPromoTab = 'stats';
 let navLocks = { cashier: false, home: false, bonuses: false, profile: false };
 
+/* ===== Админ-панель: состояние ===== */
+let adminTab = 'overview'; // overview | withdraws | players | promo | access
+let adminPlayersOffset = 0, adminPlayersLimit = 25, adminPlayersHasMore = true, adminPlayersFilter = 'all', adminPlayersSearch = '', adminPlayersLoading = false;
+let adminWithdrawsOffset = 0, adminWithdrawsLimit = 25, adminWithdrawsHasMore = true, adminWithdrawsStatus = 'pending', adminWithdrawsLoading = false;
+let adminOverviewLoaded = false;
+
+/* ===== Админ-панель: фикс экранной клавиатуры на мобильных ===== */
+function admKeyboardBind() {
+    const modals = [document.getElementById('adminModal'), document.getElementById('adminPlayerModal')];
+    modals.forEach(modal => {
+        if (!modal || modal._admKb) return;
+        modal._admKb = true;
+        const getScroll = () => modal.id === 'adminPlayerModal' ? modal.querySelector('.adm-player-body') : modal.querySelector('.adm-panels');
+        const vv = window.visualViewport;
+        const apply = () => {
+            const active = document.activeElement;
+            if (!active || (active.tagName !== 'INPUT' && active.tagName !== 'TEXTAREA')) return;
+            if (!modal.contains(active)) return;
+            const scroll = getScroll();
+            if (!scroll) return;
+            const vh = vv ? vv.height : window.innerHeight;
+            scroll.style.paddingBottom = Math.max(24, window.innerHeight - vh + 16) + 'px';
+            try { active.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+        };
+        const reset = () => { const scroll = getScroll(); if (scroll) scroll.style.paddingBottom = ''; };
+        modal.addEventListener('focusin', apply, true);
+        modal.addEventListener('focusout', reset, true);
+        if (vv) vv.addEventListener('resize', apply);
+        window.addEventListener('resize', apply);
+    });
+    // Кнопки действий и пресеты гарантированно закрывают клавиатуру (blur инпута).
+    const blurActive = () => { const a = document.activeElement; if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) a.blur(); };
+    ['admPlayerGiveBtn','admPlayerTakeBtn','admGiveGiftBtn'].forEach(id => { const b = document.getElementById(id); if (b) b.addEventListener('click', blurActive); });
+    document.querySelectorAll('#adminPlayerModal .adm-preset').forEach(b => b.addEventListener('click', blurActive));
+    document.querySelectorAll('#adminPlayerModal .adm-chip,#adminPlayerModal .adm-rtp-btn,#admPlayerModal .adm-history-tab').forEach(b => b.addEventListener('click', blurActive));
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            const active = document.activeElement;
+            const modal = document.getElementById('adminModal') || document.getElementById('adminPlayerModal');
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA') && modal && modal.contains(active)) active.blur();
+        }
+    });
+}
+
 /* ===== Views / lobby ===== */
 let currentView = '';
 let recentWinsList = [];
@@ -213,7 +257,7 @@ let rocketBetEndAt = 0;
 let rocketTimeLeftMs = 0;
 let rocketMyBet = null;
 let rocketBets = [];
-let rocketHistoryValues = [1.78, 22.92, 6.79, 5.38, 1.20, 22.07];
+let rocketHistoryValues = [];
 let rocketStars = [];
 let rocketTrailStars = [];
 let rocketExhaustAcc = 0;
@@ -255,7 +299,7 @@ let rocketCloudWindInit = false;
         }
         box.innerHTML = myWithdraws.map(w => {
                 const statusClass = w.status === 'done' ? 'done' : 'pending';
-                const statusText = w.status === 'done' ? '? Выплачено' : 'На рассмотрении';
+                const statusText = w.status === 'done' ? '✓ Выплачено' : 'На рассмотрении';
                 const isGift = w && (w.type === 'cases' || w.giftId || w.giftName);
                 const amountText = `${formatStars(w.amount)} ?`;
                 const typeHtml = isGift
@@ -450,7 +494,7 @@ function updateCashbackTimer() {
         const amountStars = formatStars(cashbackAmountAvail);
         cbInfo.innerHTML = hasAmount
             ? `Доступно: ${amountStars} <img class="inline-star" src="goldstar.webp" alt="?">`
-                : withGoldStars('Доступен ?');
+                : withGoldStars('Доступен ⭐');
         cbBtn.disabled = !hasAmount;
         cbBtn.style.opacity = hasAmount ? '1' : '0.5';
         cbBtn.textContent = 'Забрать кэшбэк';
@@ -468,7 +512,7 @@ function updateCashbackTimer() {
         if (hubCashbackTimer) hubCashbackTimer.style.display = 'none';
         if (hubCashbackBannerBtn) {
             hubCashbackBannerBtn.style.display = '';
-            hubCashbackBannerBtn.innerHTML = withGoldStars(hasAmount ? `Забрать +${amountStars} ?` : 'Доступен ?');
+            hubCashbackBannerBtn.innerHTML = withGoldStars(hasAmount ? `Забрать +${amountStars} ⭐` : 'Доступен ⭐');
             hubCashbackBannerBtn.disabled = !hasAmount;
             hubCashbackBannerBtn.style.opacity = hasAmount ? '1' : '0.6';
             hubCashbackBannerBtn.onclick = hasAmount ? claimCashback : null;
@@ -902,8 +946,8 @@ async function switchLeaderboardTab(tab) {
 window.openLeaderboardModal = openLeaderboardModal;
 window.switchLeaderboardTab = switchLeaderboardTab;
 
-document.getElementById('admPayoutRaceBtn')?.addEventListener('click', async () => {
-    const btn = document.getElementById('admPayoutRaceBtn');
+document.getElementById('admOverviewPayoutRaceBtn')?.addEventListener('click', async () => {
+    const btn = document.getElementById('admOverviewPayoutRaceBtn');
     if (!btn || btn.disabled) return;
     const originalText = btn.textContent;
     btn.disabled = true;
@@ -929,10 +973,10 @@ document.getElementById('admPayoutRaceBtn')?.addEventListener('click', async () 
     }
 });
 
-document.getElementById('adminCasesSetPoolBtn')?.addEventListener('click', async () => {
-    const input = document.getElementById('adminCasesSetPool');
-    const status = document.getElementById('adminCasesSetStatus');
-    const btn = document.getElementById('adminCasesSetPoolBtn');
+document.getElementById('admOverviewCasesPoolBtn')?.addEventListener('click', async () => {
+    const input = document.getElementById('admOverviewCasesPoolInput');
+    const status = document.getElementById('admOverviewCasesPoolStatus');
+    const btn = document.getElementById('admOverviewCasesPoolBtn');
     if (!input) return;
     const val = Number(input.value);
     if (!Number.isFinite(val)) { if (status) status.textContent = 'Укажите число'; return; }
@@ -942,7 +986,7 @@ document.getElementById('adminCasesSetPoolBtn')?.addEventListener('click', async
         const res = await api('/api/admin/cases-bank', { setPool: val }, 20000);
         if (res && res.ok && res.casesBank) {
             const b = res.casesBank;
-            const poolEl = document.getElementById('adminCasesPool');
+            const poolEl = document.getElementById('admOverviewCasesPool');
             if (poolEl) poolEl.innerHTML = `${formatStars(Number(b.pool) || 0)} <img class="inline-star" src="goldstar.webp" alt="?">`;
             if (status) status.textContent = `Резерв установлен: ${formatStars(Number(b.pool) || 0)} ?`;
             input.value = '';
@@ -1017,7 +1061,7 @@ function updateFirstDepositPreview() {
         return;
     }
     const amount = Math.floor(Number(input.value) || 0);
-    if (amount >= 100 && amount <= 500) {
+    if (amount >= 10 && amount <= 500) {
         const starsWithHappyHour = +(amount + amount * (effectiveHhPct / 100)).toFixed(2);
         const bonus = +(amount * (effectivePct / 100)).toFixed(2);
         const total = +(starsWithHappyHour + bonus).toFixed(2);
@@ -1905,6 +1949,8 @@ async function authUserRequest() {
         const data = await api('/api/auth', startParam ? { refBy: startParam } : {});
         if (data.ok) {
             applyServerBalance(data.balance);
+            normalizeRocketHistory(data);
+            renderRocketHistory();
             window.currentBonusBalance = Number(data.bonusBalance || 0);
             const bonusEl = document.getElementById('rpBonusBalanceVal');
             if (bonusEl) bonusEl.textContent = formatStars(window.currentBonusBalance);
@@ -2410,7 +2456,7 @@ async function startGame() {
     if (isBusy || gameActive) return;
     if (!tg?.initData) { showBanner('Откройте игру в Telegram', 'lose'); if (autoRunning) { autoRunning = false; updateActionButtons(); } return; }
     const rawBet = Math.floor(Number(betInput.value) || 0);
-    if (rawBet < 10 || rawBet > 150) { showBanner('Ставка от 10 до 150 ?', 'lose'); autoRunning = false; updateActionButtons(); return; }
+    if (rawBet < 1 || rawBet > 150) { showBanner('Ставка от 1 до 150 ?', 'lose'); autoRunning = false; updateActionButtons(); return; }
     currentBet = rawBet;
     if (currentBet > balance) {
         autoRunning = false; updateActionButtons();
@@ -2470,7 +2516,7 @@ async function makeStep() {
             currentStep = 0;
             allTimeLost = +(allTimeLost + currentBet).toFixed(2);
             updateProfileStats();
-            if (balance < 10) userRequiredWager = Math.min(userRequiredWager, userWagered);
+            if (balance < 1) userRequiredWager = Math.min(userRequiredWager, userWagered);
             updateWithdrawWagerBox();
             lastOutcome = 'lost'; sfxLoss(); hapticNotify('error');
             playLockedUntil = Date.now() + 1500; updateActionButtons();
@@ -2563,13 +2609,13 @@ function scheduleAutoNext(delay = 900) {
         if (!autoRunning) return;
         if (currentView !== 'chicken') { autoRunning = false; updateActionButtons(); return; }
         await startGame();
-        setTimeout(() => { if (gameActive && autoRunning) makeStep(); }, 350);
+        setTimeout(() => { if (gameActive && autoRunning) makeStep(); }, 650);
     }, delay);
 }
 function updateAutoPreview() {
     const mults = DIFFICULTIES[currentDiff].mults;
     cfgAutoStep = Math.max(1, Math.min(mults.length, cfgAutoStep)); cfgAutoRounds = Math.max(1, cfgAutoRounds);
-    const coef = mults[cfgAutoStep - 1], bet = Math.min(150, Math.max(10, Math.floor(Number(betInput.value) || 10)));
+    const coef = mults[cfgAutoStep - 1], bet = Math.min(150, Math.max(1, Math.floor(Number(betInput.value) || 1)));
     document.getElementById('autoRoundsVal').textContent = cfgAutoRounds;
     document.getElementById('autoStepVal').textContent = cfgAutoStep;
     document.getElementById('autoCoefPreview').textContent = `x${coef.toFixed(2)}`;
@@ -2581,7 +2627,7 @@ function setAutoRounds(n) { cfgAutoRounds = Math.max(1, Math.floor(Number(n)) ||
 function changeAutoStep(d) { cfgAutoStep = Math.max(1, cfgAutoStep + d); saveSetting('cfgAutoStep', cfgAutoStep); updateAutoPreview(); }
 async function buyStars(amount) {
     amount = Math.floor(Number(amount) || 0);
-    if (amount < 100) { showBanner('Депозит от 100 ?', 'lose'); return; }
+    if (amount < 10) { showBanner('Депозит от 10 ?', 'lose'); return; }
     if (amount > 500) { showBanner('Максимум 500 ?', 'lose'); return; }
     if (!tg?.initData) { showBanner('Откройте игру в Telegram', 'lose'); return; }
     const btn = document.getElementById('depositSubmitBtn');
@@ -2672,39 +2718,44 @@ function adminRtpBadge(u) {
     return `<span class="adm-badge ${cls}">${labels[rtpMode] || `Авто ${pct}%`}</span>`;
 }
 function renderAdminUsersList() {
-    const box = document.getElementById('adminUsersList');
-    const countEl = document.getElementById('adminPlayersCount');
-    const q = (document.getElementById('admSearchInput').value || '').trim().toLowerCase();
+    const box = document.getElementById('admPlayersList');
+    const countEl = document.getElementById('admPlayersCount');
+    if (!box) return;
+    const q = adminPlayersSearch;
+    const filter = adminPlayersFilter;
+    const now = Date.now();
     const filtered = adminUsersCache.filter(u => {
-        if (!q) return true;
-        const name = `${u.firstName || ''} ${u.username || ''} ${u.id || ''} ${u.tgId || ''}`.toLowerCase();
-        return name.includes(q) || name.includes(q.replace(/^@/, ''));
+        if (q) {
+            const name = `${u.firstName || ''} ${u.username || ''} ${u.tgId || ''}`.toLowerCase();
+            if (!name.includes(q) && !name.includes(q.replace(/^@/, ''))) return false;
+        }
+        if (filter === 'online') return (now - Number(u.lastSeenAt || 0)) <= 15 * 60 * 1000;
+        if (filter === '24h') return (now - Number(u.lastSeenAt || 0)) <= 24 * 60 * 60 * 1000;
+        if (filter === 'donated') return Number(u.totalDonated || 0) > 0;
+        return true;
     });
-    if (countEl) countEl.textContent = q ? `найдено: ${filtered.length} из ${adminUsersCache.length}` : `${adminUsersCache.length} игроков`;
+    if (countEl) countEl.textContent = q ? `найдено: ${filtered.length}` : `${filtered.length} игроков`;
     if (!filtered.length) {
         box.innerHTML = `<div class="adm-empty">${adminUsersCache.length ? 'Игроки не найдены' : 'Список игроков пуст'}</div>`;
         return;
     }
-    const now = Date.now();
     box.innerHTML = '';
     filtered.forEach(u => {
-        const displayName = u.username ? `@${u.username}` : (u.firstName || `ID ${u.id}`);
+        const displayName = u.username ? `@${escapeHtml(u.username)}` : (u.firstName || `ID ${u.tgId}`);
         const initial = (u.firstName || u.username || 'U')[0].toUpperCase();
         const isOnline = (now - Number(u.lastSeenAt || 0)) <= 15 * 60 * 1000;
+        const lastSeenText = formatLastSeen(u.lastSeenAt || 0);
         const row = document.createElement('button');
         row.type = 'button';
         row.className = 'adm-user-row';
         row.innerHTML = `
             <span class="adm-u-ava">${escapeHtml(initial)}</span>
             <span class="adm-u-info">
-                <div class="adm-u-name">
-                    <span>${escapeHtml(displayName)}</span>
-                    <span class="adm-badge muted">ID ${escapeHtml(u.id)}</span>
-                </div>
+                <div class="adm-u-name"><span>${escapeHtml(displayName)}</span> <span class="adm-badge ${isOnline ? 'green' : 'muted'}">ID ${escapeHtml(u.tgId)}</span></div>
                 <div class="adm-u-sub">
-                    <span class="adm-badge green">Деп: ${formatStars(u.totalDonated || 0)} <img class="inline-star" src="goldstar.webp" alt="?"></span>
-                    ${adminRtpBadge(u)}
-                    ${isOnline ? '<span class="adm-online-dot"></span><span>онлайн</span>' : ''}
+                    ${isOnline ? '<span class="adm-online-dot"></span><span>● Онлайн</span>' : `<span>Был ${lastSeenText}</span>`}
+                    <span class="adm-badge ${u.totalDonated > 0 ? 'gold' : 'muted'}">Деп ${formatStars(u.totalDonated || 0)} <img class="inline-star" src="goldstar.webp" alt="?"></span>
+                    <span class="adm-badge muted">inv ${u.invCount || 0}</span>
                 </div>
             </span>
             <span class="adm-u-bal">${formatStars(u.balance || 0)} <img class="inline-star" src="goldstar.webp" alt="?"></span>
@@ -2773,28 +2824,30 @@ function adminRenderPlayerDetails(p) {
     const setHTML = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
     const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
 
-    // Верхние карточки-показатели
-    setHTML('admPBalance', admStarsHtml(p.balance));
-    setHTML('admPDonated', admStarsHtml(p.totalDeposits));
-    setHTML('admPWon', admStarsHtml(p.totalWon));
-    setHTML('admPLost', admStarsHtml(p.totalLost));
+    // Компактная сводка
+    setText('admSummaryName', p.firstName || (p.username ? `@${p.username}` : `Игрок ${p.tgId}`));
+    setText('admSummaryTgId', String(p.tgId || p.id || ''));
+    setText('admSummaryLastSeen', formatLastSeen(p.lastSeenAt || 0));
+    document.getElementById('admSummaryAva').textContent = (p.firstName || p.username || 'U')[0].toUpperCase();
+    const bonusBal = Math.max(0, Number(p.bonusBalance || 0));
+    const totalBal = Math.max(0, Number(p.balance || 0));
+    const realBal = Math.max(0, +(totalBal - bonusBal).toFixed(2));
+    setHTML('admSummaryBalance', `${formatStars(realBal)} <img class="inline-star" src="goldstar.webp" alt="?" style="width:13px;height:13px;vertical-align:-1px;">`);
+    setHTML('admSummaryBonus', `${formatStars(bonusBal)} <img class="inline-star" src="goldstar.webp" alt="?" style="width:13px;height:13px;vertical-align:-1px;">`);
+    setHTML('admSummaryDeposits', `${formatStars(p.totalDeposits || 0)} <img class="inline-star" src="goldstar.webp" alt="?" style="width:13px;height:13px;vertical-align:-1px;">`);
+    setHTML('admSummaryWithdraws', `${formatStars(p.totalWithdrawn || 0)} <img class="inline-star" src="goldstar.webp" alt="?" style="width:13px;height:13px;vertical-align:-1px;">`);
+    const net = Number(p.netProfit) || 0;
+    const profitEl = document.getElementById('admSummaryProfit');
+    if (profitEl) { profitEl.innerHTML = `${net >= 0 ? '+' : ''}${formatStars(net)}`; profitEl.classList.toggle('neg', net < 0); }
+
+    // RTP / уведомления
     const rtpMode = p.rtpMode || 'auto';
-    setText('admPRtpMode', {
-        streamer: 'Реклама (+Плюс)',
-        fixed95: 'Всегда 95%',
-        novice: 'Новичок',
-        experienced: 'Опытный',
-        auto: 'Авто'
-    }[rtpMode] || 'Авто');
-    setText('admPRtpPct', `(${Math.round(Number(p.currentRtp) || 90)}%)`);
     selectedAdminPlayerRtp = rtpMode;
     document.querySelectorAll('.rtp-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.rtp === rtpMode));
     const notifyCb = document.getElementById('admPlayerNotify');
     if (notifyCb) notifyCb.checked = Boolean(p.notifyEnabled);
-    adminRenderPlayerInventory({ casesInventory: Array.isArray(p.casesInventory) ? p.casesInventory : [] });
 
     // Финансовый дашборд
-    const net = Number(p.netProfit) || 0;
     const netEl = document.getElementById('admPNetProfit');
     if (netEl) {
         netEl.innerHTML = admStarsHtml(net, { plus: true });
@@ -2845,37 +2898,41 @@ function adminRenderPlayerDetails(p) {
     const resetBtn = document.getElementById('admPlayerResetWagerBtn');
     if (resetBtn) resetBtn.disabled = !(storedReq > 0 || req > 0 || bonusTarget > 0);
 
-    // Последние игры
+    // Инвентарь + подарок + история
+    adminRenderPlayerInventory({ casesInventory: Array.isArray(p.casesInventory) ? p.casesInventory : [] });
+    renderAdminGiftPicker();
+    renderAdminPlayerHistory(p);
+}
+
+function renderAdminPlayerHistory(p) {
+    const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+    // Игры
     const games = Array.isArray(p.recentGames) ? p.recentGames : [];
     const gamesBox = document.getElementById('admPGamesList');
     setText('admPGamesCount', games.length ? `${games.length} шт.` : '');
     if (gamesBox) {
-        if (!games.length) {
-            gamesBox.innerHTML = '<div class="adm-empty">Игр пока нет</div>';
-        } else {
-            gamesBox.innerHTML = games.map(g => {
-                const info = admGameInfo(g.game);
-                const bet = Math.abs(Number(g.bet) || 0);
-                const win = Number(g.win) || 0;
-                const isWin = g.ok === true || win > 0;
-                const mult = Number(g.mult) || 0;
-                const parts = [`Ставка ${formatStars(bet)} ?`];
-                if (mult > 0) parts.push(`x${(+mult.toFixed(2)).toLocaleString('ru-RU')}`);
-                if (String(g.game).toLowerCase() !== 'rocket' && Number(g.step) > 0) parts.push(`шаг ${Number(g.step)}`);
-                const when = admFormatDateTime(g.ts);
-                if (when) parts.push(when);
-                return `<div class="adm-hist-row">
-                    <span class="adm-hist-ico">${info.ico}</span>
-                    <div class="adm-hist-main">
-                        <div class="adm-hist-title">${escapeHtml(info.name)}</div>
-                        <div class="adm-hist-sub">${escapeHtml(parts.join(' · '))}</div>
-                    </div>
-                    <div class="adm-hist-val ${isWin ? 'win' : 'lose'}">${isWin ? '+' + formatStars(win) : '?' + formatStars(bet)} <img class="inline-star" src="goldstar.webp" alt="?"></div>
-                </div>`;
-            }).join('');
-        }
+        if (!games.length) gamesBox.innerHTML = '<div class="adm-empty">Игр пока нет</div>';
+        else gamesBox.innerHTML = games.map(g => {
+            const info = admGameInfo(g.game);
+            const bet = Math.abs(Number(g.bet) || 0);
+            const win = Number(g.win) || 0;
+            const isWin = g.ok === true || win > 0;
+            const mult = Number(g.mult) || 0;
+            const parts = [`Ставка ${formatStars(bet)} ?`];
+            if (mult > 0) parts.push(`x${(+mult.toFixed(2)).toLocaleString('ru-RU')}`);
+            if (String(g.game).toLowerCase() !== 'rocket' && Number(g.step) > 0) parts.push(`шаг ${Number(g.step)}`);
+            const when = admFormatDateTime(g.ts);
+            if (when) parts.push(when);
+            return `<div class="adm-hist-row">
+                <span class="adm-hist-ico">${info.ico}</span>
+                <div class="adm-hist-main">
+                    <div class="adm-hist-title">${escapeHtml(info.name)}</div>
+                    <div class="adm-hist-sub">${escapeHtml(parts.join(' · '))}</div>
+                </div>
+                <div class="adm-hist-val ${isWin ? 'win' : 'lose'}">${isWin ? '+' + formatStars(win) : '?' + formatStars(bet)} <img class="inline-star" src="goldstar.webp" alt="?"></div>
+            </div>`;
+        }).join('');
     }
-
     // Пополнения
     const deps = Array.isArray(p.deposits) ? p.deposits : [];
     setText('admPDepCount', `${formatStars(p.paymentsCount || deps.length)} шт. · ${formatStars(p.paymentsTotal || 0)} ?`);
@@ -2885,7 +2942,7 @@ function adminRenderPlayerDetails(p) {
             const when = admFormatDateTime(d.createdAt);
             const sub = [when || 'дата не указана', d.id ? `ID ${String(d.id).slice(0, 14)}` : ''].filter(Boolean).join(' · ');
             return `<div class="adm-hist-row">
-                <span class="adm-hist-ico">?</span>
+                <span class="adm-hist-ico">⭐</span>
                 <div class="adm-hist-main">
                     <div class="adm-hist-title">Пополнение Stars</div>
                     <div class="adm-hist-sub">${escapeHtml(sub)}</div>
@@ -2894,8 +2951,7 @@ function adminRenderPlayerDetails(p) {
             </div>`;
         }).join('') : '<div class="adm-empty">Пополнений не было</div>';
     }
-
-    // Заявки на вывод
+    // Выводы
     const wds = Array.isArray(p.withdraws) ? p.withdraws : (Array.isArray(p.recentWithdraws) ? p.recentWithdraws : []);
     setText('admPWithdrawCount', `${formatStars(p.withdrawsCount || wds.length)} шт. · ${formatStars(p.totalWithdrawn || 0)} ?`);
     const wdBox = document.getElementById('admPWithdrawsList');
@@ -2903,14 +2959,14 @@ function adminRenderPlayerDetails(p) {
         wdBox.innerHTML = wds.length ? wds.map(w => {
             const isCase = String(w.type || '') === 'cases';
             const st = String(w.status || 'pending').toLowerCase();
-            const stLabel = st === 'done' ? 'Выплачено' : (st === 'pending' ? 'В обработке' : st);
+            const stLabel = st === 'done' ? 'Выплачено' : (st === 'pending' ? 'В ожидании' : st);
             const stCls = st === 'done' ? 'green' : (st === 'pending' ? 'gold' : 'muted');
-            const title = isCase ? `Подарок «${w.giftName || '—'}»` : 'Вывод Stars';
+            const title = isCase ? `Подарок «${escapeHtml(w.giftName || '—')}»` : 'Вывод Stars';
             const when = admFormatDateTime(w.createdAt || w.ts);
             const sub = [when || 'дата не указана', w.doneAt ? `выплачено ${admFormatDateTime(w.doneAt)}` : ''].filter(Boolean).join(' · ');
             const amount = Number(w.amount) || 0;
             return `<div class="adm-hist-row">
-                <span class="adm-hist-ico">${isCase ? '??' : '??'}</span>
+                <span class="adm-hist-ico">${isCase ? '🎁' : '💸'}</span>
                 <div class="adm-hist-main">
                     <div class="adm-hist-title">${escapeHtml(title)}</div>
                     <div class="adm-hist-sub">${escapeHtml(sub)}</div>
@@ -2923,7 +2979,55 @@ function adminRenderPlayerDetails(p) {
         }).join('') : '<div class="adm-empty">Заявок на вывод не было</div>';
     }
 }
-let adminPlayerDetailsSeq = 0;
+
+function renderAdminGiftPicker() {
+    const grid = document.getElementById('admGiftList');
+    const previewImg = document.getElementById('admGiftPreviewImg');
+    const previewName = document.getElementById('admGiftPreviewName');
+    const previewPrice = document.getElementById('admGiftPreviewPrice');
+    const selId = document.getElementById('admGiftSelectedId');
+    const giveBtn = document.getElementById('admGiveGiftBtn');
+    const search = document.getElementById('admGiftSearch');
+    if (!grid) return;
+    let selected = null;
+    const gifts = CASE_GIFTS.filter(g => g.type !== 'stars');
+    const render = () => {
+        const q = (search.value || '').toLowerCase();
+        grid.innerHTML = gifts.filter(g => {
+            if (!q) return true;
+            const name = String(g.name || '').toLowerCase();
+            return name.includes(q) || String(g.value || 0).includes(q) || String(g.tgPrice || 0).includes(q);
+        }).map(g => {
+            const active = selected && selected.id === g.id ? 'selected' : '';
+            return `<div class="adm-gift-item ${active}" data-gift-id="${escapeHtml(g.id)}">
+                <img src="${escapeHtml(g.img)}" alt="${escapeHtml(g.name)}">
+                <div class="adm-gift-item-name">${escapeHtml(g.name)}</div>
+                <div class="adm-gift-item-price">${formatStars(Number(g.tgPrice || 0))} ⭐</div>
+            </div>`;
+        }).join('');
+    };
+    grid.onclick = (e) => {
+        const item = e.target.closest('.adm-gift-item');
+        if (!item) return;
+        grid.querySelectorAll('.adm-gift-item').forEach(x => x.classList.remove('selected'));
+        item.classList.add('selected');
+        const gid = item.getAttribute('data-gift-id');
+        const g = gifts.find(x => x.id === gid);
+        selected = g;
+        if (previewImg) previewImg.src = g.img;
+        if (previewName) previewName.textContent = g.name;
+        if (previewPrice) previewPrice.textContent = `${formatStars(Number(g.tgPrice || 0))} ⭐`;
+        if (selId) selId.value = g.id;
+        if (giveBtn) giveBtn.disabled = false;
+    };
+    if (search) search.oninput = render;
+    render();
+    if (gifts.length && !selected) {
+        const first = grid.querySelector('.adm-gift-item');
+        if (first) first.click();
+    }
+}
+
 async function loadAdminPlayerDetails(userId) {
     const id = String(userId || selectedAdminPlayer?.id || selectedAdminPlayer?.tgId || '');
     if (!id) return false;
@@ -2942,21 +3046,29 @@ async function loadAdminPlayerDetails(userId) {
             totalDonated: p.totalDeposits,
             totalWon: p.totalWon,
             totalLost: p.totalLost,
+            bonusBalance: p.bonusBalance,
+            totalDeposits: p.totalDeposits,
+            totalWithdrawn: p.totalWithdrawn,
+            netProfit: p.netProfit,
             rtpMode: p.rtpMode,
             currentRtp: p.currentRtp,
             casesInventory: p.casesInventory,
             totalWagered: p.totalWagered,
-            requiredWager: p.requiredWager
+            requiredWager: p.requiredWager,
+            lastSeenAt: p.lastSeenAt,
+            username: p.username,
+            firstName: p.firstName,
+            tgId: p.tgId,
+            notifyEnabled: p.notifyEnabled
         });
-        const cached = adminUsersCache.find(x => String(x.id) === id);
+        const cached = adminUsersCache.find(x => String(x.id) === id || String(x.tgId) === id);
         if (cached) {
             cached.balance = p.balance;
             cached.totalDonated = p.totalDeposits;
             cached.totalWon = p.totalWon;
             cached.totalLost = p.totalLost;
-            cached.rtpMode = p.rtpMode;
-            cached.currentRtp = p.currentRtp;
             cached.casesInventory = p.casesInventory;
+            cached.lastSeenAt = p.lastSeenAt;
         }
         adminRenderPlayerDetails(p);
         return true;
@@ -2964,27 +3076,21 @@ async function loadAdminPlayerDetails(userId) {
         return false;
     }
 }
+
 function openAdminPlayerCard(u) {
     selectedAdminPlayer = u;
-    const title = u.firstName || (u.username ? `@${u.username}` : `Игрок ${u.id}`);
+    const title = u.firstName || (u.username ? `@${u.username}` : `Игрок ${u.tgId}`);
     document.getElementById('admPlayerTitle').textContent = title;
-    document.getElementById('admPlayerSub').textContent = u.username ? `@${u.username} • ID ${u.id}` : `ID ${u.id}`;
-    document.getElementById('admPBalance').innerHTML = admStarsHtml(u.balance || 0);
-    document.getElementById('admPDonated').innerHTML = admStarsHtml(u.totalDonated || 0);
-    document.getElementById('admPWon').innerHTML = admStarsHtml(u.totalWon || 0);
-    document.getElementById('admPLost').innerHTML = admStarsHtml(u.totalLost || 0);
-    const rtpMode = u.rtpMode || 'auto';
-    const rtpPct = Number(u.currentRtp) || 90;
-    document.getElementById('admPRtpMode').textContent = {
-        streamer: 'Реклама (+Плюс)',
-        fixed95: 'Всегда 95%',
-        novice: 'Новичок',
-        experienced: 'Опытный',
-        auto: 'Авто'
-    }[rtpMode] || 'Авто';
-    document.getElementById('admPRtpPct').textContent = `(${rtpPct}%)`;
-    selectedAdminPlayerRtp = rtpMode;
-    document.querySelectorAll('.rtp-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.rtp === rtpMode));
+    document.getElementById('admPlayerSub').textContent = u.username ? `@${u.username} • ID ${u.tgId}` : `ID ${u.tgId}`;
+    document.getElementById('admSummaryName').textContent = title;
+    document.getElementById('admSummaryTgId').textContent = String(u.tgId || u.id || '');
+    document.getElementById('admSummaryLastSeen').textContent = formatLastSeen(u.lastSeenAt || 0);
+    document.getElementById('admSummaryAva').textContent = (u.firstName || u.username || 'U')[0].toUpperCase();
+    document.getElementById('admSummaryBalance').innerHTML = `${formatStars(u.balance || 0)} <img class="inline-star" src="goldstar.webp" alt="?" style="width:13px;height:13px;vertical-align:-1px;">`;
+    document.getElementById('admSummaryBonus').innerHTML = `0 <img class="inline-star" src="goldstar.webp" alt="?" style="width:13px;height:13px;vertical-align:-1px;">`;
+    document.getElementById('admSummaryDeposits').innerHTML = `${formatStars(u.totalDonated || 0)} <img class="inline-star" src="goldstar.webp" alt="?" style="width:13px;height:13px;vertical-align:-1px;">`;
+    document.getElementById('admSummaryWithdraws').innerHTML = `${formatStars(u.totalWithdrawn || 0)} <img class="inline-star" src="goldstar.webp" alt="?" style="width:13px;height:13px;vertical-align:-1px;">`;
+    document.getElementById('admSummaryProfit').innerHTML = '—';
     document.getElementById('admPlayerAmount').value = '';
     const realCb = document.getElementById('admAsRealDeposit');
     if (realCb) realCb.checked = false;
@@ -3000,22 +3106,22 @@ function openAdminPlayerCard(u) {
         };
     }
     admResetPlayerDetailsView();
-    adminRenderPlayerInventory(u);
     closeModals();
     document.getElementById('adminPlayerModal').classList.add('open');
-    loadAdminPlayerDetails(u.id);
+    loadAdminPlayerDetails(u.id || u.tgId);
 }
+
 function adminRenderPlayerInventory(u) {
     const grid = document.getElementById('admInvGrid');
     const totalEl = document.getElementById('admInvTotal');
     if (!grid) return;
     const inv = Array.isArray(u.casesInventory) ? u.casesInventory : [];
     let total = 0;
-        if (inv.length === 0) {
-            grid.innerHTML = '<div class="adm-empty">Инвентарь пуст</div>';
-            if (totalEl) totalEl.innerHTML = `0 <img class="inline-star" src="goldstar.webp" alt="?">`;
-            return;
-        }
+    if (inv.length === 0) {
+        grid.innerHTML = '<div class="adm-empty">Инвентарь пуст</div>';
+        if (totalEl) totalEl.textContent = '0';
+        return;
+    }
     const itemsHtml = inv.map(it => {
         const g = GIFT_BY_ID[it.giftId] || {};
         const name = it.name || g.name || 'Подарок';
@@ -3026,88 +3132,208 @@ function adminRenderPlayerInventory(u) {
             <img class="adm-inv-img" src="${escapeHtml(img)}" alt="${escapeHtml(name)}">
             <div class="adm-inv-name">${escapeHtml(name)}</div>
             <div class="adm-inv-val">${formatStars(value)} <img class="inline-star" src="goldstar.webp" alt="?"></div>
+            <button class="adm-inv-remove" data-item-id="${escapeHtml(String(it.id || ''))}" title="Удалить подарок">✕</button>
         </div>`;
     }).join('');
     grid.innerHTML = itemsHtml;
-    if (totalEl) totalEl.innerHTML = `${formatStars(total)} <img class="inline-star" src="goldstar.webp" alt="?">`;
+    if (totalEl) totalEl.textContent = formatStars(total);
+    grid.querySelectorAll('.adm-inv-remove').forEach(btn => {
+        btn.onclick = (e) => {
+            e.stopPropagation();
+            const itemId = btn.getAttribute('data-item-id');
+            adminRemoveGift(itemId);
+        };
+    });
+}
+
+async function adminRemoveGift(itemId) {
+    if (!selectedAdminPlayer) return;
+    if (!(await tgConfirm('Удалить этот подарок из инвентаря игрока?'))) return;
+    const userId = String(selectedAdminPlayer.tgId || selectedAdminPlayer.id);
+    try {
+        const res = await api('/api/admin/give-gift', { userId, action: 'remove', itemId }, 20000);
+        if (res && res.ok) {
+            showBanner('Подарок удалён', 'win', 2000);
+            loadAdminPlayerDetails(userId);
+        } else {
+            showBanner(res.error || 'Ошибка удаления', 'lose');
+        }
+    } catch (e) {
+        showBanner('Ошибка сети', 'lose');
+    }
 }
 async function loadAdminPanelData() {
-    const usersBox = document.getElementById('adminUsersList');
+    if (adminTab === 'overview') return loadAdminOverview();
+    if (adminTab === 'withdraws') return loadAdminWithdraws();
+    if (adminTab === 'players') return loadAdminPlayers();
+    if (adminTab === 'promo') return loadAdminPromos();
+    if (adminTab === 'access') return loadAdminAccess();
+}
+
+async function loadAdminOverview(force = false) {
     const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-    if (usersBox) usersBox.innerHTML = '<div class="adm-empty">Загрузка списка игроков...</div>';
-    const profitEl = document.getElementById('adminNetProfit');
-    if (profitEl) profitEl.textContent = '…';
+    const setCB = (id, val) => { const el = document.getElementById(id); if (el) el.innerHTML = val; };
     try {
-        const [st, us] = await Promise.all([
-         api('/api/admin/stats', {}, 20000),
-         api('/api/admin/users', { limit: 100 }, 20000).catch(() => ({ ok: false }))
-     ]);
-        if (st && st.ok) {
-            const netProfit = Number(st.netProfit) || 0;
+        const res = await api('/api/admin/stats', force ? { force: true } : {}, 20000);
+        if (res && res.ok) {
+            const netProfit = Number(res.netProfit) || 0;
+            const profitEl = document.getElementById('admOverviewNetProfit');
             if (profitEl) {
                 profitEl.innerHTML = `${netProfit >= 0 ? '+' : ''}${formatStars(netProfit)} <img class="inline-star" src="goldstar.webp" alt="?">`;
                 profitEl.classList.toggle('neg', netProfit < 0);
             }
-            const profitSub = document.getElementById('adminProfitSub');
+            const profitSub = document.getElementById('admOverviewProfitSub');
             if (profitSub) {
-                profitSub.innerHTML = `Пополнено: <b>${formatStars(st.totalDonated)}</b> <img class="inline-star" src="goldstar.webp" alt="?"><span class="sep">•</span>Выведено (с депом): <b>${formatStars(st.realWithdrawn ?? st.totalWithdrawn ?? 0)}</b> <img class="inline-star" src="goldstar.webp" alt="?">`;
+                profitSub.innerHTML = `Пополнено: <b>${formatStars(res.totalDonated)}</b> <img class="inline-star" src="goldstar.webp" alt="?"><span class="sep">•</span>Выведено (с деп.): <b>${formatStars(res.realWithdrawn ?? res.totalWithdrawn ?? 0)}</b> <img class="inline-star" src="goldstar.webp" alt="?">`;
             }
-            setText('adminOnlineNow', formatStars(st.online15m || 0));
-            const onlineSub = document.getElementById('adminOnlineSub');
-            if (onlineSub) onlineSub.innerHTML = `за 15 мин <span class="sep">•</span> за сутки <b>${formatStars(st.active24h || 0)}</b>`;
-            setText('adminUsersCount', formatStars(st.usersCount || 0));
-            const realBalEl = document.getElementById('adminBalanceReal');
-            if (realBalEl) realBalEl.innerHTML = `${formatStars(st.realUsersBalance ?? st.totalBalance ?? 0)} <img class="inline-star" src="goldstar.webp" alt="?">`;
-            const totalBalEl = document.getElementById('adminBalanceTotal');
-            if (totalBalEl) totalBalEl.innerHTML = `общий: <b>${formatStars(st.totalBalance || 0)}</b> <img class="inline-star" src="goldstar.webp" alt="?">`;
-            const adminWonEl = document.getElementById('adminWon');
-            const adminLostEl = document.getElementById('adminLost');
-            if (adminWonEl) adminWonEl.innerHTML = `${formatStars(st.totalWon || 0)} <img class="inline-star" src="goldstar.webp" alt="?">`;
-            if (adminLostEl) adminLostEl.innerHTML = `${formatStars(st.totalLost || 0)} <img class="inline-star" src="goldstar.webp" alt="?">`;
-
-            const cb = st.casesBank || {};
-            const setCB = (id, val) => { const el = document.getElementById(id); if (el) el.innerHTML = val; };
-            setCB('adminCasesTotalBet', `${formatStars(Number(cb.totalBet) || 0)} <img class="inline-star" src="goldstar.webp" alt="?">`);
-            setCB('adminCasesTotalOut', `${formatStars(Number(cb.totalOut) || 0)} <img class="inline-star" src="goldstar.webp" alt="?">`);
-            setCB('adminCasesPool', `${formatStars(Number(cb.pool) || 0)} <img class="inline-star" src="goldstar.webp" alt="?">`);
-            setCB('adminCasesHouseProfit', `${formatStars(Number(cb.houseProfit) || 0)} <img class="inline-star" src="goldstar.webp" alt="?">`);
-        } else {
-            if (profitEl) profitEl.textContent = st?.error || 'Ошибка доступа';
-        }
-        if (us.ok && Array.isArray(us.users)) {
-            adminUsersCache = us.users;
-            renderAdminUsersList();
-        } else if (usersBox) {
-            usersBox.innerHTML = '<div class="adm-empty">Добавьте эндпоинт /api/admin/users на сервер (Worker)</div>';
+            setText('admOverviewUsers', formatStars(res.usersCount || 0));
+            setText('admOverviewOnline15', formatStars(res.online15m || 0));
+            const onlineSub = document.getElementById('admOverviewOnlineSub');
+            if (onlineSub) onlineSub.innerHTML = `за 24 ч <b>${formatStars(res.active24h || 0)}</b>`;
+            setCB('admOverviewCasesBet', `${formatStars(Number((res.casesBank || {}).totalBet) || 0)} <img class="inline-star" src="goldstar.webp" alt="?">`);
+            setCB('admOverviewCasesOut', `${formatStars(Number((res.casesBank || {}).totalOut) || 0)} <img class="inline-star" src="goldstar.webp" alt="?">`);
+            setCB('admOverviewCasesPool', `${formatStars(Number((res.casesBank || {}).pool) || 0)} <img class="inline-star" src="goldstar.webp" alt="?">`);
+            setCB('admOverviewCasesProfit', `${formatStars(Number((res.casesBank || {}).houseProfit) || 0)} <img class="inline-star" src="goldstar.webp" alt="?">`);
+            setText('admOverviewTurnover', formatStars(res.totalWon || 0));
         }
     } catch (e) {
+        const profitEl = document.getElementById('admOverviewNetProfit');
         if (profitEl) profitEl.textContent = 'Ошибка загрузки';
-        if (usersBox) usersBox.innerHTML = '<div class="adm-empty">Ошибка сети</div>';
     }
 }
+
+async function loadAdminWithdraws() {
+    const box = document.getElementById('admWithdrawsList');
+    const countEl = document.getElementById('admWithdrawsPendingCount');
+    if (!box) return;
+    if (adminWithdrawsLoading) return;
+    adminWithdrawsLoading = true;
+    box.innerHTML = '<div class="adm-empty">Загрузка заявок...</div>';
+    try {
+        const res = await api('/api/admin/withdraws', { status: adminWithdrawsStatus, limit: adminWithdrawsLimit, offset: adminWithdrawsOffset }, 20000);
+        if (res && res.ok) {
+            const items = Array.isArray(res.items) ? res.items : [];
+            if (adminWithdrawsOffset === 0) box.innerHTML = '';
+            if (countEl) {
+                const pending = Number(res.items && res.items.filter(it => String(it.status || '').toLowerCase() === 'pending').length || 0);
+                countEl.textContent = `Ожидают: ${pending}`;
+            }
+            if (!items.length) {
+                if (adminWithdrawsOffset === 0) box.innerHTML = '<div class="adm-empty">Заявок нет</div>';
+            } else {
+                items.forEach(w => {
+                    const isCase = String(w.type || '') === 'cases';
+                    const st = String(w.status || 'pending').toLowerCase();
+                    const stCls = st === 'done' ? 'green' : (st === 'pending' ? 'gold' : 'muted');
+                    const stLabel = st === 'done' ? 'Выплачено' : (st === 'pending' ? 'В ожидании' : st);
+                    const name = w.username ? `@${escapeHtml(w.username)}` : (w.firstName || `ID ${w.tgId}`);
+                    const giftInfo = isCase ? `<br><span style="font-size:11px;color:#8aa694;">Подарок: ${escapeHtml(w.giftName || w.giftId || '—')} (${formatStars(Number(w.tgPrice || 0))} ⭐)</span>` : '';
+                    const hasReal = w.hasRealDeposit ? ' <span style="color:#10F296;font-weight:800;">• деп есть</span>' : '';
+                    const when = admFormatDateTime(w.createdAt || w.ts);
+                    const row = document.createElement('div');
+                    row.className = 'adm-hist-row';
+                    row.innerHTML = `
+                        <div style="flex:1;min-width:0;">
+                            <div class="adm-hist-title">${escapeHtml(name)} <span class="adm-badge ${stCls}" style="font-size:9px;margin-left:6px;">${escapeHtml(stLabel)}</span></div>
+                            <div class="adm-hist-sub">ID ${escapeHtml(w.tgId || '')}${hasReal} ${when ? '· ' + when : ''}${giftInfo}</div>
+                        </div>
+                        <div class="adm-hist-val gold">?${formatStars(Number(w.amount || 0))} <img class="inline-star" src="goldstar.webp" alt="?"></div>
+                        <button class="adm-btn green" style="height:36px;padding:0 10px;font-size:11px;" data-wd-id="${escapeHtml(String(w._docId || w.id || ''))}" data-wd-tgid="${escapeHtml(String(w.tgId || ''))}">✅ Подтвердить</button>
+                    `;
+                    box.appendChild(row);
+                });
+            }
+            adminWithdrawsHasMore = Boolean(res.hasMore);
+            const moreBtn = document.getElementById('admWithdrawsMoreBtn');
+            // no more btn in withdraws for now; handled by hasMore
+        }
+    } catch (e) {
+        if (adminWithdrawsOffset === 0) box.innerHTML = '<div class="adm-empty">Ошибка сети</div>';
+    } finally {
+        adminWithdrawsLoading = false;
+    }
+}
+
+async function loadAdminPlayers() {
+    const box = document.getElementById('admPlayersList');
+    const moreRow = document.getElementById('admPlayersMoreRow');
+    const moreBtn = document.getElementById('admPlayersMoreBtn');
+    const countEl = document.getElementById('admPlayersCount');
+    if (!box) return;
+    if (adminPlayersLoading) return;
+    adminPlayersLoading = true;
+    if (adminPlayersOffset === 0) {
+        adminUsersCache = [];
+        box.innerHTML = '<div class="adm-empty">Загрузка игроков...</div>';
+    }
+    try {
+        const res = await api('/api/admin/users', {
+            search: adminPlayersSearch,
+            filter: adminPlayersFilter,
+            limit: adminPlayersLimit,
+            offset: adminPlayersOffset
+        }, 20000);
+        if (res && res.ok) {
+            const users = Array.isArray(res.users) ? res.users : [];
+            users.forEach(u => adminUsersCache.push(u));
+            renderAdminUsersList();
+            if (countEl) countEl.textContent = adminPlayersSearch ? `найдено: ${adminUsersCache.length}` : `${adminUsersCache.length} игроков`;
+            adminPlayersHasMore = Boolean(res.hasMore);
+            if (moreRow) moreRow.style.display = adminPlayersHasMore ? '' : 'none';
+        }
+    } catch (e) {
+        if (adminPlayersOffset === 0) box.innerHTML = '<div class="adm-empty">Ошибка сети</div>';
+    } finally {
+        adminPlayersLoading = false;
+    }
+}
+
+function formatLastSeen(ts) {
+    const n = Number(ts) || 0;
+    if (!n) return '—';
+    const d = new Date(n);
+    const now = new Date();
+    const diff = now - d;
+    if (diff <= 15 * 60 * 1000) return '● Онлайн';
+    const p = (x) => String(x).padStart(2, '0');
+    const minutes = Math.floor(diff / 60000);
+    if (minutes < 60) return `Был ${minutes} мин назад`;
+    const hours = Math.floor(diff / 3600000);
+    if (hours < 24) return `Был ${hours} ч назад`;
+    const isToday = d.getDate() === now.getDate() && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    if (isToday) return `Был сегодня в ${p(d.getHours())}:${p(d.getMinutes())}`;
+    const yesterday = new Date(now); yesterday.setDate(yesterday.getDate() - 1);
+    const isYesterday = d.getDate() === yesterday.getDate() && d.getMonth() === yesterday.getMonth() && d.getFullYear() === yesterday.getFullYear();
+    if (isYesterday) return `Был вчера в ${p(d.getHours())}:${p(d.getMinutes())}`;
+    return `Был ${p(d.getDate())}.${p(d.getMonth() + 1)} в ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
 function switchAdminTab(tab) {
-    const allowed = ['stats', 'players', 'promos', 'sports'];
-    adminPromoTab = allowed.includes(tab) ? tab : 'stats';
+    const allowed = ['overview', 'withdraws', 'players', 'promo', 'access'];
+    adminTab = allowed.includes(tab) ? tab : 'overview';
     const tabMap = {
-        stats: ['adminTabStatsBtn', 'adminStatsTab'],
-        players: ['adminTabPlayersBtn', 'adminPlayersTab'],
-        promos: ['adminTabPromosBtn', 'adminPromosTab'],
-        sports: ['adminTabSportBtn', 'adminSportsTab']
+        overview: ['admTabOverview', 'admPanelOverview'],
+        withdraws: ['admTabWithdraws', 'admPanelWithdraws'],
+        players: ['admTabPlayers', 'admPanelPlayers'],
+        promo: ['admTabPromo', 'admPanelPromo'],
+        access: ['admTabAccess', 'admPanelAccess']
     };
     Object.entries(tabMap).forEach(([key, [btnId, panelId]]) => {
         const btn = document.getElementById(btnId);
         const panel = document.getElementById(panelId);
-        if (btn) btn.classList.toggle('active', adminPromoTab === key);
-        if (panel) panel.style.display = adminPromoTab === key ? 'flex' : 'none';
+        if (btn) btn.classList.toggle('active', adminTab === key);
+        if (panel) panel.classList.toggle('active', adminTab === key);
     });
-    if (adminPromoTab === 'promos' && isAdminUser) loadAdminPromos();
-    if (adminPromoTab === 'sports' && isAdminUser) {
-        loadAdminAccess();
-    }
+    admKeyboardBind();
+    if (adminTab === 'overview' && !adminOverviewLoaded) { loadAdminOverview(); adminOverviewLoaded = true; }
+    else if (adminTab === 'overview') loadAdminOverview();
+    else if (adminTab === 'withdraws') loadAdminWithdraws();
+    else if (adminTab === 'players') loadAdminPlayers();
+    else if (adminTab === 'promo' && isAdminUser) loadAdminPromos();
+    else if (adminTab === 'access' && isAdminUser) loadAdminAccess();
 }
 
 function renderAdminPromosList() {
-    const box = document.getElementById('adminPromosList');
+    const box = document.getElementById('admPromosList');
     if (!box) return;
     if (!adminPromosCache.length) {
         box.innerHTML = '<div class="top-row" style="justify-content:center; color:var(--muted);">Промокодов пока нет</div>';
@@ -3136,8 +3362,8 @@ function renderAdminPromosList() {
 }
 
 async function loadAdminPromos() {
-    const box = document.getElementById('adminPromosList');
-    if (!box || !isAdminUser || adminPromoTab !== 'promos') return;
+    const box = document.getElementById('admPromosList');
+    if (!box || !isAdminUser || adminTab !== 'promo') return;
     box.innerHTML = '<div class="top-row" style="justify-content:center; color:var(--muted);">Загрузка промокодов...</div>';
     try {
         const res = await api('/api/admin/promos');
@@ -3459,11 +3685,11 @@ chickenRoot.querySelectorAll('.controls-card .q-bet').forEach(b => {
     };
 });
 betInput.addEventListener('input', syncQuickBetHighlight);
-document.getElementById('minBetBtn').onclick = () => { if (!gameActive) { betInput.value = 10; syncQuickBetHighlight(); triggerBetBump(); } };
-document.getElementById('maxBetBtn').onclick = () => { if (!gameActive) { betInput.value = Math.min(150, Math.max(10, Math.floor(balance))); syncQuickBetHighlight(); triggerBetBump(); } };
+document.getElementById('minBetBtn').onclick = () => { if (!gameActive) { betInput.value = 1; syncQuickBetHighlight(); triggerBetBump(); } };
+document.getElementById('maxBetBtn').onclick = () => { if (!gameActive) { betInput.value = Math.min(150, Math.max(1, Math.floor(balance))); syncQuickBetHighlight(); triggerBetBump(); } };
 
 /* ===== Вывод звёзд ===== */
-const WITHDRAW_MIN = 250;
+const WITHDRAW_MIN = 50;
 const withdrawInput = document.getElementById('withdrawInput');
 const withdrawErrorEl = document.getElementById('withdrawError');
 const withdrawSubmitBtn = document.getElementById('withdrawSubmitBtn');
@@ -3478,8 +3704,8 @@ withdrawInput.addEventListener('input', () => setWithdrawError(''));
 async function submitWithdraw() {
     if (withdrawBusy) return;
     const amount = Math.floor(Number(withdrawInput.value) || 0);
-    if (amount < WITHDRAW_MIN) { setWithdrawError(`Минимальный вывод — ${WITHDRAW_MIN} ?`); hapticNotify('error'); return; }
-    if (amount > Math.floor(balance)) { setWithdrawError('Недостаточно ? на балансе'); hapticNotify('error'); return; }
+    if (amount < WITHDRAW_MIN) { setWithdrawError(`Минимальный вывод — ${WITHDRAW_MIN} ⭐`); hapticNotify('error'); return; }
+    if (amount > Math.floor(balance)) { setWithdrawError('Недостаточно ⭐ на балансе'); hapticNotify('error'); return; }
     if (!tg?.initData) { setWithdrawError('Откройте игру в Telegram'); return; }
     withdrawBusy = true; withdrawSubmitBtn.disabled = true;
     const prevLabel = withdrawSubmitBtn.textContent;
@@ -3536,7 +3762,7 @@ document.getElementById('navSupportBtnSettings')?.addEventListener('click', () =
 // Admin button in profile top row
 document.getElementById('adminOpenBtn')?.addEventListener('click', () => {
     closeModals();
-    switchAdminTab('stats');
+    switchAdminTab('overview');
     document.getElementById('adminModal').classList.add('open');
     loadAdminPanelData();
 });
@@ -3679,6 +3905,10 @@ function closeSettingsPanel() {
 function openCashbackInfo() {
     closeModals();
     updateCashbackTimer();
+    const t = document.getElementById('cashbackModalTitle');
+    if (t) t.textContent = `Кэшбэк ${vipCashbackPct}%`;
+    const d = document.getElementById('cashbackModalDesc');
+    if (d) d.textContent = `Возврат ${vipCashbackPct}% от чистого минуса`;
     document.getElementById('bonusCashbackModal').classList.add('open');
 }
 
@@ -4122,7 +4352,7 @@ function updateRocketMultUI() {
 
 function rocketBetFromInput() {
     const raw = Math.floor(Number(rocketBetInput && rocketBetInput.value) || 0);
-    return Math.min(150, Math.max(10, raw));
+    return Math.min(150, Math.max(1, raw));
 }
 
 function syncRocketBetUI(forceValue) {
@@ -5185,7 +5415,7 @@ function rocketDrawFrame(now) {
 function updateRocketTick() {
     if (!rocketFlying || rocketPhase !== 'flying') return;
     const elapsedMs = Math.max(0, (Date.now() + rocketServerOffset) - rocketStartedAt);
-    let mult = Math.exp((rocketGrowthK || 0.00008) * elapsedMs);
+    let mult = Math.min(100, +Math.exp((rocketGrowthK || 0.00008) * elapsedMs).toFixed(2));
     if (!Number.isFinite(mult) || mult < 1) mult = 1;
     if (rocketServerMult > mult) mult = rocketServerMult;
     rocketMultiplier = mult;
@@ -5282,18 +5512,34 @@ function rocketResolveRoundId(data) {
     return rocketRoundId;
 }
 
-function startRocketPolling() {
-    if (!rocketPollTimer) {
-        rocketPollTimer = setInterval(() => {
-            if (document.hidden) return;
-            if (currentView === 'rocket' || rocketBetActive) pollRocketStatus();
-            else stopRocketPolling();
-        }, 2000);
+function rocketPollNextDelay() {
+    const now = Date.now() + rocketServerOffset;
+    if (rocketPhase === 'crashed') return 3050;
+    if (rocketPhase === 'waiting') {
+        const betEndAt = Number(rocketBetEndAt || 0);
+        const toEnd = betEndAt > 0 ? Math.max(0, betEndAt - now) : 0;
+        return Math.min(2500, Math.max(120, toEnd + 120));
     }
+    if (rocketPhase === 'flying') return rocketBetActive ? 1300 : 3500;
+    return 2500;
+}
+function rocketSchedulePoll() {
+    if (rocketPollTimer) clearTimeout(rocketPollTimer);
+    rocketPollTimer = null;
+    if (document.hidden) return;
+    if (currentView !== 'rocket' && !rocketBetActive) { stopRocketPolling(); return; }
+    const delay = rocketPollNextDelay();
+    rocketPollTimer = setTimeout(() => {
+        rocketPollTimer = null;
+        pollRocketStatus();
+    }, delay);
+}
+function startRocketPolling() {
     pollRocketStatus();
+    rocketSchedulePoll();
 }
 function stopRocketPolling() {
-    if (rocketPollTimer) clearInterval(rocketPollTimer);
+    if (rocketPollTimer) clearTimeout(rocketPollTimer);
     rocketPollTimer = null;
 }
 
@@ -5414,6 +5660,7 @@ async function pollRocketStatus() {
     } catch (e) {
     } finally {
         rocketPollBusy = false;
+        rocketSchedulePoll();
     }
 }
 
@@ -5426,7 +5673,7 @@ async function startRocketRound() {
     }
     if (!tg?.initData) { showAppToast('Откройте игру в Telegram'); return; }
     const bet = rocketBetFromInput();
-    if (!Number.isFinite(bet) || bet < 10) { showAppToast('Минимальная ставка — 10 ?'); return; }
+    if (!Number.isFinite(bet) || bet < 1) { showAppToast('Минимальная ставка — 1 ?'); return; }
     if (bet > 150) { showAppToast('Максимальная ставка — 150 ?'); return; }
     if (bet > balance) {
         openCashierTab('deposit');
@@ -5559,7 +5806,6 @@ async function cashoutRocket(auto = false) {
     };
     rocketOptimistic = optimistic;
 
-    rocketCashedOut = true;
     rocketBetActive = false;
     stopRocketBgTick();
     rocketCashoutMult = currentMult;
@@ -5590,14 +5836,13 @@ async function cashoutRocket(auto = false) {
         }, ...rocketBets];
     }
 
-    // Мгновенно (0 мс) обновляем баланс, статус, кнопку, звук и тактильный отклик.
-    updateBalanceUI(optimistic.prevBalance + estimatedWin, false);
-    rocketStatusText(`Вы забрали +${formatStars(estimatedWin)} ?`);
-    showAppToast(`Выигрыш +${formatStars(estimatedWin)} ?`);
+    // Блокируем кнопку и показываем «Забираем…» до подтверждения сервера.
+    // Баланс, победный звук и тост применяются только после ответа /api/rocket/cashout,
+    // чтобы не было «выигрыша, который потом откатился в краш».
+    rocketCashedOut = false;
+    rocketStatusText('Забираем…');
     syncRocketBetUI();
     renderRocketParticipants();
-    sfxWin();
-    hapticNotify('success');
 
     try {
         const data = await api('/api/rocket/cashout', {
@@ -5606,7 +5851,7 @@ async function cashoutRocket(auto = false) {
         });
 
         if (data && (data.ok !== false || data.alreadyWon === true) && (data.alreadyWon === true || !data.crashed)) {
-            // Успех (в т.ч. alreadyWon): тихо уточняем серверные значения без отката оптимистичного выигрыша.
+            // Успех (в т.ч. alreadyWon): начисляем баланс, звук, тост только после подтверждения сервера.
             const serverBet = data.myBet && typeof data.myBet === 'object' ? data.myBet : null;
             const finalMultRaw = data.mult ?? data.multiplier ?? (serverBet && (serverBet.mult ?? serverBet.multiplier));
             const finalMult = finalMultRaw !== undefined && finalMultRaw !== null && Number(finalMultRaw) > 0 ? Number(finalMultRaw) : optimistic.currentMult;
@@ -5644,6 +5889,9 @@ async function cashoutRocket(auto = false) {
             updateWithdrawWagerBox();
             handleLiveWinsPayload(data);
             rocketStatusText(`Вы забрали +${formatStars(win)} ?`);
+            showAppToast(`Выигрыш +${formatStars(win)} ?`);
+            sfxWin();
+            hapticNotify('success');
             renderRocketParticipants();
             syncRocketBetUI();
             rocketOptimistic = null;
@@ -5747,14 +5995,14 @@ document.querySelectorAll('.rocket-bet-chip[data-rocket-bet]').forEach(btn => {
     btn.onclick = () => {
         haptic('light');
         if (rocketPhase !== 'waiting' || rocketBetActive || rocketStarting || rocketCashing) return;
-        rocketBetAmount = Math.max(10, Math.floor(Number(btn.dataset.rocketBet)));
+        rocketBetAmount = Math.max(1, Math.floor(Number(btn.dataset.rocketBet)));
         syncRocketBetUI(true);
     };
 });
 document.getElementById('rocketMaxBtn')?.addEventListener('click', () => {
     if (rocketPhase !== 'waiting' || rocketBetActive || rocketStarting || rocketCashing) return;
     const maxBet = Math.min(150, Math.floor(balance));
-    rocketBetAmount = Math.max(10, maxBet);
+    rocketBetAmount = Math.max(1, maxBet);
     syncRocketBetUI(true);
 });
 document.getElementById('rocketSoundBtn')?.addEventListener('click', () => {
@@ -5772,7 +6020,7 @@ document.getElementById('rocketHelpBtn')?.addEventListener('click', () => {
 });
 rocketBetInput?.addEventListener('input', () => {
     const val = Math.floor(Number(rocketBetInput.value) || 0);
-    rocketBetAmount = Math.max(10, val || 10);
+    rocketBetAmount = Math.max(1, val || 1);
     syncRocketBetUI(false);
 });
 rocketBetInput?.addEventListener('blur', () => syncRocketBetUI(true));
@@ -5820,7 +6068,7 @@ function rkCloseSheet() {
 function rkSyncSheet() {
     const btn = rkPlaceBtnEl;
     if (!btn) return;
-    const amt = Math.max(10, Math.floor(Number(rocketBetInput && rocketBetInput.value) || rocketBetAmount || 10));
+    const amt = Math.max(1, Math.floor(Number(rocketBetInput && rocketBetInput.value) || rocketBetAmount || 1));
     const blocked = rocketBetActive || rocketStarting || rocketCashing || rocketPhase !== 'waiting';
     const sig = amt + '|' + (blocked ? 1 : 0);
     if (sig === rkSheetSig) return;
@@ -5983,7 +6231,7 @@ function initWheel50() {
             const spot = b.dataset.spot;
             if (spot && !wheelBusy) {
                 const next = Math.min(150, whBets[spot] + whChip, whBets[spot] + 500 - whTotal());
-                if (next <= whBets[spot] || next < 10) showAppToast('Лимит: 150 ? на цвет, 500 ? всего');
+                if (next <= whBets[spot] || next < 1) showAppToast('Лимит: 150 ? на цвет, 500 ? всего');
                 else whBets[spot] = next;
             }
             if (b.id === 'whClear') for (const k in whBets) whBets[k] = 0;
@@ -6240,7 +6488,7 @@ function fkSync() {
 }
 
 function fkSetBet(v) {
-  fkEl('fkBet').value = Math.min(150, Math.max(10, Math.floor(Number(v) || 10)));
+  fkEl('fkBet').value = Math.min(150, Math.max(1, Math.floor(Number(v) || 1)));
 }
 
 function fkInit() {
@@ -6267,7 +6515,7 @@ function fkInit() {
         if (b.dataset.bet === 'max') fkSetBet(balance);
         else fkSetBet(b.dataset.bet);
       }
-      if (b.dataset.op) fkSetBet(v + (b.dataset.op === 'plus' ? 5 : -5));
+      if (b.dataset.op) fkSetBet(v + (b.dataset.op === 'plus' ? 1 : -1));
       if (b.id === 'fkRulesBtn') fkEl('fkRules').hidden = !fkEl('fkRules').hidden;
       if (b.id === 'fkSoundBtn') { soundOn = !soundOn; saveSetting('soundOn', soundOn); fkSync(); }
       if (b.id === 'fkTurbo') { fishTurbo = !fishTurbo; b.setAttribute('aria-pressed', fishTurbo); }
@@ -7896,7 +8144,7 @@ async function pkPlay(forcedMode) {
 function pkSetBet(v) {
   const el = pkEl('pkBet');
   if (!el) return;
-  el.value = Math.min(150, Math.max(10, Math.floor(Number(v) || 10)));
+  el.value = Math.min(150, Math.max(1, Math.floor(Number(v) || 1)));
 }
 
 function pkSync() {
@@ -7958,7 +8206,7 @@ function initPickaxe() {
       if (b.id === 'pkSkip' && pkTimelinePlaying) { pkSkip = true; pkFinishRound(); return; }
 
       const v = Number(pkEl('pkBet').value) || 10;
-      if (b.dataset.bet) pkSetBet(b.dataset.bet === 'max' ? Math.min(150, Math.max(10, Math.floor(balance))) : b.dataset.bet);
+      if (b.dataset.bet) pkSetBet(b.dataset.bet === 'max' ? Math.min(150, Math.max(1, Math.floor(balance))) : b.dataset.bet);
       if (b.dataset.op) pkSetBet({ minus: v - 5, plus: v + 5, half: v / 2, dbl: v * 2 }[b.dataset.op]);
       if (b.id === 'pkRulesBtn') {
         const rules = pkEl('pkRules');
@@ -7997,6 +8245,11 @@ function pkDestroyPickaxe() {
   clearTimeout(window.pkNextTimer);
   window.pkNextTimer = null;
   pkAutoPlaying = false;
+  pkParticles = [];
+  pkFloatTexts = [];
+  if (pkPickaxe) pkPickaxe.trail = [];
+  if (pkPortalState) pkPortalState.spinning = false;
+  pkTntFlash = 0;
   if (pkReelOverlay) { pkReelOverlay.style.display = 'none'; pkReelOverlay.style.opacity = '1'; }
   const pickaxeViewEl = pkEl('pickaxeView');
   if (pickaxeViewEl && _pickaxeClickHandler) {
@@ -8190,16 +8443,17 @@ document.getElementById('startAutoBtn').onclick = async () => {
     autoLeft = cfgAutoRounds; autoTarget = cfgAutoStep; autoRunning = true; closeModals();
     await startGame();
     if (gameActive && autoRunning) {
-        setTimeout(() => { if (gameActive && autoRunning) makeStep(); }, 350);
+        setTimeout(() => { if (gameActive && autoRunning) makeStep(); }, 650);
     } else if (!gameActive) {
         // Старт не удался (нет initData, недостаточно звёзд, сеть) — не оставляем авторежим «включённым»
         autoRunning = false; updateActionButtons();
     }
 };
-document.getElementById('adminTabStatsBtn')?.addEventListener('click', () => switchAdminTab('stats'));
-document.getElementById('adminTabPlayersBtn')?.addEventListener('click', () => switchAdminTab('players'));
-document.getElementById('adminTabPromosBtn')?.addEventListener('click', () => switchAdminTab('promos'));
-document.getElementById('adminTabSportBtn')?.addEventListener('click', () => switchAdminTab('sports'));
+document.getElementById('admTabOverview')?.addEventListener('click', () => switchAdminTab('overview'));
+document.getElementById('admTabWithdraws')?.addEventListener('click', () => switchAdminTab('withdraws'));
+document.getElementById('admTabPlayers')?.addEventListener('click', () => switchAdminTab('players'));
+document.getElementById('admTabPromo')?.addEventListener('click', () => switchAdminTab('promo'));
+document.getElementById('admTabAccess')?.addEventListener('click', () => switchAdminTab('access'));
 document.getElementById('adminCreatePromoBtn').onclick = createAdminPromo;
 document.getElementById('admPromoType').addEventListener('change', (e) => {
     const wager = document.getElementById('admPromoWager');
@@ -8302,21 +8556,15 @@ document.getElementById('customDepositInput')?.addEventListener('input', updateF
         }
     }
 let admSearchTimer = null, admSearchSeq = 0;
-document.getElementById('admSearchInput').addEventListener('input', () => {
+document.getElementById('admPlayersSearch')?.addEventListener('input', () => {
     clearTimeout(admSearchTimer);
     admSearchTimer = setTimeout(async () => {
-        const input = document.getElementById('admSearchInput');
+        const input = document.getElementById('admPlayersSearch');
         if (!input) return;
-        const q = (input.value || '').trim();
-        const seq = ++admSearchSeq;
-        try {
-            const res = await api('/api/admin/users', { search: q, limit: 100 }, 20000);
-            if (seq !== admSearchSeq) return;
-            if (res && res.ok && Array.isArray(res.users)) {
-                adminUsersCache = res.users;
-                renderAdminUsersList();
-            }
-        } catch (e) {}
+        adminPlayersSearch = (input.value || '').trim();
+        adminPlayersOffset = 0;
+        adminPlayersHasMore = true;
+        await loadAdminPlayers();
     }, 350);
 });
 document.getElementById('admBackToListBtn').onclick = () => {
@@ -8324,11 +8572,53 @@ document.getElementById('admBackToListBtn').onclick = () => {
     renderAdminUsersList();
     document.getElementById('adminModal').classList.add('open');
 };
+// Чипы фильтра игроков
+document.getElementById('admPanelPlayers')?.addEventListener('click', (e) => {
+    const chip = e.target.closest('.adm-chip');
+    if (!chip) return;
+    document.getElementById('admPanelPlayers')?.querySelectorAll('.adm-chip').forEach(b => b.classList.remove('active'));
+    chip.classList.add('active');
+    adminPlayersFilter = chip.dataset.filter || 'all';
+    adminPlayersOffset = 0;
+    adminPlayersHasMore = true;
+    loadAdminPlayers();
+});
+// Показать ещё
+document.getElementById('admPlayersMoreBtn')?.addEventListener('click', () => {
+    if (!adminPlayersHasMore || adminPlayersLoading) return;
+    adminPlayersOffset += adminPlayersLimit;
+    loadAdminPlayers();
+});
+// Выводы: фильтр и подтверждение
+document.getElementById('admPanelWithdraws')?.addEventListener('click', (e) => {
+    const seg = e.target.closest('.adm-seg-btn');
+    if (seg) {
+        document.getElementById('admPanelWithdraws')?.querySelectorAll('.adm-seg-btn').forEach(b => b.classList.remove('active'));
+        seg.classList.add('active');
+        adminWithdrawsStatus = seg.dataset.wdStatus || 'pending';
+        adminWithdrawsOffset = 0;
+        adminWithdrawsHasMore = true;
+        loadAdminWithdraws();
+        return;
+    }
+    const btn = e.target.closest('[data-wd-id]');
+    if (btn) {
+        e.stopPropagation();
+        const withdrawId = btn.getAttribute('data-wd-id');
+        const tgId = btn.getAttribute('data-wd-tgid');
+        confirmWithdrawDone(withdrawId, tgId);
+    }
+});
+document.getElementById('admOverviewRefreshBtn')?.addEventListener('click', () => loadAdminOverview(true));
 chickenRoot.querySelectorAll('.adm-q').forEach(btn => {
     btn.onclick = () => { document.getElementById('admPlayerAmount').value = btn.dataset.admAmt; };
 });
 document.getElementById('admPlayerGiveBtn').onclick = () => adminChangePlayerBalance(1);
 document.getElementById('admPlayerTakeBtn').onclick = () => adminChangePlayerBalance(-1);
+document.getElementById('admGiveGiftBtn')?.addEventListener('click', () => {
+    const id = document.getElementById('admGiftSelectedId')?.value || '';
+    if (id) adminGiveGift(id);
+});
 document.getElementById('admPlayerResetBtn').onclick = adminResetPlayerCycle;
 document.getElementById('admPlayerResetWagerBtn').onclick = adminResetPlayerWager;
 document.querySelectorAll('.rtp-mode-btn').forEach(btn => {
@@ -8360,6 +8650,45 @@ document.querySelectorAll('.rtp-mode-btn').forEach(btn => {
         }
     };
 });
+
+async function confirmWithdrawDone(withdrawId, tgId) {
+    if (!withdrawId) return;
+    if (!(await tgConfirm(`Подтвердить выплату заявки ${withdrawId}?`))) return;
+    try {
+        const res = await api('/api/admin/withdraw-done', { withdrawId }, 20000);
+        if (res && res.ok) {
+            showBanner('Заявка отмечена как выплаченная', 'win', 2000);
+            loadAdminWithdraws();
+            // Обновить карточку игрока, если открыта
+            if (selectedAdminPlayer && String(selectedAdminPlayer.tgId || selectedAdminPlayer.id) === String(tgId)) {
+                loadAdminPlayerDetails(selectedAdminPlayer.id);
+            }
+        } else {
+            showBanner(res.error || 'Ошибка', 'lose');
+        }
+    } catch (e) {
+        showBanner('Ошибка сети', 'lose');
+    }
+}
+
+async function adminGiveGift(giftId) {
+    if (!selectedAdminPlayer) return;
+    const userId = String(selectedAdminPlayer.tgId || selectedAdminPlayer.id);
+    const gift = CASE_GIFTS.find(g => g.id === giftId);
+    if (!gift || gift.type === 'stars') { showBanner('Некорректный подарок', 'lose'); return; }
+    try {
+        const res = await api('/api/admin/give-gift', { userId, action: 'add', giftId }, 20000);
+        if (res && res.ok) {
+            showBanner(`Подарок «${gift.name}» выдан`, 'win', 2000);
+            document.getElementById('admGiveGiftBtn').disabled = true;
+            loadAdminPlayerDetails(userId);
+        } else {
+            showBanner(res.error || 'Ошибка выдачи подарка', 'lose');
+        }
+    } catch (e) {
+        showBanner('Ошибка сети', 'lose');
+    }
+}
 
 function closeBonusModals() {
     document.getElementById('bonusWheelModal')?.classList.remove('open');
@@ -8634,7 +8963,7 @@ function sgRequireAuth() {
     return true;
 }
 function sgCheckBet(bet) {
-    if (!Number.isFinite(bet) || bet < 10) { showAppToast('Минимальная ставка — 10 ?'); return false; }
+    if (!Number.isFinite(bet) || bet < 1) { showAppToast('Минимальная ставка — 1 ?'); return false; }
     if (bet > 150) { showAppToast('Максимальная ставка — 150 ?'); return false; }
     if (bet > balance) { openCashierTab('deposit'); showAppToast('Пополните баланс для игры'); return false; }
     return true;
@@ -8683,7 +9012,7 @@ document.querySelectorAll('.sg-bet-chip').forEach(btn => {
         if (!game || !SG[game] || SG[game].active || SG[game].busy) return;
         const raw = btn.dataset.sgBet;
         let val = raw === 'all' ? Math.min(150, Math.floor(Number(balance) || 0)) : Number(raw);
-        val = Math.min(150, Math.max(10, Math.floor(val || 10)));
+        val = Math.min(150, Math.max(1, Math.floor(val || 1)));
         SG[game].bet = val;
         sgSyncAll(game, true);
         haptic('light');
@@ -8695,7 +9024,7 @@ SG_GAMES.forEach(game => {
         const st = SG[game];
         if (st.active || st.busy) return;
         const v = Math.floor(Number(inp.value) || 0);
-        if (v >= 10 && v <= 150) st.bet = v;
+        if (v >= 1 && v <= 150) st.bet = v;
         sgSyncAll(game, false);
     });
     inp?.addEventListener('blur', () => sgSyncAll(game, true));
@@ -8727,7 +9056,7 @@ const SL_LINE_COLORS = [
     { hex: '#A3E635', rgb: '163,230,53' },
     { hex: '#C4B5FD', rgb: '196,181,253' }
 ];
-const SL_MIN_BET = 10, SL_MAX_BET = 150, SL_BET_STEP = 20;
+const SL_MIN_BET = 1, SL_MAX_BET = 150, SL_BET_STEP = 1;
 const slReels = [...document.querySelectorAll('.sl-reel')];
 let slGrid = ['bear','rose','cake','trophy','wild','diamond','cake','pepe','bear'];
 const slRandom = () => { const k = Object.keys(SL_IMG); return k[Math.random() * k.length | 0]; };
@@ -9127,7 +9456,7 @@ async function slotsSpin() {
         slReels[2].classList.remove('tease');
         winEl?.classList.remove('is-spinning', 'is-tease');
         sgSyncAll('slots', false);
-        if (slotsAuto) slotsTimer = setTimeout(slotsSpin, 250);
+        if (slotsAuto) slotsTimer = setTimeout(slotsSpin, 650);
     }
 }
 function openSlotsPaytable() {
@@ -9241,7 +9570,7 @@ function renderMinesGrid(intro) {
         rec.cell.classList.toggle('is-dim', dim);
         rec.back.classList.toggle('is-safe', safe);
         rec.back.classList.toggle('is-mine', bomb);
-        rec.back.textContent = bomb ? '??' : (safe ? '??' : '');
+        rec.back.textContent = bomb ? '💣' : (safe ? '💎' : '');
     }
     grid.classList.toggle('is-locked', !s.active || s.busy);
     if (intro) { grid.classList.add('is-intro'); setTimeout(() => grid.classList.remove('is-intro'), 900); }
@@ -9253,7 +9582,7 @@ function mnSyncBtn() {
     btn.textContent = cash ? `ЗАБРАТЬ • ${s.win} ?` : s.active ? 'ОТКРОЙ КЛЕТКУ' : `ИГРАТЬ • ${s.bet} ?`;
     btn.classList.toggle('is-cashout', cash);
     btn.disabled = s.busy || (s.active && !cash);
-    mnEl('minesCountLabel').textContent = `?? ${s.count}`;
+    mnEl('minesCountLabel').textContent = `💣 ${s.count}`;
     mnEl('minesMinusBtn').disabled = s.active || s.busy || s.count <= 3;
     mnEl('minesPlusBtn').disabled = s.active || s.busy || s.count >= 24;
     mnEl('minesBetInput').disabled = s.active || s.busy;
@@ -9400,7 +9729,7 @@ async function cfPlay() {
             updateDailyQuestUI();
             updateWithdrawWagerBox();
         }
-        sgPushHistory('coinflip', { label: `${res.landed === 'tails' ? '?' : '??'} ${win > 0 ? 'x2' : 'x0'}`, cls: win > 0 ? 'tier-mid' : 'sg-loss' });
+        sgPushHistory('coinflip', { label: `${res.landed === 'tails' ? '⭐' : '🦅'} ${win > 0 ? 'x2' : 'x0'}`, cls: win > 0 ? 'tier-mid' : 'sg-loss' });
         try { handleLiveWinsPayload(res); } catch (e) {}
         if (win > 0) { sfxWin(); hapticNotify('success'); }
         else { sfxLoss(); hapticNotify('error'); }
@@ -10421,7 +10750,7 @@ function casesOpenWinPopup(item) {
     casesWinKeep.style.display = 'none';
     casesWinTake.style.display = 'block';
   } else {
-    casesWinKicker.textContent = '?? Поздравляем!';
+    casesWinKicker.textContent = '🎁 Поздравляем!';
     casesWinSell.style.display = 'block';
     casesWinKeep.style.display = 'block';
     casesWinTake.style.display = 'none';
@@ -10895,10 +11224,14 @@ function upgRenderTargets() {
   }
   upgTargetsGrid.innerHTML = list.map(g => {
     const active = g.id === upgTargetGiftId ? ' active' : '';
-    return `<div class="upg-pick-card${active}" data-id="${escapeHtml(g.id)}">
+    const blocked = g.value >= 2000 && !canPickExpensiveGift(g.value);
+    const cls = 'upg-pick-card' + active + (blocked ? ' blocked' : '');
+    const tip = blocked ? `<div class="upg-pick-tip">Доступно после депозита от 100 ⭐</div>` : '';
+    return `<div class="${cls}" data-id="${escapeHtml(g.id)}"${blocked ? ' title="Доступно после депозита от 100 ⭐"' : ''}>
       <div class="upg-pick-img" style="background-image:url('${g.img || ''}')"></div>
       <div class="upg-pick-value">${formatStars(g.value)} <img class="inline-star" src="goldstar.webp" alt="?"></div>
-      <div class="upg-pick-check">?</div>
+      <div class="upg-pick-check">${blocked ? '!' : '?'}</div>
+      ${tip}
     </div>`;
   }).join('');
 }
@@ -11342,6 +11675,11 @@ function upgWire() {
     if (e.target.closest('#upgPickSourceBtn')) { upgOpenSheet('my'); return; }
     const card = e.target.closest('.upg-pick-card[data-id]');
     if (!card) return;
+    if (card.classList.contains('blocked')) {
+      showAppToast('Доступно после депозита от 100 ⭐');
+      hapticNotify('warning');
+      return;
+    }
     upgTargetGiftId = card.dataset.id;
     upgBonusStars = 0;
     upgClearQuickActive();
@@ -11387,8 +11725,8 @@ let bonusBuyGame = null;
 
 function bonusBuyBet(game) {
     const inputId = game === 'fishing' ? 'fkBet' : 'pkBet';
-    const raw = Number(document.getElementById(inputId)?.value) || 10;
-    return Math.min(150, Math.max(10, Math.floor(raw)));
+    const raw = Number(document.getElementById(inputId)?.value) || 1;
+    return Math.min(150, Math.max(1, Math.floor(raw)));
 }
 
 function closeBonusBuyModal() {
@@ -11779,7 +12117,7 @@ function rpRenderInventory() {
     }
     if (!inv.length) {
         grid.innerHTML = `<div class="rp-inv-empty">
-            <div class="rp-inv-empty-ico">??</div>
+            <div class="rp-inv-empty-ico">🎁</div>
             <div>Подарков пока нет</div>
             <button type="button" class="rp-inv-empty-btn" id="rpInvOpenCasesBtn">Открыть кейсы</button>
         </div>`;
@@ -12156,5 +12494,36 @@ function rcSyncTabs(tab) {
 }
 window.rcSyncTabs = rcSyncTabs;
     window.casesSetTab = casesSetTab;
+
+/* ==== Клавиатура в шторках и модалках (rkSheet, cashierModal, admin модали) ==== */
+function kbBindModal(modalId, scrollSel) {
+    const modal = document.getElementById(modalId);
+    if (!modal || modal._kbBound) return;
+    modal._kbBound = true;
+    const getScroll = () => modal.querySelector(scrollSel || '.rc-sheet, .modal-body, .cashier-body, .rc-body, .adm-panels, .adm-player-body') || modal;
+    const vv = window.visualViewport;
+    const apply = () => {
+        const active = document.activeElement;
+        if (!active || (active.tagName !== 'INPUT' && active.tagName !== 'TEXTAREA')) return;
+        if (!modal.contains(active)) return;
+        const scroll = getScroll();
+        if (!scroll) return;
+        const vh = vv ? vv.height : window.innerHeight;
+        scroll.style.paddingBottom = Math.max(24, window.innerHeight - vh + 16) + 'px';
+        try { active.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+    };
+    const reset = () => { const s = getScroll(); if (s) s.style.paddingBottom = ''; };
+    modal.addEventListener('focusin', apply, true);
+    modal.addEventListener('focusout', reset, true);
+    if (vv) vv.addEventListener('resize', apply);
+    window.addEventListener('resize', apply);
+}
+const kbBlurActive = () => { const a = document.activeElement; if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) a.blur(); };
+kbBindModal('rkSheet');
+kbBindModal('cashierModal');
+kbBindModal('adminModal');
+kbBindModal('adminPlayerModal');
+['rkPlaceBtn','depositSubmitBtn','withdrawSubmitBtn'].forEach(id => { const b = document.getElementById(id); if (b) b.addEventListener('click', kbBlurActive); });
+document.querySelectorAll('#adminPlayerModal .adm-preset,#adminPlayerModal .adm-chip,#adminPlayerModal .adm-rtp-btn,#adminPlayerModal .adm-history-tab,#adminPlayerModal .adm-give-btn,#adminPlayerModal .adm-take-btn').forEach(b => b.addEventListener('click', kbBlurActive));
 
 })();
