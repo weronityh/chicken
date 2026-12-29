@@ -2753,7 +2753,7 @@ function renderAdminUsersList() {
             <span class="adm-u-info">
                 <div class="adm-u-name"><span>${escapeHtml(displayName)}</span> <span class="adm-badge ${isOnline ? 'green' : 'muted'}">ID ${escapeHtml(u.tgId)}</span></div>
                 <div class="adm-u-sub">
-                    ${isOnline ? '<span class="adm-online-dot"></span><span>● Онлайн</span>' : `<span>Был ${lastSeenText}</span>`}
+                    ${isOnline ? '<span class="adm-online-dot"></span><span>● Онлайн</span>' : `<span>${lastSeenText}</span>`}
                     <span class="adm-badge ${u.totalDonated > 0 ? 'gold' : 'muted'}">Деп ${formatStars(u.totalDonated || 0)} <img class="inline-star" src="goldstar.webp" alt="?"></span>
                     <span class="adm-badge muted">inv ${u.invCount || 0}</span>
                 </div>
@@ -3297,15 +3297,15 @@ function formatLastSeen(ts) {
     if (diff <= 15 * 60 * 1000) return '● Онлайн';
     const p = (x) => String(x).padStart(2, '0');
     const minutes = Math.floor(diff / 60000);
-    if (minutes < 60) return `Был ${minutes} мин назад`;
+    if (minutes < 60) return `${minutes} мин назад`;
     const hours = Math.floor(diff / 3600000);
-    if (hours < 24) return `Был ${hours} ч назад`;
+    if (hours < 24) return `${hours} ч назад`;
     const isToday = d.getDate() === now.getDate() && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-    if (isToday) return `Был сегодня в ${p(d.getHours())}:${p(d.getMinutes())}`;
+    if (isToday) return `сегодня в ${p(d.getHours())}:${p(d.getMinutes())}`;
     const yesterday = new Date(now); yesterday.setDate(yesterday.getDate() - 1);
     const isYesterday = d.getDate() === yesterday.getDate() && d.getMonth() === yesterday.getMonth() && d.getFullYear() === yesterday.getFullYear();
-    if (isYesterday) return `Был вчера в ${p(d.getHours())}:${p(d.getMinutes())}`;
-    return `Был ${p(d.getDate())}.${p(d.getMonth() + 1)} в ${p(d.getHours())}:${p(d.getMinutes())}`;
+    if (isYesterday) return `вчера в ${p(d.getHours())}:${p(d.getMinutes())}`;
+    return `${p(d.getDate())}.${p(d.getMonth() + 1)} в ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 function switchAdminTab(tab) {
     const allowed = ['overview', 'withdraws', 'players', 'promo', 'access'];
@@ -3570,7 +3570,7 @@ async function adminChangePlayerBalance(sign) {
     const asRealDeposit = sign > 0 && Boolean(document.getElementById('admAsRealDeposit')?.checked);
     try {
         const res = await api('/api/admin/give', {
-            userId: selectedAdminPlayer.id,
+            userId: String(selectedAdminPlayer.tgId || selectedAdminPlayer.id || ''),
             username: selectedAdminPlayer.username || '',
             amount,
             asRealDeposit,
@@ -3584,7 +3584,7 @@ async function adminChangePlayerBalance(sign) {
             document.getElementById('admPlayerAmount').value = '';
             renderAdminUsersList();
             showBanner(`Баланс обновлён: ${formatStars(res.newBalance)} ?`, 'win');
-            loadAdminPlayerDetails(selectedAdminPlayer.id);
+            loadAdminPlayerDetails(String(selectedAdminPlayer.tgId || selectedAdminPlayer.id || ''));
             const myUn = (tg?.initDataUnsafe?.user?.username || '').toLowerCase();
             const myId = tg?.initDataUnsafe?.user?.id;
             if ((myId && String(selectedAdminPlayer.id) === String(myId)) || (myUn && res.username === myUn)) {
@@ -8769,7 +8769,7 @@ document.querySelectorAll('.rtp-mode-btn').forEach(btn => {
                 });
                 if (res.ok) {
                     selectedAdminPlayer.rtpMode = selectedAdminPlayerRtp;
-                    const cached = adminUsersCache.find(x => String(x.id) === String(selectedAdminPlayer.id) || (selectedAdminPlayer.username && x.username === selectedAdminPlayer.username));
+            const cached = adminUsersCache.find(x => String(x.tgId || x.id) === String(selectedAdminPlayer.tgId || selectedAdminPlayer.id) || (selectedAdminPlayer.username && x.username === selectedAdminPlayer.username));
                     if (cached) cached.rtpMode = selectedAdminPlayerRtp;
                 }
             } catch (e) {}
