@@ -6533,6 +6533,15 @@ let pkSpinResult = { tier: 'wood', hp: 100 };
 let pkFreeSpins = 0;
 let pkFreeBet = 0;
 let pkParticles = [], pkFloatTexts = [];
+const PK_MAX_PARTICLES = 60;
+const PK_VALUABLE_COLORS = {
+  gold:    { spark: '#fde047', spark2: '#f59e0b' },
+  diamond: { spark: '#67e8f9', spark2: '#22d3ee' },
+  emerald: { spark: '#6ee7b7', spark2: '#2dd4bf' }
+};
+let pkPosEvents = [], pkPosCursor = 0;
+let pkSkyGrad = null, pkCssW = 0, pkCssH = 0;
+let pkTntFlash = 0, pkTntShake = 0;
 let pkWinShown = 0;
 let pkConsecutiveLosses = 0;
 let pkLastFrameTime = 0;
@@ -6550,6 +6559,9 @@ let pkPickaxe = {
   angularVel: 6,
   scale: 1,
   scaleTimer: 0,
+  hitScale: 1,
+  trail: [],
+  trailAccum: 0,
   hitCooldowns: new Map()
 };
 
@@ -6599,7 +6611,16 @@ function pkResizeCanvas() {
   pkCanvas.style.setProperty('height', cssH + 'px', 'important');
   pkCanvas.style.setProperty('max-height', 'none', 'important');
   pkCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  pkCtx.imageSmoothingEnabled = false;
+  // Плавное сглаживание WebP-спрайтов (кирка/блоки не «рваные»)
+  pkCtx.imageSmoothingEnabled = true;
+  try { pkCtx.imageSmoothingQuality = 'medium'; } catch (e) {}
+  pkCssW = cssW;
+  pkCssH = cssH;
+  // Кэшируем градиент неба: пересоздаём только при изменении размера canvas
+  pkSkyGrad = pkCtx.createLinearGradient(0, 0, 0, cssH);
+  pkSkyGrad.addColorStop(0, '#60a5fa');
+  pkSkyGrad.addColorStop(0.65, '#93c5fd');
+  pkSkyGrad.addColorStop(1, '#bfdbfe');
   pkCalcGridLayout(cssW, cssH);
 }
 
@@ -6742,27 +6763,46 @@ function pkCreatePreviewGrid() {
     const row = [];
     for (let x = 0; x < PK_GRID_W; x++) {
       const t = y === 0 ? 'dirt' : pool[(y * 7 + x * 3 + Math.floor(Math.random() * 4)) % pool.length];
-      row.push({ type: t, hp: 5, maxHp: 5 });
+      row.push({ type: t, hp: 5, maxHp: 5, hitFlash: 0, hitShake: 0 });
     }
     grid.push(row);
   }
   return grid;
 }
 
-function pkDrawBlock(ctx, cx, cy, cs, type, hp, maxHp, rowIdx) {
+function pkDrawBlock(ctx, cx, cy, cs, cell, rowIdx) {
+  if (!cell) return;
+  const type = cell.type, hp = cell.hp, maxHp = cell.maxHp;
   if (!type || type === 'empty' || hp <= 0) return;
   pkLoadSprites();
   pkInitTextures();
 
+  const flash = Math.max(0, Math.min(1, cell.hitFlash || 0));
+  const shake = Math.max(0, Math.min(1, cell.hitShake || 0));
+
   const spriteKey = (type === 'dirt' && rowIdx === 0) ? 'block_grass' : ('block_' + type);
   const img = PK_SPRITES[spriteKey];
+  const texKey = (type === 'dirt' && rowIdx === 0) ? 'dirt_grass' : type;
+  const tex = PK_TEX[texKey] || PK_TEX.stone;
+
+  ctx.save();
+  if (shake > 0) {
+    // Дрожь и лёгкое сжатие блока при ударе (scale 0.92..1.0)
+    const sc = 1 - 0.08 * shake;
+    const jx = (Math.random() - 0.5) * cs * 0.07 * shake;
+    const jy = (Math.random() - 0.5) * cs * 0.07 * shake;
+    ctx.translate(cx + cs * 0.5 + jx, cy + cs * 0.5 + jy);
+    ctx.rotate((Math.random() - 0.5) * 0.05 * shake);
+    ctx.scale(sc, sc);
+    ctx.translate(-cs * 0.5, -cs * 0.5);
+  } else {
+    ctx.translate(cx, cy);
+  }
 
   if (img && img.complete && img.naturalWidth > 0) {
-    ctx.drawImage(img, cx, cy, cs, cs);
+    ctx.drawImage(img, 0, 0, cs, cs);
   } else {
-    const texKey = (type === 'dirt' && rowIdx === 0) ? 'dirt_grass' : type;
-    const tex = PK_TEX[texKey] || PK_TEX.stone;
-    ctx.drawImage(tex, cx, cy, cs, cs);
+    ctx.drawImage(tex, 0, 0, cs, cs);
   }
 
   // Трещины при получении урона
@@ -6771,25 +6811,33 @@ function pkDrawBlock(ctx, cx, cy, cs, type, hp, maxHp, rowIdx) {
     ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
     ctx.lineWidth = Math.max(2, cs * 0.05);
     ctx.beginPath();
-    ctx.moveTo(cx + cs * 0.5, cy + cs * 0.5);
-    ctx.lineTo(cx + cs * 0.25, cy + cs * 0.25);
-    if (stage >= 2) { ctx.moveTo(cx + cs * 0.5, cy + cs * 0.5); ctx.lineTo(cx + cs * 0.78, cy + cs * 0.3); }
-    if (stage >= 3) { ctx.moveTo(cx + cs * 0.5, cy + cs * 0.5); ctx.lineTo(cx + cs * 0.3, cy + cs * 0.8); }
-    if (stage >= 4) { ctx.moveTo(cx + cs * 0.5, cy + cs * 0.5); ctx.lineTo(cx + cs * 0.75, cy + cs * 0.75); }
+    ctx.moveTo(cs * 0.5, cs * 0.5);
+    ctx.lineTo(cs * 0.25, cs * 0.25);
+    if (stage >= 2) { ctx.moveTo(cs * 0.5, cs * 0.5); ctx.lineTo(cs * 0.78, cs * 0.3); }
+    if (stage >= 3) { ctx.moveTo(cs * 0.5, cs * 0.5); ctx.lineTo(cs * 0.3, cs * 0.8); }
+    if (stage >= 4) { ctx.moveTo(cs * 0.5, cs * 0.5); ctx.lineTo(cs * 0.75, cs * 0.75); }
     ctx.stroke();
   }
 
   ctx.strokeStyle = 'rgba(0,0,0,0.28)';
   ctx.lineWidth = 1;
-  ctx.strokeRect(cx, cy, cs, cs);
+  ctx.strokeRect(0, 0, cs, cs);
+
+  // Белая вспышка при ударе
+  if (flash > 0) {
+    ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.45).toFixed(3) + ')';
+    ctx.fillRect(0, 0, cs, cs);
+  }
+  ctx.restore();
 }
 
-function pkDrawPickaxe(ctx, centerX, centerY, cs, tier, scale, rotation, hp, maxHp, showHp = true) {
+function pkDrawPickaxe(ctx, centerX, centerY, cs, tier, scale, rotation, hp, maxHp, showHp = true, alpha = 1) {
   pkLoadSprites();
   const s = cs * 0.96 * scale;
   const img = PK_SPRITES[tier];
 
   ctx.save();
+  ctx.globalAlpha = alpha;
   ctx.translate(centerX, centerY);
   ctx.rotate(rotation);
 
@@ -6820,12 +6868,64 @@ function pkDrawPickaxe(ctx, centerX, centerY, cs, tier, scale, rotation, hp, max
   }
 }
 
-function pkDrawParticles(ctx, camY) {
+function pkDrawParticles(ctx, camY, dt = 0.016) {
+  // Нормируем скорости/затухание по кадру 60 FPS, чтобы физика была одинаковой в 60 и 120 Гц
+  const f = Math.min(2.5, Math.max(0.1, dt * 60));
   for (let i = pkParticles.length - 1; i >= 0; i--) {
     const p = pkParticles[i];
-    p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.life -= 0.03;
+    p.x += (p.vx || 0) * f;
+    p.y += (p.vy || 0) * f;
+    p.vy += (p.gravity !== undefined ? p.gravity : 0.18) * f;
+    if (p.vr) p.rot = (p.rot || 0) + p.vr * f;
+    p.life -= (p.decay !== undefined ? p.decay : 0.03) * f;
     if (p.life <= 0) { pkParticles.splice(i, 1); continue; }
-    ctx.globalAlpha = Math.max(0, p.life);
+
+    const a = Math.max(0, Math.min(1, p.life));
+    if (p.kind === 'ring') {
+      // Расширяющееся кольцо свечения для ценных руд
+      const prog = 1 - a;
+      const r = p.size + p.grow * (1 - Math.pow(1 - prog, 2));
+      ctx.globalAlpha = a * 0.9;
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = Math.max(1, (p.lineWidth || 3) * a);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y - camY, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      continue;
+    }
+    if (p.kind === 'shard') {
+      // Осколок блока: вращение, гравитация, затухание
+      const s = p.size;
+      const hgt = s * (p.aspect || 0.7);
+      ctx.save();
+      ctx.translate(p.x, p.y - camY);
+      ctx.rotate(p.rot || 0);
+      ctx.globalAlpha = a;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-s / 2, -hgt / 2, s, hgt);
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      ctx.fillRect(-s / 2, -hgt / 2, s, Math.max(1, hgt * 0.2));
+      ctx.restore();
+      continue;
+    }
+    if (p.kind === 'spark') {
+      // Светящаяся искра (золото/бирюза)
+      const r = p.size * (0.45 + 0.55 * a);
+      ctx.globalAlpha = a;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y - camY, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = a * 0.3;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y - camY, r * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      continue;
+    }
+    // Классические квадратные частицы
+    ctx.globalAlpha = a;
     ctx.fillStyle = p.color;
     ctx.fillRect(Math.floor(p.x), Math.floor(p.y - camY), p.size, p.size);
     ctx.globalAlpha = 1;
@@ -6849,16 +6949,87 @@ function pkDrawFloatText(ctx, camY) {
   }
 }
 
+function pkPushParticle(p) {
+  pkParticles.push(p);
+  // Жёсткий лимит активных частиц (<= 60) — убираем самые старые
+  if (pkParticles.length > PK_MAX_PARTICLES) {
+    pkParticles.splice(0, pkParticles.length - PK_MAX_PARTICLES);
+  }
+}
+
 function pkSpawnParticles(x, y, color, count) {
   const maxParticles = PERF.lite ? Math.ceil(count / 2) : count;
   for (let i = 0; i < maxParticles; i++) {
-    pkParticles.push({
+    pkPushParticle({
+      kind: 'square',
       x, y,
       vx: (Math.random() - 0.5) * 4.5,
       vy: (Math.random() - 0.5) * 4.5 - 1.2,
+      gravity: 0.18,
+      decay: 0.03,
       life: 1,
       size: Math.max(3, Math.floor(Math.random() * 4) + 2),
       color
+    });
+  }
+}
+
+function pkSpawnShards(x, y, color, count, opts = {}) {
+  const cs = pkCellSize || 48;
+  const spread = opts.spread || 1;
+  const jitter = opts.jitter !== undefined ? opts.jitter : cs * 0.35;
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const speed = (1.6 + Math.random() * 4.4) * spread;
+    const size = Math.max(4, Math.round(cs * (0.09 + Math.random() * 0.15)));
+    const shadeRoll = Math.random();
+    const shardColor = shadeRoll < 0.18 ? '#ffffff' : color;
+    pkPushParticle({
+      kind: 'shard',
+      x: x + (Math.random() - 0.5) * jitter,
+      y: y + (Math.random() - 0.5) * jitter,
+      vx: Math.cos(ang) * speed,
+      vy: Math.sin(ang) * speed - 1.9,
+      gravity: 0.2 + Math.random() * 0.12,
+      decay: 0.017 + Math.random() * 0.012,
+      life: 1,
+      size,
+      aspect: 0.5 + Math.random() * 0.65,
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 0.36,
+      color: shardColor
+    });
+  }
+}
+
+function pkSpawnValuableBurst(x, y, type) {
+  const pal = PK_VALUABLE_COLORS[type] || PK_VALUABLE_COLORS.gold;
+  const cs = pkCellSize || 48;
+  // Расширяющееся кольцо свечения
+  pkPushParticle({
+    kind: 'ring',
+    x, y, vx: 0, vy: 0, gravity: 0, decay: 0.034,
+    life: 1,
+    size: cs * 0.32,
+    grow: cs * 1.55,
+    lineWidth: 3.2,
+    color: pal.spark
+  });
+  // Золотые/бирюзовые искры
+  const sparks = PERF.lite ? 6 : 10;
+  for (let i = 0; i < sparks; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const speed = 2.0 + Math.random() * 4.4;
+    pkPushParticle({
+      kind: 'spark',
+      x, y,
+      vx: Math.cos(ang) * speed,
+      vy: Math.sin(ang) * speed - 1.9,
+      gravity: 0.1,
+      decay: 0.026 + Math.random() * 0.014,
+      life: 1,
+      size: 2.6 + Math.random() * 2.8,
+      color: (i % 3 === 0) ? '#ffffff' : ((i % 2) ? pal.spark : pal.spark2)
     });
   }
 }
@@ -6996,8 +7167,11 @@ function pkSpinSlot(callback, forcedLosses) {
 
 /* ---------- Рендер игрового поля (небо, острова, стены, блоки, кирка) ---------- */
 function pkExplodeTNT(gx, gy, payoutAdded = 0) {
-  pkShakeX = 14;
-  pkShakeY = 12;
+  // Мягкая тряска экрана + короткая белая вспышка на весь экран шахты
+  pkShakeX = 8;
+  pkShakeY = 6;
+  pkTntFlash = 1;
+  pkTntShake = 1;
   if (!pkSkip && soundOn) pkTone(65, 0.35, 'sawtooth', 0.16, 0, 35);
   haptic('heavy');
 
@@ -7007,6 +7181,7 @@ function pkExplodeTNT(gx, gy, payoutAdded = 0) {
   if (payoutAdded > 0) {
     pkSpawnFloatText(cx, cy - 18, '+' + payoutAdded + 'x', '#ffd700');
   }
+  pkPickaxe.hitScale = 1.18;
 
   for (let dy = -1; dy <= 1; dy++) {
     for (let dx = -1; dx <= 1; dx++) {
@@ -7018,9 +7193,18 @@ function pkExplodeTNT(gx, gy, payoutAdded = 0) {
 
       const bx = pkGridOriginX + (nx + 0.5) * pkCellSize;
       const by = pkGridOriginY + (ny + 0.5) * pkCellSize;
-      pkSpawnParticles(bx, by, PK_BLOCK_COLORS[cell.type] || '#f97316', 6);
+      const bType = cell.type;
+      const col = PK_BLOCK_COLORS[bType] || '#f97316';
+      if (bType === 'tnt') {
+        pkSpawnParticles(bx, by, col, 6);
+      } else {
+        pkSpawnShards(bx, by, col, 4, { spread: 1.35 });
+      }
+      if (PK_VALUABLE_COLORS[bType]) pkSpawnValuableBurst(bx, by, bType);
       cell.hp = 0;
       cell.type = 'empty';
+      cell.hitFlash = 0;
+      cell.hitShake = 0;
     }
   }
 }
@@ -7028,12 +7212,37 @@ function pkExplodeTNT(gx, gy, payoutAdded = 0) {
 let pkSimElapsed = 0;
 let pkEventCursor = 0;
 
+function pkPosToPixel(ev) {
+  return {
+    x: pkGridOriginX + ev.nx * (PK_GRID_W * pkCellSize),
+    y: pkGridOriginY + ev.ny * pkCellSize
+  };
+}
+
+// Позиция кирки: линейная интерполяция (lerp) между соседними pos-событиями по времени
+function pkSamplePickaxePos(t) {
+  const arr = pkPosEvents;
+  if (!arr.length) return null;
+  while (pkPosCursor < arr.length - 1 && arr[pkPosCursor + 1].t <= t) pkPosCursor++;
+  const p0 = arr[pkPosCursor];
+  const p1 = arr[pkPosCursor + 1];
+  const q0 = pkPosToPixel(p0);
+  if (p1) {
+    const span = p1.t - p0.t;
+    if (span > 0) {
+      const a = Math.max(0, Math.min(1, (t - p0.t) / span));
+      const q1 = pkPosToPixel(p1);
+      return { x: q0.x + (q1.x - q0.x) * a, y: q0.y + (q1.y - q0.y) * a };
+    }
+  }
+  return q0;
+}
+
 function pkStepPhysics(dt) {
   if (!pkTimelinePlaying || !pkTimeline.length) return;
 
   const speedMult = pkTurbo ? 1.15 : 0.62;
   pkSimElapsed += dt * speedMult;
-  pkPickaxe.angle += pkPickaxe.angularVel * dt * speedMult;
 
   const multEl = pkEl('pkMult');
   const bet = Number(pkEl('pkBet')?.value) || 0;
@@ -7053,54 +7262,104 @@ function pkStepPhysics(dt) {
     }
 
     if (ev.action === 'pos') {
-      const prevX = pkPickaxe.x;
-      pkPickaxe.x = pkGridOriginX + ev.nx * (PK_GRID_W * pkCellSize);
-      pkPickaxe.y = pkGridOriginY + ev.ny * pkCellSize;
-      if (Math.abs(pkPickaxe.x - prevX) > 0.5) {
-        pkPickaxe.angularVel = (pkPickaxe.x > prevX ? 1 : -1) * 7.5;
-      }
+      // Сама позиция теперь вычисляется интерполяцией в pkSamplePickaxePos()
+      continue;
     } else if (ev.action === 'hit' || ev.action === 'destroy') {
       const cell = pkGrid[ev.y]?.[ev.x];
       const bx = pkGridOriginX + (ev.x + 0.5) * pkCellSize;
       const by = pkGridOriginY + (ev.y + 0.5) * pkCellSize;
+      const color = PK_BLOCK_COLORS[ev.blockType] || '#94a3b8';
       pkShakeX = (Math.random() - 0.5) * 4;
       pkShakeY = 3;
+      pkPickaxe.hitScale = 1.18; // лёгкий отскок масштаба при ударе
       if (!pkSkip && soundOn) pkTone(180 + (ev.y % 12) * 14, 0.04, 'square', 0.04);
-      pkSpawnParticles(bx, by, PK_BLOCK_COLORS[ev.blockType] || '#94a3b8', 4);
       if (cell) {
         cell.hp = ev.blockHp;
         if (ev.action === 'destroy' || cell.hp <= 0) {
+          const bType = ev.blockType || cell.type;
+          cell.hp = 0;
           cell.type = 'empty';
+          cell.hitFlash = 0;
+          cell.hitShake = 0;
+          // 8–12 осколков разного размера с вращением, гравитацией и затуханием
+          const shardCount = PERF.lite ? 8 : (8 + Math.floor(Math.random() * 5));
+          pkSpawnShards(bx, by, color, shardCount, { jitter: pkCellSize * 0.45 });
+          // Ценные руды: кольцо свечения + золотые/бирюзовые искры
+          if (PK_VALUABLE_COLORS[bType]) pkSpawnValuableBurst(bx, by, bType);
           if (ev.multAdded > 0) {
             pkSpawnFloatText(bx, by, '+' + ev.multAdded + 'x', '#ffd700');
-            pkSpawnParticles(bx, by, '#ffd700', 8);
             if (!pkSkip && soundOn) pkTone(880, 0.08, 'triangle', 0.06);
           }
+        } else {
+          cell.hitFlash = 1;
+          cell.hitShake = 1;
+          pkSpawnParticles(bx, by, color, 4);
         }
+      } else {
+        pkSpawnParticles(bx, by, color, 3);
       }
     } else if (ev.action === 'tnt') {
       const cell = pkGrid[ev.y]?.[ev.x];
-      if (cell) { cell.hp = 0; cell.type = 'empty'; }
+      if (cell) { cell.hp = 0; cell.type = 'empty'; cell.hitFlash = 0; cell.hitShake = 0; }
       pkExplodeTNT(ev.x, ev.y, ev.blast?.tntPayout || 0);
     } else if (ev.action === 'arrow') {
       const cell = pkGrid[ev.y]?.[ev.x];
-      if (cell) { cell.hp = 0; cell.type = 'empty'; }
+      if (cell) { cell.hp = 0; cell.type = 'empty'; cell.hitFlash = 0; cell.hitShake = 0; }
       const bx = pkGridOriginX + (ev.x + 0.5) * pkCellSize;
       const by = pkGridOriginY + (ev.y + 0.5) * pkCellSize;
       pkSpawnFloatText(bx, by, 'SIZE UP!', '#38bdf8');
       pkSpawnParticles(bx, by, '#38bdf8', 10);
+      pkPickaxe.hitScale = 1.18;
       if (!pkSkip && soundOn) pkTone(780, 0.12, 'sine', 0.07);
       haptic('medium');
     } else if (ev.action === 'workbench') {
       const cell = pkGrid[ev.y]?.[ev.x];
-      if (cell) { cell.hp = 0; cell.type = 'empty'; }
+      if (cell) { cell.hp = 0; cell.type = 'empty'; cell.hitFlash = 0; cell.hitShake = 0; }
       const bx = pkGridOriginX + (ev.x + 0.5) * pkCellSize;
       const by = pkGridOriginY + (ev.y + 0.5) * pkCellSize;
       pkSpawnFloatText(bx, by, 'UPGRADE!', '#10F296');
       pkSpawnParticles(bx, by, '#10F296', 14);
+      pkPickaxe.hitScale = 1.18;
       if (!pkSkip && soundOn) pkTone(1047, 0.18, 'triangle', 0.08);
       haptic('heavy');
     }
+  }
+
+  // Плавное движение кирки: lerp между p0 и p1 по pkSimElapsed
+  const prevX = pkPickaxe.x;
+  const prevY = pkPickaxe.y;
+  const sample = pkSamplePickaxePos(pkSimElapsed);
+  if (sample) {
+    pkPickaxe.x = sample.x;
+    pkPickaxe.y = sample.y;
+    const invDt = 1 / Math.max(dt, 0.001);
+    const instVx = (pkPickaxe.x - prevX) * invDt * speedMult;
+    const instVy = (pkPickaxe.y - prevY) * invDt * speedMult;
+    const kV = Math.min(1, dt * 14);
+    pkPickaxe.vx += (instVx - pkPickaxe.vx) * kV;
+    pkPickaxe.vy += (instVy - pkPickaxe.vy) * kV;
+  }
+
+  // Угловая скорость плавно следует за горизонтальной скоростью (vx)
+  const targetAngVel = Math.max(-8.5, Math.min(8.5, pkPickaxe.vx / Math.max(24, pkCellSize * 1.8)));
+  pkPickaxe.angularVel += (targetAngVel - pkPickaxe.angularVel) * Math.min(1, dt * 9);
+  pkPickaxe.angle += pkPickaxe.angularVel * dt * speedMult;
+
+  // Плавное затухание отскока масштаба к 1.0
+  pkPickaxe.hitScale += (1 - pkPickaxe.hitScale) * Math.min(1, dt * 15);
+
+  // Шлейф из 3–4 полупрозрачных следов во время быстрого падения
+  pkPickaxe.trailAccum += dt;
+  if (Math.abs(pkPickaxe.vy) > 360 && pkPickaxe.trailAccum >= 0.016) {
+    pkPickaxe.trailAccum = 0;
+    pkPickaxe.trail.push({
+      x: pkPickaxe.x,
+      y: pkPickaxe.y,
+      angle: pkPickaxe.angle,
+      scale: pkPickaxe.scale * pkPickaxe.hitScale,
+      life: 1
+    });
+    if (pkPickaxe.trail.length > 4) pkPickaxe.trail.shift();
   }
 
   if (pkEventCursor >= pkTimeline.length || pkPickaxe.hp <= 0) {
@@ -7140,26 +7399,45 @@ function pkRender(now) {
   }
 
   const dpr = window.devicePixelRatio || 1;
-  const w = pkCanvas.width / dpr;
-  const h = pkCanvas.height / dpr;
+  const w = pkCssW || (pkCanvas.width / dpr);
+  const h = pkCssH || (pkCanvas.height / dpr);
 
-    if (pkTimelinePlaying) {
+  if (pkTimelinePlaying) {
     pkTargetCameraY = Math.max(0, pkPickaxe.y - h * 0.54);
-    pkCameraY += (pkTargetCameraY - pkCameraY) * 0.18;
+    // Сглаживание камеры, независимое от частоты кадров (60/120 FPS)
+    const camK = 1 - Math.pow(1 - 0.18, dt * 60);
+    pkCameraY += (pkTargetCameraY - pkCameraY) * camK;
   }
 
   if (pkShakeX !== 0 || pkShakeY !== 0) {
-    pkShakeX *= 0.82;
-    pkShakeY *= 0.82;
+    const shakeDecay = Math.pow(0.82, dt * 60);
+    pkShakeX *= shakeDecay;
+    pkShakeY *= shakeDecay;
     if (Math.abs(pkShakeX) < 0.2) pkShakeX = 0;
     if (Math.abs(pkShakeY) < 0.2) pkShakeY = 0;
   }
 
-  const skyGrad = pkCtx.createLinearGradient(0, 0, 0, h);
-  skyGrad.addColorStop(0, '#60a5fa');
-  skyGrad.addColorStop(0.65, '#93c5fd');
-  skyGrad.addColorStop(1, '#bfdbfe');
-  pkCtx.fillStyle = skyGrad;
+  // Затухание TNT-вспышки (~180 мс) и мягкой тряски экрана
+  if (pkTntFlash > 0) pkTntFlash = Math.max(0, pkTntFlash - dt / 0.18);
+  if (pkTntShake > 0) pkTntShake = Math.max(0, pkTntShake - dt / 0.42);
+  let softX = 0, softY = 0;
+  if (pkTntShake > 0) {
+    const amp = pkTntShake * pkTntShake * 9;
+    const ts = now * 0.001;
+    softX = (Math.sin(ts * 71) * 0.65 + Math.sin(ts * 113) * 0.35) * amp;
+    softY = (Math.cos(ts * 83) * 0.65 + Math.sin(ts * 127) * 0.35) * amp;
+  }
+  const shakeX = pkShakeX + softX;
+  const shakeY = pkShakeY + softY;
+
+  // Небо: используем кэшированный градиент (пересоздаётся только в pkResizeCanvas)
+  if (!pkSkyGrad) {
+    pkSkyGrad = pkCtx.createLinearGradient(0, 0, 0, h);
+    pkSkyGrad.addColorStop(0, '#60a5fa');
+    pkSkyGrad.addColorStop(0.65, '#93c5fd');
+    pkSkyGrad.addColorStop(1, '#bfdbfe');
+  }
+  pkCtx.fillStyle = pkSkyGrad;
   pkCtx.fillRect(0, 0, w, h);
 
   pkCtx.fillStyle = 'rgba(255, 255, 255, 0.78)';
@@ -7177,7 +7455,7 @@ function pkRender(now) {
   pkCtx.fill();
 
   pkInitTextures();
-  const mineLeft = pkGridOriginX + pkShakeX;
+  const mineLeft = pkGridOriginX + shakeX;
   const mineWidth = PK_GRID_W * pkCellSize;
   const shaftTopY = Math.max(0, pkGridOriginY - pkCameraY);
 
@@ -7187,46 +7465,79 @@ function pkRender(now) {
   const startRow = Math.max(0, Math.floor((pkCameraY - pkGridOriginY) / pkCellSize) - 1);
   const endRow = Math.min(PK_GRID_H - 1, Math.ceil((pkCameraY + h - pkGridOriginY) / pkCellSize) + 1);
 
-  for (let y = startRow; y <= endRow; y++) {
-  const by = pkGridOriginY + y * pkCellSize - pkCameraY + pkShakeY;
   const wallImg = (PK_SPRITES.wall && PK_SPRITES.wall.complete && PK_SPRITES.wall.naturalWidth > 0) ? PK_SPRITES.wall : PK_TEX.stone;
-  pkCtx.drawImage(wallImg, mineLeft - pkCellSize, by, pkCellSize, pkCellSize);
-  pkCtx.drawImage(wallImg, mineLeft - pkCellSize * 2, by, pkCellSize, pkCellSize);
-  pkCtx.drawImage(wallImg, mineLeft + mineWidth, by, pkCellSize, pkCellSize);
-  pkCtx.drawImage(wallImg, mineLeft + mineWidth + pkCellSize, by, pkCellSize, pkCellSize);
-}
+  for (let y = startRow; y <= endRow; y++) {
+    const by = pkGridOriginY + y * pkCellSize - pkCameraY + shakeY;
+    if (by + pkCellSize < 0 || by > h) continue;
+    pkCtx.drawImage(wallImg, mineLeft - pkCellSize, by, pkCellSize, pkCellSize);
+    pkCtx.drawImage(wallImg, mineLeft - pkCellSize * 2, by, pkCellSize, pkCellSize);
+    pkCtx.drawImage(wallImg, mineLeft + mineWidth, by, pkCellSize, pkCellSize);
+    pkCtx.drawImage(wallImg, mineLeft + mineWidth + pkCellSize, by, pkCellSize, pkCellSize);
+  }
 
-
-    const activeGrid = (pkGrid && pkGrid.length) ? pkGrid : (pkGrid = pkCreatePreviewGrid());
+  const activeGrid = (pkGrid && pkGrid.length) ? pkGrid : (pkGrid = pkCreatePreviewGrid());
   for (let y = startRow; y <= Math.min(activeGrid.length - 1, endRow); y++) {
-    const by = pkGridOriginY + y * pkCellSize - pkCameraY + pkShakeY;
+    const by = pkGridOriginY + y * pkCellSize - pkCameraY + shakeY;
+    // Не рисуем невидимые блоки за пределами экрана
+    if (by + pkCellSize < 0 || by > h) continue;
     for (let x = 0; x < PK_GRID_W; x++) {
       const cell = activeGrid[y]?.[x];
-      if (!cell || cell.type === 'empty' || cell.hp <= 0) continue;
+      if (!cell) continue;
+      // Затухание вспышки и дрожи удара (~120 мс)
+      if (cell.hitFlash > 0) cell.hitFlash = Math.max(0, cell.hitFlash - dt / 0.12);
+      if (cell.hitShake > 0) cell.hitShake = Math.max(0, cell.hitShake - dt / 0.12);
+      if (cell.type === 'empty' || cell.hp <= 0) continue;
       const bx = mineLeft + x * pkCellSize;
-      pkDrawBlock(pkCtx, bx, by, pkCellSize, cell.type, cell.hp, cell.maxHp, y);
+      if (bx + pkCellSize < 0 || bx > w) continue;
+      pkDrawBlock(pkCtx, bx, by, pkCellSize, cell, y);
     }
   }
 
-  const portalY = pkGridOriginY - pkCellSize * 1.45 - pkCameraY + pkShakeY;
+  const portalY = pkGridOriginY - pkCellSize * 1.45 - pkCameraY + shakeY;
   const portalR = Math.min(w * 0.24, pkCellSize * 1.25);
-  pkDrawPortalWheel(pkCtx, w / 2 + pkShakeX, portalY, portalR);
-   
+  pkDrawPortalWheel(pkCtx, w / 2 + shakeX, portalY, portalR);
+
   // Неразрушимое дно шахты под последним рядом (убирает размазывание пикселей)
-  const floorY = pkGridOriginY + PK_GRID_H * pkCellSize - pkCameraY + pkShakeY;
+  const floorY = pkGridOriginY + PK_GRID_H * pkCellSize - pkCameraY + shakeY;
   if (floorY < h) {
     pkCtx.fillStyle = '#090d0b';
     pkCtx.fillRect(0, floorY, w, h - floorY + 20);
   }
 
+  // Затухание шлейфа кирки
+  for (let i = pkPickaxe.trail.length - 1; i >= 0; i--) {
+    const tr = pkPickaxe.trail[i];
+    tr.life -= dt * 6.0;
+    if (tr.life <= 0) pkPickaxe.trail.splice(i, 1);
+  }
+
   if (pkPickaxe.hp > 0 && pkTimelinePlaying) {
+    // Полупрозрачные следы кирки (от старых к новым)
+    const trailLen = pkPickaxe.trail.length;
+    for (let i = 0; i < trailLen; i++) {
+      const tr = pkPickaxe.trail[i];
+      const a = Math.max(0, tr.life) * (0.10 + 0.14 * ((i + 1) / (trailLen + 1)));
+      pkDrawPickaxe(
+        pkCtx,
+        tr.x + shakeX,
+        tr.y - pkCameraY + shakeY,
+        pkCellSize,
+        pkPickaxe.tier,
+        tr.scale,
+        tr.angle,
+        pkPickaxe.hp,
+        pkPickaxe.maxHp,
+        false,
+        a
+      );
+    }
     pkDrawPickaxe(
       pkCtx,
-      pkPickaxe.x + pkShakeX,
-      pkPickaxe.y - pkCameraY + pkShakeY,
+      pkPickaxe.x + shakeX,
+      pkPickaxe.y - pkCameraY + shakeY,
       pkCellSize,
       pkPickaxe.tier,
-      pkPickaxe.scale,
+      pkPickaxe.scale * pkPickaxe.hitScale,
       pkPickaxe.angle,
       pkPickaxe.hp,
       pkPickaxe.maxHp,
@@ -7234,8 +7545,14 @@ function pkRender(now) {
     );
   }
 
-  pkDrawParticles(pkCtx, pkCameraY);
+  pkDrawParticles(pkCtx, pkCameraY, dt);
   pkDrawFloatText(pkCtx, pkCameraY);
+
+  // Короткая белая вспышка TNT на весь экран шахты (alpha 0.25 -> 0)
+  if (pkTntFlash > 0) {
+    pkCtx.fillStyle = 'rgba(255,255,255,' + (pkTntFlash * 0.25).toFixed(3) + ')';
+    pkCtx.fillRect(mineLeft, shaftTopY, mineWidth, h - shaftTopY + 16);
+  }
 
   pkAnimId = requestAnimationFrame(pkRender);
 }
@@ -7243,6 +7560,12 @@ function pkRender(now) {
 function pkStartSimulation(onComplete) {
   _pkOnRoundComplete = onComplete;
   pkTimeline = Array.isArray(pkCurrentRound?.timeline) ? pkCurrentRound.timeline : [];
+  // Индекс pos-событий для плавной интерполяции позиции кирки
+  pkPosEvents = [];
+  for (let i = 0; i < pkTimeline.length; i++) {
+    if (pkTimeline[i] && pkTimeline[i].action === 'pos') pkPosEvents.push(pkTimeline[i]);
+  }
+  pkPosCursor = 0;
   pkSimElapsed = 0;
   pkEventCursor = 0;
   pkTimelinePlaying = true;
@@ -7251,9 +7574,16 @@ function pkStartSimulation(onComplete) {
 
   pkPickaxe.x = pkGridOriginX + (PK_GRID_W * pkCellSize) / 2;
   pkPickaxe.y = pkGridOriginY - pkCellSize * 1.2;
+  pkPickaxe.vx = 0;
+  pkPickaxe.vy = 0;
   pkPickaxe.angle = 0;
-  pkPickaxe.angularVel = 6.5;
+  pkPickaxe.angularVel = 0;
   pkPickaxe.scale = 1;
+  pkPickaxe.hitScale = 1;
+  pkPickaxe.trail.length = 0;
+  pkPickaxe.trailAccum = 0;
+  pkTntFlash = 0;
+  pkTntShake = 0;
 
   if (!pkAnimId && !document.hidden) {
     pkAnimId = requestAnimationFrame(pkRender);
@@ -7324,7 +7654,9 @@ async function pkPlay(forcedMode) {
         ...cell,
         hp: cell.type === 'empty' ? 0 : fullHp,
         maxHp: fullHp,
-        destroyed: false
+        destroyed: false,
+        hitFlash: 0,
+        hitShake: 0
       };
     }));
 
