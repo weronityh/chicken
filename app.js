@@ -7409,12 +7409,13 @@ function pkStepPhysics(dt) {
     const kV = Math.min(1, dt * 14);
     pkPickaxe.vx += (instVx - pkPickaxe.vx) * kV;
     pkPickaxe.vy += (instVy - pkPickaxe.vy) * kV;
+
+    // Вращение кирки в сторону отскока по горизонтальному смещению кадра
+    const dx = pkPickaxe.x - prevX;
+    pkPickaxe.angularVel = (dx >= 0 ? 1 : -1) * Math.max(5, Math.min(12, Math.abs(dx) * 0.25 + 6));
   }
 
-  // Угловая скорость плавно следует за горизонтальной скоростью (vx)
-  const targetAngVel = Math.max(-8.5, Math.min(8.5, pkPickaxe.vx / Math.max(24, pkCellSize * 1.8)));
-  pkPickaxe.angularVel += (targetAngVel - pkPickaxe.angularVel) * Math.min(1, dt * 9);
-  pkPickaxe.angle += pkPickaxe.angularVel * dt * speedMult;
+  pkPickaxe.angle += pkPickaxe.angularVel * dt;
 
   // Плавное затухание отскока масштаба к 1.0
   pkPickaxe.hitScale += (1 - pkPickaxe.hitScale) * Math.min(1, dt * 15);
