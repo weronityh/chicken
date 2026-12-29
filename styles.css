@@ -9001,7 +9001,7 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 }
 
 /* ===== Falling Pickaxe (#pickaxeView) ===== */
-#pickaxeView{position:relative;overflow-x:hidden;overflow-y:auto;max-width:480px;color:#fff;background:#070C0A;font-family:Montserrat,system-ui,sans-serif;user-select:none;-webkit-user-select:none;flex-direction:column;gap:6px;box-sizing:border-box;width:100%;margin:0 auto;padding:6px 8px 8px}
+#pickaxeView{position:fixed;top:calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px) + 12px + clamp(48px, 11vw, 54px));bottom:0;left:0;right:0;height:auto;overflow:hidden;max-width:480px;color:#fff;background:#070C0A;font-family:Montserrat,system-ui,sans-serif;user-select:none;-webkit-user-select:none;flex-direction:column;gap:6px;box-sizing:border-box;width:100%;margin:0 auto;padding:6px 8px calc(82px + env(safe-area-inset-bottom, 0px) * .65)}
 #pickaxeView *{box-sizing:border-box}
 #pickaxeView button{font-family:Montserrat,system-ui,sans-serif;font-weight:800;margin:0;min-width:0;min-height:0;cursor:pointer;touch-action:manipulation;color:#E8FFF5;background:#10201A;border:1px solid rgba(16,242,150,.22);border-radius:10px;padding:0}
 #pickaxeView button:disabled{opacity:.45;cursor:default}
