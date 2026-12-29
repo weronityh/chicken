@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
 'use strict';
 const BOT_USERNAME = 'ChickenRoadStar_bot';
 const BOT_LINK = `https://t.me/${BOT_USERNAME}`;
@@ -6614,6 +6614,7 @@ let pkTntFlash = 0, pkTntShake = 0;
 let pkWinShown = 0;
 let pkConsecutiveLosses = 0;
 let pkLastFrameTime = 0;
+let pkNearMissDone = false;
 let _pkOnRoundComplete = null;
 
 let pkPickaxe = {
@@ -6773,24 +6774,23 @@ function pkInitTextures() {
 /* ---------- Загрузка и отрисовка WebP-спрайтов ---------- */
 const PK_SPRITES = {};
 const PK_SPRITE_FILES = {
-  wood: 'wood_pick.webp',
-  stone: 'stone_pick.webp',
-  iron: 'iron_pick.webp',
-  diamond: 'diamond_pick.webp',
-  cross: 'cross.webp',
-  block_dirt: 'dirt.webp',
-  block_grass: 'grass.webp',
-  block_stone: 'stone.webp',
-  block_copper: 'copper.webp',
-  block_redstone: 'redstone.webp',
-  block_gold: 'gold.webp',
-  block_diamond: 'diamond.webp',
-  block_emerald: 'emerald.webp',
-  block_tnt: 'tnt.webp',
-  block_arrow: 'arrow.webp',
-  block_workbench: 'workbench.webp',
-wall: 'wall.webp'
-
+  wood: 'wood_pick.webp?v=3',
+  stone: 'stone_pick.webp?v=3',
+  iron: 'iron_pick.webp?v=3',
+  diamond: 'diamond_pick.webp?v=3',
+  cross: 'cross.webp?v=3',
+  block_dirt: 'dirt.webp?v=3',
+  block_grass: 'grass.webp?v=3',
+  block_stone: 'stone.webp?v=3',
+  block_copper: 'copper.webp?v=3',
+  block_redstone: 'redstone.webp?v=3',
+  block_gold: 'gold.webp?v=3',
+  block_diamond: 'diamond.webp?v=3',
+  block_emerald: 'emerald.webp?v=3',
+  block_tnt: 'tnt.webp?v=3',
+  block_arrow: 'arrow.webp?v=3',
+  block_workbench: 'workbench.webp?v=3',
+  wall: 'wall.webp?v=3'
 };
 
 function pkMakeTransparent(img) {
@@ -7308,6 +7308,33 @@ function pkSamplePickaxePos(t) {
   return { ...q0, angle: p0.angle };
 }
 
+// Ближний промах: кирка разбита, а под ней (радиус 1 клетка) остался живой алмаз/изумруд/тнт с малым остатком HP
+function pkCheckNearMiss() {
+  if (!pkGrid || !pkGrid.length) return;
+  const gx = Math.floor((pkPickaxe.x - pkGridOriginX) / pkCellSize);
+  const gy = Math.floor((pkPickaxe.y - pkGridOriginY + pkCameraY) / pkCellSize);
+  let target = null, targetX = gx, targetY = gy;
+  for (let dy = 1; dy >= -1; dy--) {
+    for (let dx = -1; dx <= 1; dx++) {
+      const nx = gx + dx, ny = gy + dy;
+      if (nx < 0 || nx >= PK_GRID_W || ny < 0 || ny >= pkGrid.length) continue;
+      const cell = pkGrid[ny]?.[nx];
+      if (!cell || cell.type === 'empty' || cell.hp <= 0) continue;
+      if ((cell.type === 'diamond' || cell.type === 'emerald' || cell.type === 'tnt') && cell.hp <= 3) {
+        target = cell; targetX = nx; targetY = ny;
+        break;
+      }
+    }
+    if (target) break;
+  }
+  if (!target) return;
+  const tx = pkGridOriginX + (targetX + 0.5) * pkCellSize;
+  const ty = pkGridOriginY + (targetY + 0.5) * pkCellSize;
+  pkSpawnFloatText(tx, ty - pkCellSize * 0.5, 'ПОЧТИ! 💎', '#c084fc');
+  target.hitShake = 1;
+  if (!pkSkip && soundOn) pkTone(920, 0.14, 'triangle', 0.05);
+}
+
 function pkStepPhysics(dt) {
   if (!pkTimelinePlaying || !pkTimeline.length) return;
   const now = performance.now();
@@ -7431,6 +7458,10 @@ function pkStepPhysics(dt) {
   }
 
   if (pkEventCursor >= pkTimeline.length || pkPickaxe.hp <= 0) {
+    if (pkPickaxe.hp <= 0 && !pkNearMissDone) {
+      pkNearMissDone = true;
+      pkCheckNearMiss();
+    }
     pkFinishRound();
   }
 }
@@ -7653,6 +7684,7 @@ function pkStartSimulation(onComplete) {
   pkPickaxe.trailAccum = 0;
   pkTntFlash = 0;
   pkTntShake = 0;
+  pkNearMissDone = false;
 
   if (!pkAnimId && !document.hidden) {
     pkAnimId = requestAnimationFrame(pkRender);
@@ -7715,6 +7747,10 @@ async function pkPlay(forcedMode) {
   pkTimelinePlaying = false;
   pkSlotRaf = 0;
   pkShakeX = 0; pkShakeY = 0;
+  pkNearMissDone = false;
+  const pwEl = pkEl('pkWin'), prwEl = pkEl('pkRunWin');
+  if (pwEl) pwEl.textContent = '';
+  if (prwEl) prwEl.textContent = '';
   pkSync();
 
   if (cost > 0) updateBalanceUI(balanceNum - cost, true);
