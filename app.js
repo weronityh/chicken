@@ -6565,18 +6565,12 @@ function pkInitCanvas() {
     canvas = document.createElement('canvas');
     canvas.id = 'pkCanvas';
     canvas.className = 'pk-mine-canvas';
-    canvas.style.position = 'absolute';
-    canvas.style.top = '0'; canvas.style.left = '0';
-    canvas.style.width = '100%'; canvas.style.height = '100%';
-canvas.style.maxHeight = 'none';
-    canvas.style.display = 'block';
-    canvas.style.zIndex = '5';
-    canvas.style.pointerEvents = 'none';
     const wrap = view.querySelector('.pk-mine-wrap');
     (wrap || view).appendChild(canvas);
   }
+  canvas.style.cssText = 'position:absolute !important; top:0 !important; left:0 !important; width:100% !important; height:100% !important; max-height:none !important; display:block !important; z-index:5 !important; pointer-events:none !important;';
   pkCanvas = canvas;
-  pkCtx = pkCanvas.getContext('2d', { alpha: true });
+  pkCtx = pkCanvas.getContext('2d', { alpha: false });
   pkResizeCanvas();
   if (!_pkResizeListener) {
     _pkResizeListener = () => pkResizeCanvas();
@@ -6590,28 +6584,29 @@ function pkResizeCanvas() {
   if (!view) return;
   const wrap = view.querySelector('.pk-mine-wrap');
   if (!wrap) return;
-  const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, PERF.lite ? 1.25 : 3));
+  const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, PERF.lite ? 1.25 : 2));
   const rect = wrap.getBoundingClientRect();
   const cssW = Math.max(1, Math.floor(rect.width));
   const cssH = Math.max(1, Math.floor(rect.height));
   pkCanvas.width = Math.max(1, Math.floor(cssW * dpr));
   pkCanvas.height = Math.max(1, Math.floor(cssH * dpr));
-  pkCanvas.style.width = cssW + 'px';
-  pkCanvas.style.height = cssH + 'px';
-   pkCanvas.style.setProperty('height', cssH + 'px', 'important');
+  pkCanvas.style.setProperty('width', cssW + 'px', 'important');
+  pkCanvas.style.setProperty('height', cssH + 'px', 'important');
+  pkCanvas.style.setProperty('max-height', 'none', 'important');
   pkCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   pkCtx.imageSmoothingEnabled = false;
   pkCalcGridLayout(cssW, cssH);
 }
 
-function pkCalcGridLayout(cssW) {
+function pkCalcGridLayout(cssW, cssH) {
   const view = pkEl('pickaxeView');
   if (!view) return;
   const w = cssW || view.clientWidth;
+  const h = cssH || 420;
   const availW = Math.max(1, w - 24);
-  pkCellSize = Math.max(36, Math.min(Math.floor(availW / PK_GRID_W), 56));
+  pkCellSize = Math.max(36, Math.min(Math.floor(availW / PK_GRID_W), 58));
   pkGridOriginX = Math.max(0, (w - PK_GRID_W * pkCellSize) / 2);
-  pkGridOriginY = 68;
+  pkGridOriginY = Math.max(190, Math.floor(h * 0.52));
 }
 
 /* ---------- Пиксель-арт текстуры и рисование (1-в-1 Falling Pickaxe) ---------- */
@@ -6711,6 +6706,19 @@ function pkLoadSprites() {
     img.src = src;
     PK_SPRITES[key] = img;
   }
+}
+function pkCreatePreviewGrid() {
+  const pool = ['dirt', 'dirt', 'stone', 'copper', 'redstone', 'gold', 'tnt', 'workbench', 'diamond'];
+  const grid = [];
+  for (let y = 0; y < 25; y++) {
+    const row = [];
+    for (let x = 0; x < PK_GRID_W; x++) {
+      const t = y === 0 ? 'dirt' : pool[(y * 7 + x * 3 + Math.floor(Math.random() * 4)) % pool.length];
+      row.push({ type: t, hp: 5, maxHp: 5 });
+    }
+    grid.push(row);
+  }
+  return grid;
 }
 
 function pkDrawBlock(ctx, cx, cy, cs, type, hp, maxHp, rowIdx) {
@@ -6833,28 +6841,8 @@ function pkSpawnFloatText(x, y, text, color) {
   pkFloatTexts.push({ x, y, vy: 0.9, life: 1, text, color });
 }
 
-/* ---------- Круглый пиксельный барабан на 7 сегментов (1-в-1 оригинал) ---------- */
-function pkEnsureReelOverlay() {
-  if (pkReelOverlay) return;
-  const overlay = pkEl('pkReelOverlay');
-  if (overlay) {
-    pkReelOverlay = overlay;
-    pkReelCanvas = pkEl('pkReelCanvas');
-    pkReelCtx = pkReelCanvas.getContext('2d', { alpha: true });
-  }
-}
-
-function pkResizeReelOverlay() {
-  if (!pkReelCanvas) return;
-  const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
-  const sz = Math.min(window.innerWidth * 0.78, 300);
-  pkReelCanvas.width = Math.floor(sz * dpr);
-  pkReelCanvas.height = Math.floor(sz * dpr);
-  pkReelCanvas.style.width = sz + 'px';
-  pkReelCanvas.style.height = sz + 'px';
-  pkReelCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  pkReelCtx.imageSmoothingEnabled = false;
-}
+/* ---------- Портал-рулетка прямо поверх шахты ---------- */
+let pkPortalState = { spinning: false, angle: 0, resultKey: 'wood', litSegments: 0 };
 
 function pkDrawReelSymbol(ctx, cx, cy, r, key) {
   pkLoadSprites();
@@ -6877,108 +6865,108 @@ function pkDrawReelSymbol(ctx, cx, cy, r, key) {
   }
 }
 
-function pkSpinSlot(callback) {
-  pkEnsureReelOverlay();
-  if (!pkReelOverlay || !pkReelCtx) { callback('empty'); return; }
-  pkReelOverlay.style.display = 'flex';
-  pkReelOverlay.style.opacity = '1';
-  pkResizeReelOverlay();
+function pkDrawPortalWheel(ctx, cx, cy, radius) {
+  if (cy < -radius - 20) return;
+  const outerR = radius;
+  const innerR = outerR * 0.64;
 
-  // Текущий прогресс неудач (0..7)
+  ctx.beginPath();
+  ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = outerR * 0.26;
+  ctx.stroke();
+
+  const segCount = 7;
+  const gap = 0.09;
+  const step = (Math.PI * 2) / segCount;
+  for (let i = 0; i < segCount; i++) {
+    const a0 = -Math.PI / 2 + i * step + gap / 2;
+    const a1 = -Math.PI / 2 + (i + 1) * step - gap / 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, outerR, a0, a1);
+    ctx.strokeStyle = i < pkPortalState.litSegments ? '#ef4444' : '#334155';
+    ctx.lineWidth = outerR * 0.19;
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath();
+  ctx.arc(cx, cy, innerR + 4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  const isGuaranteed8th = pkPortalState.litSegments >= 7;
+  const symbols = isGuaranteed8th ? PK_REEL_SYMBOLS.filter(s => s.key !== 'empty') : PK_REEL_SYMBOLS;
+  const n = symbols.length;
+  const idx = pkPortalState.spinning
+    ? (((Math.floor(pkPortalState.angle / (Math.PI * 2 / n)) % n) + n) % n)
+    : Math.max(0, symbols.findIndex(s => s.key === pkPortalState.resultKey));
+
+  const symKey = pkPortalState.spinning ? symbols[idx].key : pkPortalState.resultKey;
+  pkDrawReelSymbol(ctx, cx, cy, innerR * 0.75, symKey);
+
+  ctx.fillStyle = '#22c55e';
+  ctx.beginPath();
+  ctx.moveTo(cx - innerR - 1, cy);
+  ctx.lineTo(cx - innerR - 14, cy - 8);
+  ctx.lineTo(cx - innerR - 14, cy + 8);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(cx + innerR + 1, cy);
+  ctx.lineTo(cx + innerR + 14, cy - 8);
+  ctx.lineTo(cx + innerR + 14, cy + 8);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function pkSpinSlot(callback) {
   const pityText = pkEl('pkPity')?.textContent || '0/7';
   const curLosses = parseInt(pityText.replace(/\D+/g, '')[0] || '0', 10) || 0;
   const isGuaranteed8th = curLosses >= 7;
-
-  // На 8-й гарантированной крутке в барабане крутятся ТОЛЬКО 4 кирки (без крестика!)
-  const symbols = isGuaranteed8th
-    ? PK_REEL_SYMBOLS.filter(s => s.key !== 'empty')
-    : PK_REEL_SYMBOLS;
-
+  const symbols = isGuaranteed8th ? PK_REEL_SYMBOLS.filter(s => s.key !== 'empty') : PK_REEL_SYMBOLS;
   const n = symbols.length;
-  const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
-  const w = pkReelCanvas.width / dpr;
-  const cx = w / 2, cy = w / 2;
-  const outerR = w * 0.43;
-  const innerR = w * 0.28;
 
   const tier = (pkCurrentRound && pkCurrentRound.slotResult && pkCurrentRound.slotResult.id) || 'empty';
   const resultKey = symbols.some(s => s.key === tier) ? tier : symbols[0].key;
   const resultIdx = symbols.findIndex(s => s.key === resultKey);
 
+  pkPortalState.spinning = true;
+  pkPortalState.litSegments = curLosses;
   const spinStart = performance.now();
   const spinDur = pkTurbo ? 550 : 1100;
   pkSlotRaf = 1;
 
-  function drawFrame(angle, litSegments) {
-    pkReelCtx.clearRect(0, 0, w, w);
+  function tick(now) {
+    if (!pkSlotRaf) {
+      pkPortalState.spinning = false;
+      pkPortalState.resultKey = resultKey;
+      callback(resultKey);
+      return;
+    }
+    const progress = Math.min((now - spinStart) / spinDur, 1);
+    const targetAngle = (resultIdx / n) * (Math.PI * 2);
+    pkPortalState.angle = (Math.PI * 8 * (1 - Math.pow(progress, 0.6))) + targetAngle;
 
-    // Внешний тёмный обод портала
-    pkReelCtx.beginPath();
-    pkReelCtx.arc(cx, cy, outerR, 0, Math.PI * 2);
-pkReelCtx.strokeStyle = '#1e293b';
-pkReelCtx.lineWidth = w * 0.11;
-pkReelCtx.stroke();
-// Ровно 7 сегментов по кругу (загораются красным при каждом промахе)
-const segCount = 7;
-const gap = 0.08;
-const step = (Math.PI * 2) / segCount;
-for (let i = 0; i < segCount; i++) {
-const a0 = -Math.PI / 2 + i * step + gap / 2;
-const a1 = -Math.PI / 2 + (i + 1) * step - gap / 2;
-pkReelCtx.beginPath();
-pkReelCtx.arc(cx, cy, outerR, a0, a1);
-pkReelCtx.strokeStyle = i < litSegments ? '#ef4444' : '#334155';
-pkReelCtx.lineWidth = w * 0.085;
-pkReelCtx.stroke();
+    if (progress < 1) {
+      pkReelRaf = requestAnimationFrame(tick);
+    } else {
+      pkPortalState.spinning = false;
+      pkPortalState.resultKey = resultKey;
+      pkPortalState.litSegments = resultKey === 'empty' ? Math.min(7, curLosses + 1) : 0;
+      pkSlotRaf = 0;
+      pkReelRaf = 0;
+      if (!pkSkip && soundOn) pkTone(resultKey === 'empty' ? 190 : 580, 0.16, 'triangle', 0.08);
+      setTimeout(() => callback(resultKey), pkTurbo ? 180 : 350);
+    }
+  }
+  pkReelRaf = requestAnimationFrame(tick);
 }
-// Тёмный центр портала
-pkReelCtx.fillStyle = '#0f172a';
-pkReelCtx.beginPath();
-pkReelCtx.arc(cx, cy, innerR + 6, 0, Math.PI * 2);
-pkReelCtx.fill();
-pkReelCtx.strokeStyle = '#475569';
-pkReelCtx.lineWidth = 4;
-pkReelCtx.stroke();
-// Символ в центре
-const idx = ((Math.floor(angle / (Math.PI * 2 / n)) % n) + n) % n;
-pkDrawReelSymbol(pkReelCtx, cx, cy, innerR * 0.72, symbols[idx].key);
-// Зелёные треугольные стрелки слева и справа
-pkReelCtx.fillStyle = '#22c55e';
-pkReelCtx.beginPath();
-pkReelCtx.moveTo(cx - innerR - 2, cy);
-pkReelCtx.lineTo(cx - innerR - 18, cy - 10);
-pkReelCtx.lineTo(cx - innerR - 18, cy + 10);
-pkReelCtx.closePath();
-pkReelCtx.fill();
-pkReelCtx.beginPath();
-pkReelCtx.moveTo(cx + innerR + 2, cy);
-pkReelCtx.lineTo(cx + innerR + 18, cy - 10);
-pkReelCtx.lineTo(cx + innerR + 18, cy + 10);
-pkReelCtx.closePath();
-pkReelCtx.fill();
-}
-function tick(now) {
-if (!pkSlotRaf) { callback(resultKey); return; }
-const progress = Math.min((now - spinStart) / spinDur, 1);
-const targetAngle = (resultIdx / n) * (Math.PI * 2);
-const angle = (Math.PI * 8 * (1 - Math.pow(progress, 0.6))) + targetAngle;
-drawFrame(angle, curLosses);
-if (progress < 1) {
-pkReelRaf = requestAnimationFrame(tick);
-} else {
-const nextLit = resultKey === 'empty' ? Math.min(7, curLosses + 1) : 0;
-drawFrame(targetAngle, nextLit);
-pkSlotRaf = 0;
-pkReelRaf = 0;
-if (!pkSkip && soundOn) pkTone(resultKey === 'empty' ? 190 : 580, 0.16, 'triangle', 0.08);
-setTimeout(() => {
-if (pkReelOverlay) pkReelOverlay.style.display = 'none';
-callback(resultKey);
-}, pkTurbo ? 220 : 480);
-}
-}
-pkReelRaf = requestAnimationFrame(tick);
-}
+
+
 /* ---------- Рендер игрового поля (небо, острова, стены, блоки, кирка) ---------- */
 function pkExplodeTNT(gx, gy, payoutAdded = 0) {
   pkShakeX = 14;
@@ -7126,9 +7114,9 @@ function pkRender(now) {
   const w = pkCanvas.width / dpr;
   const h = pkCanvas.height / dpr;
 
-  if (pkTimelinePlaying || pkPickaxe.y > pkGridOriginY) {
-    pkTargetCameraY = Math.max(0, pkPickaxe.y - h * 0.36);
-    pkCameraY += (pkTargetCameraY - pkCameraY) * 0.16;
+    if (pkTimelinePlaying) {
+    pkTargetCameraY = Math.max(0, pkPickaxe.y - h * 0.54);
+    pkCameraY += (pkTargetCameraY - pkCameraY) * 0.18;
   }
 
   if (pkShakeX !== 0 || pkShakeY !== 0) {
@@ -7180,15 +7168,21 @@ function pkRender(now) {
 }
 
 
-  for (let y = startRow; y <= endRow; y++) {
+    const activeGrid = (pkGrid && pkGrid.length) ? pkGrid : (pkGrid = pkCreatePreviewGrid());
+  for (let y = startRow; y <= Math.min(activeGrid.length - 1, endRow); y++) {
     const by = pkGridOriginY + y * pkCellSize - pkCameraY + pkShakeY;
     for (let x = 0; x < PK_GRID_W; x++) {
-      const cell = pkGrid[y]?.[x];
+      const cell = activeGrid[y]?.[x];
       if (!cell || cell.type === 'empty' || cell.hp <= 0) continue;
       const bx = mineLeft + x * pkCellSize;
       pkDrawBlock(pkCtx, bx, by, pkCellSize, cell.type, cell.hp, cell.maxHp, y);
     }
   }
+
+  const portalY = pkGridOriginY - pkCellSize * 1.45 - pkCameraY + pkShakeY;
+  const portalR = Math.min(w * 0.24, pkCellSize * 1.25);
+  pkDrawPortalWheel(pkCtx, w / 2 + pkShakeX, portalY, portalR);
+   
   // Неразрушимое дно шахты под последним рядом (убирает размазывание пикселей)
   const floorY = pkGridOriginY + PK_GRID_H * pkCellSize - pkCameraY + pkShakeY;
   if (floorY < h) {
@@ -7226,7 +7220,7 @@ function pkStartSimulation(onComplete) {
   pkLastFrameTime = performance.now();
 
   pkPickaxe.x = pkGridOriginX + (PK_GRID_W * pkCellSize) / 2;
-  pkPickaxe.y = pkGridOriginY - pkCellSize * 0.6;
+  pkPickaxe.y = pkGridOriginY - pkCellSize * 1.2;
   pkPickaxe.angle = 0;
   pkPickaxe.angularVel = 6.5;
   pkPickaxe.scale = 1;
