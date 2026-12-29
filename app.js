@@ -151,7 +151,7 @@ function saveSetting(key, val) {
 
 let balance = 0, currentDiff = 'medium', gameActive = false, currentGameId = null;
 let pickaxeBusy = false;
-let fishBusy = false, fishAuto = false, fishTurbo = false, fkReady = false, fkTotal = 0, fkArmed = 0;
+let fishBusy = false, fishAuto = false, fishTurbo = false, fkReady = false, fkTotal = 0;
 let wheelBusy = false, whReady = false, whChip = 10, whRot = 0;
 const whBets = { x2: 0, x3: 0, x5: 0, x10: 0, x50: 0 };
 let fkState = { fishShards: 0, fishFreeSpins: 0, fishFreeBet: 0 };
@@ -6177,7 +6177,7 @@ function fkSync() {
   fkCastBtnEl.textContent = fs ? 'ЗАБРОСИТЬ • 0 ?' : 'ЗАБРОСИТЬ • ' + bet + ' ?';
   fkCastBtnEl.disabled = fishBusy;
   fkBuyBtnEl.disabled = fishBusy || fs > 0;
-  fkBuyBtnEl.textContent = fkArmed ? 'Купить за ' + (bet * 15) + ' ??' : '? Бонус 15x • ' + (bet * 15) + ' ?';
+  fkBuyBtnEl.textContent = '⚡ Бонус 15× • ' + formatStars(bet * 15) + ' ⭐';
   fkEl('fkAutoBtn').setAttribute('aria-pressed', fishAuto);
   fkEl('fkAutoBtn').textContent = fishAuto ? 'Стоп' : 'Авто';
   fkEl('fkSoundBtn').style.opacity = soundOn ? 1 : 0.4;
@@ -6217,13 +6217,7 @@ function fkInit() {
       if (b.id === 'fkTurbo') { fishTurbo = !fishTurbo; b.setAttribute('aria-pressed', fishTurbo); }
       if (b.id === 'fkAutoBtn') { fishAuto = !fishAuto; b.setAttribute('aria-pressed', fishAuto); if (fishAuto) fkPlay(); }
       if (b.id === 'fkCast') fkPlay();
-      const armed = fkArmed;
-      clearTimeout(armed);
-      fkArmed = 0;
-      if (b.id === 'fkBuy') {
-        if (armed) fkPlay('bonus_buy');
-        else { fkArmed = setTimeout(() => { fkArmed = 0; fkSync(); }, 3000); fkSync(); }
-      }
+      if (b.id === 'fkBuy') openBonusBuyModal('fishing');
       fkSync();
     });
     fkEl('fkBet').addEventListener('change', function(e) { fkSetBet(e.target.value); fkSync(); });
@@ -6469,7 +6463,17 @@ async function fkPlay(forced) {
     fishBusy = false;
     fkSync();
     const series = fkState.fishFreeSpins > 0 && !failed;
-    if ((series || fishAuto) && currentView === 'fishing') setTimeout(fkPlay, series ? 700 : 600);
+    if ((series || fishAuto) && currentView === 'fishing') {
+      setTimeout(function fkAutoTick() {
+        if (currentView !== 'fishing') return;
+        // Пока открыто окно подтверждения бонуса — не запускаем заброс за ним
+        if (fishBusy || document.getElementById('bonusBuyModal')?.classList.contains('open')) {
+          setTimeout(fkAutoTick, 250);
+          return;
+        }
+        if (fkState.fishFreeSpins > 0 || fishAuto) fkPlay();
+      }, series ? 700 : 600);
+    }
   }
 }
 
@@ -7593,6 +7597,20 @@ function pkStartSimulation(onComplete) {
 
 
 /* ---------- API и игра ---------- */
+// Планирует следующий авто-спин кирки: бесплатные спины из серии (pkFreeSpins > 0)
+// крутятся сами с паузой ~650 мс; когда они закончились — продолжает только pkAutoPlaying.
+function pkScheduleNextSpin(delay) {
+  clearTimeout(window.pkNextTimer);
+  window.pkNextTimer = setTimeout(function pkAutoTick() {
+    if (currentView !== 'pickaxe') return;
+    if (pkBusy || document.getElementById('bonusBuyModal')?.classList.contains('open')) {
+      window.pkNextTimer = setTimeout(pkAutoTick, 300);
+      return;
+    }
+    if (pkFreeSpins > 0 || pkAutoPlaying) pkPlay();
+  }, delay || 650);
+}
+
 async function pkPlay(forcedMode) {
   if (pkBusy) return;
   clearTimeout(window.pkNextTimer);
@@ -7693,9 +7711,7 @@ async function pkPlay(forcedMode) {
       pkSync();
       updateDailyQuestUI();
       updateWithdrawWagerBox();
-      if ((pkFreeSpins > 0 || pkAutoPlaying) && currentView === 'pickaxe') {
-        window.pkNextTimer = setTimeout(() => { if (currentView === 'pickaxe') pkPlay(); }, 700);
-      }
+      if ((pkFreeSpins > 0 || pkAutoPlaying) && currentView === 'pickaxe') pkScheduleNextSpin(650);
       return;
     }
 
@@ -7726,9 +7742,9 @@ async function pkPlay(forcedMode) {
       updateDailyQuestUI();
       updateWithdrawWagerBox();
 
-      if (pkAutoPlaying && currentView === 'pickaxe') {
-        window.pkNextTimer = setTimeout(() => { if (currentView === 'pickaxe') pkPlay(); }, 750);
-      }
+      // Автопродолжение серии: бесплатные спины после бонус-раунда идут сами (пауза ~650 мс),
+      // а когда pkFreeSpins === 0 — серия останавливается, если не включена обычная автоигра.
+      if ((pkFreeSpins > 0 || pkAutoPlaying) && currentView === 'pickaxe') pkScheduleNextSpin(650);
     });
   } catch (e) {
     console.error('pickaxe:', e);
@@ -7814,7 +7830,7 @@ function initPickaxe() {
         if (rules) { rules.hidden = !rules.hidden; if (!rules.hidden) { try { localStorage.setItem('pk_rules_seen', '1'); } catch (e) {} } }
       }
       if (b.id === 'pkRulesClose') { const r = pkEl('pkRules'); if (r) r.hidden = true; try { localStorage.setItem('pk_rules_seen', '1'); } catch (e) {} }
-      if (b.id === 'pkBuyBtn' && !pkBusy && pkFreeSpins <= 0) pkPlay('bonus_buy');
+      if (b.id === 'pkBuyBtn' && !pkBusy && pkFreeSpins <= 0) openBonusBuyModal('pickaxe');
       if (b.id === 'pkSoundBtn') { soundOn = !soundOn; saveSetting('soundOn', soundOn); }
       if (b.id === 'pkTurbo') { pkTurbo = !pkTurbo; b.setAttribute('aria-pressed', pkTurbo); }
       if (b.id === 'pkAutoBtn') { pkAutoPlaying = !pkAutoPlaying; b.setAttribute('aria-pressed', pkAutoPlaying); if (pkAutoPlaying && !pkBusy) pkPlay(); else if (!pkAutoPlaying) clearTimeout(window.pkNextTimer); }
@@ -11212,6 +11228,130 @@ upgWire();
 
 renderRoad(); updateActionButtons(); syncQuickBetHighlight(); updateDailyQuestUI(); updateLobbyUI(); showView('lobby'); renderRocketHistory(); syncRocketBetUI(); renderRocketParticipants(); authUser();
 buildBannerSlides();
+
+/* ============================================================
+   Подтверждение покупки бонус-раунда 15× (Кирка / Рыбалка)
+   ============================================================ */
+const BONUS_BUY_CONFIG = {
+    pickaxe: {
+        title: '⚡ Бонус-раунд · Кирка',
+        desc: '4 спина подряд с повышенным шансом на редкие кирки и глубокие слои. Все 4 спина прокрутятся автоматически!',
+        icon: '⛏',
+        tag: 'Бонус 15× · Кирка',
+        img: 'bonus_buy_pickaxe.webp'
+    },
+    fishing: {
+        title: '⚡ Бонус-раунд · Рыбалка',
+        desc: '5 забросов без сапог с повышенным шансом на крупный улов. Все забросы прокрутятся автоматически!',
+        icon: '🎣',
+        tag: 'Бонус 15× · Рыбалка',
+        img: 'bonus_buy_fishing.webp'
+    }
+};
+let bonusBuyGame = null;
+
+function bonusBuyBet(game) {
+    const inputId = game === 'fishing' ? 'fkBet' : 'pkBet';
+    const raw = Number(document.getElementById(inputId)?.value) || 10;
+    return Math.min(150, Math.max(10, Math.floor(raw)));
+}
+
+function closeBonusBuyModal() {
+    document.getElementById('bonusBuyModal')?.classList.remove('open');
+    bonusBuyGame = null;
+}
+
+function openBonusBuyModal(game) {
+    const cfg = BONUS_BUY_CONFIG[game];
+    if (!cfg) return;
+    // Не открываем во время активного раунда или серии бесплатных спинов
+    if (game === 'pickaxe' && (pkBusy || pkFreeSpins > 0)) return;
+    if (game === 'fishing' && (fishBusy || fkState.fishFreeSpins > 0)) return;
+
+    const bet = bonusBuyBet(game);
+    const cost = +(bet * 15).toFixed(2);
+    // Недостаточно звёзд — сразу открываем кассу и показываем тост
+    if ((Number(balance) || 0) < cost) {
+        closeBonusBuyModal();
+        openCashierTab('deposit');
+        showAppToast('Недостаточно звёзд');
+        return;
+    }
+
+    bonusBuyGame = game;
+    const modal = document.getElementById('bonusBuyModal');
+    const art = document.getElementById('bonusBuyArt');
+    const title = document.getElementById('bonusBuyTitle');
+    const desc = document.getElementById('bonusBuyDesc');
+    const amount = document.getElementById('bonusBuyAmount');
+    const confirmBtn = document.getElementById('bonusBuyConfirmBtn');
+    const img = document.getElementById('bonusBuyImg');
+    const fallback = document.getElementById('bonusBuyArtFallback');
+    const icon = document.getElementById('bonusBuyArtIco');
+    const tag = document.getElementById('bonusBuyArtTag');
+
+    if (title) title.textContent = cfg.title;
+    if (desc) desc.textContent = cfg.desc;
+    if (amount) amount.textContent = formatStars(cost);
+    if (confirmBtn) confirmBtn.textContent = 'Купить и крутить · ' + formatStars(cost) + ' ⭐';
+    if (icon) icon.textContent = cfg.icon;
+    if (tag) tag.textContent = cfg.tag;
+    if (art) art.dataset.game = game;
+
+    // Баннер: путь берём из data-src-* (легко заменить на свою картинку).
+    // Пока файла нет / он не загрузился — показываем красивую заглушку.
+    if (img) {
+        const showFallback = () => {
+            img.style.display = 'none';
+            if (fallback) fallback.style.display = '';
+        };
+        const showImage = () => {
+            img.style.display = 'block';
+            if (fallback) fallback.style.display = 'none';
+        };
+        img.onload = showImage;
+        img.onerror = showFallback;
+        img.alt = cfg.title;
+        const src = (game === 'fishing' ? img.dataset.srcFishing : img.dataset.srcPickaxe) || cfg.img;
+        showFallback();
+        img.src = src + (src.includes('?') ? '&' : '?') + 'v=1';
+        if (img.complete && img.naturalWidth > 0) showImage();
+    }
+
+    if (modal) modal.classList.add('open');
+}
+
+function confirmBonusBuy() {
+    const game = bonusBuyGame;
+    closeBonusBuyModal();
+    if (!game) return;
+    const bet = bonusBuyBet(game);
+    const cost = +(bet * 15).toFixed(2);
+    // Баланс мог измениться, пока окно было открыто
+    if ((Number(balance) || 0) < cost) {
+        openCashierTab('deposit');
+        showAppToast('Недостаточно звёзд');
+        return;
+    }
+    if (game === 'fishing') {
+        if (fishBusy || fkState.fishFreeSpins > 0) return;
+        fkPlay('bonus_buy');
+    } else if (game === 'pickaxe') {
+        if (pkBusy || pkFreeSpins > 0) return;
+        pkPlay('bonus_buy');
+    }
+}
+
+(function initBonusBuyModal() {
+    const modal = document.getElementById('bonusBuyModal');
+    if (!modal) return;
+    document.getElementById('bonusBuyConfirmBtn')?.addEventListener('click', confirmBonusBuy);
+    document.getElementById('bonusBuyCancelBtn')?.addEventListener('click', closeBonusBuyModal);
+    document.getElementById('bonusBuyCloseBtn')?.addEventListener('click', closeBonusBuyModal);
+})();
+window.openBonusBuyModal = openBonusBuyModal;
+window.closeBonusBuyModal = closeBonusBuyModal;
+
 window.closeModals = closeModals; window.buyStars = buyStars; window.changeAutoRounds = changeAutoRounds; window.showView = showView;
 window.closeBonusModals = closeBonusModals; window.openBonusesHub = openBonusesHub;
 window.setAutoRounds = setAutoRounds; window.changeAutoStep = changeAutoStep; window.chickenAuth = authUser;
