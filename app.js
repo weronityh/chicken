@@ -3688,12 +3688,21 @@ betInput.addEventListener('input', syncQuickBetHighlight);
 document.getElementById('minBetBtn').onclick = () => { if (!gameActive) { betInput.value = 1; syncQuickBetHighlight(); triggerBetBump(); } };
 document.getElementById('maxBetBtn').onclick = () => { if (!gameActive) { betInput.value = Math.min(150, Math.max(1, Math.floor(balance))); syncQuickBetHighlight(); triggerBetBump(); } };
 
-/* ===== Вывод звёзд ===== */
+/* ===== Вывод подарками ===== */
 const WITHDRAW_MIN = 50;
 const withdrawInput = document.getElementById('withdrawInput');
 const withdrawErrorEl = document.getElementById('withdrawError');
 const withdrawSubmitBtn = document.getElementById('withdrawSubmitBtn');
+const withdrawChips = document.getElementById('withdrawChips');
+const withdrawGiftSelection = document.getElementById('withdrawGiftSelection');
+const withdrawGiftList = document.getElementById('withdrawGiftList');
+const withdrawGiftBudgetEl = document.getElementById('withdrawGiftBudget');
+const withdrawGiftSummaryEl = document.getElementById('withdrawGiftSummary');
+const withdrawGiftConfirmBtn = document.getElementById('withdrawGiftConfirmBtn');
+const withdrawGiftBackBtn = document.getElementById('withdrawGiftBackBtn');
 let withdrawBusy = false;
+let selectedWithdrawGifts = [];
+let withdrawAvailableGifts = [];
 function setWithdrawError(t) { withdrawErrorEl.innerHTML = withGoldStars(t || ''); }
 document.getElementById('withdrawMaxBtn').onclick = () => {
     withdrawInput.value = Math.floor(balance);
@@ -3701,6 +3710,17 @@ document.getElementById('withdrawMaxBtn').onclick = () => {
     updateWithdrawSubmitBtn();
 };
 withdrawInput.addEventListener('input', () => setWithdrawError(''));
+withdrawGiftBackBtn.onclick = () => {
+    withdrawGiftSelection.style.display = 'none';
+    withdrawSubmitBtn.style.display = '';
+    withdrawChips.style.display = '';
+    withdrawInput.style.display = '';
+    document.getElementById('withdrawMaxBtn').style.display = '';
+    setWithdrawError('');
+    selectedWithdrawGifts = [];
+    updateWithdrawGiftSummary();
+};
+withdrawGiftConfirmBtn.onclick = confirmGiftWithdraw;
 async function submitWithdraw() {
     if (withdrawBusy) return;
     const amount = Math.floor(Number(withdrawInput.value) || 0);
@@ -3708,17 +3728,33 @@ async function submitWithdraw() {
     if (amount > Math.floor(balance)) { setWithdrawError('Недостаточно ⭐ на балансе'); hapticNotify('error'); return; }
     if (!tg?.initData) { setWithdrawError('Откройте игру в Telegram'); return; }
     withdrawBusy = true; withdrawSubmitBtn.disabled = true;
-    const prevLabel = withdrawSubmitBtn.textContent;
-    withdrawSubmitBtn.textContent = 'Отправка...';
+    withdrawSubmitBtn.textContent = 'Загрузка подарков...';
     try {
         const data = await api('/api/withdraw', { amount });
         if (data && data.ok) {
-            if (data.balance !== undefined) applyServerBalance(data.balance, true);
-            if (data.bonusTargetBalance !== undefined) bonusTargetBalance = Number(data.bonusTargetBalance) || 0;
-            if (Array.isArray(data.withdraws)) { myWithdraws = data.withdraws; renderWithdrawHistory(); }
-            closeModals();
-            hapticNotify('success');
-            showBanner('Заявка на вывод отправлена!', 'win', 2600);
+            if (data.withdrawId) {
+                if (data.balance !== undefined) applyServerBalance(data.balance, true);
+                if (data.bonusTargetBalance !== undefined) bonusTargetBalance = Number(data.bonusTargetBalance) || 0;
+                if (Array.isArray(data.withdraws)) { myWithdraws = data.withdraws; renderWithdrawHistory(); }
+                closeModals();
+                hapticNotify('success');
+                showBanner('Заявка на вывод отправлена!', 'win', 2600);
+            } else if (Array.isArray(data.available)) {
+                withdrawBusy = false; withdrawSubmitBtn.disabled = false;
+                selectedWithdrawGifts = [];
+                withdrawGiftBudgetEl.textContent = data.amount;
+                renderWithdrawGifts(data.available, data.amount);
+                withdrawAvailableGifts = data.available;
+                withdrawSubmitBtn.style.display = 'none';
+                withdrawChips.style.display = 'none';
+                withdrawInput.style.display = 'none';
+                document.getElementById('withdrawMaxBtn').style.display = 'none';
+                withdrawGiftSelection.style.display = '';
+                updateWithdrawGiftSummary();
+            } else {
+                if (!isSuppressedError(data && data.error)) setWithdrawError((data && data.error) || 'Не удалось отправить заявку');
+                hapticNotify('error');
+            }
         } else {
             if (!isSuppressedError(data && data.error)) setWithdrawError((data && data.error) || 'Не удалось отправить заявку');
             hapticNotify('error');
@@ -3727,9 +3763,72 @@ async function submitWithdraw() {
         setWithdrawError('Ошибка соединения, попробуйте ещё раз');
         hapticNotify('error');
     } finally {
-        withdrawBusy = false; withdrawSubmitBtn.disabled = false; updateWithdrawSubmitBtn();
+        if (!withdrawGiftSelection.style.display || withdrawGiftSelection.style.display === 'none') {
+            withdrawBusy = false; withdrawSubmitBtn.disabled = false; updateWithdrawSubmitBtn();
+            withdrawSubmitBtn.textContent = 'Вывести';
+        }
     }
 }
+async function confirmGiftWithdraw() {
+    if (withdrawBusy) return;
+    if (selectedWithdrawGifts.length === 0) { setWithdrawError('Выберите хотя бы один подарок'); hapticNotify('error'); return; }
+    const amount = Math.floor(Number(withdrawInput.value) || 0);
+    withdrawBusy = true; withdrawGiftConfirmBtn.disabled = true;
+    withdrawGiftConfirmBtn.textContent = 'Отправка...';
+    try {
+        const data = await api('/api/withdraw', { amount, giftIds: selectedWithdrawGifts.map(g => g.giftId) });
+        if (data && data.ok) {
+            if (data.balance !== undefined) applyServerBalance(data.balance, true);
+            if (Array.isArray(data.withdraws)) { myWithdraws = data.withdraws; renderWithdrawHistory(); }
+            closeModals();
+            hapticNotify('success');
+            showBanner('Заявка на вывод подарками отправлена!', 'win', 2600);
+        } else {
+            if (!isSuppressedError(data && data.error)) setWithdrawError((data && data.error) || 'Не удалось отправить заявку');
+            hapticNotify('error');
+        }
+    } catch (e) {
+        setWithdrawError('Ошибка соединения, попробуйте ещё раз');
+        hapticNotify('error');
+    } finally {
+        withdrawBusy = false; withdrawGiftConfirmBtn.disabled = false;
+        withdrawGiftConfirmBtn.textContent = 'Оформить вывод подарками →';
+    }
+}
+function renderWithdrawGifts(available, budget) {
+    withdrawGiftList.innerHTML = '';
+    for (const g of available) {
+        const selected = selectedWithdrawGifts.some(sg => sg.giftId === g.giftId);
+        const el = document.createElement('div');
+        el.className = 'rc-gift-item ' + (selected ? 'selected' : '');
+        el.style = 'border:1px solid ' + (selected ? '#00E68A' : '#334155') + '; border-radius:8px; padding:6px; background:' + (selected ? '#00261a' : '#0b1216') + '; cursor:pointer; text-align:center; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:11px; color:#cfd8e2;';
+        el.innerHTML = `<img src="${g.img || 'goldstar.webp'}" style="width:48px;height:48px;object-fit:contain;" alt=""> <div style="font-weight:bold;">${escapeHtml(g.name)}</div> <div>${g.value} ⭐</div>`;
+        el.onclick = () => toggleWithdrawGift(g);
+        withdrawGiftList.appendChild(el);
+    }
+}
+function toggleWithdrawGift(g) {
+    const idx = selectedWithdrawGifts.findIndex(sg => sg.giftId === g.giftId);
+    if (idx >= 0) {
+        selectedWithdrawGifts.splice(idx, 1);
+    } else {
+        const total = selectedWithdrawGifts.reduce((s, x) => s + x.value, 0) + g.value;
+        if (total > Number(withdrawGiftBudgetEl.textContent || 0)) {
+            setWithdrawError('Сумма подарков превышает бюджет'); hapticNotify('error'); return;
+        }
+        selectedWithdrawGifts.push(g);
+    }
+    renderWithdrawGifts(withdrawAvailableGifts, Number(withdrawGiftBudgetEl.textContent || 0));
+    updateWithdrawGiftSummary();
+}
+function updateWithdrawGiftSummary() {
+    const count = selectedWithdrawGifts.length;
+    const total = selectedWithdrawGifts.reduce((s, g) => s + g.value, 0);
+    withdrawGiftSummaryEl.textContent = `Выбрано: ${count} подарков · ${total} ⭐`;
+    withdrawGiftConfirmBtn.disabled = count === 0 || total < 50;
+    withdrawGiftConfirmBtn.style.opacity = (count === 0 || total < 50) ? '0.5' : '1';
+}
+window._withdrawAvailableGifts = [];
 withdrawSubmitBtn.onclick = submitWithdraw;
 withdrawInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitWithdraw(); });
 
@@ -3840,6 +3939,21 @@ function updateWithdrawWagerBox() {
 }
 function switchCashierTab(tab) {
     if (tab !== 'deposit' && tab !== 'withdraw' && tab !== 'history') tab = 'deposit';
+    if (tab !== 'withdraw') {
+        const wgs = document.getElementById('withdrawGiftSelection');
+        if (wgs) wgs.style.display = 'none';
+        const wsb = document.getElementById('withdrawSubmitBtn');
+        if (wsb) wsb.style.display = '';
+        const wc = document.getElementById('withdrawChips');
+        if (wc) wc.style.display = '';
+        const wi = document.getElementById('withdrawInput');
+        if (wi) wi.style.display = '';
+        const wmb = document.getElementById('withdrawMaxBtn');
+        if (wmb) wmb.style.display = '';
+        selectedWithdrawGifts = [];
+        updateWithdrawGiftSummary();
+        setWithdrawError('');
+    }
     rcSyncTabs(tab);
     document.getElementById('cashierDepositTab').style.display = tab === 'deposit' ? 'flex' : 'none';
     document.getElementById('cashierWithdrawTab').style.display = tab === 'withdraw' ? 'flex' : 'none';
@@ -3862,6 +3976,13 @@ function switchCashierTab(tab) {
         document.getElementById('withdrawInput').value = '';
         rcFit(document.getElementById('withdrawInput'));
         document.getElementById('withdrawError').textContent = '';
+        document.getElementById('withdrawGiftSelection').style.display = 'none';
+        document.getElementById('withdrawSubmitBtn').style.display = '';
+        document.getElementById('withdrawChips').style.display = '';
+        document.getElementById('withdrawInput').style.display = '';
+        document.getElementById('withdrawMaxBtn').style.display = '';
+        selectedWithdrawGifts = [];
+        updateWithdrawGiftSummary();
         // Reset withdraw chips
         document.querySelectorAll('#withdrawChips .cashier-chip').forEach(c => c.classList.remove('active'));
         updateWithdrawSubmitBtn();
@@ -7709,6 +7830,11 @@ function pkStepPhysics(dt) {
     if (pkPickaxe.hp <= 0 && !pkNearMissDone) {
       pkNearMissDone = true;
       pkCheckNearMiss();
+      if (pkCurrentRound?.nearMiss) {
+        pkSpawnFloatText(pkPickaxe.x, pkPickaxe.y - pkCellSize * 0.5, 'ПОЧТИ! 💎', '#c084fc');
+        if (!pkSkip && soundOn) pkTone(920, 0.14, 'triangle', 0.05);
+        haptic('heavy');
+      }
     }
     pkFinishRound();
   }
