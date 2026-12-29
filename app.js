@@ -6584,7 +6584,7 @@ function pkResizeCanvas() {
   if (!view) return;
   const wrap = view.querySelector('.pk-mine-wrap');
   if (!wrap) return;
-  const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, PERF.lite ? 1.25 : 2));
+  const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 3));
   const rect = wrap.getBoundingClientRect();
   const cssW = Math.max(1, Math.floor(rect.width));
   const cssH = Math.max(1, Math.floor(rect.height));
@@ -6698,15 +6698,42 @@ wall: 'wall.webp'
 
 };
 
+function pkMakeTransparent(img) {
+  try {
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth;
+    c.height = img.naturalHeight;
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0);
+    const id = g.getImageData(0, 0, c.width, c.height);
+    const d = id.data;
+    // Убираем тёмный/серый фон (R, G, B меньше 65)
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i] < 65 && d[i + 1] < 65 && d[i + 2] < 65) {
+        d[i + 3] = 0;
+      }
+    }
+    g.putImageData(id, 0, 0);
+    return c;
+  } catch (e) {
+    return img;
+  }
+}
+
 function pkLoadSprites() {
   if (PK_SPRITES._started) return;
   PK_SPRITES._started = true;
+  const needCutout = new Set(['wood', 'stone', 'iron', 'diamond', 'cross']);
   for (const [key, src] of Object.entries(PK_SPRITE_FILES)) {
     const img = new Image();
     img.src = src;
+    if (needCutout.has(key)) {
+      img.onload = () => { PK_SPRITES[key] = pkMakeTransparent(img); };
+    }
     PK_SPRITES[key] = img;
   }
 }
+
 function pkCreatePreviewGrid() {
   const pool = ['dirt', 'dirt', 'stone', 'copper', 'redstone', 'gold', 'tnt', 'workbench', 'diamond'];
   const grid = [];
@@ -6766,9 +6793,7 @@ function pkDrawPickaxe(ctx, centerX, centerY, cs, tier, scale, rotation, hp, max
   ctx.rotate(rotation);
 
     if (img && img.complete && img.naturalWidth > 0) {
-    ctx.globalCompositeOperation = 'screen';
     ctx.drawImage(img, -s / 2, -s / 2, s, s);
-    ctx.globalCompositeOperation = 'source-over';
 
   } else {
     const headColor = PK_TIER_COLORS[tier] || '#9c6635';
