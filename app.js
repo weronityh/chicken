@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
 'use strict';
 const BOT_USERNAME = 'ChickenRoadStar_bot';
 const BOT_LINK = `https://t.me/${BOT_USERNAME}`;
@@ -1976,10 +1976,12 @@ async function authUserRequest() {
             updateLobbyUI();
             fkApplyState(data);
            if (data.pickaxeFreeSpins !== undefined) pkFreeSpins = Number(data.pickaxeFreeSpins) || 0;
+            if (data.pickaxeFreeBet !== undefined) pkFreeBet = Number(data.pickaxeFreeBet) || 0;
             if (data.pickaxeConsecutiveLosses !== undefined) {
                 const pityEl = pkEl('pkPity');
                 if (pityEl) pityEl.textContent = `Гарант: ${data.pickaxeConsecutiveLosses}/7`;
             }
+            pkSync();
             if (Array.isArray(data.casesInventory)) {
                 casesInventory = data.casesInventory;
                 casesSyncInvCount();
@@ -6528,6 +6530,7 @@ let pkGrid = [], pkCellSize = 0, pkGridOriginX = 0, pkGridOriginY = 0;
 let pkCurrentRound = null;
 let pkSpinResult = { tier: 'wood', hp: 100 };
 let pkFreeSpins = 0;
+let pkFreeBet = 0;
 let pkParticles = [], pkFloatTexts = [];
 let pkWinShown = 0;
 let pkLastFrameTime = 0;
@@ -6944,9 +6947,11 @@ function pkDrawPortalWheel(ctx, cx, cy, radius) {
   ctx.fill();
 }
 
-function pkSpinSlot(callback) {
+function pkSpinSlot(callback, forcedLosses) {
   const pityText = pkEl('pkPity')?.textContent || '0/7';
-  const curLosses = parseInt(pityText.replace(/\D+/g, '')[0] || '0', 10) || 0;
+  const curLosses = forcedLosses !== undefined && forcedLosses !== null
+    ? (Number(forcedLosses) || 0)
+    : (parseInt(pityText.replace(/\D+/g, '')[0] || '0', 10) || 0);
   const isGuaranteed8th = curLosses >= 7;
   const symbols = isGuaranteed8th ? PK_REEL_SYMBOLS.filter(s => s.key !== 'empty') : PK_REEL_SYMBOLS;
   const n = symbols.length;
@@ -7260,8 +7265,12 @@ async function pkPlay(forcedMode) {
   pkSetBet(pkEl('pkBet').value);
   const bet = Number(pkEl('pkBet').value);
   const balanceNum = Number(balance) || 0;
-  if (balanceNum < bet) {
+  const mode = pkFreeSpins > 0 ? 'freespin' : (forcedMode === 'bonus_buy' ? 'bonus_buy' : 'normal');
+  const cost = mode === 'freespin' ? 0 : (mode === 'bonus_buy' ? bet * 15 : bet);
+  if (cost > 0 && balanceNum < cost) {
     showAppToast('Недостаточно звёзд');
+    pkAutoPlaying = false;
+    pkSync();
     return;
   }
   pkBusy = true;
@@ -7271,10 +7280,9 @@ async function pkPlay(forcedMode) {
   pkSlotRaf = 0;
   pkSync();
 
-  updateBalanceUI(balanceNum - bet, true);
+  if (cost > 0) updateBalanceUI(balanceNum - cost, true);
 
   try {
-    const mode = pkFreeSpins > 0 ? 'freespin' : (forcedMode === 'bonus_buy' ? 'bonus_buy' : 'normal');
     const res = await api('/api/pickaxe/play', { bet, mode });
     if (!res?.ok) {
       if (pkAutoPlaying) {
@@ -7288,6 +7296,19 @@ async function pkPlay(forcedMode) {
       pickaxeBusy = false;
       pkSync();
       return;
+    }
+
+    const prevPityText = pkEl('pkPity')?.textContent || '0/7';
+    const prevConsecutiveLosses = parseInt(prevPityText.replace(/\D+/g, '')[0] || '0', 10) || 0;
+    if (res.pickaxeConsecutiveLosses !== undefined) {
+      const pityEl = pkEl('pkPity');
+      if (pityEl) pityEl.textContent = `Гарант: ${res.pickaxeConsecutiveLosses}/7`;
+    }
+    if (res.pickaxeFreeSpins !== undefined) {
+      pkFreeSpins = Number(res.pickaxeFreeSpins) || 0;
+    }
+    if (res.pickaxeFreeBet !== undefined) {
+      pkFreeBet = Number(res.pickaxeFreeBet) || 0;
     }
 
     const data = res.result;
@@ -7326,32 +7347,28 @@ if (winEl) winEl.innerHTML = '';
       pkSpinResult.tier = tier;
       pkSlotRaf = 0;
       resolve();
-    }));
+    }, prevConsecutiveLosses));
 
     if (pkSpinResult.tier === 'empty') {
       pkBusy = false;
       pickaxeBusy = false;
       pkSlotRaf = 0;
+      applyServerBalance(Number(res.balance) || 0, true);
       const winEl = pkEl('pkWin');
       if (winEl) winEl.innerHTML = '<small>Пусто · ставка сгорела</small>';
+      if (pkFreeSpins <= 0 && pkAutoPlaying && (Number(balance) || 0) < bet) {
+        pkAutoPlaying = false;
+      }
       pkSync();
       updateDailyQuestUI();
       updateWithdrawWagerBox();
-      if (pkAutoPlaying && currentView === 'pickaxe') {
+      if ((pkFreeSpins > 0 || pkAutoPlaying) && currentView === 'pickaxe') {
         window.pkNextTimer = setTimeout(() => { if (currentView === 'pickaxe') pkPlay(); }, 700);
       }
       return;
     }
 
     pkStartSimulation(() => {
-      if (res.pickaxeConsecutiveLosses !== undefined) {
-        const pityEl = pkEl('pkPity');
-        if (pityEl) pityEl.textContent = `Гарант: ${res.pickaxeConsecutiveLosses}/7`;
-      }
-      if (res.pickaxeFreeSpins !== undefined) {
-        pkFreeSpins = Number(res.pickaxeFreeSpins) || 0;
-      }
-
       pkBusy = false;
       pickaxeBusy = false;
       pkSlotRaf = 0;
@@ -7360,6 +7377,9 @@ if (winEl) winEl.innerHTML = '';
       const finalMult = Number(data.totalMultiplier) || 0;
       const newBal = Number(res.balance) || 0;
       applyServerBalance(newBal, true);
+      if (pkFreeSpins <= 0 && pkAutoPlaying && newBal < bet) {
+        pkAutoPlaying = false;
+      }
 
 
       if (multEl) multEl.textContent = `x${finalMult.toFixed(2)}`;
@@ -7406,22 +7426,34 @@ function pkSync() {
   const bet = Number(pkEl('pkBet')?.value) || 10;
   const balanceNum = Number(balance) || 0;
   const busy = pkBusy;
+  const controlsLocked = busy || pkFreeSpins > 0;
   const playBtn = pkEl('pkPlay');
   if (playBtn) {
     playBtn.disabled = busy;
-    playBtn.textContent = busy ? 'КИРКА ПАДАЕТ…' : `ИГРАТЬ · ${formatStars(bet)} ⭐`;
+    playBtn.textContent = busy
+      ? 'КИРКА ПАДАЕТ…'
+      : (pkFreeSpins > 0 ? `БЕСПЛАТНЫЙ СПИН (${pkFreeSpins})` : `ИГРАТЬ · ${formatStars(bet)} ⭐`);
+  }
+  const buyBtn = pkEl('pkBuyBtn');
+  if (buyBtn) {
+    buyBtn.textContent = `⚡ Бонус 15× · ${formatStars(bet * 15)} ⭐`;
+    buyBtn.disabled = controlsLocked;
   }
   const skipBtn = pkEl('pkSkip');
   if (skipBtn) { skipBtn.hidden = !(busy && pkTimelinePlaying); skipBtn.disabled = !(busy && pkTimelinePlaying); }
   const viewEl = pkEl('pickaxeView');
   if (viewEl) viewEl.classList.toggle('is-busy', busy);
   const autoBtn = pkEl('pkAutoBtn');
-  if (autoBtn) { autoBtn.setAttribute('aria-pressed', pkAutoPlaying ? 'true' : 'false'); autoBtn.textContent = pkAutoPlaying ? 'Стоп' : 'Авто'; }
+  if (autoBtn) {
+    autoBtn.setAttribute('aria-pressed', pkAutoPlaying ? 'true' : 'false');
+    autoBtn.textContent = pkAutoPlaying ? 'Стоп' : 'Авто';
+    autoBtn.disabled = controlsLocked;
+  }
   const soundBtn = pkEl('pkSoundBtn');
   if (soundBtn) soundBtn.classList.toggle('off', !soundOn);
   const betInput = pkEl('pkBet');
-  if (betInput) betInput.disabled = busy;
-  viewEl?.querySelectorAll('.pk-bet button, .pk-chips button').forEach(b => { b.disabled = busy; });
+  if (betInput) betInput.disabled = controlsLocked;
+  viewEl?.querySelectorAll('.pk-bet button, .pk-chips button').forEach(b => { b.disabled = controlsLocked; });
 }
 
 function initPickaxe() {
@@ -7452,7 +7484,7 @@ function initPickaxe() {
         if (rules) { rules.hidden = !rules.hidden; if (!rules.hidden) { try { localStorage.setItem('pk_rules_seen', '1'); } catch (e) {} } }
       }
       if (b.id === 'pkRulesClose') { const r = pkEl('pkRules'); if (r) r.hidden = true; try { localStorage.setItem('pk_rules_seen', '1'); } catch (e) {} }
-      if (b.id === 'pkBuyBtn' && !pkBusy) pkPlay('bonus_buy');
+      if (b.id === 'pkBuyBtn' && !pkBusy && pkFreeSpins <= 0) pkPlay('bonus_buy');
       if (b.id === 'pkSoundBtn') { soundOn = !soundOn; saveSetting('soundOn', soundOn); }
       if (b.id === 'pkTurbo') { pkTurbo = !pkTurbo; b.setAttribute('aria-pressed', pkTurbo); }
       if (b.id === 'pkAutoBtn') { pkAutoPlaying = !pkAutoPlaying; b.setAttribute('aria-pressed', pkAutoPlaying); if (pkAutoPlaying && !pkBusy) pkPlay(); else if (!pkAutoPlaying) clearTimeout(window.pkNextTimer); }
@@ -10961,6 +10993,7 @@ function rpTrack(path, payload, data) {
     } else if (path === '/api/slots/spin' && data.ok) {
         const bet = Number(payload && payload.bet) || 0;
         const win = Number(data.win) || 0;
+        rpPush({ t: Date.now(), k: 's', g: 'slots', b: bet });
         if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'slots', b: bet, w: win });
     } else if (path === '/api/cases/open' && data.ok) {
         const c = CASE_BY_ID[payload && payload.caseId];
