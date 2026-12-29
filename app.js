@@ -6902,7 +6902,7 @@ function pkDrawBlock(ctx, cx, cy, cs, cell, rowIdx) {
 
 function pkDrawPickaxe(ctx, centerX, centerY, cs, tier, scale, rotation, hp, maxHp, showHp = true, alpha = 1) {
   pkLoadSprites();
-  const s = cs * 1.06 * scale;
+  const s = cs * 1.05 * scale;
   const img = PK_SPRITES[tier];
 
   ctx.save();
@@ -7302,10 +7302,10 @@ function pkSamplePickaxePos(t) {
     if (span > 0) {
       const a = Math.max(0, Math.min(1, (t - p0.t) / span));
       const q1 = pkPosToPixel(p1);
-      return { x: q0.x + (q1.x - q0.x) * a, y: q0.y + (q1.y - q0.y) * a };
+      return { x: q0.x + (q1.x - q0.x) * a, y: q0.y + (q1.y - q0.y) * a, angle: p0.angle + (p1.angle - p0.angle) * a };
     }
   }
-  return q0;
+  return { ...q0, angle: p0.angle };
 }
 
 function pkStepPhysics(dt) {
@@ -7337,8 +7337,6 @@ function pkStepPhysics(dt) {
       // Сама позиция теперь вычисляется интерполяцией в pkSamplePickaxePos()
       continue;
     } else if (ev.action === 'hit' || ev.action === 'destroy') {
-             const targetBlockY = pkGridOriginY + ev.y * pkCellSize;
-      if (pkPickaxe.y < targetBlockY) pkPickaxe.y = targetBlockY - pkCellSize * 0.40 * pkPickaxe.scale;
       const cell = pkGrid[ev.y]?.[ev.x];
       const bx = pkGridOriginX + (ev.x + 0.5) * pkCellSize;
       const by = pkGridOriginY + (ev.y + 0.5) * pkCellSize;
@@ -7406,19 +7404,14 @@ function pkStepPhysics(dt) {
   if (sample) {
     pkPickaxe.x = sample.x;
     pkPickaxe.y = sample.y;
+    pkPickaxe.angle = sample.angle - Math.PI / 4;
     const invDt = 1 / Math.max(dt, 0.001);
     const instVx = (pkPickaxe.x - prevX) * invDt * speedMult;
     const instVy = (pkPickaxe.y - prevY) * invDt * speedMult;
     const kV = Math.min(1, dt * 14);
     pkPickaxe.vx += (instVx - pkPickaxe.vx) * kV;
     pkPickaxe.vy += (instVy - pkPickaxe.vy) * kV;
-
-    // Вращение кирки в сторону отскока по горизонтальному смещению кадра
-    const dx = pkPickaxe.x - prevX;
-    pkPickaxe.angularVel = (dx >= 0 ? 1 : -1) * Math.max(5, Math.min(12, Math.abs(dx) * 0.25 + 6));
   }
-
-  pkPickaxe.angle += pkPickaxe.angularVel * dt;
 
   // Плавное затухание отскока масштаба к 1.0
   pkPickaxe.hitScale += (1 - pkPickaxe.hitScale) * Math.min(1, dt * 15);
