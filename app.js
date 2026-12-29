@@ -1978,8 +1978,9 @@ async function authUserRequest() {
            if (data.pickaxeFreeSpins !== undefined) pkFreeSpins = Number(data.pickaxeFreeSpins) || 0;
             if (data.pickaxeFreeBet !== undefined) pkFreeBet = Number(data.pickaxeFreeBet) || 0;
             if (data.pickaxeConsecutiveLosses !== undefined) {
+                pkConsecutiveLosses = Number(data.pickaxeConsecutiveLosses) || 0;
                 const pityEl = pkEl('pkPity');
-                if (pityEl) pityEl.textContent = `Гарант: ${data.pickaxeConsecutiveLosses}/7`;
+                if (pityEl) pityEl.textContent = `Гарант: ${pkConsecutiveLosses}/7`;
             }
             pkSync();
             if (Array.isArray(data.casesInventory)) {
@@ -6533,6 +6534,7 @@ let pkFreeSpins = 0;
 let pkFreeBet = 0;
 let pkParticles = [], pkFloatTexts = [];
 let pkWinShown = 0;
+let pkConsecutiveLosses = 0;
 let pkLastFrameTime = 0;
 let _pkOnRoundComplete = null;
 
@@ -6948,10 +6950,9 @@ function pkDrawPortalWheel(ctx, cx, cy, radius) {
 }
 
 function pkSpinSlot(callback, forcedLosses) {
-  const pityText = pkEl('pkPity')?.textContent || '0/7';
   const curLosses = forcedLosses !== undefined && forcedLosses !== null
     ? (Number(forcedLosses) || 0)
-    : (parseInt(pityText.replace(/\D+/g, '')[0] || '0', 10) || 0);
+    : (Number(pkConsecutiveLosses) || 0);
   const isGuaranteed8th = curLosses >= 7;
   const symbols = isGuaranteed8th ? PK_REEL_SYMBOLS.filter(s => s.key !== 'empty') : PK_REEL_SYMBOLS;
   const n = symbols.length;
@@ -7035,7 +7036,6 @@ function pkStepPhysics(dt) {
   pkPickaxe.angle += pkPickaxe.angularVel * dt * speedMult;
 
   const multEl = pkEl('pkMult');
-  const runWin = pkEl('pkRunWin');
   const bet = Number(pkEl('pkBet')?.value) || 0;
 
   while (pkEventCursor < pkTimeline.length && pkTimeline[pkEventCursor].t <= pkSimElapsed) {
@@ -7046,8 +7046,11 @@ function pkStepPhysics(dt) {
     pkPickaxe.scale = ev.scale || 1;
     pkWinShown = Number(ev.mult) || 0;
 
-    if (multEl) multEl.textContent = 'x' + pkWinShown.toFixed(2);
-    if (runWin) runWin.textContent = pkWinShown > 0 ? '+' + formatStars(bet * pkWinShown) + ' ⭐' : '';
+    if (multEl) {
+      multEl.textContent = pkWinShown > 0
+        ? '+' + formatStars(bet * pkWinShown) + ' ⭐ · x' + pkWinShown.toFixed(2)
+        : 'x0.00';
+    }
 
     if (ev.action === 'pos') {
       const prevX = pkPickaxe.x;
@@ -7243,6 +7246,7 @@ function pkStartSimulation(onComplete) {
   pkSimElapsed = 0;
   pkEventCursor = 0;
   pkTimelinePlaying = true;
+  pkSync();
   pkLastFrameTime = performance.now();
 
   pkPickaxe.x = pkGridOriginX + (PK_GRID_W * pkCellSize) / 2;
@@ -7298,11 +7302,11 @@ async function pkPlay(forcedMode) {
       return;
     }
 
-    const prevPityText = pkEl('pkPity')?.textContent || '0/7';
-    const prevConsecutiveLosses = parseInt(prevPityText.replace(/\D+/g, '')[0] || '0', 10) || 0;
+    const prevConsecutiveLosses = Number(pkConsecutiveLosses) || 0;
     if (res.pickaxeConsecutiveLosses !== undefined) {
+      pkConsecutiveLosses = Number(res.pickaxeConsecutiveLosses) || 0;
       const pityEl = pkEl('pkPity');
-      if (pityEl) pityEl.textContent = `Гарант: ${res.pickaxeConsecutiveLosses}/7`;
+      if (pityEl) pityEl.textContent = `Гарант: ${pkConsecutiveLosses}/7`;
     }
     if (res.pickaxeFreeSpins !== undefined) {
       pkFreeSpins = Number(res.pickaxeFreeSpins) || 0;
@@ -7332,11 +7336,7 @@ async function pkPlay(forcedMode) {
     pkWinShown = 0;
 
     const multEl = pkEl('pkMult');
-    const runWin = pkEl('pkRunWin');
     if (multEl) multEl.textContent = 'x0.00';
-    if (runWin) runWin.textContent = '';
-     const winEl = pkEl('pkWin');
-if (winEl) winEl.innerHTML = '';
 
 
     pkSpinResult = { tier: data.pickaxe.tier, hp: data.pickaxe.startHp };
@@ -7354,8 +7354,7 @@ if (winEl) winEl.innerHTML = '';
       pickaxeBusy = false;
       pkSlotRaf = 0;
       applyServerBalance(Number(res.balance) || 0, true);
-      const winEl = pkEl('pkWin');
-      if (winEl) winEl.innerHTML = '<small>Пусто · ставка сгорела</small>';
+      if (multEl) multEl.textContent = 'Пусто';
       if (pkFreeSpins <= 0 && pkAutoPlaying && (Number(balance) || 0) < bet) {
         pkAutoPlaying = false;
       }
@@ -7382,18 +7381,13 @@ if (winEl) winEl.innerHTML = '';
       }
 
 
-      if (multEl) multEl.textContent = `x${finalMult.toFixed(2)}`;
       if (win > 0) {
         sfxWin();
         hapticNotify('success');
-        const winEl = pkEl('pkWin');
-        if (winEl) {
-          winEl.innerHTML = `+${formatStars(win)} ⭐<small>x${finalMult.toFixed(2)}</small>`;
-        }
+        if (multEl) multEl.textContent = `+${formatStars(win)} ⭐ · x${finalMult.toFixed(2)}`;
       } else {
         sfxLoss();
-        const winEl = pkEl('pkWin');
-        if (winEl) winEl.innerHTML = '<small>Пусто · попробуйте ещё</small>';
+        if (multEl) multEl.textContent = 'Пусто';
       }
 
       pkSync();
@@ -7442,7 +7436,11 @@ function pkSync() {
   const skipBtn = pkEl('pkSkip');
   if (skipBtn) { skipBtn.hidden = !(busy && pkTimelinePlaying); skipBtn.disabled = !(busy && pkTimelinePlaying); }
   const viewEl = pkEl('pickaxeView');
+  const wasBusy = viewEl ? viewEl.classList.contains('is-busy') : false;
   if (viewEl) viewEl.classList.toggle('is-busy', busy);
+  if (viewEl && wasBusy !== busy) {
+    requestAnimationFrame(() => pkResizeCanvas());
+  }
   const autoBtn = pkEl('pkAutoBtn');
   if (autoBtn) {
     autoBtn.setAttribute('aria-pressed', pkAutoPlaying ? 'true' : 'false');
