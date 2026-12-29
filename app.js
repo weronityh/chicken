@@ -151,7 +151,7 @@ function saveSetting(key, val) {
 
 let balance = 0, currentDiff = 'medium', gameActive = false, currentGameId = null;
 let pickaxeBusy = false;
-let fishBusy = false, fishAuto = false, fishTurbo = false, fkReady = false, fkTotal = 0;
+let fishBusy = false, fishAuto = false, fishTurbo = false, fkReady = false, fkTotal = 0, fkBonusCost = 0;
 let wheelBusy = false, whReady = false, whChip = 10, whRot = 0;
 const whBets = { x2: 0, x3: 0, x5: 0, x10: 0, x50: 0 };
 let fkState = { fishShards: 0, fishFreeSpins: 0, fishFreeBet: 0 };
@@ -299,14 +299,15 @@ function preloadFireFrames() {
     const promises = FIRE_FRAMES.map((src, i) => {
         return new Promise((resolve) => {
             const img = new Image();
-            img.src = src;
-            img.onload = () => {
-                img.decode?.().catch(() => {}).finally(() => {
-                    fireFrameCache[i] = img;
-                    resolve();
-                });
+            img.decoding = 'async';
+            fireFrameCache[i] = img;
+            const finish = () => {
+                const decoded = img.decode ? img.decode() : Promise.resolve();
+                decoded.catch(() => {}).finally(resolve);
             };
+            img.onload = finish;
             img.onerror = () => resolve();
+            img.src = src;
         });
     });
     return Promise.all(promises).then(() => { fireFramesReady = true; });
@@ -337,6 +338,8 @@ function preloadWalkFrames() {
 function playFireFrames(lane) {
     const img = lane.querySelector('.fire-frames');
     if (!img) return;
+    cancelAnimationFrame(img._fireRaf);
+    img._fireRaf = 0;
     clearInterval(img._fireTimer);
     img._fireTimer = null;
 
@@ -349,34 +352,38 @@ function playFireFrames(lane) {
 
     img.style.display = 'block';
 
-    const startAnimation = () => {
-        if (!img.isConnected) return;
-        let frame = 0;
-        const setFrame = (f) => {
-            const cached = fireFrameCache[f];
-            img.src = (cached && cached.complete) ? cached.src : FIRE_FRAMES[f];
-        };
-        setFrame(0);
+    const FIRE_FRAME_MS = 42;
+    const setFrame = (f) => {
+        const cached = fireFrameCache[f];
+        img.src = (cached && cached.complete) ? cached.src : FIRE_FRAMES[f];
+    };
+    let frame = 0;
+    setFrame(0);
 
-        img._fireTimer = setInterval(() => {
-            if (document.hidden) return;
-            if (!img.isConnected) {
-                clearInterval(img._fireTimer);
-                img._fireTimer = null;
-                return;
-            }
-            frame++;
+    let lastAt = 0;
+    const tick = (now) => {
+        if (!img.isConnected) {
+            img._fireRaf = 0;
+            return;
+        }
+        if (!lastAt) lastAt = now;
+        let elapsedFrames = 0;
+        if (now - lastAt >= FIRE_FRAME_MS) {
+            elapsedFrames = Math.floor((now - lastAt) / FIRE_FRAME_MS);
+            lastAt += elapsedFrames * FIRE_FRAME_MS;
+        }
+        if (elapsedFrames > 0) {
+            frame += elapsedFrames;
             if (frame >= FIRE_FRAMES.length) {
-                clearInterval(img._fireTimer);
-                img._fireTimer = null;
+                img._fireRaf = 0;
                 img.style.display = 'none';
                 return;
             }
             setFrame(frame);
-        }, 55);
+        }
+        img._fireRaf = requestAnimationFrame(tick);
     };
-
-    startAnimation();
+    img._fireRaf = requestAnimationFrame(tick);
 }
 
 function formatCashbackClock(ms) {
@@ -2032,6 +2039,8 @@ function syncQuickBetHighlight() {
 
 function renderRoad() {
     roadTrack.querySelectorAll('.fire-frames').forEach(img => {
+        cancelAnimationFrame(img._fireRaf);
+        img._fireRaf = 0;
         clearInterval(img._fireTimer);
         img._fireTimer = null;
     });
@@ -2098,7 +2107,37 @@ function placeChicken(step, yOffset = 0) {
     return c;
 }
 let _scrollRaf = 0;
-function smoothScrollX(target, dur = 360) {
+/* Та же кривая, что у CSS-transition курицы: cubic-bezier(0.25, 0.8, 0.25, 1) */
+const _scrollBezier = (() => {
+    const p1x = 0.25, p1y = 0.8, p2x = 0.25, p2y = 1;
+    const cx = 3 * p1x, bx = 3 * (p2x - p1x) - cx, ax = 1 - cx - bx;
+    const cy = 3 * p1y, by = 3 * (p2y - p1y) - cy, ay = 1 - cy - by;
+    const sampleX = (t) => ((ax * t + bx) * t + cx) * t;
+    const sampleY = (t) => ((ay * t + by) * t + cy) * t;
+    const sampleDX = (t) => (3 * ax * t + 2 * bx) * t + cx;
+    return (x) => {
+        if (x <= 0) return 0;
+        if (x >= 1) return 1;
+        let t = x;
+        for (let i = 0; i < 6; i++) {
+            const err = sampleX(t) - x;
+            if (Math.abs(err) < 1e-5) break;
+            const d = sampleDX(t);
+            if (Math.abs(d) < 1e-6) break;
+            t -= err / d;
+        }
+        // страховка от выхода за [0, 1] на случай плохой сходимости
+        let lo = 0, hi = 1;
+        for (let i = 0; i < 12; i++) {
+            const sx = sampleX(t);
+            if (Math.abs(sx - x) < 1e-5) break;
+            if (sx < x) lo = t; else hi = t;
+            t = (lo + hi) / 2;
+        }
+        return sampleY(Math.max(0, Math.min(1, t)));
+    };
+})();
+function smoothScrollX(target, dur = 320) {
     cancelAnimationFrame(_scrollRaf);
     const max = Math.max(0, roadViewport.scrollWidth - roadViewport.clientWidth);
     target = Math.max(0, Math.min(max, target));
@@ -2107,18 +2146,19 @@ function smoothScrollX(target, dur = 360) {
     if (reduceMotion) { roadViewport.scrollLeft = target; return; }
     const t0 = performance.now();
     const tick = (now) => {
-        const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        const k = Math.min(1, (now - t0) / dur), e = _scrollBezier(k);
         roadViewport.scrollLeft = start + delta * e;
         if (k < 1) _scrollRaf = requestAnimationFrame(tick);
+        else _scrollRaf = 0;
     };
     _scrollRaf = requestAnimationFrame(tick);
 }
 function resetChicken(instantScroll = false) {
     stopWalkAnim();
     clearTimeout(chicken._returnTimer); clearTimeout(chicken._spawnTimer); clearTimeout(chicken._celebrateTimer);
-    clearTimeout(chicken._diveTimer); clearTimeout(chicken._landTimer); clearTimeout(chicken._jumpTimer);
+    clearTimeout(chicken._diveTimer); clearTimeout(chicken._landTimer); clearTimeout(chicken._jumpTimer); clearTimeout(chicken._prepTimer);
     roadTrack.querySelectorAll('.lane').forEach(l => { clearTimeout(l._landTimer); clearTimeout(l._sinkTimer); });
-    chicken.classList.remove('running', 'diving', 'spawning', 'adrenaline', 'celebrating', 'landing', 'burning'); chicken.style.transition = 'none';
+    chicken.classList.remove('running', 'diving', 'spawning', 'adrenaline', 'celebrating', 'landing', 'burning', 'is-preparing'); chicken.style.transition = 'none';
     placeChicken(0); void chicken.offsetWidth; chicken.style.transition = '';
     if (instantScroll) {
         cancelAnimationFrame(_scrollRaf);
@@ -2143,6 +2183,8 @@ function respawnChicken(delay = 1400) {
         /* Полностью гасим огонь, останавливаем таймер и возвращаем 1-й кадр,
            чтобы в следующем раунде пламя стартовало с начала и в полном размере. */
         roadTrack.querySelectorAll('.fire-frames').forEach(img => {
+            cancelAnimationFrame(img._fireRaf);
+            img._fireRaf = 0;
             clearInterval(img._fireTimer);
             img._fireTimer = null;
             img.style.display = 'none';
@@ -2164,7 +2206,7 @@ function spawnDust(centerX) {
 }
 function chickenLanding() {
     clearTimeout(chicken._landTimer);
-    chicken.classList.remove('running', 'landing'); void chicken.offsetWidth;
+    chicken.classList.remove('running');
     chicken.classList.add('landing');
     chicken._landTimer = setTimeout(() => chicken.classList.remove('landing'), 340);
 }
@@ -2173,54 +2215,56 @@ function stopWalkAnim() {
     clearTimeout(chicken._runTimer);
     chicken.classList.remove('running');
     const walkFrames = chicken.querySelectorAll('.chicken-walk-frame');
-    walkFrames.forEach(f => { f.style.opacity = '0'; });
+    const prevFrame = chicken._walkFrame | 0;
+    if (walkFrames[prevFrame]) walkFrames[prevFrame].style.opacity = '0';
+    chicken._walkFrame = 0;
     const chickenImg = chicken.querySelector('.chicken-img');
     if (chickenImg) chickenImg.style.opacity = '1';
 }
 function moveChickenToStep(step) {
+    const STEP_MS = 320;
     stopWalkAnim();
+    clearTimeout(chicken._prepTimer);
+    chicken.classList.remove('is-preparing');
     chicken.style.transition = '';
     // Сразу целимся в центр следующей плиты на уровень её просадки: единая дуга без второго рывка
     const c = placeChicken(step, 5);
-    chicken.classList.remove('landing'); void chicken.offsetWidth; chicken.classList.add('running');
+    chicken.classList.remove('landing'); chicken.classList.add('running');
     spawnDust(c);
-    
-    // Walking animation with individual frames using requestAnimationFrame (6 frames @ 55ms = 330ms)
+
+    // Кадры ходьбы: только если все 6 готовы и устройство не в lite-режиме.
+    // Иначе (или на слабых устройствах) остаётся основной chicken.webp с дугой chickenJump.
     const walkFrames = chicken.querySelectorAll('.chicken-walk-frame');
     const chickenImg = chicken.querySelector('.chicken-img');
     const allFramesReady = walkFramesReady && walkFrames.length === 6 && Array.from(walkFrames).every(f => (f.naturalWidth || 0) > 0);
-    if (chickenImg && allFramesReady) {
+    if (chickenImg && allFramesReady && !PERF.lite) {
         chickenImg.style.opacity = '0';
-        walkFrames[0].style.opacity = '1';
         let frame = 0;
+        walkFrames[0].style.opacity = '1';
+        chicken._walkFrame = 0;
         const startTime = performance.now();
-        const frameDuration = 55;
-        
+        const frameDuration = STEP_MS / 6;
+
         function animateWalk(now) {
             if (!chicken.classList.contains('running')) return;
             const elapsed = now - startTime;
-            const targetFrame = Math.floor(elapsed / frameDuration) % 6;
+            const targetFrame = Math.min(5, Math.floor(elapsed / frameDuration));
             if (targetFrame !== frame) {
-                walkFrames.forEach((f, i) => { f.style.opacity = i === targetFrame ? '1' : '0'; });
+                walkFrames[frame].style.opacity = '0';
+                walkFrames[targetFrame].style.opacity = '1';
                 frame = targetFrame;
+                chicken._walkFrame = frame;
             }
-            if (elapsed < 340) {
+            if (elapsed < STEP_MS) {
                 chicken._walkRaf = requestAnimationFrame(animateWalk);
             } else {
                 stopWalkAnim();
             }
         }
         chicken._walkRaf = requestAnimationFrame(animateWalk);
-        
-        chicken._runTimer = setTimeout(() => {
-            stopWalkAnim();
-        }, 340);
-    } else {
-        chicken._runTimer = setTimeout(() => {
-            stopWalkAnim();
-        }, 340);
     }
-    
+    chicken._runTimer = setTimeout(stopWalkAnim, STEP_MS);
+
     // Приземление: курица встаёт на плиту в момент завершения дуги прыжка.
     const lane = roadTrack.querySelector(`.lane[data-step="${step}"]`);
     if (lane) {
@@ -2228,10 +2272,10 @@ function moveChickenToStep(step) {
         lane._landTimer = setTimeout(() => {
             if (!lane.isConnected) return;
             chickenLanding();
-        }, 340);
+        }, STEP_MS);
     }
     // курица ~на 38% ширины экрана: активная клетка и следующие 1–2 всегда на виду
-    smoothScrollX(c - roadViewport.clientWidth * 0.38, 400);
+    smoothScrollX(c - roadViewport.clientWidth * 0.38, STEP_MS);
 }
 function setControlsDisabled(d) {
     betInput.disabled = d; diffTrigger.disabled = d;
@@ -2406,12 +2450,17 @@ function markNextTarget() {
 async function makeStep() {
     if (!gameActive || isBusy) return;
     isBusy = true;
+    // Мгновенный отклик на тап: лёгкий «замах» ещё до ответа сервера
+    chicken.classList.remove('is-preparing');
+    chicken.classList.add('is-preparing');
+    const endPrepare = () => chicken.classList.remove('is-preparing');
     const optimisticStep = currentStep + 1;
     const lane = roadTrack.querySelector(`.lane[data-step="${optimisticStep}"]`);
     let nextAutoAction = null;
     roadTrack.querySelectorAll('.lane').forEach(l => l.classList.remove('next-target'));
     try {
         const data = await api('/api/game/step', { gameId: currentGameId });
+        endPrepare();
         if (!data.ok) {
             if (!isSuppressedError(data.error)) showBanner(data.error || 'Ошибка', 'lose');
             // Шаг не состоялся — возвращаем подсветку следующей полосы, чтобы тап по дороге продолжал работать
@@ -2439,7 +2488,6 @@ async function makeStep() {
                 if (!lane.isConnected) return;
                 stopWalkAnim();
                 chicken.classList.remove('running', 'landing');
-                void chicken.offsetWidth;
                 chicken.classList.add('diving', 'burning');
                 loseFx(lane);
             }, 260);
@@ -2473,6 +2521,7 @@ async function makeStep() {
         }
         await new Promise(r => setTimeout(r, 400));
     } catch (e) {
+        endPrepare();
         showBanner('Ошибка сети', 'lose');
         markNextTarget();
     } finally {
@@ -6130,7 +6179,7 @@ function fkBuildCell(type, mult, idx) {
   cell.dataset.m = mult;
   cell.innerHTML = `<div class="fk-sprite-wrap"><img class="fk-sprite" src="fish_${type}.webp" alt="${type}" loading="lazy" draggable="false"></div>` +
     '<div class="fk-mult-wrap"><em class="fk-mult-cap">' +
-    (type === 'tnt' ? 'TNT ??' : mult === 0 ? '0x' : 'x' + mult) +
+    (type === 'tnt' ? 'TNT' : mult === 0 ? '0x' : 'x' + mult) +
     '</em></div>';
   return cell;
 }
@@ -6172,11 +6221,20 @@ function fkSync() {
   if (!fishBusy) fkUpdateLabels();
   const fs = fkState.fishFreeSpins;
   const bet = Number(fkEl('fkBet').value) || 10;
-  fkBonusTextEl.textContent = fs ? '?? БЕСПЛАТНЫЕ ЗАБРОСЫ: ' + fs : '?? Улов до бонуса: ' + fkState.fishShards + ' / 5';
+  fkBonusTextEl.textContent = fs ? '🎣 БЕСПЛАТНЫЕ ЗАБРОСЫ: ' + fs : '🎣 Улов до бонуса: ' + fkState.fishShards + ' / 5';
   fkBarEl.style.transform = 'scaleX(' + (fs ? 1 : fkState.fishShards / 5) + ')';
-  fkCastBtnEl.textContent = fs ? 'ЗАБРОСИТЬ • 0 ?' : 'ЗАБРОСИТЬ • ' + bet + ' ?';
+  fkCastBtnEl.textContent = fs ? 'БЕСПЛАТНЫЙ ЗАБРОС (' + fs + ')' : 'ЗАБРОСИТЬ • ' + bet + ' ⭐';
   fkCastBtnEl.disabled = fishBusy;
   fkBuyBtnEl.disabled = fishBusy || fs > 0;
+  const fkLockBet = fishBusy || fs > 0;
+  const fkBetInput = fkEl('fkBet');
+  if (fkBetInput) fkBetInput.disabled = fkLockBet;
+  const fkFishingView = fkEl('fishingView');
+  if (fkFishingView) {
+    fkFishingView.querySelectorAll('.fk-bet-btn, .fk-chip').forEach(function(btn) {
+      btn.disabled = fkLockBet;
+    });
+  }
   fkBuyBtnEl.textContent = '⚡ Бонус 15× • ' + formatStars(bet * 15) + ' ⭐';
   fkEl('fkAutoBtn').setAttribute('aria-pressed', fishAuto);
   fkEl('fkAutoBtn').textContent = fishAuto ? 'Стоп' : 'Авто';
@@ -6297,9 +6355,9 @@ async function fkLiftSprite(cell, x, y, boat) {
 
 async function fkTntBoom(tntCell, tntCells, cells, boat) {
   tntCell.classList.add('fk-fuse');
-  await fkWait(fkMs(120));
+  await fkWait(120);
   tntCell.classList.remove('fk-fuse');
-  await fkWait(fkMs(130));
+  await fkWait(130);
 
   fkSeaEl.classList.add('boom');
   const flash = fkEl('fkFlash');
@@ -6431,6 +6489,7 @@ async function fkPlay(forced) {
     if (!res?.ok) {
       updateBalanceUI(balance + cost, true);
       if (res) fkApplyState(res);
+      if (mode === 'bonus_buy') fkBonusCost = 0;
       showAppToast(res?.error || 'Не удалось забросить');
       return;
     }
@@ -6443,21 +6502,28 @@ async function fkPlay(forced) {
     }
     failed = false;
     if (res.win > 0) {
-      fkWinEl.textContent = '+ ' + formatStars(res.win) + ' ?';
+      fkWinEl.textContent = '+ ' + formatStars(res.win) + ' ⭐';
       if (res.totalMult >= 1) { sfxWin(); hapticNotify('success'); }
     }
+    // Запоминаем стоимость купленного бонуса (для серии за осколки стоимость = 0)
+    if (res.mode === 'bonus_buy') fkBonusCost = +(bet * 15).toFixed(2);
     if (res.mode !== 'normal') {
       fkTotal += res.win;
       if (!res.fishFreeSpins) {
-        fkWinEl.textContent = 'Бонус: + ' + formatStars(fkTotal) + ' ?';
-        showAppToast('Бонусная рыбалка: + ' + formatStars(fkTotal) + ' ?');
+        const bonusTotal = fkTotal;
+        const bonusCost = fkBonusCost;
+        const bonusBet = Number(res.fishFreeBet) || bet;
         fkTotal = 0;
-        await fkWait(1500);
+        fkBonusCost = 0;
+        fkWinEl.textContent = 'Бонус: + ' + formatStars(bonusTotal) + ' ⭐';
+        await fkWait(600);
+        openBonusResultModal({ game: 'fishing', win: bonusTotal, cost: bonusCost, bet: bonusBet });
       }
     }
   } catch (e) {
     console.error('fishing:', e);
     if (debited) updateBalanceUI(balance + cost, true);
+    if (mode === 'bonus_buy') fkBonusCost = 0;
   } finally {
     if (failed) fishAuto = false;
     fishBusy = false;
@@ -6466,8 +6532,8 @@ async function fkPlay(forced) {
     if ((series || fishAuto) && currentView === 'fishing') {
       setTimeout(function fkAutoTick() {
         if (currentView !== 'fishing') return;
-        // Пока открыто окно подтверждения бонуса — не запускаем заброс за ним
-        if (fishBusy || document.getElementById('bonusBuyModal')?.classList.contains('open')) {
+        // Пока открыто окно подтверждения/итогов бонуса — не запускаем заброс за ним
+        if (fishBusy || document.getElementById('bonusBuyModal')?.classList.contains('open') || document.getElementById('bonusResultModal')?.classList.contains('open')) {
           setTimeout(fkAutoTick, 250);
           return;
         }
@@ -6536,6 +6602,7 @@ let pkCurrentRound = null;
 let pkSpinResult = { tier: 'wood', hp: 100 };
 let pkFreeSpins = 0;
 let pkFreeBet = 0;
+let pkBonusActive = false, pkBonusTotalWin = 0, pkBonusCost = 0;
 let pkParticles = [], pkFloatTexts = [];
 const PK_MAX_PARTICLES = 60;
 const PK_VALUABLE_COLORS = {
@@ -7603,12 +7670,25 @@ function pkScheduleNextSpin(delay) {
   clearTimeout(window.pkNextTimer);
   window.pkNextTimer = setTimeout(function pkAutoTick() {
     if (currentView !== 'pickaxe') return;
-    if (pkBusy || document.getElementById('bonusBuyModal')?.classList.contains('open')) {
+    if (pkBusy || document.getElementById('bonusBuyModal')?.classList.contains('open') || document.getElementById('bonusResultModal')?.classList.contains('open')) {
       window.pkNextTimer = setTimeout(pkAutoTick, 300);
       return;
     }
     if (pkFreeSpins > 0 || pkAutoPlaying) pkPlay();
   }, delay || 650);
+}
+
+// Завершение серии бонус-раунда кирки: когда все спины отыграны (pkFreeSpins === 0),
+// показываем итоговое окно с суммой выигрыша и стоимостью бонуса.
+function pkFinishBonusIfDone() {
+  if (!pkBonusActive || pkFreeSpins > 0) return false;
+  const total = Number(pkBonusTotalWin) || 0;
+  const cost = Number(pkBonusCost) || 0;
+  pkBonusActive = false;
+  pkBonusTotalWin = 0;
+  pkBonusCost = 0;
+  openBonusResultModal({ game: 'pickaxe', win: total, cost: cost, bet: cost > 0 ? cost / 15 : 0 });
+  return true;
 }
 
 async function pkPlay(forcedMode) {
@@ -7624,6 +7704,12 @@ async function pkPlay(forcedMode) {
     pkAutoPlaying = false;
     pkSync();
     return;
+  }
+  // Старт покупки бонус-раунда: начинаем копить выигрыш серии и запоминаем её стоимость
+  if (mode === 'bonus_buy') {
+    pkBonusActive = true;
+    pkBonusTotalWin = 0;
+    pkBonusCost = bet * 15;
   }
   pkBusy = true;
   pickaxeBusy = true;
@@ -7644,6 +7730,7 @@ async function pkPlay(forcedMode) {
       }
       updateBalanceUI(balanceNum, true);
       showAppToast(res?.error || 'Не удалось сыграть');
+      if (mode === 'bonus_buy') { pkBonusActive = false; pkBonusTotalWin = 0; pkBonusCost = 0; }
       pkBusy = false;
       pickaxeBusy = false;
       pkSync();
@@ -7711,6 +7798,11 @@ async function pkPlay(forcedMode) {
       pkSync();
       updateDailyQuestUI();
       updateWithdrawWagerBox();
+      // Пустой спин в бонус-серии добавляет 0 и может быть последним — проверяем завершение
+      if (pkBonusActive) {
+        pkBonusTotalWin += 0;
+        pkFinishBonusIfDone();
+      }
       if ((pkFreeSpins > 0 || pkAutoPlaying) && currentView === 'pickaxe') pkScheduleNextSpin(650);
       return;
     }
@@ -7734,13 +7826,22 @@ async function pkPlay(forcedMode) {
         hapticNotify('success');
         if (multEl) multEl.textContent = `+${formatStars(win)} ⭐ · x${finalMult.toFixed(2)}`;
       } else {
-        sfxLoss();
+        // Если серия бонуса заканчивается с общим плюсом — не играем звук проигрыша,
+        // его сменит победный звук итогового окна
+        const bonusEndsWithWin = pkBonusActive && pkFreeSpins <= 0 && (pkBonusTotalWin + win) > 0;
+        if (!bonusEndsWithWin) sfxLoss();
         if (multEl) multEl.textContent = 'Пусто';
       }
 
       pkSync();
       updateDailyQuestUI();
       updateWithdrawWagerBox();
+
+      // Копим выигрыш бонус-серии; если это был последний спин — показываем итоговое окно
+      if (pkBonusActive) {
+        pkBonusTotalWin += win;
+        pkFinishBonusIfDone();
+      }
 
       // Автопродолжение серии: бесплатные спины после бонус-раунда идут сами (пауза ~650 мс),
       // а когда pkFreeSpins === 0 — серия останавливается, если не включена обычная автоигра.
@@ -7750,6 +7851,7 @@ async function pkPlay(forcedMode) {
     console.error('pickaxe:', e);
     updateBalanceUI(balanceNum, true);
     showAppToast('Ошибка сети, попробуйте ещё раз');
+    if (mode === 'bonus_buy') { pkBonusActive = false; pkBonusTotalWin = 0; pkBonusCost = 0; }
     pkBusy = false;
     pickaxeBusy = false;
     pkTimelinePlaying = false;
@@ -11351,6 +11453,62 @@ function confirmBonusBuy() {
 })();
 window.openBonusBuyModal = openBonusBuyModal;
 window.closeBonusBuyModal = closeBonusBuyModal;
+
+/* ============================================================
+   Итоговое окно бонус-раунда (Кирка / Рыбалка)
+   ============================================================ */
+const BONUS_RESULT_CONFIG = {
+    pickaxe: { kicker: '⛏ Бонус-раунд · Кирка', icon: '🎉' },
+    fishing: { kicker: '🎣 Бонус-раунд · Рыбалка', icon: '🎉' }
+};
+
+function closeBonusResultModal() {
+    document.getElementById('bonusResultModal')?.classList.remove('open');
+}
+
+function openBonusResultModal(opts) {
+    const o = opts || {};
+    const game = o.game === 'fishing' ? 'fishing' : 'pickaxe';
+    const cfg = BONUS_RESULT_CONFIG[game];
+    const win = Math.max(0, Number(o.win) || 0);
+    const cost = Math.max(0, Number(o.cost) || 0);
+    const bet = Math.max(0, Number(o.bet) || 0);
+    const base = cost > 0 ? cost : bet;
+
+    const modal = document.getElementById('bonusResultModal');
+    const card = document.getElementById('bonusResultCard');
+    const kicker = document.getElementById('bonusResultKicker');
+    const art = document.getElementById('bonusResultArt');
+    const sum = document.getElementById('bonusResultSum');
+    const sub = document.getElementById('bonusResultSub');
+    if (!modal) return;
+
+    if (card) card.dataset.game = game;
+    if (kicker) kicker.textContent = cfg.kicker;
+    if (art) art.textContent = cfg.icon;
+    if (sum) sum.innerHTML = '+' + formatStars(win) + ' <img class="bonus-result-star" src="goldstar.webp" alt="⭐">';
+    if (sub) {
+        const mult = base > 0 ? 'x' + (win / base).toFixed(2) : '';
+        if (cost > 0) sub.textContent = 'Куплено за ' + formatStars(cost) + ' ⭐' + (mult ? ' · Итог ' + mult : '');
+        else if (mult) sub.textContent = 'Бонусная серия · Итог ' + mult;
+        else sub.textContent = 'Бонусная серия завершена';
+    }
+
+    modal.classList.add('open');
+    if (win > 0) {
+        sfxWin();
+        hapticNotify('success');
+    }
+}
+
+(function initBonusResultModal() {
+    const modal = document.getElementById('bonusResultModal');
+    if (!modal) return;
+    document.getElementById('bonusResultOkBtn')?.addEventListener('click', closeBonusResultModal);
+    document.getElementById('bonusResultCloseBtn')?.addEventListener('click', closeBonusResultModal);
+})();
+window.openBonusResultModal = openBonusResultModal;
+window.closeBonusResultModal = closeBonusResultModal;
 
 window.closeModals = closeModals; window.buyStars = buyStars; window.changeAutoRounds = changeAutoRounds; window.showView = showView;
 window.closeBonusModals = closeBonusModals; window.openBonusesHub = openBonusesHub;
