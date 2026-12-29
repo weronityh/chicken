@@ -6575,7 +6575,7 @@ function pkInitCanvas() {
     (wrap || view).appendChild(canvas);
   }
   pkCanvas = canvas;
-  pkCtx = pkCanvas.getContext('2d', { alpha: false });
+  pkCtx = pkCanvas.getContext('2d', { alpha: true });
   pkResizeCanvas();
   if (!_pkResizeListener) {
     _pkResizeListener = () => pkResizeCanvas();
@@ -6755,8 +6755,11 @@ function pkDrawPickaxe(ctx, centerX, centerY, cs, tier, scale, rotation, hp, max
   ctx.translate(centerX, centerY);
   ctx.rotate(rotation);
 
-  if (img && img.complete && img.naturalWidth > 0) {
+    if (img && img.complete && img.naturalWidth > 0) {
+    ctx.globalCompositeOperation = 'screen';
     ctx.drawImage(img, -s / 2, -s / 2, s, s);
+    ctx.globalCompositeOperation = 'source-over';
+
   } else {
     const headColor = PK_TIER_COLORS[tier] || '#9c6635';
     const p = s / 16;
@@ -7183,6 +7186,12 @@ function pkRender(now) {
       const bx = mineLeft + x * pkCellSize;
       pkDrawBlock(pkCtx, bx, by, pkCellSize, cell.type, cell.hp, cell.maxHp, y);
     }
+  }
+  // Неразрушимое дно шахты под последним рядом (убирает размазывание пикселей)
+  const floorY = pkGridOriginY + PK_GRID_H * pkCellSize - pkCameraY + pkShakeY;
+  if (floorY < h) {
+    pkCtx.fillStyle = '#090d0b';
+    pkCtx.fillRect(0, floorY, w, h - floorY + 20);
   }
 
   if (pkPickaxe.hp > 0 && pkTimelinePlaying) {
