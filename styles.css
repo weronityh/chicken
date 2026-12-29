@@ -9014,7 +9014,7 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 #pickaxeView .pk-buy-float:active:not(:disabled){opacity:.9;transform:translateY(-50%) scale(.94)}
 #pickaxeView .pk-buy-float:disabled,#pickaxeView.is-busy .pk-buy-float{display:none}
 
-#pickaxeView .pk-mine-wrap{position:relative;flex:1 1 0;min-height:280px;height:auto;max-height:none;width:100%;aspect-ratio:auto;margin:0;padding:0;overflow:hidden;border:0;border-radius:14px}
+#pickaxeView .pk-mine-wrap{position:relative;flex:1 1 0;min-height:420px;height:auto;max-height:none;width:100%;aspect-ratio:auto;margin:0;padding:0;overflow:hidden;border:0;border-radius:14px}
 #pickaxeView #pkCanvas{position:absolute;inset:0;display:block;max-height:none;border:0;image-rendering:pixelated;margin:0;border-radius:inherit}
 #pickaxeView .pk-mine-wrap::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(16,242,150,.3);pointer-events:none;z-index:9}
 
@@ -9026,7 +9026,7 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 #pickaxeView #pkWin,#pickaxeView #pkRunWin{display:none}
 #pickaxeView #pkWin small{display:block;font-size:11px;color:#BFD8CD}
 
-#pickaxeView .pk-panel{display:flex;flex:none;flex-direction:column;gap:6px;margin:0;padding:0;background:none;border:0;box-shadow:none}
+#pickaxeView .pk-panel{display:flex;flex:none;flex-direction:column;gap:6px;margin-top:auto;margin:0;padding:0;background:none;border:0;box-shadow:none}
 #pickaxeView .pk-bet{display:flex;flex-wrap:nowrap;align-items:stretch;gap:4px;height:42px;margin:0;padding:0;background:none;border:0}
 #pickaxeView .pk-bet button{flex:0 0 38px;width:38px;height:42px;font-size:12px}
 #pickaxeView .pk-bet button[data-op="minus"],#pickaxeView .pk-bet button[data-op="plus"]{font-size:19px}
@@ -9051,28 +9051,6 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 .pk-reel-overlay{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(8,12,20,0.75);pointer-events:none}
 .pk-reel-canvas{position:relative;width:min(80vw,340px);height:min(80vw,340px);display:block}
 .pk-reel-result{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);font:900 clamp(16px,5vw,24px) "Luckiest Guy",cursive;color:#ffd76a;text-shadow:0 2px 8px rgba(0,0,0,.7);white-space:nowrap;pointer-events:none}
-
-/* ===== Pickaxe progress bars & near-miss ===== */
-.pk-progress{display:flex;flex-direction:column;gap:6px;margin:6px 0 0;padding:0 8px;font-family:Montserrat,system-ui,sans-serif}
-.pk-progress-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:800;color:#cfead9}
-.pk-progress-row .pk-pity-num{color:#10F296}
-.pk-progress-row .pk-shard-label{color:#cfead9;flex:1;min-width:0}
-.pk-progress-row b{color:#ffe08a}
-.pk-pity-slash,.pk-shard-slash{color:#6b8a7d;margin:0 2px}
-.pk-pity-hint{font-weight:600;color:#ffd76a;white-space:nowrap}
-.pk-progress-bar{height:7px;border-radius:999px;background:#0b241c;border:1px solid rgba(16,242,150,.18);overflow:hidden;position:relative}
-.pk-progress-fill{height:100%;background:linear-gradient(90deg,#10F296,#05C476);width:0%;border-radius:999px;box-shadow:0 0 10px rgba(16,242,150,.45);transition:width .5s ease,background .3s ease}
-.pk-pity-bar-wrap{display:none}
-.pk-pity-fill.near{background:#ffd76a;box-shadow:0 0 14px rgba(255,215,102,.6)}
-.pk-shard-fill{background:linear-gradient(90deg,#ffd76a,#f59e0b);box-shadow:0 0 10px rgba(245,158,11,.5)}
-.pk-near-miss{position:relative;text-align:center;padding:8px 6px;border-radius:10px;background:rgba(255,215,102,.12);border:1px solid rgba(255,215,102,.35);color:#ffe08a;font:800 13px Montserrat,system-ui;smooth;letter-spacing:.2px;box-shadow:0 0 14px rgba(255,215,102,.15);opacity:0;transform:translateY(6px);transition:opacity .25s ease,transform .25s ease;pointer-events:none}
-.pk-near-miss.show{opacity:1;transform:translateY(0)}
-.pk-near-miss b{color:#fff}
-.pk-near-miss::before{content:'⛏';display:block;font-size:16px;margin-bottom:3px;opacity:.9}
-
-/* Пervers: мягкая анимация «кирка отдыхает» после серии пустых */
-@keyframes pkRestBounce{0%,100%{transform:translateY(0)}30%{transform:translateY(-7px)}50%{transform:translateY(0)}}
-.pk-resting{animation:pkRestBounce 1.6s ease-in-out infinite}
 
 /* ===== Fishing (#fishingView) — изумрудно-морская стилистика ===== */
 #fishingView {
