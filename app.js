@@ -6902,7 +6902,7 @@ function pkDrawBlock(ctx, cx, cy, cs, cell, rowIdx) {
 
 function pkDrawPickaxe(ctx, centerX, centerY, cs, tier, scale, rotation, hp, maxHp, showHp = true, alpha = 1) {
   pkLoadSprites();
-  const s = cs * 0.96 * scale;
+  const s = cs * 1.24 * scale;
   const img = PK_SPRITES[tier];
 
   ctx.save();
