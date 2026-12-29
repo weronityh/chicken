@@ -7881,8 +7881,8 @@ function pkSync() {
   }
   const buyBtn = pkEl('pkBuyBtn');
   if (buyBtn) {
-    buyBtn.textContent = `⚡ Бонус 15× · ${formatStars(bet * 15)} ⭐`;
-    buyBtn.disabled = controlsLocked;
+    buyBtn.disabled = busy || pkFreeSpins > 0;
+    buyBtn.title = 'Бонус 15× · ' + formatStars(bet * 15) + ' ⭐';
   }
   const skipBtn = pkEl('pkSkip');
   if (skipBtn) { skipBtn.hidden = !(busy && pkTimelinePlaying); skipBtn.disabled = !(busy && pkTimelinePlaying); }
@@ -11341,7 +11341,7 @@ const BONUS_BUY_CONFIG = {
         desc: '4 спина подряд с повышенным шансом на редкие кирки и глубокие слои. Все 4 спина прокрутятся автоматически!',
         icon: '⛏',
         tag: 'Бонус 15× · Кирка',
-        img: 'bonus_buy_pickaxe.webp'
+        img: 'bonus_pickaxe.webp'
     },
     fishing: {
         title: '⚡ Бонус-раунд · Рыбалка',
@@ -11414,11 +11414,21 @@ function openBonusBuyModal(game) {
         };
         img.onload = showImage;
         img.onerror = showFallback;
-        img.alt = cfg.title;
-        const src = (game === 'fishing' ? img.dataset.srcFishing : img.dataset.srcPickaxe) || cfg.img;
-        showFallback();
-        img.src = src + (src.includes('?') ? '&' : '?') + 'v=1';
+        img.style.width = '100%';
+        img.style.height = '100%';
+        img.style.objectFit = 'cover';
+        img.style.display = 'none';
+        if (fallback) fallback.style.display = 'none';
+        if (game === 'pickaxe') {
+            img.alt = 'Бонус-раунд 4 спина';
+            img.src = 'bonus_pickaxe.webp';
+        } else {
+            img.alt = cfg.title;
+            const src = img.dataset.srcFishing || cfg.img;
+            img.src = src + (src.includes('?') ? '&' : '?') + 'v=1';
+        }
         if (img.complete && img.naturalWidth > 0) showImage();
+        else if (img.complete && img.currentSrc && img.naturalWidth === 0) showFallback();
     }
 
     if (modal) modal.classList.add('open');
