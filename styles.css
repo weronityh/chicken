@@ -9002,8 +9002,8 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 #pickaxeView button:focus-visible,#pickaxeView input:focus-visible{outline:2px solid #10F296;outline-offset:1px}
 
 #pickaxeView .pk-head{display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:0}
-#pickaxeView #pkPity{margin:0;padding:0 10px;height:30px;line-height:28px;font-size:12px;font-weight:800;white-space:nowrap;color:#BFFFE2;background:rgba(16,242,150,.08);border:1px solid rgba(16,242,150,.25);border-radius:8px}
-#pickaxeView .pk-head-btns{display:flex;gap:6px;margin:0}
+#pickaxeView #pkPity{display:none}
+#pickaxeView .pk-head-btns{display:flex;gap:6px;margin:0 0 0 auto}
 #pickaxeView .pk-head-btns button{flex:none;width:36px;height:36px;font-size:15px}
 #pickaxeView .pk-head-btns #pkBuyBtn{width:auto;padding:0 12px;font-size:12px;white-space:nowrap;color:#FFD66B;border-color:rgba(255,214,107,.45)}
 #pickaxeView #pkSoundBtn.off{opacity:.45;text-decoration:line-through}
@@ -9012,14 +9012,12 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 #pickaxeView #pkCanvas{position:absolute;inset:0;display:block;max-height:none;border:0;image-rendering:pixelated;margin:0;border-radius:inherit}
 #pickaxeView .pk-mine-wrap::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(16,242,150,.3);pointer-events:none;z-index:9}
 
-#pickaxeView #pkMultOverlay{position:absolute;top:6px;left:50%;right:auto;bottom:auto;transform:translateX(-50%);z-index:10;display:flex;flex-direction:row;align-items:baseline;gap:8px;width:max-content;height:auto;margin:0;padding:5px 14px;white-space:nowrap;pointer-events:none;background:rgba(7,12,10,.85);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid #10F296;border-radius:999px;box-shadow:0 0 12px rgba(16,242,150,.4)}
-#pickaxeView .pk-mult-label{font-size:10px;font-weight:800;text-transform:uppercase;color:#9FCDB9;margin:0}
+#pickaxeView #pkMultOverlay{position:absolute;top:6px;left:50%;right:auto;bottom:auto;transform:translateX(-50%);z-index:10;display:flex;flex-direction:row;align-items:baseline;gap:8px;width:max-content;max-width:calc(100% - 16px);height:auto;margin:0;padding:5px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;background:rgba(7,12,10,.85);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid #10F296;border-radius:999px;box-shadow:0 0 12px rgba(16,242,150,.4)}
+#pickaxeView .pk-mult-label{display:none}
 #pickaxeView #pkMult{font-size:20px;line-height:1.1;margin:0;color:#10F296;font-variant-numeric:tabular-nums}
 
-#pickaxeView .pk-win-bar{position:absolute;left:8px;right:8px;bottom:8px;top:auto;z-index:10;display:flex;align-items:flex-end;gap:8px;height:auto;min-height:0;margin:0;padding:0;background:none;border:0;pointer-events:none}
-#pickaxeView #pkWin,#pickaxeView #pkRunWin{position:static;transform:none;max-width:49%;min-height:0;margin:0;padding:6px 10px;font-size:14px;font-weight:800;line-height:1.2;text-align:left;color:#10F296;background:rgba(7,12,10,.85);border:1px solid rgba(16,242,150,.35);border-radius:10px}
-#pickaxeView #pkRunWin{margin-left:auto;text-align:right;color:#FFD66B}
-#pickaxeView #pkWin:empty,#pickaxeView #pkRunWin:empty{display:none}
+#pickaxeView .pk-win-bar{display:none}
+#pickaxeView #pkWin,#pickaxeView #pkRunWin{display:none}
 #pickaxeView #pkWin small{display:block;font-size:11px;color:#BFD8CD}
 
 #pickaxeView .pk-panel{display:flex;flex:none;flex-direction:column;gap:6px;margin:0;padding:0;background:none;border:0;box-shadow:none}
@@ -9032,16 +9030,14 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 #pickaxeView .pk-chips{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0;padding:0}
 #pickaxeView .pk-chips button{height:28px;font-size:12px;border-radius:8px;color:#BFD8CD}
 #pickaxeView .pk-actions{display:grid;grid-template-columns:70px minmax(0,1fr) 70px;gap:6px;margin:0;padding:0}
-#pickaxeView .pk-actions:has(#pkSkip:not([hidden])){grid-template-columns:62px minmax(0,1fr) 62px 46px}
 #pickaxeView .pk-actions button{width:auto;height:48px;font-size:12px;border-radius:12px}
 #pickaxeView #pkTurbo[aria-pressed="true"],#pickaxeView #pkAutoBtn[aria-pressed="true"]{color:#10F296;border-color:#10F296;background:rgba(16,242,150,.16)}
 #pickaxeView #pkPlay{font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;color:#03130B;background:#10F296;border-color:#10F296;box-shadow:0 0 14px rgba(16,242,150,.45)}
-#pickaxeView #pkSkip{position:static;transform:none;font-size:17px}
+#pickaxeView #pkSkip{position:absolute;right:10px;bottom:10px;z-index:12;width:46px;height:46px;font-size:17px;border-radius:12px;background:rgba(7,12,10,.88);border:1px solid rgba(16,242,150,.5);box-shadow:0 4px 14px rgba(0,0,0,.45)}
 #pickaxeView #pkSkip[hidden]{display:none}
 
 #pickaxeView button:active:not(:disabled){transform:translateY(1px)}
-#pickaxeView.is-busy .pk-panel{pointer-events:none}
-#pickaxeView.is-busy .pk-actions{pointer-events:auto}
+#pickaxeView.is-busy .pk-panel{display:none}
 #pkRules{position:absolute;z-index:20;left:8px;right:8px;top:46px;margin:0;padding:10px 12px;max-height:calc(100% - 60px);overflow-y:auto;box-sizing:border-box;background:#0b2a28;border:2px solid #5dffb0;border-radius:12px;color:#eafff9;font-size:clamp(10.5px,2.9vw,12px);line-height:1.45;box-shadow:0 12px 34px rgba(0,0,0,.6)}
 #pkRules b{display:block;margin-bottom:5px;font-size:clamp(12px,3.2vw,14px);color:#ffe08a}
 #pkRules ul{margin:0 0 8px;padding-left:16px;display:flex;flex-direction:column;gap:4px}
