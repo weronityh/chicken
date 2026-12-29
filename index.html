@@ -972,13 +972,6 @@
 
        <section id="pickaxeView" style="display:none; flex-direction:column; height:100%; overflow:hidden; position:relative; padding-bottom: 84px; box-sizing: border-box;">
 
-            <div class="pk-head">
-                <div class="pk-head-btns">
-                    <button type="button" id="pkBuyBtn" class="pk-buy-btn">⚡ Бонус 15×</button>
-                    <button type="button" id="pkRulesBtn" aria-label="Правила">?</button>
-                    <button type="button" id="pkSoundBtn" aria-label="Звук">♪</button>
-                </div>
-            </div>
             <div id="pkRules" class="pk-rules" hidden>
                 <div class="pk-rules-inner">
                     <b>⛏ Falling Pickaxe</b>
@@ -1005,6 +998,10 @@
                     <b id="pkMult">x0.00</b>
                 </div>
                 <button type="button" id="pkSkip" class="pk-skip" aria-label="Пропустить" hidden>⏩</button>
+                <button type="button" id="pkBuyBtn" class="pk-buy-float" aria-label="Бонус 15×">
+                    <img src="pk_buy_btn.webp" alt="Бонус 15×" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                    <span class="pk-buy-fallback" style="display:none">⚡ 15×</span>
+                </button>
             </div>
 
             <div class="pk-panel">
@@ -1628,8 +1625,8 @@
             <button type="button" class="cases-win-close" id="bonusBuyCloseBtn" aria-label="Закрыть">✕</button>
             <div class="bonus-buy-art" id="bonusBuyArt" data-game="pickaxe">
                 <!-- Свой баннер 16:9 подставляется в data-src-pickaxe / data-src-fishing (или замените src у #bonusBuyImg) -->
-                <img id="bonusBuyImg" class="bonus-buy-img" alt="" decoding="async" style="display:none"
-                     data-src-pickaxe="bonus_buy_pickaxe.webp" data-src-fishing="bonus_buy_fishing.webp">
+                <img id="bonusBuyImg" class="bonus-buy-img" alt="" decoding="async" style="display:none; width:100%; height:100%; object-fit:cover;"
+                     data-src-pickaxe="bonus_pickaxe.webp" data-src-fishing="bonus_buy_fishing.webp">
                 <div class="bonus-buy-art-fallback" id="bonusBuyArtFallback" aria-hidden="true">
                     <span class="bonus-buy-art-ico" id="bonusBuyArtIco">⛏</span>
                     <span class="bonus-buy-art-tag" id="bonusBuyArtTag">Бонус 15× · Кирка</span>
