@@ -1986,8 +1986,6 @@ async function authUserRequest() {
             if (data.pickaxeFreeBet !== undefined) pkFreeBet = Number(data.pickaxeFreeBet) || 0;
             if (data.pickaxeConsecutiveLosses !== undefined) {
                 pkConsecutiveLosses = Number(data.pickaxeConsecutiveLosses) || 0;
-                const pityEl = pkEl('pkPity');
-                if (pityEl) pityEl.textContent = `Гарант: ${pkConsecutiveLosses}/7`;
             }
             pkSync();
             if (Array.isArray(data.casesInventory)) {
@@ -6615,13 +6613,8 @@ let pkSkyGrad = null, pkCssW = 0, pkCssH = 0;
 let pkTntFlash = 0, pkTntShake = 0;
 let pkWinShown = 0;
 let pkConsecutiveLosses = 0;
-let pkShards = 0;
-const PK_SHARD_MAX = 7;
 let pkLastFrameTime = 0;
 let _pkOnRoundComplete = null;
-
-/* ---------- Near-miss анимация (честно обыгрывает реальный пролёт мимо руды) ---------- */
-let pkNearMissAnim = { active: false, t: 0, dur: 950, nearMiss: null, onEnd: null, snd: false, spark: false };
 
 let pkPickaxe = {
   tier: 'wood',
@@ -7628,11 +7621,6 @@ function pkRender(now) {
   pkDrawParticles(pkCtx, pkCameraY, dt);
   pkDrawFloatText(pkCtx, pkCameraY);
 
-  // Near-miss анимация (проигрывается вне основной симуляции движения)
-  if (pkNearMissAnim.active) {
-    pkDrawNearMissFrame(dt);
-  }
-
   // Короткая белая вспышка TNT на весь экран шахты (alpha 0.25 -> 0)
   if (pkTntFlash > 0) {
     pkCtx.fillStyle = 'rgba(255,255,255,' + (pkTntFlash * 0.25).toFixed(3) + ')';
@@ -7706,127 +7694,6 @@ function pkFinishBonusIfDone() {
   return true;
 }
 
-function pkSyncPity() {
-  const el = pkEl('pkPityNum');
-  const wrap = pkEl('pkPityBarWrap');
-  const fill = pkEl('pkPityFill');
-  const hint = pkEl('pkPityHint');
-  const losses = Number(pkConsecutiveLosses) || 0;
-  const pct = Math.min(100, (losses / 7) * 100);
-  if (el) el.textContent = String(losses);
-  if (wrap) wrap.style.display = losses > 0 ? '' : 'none';
-  if (fill) { fill.style.width = pct + '%'; fill.classList.toggle('near', losses >= 6); }
-  if (hint) hint.textContent = losses >= 6 ? 'Сейчас или следующий — точно кирка' : '';
-  const viewEl = pkEl('pickaxeView');
-  if (viewEl) viewEl.classList.toggle('pk-pity-max', losses >= 7);
-}
-
-function pkSyncShards() {
-  const numEl = pkEl('pkShardNum');
-  const maxEl = pkEl('pkShardMax');
-  const fill = pkEl('pkShardFill');
-  const pct = Math.min(100, (pkShards / PK_SHARD_MAX) * 100);
-  if (numEl) numEl.textContent = String(pkShards);
-  if (maxEl) maxEl.textContent = String(PK_SHARD_MAX);
-  if (fill) fill.style.width = pct + '%';
-}
-
-function pkFinishEmptySpin(res, bet) {
-  pkBusy = false;
-  pickaxeBusy = false;
-  applyServerBalance(Number(res.balance) || 0, true);
-  const multEl = pkEl('pkMult');
-  if (multEl) multEl.textContent = 'Пусто';
-  if (pkFreeSpins <= 0 && pkAutoPlaying && (Number(balance) || 0) < Number(bet || 0)) {
-    pkAutoPlaying = false;
-  }
-  pkSync();
-  updateDailyQuestUI();
-  updateWithdrawWagerBox();
-  if (pkBonusActive) {
-    pkBonusTotalWin += 0;
-    pkFinishBonusIfDone();
-  }
-  if ((pkFreeSpins > 0 || pkAutoPlaying) && currentView === 'pickaxe') pkScheduleNextSpin(650);
-}
-
-function pkShowNearMiss(nearMiss, onEnd) {
-  const el = pkEl('pkNearMiss');
-  const type = nearMiss && nearMiss.type;
-  let msg = 'Ещё чуть-чуть.';
-  if (type === 'diamond') msg = 'Почти! Алмаз был в 1 клетке.';
-  else if (type === 'emerald') msg = 'Почти! Изумруд был в 1 клетке.';
-  else if (type === 'gold') msg = 'Почти! Золото было в 1 клетке.';
-  if (el) { el.textContent = msg; el.classList.add('show'); }
-  pkNearMissAnim = { active: true, t: 0, dur: 950, nearMiss, onEnd, snd: false, spark: false };
-  pkBusy = true; pickaxeBusy = true;
-  pkSync();
-}
-
-function pkDrawNearMissFrame(dt) {
-  if (!pkCtx || !pkCanvas) return;
-  pkNearMissAnim.t += dt * 1000;
-  const prog = Math.min(1, pkNearMissAnim.t / pkNearMissAnim.dur);
-  const n = pkNearMissAnim.nearMiss;
-  const cx = pkGridOriginX + (n.x + 0.5) * pkCellSize;
-  const cy = pkGridOriginY + (n.y + 0.5) * pkCellSize - pkCameraY;
-  const w = pkCssW, h = pkCssH;
-  const cs = pkCellSize;
-
-  // Подсветка целевой клетки (руда, в 1 клетке от которой пролетела кирка)
-  pkCtx.save();
-  pkCtx.translate(pkShakeX, pkShakeY - pkCameraY);
-  const glow = 0.5 + 0.5 * Math.sin(prog * Math.PI * 4);
-  pkCtx.fillStyle = 'rgba(45, 212, 191,' + (0.15 + 0.35 * glow) + ')';
-  pkCtx.fillRect(cx - cs * 0.5, cy - cs * 0.5, cs, cs);
-  pkCtx.strokeStyle = 'rgba(45, 212, 191,' + (0.5 + 0.5 * glow) + ')';
-  pkCtx.lineWidth = 2;
-  pkCtx.strokeRect(cx - cs * 0.5, cy - cs * 0.5, cs, cs);
-  pkCtx.restore();
-
-  // Позиция кирки: летит сверху, замедляется у цели, пролетает мимо
-  let kx, ky;
-  if (prog < 0.6) {
-    kx = pkGridOriginX + (PK_GRID_W * cs) / 2;
-    ky = pkGridOriginY - cs * 1.2 + (cy - (pkGridOriginY - cs * 1.2)) * (prog / 0.6);
-  } else {
-    const p2 = (prog - 0.6) / 0.4;
-    kx = pkGridOriginX + (PK_GRID_W * cs) / 2 + Math.sin(p2 * Math.PI) * cs * 0.45;
-    ky = cy - cs * 0.25;
-  }
-
-  // Тряска камеры на последнем блоке
-  if (prog > 0.5) {
-    pkShakeX = (Math.random() - 0.5) * 7;
-    pkShakeY = (Math.random() - 0.5) * 5;
-  } else {
-    pkShakeX = 0; pkShakeY = 0;
-  }
-
-  // Звук «дзынь» и искры при прохождении мимо соседнего блока
-  if (prog > 0.55 && !pkNearMissAnim.snd) {
-    pkNearMissAnim.snd = true;
-    if (!pkSkip && soundOn) {
-      pkTone(720, 0.05, 'sine', 0.06);
-      pkTone(1050, 0.14, 'triangle', 0.07, 0.05);
-    }
-    haptic('light');
-  }
-  if (prog > 0.6 && !pkNearMissAnim.spark) {
-    pkNearMissAnim.spark = true;
-    pkSpawnShards(cx, cy, '#2dd4bf', 10);
-    pkSpawnParticles(cx, cy, '#2dd4bf', 6);
-  }
-
-  pkDrawPickaxe(pkCtx, kx + pkShakeX, ky + pkShakeY, cs, 'wood', 1, 0, 100, 100, false, 1);
-
-  if (prog >= 1) {
-    pkNearMissAnim.active = false;
-    const cb = pkNearMissAnim.onEnd;
-    pkNearMissAnim.onEnd = null;
-    if (cb) cb();
-  }
-}
 async function pkPlay(forcedMode) {
   if (pkBusy) return;
   clearTimeout(window.pkNextTimer);
@@ -7852,9 +7719,6 @@ async function pkPlay(forcedMode) {
   pkSkip = false;
   pkTimelinePlaying = false;
   pkSlotRaf = 0;
-  pkNearMissAnim.active = false;
-  const nmEl = pkEl('pkNearMiss');
-  if (nmEl) nmEl.classList.remove('show');
   pkShakeX = 0; pkShakeY = 0;
   pkSync();
 
@@ -7880,15 +7744,9 @@ async function pkPlay(forcedMode) {
     const prevConsecutiveLosses = Number(pkConsecutiveLosses) || 0;
     if (res.pickaxeConsecutiveLosses !== undefined) {
       pkConsecutiveLosses = Number(res.pickaxeConsecutiveLosses) || 0;
-      const pityEl = pkEl('pkPity');
-      if (pityEl) pityEl.textContent = `Гарант: ${pkConsecutiveLosses}/7`;
     }
     if (res.pickaxeFreeSpins !== undefined) {
       pkFreeSpins = Number(res.pickaxeFreeSpins) || 0;
-    }
-    if (res.pickaxeShards !== undefined) {
-      pkShards = Number(res.pickaxeShards) || 0;
-      pkSyncShards();
     }
     if (res.pickaxeFreeBet !== undefined) {
       pkFreeBet = Number(res.pickaxeFreeBet) || 0;
@@ -7931,12 +7789,23 @@ async function pkPlay(forcedMode) {
     }, prevConsecutiveLosses));
 
     if (pkSpinResult.tier === 'empty') {
+      pkBusy = false;
+      pickaxeBusy = false;
       pkSlotRaf = 0;
-      if (res.nearMiss) {
-        pkShowNearMiss(res.nearMiss, () => pkFinishEmptySpin(res, bet));
-        return;
+      applyServerBalance(Number(res.balance) || 0, true);
+      if (multEl) multEl.textContent = 'Пусто';
+      if (pkFreeSpins <= 0 && pkAutoPlaying && (Number(balance) || 0) < bet) {
+        pkAutoPlaying = false;
       }
-      pkFinishEmptySpin(res, bet);
+      pkSync();
+      updateDailyQuestUI();
+      updateWithdrawWagerBox();
+      // Пустой спин в бонус-серии добавляет 0 и может быть последним — проверяем завершение
+      if (pkBonusActive) {
+        pkBonusTotalWin += 0;
+        pkFinishBonusIfDone();
+      }
+      if ((pkFreeSpins > 0 || pkAutoPlaying) && currentView === 'pickaxe') pkScheduleNextSpin(650);
       return;
     }
 
@@ -8023,13 +7892,6 @@ function pkSync() {
   if (viewEl) viewEl.classList.toggle('is-busy', busy);
   if (viewEl && wasBusy !== busy) {
     requestAnimationFrame(() => pkResizeCanvas());
-  }
-  pkSyncPity();
-  pkSyncShards();
-  if (viewEl) {
-    viewEl.classList.toggle('pk-resting', !busy && pkConsecutiveLosses >= 3);
-    const nm = pkEl('pkNearMiss');
-    if (nm) nm.classList.toggle('show', busy && pkNearMissAnim.active);
   }
   const autoBtn = pkEl('pkAutoBtn');
   if (autoBtn) {
