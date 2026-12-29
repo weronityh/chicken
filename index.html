@@ -967,7 +967,7 @@
             </div>
         </section>
 
-       <section id="pickaxeView" style="display:none; flex-direction:column; overflow:hidden; box-sizing:border-box;">
+       <section id="pickaxeView" style="display: none; flex-direction: column; height: 100%; overflow: hidden; position: relative; padding-bottom: 84px; box-sizing: border-box;">
 
             <div id="pkRules" class="pk-rules" hidden>
                 <div class="pk-rules-inner">
@@ -990,7 +990,10 @@
             </div>
 
             <div class="pk-mine-wrap">
+                <button type="button" id="pkSoundBtn" class="pk-sound" aria-label="Звук" aria-pressed="true">🔊</button>
                 <canvas id="pkCanvas" class="pk-mine-canvas" aria-label="Шахта"></canvas>
+                <div id="pkWin" class="pk-win"></div>
+                <div id="pkRunWin" class="pk-run-win"></div>
                 <div id="pkMultOverlay" class="pk-mult-overlay" role="status" aria-live="polite">
                     <b id="pkMult">x0.00</b>
                 </div>
