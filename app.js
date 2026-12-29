@@ -7337,6 +7337,9 @@ function pkStepPhysics(dt) {
       // Сама позиция теперь вычисляется интерполяцией в pkSamplePickaxePos()
       continue;
     } else if (ev.action === 'hit' || ev.action === 'destroy') {
+             const targetBlockY = pkGridOriginY + ev.y * pkCellSize;
+      if (pkPickaxe.y < targetBlockY) pkPickaxe.y = targetBlockY - pkCellSize * 0.34 * pkPickaxe.scale;
+
       const cell = pkGrid[ev.y]?.[ev.x];
       const bx = pkGridOriginX + (ev.x + 0.5) * pkCellSize;
       const by = pkGridOriginY + (ev.y + 0.5) * pkCellSize;
