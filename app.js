@@ -6723,13 +6723,9 @@ function pkMakeTransparent(img) {
 function pkLoadSprites() {
   if (PK_SPRITES._started) return;
   PK_SPRITES._started = true;
-  const needCutout = new Set(['wood', 'stone', 'iron', 'diamond', 'cross']);
   for (const [key, src] of Object.entries(PK_SPRITE_FILES)) {
     const img = new Image();
-    img.src = src;
-    if (needCutout.has(key)) {
-      img.onload = () => { PK_SPRITES[key] = pkMakeTransparent(img); };
-    }
+    img.src = src + '?v=2';
     PK_SPRITES[key] = img;
   }
 }
