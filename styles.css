@@ -9001,7 +9001,7 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 }
 
 /* ===== Falling Pickaxe (#pickaxeView) ===== */
-#pickaxeView{position:fixed;top:calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px) + 12px + clamp(48px, 11vw, 54px));bottom:0;left:0;right:0;height:auto;overflow:hidden;max-width:480px;color:#fff;background:#070C0A;font-family:Montserrat,system-ui,sans-serif;user-select:none;-webkit-user-select:none;flex-direction:column;gap:6px;box-sizing:border-box;width:100%;margin:0 auto;padding:6px 8px calc(82px + env(safe-area-inset-bottom, 0px) * .65)}
+#pickaxeView{position:relative;height:100%;overflow:hidden;left:0;right:0;max-width:480px;color:#fff;background:#070C0A;font-family:Montserrat,system-ui,sans-serif;user-select:none;-webkit-user-select:none;flex-direction:column;gap:6px;box-sizing:border-box;width:100%;margin:0 auto;padding:6px 8px 84px;display:none}
 #pickaxeView *{box-sizing:border-box}
 #pickaxeView button{font-family:Montserrat,system-ui,sans-serif;font-weight:800;margin:0;min-width:0;min-height:0;cursor:pointer;touch-action:manipulation;color:#E8FFF5;background:#10201A;border:1px solid rgba(16,242,150,.22);border-radius:10px;padding:0}
 #pickaxeView button:disabled{opacity:.45;cursor:default}
@@ -9018,9 +9018,12 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 #pickaxeView #pkCanvas{position:absolute;inset:0;display:block;max-height:none;border:0;image-rendering:pixelated;margin:0;border-radius:inherit}
 #pickaxeView .pk-mine-wrap::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(16,242,150,.3);pointer-events:none;z-index:9}
 
-#pickaxeView #pkMultOverlay{position:absolute;top:6px;left:50%;right:auto;bottom:auto;transform:translateX(-50%);z-index:10;display:flex;flex-direction:row;align-items:baseline;gap:8px;width:max-content;max-width:calc(100% - 16px);height:auto;margin:0;padding:5px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;background:rgba(7,12,10,.85);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid #10F296;border-radius:999px;box-shadow:0 0 12px rgba(16,242,150,.4)}
+#pickaxeView #pkMultOverlay{position:absolute;top:6px;left:50%;right:auto;bottom:auto;transform:translateX(-50%);z-index:10;display:flex;flex-direction:row;align-items:baseline;gap:8px;width:max-content;max-width:calc(100% - 16px);height:auto;margin:0;padding:5px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;background:rgba(7,12,10,.84);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid #10F296;border-radius:999px;box-shadow:0 0 12px rgba(16,242,150,.4)}
 #pickaxeView .pk-mult-label{display:none}
 #pickaxeView #pkMult{font-size:20px;line-height:1.1;margin:0;color:#10F296;font-variant-numeric:tabular-nums}
+#pickaxeView .pk-sound{position:absolute;top:8px;left:8px;z-index:14;width:34px;height:34px;border-radius:10px;border:1px solid rgba(16,242,150,.3);background:rgba(11,17,14,.7);color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#pickaxeView .pk-sound.off{opacity:.5;filter:grayscale(1)}
+#pickaxeView .pk-sound:active{transform:scale(.92)}
 
 #pickaxeView .pk-win-bar{display:none}
 #pickaxeView #pkWin,#pickaxeView #pkRunWin{display:none}
