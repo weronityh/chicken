@@ -12277,6 +12277,7 @@ function rpSellGiftNow(id) {
     casesInventory = casesInventory.filter(it => !(it && String(it.id) === itemId));
     casesSyncInvCount();
     casesRenderInventory();
+    const rpSellBalStart = Number(balance || 0);
     updateBalanceUI(Number(balance || 0) + price, true);
     hapticNotify('success');
     // Запросы к серверу идут строго по очереди, чтобы не конфликтовать друг с другом
@@ -12305,7 +12306,7 @@ function rpSellGiftNow(id) {
                 }
                 casesSyncInvCount();
                 casesRenderInventory();
-                updateBalanceUI(Math.max(0, Number(balance || 0) - pending.price), false);
+                updateBalanceUI(Math.max(0, rpSellBalStart), false);
                 showAppToast(res?.error || 'Не удалось продать подарок');
                 hapticNotify('error');
             }
@@ -12650,6 +12651,6 @@ kbBindModal('cashierModal');
 kbBindModal('adminModal');
 kbBindModal('adminPlayerModal');
 ['rkPlaceBtn','depositSubmitBtn','withdrawSubmitBtn'].forEach(id => { const b = document.getElementById(id); if (b) b.addEventListener('click', kbBlurActive); });
-document.querySelectorAll('#adminPlayerModal .adm-preset,#adminPlayerModal .adm-chip,#adminPlayerModal .adm-rtp-btn,#adminPlayerModal .adm-history-tab,#adminPlayerModal .adm-give-btn,#adminPlayerModal .adm-take-btn').forEach(b => b.addEventListener('click', kbBlurActive));
+document.querySelectorAll('#adminPlayerModal .adm-preset,#adminPlayerModal .adm-chip,#adminPlayerModal .adm-rtp-btn,#adminPlayerModal .adm-history-tab,#adminPlayerModal .adm-btn.green,#adminPlayerModal .adm-btn.red').forEach(b => b.addEventListener('click', kbBlurActive));
 
 })();
