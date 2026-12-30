@@ -2013,7 +2013,13 @@ async function authUserRequest() {
             dailyQuestClaimed = !!data.dailyQuestClaimed;
             vipLevel = Number(data.vipLevel) || 0;
             vipName = String(data.vipName || 'Новичок');
-            vipCashbackPct = Number(data.vipCashbackPct) || 5;
+            {
+                const rawCb = Number(data.vipCashbackPct);
+                vipCashbackPct = Number.isFinite(rawCb) && rawCb > 0
+                    ? +(rawCb <= 1 ? rawCb * 100 : rawCb).toFixed(2)
+                    : 5;
+            }
+            updateVipCardUI(data);
             streakCount = Number(data.streakCount) || 0;
             streakClaimedToday = !!data.streakClaimedToday;
             streakLockUntilDay7 = !!data.streakLockUntilDay7;
@@ -2070,6 +2076,58 @@ async function authUserRequest() {
             } catch (e) {}
         }
     } catch (e) { console.error(e); }
+}
+
+const VIP_LEVEL_ICONS = ['🌱', '🥉', '🥈', '🥇', '💎'];
+const VIP_LEVEL_NAMES = ['Новичок', 'Бронза', 'Серебро', 'Золото', 'VIP'];
+const VIP_LEVEL_CASHBACK = [5, 7, 9, 11, 13];
+function updateVipCardUI(data) {
+    const card = document.getElementById('rpVipCard');
+    if (!card) return;
+    const d = data || {};
+    const rawLevel = Number(d.vipLevel);
+    const level = Number.isFinite(rawLevel) ? Math.max(0, Math.min(4, Math.round(rawLevel))) : 0;
+
+    const iconEl = document.getElementById('rpVipIcon');
+    const nameEl = document.getElementById('rpVipName');
+    const cbEl = document.getElementById('rpVipCashback');
+    const nextEl = document.getElementById('rpVipNextText');
+    const barEl = document.getElementById('rpVipBar');
+    const fillEl = document.getElementById('rpVipBarFill');
+    const progressEl = document.getElementById('rpVipProgressText');
+    const pctEl = document.getElementById('rpVipPct');
+
+    const name = String(d.vipName || VIP_LEVEL_NAMES[level] || 'Новичок');
+    const rawCb = Number(d.vipCashbackPct);
+    const cbPct = Number.isFinite(rawCb) && rawCb > 0
+        ? (rawCb <= 1 ? rawCb * 100 : rawCb)
+        : VIP_LEVEL_CASHBACK[level];
+    const current = Math.max(0, Number(d.vipCurrentWager) || 0);
+    const hasNext = d.vipNextLevelWager !== null && d.vipNextLevelWager !== undefined && Number.isFinite(Number(d.vipNextLevelWager));
+    const nextWager = hasNext ? Number(d.vipNextLevelWager) : null;
+    const isMax = level >= 4 || !hasNext;
+    let pct = Number(d.vipProgressPct);
+    if (!Number.isFinite(pct)) pct = 0;
+    pct = isMax ? 100 : Math.max(0, Math.min(100, pct));
+
+    if (iconEl) iconEl.textContent = VIP_LEVEL_ICONS[level] || VIP_LEVEL_ICONS[0];
+    if (nameEl) nameEl.textContent = name;
+    if (cbEl) cbEl.textContent = String(+cbPct.toFixed(2));
+    if (nextEl) {
+        nextEl.textContent = isMax
+            ? '💎 ЭЛИТА · МАКСИМУМ'
+            : `До ${String(d.vipNextName || (VIP_LEVEL_NAMES[level + 1] || 'следующего ранга'))}`;
+        nextEl.classList.toggle('is-max', isMax);
+    }
+    if (fillEl) fillEl.style.width = pct.toFixed(1) + '%';
+    if (barEl) barEl.setAttribute('aria-valuenow', String(Math.round(pct)));
+    if (pctEl) pctEl.textContent = (Number.isInteger(pct) ? pct : pct.toFixed(1)) + '%';
+    if (progressEl) {
+        progressEl.textContent = isMax
+            ? `${formatStars(current)} ⭐ · МАКСИМУМ`
+            : `${formatStars(current)} / ${formatStars(nextWager)} ⭐`;
+    }
+    card.dataset.vipLevel = String(level);
 }
 
 function triggerBetBump() {
