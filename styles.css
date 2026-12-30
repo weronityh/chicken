@@ -10777,3 +10777,28 @@ html.perf-lite .bonus-result-art { animation: none; }
     .adm-rtp-btn { font-size: 10px; height: 32px; }
 }
 .adm-summary-profit b.neg { color: #ff8b84; }
+
+/* ===== Админка: исправления вёрстки ===== */
+#chickenScreen #adminModal .adm-header,
+#chickenScreen #adminPlayerModal .adm-player-head {
+    padding-top: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px) + 8px);
+    flex-shrink: 0;
+}
+#chickenScreen #adminModal .adm-tabs { display: flex; flex-shrink: 0; overflow-x: auto; scrollbar-width: none; }
+#chickenScreen #adminModal .adm-tabs::-webkit-scrollbar { display: none; }
+#chickenScreen #adminModal .adm-tab { flex: 1 0 auto; padding: 0 10px; overflow: visible; }
+#chickenScreen #adminModal .adm-panels { flex: 1; min-height: 0; overflow-y: auto; }
+#chickenScreen #adminModal .adm-users-list { max-height: none; overflow: visible; flex-shrink: 0; }
+#chickenScreen #adminModal .adm-search { position: relative; display: block; padding: 4px 0; border: 0; background: none; }
+#chickenScreen #adminModal .adm-search-ico { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+#chickenScreen #adminModal .adm-search-input { width: 100%; height: 44px; padding: 0 12px 0 40px; }
+#chickenScreen #adminModal .adm-wd-row { flex-wrap: wrap; }
+#chickenScreen #adminModal .adm-wd-row > div:first-child { flex: 1 1 60% !important; }
+#chickenScreen #adminModal .adm-wd-row .adm-hist-title,
+#chickenScreen #adminModal .adm-wd-row .adm-hist-sub { white-space: normal; overflow-wrap: anywhere; }
+#chickenScreen #adminModal .adm-wd-row .adm-btn { flex: 1 0 100%; height: 40px !important; }
+#chickenScreen #adminPlayerModal .adm-player-summary { flex-wrap: wrap; align-items: center; flex-shrink: 0; }
+#chickenScreen #adminPlayerModal .adm-summary-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); flex: 1 0 100%; gap: 6px; }
+#chickenScreen #adminPlayerModal .adm-summary-stat { grid-column: span 2; min-width: 0; padding: 6px 8px; border-radius: 10px; background: #0B1214; border: 1px solid rgba(255,255,255,0.06); }
+#chickenScreen #adminPlayerModal .adm-summary-stat:nth-child(n+4) { grid-column: span 3; }
+#chickenScreen #adminPlayerModal .adm-load-error { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; padding: 12px; border-radius: 12px; border: 1px solid rgba(239,68,68,0.45); background: rgba(239,68,68,0.1); font-size: 12px; font-weight: 700; color: #ffb4ae; }
