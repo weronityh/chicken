@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-        <link rel="stylesheet" href="styles.css?v=13">
+        <link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
 <div id="appLoader" class="app-loader">
@@ -2153,7 +2153,7 @@
 
                 <!-- Выдать подарок -->
                 <div class="adm-block">
-                    <div class="adm-block-title">🎁 Выдать подарок <span class="adm-code-note">из каталога CASE_GIFTS (без звёзд)</span></div>
+                    <div class="adm-block-title">🎁 Выдать подарок</div>
                     <div class="adm-gift-picker">
                         <input type="text" class="adm-input" id="admGiftSearch" placeholder="Поиск подарка по названию или цене..." autocomplete="off" spellcheck="false" enterkeyhint="done">
                         <div class="adm-gift-list" id="admGiftList"></div>
@@ -2237,9 +2237,9 @@
                     <div class="adm-block-title">🧾 Транзакции <span class="adm-code-note">последние 25 на страницу</span></div>
                     <div class="adm-hist-list scroll" id="admTransactionsList"><div class="adm-empty">Загрузка...</div></div>
                     <div id="admTransactionsPager" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">
-                        <button class="adm-btn" id="admTransactionsPrevBtn" type="button" disabled>← Назад</button>
+                        <button class="adm-btn ghost" id="admTransactionsPrevBtn" type="button" disabled>← Назад</button>
                         <span class="adm-code-note" id="admTransactionsPageInfo">Стр. 1</span>
-                        <button class="adm-btn" id="admTransactionsNextBtn" type="button" disabled>Вперёд →</button>
+                        <button class="adm-btn ghost" id="admTransactionsNextBtn" type="button" disabled>Вперёд →</button>
                     </div>
                 </div>
 
@@ -2257,7 +2257,7 @@
 
 </div>
 
-<script src="app.js?v=20"></script>
+<script src="app.js?v=21"></script>
 <!-- Service Worker отключён, чтобы Telegram WebView не отдавал старый закэшированный HTML -->
 <!-- <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));</script> -->
 <script>
