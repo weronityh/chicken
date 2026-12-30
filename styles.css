@@ -12099,3 +12099,406 @@ body { color: var(--rx-text); }
 @media (prefers-reduced-motion: reduce) {
     #navWheelBtn.cr-nav-wheel .wheel-orb img { animation: none !important; }
 }
+
+/* ==========================================================================
+   КОЛЕСО x50 (#wheel50View) — фикс вёрстки + казино-стиль
+   ========================================================================== */
+#chickenScreen #wheel50View {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(6px, 1.1dvh, 10px);
+    padding: 4px 12px calc(86px + env(safe-area-inset-bottom, 0px));
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse 90% 52% at 50% 34%, rgba(138, 69, 209, 0.30) 0%, rgba(138, 69, 209, 0.08) 45%, transparent 72%),
+        radial-gradient(ellipse 120% 62% at 50% -10%, rgba(255, 196, 64, 0.12) 0%, transparent 62%),
+        linear-gradient(180deg, #0b0e16 0%, #070910 55%, #04060a 100%);
+    color: #fff;
+    font-family: Montserrat, system-ui, -apple-system, "Segoe UI", sans-serif;
+    box-sizing: border-box;
+}
+#chickenScreen #wheel50View *,
+#chickenScreen #wheel50View *::before,
+#chickenScreen #wheel50View *::after { box-sizing: border-box; }
+
+/* ---------- верхняя строка: история + правила + звук ---------- */
+#wheel50View .wh-head {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 436px;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+#wheel50HistoryStrip {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+#wheel50HistoryStrip::-webkit-scrollbar { display: none; }
+#wheel50HistoryStrip:empty::before {
+    content: 'История раундов';
+    color: #67728a;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+}
+#wheel50HistoryStrip span {
+    flex: 0 0 auto;
+    min-width: 36px;
+    height: 28px;
+    padding: 0 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: -0.2px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+#wheel50HistoryStrip span.is-win {
+    box-shadow: 0 0 0 2px #ffd257, 0 0 12px rgba(255, 210, 87, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+#wheel50View #whRulesBtn,
+#wheel50View #whSoundBtn {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #d7deea;
+    font: 900 15px Montserrat, system-ui, sans-serif;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+#wheel50View #whRulesBtn:hover,
+#wheel50View #whSoundBtn:hover { background: rgba(255, 255, 255, 0.13); border-color: rgba(255, 255, 255, 0.28); }
+#wheel50View #whRulesBtn:active,
+#wheel50View #whSoundBtn:active { transform: scale(0.92); }
+#wheel50View #whSoundBtn { transition: opacity 0.15s ease, transform 0.12s ease; }
+
+#wheel50View #whRules {
+    position: absolute;
+    z-index: 30;
+    top: 46px;
+    left: 12px;
+    right: 12px;
+    margin: 0 auto;
+    max-width: 432px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(9, 13, 21, 0.97);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+    color: #c9d3e3;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.55;
+    text-align: left;
+}
+#wheel50View #whRules[hidden] { display: none !important; }
+
+/* ---------- колесо ---------- */
+#wheel50View .wh-stage {
+    position: relative;
+    flex: 0 0 auto;
+    width: min(calc(100vw - 28px), calc(100vh - 372px), 440px);
+    width: min(calc(100vw - 28px), calc(100dvh - 372px), 440px);
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.6));
+}
+#wheel50View #whCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    transform: rotate(0deg);
+    transform-origin: 50% 50%;
+    will-change: transform;
+    user-select: none;
+    -webkit-user-select: none;
+    pointer-events: none;
+}
+#wheel50View #whPointer {
+    position: absolute;
+    z-index: 6;
+    top: -6px;
+    left: 50%;
+    width: 28px;
+    height: 38px;
+    margin-left: -14px;
+    background: linear-gradient(180deg, #fff8cf 0%, #ffd257 40%, #f0a412 100%);
+    clip-path: polygon(50% 100%, 0 0, 100% 0);
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 9px rgba(255, 196, 60, 0.55));
+    transform-origin: 50% 0%;
+    pointer-events: none;
+}
+#wheel50View #whCenter {
+    position: absolute;
+    z-index: 5;
+    left: 50%;
+    top: 50%;
+    width: 23%;
+    height: 23%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 3px solid #f0b429;
+    background: radial-gradient(circle at 35% 28%, #2b3446 0%, #111722 48%, #05080d 100%);
+    box-shadow:
+        0 0 0 3px rgba(6, 9, 14, 0.95),
+        0 0 0 5px rgba(240, 180, 41, 0.5),
+        0 8px 18px rgba(0, 0, 0, 0.65),
+        inset 0 2px 5px rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font: 900 clamp(17px, 5.6vw, 26px) Montserrat, system-ui, sans-serif;
+    font-style: normal;
+    letter-spacing: -0.5px;
+    line-height: 1;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+}
+#wheel50View #whCenter.win { animation: whHubWin 0.62s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+@keyframes whHubWin {
+    0% { transform: translate(-50%, -50%) scale(0.82); }
+    55% { transform: translate(-50%, -50%) scale(1.18); }
+    100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+/* ---------- выбор номинала ---------- */
+#wheel50View .wh-chips {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 436px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+#wheel50View .wh-chips button {
+    flex: 0 1 62px;
+    height: 36px;
+    min-width: 0;
+    padding: 0 6px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #1c2432 0%, #111722 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #b9c4d6;
+    font: 800 13px Montserrat, system-ui, sans-serif;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 3px 8px rgba(0, 0, 0, 0.3);
+    transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+#wheel50View .wh-chips button:hover { color: #fff; border-color: rgba(255, 255, 255, 0.26); }
+#wheel50View .wh-chips button:active { transform: scale(0.94); }
+#wheel50View .wh-chips button[aria-pressed="true"] {
+    color: #fff;
+    border-color: #ffd257;
+    background: linear-gradient(180deg, rgba(255, 210, 87, 0.3) 0%, rgba(255, 164, 20, 0.14) 100%);
+    box-shadow: 0 0 12px rgba(255, 196, 60, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+#wheel50View .wh-chips button#whClear {
+    flex: 1.5 1 86px;
+    max-width: 108px;
+    color: #ff9d8f;
+    border-color: rgba(255, 120, 100, 0.26);
+    background: linear-gradient(180deg, rgba(255, 96, 80, 0.16), rgba(255, 96, 80, 0.05));
+}
+#wheel50View .wh-chips button:disabled { opacity: 0.42; cursor: default; transform: none; }
+
+/* ---------- ставки на множители ---------- */
+#wheel50View .wh-spots {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 436px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+}
+#wheel50View .wh-spots button {
+    position: relative;
+    min-width: 0;
+    height: 58px;
+    padding: 5px 2px 6px;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    overflow: hidden;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: linear-gradient(180deg, #5b6b66 0%, #38443f 100%);
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 10px rgba(0, 0, 0, 0.35);
+    transition: transform 0.1s ease, box-shadow 0.15s ease, filter 0.15s ease, opacity 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+#wheel50View .wh-spots button::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, transparent 48%);
+    pointer-events: none;
+}
+#wheel50View .wh-spots button b {
+    position: relative;
+    font: 900 clamp(16px, 4.8vw, 20px) Montserrat, system-ui, sans-serif;
+    letter-spacing: -0.4px;
+    line-height: 1.05;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+#wheel50View .wh-spots button span {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 14px;
+    font: 800 11px Montserrat, system-ui, sans-serif;
+    color: rgba(255, 255, 255, 0.92);
+    line-height: 1;
+}
+#wheel50View .wh-spots button span::after { content: '★'; font-size: 9px; opacity: 0.85; }
+#wheel50View .wh-spots button.wh-x2 { background: linear-gradient(180deg, #6d7f7a 0%, #3d4a46 100%); }
+#wheel50View .wh-spots button.wh-x4 { background: linear-gradient(180deg, #1fae6d 0%, #0d6a41 100%); }
+#wheel50View .wh-spots button.wh-x5 { background: linear-gradient(180deg, #3b8ee8 0%, #1c4f96 100%); }
+#wheel50View .wh-spots button.wh-x10 { background: linear-gradient(180deg, #e8b62f 0%, #9a6c0c 100%); }
+#wheel50View .wh-spots button.wh-x50 { background: linear-gradient(180deg, #a55cf2 0%, #5a2597 100%); }
+#wheel50View .wh-spots button:not(:disabled):hover { filter: brightness(1.12); }
+#wheel50View .wh-spots button:not(:disabled):active { transform: scale(0.95); }
+#wheel50View .wh-spots button.on {
+    box-shadow:
+        inset 0 0 0 2px #ffffff,
+        0 0 16px rgba(255, 255, 255, 0.28),
+        0 5px 12px rgba(0, 0, 0, 0.4);
+}
+#wheel50View .wh-spots button.on::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ffd257;
+    box-shadow: 0 0 8px #ffd257;
+}
+#wheel50View .wh-spots button:disabled { cursor: default; }
+#wheel50View .wh-spots button:disabled:not(.on) { opacity: 0.45; }
+#wheel50View .wh-spots button:disabled.on { opacity: 0.85; }
+
+/* ---------- кнопка «Крутить» ---------- */
+#wheel50View #whSpin {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 436px;
+    height: 52px;
+    margin-bottom: auto;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #ffe27a 0%, #ffc531 46%, #f39a0a 100%);
+    color: #231400;
+    font: 900 16px Montserrat, system-ui, sans-serif;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #a35f00, 0 10px 22px rgba(255, 170, 20, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease, opacity 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+#wheel50View #whSpin:not(:disabled):hover { filter: brightness(1.05); }
+#wheel50View #whSpin:not(:disabled):active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #a35f00, 0 5px 12px rgba(255, 170, 20, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+#wheel50View #whSpin:disabled {
+    opacity: 0.5;
+    cursor: default;
+    filter: saturate(0.6);
+    box-shadow: 0 4px 0 rgba(120, 72, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* Короткие экраны */
+@media (max-height: 700px) {
+    #chickenScreen #wheel50View {
+        gap: 6px;
+        padding-top: 2px;
+        padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    }
+    #wheel50View .wh-head { min-height: 30px; }
+    #wheel50View .wh-stage {
+        width: min(calc(100vw - 28px), calc(100vh - 336px), 400px);
+        width: min(calc(100vw - 28px), calc(100dvh - 336px), 400px);
+    }
+    #wheel50View .wh-chips button { height: 32px; font-size: 12px; }
+    #wheel50View .wh-spots button { height: 52px; border-radius: 12px; }
+    #wheel50View #whSpin { height: 46px; font-size: 15px; }
+}
+@media (max-height: 580px) {
+    #chickenScreen #wheel50View { gap: 4px; padding-top: 0; }
+    #wheel50View .wh-head { min-height: 26px; }
+    #wheel50View #whRulesBtn, #wheel50View #whSoundBtn { width: 28px; height: 28px; }
+    #wheel50View .wh-stage {
+        width: min(calc(100vw - 28px), calc(100vh - 310px), 340px);
+        width: min(calc(100vw - 28px), calc(100dvh - 310px), 340px);
+    }
+    #wheel50View .wh-chips button { height: 28px; }
+    #wheel50View .wh-spots button { height: 46px; }
+    #wheel50View .wh-spots button span { font-size: 10px; min-height: 12px; }
+    #wheel50View #whSpin { height: 42px; font-size: 14px; }
+}
+@media (max-width: 350px) {
+    #chickenScreen #wheel50View { padding-left: 8px; padding-right: 8px; }
+    #wheel50View .wh-chips { gap: 4px; }
+    #wheel50View .wh-spots { gap: 4px; }
+    #wheel50View .wh-chips button#whClear { font-size: 11px; }
+}
+/* ПК-версия */
+html.pc #chickenScreen #wheel50View { padding-left: 18px; padding-right: 18px; }
+html.pc #chickenScreen #wheel50View .wh-stage { max-width: 460px; }
+html.pc #chickenScreen #wheel50View .wh-head,
+html.pc #chickenScreen #wheel50View .wh-chips,
+html.pc #chickenScreen #wheel50View .wh-spots,
+html.pc #chickenScreen #wheel50View #whSpin,
+html.pc #chickenScreen #wheel50View #whRules { max-width: 460px; }
+html.pc #chickenScreen #wheel50View .wh-spots button { height: 62px; }
+html.pc #chickenScreen #wheel50View #whSpin { height: 54px; font-size: 17px; }
+@media (prefers-reduced-motion: reduce) {
+    #wheel50View #whCenter.win { animation: none; }
+}
