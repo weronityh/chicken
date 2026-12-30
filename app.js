@@ -11873,13 +11873,6 @@ const upgSearchInput = document.getElementById('upgSearchInput');
 const upgMyConfirmBtn = document.getElementById('upgMyConfirmBtn');
     const upgMyCount = document.getElementById('upgMyCount');
 
-function canPickExpensiveGift(val) {
-  const v = Number(val || 0);
-  if (v < 2000) return true;
-  if (userHasAdminGiven) return false;
-  return userRealDonated >= +(v * 1.05).toFixed(2);
-}
-
  function upgValidTargets(sourceVal) {
   if (!(sourceVal > 0)) return [];
   const min = Math.ceil((sourceVal * 4) / 3);
@@ -11996,14 +11989,11 @@ function upgRenderTargets() {
   }
   upgTargetsGrid.innerHTML = list.map(g => {
     const active = g.id === upgTargetGiftId ? ' active' : '';
-    const blocked = g.value >= 2000 && !canPickExpensiveGift(g.value);
-    const cls = 'upg-pick-card' + active + (blocked ? ' blocked' : '');
-    const tip = blocked ? `<div class="upg-pick-tip">Доступно после депозита от 100 ⭐</div>` : '';
-    return `<div class="${cls}" data-id="${escapeHtml(g.id)}"${blocked ? ' title="Доступно после депозита от 100 ⭐"' : ''}>
+    const cls = 'upg-pick-card' + active;
+    return `<div class="${cls}" data-id="${escapeHtml(g.id)}">
       <div class="upg-pick-img" style="background-image:url('${g.img || ''}')"></div>
       <div class="upg-pick-value">${formatStars(g.value)} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
-      <div class="upg-pick-check">${blocked ? '!' : '?'}</div>
-      ${tip}
+      <div class="upg-pick-check">?</div>
     </div>`;
   }).join('');
 }
@@ -12447,11 +12437,6 @@ function upgWire() {
     if (e.target.closest('#upgPickSourceBtn')) { upgOpenSheet('my'); return; }
     const card = e.target.closest('.upg-pick-card[data-id]');
     if (!card) return;
-    if (card.classList.contains('blocked')) {
-      showAppToast('Доступно после депозита от 100 ⭐');
-      hapticNotify('warning');
-      return;
-    }
     upgTargetGiftId = card.dataset.id;
     upgBonusStars = 0;
     upgClearQuickActive();
