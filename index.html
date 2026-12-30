@@ -18,8 +18,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-        <link rel="stylesheet" href="styles.css?v=17">
-        <link rel="stylesheet" href="desktop.css?v=6">
+        <link rel="stylesheet" href="styles.css?v=19">
+        <link rel="stylesheet" href="desktop.css?v=8">
 </head>
 <body>
 <div id="appLoader" class="app-loader">
@@ -917,54 +917,133 @@
                 <button type="button" id="fkRulesBtn" aria-label="Правила">?</button>
                 <button type="button" id="fkSoundBtn" aria-label="Звук">♪</button>
             </div>
-            <button type="button" id="fkBuy" class="fk-buy-btn">⚡ Бонус 15x</button>
-            <p id="fkRules" hidden>Три крючка достают по одному предмету. Карась x1.5, окунь x3, тунец x8, акула x20, золотая рыба x50, сапог x0. TNT собирает 4–6 рыб вокруг. Пять пустых забросов дают 5 бесплатных по средней ставке этих забросов. В бесплатных забросах нет сапог, а множители меньше: они подписаны на рыбах.</p>
+            <p id="fkRules" hidden>Три крючка опускаются с поверхности и достают по одному предмету. Оранжевая рыба x1.5, зелёная x3, фиолетовая x8, красная x20, золотой король x50, сапог x0. На чёрной плашке под каждой рыбой — выигрыш в $ при текущей ставке. TNT собирает 4–6 рыб вокруг. Пять пустых забросов дают 5 бесплатных забросов по средней ставке этих забросов. В бесплатных забросах нет сапог, а множители меньше — плашки пересчитываются по ставке бонуса.</p>
 
             <div id="fkSea" class="fk-sea">
-                <div class="fk-surface" aria-hidden="true">
-                    <div class="fk-sky"></div>
-                    <div class="fk-waterline"></div>
-                    <div class="fk-boat" id="fkBoat" aria-hidden="true">
-                        <svg viewBox="0 0 120 70" preserveAspectRatio="none" width="100%" height="100%" style="display:block">
+                <div class="fk-scene" aria-hidden="true">
+                    <div class="fk-light"></div>
+                    <div class="fk-rays"></div>
+                    <div class="fk-far-fish"></div>
+                    <svg class="fk-seabed" viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="fkRockFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e79b3"/><stop offset="1" stop-color="#0b4478"/></linearGradient>
+                            <linearGradient id="fkRockNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#125a94"/><stop offset="1" stop-color="#073363"/></linearGradient>
+                            <linearGradient id="fkRockDeep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b406f"/><stop offset="1" stop-color="#041d3d"/></linearGradient>
+                        </defs>
+                        <path d="M0 160 V96 C14 88 22 64 40 58 C54 54 60 72 74 78 C90 86 98 106 112 114 C126 122 136 134 140 160 Z" fill="url(#fkRockFar)" opacity=".8"/>
+                        <path d="M400 160 V82 C384 74 374 52 358 48 C344 45 336 62 324 72 C310 84 300 100 288 112 C276 124 270 142 268 160 Z" fill="url(#fkRockFar)" opacity=".75"/>
+                        <g fill="none" stroke="#2a9bc0" stroke-width="5" stroke-linecap="round" opacity=".6">
+                            <path d="M52 104 V78 M52 90 C44 82 40 74 38 64 M52 84 C60 78 66 70 68 60 M68 104 V86"/>
+                            <path d="M330 118 V92 M330 104 C322 96 318 88 316 80 M330 98 C338 92 344 84 346 74"/>
+                        </g>
+                        <path d="M0 160 V120 C24 114 36 98 56 100 C80 102 90 122 116 130 C148 140 176 136 206 142 C250 150 300 138 340 126 C362 120 382 110 400 114 V160 Z" fill="url(#fkRockNear)"/>
+                        <path d="M0 160 V140 C40 130 86 142 128 146 C190 152 250 146 310 140 C346 136 376 130 400 136 V160 Z" fill="url(#fkRockDeep)"/>
+                        <g fill="#0d4c80" opacity=".7">
+                            <ellipse cx="96" cy="146" rx="26" ry="8"/><ellipse cx="292" cy="146" rx="34" ry="9"/><ellipse cx="196" cy="152" rx="22" ry="6"/>
+                        </g>
+                    </svg>
+                    <div class="fk-weed fk-weed-left">
+                        <svg viewBox="0 0 90 300" preserveAspectRatio="xMidYMax meet">
                             <defs>
-                                <linearGradient id="fkHullGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b08d6e"/><stop offset="1" stop-color="#5d4037"/></linearGradient>
-                                <linearGradient id="fkCabinGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d6e63"/><stop offset="1" stop-color="#4e342e"/></linearGradient>
-                                <linearGradient id="fkSkyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ea8d9"/><stop offset="1" stop-color="#2c527a"/></linearGradient>
+                                <linearGradient id="fkW1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#0b6b5e"/><stop offset="1" stop-color="#2ed0a0"/></linearGradient>
+                                <linearGradient id="fkW2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#0a5670"/><stop offset="1" stop-color="#1fb0c2"/></linearGradient>
                             </defs>
-                            <rect x="0" y="0" width="120" height="30" fill="url(#fkSkyGrad)"/>
-                            <ellipse cx="60" cy="62" rx="52" ry="14" fill="#0277bd" opacity="0.35"/>
-                            <path d="M10 52 Q30 60 60 52 Q90 60 110 52 L110 42 Q105 38 60 42 Q15 38 10 42 Z" fill="url(#fkHullGrad)" stroke="#8d6e63" stroke-width="2"/>
-                            <path d="M12 47 Q60 45 108 47" fill="none" stroke="#c2a679" stroke-width="1.4" opacity="0.75"/>
-                            <path d="M42 42 L46 30 L74 30 L78 42 Z" fill="url(#fkCabinGrad)" stroke="#4e342e" stroke-width="2"/>
-                            <rect x="52" y="33" width="16" height="10" rx="2" fill="#81d4fa" opacity="0.92"/>
-                            <rect x="55" y="34" width="10" height="6" rx="1" fill="#bbdefb" opacity="0.95"/>
-                            <path d="M56 30 Q56 24 60 22 Q64 24 64 30 L66 42 L58 42 Z" fill="#372618"/>
-                            <path d="M28 47 Q60 47 92 47 L94 49 L26 49 Z" fill="none" stroke="#7a5c48" stroke-width="2"/>
-                            <circle cx="20" cy="45" r="5" fill="none" stroke="#e6512c" stroke-width="2"/>
-                            <circle cx="20" cy="45" r="3" fill="none" stroke="#e6512c" stroke-width="1" opacity="0.65"/>
-                            <circle cx="30" cy="16" r="2.2" fill="#fff7b0" opacity="0.9"/>
-                            <circle cx="90" cy="12" r="1.6" fill="#fff7b0" opacity="0.8"/>
-                            <circle cx="14" cy="10" r="1.4" fill="#fff7b0" opacity="0.7"/>
+                            <path class="fk-blade fk-b1" d="M30 300 C6 262 44 228 22 184 C8 152 36 122 24 84 C20 66 26 46 32 30 C40 56 38 82 48 108 C62 144 34 178 50 214 C64 246 42 272 58 300 Z" fill="url(#fkW1)"/>
+                            <path class="fk-blade fk-b2" d="M52 300 C44 270 68 246 56 214 C48 190 70 168 64 140 C60 122 68 104 74 92 C76 114 84 132 80 156 C76 184 88 206 78 234 C70 258 84 280 74 300 Z" fill="url(#fkW2)" opacity=".9"/>
+                            <path class="fk-blade fk-b3" d="M14 300 C4 280 20 258 10 234 C4 218 16 200 14 178 C22 198 24 214 26 236 C28 260 26 280 34 300 Z" fill="#0f8f7a" opacity=".85"/>
                         </svg>
                     </div>
+                    <div class="fk-weed fk-weed-right">
+                        <svg viewBox="0 0 90 300" preserveAspectRatio="xMidYMax meet">
+                            <defs>
+                                <linearGradient id="fkW3" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#0b6b5e"/><stop offset="1" stop-color="#2ed0a0"/></linearGradient>
+                                <linearGradient id="fkW4" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#0a5670"/><stop offset="1" stop-color="#1fb0c2"/></linearGradient>
+                            </defs>
+                            <path class="fk-blade fk-b1" d="M30 300 C6 262 44 228 22 184 C8 152 36 122 24 84 C20 66 26 46 32 30 C40 56 38 82 48 108 C62 144 34 178 50 214 C64 246 42 272 58 300 Z" fill="url(#fkW3)"/>
+                            <path class="fk-blade fk-b2" d="M52 300 C44 270 68 246 56 214 C48 190 70 168 64 140 C60 122 68 104 74 92 C76 114 84 132 80 156 C76 184 88 206 78 234 C70 258 84 280 74 300 Z" fill="url(#fkW4)" opacity=".9"/>
+                            <path class="fk-blade fk-b3" d="M14 300 C4 280 20 258 10 234 C4 218 16 200 14 178 C22 198 24 214 26 236 C28 260 26 280 34 300 Z" fill="#0f8f7a" opacity=".85"/>
+                        </svg>
+                    </div>
+                    <div class="fk-vignette"></div>
+                    <div class="fk-bubbles"></div>
                 </div>
                 <div class="fk-rigs" id="fkRigs" aria-hidden="true"></div>
-                <div class="fk-rays" aria-hidden="true"></div>
                 <div id="fkGrid" class="fk-grid"></div>
+                <div class="fk-fx" id="fkFx" aria-hidden="true"></div>
                 <div class="fk-floats" id="fkFloats" aria-hidden="true"></div>
-                <div class="fk-bubbles" aria-hidden="true"></div>
                 <div class="fk-flash" id="fkFlash" aria-hidden="true"></div>
                 <b id="fkWin" role="status" class="fk-win-text"></b>
             </div>
 
-            <div class="fk-controls">
-                <div class="fk-bet-row">
-                    <button type="button" data-op="minus" class="fk-bet-btn">−</button>
-                    <input id="fkBet" type="number" inputmode="numeric" min="1" max="150" value="1" aria-label="Ставка" class="fk-bet-input">
-                    <button type="button" data-op="plus" class="fk-bet-btn">+</button>
+            <!-- Нижняя панель управления в стиле Fish Boom (InOut): BALANCE / TNT BET / BET / PLAY (HOLD FOR TURBO) / АВТО -->
+            <div class="fk-controls" role="group" aria-label="Панель управления">
+                <svg class="fk-defs" width="0" height="0" aria-hidden="true" focusable="false">
+                    <defs>
+                        <linearGradient id="fkStarGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a6"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+                        <linearGradient id="fkTntRed" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7a5c"/><stop offset=".4" stop-color="#f43f2e"/><stop offset="1" stop-color="#a81414"/></linearGradient>
+                    </defs>
+                </svg>
+
+                <div class="fk-stat fk-balance" aria-label="Баланс">
+                    <span class="fk-stat-lbl">BALANCE</span>
+                    <span class="fk-stat-val"><b id="fkBalanceVal">0</b><svg class="fk-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.1l-5.9 3.1 1.2-6.5L2.5 9.1l6.6-.9z" fill="url(#fkStarGrad)" stroke="#a35a00" stroke-width="1.3" stroke-linejoin="round"/></svg></span>
                 </div>
-                <div class="fk-chips"><button type="button" data-bet="1" class="fk-chip">1</button><button type="button" data-bet="5" class="fk-chip">5</button><button type="button" data-bet="10" class="fk-chip">10</button><button type="button" data-bet="25" class="fk-chip">25</button><button type="button" data-bet="50" class="fk-chip">50</button><button type="button" data-bet="max" class="fk-chip fk-chip-max">MAX</button></div>
-                <div class="fk-actions"><button type="button" id="fkTurbo" aria-pressed="false" class="fk-toggle-btn">Турбо</button><button type="button" id="fkCast" class="fk-cast-btn">ЗАБРОСИТЬ • 10 ⭐</button><button type="button" id="fkAutoBtn" aria-pressed="false" class="fk-toggle-btn">Авто</button></div>
+
+                <button type="button" id="fkBuy" class="fk-stat fk-tntbet" aria-label="TNT BET — бонус-раунд 15×">
+                    <span class="fk-stat-lbl">TNT BET</span>
+                    <span class="fk-stat-val"><b id="fkTntBetVal">15</b><svg class="fk-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.1l-5.9 3.1 1.2-6.5L2.5 9.1l6.6-.9z" fill="url(#fkStarGrad)" stroke="#a35a00" stroke-width="1.3" stroke-linejoin="round"/></svg></span>
+                    <svg class="fk-tnt-ico" viewBox="0 0 30 42" aria-hidden="true">
+                        <g transform="rotate(22 15 24)">
+                            <path d="M14 10 C10 6 18 5 17 0" fill="none" stroke="#8a4a08" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M14 10 C10 6 18 5 17 0" fill="none" stroke="#fbbf24" stroke-width="1.3" stroke-linecap="round"/>
+                            <circle cx="17" cy="0.8" r="2.6" fill="#ffd166"/><circle cx="17" cy="0.8" r="1.2" fill="#fff8d0"/>
+                            <rect x="8" y="9" width="14" height="29" rx="4" fill="url(#fkTntRed)" stroke="#5c0c0c" stroke-width="1.8"/>
+                            <rect x="10" y="6" width="10" height="5.5" rx="1.8" fill="#7c2d12" stroke="#431407" stroke-width="1.2"/>
+                            <rect x="10.4" y="12" width="2.6" height="21" rx="1.3" fill="#fff" opacity=".38"/>
+                            <text x="15" y="28.5" text-anchor="middle" fill="#fff" font-family="Montserrat, Arial, sans-serif" font-weight="900" font-size="7.6" letter-spacing=".2">TNT</text>
+                        </g>
+                    </svg>
+                </button>
+
+                <div class="fk-stat fk-bet">
+                    <span class="fk-stat-lbl">BET</span>
+                    <span class="fk-stat-val fk-bet-val"><input id="fkBet" type="number" inputmode="numeric" min="1" max="150" value="1" aria-label="Ставка" autocomplete="off" class="fk-bet-input"><svg class="fk-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.1l-5.9 3.1 1.2-6.5L2.5 9.1l6.6-.9z" fill="url(#fkStarGrad)" stroke="#a35a00" stroke-width="1.3" stroke-linejoin="round"/></svg></span>
+                    <span class="fk-bet-steps">
+                        <button type="button" data-op="plus" class="fk-bet-btn fk-step-up" aria-label="Увеличить ставку" title="Увеличить ставку"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                        <button type="button" data-op="minus" class="fk-bet-btn fk-step-down" aria-label="Уменьшить ставку" title="Уменьшить ставку"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                    </span>
+                    <div class="fk-quickbet" id="fkQuickBet" role="group" aria-label="Быстрый выбор ставки">
+                        <button type="button" data-bet="1" class="fk-chip">1</button>
+                        <button type="button" data-bet="5" class="fk-chip">5</button>
+                        <button type="button" data-bet="10" class="fk-chip">10</button>
+                        <button type="button" data-bet="25" class="fk-chip">25</button>
+                        <button type="button" data-bet="50" class="fk-chip">50</button>
+                        <button type="button" data-bet="max" class="fk-chip fk-chip-max">MAX</button>
+                    </div>
+                </div>
+
+                <button type="button" id="fkCast" class="fk-play" aria-label="Играть. Удерживайте для турбо">
+                    <span class="fk-play-core" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.1v13.8c0 .95 1.04 1.53 1.84 1.03l11.1-6.9c.74-.46.74-1.53 0-1.99L9.84 4.07C9.04 3.57 8 4.15 8 5.1z"/></svg></span>
+                    <span class="fk-play-ring" aria-hidden="true">
+                        <svg viewBox="0 0 100 100" focusable="false">
+                            <defs>
+                                <path id="fkRingTop" d="M 13 50 A 37 37 0 0 1 87 50"/>
+                                <path id="fkRingBot" d="M 9 50 A 41 41 0 0 0 91 50"/>
+                            </defs>
+                            <text class="fk-ring-txt"><textPath href="#fkRingTop" startOffset="50%" text-anchor="middle">HOLD</textPath></text>
+                            <text class="fk-ring-txt fk-ring-txt-bot"><textPath href="#fkRingBot" startOffset="50%" text-anchor="middle">FOR TURBO</textPath></text>
+                        </svg>
+                    </span>
+                    <b class="fk-free-badge" id="fkFreeBadge" hidden></b>
+                </button>
+
+                <button type="button" id="fkAutoBtn" class="fk-auto" aria-pressed="false" aria-label="Авто-игра" title="Авто-игра">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 11.2a8 8 0 0 0-14.3-4.4L4 8.6"/><path d="M4 4.2v4.4h4.4"/>
+                        <path d="M4 12.8a8 8 0 0 0 14.3 4.4L20 15.4"/><path d="M20 19.8v-4.4h-4.4"/>
+                        <path d="M10.4 9.3l4.6 2.7-4.6 2.7z" fill="currentColor" stroke="none"/>
+                    </svg>
+                </button>
             </div>
         </section>
 
@@ -2281,7 +2360,7 @@
 
 </div>
 
-<script src="app.js?v=23"></script>
+<script src="app.js?v=25"></script>
 <script src="desktop.js?v=3"></script>
 <!-- Service Worker отключён, чтобы Telegram WebView не отдавал старый закэшированный HTML -->
 <!-- <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));</script> -->
