@@ -1,233 +1,881 @@
-/* ПК-раскладка: включается только в Telegram на компьютере (или десктопном браузере) при широком окне.
-   Телефоны и планшеты этот скрипт не активирует, все ПК-стили — под html.pc в desktop.css. */
-(function () {
-  const tg = window.Telegram && window.Telegram.WebApp;
-  const platform = (tg && tg.platform) || '';
-  const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-  const isPc = ['tdesktop', 'macos', 'web', 'weba', 'webk'].includes(platform)
-    || /[?&]pc=1/.test(location.search)
-    || ((!platform || platform === 'unknown') && !coarse && window.innerWidth >= 1000);
-  if (!isPc) return;
+/* ==========================================================================
+   ПК-версия (html.pc). Телефоны и планшеты эти правила не получают.
+   ========================================================================== */
+.pc-only,
+.pc-side { display: none; }
 
-  const root = document.documentElement;
-  const app = document.getElementById('chickenApp');
-  const lobby = document.getElementById('lobbyView');
-  if (!app || !lobby) return;
+html.pc {
+    --pc-side-w: 248px;
+    --pc-bg: #070c0a;
+    --pc-panel: #0f1714;
+    --pc-panel-2: #131d19;
+    --pc-line: rgba(255, 255, 255, 0.075);
+    --pc-line-strong: rgba(255, 255, 255, 0.12);
+    --pc-green: #10F296;
+    --pc-green-2: #00C97A;
+    --pc-muted: #8aa694;
+}
 
-  const CATS = [
-    { id: 'all', icon: '🎮', label: 'Все игры', short: 'Все' },
-    { id: 'fast', icon: '⚡', label: 'Быстрые игры', short: 'Быстрые' },
-    { id: 'crash', icon: '🚀', label: 'Краш-игры', short: 'Краш-игры' },
-    { id: 'slots', icon: '🎰', label: 'Слоты', short: 'Слоты' },
-    { id: 'cases', icon: '🎁', label: 'Кейсы', short: 'Кейсы' },
-    { id: 'upgrade', icon: '📈', label: 'Апгрейд', short: 'Апгрейд' },
-    { id: 'sport', icon: '🏆', label: 'Спорт', short: 'Спорт' },
-  ];
+html.pc body,
+html.pc #chickenScreen { background: #050907; }
 
-  const CAT_CARDS = {
-    fast: ['lobbyGamePickaxe', 'lobbyGameMines', 'lobbyGameCoinflip', 'lobbyGameWheel50', 'lobbyGameFishing'],
-    crash: ['lobbyGameChicken', 'lobbyGameRocket'],
-    slots: ['lobbyGameSlots'],
-    cases: ['lobbyGameCases'],
-    upgrade: ['lobbyGameUpgrade'],
-    sport: ['lobbyGameSport'],
-  };
+/* ---------- Боковое меню ---------- */
+html.pc .pc-side {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    position: fixed;
+    z-index: 130;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--pc-side-w);
+    padding: 20px 14px 24px;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #0c1512 0%, #080d0b 100%);
+    border-right: 1px solid var(--pc-line);
+    box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+html.pc .pc-side::-webkit-scrollbar { width: 6px; }
+html.pc .pc-side::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 6px; }
 
-  const GAME_VIEWS = {
-    pickaxe: { name: 'Кирка', cat: 'fast' },
-    mines: { name: 'Сапёр', cat: 'fast' },
-    coinflip: { name: 'Орёл и Решка', cat: 'fast' },
-    wheel50: { name: 'Колесо x50', cat: 'fast' },
-    fishing: { name: 'Рыбалка', cat: 'fast' },
-    slots: { name: 'Слоты 3×3', cat: 'slots' },
-    cases: { name: 'Кейсы', cat: 'cases' },
-    upgrade: { name: 'Апгрейд', cat: 'upgrade' },
-    chicken: { name: 'Chicken Road', cat: 'crash' },
-    rocket: { name: 'Ракетка', cat: 'crash' },
-  };
+html.pc .pc-brand {
+    display: flex;
+    align-items: center;
+    height: 46px;
+    padding: 0 8px;
+    margin-bottom: 14px;
+    flex-shrink: 0;
+}
+html.pc .pc-brand-img {
+    display: block;
+    max-width: 196px;
+    max-height: 40px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+html.pc .pc-brand-text {
+    display: none;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    color: var(--pc-green);
+}
+html.pc .pc-side-title {
+    padding: 18px 10px 6px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: #5f7c6d;
+    flex-shrink: 0;
+}
+html.pc .pc-side button {
+    flex-shrink: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #b7d3c4;
+    font: 700 14px/1.2 Montserrat, -apple-system, BlinkMacSystemFont, sans-serif;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+html.pc .pc-side button:hover { background: rgba(16, 242, 150, 0.07); color: #fff; }
+html.pc .pc-side button:active { transform: scale(0.985); }
+html.pc .pc-side button.active {
+    background: linear-gradient(90deg, rgba(16, 242, 150, 0.18), rgba(16, 242, 150, 0.05));
+    border-color: rgba(16, 242, 150, 0.24);
+    color: var(--pc-green);
+    box-shadow: inset 3px 0 0 var(--pc-green), 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+html.pc .pc-nav-ico {
+    width: 22px;
+    text-align: center;
+    font-size: 16px;
+    line-height: 1;
+    flex-shrink: 0;
+}
+html.pc .pc-side-foot {
+    margin-top: auto;
+    padding: 20px 10px 0;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: #4f6b5d;
+    flex-shrink: 0;
+}
 
-  let currentCat = 'all';
-  const cardCats = {};
-  Object.keys(CAT_CARDS).forEach(cat => {
-    CAT_CARDS[cat].forEach(id => { cardCats[id] = cat; });
-  });
+/* ---------- Каркас ---------- */
+html.pc #chickenScreen .app {
+    max-width: none;
+    width: auto;
+    margin: 0 0 0 var(--pc-side-w);
+    background: radial-gradient(ellipse 80% 50% at 50% -10%, #0d1a15 0%, #070c0a 55%, #050806 100%);
+}
+html.pc #chickenScreen .cr-bottom-nav { display: none !important; }
 
-  /* ---------- Заголовок в верхней панели ---------- */
-  let topTitle = null;
-  const topBar = document.getElementById('topWalletBar');
-  if (topBar) {
-    topTitle = document.createElement('div');
-    topTitle.className = 'pc-topbar-title pc-only';
-    topTitle.textContent = 'Лобби';
-    const balanceBtn = topBar.querySelector('.hdr-balance');
-    if (balanceBtn) topBar.insertBefore(topTitle, balanceBtn);
-    else topBar.appendChild(topTitle);
-  }
+/* ---------- Верхняя панель ---------- */
+html.pc #chickenScreen .header {
+    position: relative;
+    z-index: 40;
+    flex-shrink: 0;
+    padding: 0 28px;
+    background: rgba(7, 12, 10, 0.86);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--pc-line);
+}
+html.pc #chickenScreen .header .top-wallet-bar {
+    max-width: 1240px;
+    width: 100%;
+    margin: 0 auto;
+    height: 68px;
+    min-height: 68px;
+    padding: 0;
+    gap: 12px;
+    display: flex;
+    align-items: center;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+    contain: none;
+    font-family: Montserrat, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+html.pc #chickenScreen #chickenApp > .header .hdr-glass-img { display: none !important; }
+html.pc .pc-topbar-title {
+    display: block;
+    min-width: 0;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+html.pc #chickenScreen .header .hdr-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 40px;
+    padding: 0 16px 0 10px;
+    margin-left: 0;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid var(--pc-line);
+    color: #dbe8e2;
+    font-size: 13px;
+    font-weight: 700;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+html.pc #chickenScreen .header .hdr-back-btn:hover {
+    background: rgba(16, 242, 150, 0.1);
+    border-color: rgba(16, 242, 150, 0.35);
+    color: #fff;
+}
+html.pc #chickenScreen .header .hdr-back-btn .hdr-back-label { display: inline; }
+html.pc #chickenScreen .header .hdr-back-btn svg { width: 18px; height: 18px; }
+html.pc #chickenScreen .header .hdr-balance {
+    margin-left: auto;
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 12px;
+    background: var(--pc-panel);
+    border: 1px solid var(--pc-line);
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+html.pc #chickenScreen .header .hdr-balance:hover {
+    border-color: rgba(16, 242, 150, 0.4);
+    background: var(--pc-panel-2);
+}
+html.pc #chickenScreen .header .hdr-balance .wallet-bal-val { font-size: 16px; gap: 6px; }
+html.pc #chickenScreen .header .topup-pill-btn {
+    height: 42px;
+    padding: 0 22px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 800;
+    transition: filter 0.15s ease, transform 0.1s ease;
+}
+html.pc #chickenScreen .header .topup-pill-btn:hover { filter: brightness(1.08); }
 
-  /* ---------- Боковое меню ---------- */
-  const side = document.createElement('aside');
-  side.className = 'pc-side';
-  side.setAttribute('aria-label', 'Разделы');
+/* ---------- Лобби ---------- */
+html.pc #chickenScreen #lobbyView:not([style*="display: none"]):not([style*="display:none"]) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-areas:
+        "banner widgets"
+        "tabs   winsHead"
+        "games  wins";
+    gap: 18px 22px;
+    align-content: start;
+    width: calc(100% - 56px);
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 22px 0 44px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(16, 242, 150, 0.25) transparent;
+}
+html.pc #chickenScreen #lobbyView::-webkit-scrollbar { display: block; width: 8px; }
+html.pc #chickenScreen #lobbyView::-webkit-scrollbar-thumb { background: rgba(16, 242, 150, 0.22); border-radius: 8px; }
 
-  const brand = document.createElement('div');
-  brand.className = 'pc-brand';
-  const brandImg = document.createElement('img');
-  brandImg.className = 'pc-brand-img';
-  brandImg.src = 'sermatplay_logo.png?v=1';
-  brandImg.alt = 'SermatPlay';
-  const brandText = document.createElement('span');
-  brandText.className = 'pc-brand-text';
-  brandText.textContent = 'SermatPlay';
-  brandImg.addEventListener('error', () => { brandImg.style.display = 'none'; brandText.style.display = 'block'; });
-  brand.appendChild(brandImg);
-  brand.appendChild(brandText);
-  side.appendChild(brand);
+html.pc #chickenScreen #lobbyView > .banner-carousel {
+    grid-area: banner;
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    aspect-ratio: auto;
+    height: clamp(260px, 22vw, 340px);
+    border-radius: 22px;
+    border: 1px solid var(--pc-line);
+    background: var(--pc-panel);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+html.pc #chickenScreen #lobbyView > .banner-carousel .banner-slide { border-radius: 22px; }
+html.pc #chickenScreen #lobbyView > .banner-carousel .banner-btn { height: 40px; padding: 0 20px; font-size: 13.5px; }
 
-  const sideBtns = [];
-  const addTitle = (text) => {
-    const t = document.createElement('div');
-    t.className = 'pc-side-title';
-    t.textContent = text;
-    side.appendChild(t);
-  };
-  const addBtn = (icon, label, key, onClick) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.dataset.nav = key;
-    const ico = document.createElement('span');
-    ico.className = 'pc-nav-ico';
-    ico.textContent = icon;
-    const txt = document.createElement('span');
-    txt.textContent = label;
-    b.appendChild(ico);
-    b.appendChild(txt);
-    b.addEventListener('click', onClick);
-    side.appendChild(b);
-    sideBtns.push(b);
-    return b;
-  };
-  const setActiveSide = (key) => {
-    sideBtns.forEach(b => b.classList.toggle('active', b.dataset.nav === key));
-  };
-  const clickEl = (id) => { const el = document.getElementById(id); if (el) el.click(); };
-  const goLobby = () => {
-    if ((app.dataset.view || 'lobby') !== 'lobby') clickEl('navGameBtn');
-  };
-  const openCategory = (cat) => {
-    currentCat = cat;
-    goLobby();
-    applyFilter();
-    try { lobby.scrollTop = 0; } catch (e) {}
-  };
+/* Виджеты справа от баннера */
+html.pc #chickenScreen #lobbyView > .lobby-top-widgets {
+    grid-area: widgets;
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 12px;
+    min-height: 0;
+    align-self: stretch;
+}
+html.pc #chickenScreen #lobbyView .lobby-widget-btn {
+    height: 100%;
+    min-height: 78px;
+    padding: 16px 18px;
+    border-radius: 18px;
+    background: var(--pc-panel);
+    border: 1px solid var(--pc-line);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    column-gap: 14px;
+    transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+html.pc #chickenScreen #lobbyView .lobby-widget-btn:hover {
+    transform: translateY(-2px);
+    border-color: rgba(16, 242, 150, 0.4);
+    background: var(--pc-panel-2);
+}
+html.pc #chickenScreen #lobbyView .lobby-widget-btn:active { transform: scale(0.99); }
+html.pc #chickenScreen #lobbyView .lobby-widget-ico { font-size: 28px; }
+html.pc #chickenScreen #lobbyView .lobby-widget-ttl { font-size: 15px; }
+html.pc #chickenScreen #lobbyView .lobby-widget-sub { font-size: 12px; }
 
-  addTitle('Разделы');
-  addBtn('🏠', 'Лобби', 'cat:all', () => openCategory('all'));
-  ['fast', 'crash', 'slots', 'cases', 'upgrade', 'sport'].forEach(id => {
-    const c = CATS.find(x => x.id === id);
-    if (c) addBtn(c.icon, c.label, 'cat:' + id, () => openCategory(id));
-  });
+/* Табы категорий */
+html.pc #chickenScreen #lobbyView > .pc-cat-tabs {
+    grid-area: tabs;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-self: start;
+}
+html.pc #chickenScreen .pc-cat-tabs button {
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 12px;
+    background: var(--pc-panel);
+    border: 1px solid var(--pc-line);
+    color: #9fb5aa;
+    font: 700 13px/1 Montserrat, -apple-system, BlinkMacSystemFont, sans-serif;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+html.pc #chickenScreen .pc-cat-tabs button:hover {
+    color: #fff;
+    border-color: var(--pc-line-strong);
+    background: var(--pc-panel-2);
+}
+html.pc #chickenScreen .pc-cat-tabs button.active {
+    background: linear-gradient(180deg, #10F296 0%, #05C476 100%);
+    border-color: transparent;
+    color: #031A10;
+    box-shadow: 0 6px 20px rgba(16, 242, 150, 0.28), inset 0 1.5px 0 rgba(255, 255, 255, 0.3);
+}
 
-  addTitle('Сервисы');
-  addBtn('💳', 'Касса', 'srv:cashier', () => { setActiveSide('srv:cashier'); clickEl('navCashierBtn'); });
-  addBtn('🎁', 'Бонусы', 'srv:bonus', () => { setActiveSide('srv:bonus'); clickEl('navBonusBtn'); });
-  addBtn('🎡', 'Колесо призов', 'srv:wheel', () => { setActiveSide('srv:wheel'); clickEl('navWheelBtn'); });
-  addBtn('👤', 'Профиль', 'srv:profile', () => { setActiveSide('srv:profile'); clickEl('menuBtn'); });
+/* Заголовки секций */
+html.pc #chickenScreen #lobbyView > .pc-head-games { display: none; }
+html.pc #chickenScreen #lobbyView > .pc-head-wins { grid-area: winsHead; margin: 0; align-self: center; }
+html.pc #chickenScreen #lobbyView .lobby-section-head h2 { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
 
-  const sideFoot = document.createElement('div');
-  sideFoot.className = 'pc-side-foot';
-  sideFoot.textContent = 'SermatPlay · игры на Telegram Stars ⭐';
-  side.appendChild(sideFoot);
+/* Сетка игр */
+html.pc #chickenScreen #lobbyView > .lobby-games-grid {
+    grid-area: games;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-content: start;
+}
+html.pc #chickenScreen #lobbyView .lobby-game-card {
+    aspect-ratio: 4 / 3;
+    border-radius: 20px;
+    border: 1px solid var(--pc-line);
+    background: var(--pc-panel);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    will-change: transform;
+}
+html.pc #chickenScreen #lobbyView .lobby-game-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(16, 242, 150, 0.5);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(16, 242, 150, 0.22), 0 0 34px rgba(16, 242, 150, 0.13);
+}
+html.pc #chickenScreen #lobbyView .lobby-game-card:active { transform: translateY(-2px) scale(0.985); }
+html.pc #chickenScreen #lobbyView .lobby-game-card.pc-hidden { display: none; }
+html.pc #chickenScreen #lobbyView .lobby-game-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(5, 8, 6, 0) 42%, rgba(5, 8, 6, 0.82) 100%);
+    opacity: 0.82;
+    transition: opacity 0.2s ease;
+}
+html.pc #chickenScreen #lobbyView .lobby-game-card:hover::after { opacity: 1; }
+html.pc #chickenScreen .pc-card-play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 5;
+    transform: translate(-50%, -50%) scale(0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    padding: 0 24px;
+    border-radius: 12px;
+    background: rgba(5, 10, 8, 0.78);
+    border: 1px solid rgba(16, 242, 150, 0.65);
+    color: var(--pc-green);
+    font: 800 13px/1 Montserrat, -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: 0.2px;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 22px rgba(16, 242, 150, 0.2);
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+html.pc #chickenScreen .lobby-game-card:hover .pc-card-play {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+}
+html.pc #chickenScreen #lobbyView .lobby-game-badge { top: 14px; left: 14px; height: 24px; font-size: 10px; }
+html.pc #chickenScreen #lobbyView .lobby-game-copy { bottom: 16px; left: 16px; right: 16px; }
+html.pc #chickenScreen #lobbyView .lobby-game-name { font-size: 22px; }
+html.pc #chickenScreen #lobbyView .lobby-game-cases .lobby-game-name { font-size: 24px; }
 
-  app.parentElement.appendChild(side);
+/* Последние заносы */
+html.pc #chickenScreen #lobbyView > .lobby-wins-list {
+    grid-area: wins;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0;
+    min-height: 0;
+}
+html.pc #chickenScreen #lobbyView .lobby-win-row {
+    min-height: 58px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: var(--pc-panel);
+    border: 1px solid var(--pc-line);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+html.pc #chickenScreen #lobbyView .lobby-win-row:hover {
+    border-color: rgba(16, 242, 150, 0.28);
+    background: var(--pc-panel-2);
+}
+html.pc #chickenScreen #lobbyView .lobby-wins-empty {
+    padding: 28px 14px;
+    border-radius: 16px;
+    background: var(--pc-panel);
+    border: 1px dashed rgba(255, 255, 255, 0.12);
+    color: var(--pc-muted);
+    font-size: 12.5px;
+}
 
-  /* ---------- Категории в лобби ---------- */
-  const grid = lobby.querySelector('.lobby-games-grid');
-  const tabs = document.createElement('div');
-  tabs.className = 'pc-cat-tabs pc-only';
-  tabs.setAttribute('role', 'tablist');
-  tabs.setAttribute('aria-label', 'Категории игр');
-  CATS.forEach(c => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.dataset.cat = c.id;
-    b.setAttribute('role', 'tab');
-    const ico = document.createElement('span');
-    ico.textContent = c.icon;
-    const txt = document.createElement('span');
-    txt.textContent = c.short || c.label;
-    b.appendChild(ico);
-    b.appendChild(txt);
-    b.addEventListener('click', () => {
-      currentCat = c.id;
-      applyFilter();
-      try { lobby.scrollTop = 0; } catch (e) {}
-    });
-    tabs.appendChild(b);
-  });
-  if (grid && grid.parentElement === lobby) lobby.insertBefore(tabs, grid);
-  else lobby.appendChild(tabs);
+/* ---------- Страницы игр ---------- */
+html.pc #chickenScreen .app > :is(section, .game-view):not(#lobbyView) {
+    width: calc(100% - 56px);
+    max-width: 1240px;
+    margin: 0 auto 20px;
+}
+html.pc #chickenScreen .sg-scene { width: auto; box-sizing: border-box; margin: 0; }
 
-  lobby.querySelectorAll('.lobby-section-head').forEach(h => {
-    const text = ((h.querySelector('h2') && h.querySelector('h2').textContent) || '').toLowerCase();
-    h.classList.add(text.indexOf('игр') !== -1 ? 'pc-head-games' : 'pc-head-wins');
-  });
+html.pc #chickenScreen .sg-content,
+html.pc #chickenScreen .rocket-content,
+html.pc #chickenScreen .pk-panel,
+html.pc #chickenScreen .fk-controls {
+    padding: 18px;
+    box-sizing: border-box;
+    border-radius: 20px;
+    background: var(--pc-panel);
+    border: 1px solid var(--pc-line);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+html.pc #chickenScreen .rocket-toolbar { padding: 4px 2px; }
 
-  lobby.querySelectorAll('.lobby-game-card').forEach(card => {
-    card.dataset.pcCat = cardCats[card.id] || 'all';
-    const hint = document.createElement('span');
-    hint.className = 'pc-card-play pc-only';
-    hint.textContent = card.id === 'lobbyGameSport' ? 'Скоро' : 'Играть';
-    card.appendChild(hint);
-  });
+/* Сапёр */
+html.pc #chickenScreen #minesView:not([style*="display: none"]):not([style*="display:none"]) { display: grid !important; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: auto minmax(440px, 1fr); grid-template-areas: 'top top' 'side field'; gap: 12px 22px; flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 0; box-sizing: border-box; }
+html.pc #chickenScreen #minesView > .rocket-toolbar { grid-area: top; min-width: 0; margin: 0; }
+html.pc #chickenScreen #minesView > .sg-content { grid-area: side; min-width: 0; margin: 0; align-self: start; }
+html.pc #chickenScreen #minesView > .sg-scene { grid-area: field; min-width: 0; margin: 0; height: 100%; max-height: 660px; }
 
-  function applyFilter() {
-    lobby.querySelectorAll('.lobby-game-card').forEach(card => {
-      const c = card.dataset.pcCat || 'all';
-      const show = currentCat === 'all' || c === currentCat;
-      card.classList.toggle('pc-hidden', !show);
-    });
-    tabs.querySelectorAll('button').forEach(b => {
-      const on = b.dataset.cat === currentCat;
-      b.classList.toggle('active', on);
-      b.setAttribute('aria-selected', on ? 'true' : 'false');
-    });
-    syncHeaderAndNav();
-  }
+/* Орёл и Решка */
+html.pc #chickenScreen #coinflipView:not([style*="display: none"]):not([style*="display:none"]) { display: grid !important; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: auto minmax(440px, 1fr); grid-template-areas: 'top top' 'side field'; gap: 12px 22px; flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 0; box-sizing: border-box; }
+html.pc #chickenScreen #coinflipView > .rocket-toolbar { grid-area: top; min-width: 0; margin: 0; }
+html.pc #chickenScreen #coinflipView > .sg-content { grid-area: side; min-width: 0; margin: 0; align-self: start; }
+html.pc #chickenScreen #coinflipView > .sg-scene { grid-area: field; min-width: 0; margin: 0; height: 100%; max-height: 660px; }
 
-  function syncHeaderAndNav() {
-    const view = app.dataset.view || 'lobby';
-    if (view === 'lobby') {
-      const c = CATS.find(x => x.id === currentCat) || CATS[0];
-      if (topTitle) topTitle.textContent = currentCat === 'all' ? 'Лобби' : (c.icon + ' ' + c.label);
-      setActiveSide('cat:' + currentCat);
-    } else {
-      const g = GAME_VIEWS[view];
-      if (topTitle) topTitle.textContent = g ? g.name : 'Игра';
-      if (g) setActiveSide('cat:' + g.cat);
+/* Слоты 3×3 */
+html.pc #chickenScreen #slotsView:not([style*="display: none"]):not([style*="display:none"]) { display: grid !important; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: auto minmax(440px, 1fr); grid-template-areas: 'top top' 'side field'; gap: 12px 22px; flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 0; box-sizing: border-box; }
+html.pc #chickenScreen #slotsView > .rocket-toolbar { grid-area: top; min-width: 0; margin: 0; }
+html.pc #chickenScreen #slotsView > .sg-content { grid-area: side; min-width: 0; margin: 0; align-self: start; }
+html.pc #chickenScreen #slotsView > .sg-scene { grid-area: field; min-width: 0; margin: 0; height: 100%; max-height: 660px; }
+
+/* Ракетка */
+html.pc #chickenScreen #rocketView:not([style*="display: none"]):not([style*="display:none"]) { display: grid !important; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: auto minmax(440px, 1fr); grid-template-areas: 'top top' 'side field'; gap: 12px 22px; flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 0; box-sizing: border-box; }
+html.pc #chickenScreen #rocketView > .rocket-toolbar { grid-area: top; min-width: 0; margin: 0; }
+html.pc #chickenScreen #rocketView > .rocket-content { grid-area: side; min-width: 0; margin: 0; align-self: start; }
+html.pc #chickenScreen #rocketView > #rocketScene { grid-area: field; min-width: 0; margin: 0; height: 100%; max-height: 660px; }
+
+/* Chicken Road */
+html.pc #chickenScreen #chickenView:not([style*="display: none"]):not([style*="display:none"]) { display: grid !important; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: minmax(460px, 1fr); grid-template-areas: 'side field'; gap: 12px 22px; flex: 1; min-height: 0; overflow-y: auto; padding: 12px 0 0; box-sizing: border-box; align-content: start; }
+html.pc #chickenScreen #chickenView > .controls-wrap { grid-area: side; min-width: 0; margin: 0; align-self: center; flex-direction: column; width: 100%; padding: 18px; max-width: none; border-radius: 20px; background: var(--pc-panel); border: 1px solid var(--pc-line); box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35); box-sizing: border-box; }
+html.pc #chickenScreen #chickenView > .controls-wrap > * { width: 100%; max-width: none; flex: 0 0 auto; margin-left: 0; margin-right: 0; }
+html.pc #chickenScreen #chickenView .controls-card { display: flex; flex-direction: column; align-items: stretch; gap: 10px; background: transparent; border: none; box-shadow: none; padding: 0; border-radius: 0; }
+html.pc #chickenScreen #chickenView > .arena { grid-area: field; min-width: 0; margin: 0; height: 100%; max-height: 660px; border-radius: 20px; overflow: hidden; }
+
+/* Рыбалка — поле на всю ширину, футер Fish Boom (BALANCE / TNT BET / BET / PLAY / АВТО) внизу */
+html.pc #chickenScreen #fishingView:not([style*="display: none"]):not([style*="display:none"]) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'top' 'field' 'footer';
+    gap: 10px 0;
+    flex: 1;
+    min-height: 0;
+    width: calc(100% - 56px);
+    max-width: 1240px;
+    margin: 0 auto 14px;
+    padding: 12px 0 0;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+html.pc #chickenScreen #fishingView > .fk-top { grid-area: top; min-width: 0; margin: 0; }
+html.pc #chickenScreen #fishingView > .fk-controls { grid-area: footer; min-width: 0; margin: 0; align-self: end; }
+html.pc #chickenScreen #fishingView > #fkSea { grid-area: field; min-width: 0; margin: 0; width: 100%; height: 100%; min-height: 0; border-radius: 20px; overflow: hidden; }
+
+/* Кирка */
+html.pc #chickenScreen #pickaxeView { padding-bottom: 0 !important; box-sizing: border-box; }
+html.pc #chickenScreen #pickaxeView:not([style*="display: none"]):not([style*="display:none"]) { display: grid !important; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: minmax(500px, 1fr); grid-template-areas: 'side field'; gap: 12px 22px; flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 0; box-sizing: border-box; }
+html.pc #chickenScreen #pickaxeView > .pk-panel { grid-area: side; min-width: 0; margin: 0; align-self: center; }
+html.pc #chickenScreen #pickaxeView > .pk-mine-wrap { grid-area: field; min-width: 0; margin: 0; width: 100%; max-width: 620px; justify-self: center; border-radius: 20px; overflow: hidden; border: 1px solid var(--pc-line); }
+
+/* Колесо x50 / Апгрейд / Кейсы */
+html.pc #chickenScreen #wheel50View { max-width: 760px; }
+html.pc #chickenScreen #upgradeView { max-width: 760px; }
+html.pc #chickenScreen #casesView .cases-list-panel [class*="grid"] { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+
+/* ---------- Модалки, касса, профиль, админка ---------- */
+html.pc #chickenScreen .modal-bg { justify-content: center; }
+html.pc #chickenScreen .modal-bg:not(#adminModal):not(#adminPlayerModal) { align-items: center; }
+html.pc #chickenScreen .modal-bg .rc-sheet { width: 520px; max-width: calc(100vw - 48px); height: auto; min-height: 0; max-height: 88vh; overflow-y: auto; border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.1); }
+html.pc #chickenScreen #menuModal { left: var(--pc-side-w); }
+html.pc #chickenScreen #menuModal .rp-page { width: 100%; max-width: 960px; margin: 0 auto; }
+html.pc #chickenScreen #menuModal .rp-scroll { display: block; columns: 2; column-gap: 16px; }
+html.pc #chickenScreen #menuModal .rp-scroll > * { break-inside: avoid; margin: 0 0 16px; }
+html.pc #chickenScreen #adminModal, html.pc #chickenScreen #adminPlayerModal { align-items: center; }
+html.pc #chickenScreen #adminModal .adm-wrap,
+html.pc #chickenScreen #adminPlayerModal .adm-player-wrap { max-width: 1100px; width: calc(100vw - 64px); height: 90vh; border-radius: 20px; }
+html.pc #chickenScreen #adminModal .adm-stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+html.pc #chickenScreen #adminModal .adm-users-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+html.pc #chickenScreen #adminModal .adm-users-list > .adm-empty { grid-column: 1 / -1; }
+html.pc #chickenScreen #adminPlayerModal .adm-player-body { display: block; columns: 2; column-gap: 12px; }
+html.pc #chickenScreen #adminPlayerModal .adm-player-body > * { break-inside: avoid; }
+html.pc #chickenScreen #adminPlayerModal .adm-summary-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+html.pc #chickenScreen #adminPlayerModal .adm-summary-stat:nth-child(n) { grid-column: auto; }
+
+/* ---------- Перекрываем мобильную «стеклянную» шапку на ПК ---------- */
+html.pc #chickenScreen #chickenApp > .header {
+    padding: 0 28px !important;
+    background: rgba(7, 12, 10, 0.86) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    backdrop-filter: blur(14px) !important;
+    border-bottom: 1px solid var(--pc-line);
+}
+html.pc #chickenScreen #chickenApp > .header::before,
+html.pc #chickenScreen #chickenApp > .header::after { display: none !important; content: none !important; }
+html.pc #chickenScreen #chickenApp > .header .top-wallet-bar {
+    max-width: 1240px;
+    width: 100%;
+    height: 68px !important;
+    min-height: 68px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    gap: 12px !important;
+    display: flex;
+    align-items: center;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    animation: none !important;
+    overflow: visible !important;
+    contain: none;
+    position: relative;
+}
+html.pc #chickenScreen #chickenApp > .header .top-wallet-bar::before,
+html.pc #chickenScreen #chickenApp > .header .top-wallet-bar::after { display: none !important; content: none !important; }
+html.pc #chickenScreen #chickenApp > .header .hdr-glass-img { display: none !important; }
+html.pc #chickenScreen #chickenApp > .header .hdr-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+    width: auto !important;
+    height: 40px !important;
+    padding: 0 16px 0 10px !important;
+    margin: 0 !important;
+    border-radius: 12px !important;
+    background: rgba(255, 255, 255, 0.045) !important;
+    border: 1px solid var(--pc-line) !important;
+    color: #dbe8e2 !important;
+    font-size: 13px;
+    font-weight: 700;
+}
+html.pc #chickenScreen #chickenApp > .header .hdr-back-btn:hover {
+    background: rgba(16, 242, 150, 0.1) !important;
+    border-color: rgba(16, 242, 150, 0.35) !important;
+    color: #fff !important;
+}
+html.pc #chickenScreen #chickenApp > .header .hdr-back-btn .hdr-back-label { display: inline !important; }
+html.pc #chickenScreen #chickenApp > .header .hdr-back-btn svg { width: 18px; height: 18px; }
+html.pc #chickenScreen #chickenApp > .header .hdr-balance {
+    margin-left: auto !important;
+    height: 42px !important;
+    padding: 0 18px !important;
+    border-radius: 12px !important;
+    background: var(--pc-panel) !important;
+    border: 1px solid var(--pc-line) !important;
+    box-shadow: none !important;
+}
+html.pc #chickenScreen #chickenApp > .header .hdr-balance:hover {
+    border-color: rgba(16, 242, 150, 0.4) !important;
+    background: var(--pc-panel-2) !important;
+}
+html.pc #chickenScreen #chickenApp > .header .hdr-balance .wallet-bal-val { font-size: 16px !important; gap: 6px; }
+html.pc #chickenScreen #chickenApp > .header .topup-pill-btn {
+    height: 42px !important;
+    padding: 0 22px !important;
+    border-radius: 12px !important;
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    background: linear-gradient(180deg, #10F296 0%, #05C476 100%) !important;
+    animation: none !important;
+    box-shadow: 0 6px 20px rgba(16, 242, 150, 0.3), inset 0 1.5px 0 rgba(255, 255, 255, 0.3) !important;
+}
+html.pc #chickenScreen #chickenApp > .header .topup-pill-btn::after { display: none !important; content: none !important; }
+html.pc #chickenScreen #chickenApp > .header .topup-pill-btn:hover { filter: brightness(1.08); }
+
+/* ---------- Адаптация под ширину окна ПК ---------- */
+@media (max-width: 1200px) {
+    html.pc #chickenScreen #lobbyView:not([style*="display: none"]):not([style*="display:none"]) {
+        grid-template-columns: minmax(0, 1fr) 300px;
+        gap: 16px 18px;
     }
-  }
+    html.pc #chickenScreen #lobbyView > .lobby-games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
-  // Реакция на переключение экранов (лобби ↔ игры).
-  try {
-    new MutationObserver(syncHeaderAndNav).observe(app, { attributes: true, attributeFilter: ['data-view'] });
-  } catch (e) {}
-
-  /* ---------- Включение ПК-режима по ширине окна ---------- */
-  const syncPc = () => {
-    const on = window.innerWidth >= 1000;
-    root.classList.toggle('pc', on);
-    if (on) syncHeaderAndNav();
-  };
-  window.addEventListener('resize', syncPc);
-  syncPc();
-
-  // Игры с canvas пересчитывают размер поля по событию resize.
-  document.addEventListener('click', e => {
-    if (root.classList.contains('pc') && e.target.closest('[id^="lobbyGame"], .pc-side button')) {
-      setTimeout(() => window.dispatchEvent(new Event('resize')), 150);
+@media (max-width: 1100px) {
+    html.pc #chickenScreen #lobbyView:not([style*="display: none"]):not([style*="display:none"]) {
+        display: flex !important;
+        flex-direction: column;
+        gap: 14px;
     }
-  });
+    html.pc #chickenScreen #lobbyView > .banner-carousel { height: clamp(220px, 27vw, 330px); flex: 0 0 auto; }
+    html.pc #chickenScreen #lobbyView > .lobby-top-widgets { grid-template-columns: 1fr 1fr; grid-template-rows: auto; flex: 0 0 auto; }
+    html.pc #chickenScreen #lobbyView .lobby-widget-btn { height: auto; min-height: 86px; }
+    html.pc #chickenScreen #lobbyView > .pc-cat-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; flex: 0 0 auto; }
+    html.pc #chickenScreen #lobbyView > .pc-cat-tabs::-webkit-scrollbar { display: none; }
+    html.pc #chickenScreen .pc-cat-tabs button { padding: 0 11px; font-size: 12.5px; flex-shrink: 0; }
+    html.pc #chickenScreen #lobbyView > .lobby-games-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 0 0 auto; }
+    html.pc #chickenScreen #lobbyView > .pc-head-wins { margin-top: 6px; flex: 0 0 auto; }
+}
 
-  applyFilter();
-  syncHeaderAndNav();
-})();
+/* =====================================================================
+   PREMIUM MINIMAL REDESIGN — DESKTOP (html.pc)
+   Матовые панели, тонкие рамки, нейтральное стекло, изумрудный только
+   на CTA и суммах выигрыша. Радиусы 14–16px, без неоновых свечений.
+   ===================================================================== */
+html.pc {
+    --pc-bg: #070B09;
+    --pc-panel: rgba(18, 24, 21, 0.85);
+    --pc-panel-2: rgba(24, 31, 27, 0.92);
+    --pc-line: rgba(255, 255, 255, 0.07);
+    --pc-line-strong: rgba(255, 255, 255, 0.12);
+    --pc-green: #10F296;
+    --pc-muted: #8B95A7;
+    --pc-cta: linear-gradient(180deg, #22F2A4 0%, #10F296 46%, #07C97B 100%);
+    --pc-cta-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 12px rgba(0, 0, 0, 0.3);
+    --pc-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 10px 28px rgba(0, 0, 0, 0.22);
+}
+html.pc body,
+html.pc #chickenScreen { background: #070B09; }
+
+/* ---------- Сайдбар ---------- */
+html.pc .pc-side {
+    background: linear-gradient(180deg, #0B100E 0%, #070B09 100%);
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    gap: 4px;
+    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+html.pc .pc-side-title { color: #74808F; }
+html.pc .pc-side button {
+    border-radius: 14px;
+    color: #B4BFCD;
+    font-weight: 700;
+}
+html.pc .pc-side button:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+}
+html.pc .pc-side button.active {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+html.pc .pc-side button.active .pc-nav-ico { color: var(--pc-green); }
+html.pc .pc-side-foot { color: #677380; }
+
+/* ---------- Шапка ---------- */
+html.pc #chickenScreen .header,
+html.pc #chickenScreen #chickenApp > .header {
+    background: rgba(7, 11, 9, 0.84) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+    backdrop-filter: blur(20px) saturate(150%) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+html.pc #chickenScreen #chickenApp > .header .hdr-back-btn {
+    border-radius: 14px !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: #E6ECEA !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+html.pc #chickenScreen #chickenApp > .header .hdr-back-btn:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    color: #fff !important;
+}
+html.pc #chickenScreen #chickenApp > .header .hdr-balance {
+    border-radius: 14px !important;
+    background: rgba(255, 255, 255, 0.045) !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+}
+html.pc #chickenScreen #chickenApp > .header .hdr-balance:hover {
+    background: rgba(255, 255, 255, 0.07) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
+html.pc #chickenScreen #chickenApp > .header .hdr-balance .bal-star { filter: none !important; }
+html.pc #chickenScreen #chickenApp > .header .topup-pill-btn {
+    border-radius: 14px !important;
+    background: var(--pc-cta) !important;
+    color: #03170E !important;
+    box-shadow: var(--pc-cta-shadow) !important;
+    animation: none !important;
+    text-shadow: none !important;
+}
+html.pc #chickenScreen #chickenApp > .header .topup-pill-btn::after {
+    display: none !important;
+    content: none !important;
+    animation: none !important;
+}
+
+/* ---------- Лобби ---------- */
+html.pc #chickenScreen #lobbyView::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); }
+html.pc #chickenScreen #lobbyView:not([style*="display: none"]):not([style*="display:none"]) {
+    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+html.pc #chickenScreen #lobbyView > .banner-carousel {
+    border-radius: 16px !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    background: rgba(18, 24, 21, 0.85) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 10px 28px rgba(0, 0, 0, 0.25) !important;
+}
+html.pc #chickenScreen #lobbyView > .banner-carousel .banner-slide { border-radius: 16px !important; }
+html.pc #chickenScreen #lobbyView .lobby-widget-btn {
+    border-radius: 16px !important;
+    background: rgba(18, 24, 21, 0.85) !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 8px 24px rgba(0, 0, 0, 0.2) !important;
+}
+html.pc #chickenScreen #lobbyView .lobby-widget-btn:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    background: rgba(24, 31, 27, 0.9) !important;
+}
+html.pc #chickenScreen #lobbyView .lobby-widget-sub { color: #8B95A7; }
+
+html.pc #chickenScreen .pc-cat-tabs button {
+    border-radius: 14px !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    color: #9AA5B4 !important;
+    box-shadow: none !important;
+}
+html.pc #chickenScreen .pc-cat-tabs button:hover {
+    background: rgba(255, 255, 255, 0.07) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    color: #fff !important;
+}
+html.pc #chickenScreen .pc-cat-tabs button.active {
+    background: rgba(255, 255, 255, 0.09) !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+    color: #fff !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+}
+
+html.pc #chickenScreen #lobbyView .lobby-game-card {
+    border-radius: 16px !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    background: #101613 !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28) !important;
+}
+html.pc #chickenScreen #lobbyView .lobby-game-card:hover {
+    border-color: rgba(255, 255, 255, 0.16) !important;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4) !important;
+}
+html.pc #chickenScreen .pc-card-play {
+    border-radius: 14px !important;
+    background: rgba(8, 12, 10, 0.78) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    color: #fff !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4) !important;
+}
+html.pc #chickenScreen #lobbyView .lobby-win-row {
+    border-radius: 16px !important;
+    background: rgba(18, 24, 21, 0.85) !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2) !important;
+}
+html.pc #chickenScreen #lobbyView .lobby-win-row:hover {
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    background: rgba(24, 31, 27, 0.9) !important;
+}
+html.pc #chickenScreen #lobbyView .lobby-wins-empty {
+    border-radius: 16px !important;
+    background: rgba(18, 24, 21, 0.85) !important;
+    border: 1px dashed rgba(255, 255, 255, 0.1) !important;
+    color: #8B95A7 !important;
+}
+
+/* ---------- Игровые панели ---------- */
+html.pc #chickenScreen .sg-content,
+html.pc #chickenScreen .rocket-content,
+html.pc #chickenScreen .pk-panel,
+html.pc #chickenScreen .fk-controls,
+html.pc #chickenScreen #chickenView > .controls-wrap {
+    border-radius: 16px !important;
+    background: rgba(18, 24, 21, 0.85) !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 12px 30px rgba(0, 0, 0, 0.25) !important;
+}
+html.pc #chickenScreen #chickenView .controls-card {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+html.pc #chickenScreen #chickenView > .arena,
+html.pc #chickenScreen #fishingView > #fkSea,
+html.pc #chickenScreen #pickaxeView > .pk-mine-wrap { border-radius: 16px !important; }
+
+/* ---------- Модалки / профиль ---------- */
+html.pc #chickenScreen .modal-bg .rc-sheet {
+    border-radius: 16px !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+}
+html.pc #chickenScreen #menuModal .rp-card,
+html.pc #chickenScreen #menuModal .rp-vip-card { border-radius: 16px !important; }
+html.pc #chickenScreen #adminModal .adm-wrap,
+html.pc #chickenScreen #adminPlayerModal .adm-player-wrap { border-radius: 16px !important; }
+
+/* ---------- Рыбалка (Fish Boom): подводный мир в поле #fkSea на ПК ---------- */
+html.pc #chickenScreen #fishingView:not([style*="display: none"]):not([style*="display:none"]) {
+    background:
+        radial-gradient(80% 50% at 50% 0%, rgba(20, 84, 122, 0.28) 0%, rgba(5, 13, 18, 0) 70%),
+        #050d12 !important;
+}
+html.pc #chickenScreen #fishingView > #fkSea {
+    background:
+        radial-gradient(115% 46% at 50% -6%, rgba(226, 253, 255, 0.96) 0%, rgba(124, 234, 251, 0.55) 30%, rgba(40, 170, 220, 0) 64%),
+        radial-gradient(90% 46% at 50% 106%, #042a50 0%, rgba(4, 42, 80, 0) 72%),
+        linear-gradient(180deg, #40d2ed 0%, #24b2de 14%, #1491c7 30%, #0f73ae 48%, #0c5b96 64%, #093f76 82%, #062c58 100%) !important;
+}
+html.pc #chickenScreen #fishingView > .fk-top { padding: 0 2px; }
+html.pc #chickenScreen #fishingView .fk-bonus { flex: 0 1 560px; }
+html.pc #chickenScreen #fishingView .fk-top > button:first-of-type { margin-left: auto; }
+html.pc #chickenScreen #fishingView .fk-controls {
+    --fk-foot-h: 92px;
+    --fk-play-d: 108px;
+    --fk-play-col: 108px;
+    --fk-auto-col: minmax(120px, 0.62fr);
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.08fr) minmax(0, 1.16fr) var(--fk-play-col) var(--fk-auto-col);
+    column-gap: 8px;
+    height: var(--fk-foot-h);
+    padding: 8px 10px;
+    border-radius: 20px !important;
+    background: linear-gradient(180deg, rgba(48, 53, 61, 0.86) 0%, rgba(22, 25, 30, 0.95) 42%, rgba(12, 14, 18, 0.97) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.11) !important;
+    box-shadow: 0 16px 38px rgba(0, 8, 24, 0.58), 0 3px 10px rgba(0, 8, 24, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.45) !important;
+}
+html.pc #chickenScreen #fishingView .fk-stat { gap: 3px; padding: 8px 12px 9px 14px; border-radius: 13px; }
+html.pc #chickenScreen #fishingView .fk-stat-lbl { font-size: 11.5px; letter-spacing: 0.7px; }
+html.pc #chickenScreen #fishingView .fk-stat-val { gap: 6px; font-size: 22px; }
+html.pc #chickenScreen #fishingView .fk-tntbet { padding-right: 48px; }
+html.pc #chickenScreen #fishingView .fk-tntbet .fk-tnt-ico { top: 50%; right: 12px; height: 74%; transform: translateY(-50%) rotate(-6deg); }
+html.pc #chickenScreen #fishingView .fk-bet { padding-right: 50px; }
+html.pc #chickenScreen #fishingView .fk-bet-steps { top: 8px; right: 9px; bottom: 8px; width: 30px; gap: 4px; }
+html.pc #chickenScreen #fishingView .fk-bet-btn { border-radius: 8px; }
+html.pc #chickenScreen #fishingView .fk-bet-btn svg { width: 16px; height: 16px; }
+html.pc #chickenScreen #fishingView .fk-auto { border-radius: 13px; }
+html.pc #chickenScreen #fishingView .fk-auto svg { width: 32px; height: 32px; }
+html.pc #chickenScreen #fishingView .fk-quickbet { bottom: calc(100% + 18px); width: 310px; gap: 7px; padding: 10px; border-radius: 16px; }
+html.pc #chickenScreen #fishingView .fk-chip { height: 38px; border-radius: 10px; font-size: 13.5px; }
+html.pc #chickenScreen #fishingView .fk-play { margin-top: calc(var(--fk-foot-h) - 16px - var(--fk-play-d)); }
+html.pc #chickenScreen #fishingView #fkRules {
+    top: 112px;
+    left: 0;
+    right: 0;
+    max-width: 720px;
+    margin: 0 auto;
+    max-height: calc(100% - 250px);
+}
