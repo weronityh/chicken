@@ -2820,6 +2820,18 @@ function admResetPlayerDetailsView() {
     setText('admPWithdrawCount', '');
     const loading = '<div class="adm-empty">Загрузка...</div>';
     ['admPGamesList', 'admPDepositsList', 'admPWithdrawsList'].forEach(id => setHTML(id, loading));
+    // Журнал транзакций: сброс и инвалидация предыдущих запросов
+    adminTransactionsSeq++;
+    adminTransactionsOffset = 0;
+    adminTransactionsHasMore = false;
+    adminTransactionsLoading = false;
+    adminTransactionsUserId = '';
+    setHTML('admTransactionsList', loading);
+    setText('admTransactionsPageInfo', 'Стр. 1');
+    const txPrev = document.getElementById('admTransactionsPrevBtn');
+    const txNext = document.getElementById('admTransactionsNextBtn');
+    if (txPrev) txPrev.disabled = true;
+    if (txNext) txNext.disabled = true;
 }
 function adminRenderPlayerDetails(p) {
     if (!p) return;
@@ -2904,6 +2916,7 @@ function adminRenderPlayerDetails(p) {
     adminRenderPlayerInventory({ casesInventory: Array.isArray(p.casesInventory) ? p.casesInventory : [] });
     renderAdminGiftPicker();
     renderAdminPlayerHistory(p);
+    loadAdminTransactions(String(p.id || p.tgId || ''), 0);
 }
 
 function renderAdminPlayerHistory(p) {
@@ -2989,6 +3002,176 @@ function renderAdminPlayerHistory(p) {
         }).join('') : '<div class="adm-empty">Заявок на вывод не было</div>';
     }
 }
+
+/* ===== Журнал транзакций (D1: transactions) ===== */
+let adminTransactionsOffset = 0;
+let adminTransactionsHasMore = false;
+let adminTransactionsLoading = false;
+let adminTransactionsUserId = '';
+let adminTransactionsSeq = 0;
+const ADMIN_TX_PAGE_SIZE = 25;
+
+function admTxInfo(type) {
+    const k = String(type || '').toLowerCase();
+    const map = {
+        bet: { ico: '🎲', name: 'Ставка' },
+        win: { ico: '🏆', name: 'Выигрыш' },
+        deposit: { ico: '⭐', name: 'Пополнение' },
+        gift_sell: { ico: '💰', name: 'Продажа подарка' },
+        gift_buy: { ico: '🛍', name: 'Покупка подарка' },
+        withdraw: { ico: '💸', name: 'Вывод подарками' },
+        gift_withdraw: { ico: '🎁', name: 'Заявка на вывод подарка' },
+        bonus: { ico: '🎉', name: 'Бонус' },
+        referral_bonus: { ico: '👥', name: 'Реферальный бонус' },
+        admin_give: { ico: '🛠', name: 'Админ: выдача' },
+        admin_take: { ico: '🛠', name: 'Админ: списание' },
+        admin_deposit: { ico: '🛠', name: 'Админ: депозит' },
+        admin_reset: { ico: '🧹', name: 'Сброс цикла' },
+        admin_gift_add: { ico: '🎁', name: 'Админ: подарок выдан' },
+        admin_gift_remove: { ico: '🎁', name: 'Админ: подарок удалён' }
+    };
+    return map[k] || { ico: '🧾', name: k ? k.charAt(0).toUpperCase() + k.slice(1) : 'Операция' };
+}
+
+function admTxMetaText(meta) {
+    if (!meta || typeof meta !== 'object') return '';
+    const parts = [];
+    const push = (label, val) => {
+        if (val === undefined || val === null || val === '') return;
+        const s = String(val);
+        parts.push(label ? `${label}: ${s}` : s);
+    };
+    const m = meta;
+    if (m.kind === 'cashback') parts.push('кэшбэк');
+    else if (m.kind === 'wheel') parts.push('колесо фортуны');
+    else if (m.kind === 'daily_quest') parts.push('ежедневный квест');
+    else if (m.kind === 'streak') parts.push(`стрик, день ${m.day ?? '?'}`);
+    else if (m.kind === 'promo') { parts.push('промокод'); push('код', m.code); }
+    if (m.game) {
+        const gameNames = { chicken: 'Chicken Road', rocket: 'Ракетка', mines: 'Мины', cases: 'Кейсы', upgrade: 'Апгрейдер', wheel50: 'Колесо x50', fishing: 'Рыбалка', pickaxe: 'Кирка', slots: 'Слоты', roulette: 'Рулетка', coinflip: 'Орёл/Решка' };
+        parts.push(gameNames[String(m.game)] || String(m.game));
+    }
+    if (m.difficulty) push('сложность', m.difficulty);
+    if (m.caseId) push('кейс', m.caseId);
+    if (m.mult && Number(m.mult) > 0) parts.push(`x${(+Number(m.mult).toFixed(2)).toLocaleString('ru-RU')}`);
+    if (m.bet && Number(m.bet) > 0) parts.push(`ставка ${formatStars(m.bet)} ⭐`);
+    if (m.giftId) push('подарок', m.giftId);
+    if (m.name) push('', m.name);
+    if (Array.isArray(m.giftIds) && m.giftIds.length) push('подарки', m.giftIds.join(', '));
+    if (m.soldCount) push('продано', `${m.soldCount} шт.`);
+    if (m.value && Number(m.value) > 0) parts.push(`${formatStars(m.value)} ⭐`);
+    if (m.stars && Number(m.stars) > 0) parts.push(`${formatStars(m.stars)} ⭐`);
+    if (m.bonus && Number(m.bonus) > 0) parts.push(`бонус ${formatStars(m.bonus)} ⭐`);
+    if (m.code && m.kind !== 'promo') push('код', m.code);
+    if (m.chargeId) push('charge', String(m.chargeId).slice(0, 16));
+    if (m.withdrawId) push('заявка', String(m.withdrawId));
+    if (m.roundId) push('раунд', String(m.roundId));
+    if (m.gameId) push('игра', String(m.gameId));
+    if (m.itemId && !m.name) push('item', String(m.itemId).slice(0, 22));
+    return parts.join(' · ');
+}
+
+function renderAdminTransactions(items) {
+    const box = document.getElementById('admTransactionsList');
+    if (!box) return;
+    if (!Array.isArray(items) || items.length === 0) {
+        box.innerHTML = '<div class="adm-empty">Транзакций пока нет</div>';
+        return;
+    }
+    box.innerHTML = items.map(tx => {
+        const info = admTxInfo(tx.type);
+        const amount = Number(tx.amount) || 0;
+        const isZero = Math.abs(amount) < 0.005;
+        const when = admFormatDateTime(tx.createdAt);
+        const metaText = admTxMetaText(tx.meta);
+        const sub = [when, metaText].filter(Boolean).join(' · ') || '—';
+        const valCls = isZero ? 'muted' : (amount > 0 ? 'win' : 'lose');
+        const valText = isZero
+            ? `${formatStars(tx.balanceAfter)} ⭐`
+            : `${amount > 0 ? '+' : '−'}${formatStars(Math.abs(amount))} ⭐`;
+        const balText = `${formatStars(tx.balanceBefore)} → ${formatStars(tx.balanceAfter)} ⭐`;
+        return `<div class="adm-hist-row">
+            <span class="adm-hist-ico">${info.ico}</span>
+            <div class="adm-hist-main">
+                <div class="adm-hist-title">${escapeHtml(info.name)}</div>
+                <div class="adm-hist-sub">${escapeHtml(sub)}</div>
+                <div class="adm-hist-sub" style="opacity:.75;">Баланс: ${escapeHtml(balText)}</div>
+            </div>
+            <div class="adm-hist-side">
+                <div class="adm-hist-val ${valCls}">${escapeHtml(valText)}</div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function updateAdminTransactionsPager() {
+    const page = Math.floor(adminTransactionsOffset / ADMIN_TX_PAGE_SIZE) + 1;
+    const info = document.getElementById('admTransactionsPageInfo');
+    if (info) info.textContent = `Стр. ${page}`;
+    const prev = document.getElementById('admTransactionsPrevBtn');
+    const next = document.getElementById('admTransactionsNextBtn');
+    if (prev) prev.disabled = adminTransactionsLoading || adminTransactionsOffset <= 0;
+    if (next) next.disabled = adminTransactionsLoading || !adminTransactionsHasMore;
+}
+
+async function loadAdminTransactions(userId, offset = 0) {
+    const id = String(userId || '');
+    if (!/^\d+$/.test(id)) {
+        adminTransactionsSeq++;
+        adminTransactionsLoading = false;
+        adminTransactionsOffset = 0;
+        adminTransactionsHasMore = false;
+        adminTransactionsUserId = '';
+        renderAdminTransactions([]);
+        updateAdminTransactionsPager();
+        return false;
+    }
+    const seq = ++adminTransactionsSeq;
+    const safeOffset = Math.max(0, Math.floor(Number(offset) || 0));
+    adminTransactionsUserId = id;
+    adminTransactionsOffset = safeOffset;
+    adminTransactionsLoading = true;
+    updateAdminTransactionsPager();
+    const box = document.getElementById('admTransactionsList');
+    if (box) box.innerHTML = '<div class="adm-empty">Загрузка...</div>';
+    try {
+        const res = await api('/api/admin/transactions', { userId: id, offset: safeOffset }, 15000);
+        if (seq !== adminTransactionsSeq) return false;
+        if (!selectedAdminPlayer || adminSelectedUserId() !== id) return false;
+        if (!res || !res.ok) {
+            adminTransactionsLoading = false;
+            adminTransactionsHasMore = false;
+            renderAdminTransactions([]);
+            if (box) box.innerHTML = `<div class="adm-empty">${escapeHtml((res && res.error) || 'Не удалось загрузить транзакции')}</div>`;
+            updateAdminTransactionsPager();
+            return false;
+        }
+        const items = Array.isArray(res.items) ? res.items : [];
+        adminTransactionsLoading = false;
+        adminTransactionsOffset = Number(res.offset) || safeOffset;
+        adminTransactionsHasMore = Boolean(res.hasMore);
+        renderAdminTransactions(items);
+        updateAdminTransactionsPager();
+        return true;
+    } catch (e) {
+        if (seq !== adminTransactionsSeq) return false;
+        adminTransactionsLoading = false;
+        adminTransactionsHasMore = false;
+        renderAdminTransactions([]);
+        if (box) box.innerHTML = '<div class="adm-empty">Ошибка сети при загрузке транзакций</div>';
+        updateAdminTransactionsPager();
+        return false;
+    }
+}
+
+document.getElementById('admTransactionsPrevBtn')?.addEventListener('click', () => {
+    if (adminTransactionsLoading || adminTransactionsOffset <= 0) return;
+    loadAdminTransactions(adminTransactionsUserId || adminSelectedUserId(), Math.max(0, adminTransactionsOffset - ADMIN_TX_PAGE_SIZE));
+});
+document.getElementById('admTransactionsNextBtn')?.addEventListener('click', () => {
+    if (adminTransactionsLoading || !adminTransactionsHasMore) return;
+    loadAdminTransactions(adminTransactionsUserId || adminSelectedUserId(), adminTransactionsOffset + ADMIN_TX_PAGE_SIZE);
+});
 
 function renderAdminGiftPicker() {
     const grid = document.getElementById('admGiftList');
@@ -3157,20 +3340,34 @@ function adminRenderPlayerInventory(u) {
     });
 }
 
+let adminRemoveGiftBusy = false;
 async function adminRemoveGift(itemId) {
-    if (!selectedAdminPlayer) return;
-    if (!(await tgConfirm('Удалить этот подарок из инвентаря игрока?'))) return;
+    if (!selectedAdminPlayer || adminRemoveGiftBusy || !itemId) return;
     const userId = adminSelectedUserId();
+    if (!/^\d+$/.test(userId)) { showBanner('Не удалось определить ID игрока — откройте карточку заново', 'lose'); return; }
+    if (!(await tgConfirm('Удалить этот подарок из инвентаря игрока?'))) return;
+    adminRemoveGiftBusy = true;
     try {
-        const res = await api('/api/admin/give-gift', { userId, action: 'remove', itemId }, 20000);
+        const res = await api('/api/admin/give-gift', {
+            userId,
+            username: selectedAdminPlayer.username || '',
+            action: 'remove',
+            itemId
+        }, 20000);
         if (res && res.ok) {
+            if (Array.isArray(res.casesInventory)) {
+                selectedAdminPlayer.casesInventory = res.casesInventory;
+                adminRenderPlayerInventory({ casesInventory: res.casesInventory });
+            }
             showBanner('Подарок удалён', 'win', 2000);
-            loadAdminPlayerDetails(userId);
+            await loadAdminPlayerDetails(userId);
         } else {
-            showBanner(res.error || 'Ошибка удаления', 'lose');
+            showBanner((res && res.error) || 'Ошибка удаления', 'lose');
         }
     } catch (e) {
         showBanner('Ошибка сети', 'lose');
+    } finally {
+        adminRemoveGiftBusy = false;
     }
 }
 async function loadAdminPanelData() {
@@ -3736,6 +3933,8 @@ const withdrawErrorEl = document.getElementById('withdrawError');
 const withdrawSubmitBtn = document.getElementById('withdrawSubmitBtn');
 const withdrawChips = document.getElementById('withdrawChips');
 const withdrawGiftSelection = document.getElementById('withdrawGiftSelection');
+const withdrawAmountLabel = document.getElementById('withdrawAmountLabel');
+const withdrawAmountRow = document.getElementById('withdrawAmountRow');
 const withdrawGiftList = document.getElementById('withdrawGiftList');
 const withdrawGiftBudgetEl = document.getElementById('withdrawGiftBudget');
 const withdrawGiftSummaryEl = document.getElementById('withdrawGiftSummary');
@@ -3757,6 +3956,8 @@ function resetWithdrawGiftSelectionUI() {
     if (withdrawSubmitBtn) withdrawSubmitBtn.style.display = '';
     if (withdrawChips) withdrawChips.style.display = '';
     if (withdrawInput) withdrawInput.style.display = '';
+    if (withdrawAmountLabel) withdrawAmountLabel.style.display = '';
+    if (withdrawAmountRow) withdrawAmountRow.style.display = '';
     const maxBtn = document.getElementById('withdrawMaxBtn');
     if (maxBtn) maxBtn.style.display = '';
 }
@@ -3803,8 +4004,10 @@ async function submitWithdraw() {
                 withdrawSubmitBtn.style.display = 'none';
                 withdrawChips.style.display = 'none';
                 withdrawInput.style.display = 'none';
+                if (withdrawAmountLabel) withdrawAmountLabel.style.display = 'none';
+                if (withdrawAmountRow) withdrawAmountRow.style.display = 'none';
                 document.getElementById('withdrawMaxBtn').style.display = 'none';
-                withdrawGiftSelection.style.display = '';
+                withdrawGiftSelection.style.display = 'block';
                 updateWithdrawGiftSummary();
             } else {
                 if (!isSuppressedError(data && data.error)) setWithdrawError((data && data.error) || 'Не удалось отправить заявку');
@@ -3940,9 +4143,9 @@ function updateWithdrawGiftSummary() {
     }
     const notEnough = count === 0 || total < 50;
     if (withdrawGiftConfirmBtn) {
-        withdrawGiftConfirmBtn.disabled = notEnough;
+        withdrawGiftConfirmBtn.disabled = notEnough || withdrawBusy;
         withdrawGiftConfirmBtn.style.opacity = notEnough ? '0.5' : '1';
-        withdrawGiftConfirmBtn.textContent = count > 0 ? `Оформить вывод на ${total} ⭐ →` : 'Оформить вывод подарками →';
+        withdrawGiftConfirmBtn.textContent = 'Оформить вывод подарками →';
     }
 }
 window._withdrawAvailableGifts = [];
@@ -4067,6 +4270,10 @@ function switchCashierTab(tab) {
         if (wi) wi.style.display = '';
         const wmb = document.getElementById('withdrawMaxBtn');
         if (wmb) wmb.style.display = '';
+        const wal = document.getElementById('withdrawAmountLabel');
+        if (wal) wal.style.display = '';
+        const war = document.getElementById('withdrawAmountRow');
+        if (war) war.style.display = '';
         selectedWithdrawGifts = [];
         updateWithdrawGiftSummary();
         setWithdrawError('');
@@ -4098,6 +4305,10 @@ function switchCashierTab(tab) {
         document.getElementById('withdrawChips').style.display = '';
         document.getElementById('withdrawInput').style.display = '';
         document.getElementById('withdrawMaxBtn').style.display = '';
+        const wal = document.getElementById('withdrawAmountLabel');
+        if (wal) wal.style.display = '';
+        const war = document.getElementById('withdrawAmountRow');
+        if (war) war.style.display = '';
         selectedWithdrawGifts = [];
         updateWithdrawGiftSummary();
         // Reset withdraw chips
@@ -9034,6 +9245,10 @@ async function adminGiveGift(giftId) {
             giftId
         }, 20000);
         if (res && res.ok) {
+            if (Array.isArray(res.casesInventory)) {
+                selectedAdminPlayer.casesInventory = res.casesInventory;
+                adminRenderPlayerInventory({ casesInventory: res.casesInventory });
+            }
             showBanner(`Подарок «${gift.name}» выдан игроку ID ${userId}`, 'win', 2200);
             await loadAdminPlayerDetails(userId);
         } else {
