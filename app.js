@@ -3419,7 +3419,7 @@ async function loadAdminOverview(force = false) {
             }
             const profitSub = document.getElementById('admOverviewProfitSub');
             if (profitSub) {
-                profitSub.innerHTML = `Пополнено: <b>${formatStars(res.totalDonated)}</b> <img class="inline-star" src="goldstar.webp" alt="?"><span class="sep">•</span>Выведено (с деп.): <b>${formatStars(res.realWithdrawn ?? res.totalWithdrawn ?? 0)}</b> <img class="inline-star" src="goldstar.webp" alt="?">`;
+                profitSub.innerHTML = `Депозиты: <b>${formatStars(res.totalDonated)}</b> <img class="inline-star" src="goldstar.webp" alt="⭐"><span class="sep">•</span>Выплачено из них: <b>${formatStars(res.ownWithdrawnDone || 0)}</b> <img class="inline-star" src="goldstar.webp" alt="⭐"><span class="sep">•</span>Ждут выплаты: <b>${formatStars(res.ownWithdrawnPending || 0)}</b> <img class="inline-star" src="goldstar.webp" alt="⭐">`;
             }
             setText('admOverviewUsers', formatStars(res.usersCount || 0));
             setText('admOverviewOnline15', formatStars(res.online15m || 0));
