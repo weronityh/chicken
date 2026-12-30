@@ -257,6 +257,7 @@ let rocketBetEndAt = 0;
 let rocketTimeLeftMs = 0;
 let rocketMyBet = null;
 let rocketBets = [];
+let rocketLastBets = [];
 let rocketHistoryValues = [];
 let rocketStars = [];
 let rocketTrailStars = [];
@@ -4650,19 +4651,28 @@ function syncRocketBetUI(forceValue) {
     try { if (typeof rkSyncSheet === 'function') rkSyncSheet(); } catch (e) {}
     // Participants stats bar
     if (rkPartsCountEl || rkPartsBankEl) {
-        const bets = Array.isArray(rocketBets) ? rocketBets : [];
+        const shown = rocketDisplayedBets();
+        const bets = shown.bets;
         let totalBank = 0;
         for (let i = 0; i < bets.length; i++) {
             const b = bets[i];
             totalBank += Number((b && (b.bet ?? b.amount)) ?? 0) || 0;
         }
-        const partsSig = bets.length + '|' + totalBank;
+        const partsSig = (shown.last ? 'last|' : 'cur|') + bets.length + '|' + totalBank;
         if (partsSig !== rkUiState.partsSig) {
             rkUiState.partsSig = partsSig;
             if (rkPartsCountEl) rkPartsCountEl.textContent = String(bets.length);
             if (rkPartsBankEl) rkPartsBankEl.textContent = formatStars(totalBank);
         }
     }
+}
+
+function rocketDisplayedBets() {
+    const cur = Array.isArray(rocketBets) ? rocketBets : [];
+    if (cur.length) return { bets: cur, last: false };
+    const lastArr = Array.isArray(rocketLastBets) ? rocketLastBets : [];
+    if (lastArr.length) return { bets: lastArr, last: true };
+    return { bets: [], last: false };
 }
 
 function rocketStatusText(text) {
@@ -4677,9 +4687,13 @@ function renderRocketParticipants() {
     if (!rocketParticipantsEl) return;
     const rows = [];
     const seen = new Set();
-    const bets = Array.isArray(rocketBets) ? rocketBets : [];
+    const shown = rocketDisplayedBets();
+    const bets = shown.bets;
+    const showingLast = shown.last;
+    let mineListed = false;
 
     bets.forEach(b => {
+        if (!showingLast && b && (b.mine === true || rocketBetIsMine(b, rocketMyBet))) mineListed = true;
         if (!b || typeof b !== 'object') return;
         const raw = String(b.username || b.name || b.firstName || b.userName || (b.userId ? `Игрок ${b.userId}` : b.id ? `Игрок ${b.id}` : 'Игрок'));
         const name = b.username && !raw.startsWith('@') ? `@${raw}` : raw;
@@ -4706,22 +4720,27 @@ function renderRocketParticipants() {
         });
     });
 
-    if (!rows.length && rocketMyBet && typeof rocketMyBet === 'object') {
+    const myBetStatus = String((rocketMyBet && rocketMyBet.status) || '').toLowerCase();
+    if (rocketMyBet && typeof rocketMyBet === 'object' && (myBetStatus === 'active' || myBetStatus === 'won')) {
         const me = tg?.initDataUnsafe?.user;
         const myName = me?.username ? `@${me.username}` : (me?.first_name || 'Вы');
-        const status = String(rocketMyBet.status || '').toLowerCase();
-        const bet = Number(rocketMyBet.bet ?? rocketMyBet.amount) || rocketBetAmount;
-        const win = Number(rocketMyBet.win ?? rocketMyBet.payout) || rocketCashoutWin || 0;
-        const won = status === 'won';
-        const amountNum = won ? win : bet;
-        rows.push({
-            name: myName,
-            initial: (myName.replace(/^@+/, '') || 'В')[0].toUpperCase(),
-            sub: won ? 'Забрал' : (status === 'active' ? 'В игре' : 'Ставка'),
-            amount: formatStars(amountNum),
-            amountWin: won,
-            mult: Number(rocketMyBet.mult ?? rocketMyBet.multiplier) || 0
-        });
+        const alreadyShown = mineListed || rows.some(r => r.name === myName);
+        if (!alreadyShown && (!rows.length || showingLast)) {
+            const status = myBetStatus;
+            const bet = Number(rocketMyBet.bet ?? rocketMyBet.amount) || rocketBetAmount;
+            const win = Number(rocketMyBet.win ?? rocketMyBet.payout) || rocketCashoutWin || 0;
+            const won = status === 'won';
+            const amountNum = won ? win : bet;
+            rows.push({
+                name: myName,
+                initial: (myName.replace(/^@+/, '') || 'В')[0].toUpperCase(),
+                sub: won ? 'Забрал' : 'В игре',
+                amount: formatStars(amountNum),
+                amountWin: won,
+                mult: Number(rocketMyBet.mult ?? rocketMyBet.multiplier) || 0,
+                current: showingLast
+            });
+        }
     }
 
     if (!rows.length) {
@@ -4729,7 +4748,8 @@ function renderRocketParticipants() {
         return;
     }
 
-    rocketParticipantsEl.innerHTML = rows.map(r => `<div class="rocket-part-row">
+    const lastLabel = showingLast ? '<div class="rocket-part-empty" style="padding:4px 0 8px;font-size:11px;">Прошлый раунд</div>' : '';
+    rocketParticipantsEl.innerHTML = lastLabel + rows.map(r => `<div class="rocket-part-row">
         <span class="rocket-part-ava">${escapeHtml(r.initial)}</span>
         <span class="rocket-part-info">
             <span class="rocket-part-name">${escapeHtml(r.name)}</span>
@@ -5814,7 +5834,28 @@ async function pollRocketStatus() {
                 return Number(h);
             }).filter(v => Number.isFinite(v) && v > 0).slice(0, 14);
         }
-        rocketBets = Array.isArray(data.bets) ? data.bets : [];
+        const incomingBets = Array.isArray(data.bets) ? data.bets : [];
+        const incomingLastBets = Array.isArray(data.lastBets) ? data.lastBets : [];
+        if (incomingBets.length) {
+            rocketBets = incomingBets;
+            if (phase === 'waiting') rocketLastBets = [];
+        } else if (phase === 'waiting') {
+            if (incomingLastBets.length) {
+                rocketLastBets = incomingLastBets.map(b => ({
+                    ...b,
+                    status: b && b.status === 'active' ? 'lost' : b?.status
+                }));
+            } else if (rocketLastBets.length) {
+                rocketLastBets = rocketLastBets.map(b => ({
+                    ...b,
+                    status: b && b.status === 'active' ? 'lost' : b?.status
+                }));
+            }
+            rocketBets = [];
+        } else {
+            rocketBets = [];
+            rocketLastBets = [];
+        }
 
         rocketMyBet = data.myBet && typeof data.myBet === 'object' ? data.myBet : null;
         const myStatus = String((rocketMyBet && rocketMyBet.status) || '').toLowerCase();
@@ -5937,6 +5978,10 @@ async function startRocketRound() {
         if (myBet.bet === undefined && myBet.amount === undefined) myBet.bet = bet;
         rocketMyBet = myBet;
         rocketBetActive = String(myBet.status || 'active').toLowerCase() === 'active';
+        if (Array.isArray(data.bets) && data.bets.length) {
+            rocketBets = data.bets;
+            rocketLastBets = [];
+        }
         if (data.balance !== undefined) applyServerBalance(data.balance, true);
         if (data.totalWagered !== undefined) userWagered = Number(data.totalWagered) || userWagered;
         if (data.dailyWagered !== undefined) { dailyWagered = Number(data.dailyWagered) || 0; updateDailyQuestUI(); }
@@ -5966,6 +6011,7 @@ function rocketMyTgId() {
 }
 function rocketBetIsMine(b, myBet) {
     if (!b || typeof b !== 'object') return false;
+    if (b.mine === true) return true;
     const myId = rocketMyTgId();
     const myTg = myBet && myBet.tgId !== undefined && myBet.tgId !== null ? String(myBet.tgId) : '';
     if (myId && String(b.tgId || '') === myId) return true;
@@ -8752,14 +8798,27 @@ document.querySelectorAll('#admPromoTypeSeg .adm-seg-btn').forEach(btn => {
         syncAdminPromoTypeUI();
     });
 });
-document.getElementById('admPromoGenBtn')?.addEventListener('click', () => {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let code = 'CP';
-    for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-    const input = document.getElementById('admPromoCode');
-    if (input) {
-        input.value = code;
-        input.dispatchEvent(new Event('input'));
+document.getElementById('admPromoGenBtn')?.addEventListener('click', async () => {
+    const btn = document.getElementById('admPromoGenBtn');
+    if (btn && btn.disabled) return;
+    if (btn) btn.disabled = true;
+    try {
+        const data = await api('/api/admin/promo/generate', {}, 15000);
+        if (!data || data.ok === false || !data.code) {
+            showAppToast((data && data.error) || 'Не удалось сгенерировать промокод');
+            return;
+        }
+        const input = document.getElementById('admPromoCode');
+        if (input) {
+            input.value = data.code;
+            input.dispatchEvent(new Event('input'));
+        }
+        showAppToast(`Промокод ${data.code} готов`);
+        try { haptic('light'); } catch (e) {}
+    } catch (e) {
+        showAppToast('Ошибка сети при генерации промокода');
+    } finally {
+        if (btn) btn.disabled = false;
     }
 });
 const admHappyHourToggle = document.getElementById('admHappyHourToggle');
