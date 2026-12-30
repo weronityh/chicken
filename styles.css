@@ -10891,3 +10891,651 @@ html.perf-lite .bonus-result-art { animation: none; }
 #chickenScreen #adminPlayerModal .adm-summary-stat { grid-column: span 2; min-width: 0; padding: 6px 8px; border-radius: 10px; background: #0B1214; border: 1px solid rgba(255,255,255,0.06); }
 #chickenScreen #adminPlayerModal .adm-summary-stat:nth-child(n+4) { grid-column: span 3; }
 #chickenScreen #adminPlayerModal .adm-load-error { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; padding: 12px; border-radius: 12px; border: 1px solid rgba(239,68,68,0.45); background: rgba(239,68,68,0.1); font-size: 12px; font-weight: 700; color: #ffb4ae; }
+
+/* =====================================================================
+   PREMIUM MINIMAL REDESIGN — Stake / Telegram Apps style
+   ---------------------------------------------------------------------
+   Слой переопределений поверх существующей вёрстки:
+   • матовые тёмные карточки с тонкой рамкой вместо кислотных фонов;
+   • изумрудный (#10F296 / #00E68A) — только CTA-кнопки и суммы выигрыша;
+   • «парящий» стеклянный нижний бар (glassmorphism);
+   • единые радиусы 14–16px и объёмные кнопки (inset-блик + мягкая тень);
+   • никаких неоновых свечений и пульсаций у карточек и блоков.
+   ===================================================================== */
+:root {
+    /* --- redesign tokens --- */
+    --rx-bg: #070B09;
+    --rx-card: rgba(18, 24, 21, 0.85);
+    --rx-card-deep: rgba(13, 17, 15, 0.9);
+    --rx-glass: rgba(255, 255, 255, 0.055);
+    --rx-glass-2: rgba(255, 255, 255, 0.09);
+    --rx-border: rgba(255, 255, 255, 0.07);
+    --rx-border-2: rgba(255, 255, 255, 0.1);
+    --rx-text: #F2F5F4;
+    --rx-muted: #8B95A7;
+    --rx-green: #10F296;
+    --rx-green-2: #00E68A;
+    --rx-ink: #03170E;
+    --rx-r-card: 16px;
+    --rx-r-btn: 14px;
+    --rx-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 8px 24px rgba(0, 0, 0, 0.22);
+    --rx-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 12px rgba(0, 0, 0, 0.3);
+    --rx-cta: linear-gradient(180deg, #22F2A4 0%, #10F296 46%, #07C97B 100%);
+    --rx-cta-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 12px rgba(0, 0, 0, 0.3);
+
+    /* --- legacy tokens: neutral matte base --- */
+    --bg-body: #070B09;
+    --panel: rgba(18, 24, 21, 0.85);
+    --panel-2: rgba(13, 17, 15, 0.9);
+    --panel-3: #151C18;
+    --stroke: rgba(255, 255, 255, 0.07);
+    --text: #F2F5F4;
+    --muted: #8B95A7;
+    --rp-card: rgba(18, 24, 21, 0.85);
+    --rp-inner: rgba(13, 17, 15, 0.9);
+    --rp-line: rgba(255, 255, 255, 0.07);
+    --rp-green-grad: linear-gradient(180deg, #22F2A4 0%, #10F296 46%, #07C97B 100%);
+    --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 8px 24px rgba(0, 0, 0, 0.22);
+    --shadow-btn: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+body { color: var(--rx-text); }
+
+/* =====================================================================
+   1. ФОНЫ И КАРКАС
+   ===================================================================== */
+#chickenScreen .app {
+    background: radial-gradient(ellipse 120% 55% at 50% -10%, #0B110E 0%, #070B09 48%, #050807 100%) !important;
+}
+#chickenScreen #menuModal.modal-bg { background: #070B09 !important; }
+#menuModal .rp-page {
+    background: radial-gradient(ellipse 120% 60% at 50% -10%, #0C1210 0%, #070B09 48%, #050807 100%) !important;
+}
+#chickenScreen #cashierModal.modal-bg,
+#chickenScreen #infoModal.modal-bg,
+#chickenScreen #bonusCashbackModal.modal-bg,
+#chickenScreen #bonusQuestModal.modal-bg,
+#chickenScreen #bonusPromoModal.modal-bg,
+#chickenScreen #bonusRefModal.modal-bg,
+#chickenScreen #streakModal.modal-bg,
+#chickenScreen #leaderboardModal.modal-bg,
+#chickenScreen #subRequiredModal.modal-bg {
+    background: rgba(4, 7, 6, 0.78) !important;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+/* =====================================================================
+   2. ШАПКА / КОШЕЛЁК
+   ===================================================================== */
+#chickenScreen #chickenApp > .header {
+    background: linear-gradient(180deg, rgba(7, 11, 9, 0.96) 0%, rgba(7, 11, 9, 0.72) 72%, transparent 100%) !important;
+}
+#chickenScreen #chickenApp > .header .top-wallet-bar {
+    background: rgba(18, 24, 21, 0.85) !important;
+    border: 1px solid var(--rx-border) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+    backdrop-filter: blur(16px) saturate(140%) !important;
+}
+#chickenScreen #chickenApp > .header .top-wallet-bar::after {
+    display: none !important;
+    content: none !important;
+    animation: none !important;
+}
+#chickenScreen #chickenApp > .header .wallet-bal-lbl { color: var(--rx-muted) !important; }
+#chickenScreen #chickenApp > .header .hdr-balance {
+    background: rgba(255, 255, 255, 0.045) !important;
+    border: 1px solid var(--rx-border) !important;
+    border-radius: 14px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+}
+#chickenScreen #chickenApp > .header .hdr-balance:active { border-color: rgba(255, 255, 255, 0.16) !important; }
+#chickenScreen #chickenApp > .header .hdr-balance .bal-star { filter: none !important; }
+
+/* =====================================================================
+   3. МАТОВЫЕ КАРТОЧКИ
+   ===================================================================== */
+.rp-card,
+.lobby-widget-btn,
+.lobby-win-row,
+.ref-card,
+.ref-stat-tile,
+.ref-income-card,
+.ref-empty-card,
+.ref-rules,
+.ref-list-box .ref-list-item,
+.stat-box,
+.top-row,
+.modal-balance,
+.rc-balrow,
+.rc-banner,
+.rc-hist,
+.banner-carousel,
+.controls-card,
+.modal-card,
+.profile-card,
+.bonus-card,
+.fin-card {
+    background: var(--rx-card) !important;
+    border: 1px solid var(--rx-border) !important;
+    border-radius: var(--rx-r-card) !important;
+    box-shadow: var(--rx-card-shadow) !important;
+}
+
+/* --- баннеры / лобби --- */
+.banner-slide { border-radius: var(--rx-r-card) !important; }
+.banner-slot {
+    background: #0C1210 !important;
+    border: 1px solid var(--rx-border) !important;
+    border-radius: var(--rx-r-card) !important;
+    box-shadow: none !important;
+}
+.lobby-hero {
+    background: var(--rx-card) !important;
+    border: 1px solid var(--rx-border) !important;
+    border-radius: var(--rx-r-card) !important;
+    box-shadow: var(--rx-card-shadow) !important;
+}
+.lobby-hero-glow { display: none !important; }
+.lobby-hero-title { color: #fff !important; }
+.lobby-hero-title .gold-gradient {
+    background: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+}
+.lobby-hero-btn {
+    border-radius: var(--rx-r-btn) !important;
+    background: var(--rx-cta) !important;
+    color: var(--rx-ink) !important;
+    box-shadow: var(--rx-cta-shadow) !important;
+}
+#lobbyView .lobby-game-card,
+.lobby-game-card {
+    background: #101613 !important;
+    border: 1px solid var(--rx-border) !important;
+    border-radius: var(--rx-r-card) !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.26) !important;
+}
+.lobby-wins-empty {
+    background: rgba(13, 17, 15, 0.6) !important;
+    border: 1px dashed rgba(255, 255, 255, 0.1) !important;
+    border-radius: var(--rx-r-card) !important;
+    color: #7B8696 !important;
+}
+.lobby-win-amount { color: var(--rx-green) !important; text-shadow: none !important; }
+.lobby-win-amount.high-mult { color: #F5C15A !important; text-shadow: none !important; }
+.banner-tag {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #E6ECEA !important;
+}
+.banner-progress {
+    background: rgba(255, 255, 255, 0.9) !important;
+    box-shadow: none !important;
+}
+.banner-dot.active {
+    background: #FFFFFF !important;
+    box-shadow: none !important;
+}
+
+/* --- VIP-статус --- */
+.rp-vip-card,
+.rp-vip-card[data-vip-level] {
+    background: var(--rx-card) !important;
+    border: 1px solid var(--rx-border) !important;
+    border-radius: var(--rx-r-card) !important;
+    box-shadow: var(--rx-card-shadow) !important;
+    padding: 16px !important;
+}
+.rp-vip-glow { display: none !important; }
+.rp-vip-icon {
+    background: var(--rx-glass) !important;
+    border: 1px solid var(--rx-border-2) !important;
+    border-radius: var(--rx-r-btn) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+.rp-vip-name { text-shadow: none !important; }
+.rp-vip-label { color: var(--rx-muted) !important; }
+.rp-vip-cb {
+    background: var(--rx-glass) !important;
+    border: 1px solid var(--rx-border-2) !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+    color: #fff !important;
+}
+.rp-vip-next.is-max { color: #fff !important; text-shadow: none !important; }
+.rp-vip-bar {
+    height: 8px !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.05) !important;
+    box-shadow: none !important;
+}
+.rp-vip-bar-fill {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.5) 0%, #FFFFFF 100%) !important;
+    box-shadow: none !important;
+}
+
+/* --- инвентарь --- */
+.rp-inv-card {
+    background: linear-gradient(180deg, rgba(var(--rarity-rgb, 139, 148, 165), 0.1) 0%, rgba(18, 24, 21, 0.92) 60%) !important;
+    border: 1px solid var(--rx-border) !important;
+    border-radius: var(--rx-r-btn) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+}
+.rp-inv-img { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45)) !important; }
+.rp-inv-card:active { filter: brightness(1.12); }
+.rp-inv-sell { color: var(--rx-green) !important; }
+.rp-inv-hint { color: var(--rx-muted) !important; }
+.rp-inv-sellall {
+    background: var(--rx-glass) !important;
+    color: #F2F5F4 !important;
+    border: 1px solid var(--rx-border-2) !important;
+    border-radius: var(--rx-r-btn) !important;
+    box-shadow: var(--rx-btn-shadow) !important;
+}
+.rp-inv-sellall #rpInvSellAllSum { color: var(--rx-green); }
+.rp-inv-empty { color: var(--rx-muted) !important; }
+
+/* --- «Лучший выигрыш» и статистика --- */
+.rp-best { border-color: var(--rx-border) !important; }
+.rp-best .tr {
+    background: var(--rx-glass) !important;
+    border: 1px solid var(--rx-border) !important;
+    border-radius: var(--rx-r-btn) !important;
+}
+.rp-best .val { color: var(--rx-green) !important; text-shadow: none !important; }
+.rp-stat-head span { color: var(--rx-muted) !important; }
+
+/* --- иконки-квадраты и аватары: нейтральное стекло --- */
+.rp-row .ic,
+.bonus-rp-ico,
+.rp-cash-ico,
+.ref-list-avatar,
+.lobby-win-avatar,
+.adm-u-ava {
+    background: var(--rx-glass) !important;
+    border: 1px solid var(--rx-border-2) !important;
+    color: #E8EEEC !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+.bonus-rp-ico, .rp-cash-ico { border-radius: var(--rx-r-btn) !important; }
+.rp-av,
+.rp-avatar-sm {
+    background: linear-gradient(180deg, #2A332E 0%, #1A221E 100%) !important;
+    color: #fff !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+.rp-av {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 0 3px #121815, 0 0 0 4px rgba(255, 255, 255, 0.08) !important;
+}
+.ref-empty-ico {
+    background: var(--rx-glass) !important;
+    border: 1px solid var(--rx-border-2) !important;
+    border-radius: var(--rx-r-card) !important;
+}
+
+/* --- рефералка / бонусы: убираем зелёные заливки --- */
+.ref-row-value.ref-code { color: #fff !important; }
+.ref-copy-status { color: #C7D0DC !important; }
+.ref-income-pct {
+    background: rgba(255, 255, 255, 0.07) !important;
+    color: #E8EEEC !important;
+}
+.ref-income-state.earned { color: #D5DDE8 !important; border-color: var(--rx-border-2) !important; background: var(--rx-glass) !important; }
+.ref-list-item.is-active .ref-list-meta { color: #fff !important; }
+.bonus-rp-status { color: #C3CCD8 !important; }
+.bonus-art-card {
+    background: #0B100E !important;
+    border: 1px solid var(--rx-border) !important;
+    border-radius: var(--rx-r-card) !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3) !important;
+}
+.bonus-art-card:hover { box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36) !important; }
+
+/* --- стрик входа --- */
+.streak-day {
+    background: var(--rx-card-deep) !important;
+    border: 1px solid var(--rx-border) !important;
+    border-radius: var(--rx-r-btn) !important;
+    color: var(--rx-muted) !important;
+}
+.streak-day.done {
+    background: var(--rx-glass) !important;
+    border-color: var(--rx-border-2) !important;
+    color: #C7D0DC !important;
+}
+.streak-day.done b { color: #fff !important; }
+.streak-day.cur {
+    background: var(--rx-glass-2) !important;
+    border-color: rgba(255, 255, 255, 0.24) !important;
+    color: #fff !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+}
+.streak-day.cur b { color: #FFD04A !important; }
+
+/* --- гонка дня / лидерборд --- */
+.lb-row {
+    background: var(--rx-card) !important;
+    border: 1px solid var(--rx-border) !important;
+    border-radius: var(--rx-r-btn) !important;
+    box-shadow: none !important;
+}
+.lb-row.p1 { border-color: rgba(245, 158, 11, 0.3) !important; background: var(--rx-card) !important; }
+.lb-row.p2 { border-color: rgba(203, 213, 225, 0.22) !important; background: var(--rx-card) !important; }
+.lb-row.p3 { border-color: rgba(205, 127, 50, 0.26) !important; background: var(--rx-card) !important; }
+.lb-place {
+    background: var(--rx-glass) !important;
+    border: 1px solid var(--rx-border-2) !important;
+}
+.lb-sub { color: var(--rx-muted) !important; }
+
+/* --- инвентарь кейсов --- */
+.cases-inv-card,
+.cases-panel .cases-inv-card {
+    background: linear-gradient(180deg, rgba(var(--rarity-rgb, 139, 148, 165), 0.1) 0%, rgba(18, 24, 21, 0.92) 55%) !important;
+    border: 1px solid var(--rx-border) !important;
+    border-radius: var(--rx-r-card) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 6px 16px rgba(0, 0, 0, 0.22) !important;
+}
+.cases-inv-img { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45)) !important; }
+.cases-panel .cases-inv-art::before { opacity: 0.45; }
+.cases-inv-nft { box-shadow: none !important; }
+.cases-panel .cases-inv-empty {
+    background: var(--rx-card) !important;
+    border: 1px dashed rgba(255, 255, 255, 0.1) !important;
+    border-radius: var(--rx-r-card) !important;
+}
+.cases-inv-empty-ico { filter: none !important; }
+.cases-inv-empty-sub { color: var(--rx-muted) !important; }
+
+/* --- промо-плашка happy hour: матовая карточка без пульсирующей рамки --- */
+.hh-img-banner {
+    background: var(--rx-card) !important;
+    border: 1px solid var(--rx-border) !important;
+    border-radius: var(--rx-r-card) !important;
+    box-shadow: var(--rx-card-shadow) !important;
+    animation: none !important;
+}
+.hh-stars-layer { display: none !important; }
+
+/* =====================================================================
+   4. КНОПКИ
+   ===================================================================== */
+/* --- главные CTA: единственное место для изумрудной заливки --- */
+#chickenScreen #chickenApp > .header .topup-pill-btn,
+#chickenScreen .header .topup-pill-btn,
+.rp-topup,
+.rp-btn.primary,
+.rc-submit,
+.rp-promo-row button,
+.rp-inv-empty-btn,
+.ref-invite-btn,
+.rp-friends .go,
+.lobby-hero-btn,
+.hh-btn,
+#wheelSpinBtn,
+.adm-btn.green,
+.cases-inv-btn.sell,
+.cases-panel .cases-inv-btn.sell,
+.cases-inv-empty-btn {
+    background: var(--rx-cta) !important;
+    color: var(--rx-ink) !important;
+    border: none !important;
+    border-radius: var(--rx-r-btn) !important;
+    text-shadow: none !important;
+    box-shadow: var(--rx-cta-shadow) !important;
+}
+#chickenScreen #chickenApp > .header .topup-pill-btn { animation: none !important; }
+#chickenScreen #chickenApp > .header .topup-pill-btn::after {
+    display: none !important;
+    content: none !important;
+    animation: none !important;
+}
+.rc-submit { border-radius: var(--rx-r-card) !important; }
+.adm-btn.green { border-radius: var(--rx-r-btn) !important; }
+
+/* --- вторичные кнопки: тёмное стекло с внутренним бликом --- */
+.rp-btn:not(.primary),
+.rc-chips button,
+.ref-copy-btn,
+.ref-empty-btn,
+.ref-btn,
+.withdraw-pill-btn,
+.withdraw-submit,
+.rc-tab,
+.adm-btn.ghost,
+.adm-btn.danger-soft,
+.cases-panel .cases-inv-btn.wd,
+.cases-panel .cases-inv-btn.upg,
+.cases-inv-btn.wd,
+.rc-max,
+.rp-pill {
+    background: var(--rx-glass) !important;
+    color: #EDF2F0 !important;
+    border: 1px solid var(--rx-border-2) !important;
+    border-radius: var(--rx-r-btn) !important;
+    box-shadow: var(--rx-btn-shadow) !important;
+    text-shadow: none !important;
+}
+.rp-btn:active,
+.rc-chips button:active,
+.ref-copy-btn:active,
+.ref-btn:active,
+.rp-pill:active { filter: brightness(1.12); }
+
+/* --- кнопки поверх баннеров: тёмное стекло, без зелёных плашек --- */
+.banner-btn,
+.bonus-art-overlay .rp-btn,
+.bonus-art-overlay .rp-btn.primary {
+    background: rgba(8, 12, 10, 0.72) !important;
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-radius: 12px !important;
+    box-shadow: var(--rx-btn-shadow) !important;
+    text-shadow: none !important;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+.banner-btn:hover,
+.bonus-art-overlay .rp-btn:hover { background: rgba(16, 22, 19, 0.82) !important; }
+
+/* --- активные состояния переключателей: белое стекло, без зелени --- */
+.rc-tabs {
+    background: var(--rx-card-deep) !important;
+    border: 1px solid var(--rx-border) !important;
+    border-radius: var(--rx-r-card) !important;
+    box-shadow: none !important;
+}
+.rc-tab.active {
+    background: rgba(255, 255, 255, 0.09) !important;
+    color: #fff !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+}
+.rc-chips button.active {
+    background: rgba(255, 255, 255, 0.11) !important;
+    border-color: rgba(255, 255, 255, 0.24) !important;
+    color: #fff !important;
+}
+.cashier-chip {
+    background: var(--rx-glass) !important;
+    border: 1px solid var(--rx-border-2) !important;
+    border-radius: var(--rx-r-btn) !important;
+    color: #EDF2F0 !important;
+    box-shadow: var(--rx-btn-shadow) !important;
+}
+.cashier-chip.active {
+    background: rgba(255, 255, 255, 0.11) !important;
+    border-color: rgba(255, 255, 255, 0.24) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    color: #fff !important;
+}
+.rc-circle {
+    background: var(--rx-glass) !important;
+    border: 1px solid var(--rx-border-2) !important;
+    color: #C9D2D0 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+/* =====================================================================
+   5. МОДАЛКИ, ИНПУТЫ, ФОРМЫ
+   ===================================================================== */
+#chickenScreen .modal-bg .rc-sheet {
+    border-radius: var(--rx-r-card) var(--rx-r-card) 0 0 !important;
+    background: linear-gradient(180deg, #121815 0%, #0B100E 100%) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.6) !important;
+}
+.rc-amount {
+    background: var(--rx-card-deep) !important;
+    border: 1px solid var(--rx-border) !important;
+    border-radius: var(--rx-r-card) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035) !important;
+}
+.rc-amount:focus-within { border-color: rgba(255, 255, 255, 0.22) !important; }
+.rc-bonus { color: var(--rx-green) !important; }
+.rc-banner.good {
+    background: var(--rx-card-deep) !important;
+    border-color: var(--rx-border-2) !important;
+    color: #C9D2D0 !important;
+}
+.rc-hint { color: var(--rx-muted) !important; }
+
+.rp-promo-row input,
+.auto-select,
+.adm-input,
+.adm-search-input {
+    background: var(--rx-card-deep) !important;
+    border: 1px solid var(--rx-border) !important;
+    border-radius: var(--rx-r-btn) !important;
+}
+.rp-promo-row input:focus,
+.auto-select:focus,
+.adm-input:focus,
+.adm-search-input:focus {
+    border-color: rgba(255, 255, 255, 0.22) !important;
+    outline: none !important;
+}
+.rp-promo-row input::placeholder { color: #6F7A89 !important; }
+
+.app-toast {
+    background: rgba(13, 17, 15, 0.95) !important;
+    border: 1px solid var(--rx-border-2) !important;
+    border-radius: var(--rx-r-btn) !important;
+    color: #D7DEE6 !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* =====================================================================
+   6. НИЖНЯЯ НАВИГАЦИЯ — «ПАРЯЩИЙ» СТЕКЛЯННЫЙ БАР
+   ===================================================================== */
+.cr-bottom-nav {
+    left: 12px !important;
+    right: 12px !important;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px) * 0.65) !important;
+    height: 70px !important;
+    padding: 6px 8px !important;
+    border-radius: 16px !important;
+    background: rgba(10, 15, 13, 0.85) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+    backdrop-filter: blur(20px) saturate(150%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+    overflow: visible !important;
+}
+.cr-bottom-nav .cr-nav-item {
+    justify-content: center !important;
+    padding: 4px 4px !important;
+    gap: 3px !important;
+    border-radius: 14px !important;
+    color: #8b95a7 !important;
+    opacity: 1 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.1px;
+    transition: transform 0.18s ease, color 0.18s ease !important;
+}
+.cr-bottom-nav .cr-nav-item:active { transform: scale(0.94) !important; }
+.cr-bottom-nav .cr-nav-item .cr-nav-ico {
+    color: #8b95a7 !important;
+    opacity: 1 !important;
+    filter: none !important;
+    transition: color 0.18s ease, filter 0.18s ease, transform 0.18s ease !important;
+}
+.cr-bottom-nav .cr-nav-item.active {
+    color: #ffffff !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+.cr-bottom-nav .cr-nav-item.active .cr-nav-ico {
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.45)) drop-shadow(0 0 12px rgba(16, 242, 150, 0.22)) !important;
+}
+.cr-bottom-nav .cr-nav-item.active > span:last-child { color: #ffffff !important; }
+
+/* Колесо — вписано в бар, без «выпирания» над контентом */
+#navWheelBtn.cr-nav-wheel {
+    justify-content: center !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+}
+#navWheelBtn.cr-nav-wheel .wheel-orb {
+    width: 34px !important;
+    height: 34px !important;
+    margin: 0 0 1px !important;
+    border-radius: 50% !important;
+    background: #0C1210 !important;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 4px 10px rgba(0, 0, 0, 0.35) !important;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+#navWheelBtn.cr-nav-wheel .wheel-orb::before {
+    display: none !important;
+    content: none !important;
+}
+#navWheelBtn.cr-nav-wheel .wheel-orb img {
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 50% !important;
+    animation: navWheelSpin 24s linear infinite !important;
+}
+#navWheelBtn.cr-nav-wheel > span:last-child {
+    color: #8b95a7 !important;
+    font-weight: 700 !important;
+}
+#navWheelBtn.cr-nav-wheel.active > span:last-child { color: #ffffff !important; }
+#navWheelBtn.cr-nav-wheel.active .wheel-orb,
+#navWheelBtn.cr-nav-wheel:active .wheel-orb {
+    box-shadow: 0 0 0 1px rgba(16, 242, 150, 0.55), 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+}
+#navWheelBtn.cr-nav-wheel:active .wheel-orb { transform: scale(0.95); }
+
+@media (max-width: 360px) {
+    .cr-bottom-nav {
+        left: 8px !important;
+        right: 8px !important;
+        bottom: calc(8px + env(safe-area-inset-bottom, 0px) * 0.65) !important;
+        height: 64px !important;
+        padding: 5px 6px !important;
+    }
+    .cr-bottom-nav .cr-nav-item {
+        padding: 4px 2px !important;
+        gap: 2px !important;
+        font-size: 9.5px !important;
+    }
+    #navWheelBtn.cr-nav-wheel .wheel-orb {
+        width: 30px !important;
+        height: 30px !important;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    #navWheelBtn.cr-nav-wheel .wheel-orb img { animation: none !important; }
+}
