@@ -4259,20 +4259,17 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
         .rp-cash-claim:disabled, .rp-cash-claim.inactive { opacity: 0.5; }
         /* profile VIP card */
         .rp-vip-card {
+            background: linear-gradient(180deg, rgba(7, 12, 10, 0.35), rgba(7, 12, 10, 0.72)), 
+                        url('vip_bg_metal.webp');
+            background-size: cover;
+            background-position: center;
+            border: 1px solid rgba(16, 242, 150, 0.3);
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
             position: relative;
             overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            padding: 16px 16px 14px;
-            border-radius: 22px;
-            border: 1px solid rgba(0, 230, 138, 0.22);
-            background:
-                radial-gradient(120% 140% at 100% 0%, rgba(0, 230, 138, 0.16) 0%, rgba(0, 230, 138, 0) 48%),
-                radial-gradient(100% 120% at 0% 100%, rgba(124, 58, 237, 0.16) 0%, rgba(124, 58, 237, 0) 52%),
-                linear-gradient(145deg, #121A16 0%, #0A0F0D 52%, #070B0A 100%);
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-            font-family: var(--rp-font);
         }
         .rp-vip-card[data-vip-level="0"] { border-color: rgba(255, 255, 255, 0.10); }
         .rp-vip-card[data-vip-level="1"] { border-color: rgba(205, 127, 50, 0.42); }
