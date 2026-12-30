@@ -153,7 +153,7 @@ let balance = 0, currentDiff = 'medium', gameActive = false, currentGameId = nul
 let pickaxeBusy = false;
 let fishBusy = false, fishAuto = false, fishTurbo = false, fkReady = false, fkTotal = 0, fkBonusCost = 0;
 let wheelBusy = false, whReady = false, whChip = 10, whRot = 0;
-const whBets = { x2: 0, x3: 0, x5: 0, x10: 0, x50: 0 };
+const whBets = { x2: 0, x4: 0, x5: 0, x10: 0, x50: 0 };
 let fkState = { fishShards: 0, fishFreeSpins: 0, fishFreeBet: 0 };
 let pkAutoPlaying = false;
 
@@ -6713,43 +6713,122 @@ window.addEventListener('resize', rkPositionSheet);
 /* ============================================================
    КОЛЕСО x50
    ============================================================ */
-const WH_SECTORS = ['x50', 'x2', 'x3', 'x2', 'x5', 'x2', 'x3', 'x2', 'x5', 'x2', 'x3', 'x2', 'x10', 'x2', 'x3', 'x2', 'x5', 'x2', 'x3', 'x2', 'x5', 'x2', 'x3', 'x2', 'x3'];
-const WH_COLORS = { x2: '#5b6b66', x3: '#14945a', x5: '#2474c9', x10: '#c99a1e', x50: '#8a45d1' };
+// 50 секторов: доли секторов подобраны близко к реальным вероятностям (RTP 93%).
+const WH_SECTORS = [
+    'x50', 'x2', 'x4', 'x5', 'x2', 'x10', 'x2', 'x4', 'x2', 'x5', 'x2', 'x4', 'x2', 'x5', 'x2', 'x4', 'x10', 'x2', 'x2', 'x4',
+    'x5', 'x2', 'x4', 'x2', 'x10', 'x2', 'x5', 'x2', 'x4', 'x2', 'x5', 'x4', 'x2', 'x2', 'x10', 'x4', 'x2', 'x5', 'x2', 'x4',
+    'x2', 'x5', 'x2', 'x4', 'x2', 'x10', 'x2', 'x5', 'x4', 'x2'
+];
+const WH_COLORS = { x2: '#5b6b66', x4: '#14945a', x5: '#2474c9', x10: '#c99a1e', x50: '#8a45d1' };
 const WH_STEP = 360 / WH_SECTORS.length;
 const whEl = id => document.getElementById(id);
 
 function whDraw(winner = -1) {
-    const g = whEl('whCanvas').getContext('2d');
+    const cv = whEl('whCanvas');
+    const g = cv.getContext('2d');
     const rad = d => d * Math.PI / 180;
+    const cx = 320, cy = 320, R = 294, RIM = 316;
     g.clearRect(0, 0, 640, 640);
+    g.save();
+
+    // Золотой обод
+    const rim = g.createLinearGradient(30, 20, 610, 620);
+    rim.addColorStop(0, '#fff3ad');
+    rim.addColorStop(0.22, '#f8ca4a');
+    rim.addColorStop(0.5, '#b97a10');
+    rim.addColorStop(0.76, '#f5c13c');
+    rim.addColorStop(1, '#8a5406');
+    g.beginPath(); g.arc(cx, cy, RIM, 0, Math.PI * 2); g.fillStyle = rim; g.fill();
+    g.beginPath(); g.arc(cx, cy, RIM, 0, Math.PI * 2); g.strokeStyle = '#5a3400'; g.lineWidth = 4; g.stroke();
+    g.beginPath(); g.arc(cx, cy, RIM - 4, 0, Math.PI * 2); g.strokeStyle = 'rgba(255,255,255,0.38)'; g.lineWidth = 2; g.stroke();
+    // Тёмная проточка между ободом и секторами
+    g.beginPath(); g.arc(cx, cy, R + 3, 0, Math.PI * 2); g.fillStyle = '#080c11'; g.fill();
+
+    // Сектора
     WH_SECTORS.forEach((t, i) => {
         const mid = i * WH_STEP - 90;
         g.beginPath();
-        g.moveTo(320, 320);
-        g.arc(320, 320, 308, rad(mid - WH_STEP / 2), rad(mid + WH_STEP / 2));
+        g.moveTo(cx, cy);
+        g.arc(cx, cy, R, rad(mid - WH_STEP / 2), rad(mid + WH_STEP / 2));
         g.closePath();
-        g.globalAlpha = winner < 0 || winner === i ? 1 : 0.35;
-        g.fillStyle = WH_COLORS[t];
+        g.fillStyle = WH_COLORS[t] || '#555';
         g.fill();
-        g.strokeStyle = winner === i ? '#fff' : '#06140f';
-        g.lineWidth = winner === i ? 8 : 3;
+        g.strokeStyle = 'rgba(4,8,10,0.45)';
+        g.lineWidth = 1.2;
         g.stroke();
+    });
+
+    // Объём: свет ближе к центру, затемнение к краю + блик
+    g.save();
+    g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.clip();
+    const shade = g.createRadialGradient(cx, cy, 24, cx, cy, R);
+    shade.addColorStop(0, 'rgba(255,255,255,0.22)');
+    shade.addColorStop(0.36, 'rgba(255,255,255,0.05)');
+    shade.addColorStop(0.7, 'rgba(0,0,0,0.05)');
+    shade.addColorStop(1, 'rgba(0,0,0,0.36)');
+    g.fillStyle = shade; g.fillRect(0, 0, 640, 640);
+    const gloss = g.createLinearGradient(90, 30, 540, 600);
+    gloss.addColorStop(0, 'rgba(255,255,255,0.2)');
+    gloss.addColorStop(0.34, 'rgba(255,255,255,0.03)');
+    gloss.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gloss; g.fillRect(0, 0, 640, 640);
+    g.restore();
+
+    // Подсветка выигрышного сектора и затемнение остальных
+    if (winner >= 0) {
+        const mid = winner * WH_STEP - 90;
         g.save();
-        g.translate(320, 320);
+        g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.clip();
+        g.beginPath();
+        g.rect(0, 0, 640, 640);
+        g.moveTo(cx, cy);
+        g.arc(cx, cy, R + 4, rad(mid - WH_STEP / 2), rad(mid + WH_STEP / 2), true);
+        g.closePath();
+        g.fillStyle = 'rgba(3,7,10,0.56)';
+        g.fill('evenodd');
+        g.restore();
+        g.save();
+        g.beginPath();
+        g.moveTo(cx, cy);
+        g.arc(cx, cy, R, rad(mid - WH_STEP / 2), rad(mid + WH_STEP / 2));
+        g.closePath();
+        g.strokeStyle = '#ffffff';
+        g.lineWidth = 5;
+        g.shadowColor = 'rgba(255,255,255,0.9)';
+        g.shadowBlur = 16;
+        g.stroke();
+        g.restore();
+    }
+
+    // Подписи секторов
+    WH_SECTORS.forEach((t, i) => {
+        if (winner >= 0 && winner !== i) return;
+        const mid = i * WH_STEP - 90;
+        g.save();
+        g.translate(cx, cy);
         g.rotate(rad(mid));
-        g.fillStyle = '#fff';
-        g.font = '800 30px system-ui, sans-serif';
+        g.fillStyle = '#ffffff';
+        g.font = '900 27px Montserrat, "Segoe UI", Arial, sans-serif';
         g.textAlign = 'right';
         g.textBaseline = 'middle';
-        g.fillText(t, 292, 0);
+        g.shadowColor = 'rgba(0,0,0,0.55)';
+        g.shadowBlur = 4;
+        g.shadowOffsetY = 1;
+        g.fillText(t, R - 22, 1);
         g.restore();
     });
-    g.globalAlpha = 1;
-    g.beginPath();
-    g.arc(320, 320, 312, 0, Math.PI * 2);
-    g.strokeStyle = '#e4b83a';
-    g.lineWidth = 10;
-    g.stroke();
+
+    // Центральная база под HTML-хабом
+    g.beginPath(); g.arc(cx, cy, 74, 0, Math.PI * 2);
+    g.fillStyle = '#06090e'; g.fill();
+    g.beginPath(); g.arc(cx, cy, 68, 0, Math.PI * 2);
+    const hub = g.createRadialGradient(cx - 18, cy - 22, 4, cx, cy, 68);
+    hub.addColorStop(0, '#2b3446');
+    hub.addColorStop(0.55, '#111722');
+    hub.addColorStop(1, '#05080d');
+    g.fillStyle = hub; g.fill();
+    g.strokeStyle = '#f0b429'; g.lineWidth = 5; g.stroke();
+    g.restore();
 }
 // cubic-bezier(.12,.7,.1,1): по доле времени возвращает долю пути
 function whEase(x) {
@@ -6765,11 +6844,11 @@ function whSpinTo(index) {
     const offset = (Math.random() - .5) * WH_STEP * .7;
     const from = whRot;
     const delta = 1800 + (((-index * WH_STEP + offset - from) % 360) + 360) % 360;
-    let last = -1;
+    let last = -1, lastFx = 0;
     return new Promise(resolve => {
         const start = performance.now();
         const frame = now => {
-            const x = Math.min(1, Math.max(0, (now - start) / 4200));
+            const x = Math.min(1, Math.max(0, (now - start) / 4400));
             whRot = from + delta * whEase(x);
             whEl('whCanvas').style.transform = `rotate(${whRot}deg)`;
             const n = WH_SECTORS.length;
@@ -6777,11 +6856,15 @@ function whSpinTo(index) {
             if (under !== last) {
                 last = under;
                 const t = WH_SECTORS[under];
-                whEl('whCenter').textContent = t;
-                whEl('whCenter').style.borderColor = WH_COLORS[t];
-                whEl('whPointer').animate([{ transform: 'rotate(-28deg)' }, { transform: 'rotate(0deg)' }], { duration: 110, easing: 'ease-out' });
-                tone(720, 0.025, 'square', 0.03);
-                haptic('light');
+                const hub = whEl('whCenter');
+                hub.textContent = t;
+                hub.style.borderColor = WH_COLORS[t];
+                if (now - lastFx > 55) {
+                    lastFx = now;
+                    whEl('whPointer').animate([{ transform: 'rotate(-28deg)' }, { transform: 'rotate(0deg)' }], { duration: 110, easing: 'ease-out' });
+                    tone(720, 0.025, 'square', 0.03);
+                    haptic('light');
+                }
             }
             if (x < 1) requestAnimationFrame(frame); else resolve();
         };
@@ -6798,7 +6881,7 @@ function whSync() {
     });
     document.querySelectorAll('#wheel50View [data-chip]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.chip) === whChip));
     document.querySelectorAll('#wheel50View [data-spot], #whClear').forEach(b => { b.disabled = wheelBusy; });
-    whEl('whSpin').textContent = `КРУТИТЬ • ${whTotal()} ⭐`;
+    whEl('whSpin').textContent = wheelBusy ? 'КРУТИМ…' : `КРУТИТЬ • ${whTotal()} ⭐`;
     whEl('whSpin').disabled = wheelBusy || !whTotal();
     whEl('whSoundBtn').style.opacity = soundOn ? 1 : .4;
 }
@@ -6813,8 +6896,8 @@ function initWheel50() {
             const spot = b.dataset.spot;
             if (spot && !wheelBusy) {
                 const next = Math.min(150, whBets[spot] + whChip, whBets[spot] + 500 - whTotal());
-                if (next <= whBets[spot] || next < 1) showAppToast('Лимит: 150 ⭐ на цвет, 500 ⭐ всего');
-                else whBets[spot] = next;
+                if (next <= whBets[spot] || next < 1) showAppToast('Лимит: 150 ⭐ на множитель, 500 ⭐ всего');
+                else { whBets[spot] = next; haptic('light'); }
             }
             if (b.id === 'whClear') for (const k in whBets) whBets[k] = 0;
             if (b.id === 'whRulesBtn') whEl('whRules').hidden = !whEl('whRules').hidden;
@@ -6849,7 +6932,13 @@ async function whPlay() {
             sgApplyUserData(res, true);
         }
         whDraw(res.sectorIndex);
+        const hub = whEl('whCenter');
+        hub.textContent = res.winType;
+        hub.style.borderColor = WH_COLORS[res.winType] || '#f0b429';
         if (res.win > 0) {
+            hub.classList.remove('win');
+            void hub.offsetWidth;
+            hub.classList.add('win');
             SGFx.burstAt(whEl('whCanvas').parentElement);
             sfxWin();
             hapticNotify('success');
@@ -6858,6 +6947,8 @@ async function whPlay() {
         const chip = document.createElement('span');
         chip.textContent = res.winType;
         chip.style.background = WH_COLORS[res.winType];
+        chip.className = res.win > 0 ? 'is-win' : '';
+        chip.title = res.win > 0 ? `+${formatStars(res.win)} ⭐` : res.winType;
         const strip = whEl('wheel50HistoryStrip');
         strip.prepend(chip);
         while (strip.children.length > 12) strip.lastChild.remove();
