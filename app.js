@@ -7202,10 +7202,16 @@ function pkResizeCanvas() {
   if (!view) return;
   const wrap = view.querySelector('.pk-mine-wrap');
   if (!wrap) return;
-  const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 3));
+  const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
   const rect = wrap.getBoundingClientRect();
-  const cssW = Math.max(1, Math.floor(rect.width));
-  const cssH = Math.max(1, Math.floor(rect.height));
+  let cssW = Math.floor(rect.width);
+  let cssH = Math.floor(rect.height);
+  // Страховка от нулевых/скрытых размеров контейнера: иначе canvas получает 0x0
+  // (или 1x1) и игра визуально «пропадает» на части устройств.
+  if (!(cssW > 0)) cssW = Math.max(300, Math.floor(wrap.clientWidth || 0), Math.floor(window.innerWidth || 0));
+  if (!(cssH > 0)) cssH = Math.max(300, Math.floor(wrap.clientHeight || 0), Math.floor(window.innerHeight || 0));
+  cssW = Math.max(1, cssW);
+  cssH = Math.max(1, cssH);
   pkCanvas.width = Math.max(1, Math.floor(cssW * dpr));
   pkCanvas.height = Math.max(1, Math.floor(cssH * dpr));
   pkCanvas.style.setProperty('width', cssW + 'px', 'important');
@@ -8505,11 +8511,15 @@ function pkSync() {
 }
 
 function initPickaxe() {
+  // Всегда гасим старый цикл анимации до повторной инициализации,
+  // иначе при возврате на вкладку могут крутиться два цикла или зависнуть canvas.
+  if (pkAnimId) { cancelAnimationFrame(pkAnimId); pkAnimId = 0; }
+  pkLastFrameTime = 0;
+
   pkInitCanvas();
   pkResizeCanvas();
   pkSync();
 
-  if (pkAnimId) { cancelAnimationFrame(pkAnimId); pkAnimId = 0; }
   pkSlotRaf = 0;
   pkTimelinePlaying = false;
   pkSkip = false;
@@ -8559,6 +8569,7 @@ function pkDestroyPickaxe() {
   pkBusy = false;
   pickaxeBusy = false;
   if (pkAnimId) { cancelAnimationFrame(pkAnimId); pkAnimId = 0; }
+  pkLastFrameTime = 0;
   if (pkReelRaf) { cancelAnimationFrame(pkReelRaf); pkReelRaf = 0; }
   if (pkTimelineRaf) { cancelAnimationFrame(pkTimelineRaf); pkTimelineRaf = 0; }
   clearTimeout(window.pkNextTimer);
