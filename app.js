@@ -302,17 +302,17 @@ let rocketCloudWindInit = false;
                 const statusClass = w.status === 'done' ? 'done' : 'pending';
                 const statusText = w.status === 'done' ? '✓ Выплачено' : 'На рассмотрении';
                 const isGift = w && (w.type === 'cases' || w.giftId || w.giftName || w.giftNames || (Array.isArray(w.gifts) && w.gifts.length));
-                const amountText = `${formatStars(w.amount)} ?`;
+                const amountText = `${formatStars(w.amount)} ⭐`;
                 const giftLabel = withdrawalGiftNames(w) || w.giftId || 'Подарок';
                 const typeHtml = isGift
-                    ? `?? Вывод подарка: ${escapeHtml(String(giftLabel))} (${amountText})`
+                    ? `🎁 Вывод подарка: ${escapeHtml(String(giftLabel))} (${amountText})`
                     : 'Вывод средств';
                 return `<div class="rc-hist-row">
                     <div class="rc-hist-left">
                         <span class="rc-hist-type">${typeHtml}</span>
                         <span class="rc-hist-status ${statusClass}">${statusText}</span>
                     </div>
-                    <span class="rc-hist-amount">${formatStars(w.amount)} <img class="inline-star" src="goldstar.webp" alt="?" style="width:16px;height:16px;"></span>
+                    <span class="rc-hist-amount">${formatStars(w.amount)} <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:16px;height:16px;"></span>
                 </div>`;
             }).join('');
     }
@@ -495,7 +495,7 @@ function updateCashbackTimer() {
     } else {
         const amountStars = formatStars(cashbackAmountAvail);
         cbInfo.innerHTML = hasAmount
-            ? `Доступно: ${amountStars} <img class="inline-star" src="goldstar.webp" alt="?">`
+            ? `Доступно: ${amountStars} <img class="inline-star" src="goldstar.webp" alt="⭐">`
                 : withGoldStars('Доступен ⭐');
         cbBtn.disabled = !hasAmount;
         cbBtn.style.opacity = hasAmount ? '1' : '0.5';
@@ -503,10 +503,10 @@ function updateCashbackTimer() {
         if (cbBtnOld) { cbBtnOld.disabled = !hasAmount; cbBtnOld.style.opacity = hasAmount ? '1' : '0.5'; cbBtnOld.textContent = 'Забрать кэшбэк'; }
         if (hubStatus) {
             if (hasAmount) {
-                hubStatus.innerHTML = `+${amountStars} <img class="inline-star" src="goldstar.webp" alt="?">`;
+                hubStatus.innerHTML = `+${amountStars} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
                 hubStatus.style.color = '#3ee27a';
             } else {
-                hubStatus.innerHTML = `0 <img class="inline-star" src="goldstar.webp" alt="?">`;
+                hubStatus.innerHTML = `0 <img class="inline-star" src="goldstar.webp" alt="⭐">`;
                 hubStatus.style.color = '#8b95a7';
             }
         }
@@ -548,12 +548,12 @@ function updateCashbackTimer() {
 let wheelSpinning = false;
 let wheelRotation = 0;
 const WHEEL_SECTORS = [
-    { index: 0, label: '+2 ?', color: '#05C476', value: 2, type: 'stars' },
-    { index: 1, label: '+5 ?', color: '#05C476', value: 5, type: 'stars' },
-    { index: 2, label: '+10 ?', color: '#05C476', value: 10, type: 'stars' },
-    { index: 3, label: '+15 ?', color: '#05C476', value: 15, type: 'stars' },
-    { index: 4, label: '+25 ?', color: '#F59E0B', value: 25, type: 'stars' },
-    { index: 5, label: '+50 ?', color: '#F59E0B', value: 50, type: 'stars' },
+    { index: 0, label: '+2 ⭐', color: '#05C476', value: 2, type: 'stars' },
+    { index: 1, label: '+5 ⭐', color: '#05C476', value: 5, type: 'stars' },
+    { index: 2, label: '+10 ⭐', color: '#05C476', value: 10, type: 'stars' },
+    { index: 3, label: '+15 ⭐', color: '#05C476', value: 15, type: 'stars' },
+    { index: 4, label: '+25 ⭐', color: '#F59E0B', value: 25, type: 'stars' },
+    { index: 5, label: '+50 ⭐', color: '#F59E0B', value: 50, type: 'stars' },
     { index: 6, label: '+15% деп', color: '#F59E0B', value: 15, type: 'deposit_pct' },
     { index: 7, label: '+25% деп', color: '#F59E0B', value: 25, type: 'deposit_pct' }
 ];
@@ -745,7 +745,7 @@ function updateLobbyStreakWidget() {
             : `Сегодня получено • стрик ${activeCount} дн.`;
     } else {
         const reward = rewards[curDay - 1] || 0;
-        el.textContent = `День ${curDay} из 7 • награда ${formatStars(reward)} ?`;
+        el.textContent = `День ${curDay} из 7 • награда ${formatStars(reward)} ⭐`;
     }
 }
 function renderStreakModal() {
@@ -760,7 +760,7 @@ function renderStreakModal() {
             const cls = ['streak-day'];
             if (day <= doneCount) cls.push('done');
             if (day === curDay) cls.push('cur');
-            return `<div class="${cls.join(' ')}"><span>День ${day}</span><b>${formatStars(reward)} <img src="goldstar.webp" alt="?"></b></div>`;
+            return `<div class="${cls.join(' ')}"><span>День ${day}</span><b>${formatStars(reward)} <img src="goldstar.webp" alt="⭐"></b></div>`;
         }).join('');
     }
     if (desc) {
@@ -772,7 +772,7 @@ function renderStreakModal() {
     if (lockHint) {
         lockHint.style.display = streakLockUntilDay7 ? 'block' : 'none';
         lockHint.textContent = streakLockUntilDay7
-            ? 'Вывод бонусных звёзд откроется после получения награды 7-го дня стрика (или после пополнения от 100 ?).'
+            ? 'Вывод бонусных звёзд откроется после получения награды 7-го дня стрика (или после пополнения от 100 ⭐).'
             : '';
     }
     if (btn) {
@@ -782,7 +782,7 @@ function renderStreakModal() {
         } else {
             const reward = rewards[curDay - 1] || 0;
             btn.disabled = false;
-            btn.textContent = `Забрать +${formatStars(reward)} ?`;
+            btn.textContent = `Забрать +${formatStars(reward)} ⭐`;
         }
     }
 }
@@ -813,7 +813,7 @@ async function claimStreakReward() {
             const reward = Number(res.reward) || 0;
             renderStreakModal();
             updateLobbyStreakWidget();
-            showAppToast(`Награда за вход +${formatStars(reward)} ? получена!`);
+            showAppToast(`Награда за вход +${formatStars(reward)} ⭐ получена!`);
             hapticNotify('success');
             sfxWin();
             return;
@@ -861,7 +861,7 @@ function syncLeaderboardTabs() {
     const noteEl = document.getElementById('lbNote');
     if (noteEl) {
         noteEl.textContent = isRace
-            ? 'Топ-5 игроков по обороту за сегодня делят призовой фонд 100 ?'
+            ? 'Топ-5 игроков по обороту за сегодня делят призовой фонд 100 ⭐'
             : 'Топ-10 рефоводов по доходу с друзей за этот месяц';
     }
 }
@@ -874,10 +874,10 @@ function renderLeaderboardBanner() {
             ? leaderboardData.prizes
             : [45, 25, 15, 10, 5];
         const fund = prizes.reduce((sum, p) => sum + (Number(p) || 0), 0);
-        banner.innerHTML = `Ваш оборот сегодня: <b>${formatStars(myWager)}</b> ?<br>Призовой фонд: <b>${formatStars(fund)}</b> ?`;
+        banner.innerHTML = `Ваш оборот сегодня: <b>${formatStars(myWager)}</b> ⭐<br>Призовой фонд: <b>${formatStars(fund)}</b> ⭐`;
     } else {
         const monthEarned = Number(leaderboardData?.myRefMonthEarned ?? refMonthEarned) || 0;
-        banner.innerHTML = `Ваши друзья: <b>${formatStars(refCount)}</b><br>За месяц: <b>${formatStars(monthEarned)}</b> ?`;
+        banner.innerHTML = `Ваши друзья: <b>${formatStars(refCount)}</b><br>За месяц: <b>${formatStars(monthEarned)}</b> ⭐`;
     }
 }
 function renderLeaderboard() {
@@ -900,7 +900,7 @@ function renderLeaderboard() {
             ? Number(it?.wager ?? it?.dailyWagered ?? 0)
             : Number(it?.refMonthEarned ?? it?.earned ?? 0);
         const subText = isRace
-            ? (Number(it?.prize) > 0 ? `Приз: ${formatStars(it.prize)} ?` : 'Участвует в гонке')
+            ? (Number(it?.prize) > 0 ? `Приз: ${formatStars(it.prize)} ⭐` : 'Участвует в гонке')
             : `Друзей: ${Number(it?.refCount) || 0}`;
         return `<div class="lb-row${pClass}">
             <div class="lb-place">${place}</div>
@@ -908,7 +908,7 @@ function renderLeaderboard() {
                 <div class="lb-name">${escapeHtml(String(name))}</div>
                 <div class="lb-sub">${escapeHtml(subText)}</div>
             </div>
-            <div class="lb-val">${formatStars(value)} <img src="goldstar.webp" alt="?"></div>
+            <div class="lb-val">${formatStars(value)} <img src="goldstar.webp" alt="⭐"></div>
         </div>`;
     }).join('');
 }
@@ -960,7 +960,7 @@ document.getElementById('admOverviewPayoutRaceBtn')?.addEventListener('click', a
             const paid = Array.isArray(res.paid) ? res.paid : (Array.isArray(res.winners) ? res.winners : []);
             const total = Number(res.totalPaid) || paid.reduce((sum, p) => sum + (Number(p?.prize) || 0), 0);
             showAppToast(paid.length
-                ? `Выплачено ${paid.length} игрокам: ${formatStars(total)} ?`
+                ? `Выплачено ${paid.length} игрокам: ${formatStars(total)} ⭐`
                 : 'Вчерашняя гонка без победителей');
             hapticNotify('success');
         } else {
@@ -989,8 +989,8 @@ document.getElementById('admOverviewCasesPoolBtn')?.addEventListener('click', as
         if (res && res.ok && res.casesBank) {
             const b = res.casesBank;
             const poolEl = document.getElementById('admOverviewCasesPool');
-            if (poolEl) poolEl.innerHTML = `${formatStars(Number(b.pool) || 0)} <img class="inline-star" src="goldstar.webp" alt="?">`;
-            if (status) status.textContent = `Резерв установлен: ${formatStars(Number(b.pool) || 0)} ?`;
+            if (poolEl) poolEl.innerHTML = `${formatStars(Number(b.pool) || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
+            if (status) status.textContent = `Резерв установлен: ${formatStars(Number(b.pool) || 0)} ⭐`;
             input.value = '';
             setTimeout(() => { if (status) status.textContent = ''; }, 2500);
             hapticNotify('success');
@@ -1068,10 +1068,10 @@ function updateFirstDepositPreview() {
         const bonus = +(amount * (effectivePct / 100)).toFixed(2);
         const total = +(starsWithHappyHour + bonus).toFixed(2);
         const parts = [];
-        if (effectiveHhPct > 0) parts.push(`+${formatStars(+(starsWithHappyHour - amount).toFixed(2))} ? счастливый час ${effectiveHhPct}%`);
-        if (effectivePct > 0) parts.push(`+${formatStars(bonus)} ? бонус ${effectivePct}%`);
+        if (effectiveHhPct > 0) parts.push(`+${formatStars(+(starsWithHappyHour - amount).toFixed(2))} ⭐ счастливый час ${effectiveHhPct}%`);
+        if (effectivePct > 0) parts.push(`+${formatStars(bonus)} ⭐ бонус ${effectivePct}%`);
         const details = parts.length ? ` (${parts.join(', ')})` : '';
-        preview.innerHTML = withGoldStars(`Оплата ${formatStars(amount)} ? > получите ${formatStars(total)} ?${details}`);
+        preview.innerHTML = withGoldStars(`Оплата ${formatStars(amount)} ⭐ → получите ${formatStars(total)} ⭐${details}`);
         preview.style.display = 'block';
     } else {
         preview.style.display = 'none';
@@ -1094,8 +1094,8 @@ function updateFirstDepositUI() {
     const firstDepDesc = card?.querySelector('.bonus-rp-desc');
     if (firstDepDesc) {
         firstDepDesc.innerHTML = firstDepositBonusAvailable
-            ? 'Пополни от 100 <img class="inline-star" src="goldstar.webp" alt="?"> и забери бонус'
-            : 'Бонус доступен при первом пополнении от 100 <img class="inline-star" src="goldstar.webp" alt="?">';
+            ? 'Пополни от 100 <img class="inline-star" src="goldstar.webp" alt="⭐"> и забери бонус'
+            : 'Бонус доступен при первом пополнении от 100 <img class="inline-star" src="goldstar.webp" alt="⭐">';
     }
 
     if (promoBanner) {
@@ -1151,7 +1151,7 @@ function updateNavLocksUI() {
                     const badge = document.createElement('span');
                     badge.className = 'nav-lock-badge';
                     badge.style.cssText = 'position:absolute; top:-4px; right:-4px; width:16px; height:16px; border-radius:50%; background:#ff6b6b; color:#fff; font-size:9px; display:flex; align-items:center; justify-content:center; border:2px solid #070C0A; z-index:10;';
-                    badge.textContent = '??';
+                    badge.textContent = '🔒';
                     btn.style.position = 'relative';
                     btn.appendChild(badge);
                 }
@@ -1193,9 +1193,9 @@ function updateDailyQuestUI() {
     const hubStatus = document.getElementById('hubQuestStatus');
     const bonusDot = document.getElementById('bonusNavDot');
     const ready = dailyWagered >= dailyQuestTarget && !dailyQuestClaimed;
-    if (title) title.innerHTML = `Ежедневный квест (+${formatStars(dailyQuestReward)} <img class="inline-star" src="goldstar.webp" alt="?">)`;
-    if (desc) desc.innerHTML = withGoldStars(`Вам необходимо совершить ставок на ${formatStars(dailyQuestTarget)} ? для получения бонуса`);
-    if (progressText) progressText.innerHTML = withGoldStars(`${formatStars(dailyWagered)} / ${formatStars(dailyQuestTarget)} ?`);
+    if (title) title.innerHTML = `Ежедневный квест (+${formatStars(dailyQuestReward)} <img class="inline-star" src="goldstar.webp" alt="⭐">)`;
+    if (desc) desc.innerHTML = withGoldStars(`Вам необходимо совершить ставок на ${formatStars(dailyQuestTarget)} ⭐ для получения бонуса`);
+    if (progressText) progressText.innerHTML = withGoldStars(`${formatStars(dailyWagered)} / ${formatStars(dailyQuestTarget)} ⭐`);
     if (fill) fill.style.transform = `scaleX(${Math.max(0, Math.min(1, dailyQuestTarget > 0 ? dailyWagered / dailyQuestTarget : 0)).toFixed(3)})`;
     if (!btn) return;
     btn.disabled = false;
@@ -1207,19 +1207,19 @@ function updateDailyQuestUI() {
     } else if (dailyWagered < dailyQuestTarget) {
         btn.disabled = true;
         btn.style.opacity = '0.5';
-        btn.innerHTML = `Забрать +${formatStars(dailyQuestReward)} <img class="inline-star" src="goldstar.webp" alt="?">`;
+        btn.innerHTML = `Забрать +${formatStars(dailyQuestReward)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
     } else {
-        btn.innerHTML = `Забрать +${formatStars(dailyQuestReward)} <img class="inline-star" src="goldstar.webp" alt="?">`;
+        btn.innerHTML = `Забрать +${formatStars(dailyQuestReward)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
     }
     if (hubStatus) {
         if (dailyQuestClaimed) {
             hubStatus.textContent = 'Получено';
             hubStatus.style.color = '#8b95a7';
         } else if (ready) {
-            hubStatus.innerHTML = `Забрать +${formatStars(dailyQuestReward)} <img class="inline-star" src="goldstar.webp" alt="?">`;
+            hubStatus.innerHTML = `Забрать +${formatStars(dailyQuestReward)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
             hubStatus.style.color = '#3ee27a';
         } else {
-            hubStatus.innerHTML = `${formatStars(dailyWagered)} / ${formatStars(dailyQuestTarget)} <img class="inline-star" src="goldstar.webp" alt="?">`;
+            hubStatus.innerHTML = `${formatStars(dailyWagered)} / ${formatStars(dailyQuestTarget)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
             hubStatus.style.color = '#8b95a7';
         }
     }
@@ -1237,7 +1237,7 @@ function updateBonusBannerCards() {
     if (cbBtn) {
         const canCb = (canCashback === true || nextCashbackAt <= Date.now()) && cashbackAmountAvail > 0;
         if (canCb) {
-            cbBtn.innerHTML = withGoldStars(`Забрать +${formatStars(cashbackAmountAvail)} ?`);
+            cbBtn.innerHTML = withGoldStars(`Забрать +${formatStars(cashbackAmountAvail)} ⭐`);
             cbBtn.disabled = false; cbBtn.style.opacity = '1'; cbBtn.onclick = (e) => { e.stopPropagation(); claimCashback(); };
             if (cbTimer) cbTimer.style.display = 'none';
         } else {
@@ -1250,7 +1250,7 @@ function updateBonusBannerCards() {
                     cbTimer.style.display = 'block';
                 }
             } else {
-                cbBtn.innerHTML = withGoldStars('Доступен ?');
+                cbBtn.innerHTML = withGoldStars('Доступен ⭐');
                 cbBtn.disabled = true; cbBtn.style.opacity = '0.6'; cbBtn.onclick = null;
                 if (cbTimer) cbTimer.style.display = 'none';
             }
@@ -1322,10 +1322,10 @@ function updateLobbyCashbackCard() {
         status.textContent = `Через ${formatCashbackClock(diff)}`;
         status.style.color = '#8b95a7';
     } else if (cashbackAmountAvail > 0) {
-        status.innerHTML = `Доступно: +${formatStars(cashbackAmountAvail)} <img class="inline-star" src="goldstar.webp" alt="?">`;
+        status.innerHTML = `Доступно: +${formatStars(cashbackAmountAvail)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
         status.style.color = '#3ee27a';
     } else {
-        status.innerHTML = `Доступно: 0 <img class="inline-star" src="goldstar.webp" alt="?">`;
+        status.innerHTML = `Доступно: 0 <img class="inline-star" src="goldstar.webp" alt="⭐">`;
         status.style.color = '#8b95a7';
     }
 }
@@ -1335,7 +1335,7 @@ function renderLobbyWins() {
     if (!box) return;
     const items = recentWinsList.filter(it => it && Number(it.win) >= 70).slice(0, 5);
     if (!items.length) {
-        box.innerHTML = '<div class="lobby-wins-empty">Пока нет заносов — стань первым ??</div>';
+        box.innerHTML = '<div class="lobby-wins-empty">Пока нет заносов — стань первым 🔥</div>';
         return;
     }
     box.innerHTML = items.map((it) => {
@@ -1353,9 +1353,9 @@ function renderLobbyWins() {
             <span class="lobby-win-avatar">${escapeHtml(initial)}</span>
             <span class="lobby-win-info">
                 <span class="lobby-win-name">${escapeHtml(name)}</span>
-                <span class="lobby-win-sub">${isHighMult ? 'Мега-занос · ' : ''}Нажми, чтобы повторить ></span>
+                <span class="lobby-win-sub">${isHighMult ? 'Мега-занос · ' : ''}Нажми, чтобы повторить →</span>
             </span>
-            <span class="lobby-win-amount${isHighMult ? ' high-mult' : ''}">+${formatStars(it.win)} <img class="inline-star" src="goldstar.webp" alt="?"></span>
+            <span class="lobby-win-amount${isHighMult ? ' high-mult' : ''}">+${formatStars(it.win)} <img class="inline-star" src="goldstar.webp" alt="⭐"></span>
             ${multHtml}
         </div>`;
     }).join('');
@@ -1732,9 +1732,9 @@ function processLiveQueue() {
     liveShowing = true;
     const liveName = escapeHtml(item.username);
     if (item.bet !== undefined && item.bet !== null && item.mult !== undefined && item.mult !== null) {
-        el.innerHTML = `<span>??</span><span>${liveName}</span><span style="color:#8b95a7;"> • </span><span>${formatStars(item.bet)}></span><span style="color:#3ee27a; font-weight:800;">+${formatStars(item.win)} <img class="inline-star" src="goldstar.webp" alt="?"></span><span style="color:#8b95a7; font-size:11px;">(x${Number(item.mult).toFixed(2)})</span>`;
+        el.innerHTML = `<span>🐤</span><span>${liveName}</span><span style="color:#8b95a7;"> • </span><span>${formatStars(item.bet)}→</span><span style="color:#3ee27a; font-weight:800;">+${formatStars(item.win)} <img class="inline-star" src="goldstar.webp" alt="⭐"></span><span style="color:#8b95a7; font-size:11px;">(x${Number(item.mult).toFixed(2)})</span>`;
     } else {
-        el.innerHTML = `<span>??</span><span>${liveName}</span><span style="color:#3ee27a; font-weight:800;">+${formatStars(item.win)}</span><span><img class="inline-star" src="goldstar.webp" alt="?"></span>`;
+        el.innerHTML = `<span>🐤</span><span>${liveName}</span><span style="color:#3ee27a; font-weight:800;">+${formatStars(item.win)}</span><span><img class="inline-star" src="goldstar.webp" alt="⭐"></span>`;
     }
     el.classList.add('show');
     clearTimeout(liveHideTimer);
@@ -1825,11 +1825,11 @@ function updateReferralCard() {
     const activeCount = (refList || []).filter(r => Number(r.earned || r.stars || 0) > 0).length;
     if (countEl) countEl.textContent = String(refCount);
     if (activeEl) activeEl.textContent = String(activeCount);
-    if (earnedEl) earnedEl.innerHTML = `${formatStars(refEarned)} <img class="inline-star" src="goldstar.webp" alt="?">`;
+    if (earnedEl) earnedEl.innerHTML = `${formatStars(refEarned)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
     if (earnedBigEl) earnedBigEl.textContent = formatStars(refEarned);
     if (incomeStateEl) {
         const monthVal = Number(refMonthEarned) || 0;
-        incomeStateEl.textContent = monthVal > 0 ? `За месяц: +${formatStars(monthVal)} ?` : 'За месяц: 0 ?';
+        incomeStateEl.textContent = monthVal > 0 ? `За месяц: +${formatStars(monthVal)} ⭐` : 'За месяц: 0 ⭐';
         incomeStateEl.classList.toggle('earned', monthVal > 0);
         if (refMonthKey) incomeStateEl.title = `Период: ${refMonthKey}`;
     }
@@ -1838,14 +1838,14 @@ function updateReferralCard() {
         else linkEl.textContent = getReferralLink();
     }
     if (codeEl) codeEl.textContent = getReferralCode();
-    if (hubRefStatus) hubRefStatus.innerHTML = `${refCount} • ${formatStars(refEarned)} <img class="inline-star" src="goldstar.webp" alt="?">`;
+    if (hubRefStatus) hubRefStatus.innerHTML = `${refCount} • ${formatStars(refEarned)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
 }
 function renderRefList() {
     const box = document.getElementById('refListBox');
     if (!box) return;
     if (!refList || refList.length === 0) {
         box.innerHTML = `<div class="ref-empty-card">
-            <div class="ref-empty-ico">??</div>
+            <div class="ref-empty-ico">🎁</div>
             <div class="ref-empty-title">Пока никого</div>
             <div class="ref-empty-text">Отправьте ссылку или промокод — приглашённые друзья появятся здесь.</div>
             <button class="ref-empty-btn" type="button" onclick="copyReferralLink()">Скопировать ссылку</button>
@@ -1860,7 +1860,7 @@ function renderRefList() {
         const meta = earned > 0 ? 'С бонусом' : 'Приглашён · пока без пополнений';
         return `<div class="ref-list-item${earned > 0 ? ' is-active' : ''}">
             <div class="ref-list-user"><span class="ref-list-avatar">${initial}</span><div style="min-width:0;"><div class="ref-list-name">${name}</div><div class="ref-list-meta">${meta}</div></div></div>
-            <div class="ref-list-stars">+${formatStars(earned)} <img class="inline-star" src="goldstar.webp" alt="?"></div>
+            <div class="ref-list-stars">+${formatStars(earned)} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
         </div>`;
     }).join('');
 }
@@ -1868,7 +1868,7 @@ function updateProfileStats() {
     const refCountValueEl = document.getElementById('refCountValue');
     const refEarnedValueEl = document.getElementById('refEarnedValue');
     if (refCountValueEl) refCountValueEl.textContent = String(refCount);
-    if (refEarnedValueEl) refEarnedValueEl.innerHTML = `${formatStars(refEarned)} <img class="inline-star" src="goldstar.webp" alt="?" style="width:16px;height:16px;">`;
+    if (refEarnedValueEl) refEarnedValueEl.innerHTML = `${formatStars(refEarned)} <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:16px;height:16px;">`;
 }
 async function refCopyText(text, btnId) {
     let copied = false;
@@ -1917,7 +1917,7 @@ function copyReferralCode() {
 }
 function shareReferral() {
     const link = getReferralLink();
-    const text = `Играй в SermatPlay ? Бонус +${FIRST_DEPOSIT_BONUS_PCT}% к первому пополнению!`;
+    const text = `Играй в SermatPlay ⭐ Бонус +${FIRST_DEPOSIT_BONUS_PCT}% к первому пополнению!`;
     const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
     const webApp = window.Telegram?.WebApp;
     try {
@@ -2350,7 +2350,7 @@ function updateActionButtons() {
         const nextMult = mults[Math.min(currentStep, mults.length - 1)];
         const winAmount = currentStep > 0 ? +(currentBet * currentMult).toFixed(2) : 0;
         const hot = currentMult >= 3;
-        actionRow.innerHTML = `<button class="cashout-btn${hot ? ' hot' : ''}" id="cashoutBtn" ${currentStep === 0 ? 'disabled style="opacity:0.5"' : ''}><div style="font-size:11px; opacity:0.85;">ЗАБРАТЬ</div><div style="font-size:16px;">${winAmount} <img class="inline-star" src="goldstar.webp" alt="?"></div></button><button class="play-btn" id="stepBtn"><span class="play-btn-tri"></span><span>GO • <span class="go-mult">${nextMult.toFixed(2)}x</span></span></button>`;
+        actionRow.innerHTML = `<button class="cashout-btn${hot ? ' hot' : ''}" id="cashoutBtn" ${currentStep === 0 ? 'disabled style="opacity:0.5"' : ''}><div style="font-size:11px; opacity:0.85;">ЗАБРАТЬ</div><div style="font-size:16px;">${winAmount} <img class="inline-star" src="goldstar.webp" alt="⭐"></div></button><button class="play-btn" id="stepBtn"><span class="play-btn-tri"></span><span>GO • <span class="go-mult">${nextMult.toFixed(2)}x</span></span></button>`;
         document.getElementById('cashoutBtn').onclick = cashOut;
         document.getElementById('stepBtn').onclick = makeStep;
     }
@@ -2381,7 +2381,7 @@ function chickenAnchor() {
             const img = document.createElement('img');
             img.className = 'inline-star';
             img.src = 'goldstar.webp';
-            img.alt = '?';
+            img.alt = '⭐';
             t.appendChild(img);
             t.style.left = `${x}px`; t.style.top = `${y}px`;
             arena.appendChild(t);
@@ -2449,7 +2449,7 @@ function shakeField() {
 }
 function showWinPop(amount) {
     const val = Math.max(0, +amount || 0);
-    winPopSum.innerHTML = `+${val.toFixed(2)} <img class="inline-star" src="goldstar.webp" alt="?">`;
+    winPopSum.innerHTML = `+${val.toFixed(2)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
     winPop.classList.remove('show');
     void winPop.offsetWidth;
     winPop.classList.add('show');
@@ -2458,7 +2458,7 @@ async function startGame() {
     if (isBusy || gameActive) return;
     if (!tg?.initData) { showBanner('Откройте игру в Telegram', 'lose'); if (autoRunning) { autoRunning = false; updateActionButtons(); } return; }
     const rawBet = Math.floor(Number(betInput.value) || 0);
-    if (rawBet < 1 || rawBet > 150) { showBanner('Ставка от 1 до 150 ?', 'lose'); autoRunning = false; updateActionButtons(); return; }
+    if (rawBet < 1 || rawBet > 150) { showBanner('Ставка от 1 до 150 ⭐', 'lose'); autoRunning = false; updateActionButtons(); return; }
     currentBet = rawBet;
     if (currentBet > balance) {
         autoRunning = false; updateActionButtons();
@@ -2621,7 +2621,7 @@ function updateAutoPreview() {
     document.getElementById('autoRoundsVal').textContent = cfgAutoRounds;
     document.getElementById('autoStepVal').textContent = cfgAutoStep;
     document.getElementById('autoCoefPreview').textContent = `x${coef.toFixed(2)}`;
-    document.getElementById('autoWinPreview').innerHTML = `${+(bet * coef).toFixed(2)} <img class="inline-star" src="goldstar.webp" alt="?">`;
+    document.getElementById('autoWinPreview').innerHTML = `${+(bet * coef).toFixed(2)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
     document.getElementById('startAutoBtn').textContent = `START (${cfgAutoRounds})`;
 }
 function changeAutoRounds(d) { cfgAutoRounds = Math.max(1, cfgAutoRounds + d); saveSetting('cfgAutoRounds', cfgAutoRounds); updateAutoPreview(); }
@@ -2629,8 +2629,8 @@ function setAutoRounds(n) { cfgAutoRounds = Math.max(1, Math.floor(Number(n)) ||
 function changeAutoStep(d) { cfgAutoStep = Math.max(1, cfgAutoStep + d); saveSetting('cfgAutoStep', cfgAutoStep); updateAutoPreview(); }
 async function buyStars(amount) {
     amount = Math.floor(Number(amount) || 0);
-    if (amount < 10) { showBanner('Депозит от 10 ?', 'lose'); return; }
-    if (amount > 500) { showBanner('Максимум 500 ?', 'lose'); return; }
+    if (amount < 10) { showBanner('Депозит от 10 ⭐', 'lose'); return; }
+    if (amount > 500) { showBanner('Максимум 500 ⭐', 'lose'); return; }
     if (!tg?.initData) { showBanner('Откройте игру в Telegram', 'lose'); return; }
     const btn = document.getElementById('depositSubmitBtn');
     if (btn) btn.disabled = true;
@@ -2645,9 +2645,9 @@ async function buyStars(amount) {
                 if (bonusPct > 0) {
                     const bonus = Math.floor(amount * bonusPct / 100);
                     const total = amount + bonus;
-                    showBanner(`+${total} ? (+${bonus} ? бонус ${bonusPct}%)`, 'win');
+                    showBanner(`+${total} ⭐ (+${bonus} ⭐ бонус ${bonusPct}%)`, 'win');
                 } else {
-                    showBanner(`+${amount} ? зачислено!`, 'win');
+                    showBanner(`+${amount} ⭐ зачислено!`, 'win');
                 }
                 await authUser();
                 setTimeout(authUser, 1500);
@@ -2704,7 +2704,7 @@ function escapeHtml(str) {
     try { return JSON.parse(str); } catch (e) { return fallback; }
 }
 function withGoldStars(str) {
-    return escapeHtml(str).replace(/[??]/g, '<img class="inline-star" src="goldstar.webp" alt="?">');
+    return escapeHtml(str).replace(/[??]/g, '<img class="inline-star" src="goldstar.webp" alt="⭐">');
 }
 function adminRtpBadge(u) {
     const rtpMode = u?.rtpMode || 'auto';
@@ -2756,11 +2756,11 @@ function renderAdminUsersList() {
                 <div class="adm-u-name"><span>${escapeHtml(displayName)}</span> <span class="adm-badge ${isOnline ? 'green' : 'muted'}">ID ${escapeHtml(u.tgId)}</span></div>
                 <div class="adm-u-sub">
                     ${isOnline ? '<span class="adm-online-dot"></span><span>Онлайн</span>' : `<span>${lastSeenText}</span>`}
-                    <span class="adm-badge ${u.totalDonated > 0 ? 'gold' : 'muted'}">Деп ${formatStars(u.totalDonated || 0)} <img class="inline-star" src="goldstar.webp" alt="?"></span>
+                    <span class="adm-badge ${u.totalDonated > 0 ? 'gold' : 'muted'}">Деп ${formatStars(u.totalDonated || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐"></span>
                     <span class="adm-badge muted">inv ${u.invCount || 0}</span>
                 </div>
             </span>
-            <span class="adm-u-bal">${formatStars(u.balance || 0)} <img class="inline-star" src="goldstar.webp" alt="?"></span>
+            <span class="adm-u-bal">${formatStars(u.balance || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐"></span>
         `;
         row.onclick = () => openAdminPlayerCard(u);
         box.appendChild(row);
@@ -2769,9 +2769,9 @@ function renderAdminUsersList() {
 function admStarsHtml(v, opts) {
     const o = opts || {};
     const num = Number(v) || 0;
-    const sign = num < 0 ? '?' : (o.plus && num > 0 ? '+' : '');
+    const sign = num < 0 ? '−' : (o.plus && num > 0 ? '+' : '');
     const val = formatStars(Math.abs(num));
-    return o.noStar ? `${sign}${val}` : `${sign}${val} <img class="inline-star" src="goldstar.webp" alt="?">`;
+    return o.noStar ? `${sign}${val}` : `${sign}${val} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
 }
 function admFormatDateTime(ts) {
     const n = Number(ts) || 0;
@@ -2782,14 +2782,14 @@ function admFormatDateTime(ts) {
 }
 function admGameInfo(key) {
     const k = String(key || '').toLowerCase();
-    if (k === 'rocket') return { ico: '??', name: 'Ракетка' };
-    if (k === 'mines') return { ico: '??', name: 'Мины' };
-    if (k === 'cases' || k === 'case') return { ico: '??', name: 'Кейсы' };
-    if (k === 'easy') return { ico: '??', name: 'Chicken Road · Easy' };
-    if (k === 'medium') return { ico: '??', name: 'Chicken Road · Medium' };
-    if (k === 'hard') return { ico: '??', name: 'Chicken Road · Hard' };
-    if (k === 'hardcore') return { ico: '??', name: 'Chicken Road · Hardcore' };
-    return { ico: '??', name: k ? k.charAt(0).toUpperCase() + k.slice(1) : 'Игра' };
+    if (k === 'rocket') return { ico: '🚀', name: 'Ракетка' };
+    if (k === 'mines') return { ico: '💣', name: 'Мины' };
+    if (k === 'cases' || k === 'case') return { ico: '🎁', name: 'Кейсы' };
+    if (k === 'easy') return { ico: '🐔', name: 'Chicken Road · Easy' };
+    if (k === 'medium') return { ico: '🐔', name: 'Chicken Road · Medium' };
+    if (k === 'hard') return { ico: '🐔', name: 'Chicken Road · Hard' };
+    if (k === 'hardcore') return { ico: '🐔', name: 'Chicken Road · Hardcore' };
+    return { ico: '🎮', name: k ? k.charAt(0).toUpperCase() + k.slice(1) : 'Игра' };
 }
 function admResetPlayerDetailsView() {
     const setHTML = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
@@ -3304,10 +3304,10 @@ function openAdminPlayerCard(u) {
     document.getElementById('admSummaryTgId').textContent = String(u.tgId || u.id || '');
     document.getElementById('admSummaryLastSeen').textContent = formatLastSeen(u.lastSeenAt || 0);
     document.getElementById('admSummaryAva').textContent = (Array.from(String(u.firstName || u.username || 'U'))[0] || 'U').toUpperCase();
-    document.getElementById('admSummaryBalance').innerHTML = `${formatStars(u.balance || 0)} <img class="inline-star" src="goldstar.webp" alt="?" style="width:13px;height:13px;vertical-align:-1px;">`;
-    document.getElementById('admSummaryBonus').innerHTML = `0 <img class="inline-star" src="goldstar.webp" alt="?" style="width:13px;height:13px;vertical-align:-1px;">`;
-    document.getElementById('admSummaryDeposits').innerHTML = `${formatStars(u.totalDonated || 0)} <img class="inline-star" src="goldstar.webp" alt="?" style="width:13px;height:13px;vertical-align:-1px;">`;
-    document.getElementById('admSummaryWithdraws').innerHTML = `${formatStars(u.totalWithdrawn || 0)} <img class="inline-star" src="goldstar.webp" alt="?" style="width:13px;height:13px;vertical-align:-1px;">`;
+    document.getElementById('admSummaryBalance').innerHTML = `${formatStars(u.balance || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:13px;height:13px;vertical-align:-1px;">`;
+    document.getElementById('admSummaryBonus').innerHTML = `0 <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:13px;height:13px;vertical-align:-1px;">`;
+    document.getElementById('admSummaryDeposits').innerHTML = `${formatStars(u.totalDonated || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:13px;height:13px;vertical-align:-1px;">`;
+    document.getElementById('admSummaryWithdraws').innerHTML = `${formatStars(u.totalWithdrawn || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:13px;height:13px;vertical-align:-1px;">`;
     document.getElementById('admSummaryProfit').innerHTML = '—';
     document.getElementById('admPlayerAmount').value = '';
     const realCb = document.getElementById('admAsRealDeposit');
@@ -3352,7 +3352,7 @@ function adminRenderPlayerInventory(u) {
         return `<div class="adm-inv-item">
             <img class="adm-inv-img" src="${escapeHtml(img)}" alt="${escapeHtml(name)}">
             <div class="adm-inv-name">${escapeHtml(name)}</div>
-            <div class="adm-inv-val">${formatStars(value)} <img class="inline-star" src="goldstar.webp" alt="?"></div>
+            <div class="adm-inv-val">${formatStars(value)} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
             <button class="adm-inv-remove" data-item-id="${escapeHtml(String(it.id || ''))}" title="Удалить подарок">✕</button>
         </div>`;
     }).join('');
@@ -3414,7 +3414,7 @@ async function loadAdminOverview(force = false) {
             const netProfit = Number(res.netProfit) || 0;
             const profitEl = document.getElementById('admOverviewNetProfit');
             if (profitEl) {
-                profitEl.innerHTML = `${netProfit >= 0 ? '+' : ''}${formatStars(netProfit)} <img class="inline-star" src="goldstar.webp" alt="?">`;
+                profitEl.innerHTML = `${netProfit >= 0 ? '+' : ''}${formatStars(netProfit)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
                 profitEl.classList.toggle('neg', netProfit < 0);
             }
             const profitSub = document.getElementById('admOverviewProfitSub');
@@ -3425,10 +3425,10 @@ async function loadAdminOverview(force = false) {
             setText('admOverviewOnline15', formatStars(res.online15m || 0));
             const onlineSub = document.getElementById('admOverviewOnlineSub');
             if (onlineSub) onlineSub.innerHTML = `за 24 ч <b>${formatStars(res.active24h || 0)}</b>`;
-            setCB('admOverviewCasesBet', `${formatStars(Number((res.casesBank || {}).totalBet) || 0)} <img class="inline-star" src="goldstar.webp" alt="?">`);
-            setCB('admOverviewCasesOut', `${formatStars(Number((res.casesBank || {}).totalOut) || 0)} <img class="inline-star" src="goldstar.webp" alt="?">`);
-            setCB('admOverviewCasesPool', `${formatStars(Number((res.casesBank || {}).pool) || 0)} <img class="inline-star" src="goldstar.webp" alt="?">`);
-            setCB('admOverviewCasesProfit', `${formatStars(Number((res.casesBank || {}).houseProfit) || 0)} <img class="inline-star" src="goldstar.webp" alt="?">`);
+            setCB('admOverviewCasesBet', `${formatStars(Number((res.casesBank || {}).totalBet) || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐">`);
+            setCB('admOverviewCasesOut', `${formatStars(Number((res.casesBank || {}).totalOut) || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐">`);
+            setCB('admOverviewCasesPool', `${formatStars(Number((res.casesBank || {}).pool) || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐">`);
+            setCB('admOverviewCasesProfit', `${formatStars(Number((res.casesBank || {}).houseProfit) || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐">`);
             setText('admOverviewTurnover', formatStars(res.totalWon || 0));
         }
     } catch (e) {
@@ -3476,7 +3476,7 @@ async function loadAdminWithdraws() {
                             <div class="adm-hist-title">${escapeHtml(name)} <span class="adm-badge ${stCls}" style="font-size:9px;margin-left:6px;">${escapeHtml(stLabel)}</span></div>
                             <div class="adm-hist-sub">ID ${escapeHtml(w.tgId || '')}${hasReal} ${when ? '· ' + when : ''}${giftInfo}</div>
                         </div>
-                        <div class="adm-hist-val gold">${formatStars(Number(w.amount || 0))} <img class="inline-star" src="goldstar.webp" alt="?"></div>
+                        <div class="adm-hist-val gold">${formatStars(Number(w.amount || 0))} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
                         <button class="adm-btn green" style="height:36px;padding:0 10px;font-size:11px;" data-wd-id="${escapeHtml(String(w._docId || w.id || ''))}" data-wd-tgid="${escapeHtml(String(w.tgId || ''))}">✅ Подтвердить</button>
                     `;
                     box.appendChild(row);
@@ -3584,7 +3584,7 @@ function renderAdminPromosList() {
         row.className = 'adm-user-row';
         const typeLabel = p.type === 'deposit_pct'
             ? `+${formatStars(Number(p.value) || 0)}% к депо`
-            : `+${formatStars(Number(p.value) || 0)} <img class="inline-star" src="goldstar.webp" alt="?">`;
+            : `+${formatStars(Number(p.value) || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
         row.innerHTML = `
             <span class="adm-u-info">
                 <div class="adm-u-name">${escapeHtml(p.code)}</div>
@@ -3639,9 +3639,9 @@ function syncBroadcastTemplate(force = false) {
     const hh = document.getElementById('admHappyHourPct');
     const pct = hh ? Number(hh.value) || 0 : 0;
     if (pct > 0) {
-        el.value = `? Действует Счастливый час (+${pct}% к пополнению)!\n\nНЕ ПРОПУСТИ — заходи и забирай бонус прямо сейчас ??`;
+        el.value = `⚡ Действует Счастливый час (+${pct}% к пополнению)!\n\nНЕ ПРОПУСТИ — заходи и забирай бонус прямо сейчас 👇`;
     } else {
-        el.value = `? Действует Счастливый час!\n\nНЕ ПРОПУСТИ — заходи и начинай выигрывать прямо сейчас ??`;
+        el.value = `⚡ Действует Счастливый час!\n\nНЕ ПРОПУСТИ — заходи и начинай выигрывать прямо сейчас 👇`;
     }
 }
 
@@ -3771,7 +3771,7 @@ async function broadcastSend({ testOnly = false, offset = 0, limit = 20 } = {}) 
         if (!hadError && !testOnly) {
             showBanner(`Рассылка завершена: доставлено ${totalSent}, не дошло ${totalFailed}`, 'win', 3500);
         } else if (!hadError && testOnly) {
-            if (totalSent > 0) showBanner('Тест отправлен вам в бота ?', 'win');
+            if (totalSent > 0) showBanner('Тест отправлен вам в бота ✅', 'win');
             else showBanner('Тест не доставлен. Нажмите /start в боте.', 'lose');
         }
     } catch (e) {
@@ -3806,7 +3806,7 @@ function adminSelectedUserId() {
     return String(selectedAdminPlayer.id || selectedAdminPlayer.tgId || '');
 }
 function setAdminPlayerBalanceUI(value) {
-    const html = `${formatStars(value)} <img class="inline-star" src="goldstar.webp" alt="?" style="width:13px;height:13px;vertical-align:-1px;">`;
+    const html = `${formatStars(value)} <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:13px;height:13px;vertical-align:-1px;">`;
     const summary = document.getElementById('admSummaryBalance');
     if (summary) summary.innerHTML = html;
     const legacy = document.getElementById('admPBalance');
@@ -3864,7 +3864,7 @@ async function adminChangePlayerBalance(sign) {
 
 async function adminResetPlayerCycle() {
     if (!selectedAdminPlayer) return;
-    const confirmed = await tgConfirm('Сбросить баланс и круг игрока? Баланс станет 0 ?, круг начнётся заново.');
+    const confirmed = await tgConfirm('Сбросить баланс и круг игрока? Баланс станет 0 ⭐, круг начнётся заново.');
     if (!confirmed) return;
     const userId = adminSelectedUserId();
     try {
@@ -3914,7 +3914,7 @@ async function adminResetPlayerWager() {
             const cached = adminUsersCache.find(x => String(x.id) === userId);
             if (cached) cached.requiredWager = 0;
             if (selectedAdminPlayer) selectedAdminPlayer.requiredWager = 0;
-            showBanner('Вейджер сброшен: 0 ?', 'win');
+            showBanner('Вейджер сброшен: 0 ⭐', 'win');
             const refreshed = await loadAdminPlayerDetails(userId);
             if (!refreshed && btn) btn.disabled = false;
         } else {
@@ -4231,7 +4231,7 @@ document.getElementById('menuTopBtn').onclick = () => {
                 : '';
             const row = document.createElement('div');
             row.className = 'top-row';
-            row.innerHTML = `<span>${i + 1}. ${escapeHtml(name)}</span><span style="color:#ffd04a;">${formatStars(it.win)} <img class="inline-star" src="goldstar.webp" alt="?">${multText}</span>`;
+            row.innerHTML = `<span>${i + 1}. ${escapeHtml(name)}</span><span style="color:#ffd04a;">${formatStars(it.win)} <img class="inline-star" src="goldstar.webp" alt="⭐">${multText}</span>`;
             box.appendChild(row);
         });
     }
@@ -4252,7 +4252,7 @@ function updateWithdrawWagerBox() {
     const bonusText = document.getElementById('withdrawBonusTargetText');
     if (bonusBox && bonusText) {
         if (bonusTargetBalance > 0) {
-            bonusText.innerHTML = withGoldStars(`${formatStars(balance)} / ${formatStars(bonusTargetBalance)} ?`);
+            bonusText.innerHTML = withGoldStars(`${formatStars(balance)} / ${formatStars(bonusTargetBalance)} ⭐`);
             bonusBox.style.display = 'block';
         } else {
             bonusBox.style.display = 'none';
@@ -4261,7 +4261,7 @@ function updateWithdrawWagerBox() {
     const hint = document.getElementById('withdrawDonationHint');
     if (hint) {
         if (minDonatedToWithdraw > 0 && userTotalDonated < minDonatedToWithdraw) {
-            hint.innerHTML = `Для вывода нужно пополнение от <b style="color:#fff;">${formatStars(minDonatedToWithdraw)} <img class="inline-star" src="goldstar.webp" alt="?"></b> <span style="color:#8b95a7;">(сейчас внесено ${formatStars(userTotalDonated)} <img class="inline-star" src="goldstar.webp" alt="?">)</span>`;
+            hint.innerHTML = `Для вывода нужно пополнение от <b style="color:#fff;">${formatStars(minDonatedToWithdraw)} <img class="inline-star" src="goldstar.webp" alt="⭐"></b> <span style="color:#8b95a7;">(сейчас внесено ${formatStars(userTotalDonated)} <img class="inline-star" src="goldstar.webp" alt="⭐">)</span>`;
             hint.style.display = 'block';
         } else {
             hint.style.display = 'none';
@@ -4277,7 +4277,7 @@ function updateWithdrawWagerBox() {
     if (userRequiredWager > 0 && userWagered < userRequiredWager) {
         box.style.display = 'block';
         const txt = document.getElementById('withdrawWagerText');
-        if (txt) txt.innerHTML = withGoldStars(`${formatStars(userWagered)} / ${formatStars(userRequiredWager)} ?`);
+        if (txt) txt.innerHTML = withGoldStars(`${formatStars(userWagered)} / ${formatStars(userRequiredWager)} ⭐`);
         const fill = document.getElementById('withdrawWagerFill');
         if (fill) fill.style.width = `${Math.max(0, Math.min(100, (userWagered / userRequiredWager) * 100)).toFixed(1)}%`;
     } else {
@@ -4347,7 +4347,7 @@ function switchCashierTab(tab) {
         const partEl = document.getElementById('cashierBonusPart');
         if (banner && partEl) {
             if (bonusBal > 0) {
-                partEl.innerHTML = `${formatStars(bonusBal)} <img class="inline-star" src="goldstar.webp" alt="?">`;
+                partEl.innerHTML = `${formatStars(bonusBal)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
                 banner.style.display = 'block';
             } else {
                 banner.style.display = 'none';
@@ -4412,7 +4412,7 @@ async function claimCashback() {
                 ? Number(data.nextCashbackAt) || 0
                 : Date.now() + 24 * 60 * 60 * 1000;
             if (data.requiredWager !== undefined) userRequiredWager = Number(data.requiredWager) || userRequiredWager;
-            showBanner(`Кэшбэк +${formatStars(got)} ? получен!`, 'win');
+            showBanner(`Кэшбэк +${formatStars(got)} ⭐ получен!`, 'win');
             updateCashbackTimer();
             updateCashbackBtn();
             updateBonusBannerCards();
@@ -4789,7 +4789,7 @@ function renderRocketHistory() {
     el.innerHTML = rocketHistoryValues.slice(0, 12).map(v => {
         const num = Number(v) || 1;
         const tier = num >= 10 ? 'tier-high' : (num >= 2 ? 'tier-mid' : 'tier-low');
-        return `<span class="rocket-hist-chip ${tier}">${num.toFixed(2).replace('.', ',')}?</span>`;
+        return `<span class="rocket-hist-chip ${tier}">${num.toFixed(2).replace('.', ',')}×</span>`;
     }).join('');
 }
 
@@ -4865,13 +4865,13 @@ function syncRocketBetUI(forceValue) {
         if (rocketBetActive && !rocketCashedOut) {
             const winTxt = (rocketBetAmount * rocketMultiplier).toFixed(2);
             actionKey = 'fly-win:' + winTxt;
-            actionContent = `<img class="inline-star" src="goldstar.webp" alt="?"> Забрать +${winTxt} ?`;
+            actionContent = `<img class="inline-star" src="goldstar.webp" alt="⭐"> Забрать +${winTxt} ⭐`;
             actionAsHtml = true; actionCashout = true; actionGold = rocketMultiplier >= 1.01;
         } else if (rocketCashedOut) {
             const win = rocketCashoutWin > 0 ? rocketCashoutWin : rocketBetAmount * rocketCashoutMult;
             const winTxt = Number(win).toFixed(2);
             actionKey = 'fly-won:' + winTxt;
-            actionContent = `<img class="inline-star" src="goldstar.webp" alt="?"> Забрано +${winTxt} ?`;
+            actionContent = `<img class="inline-star" src="goldstar.webp" alt="⭐"> Забрано +${winTxt} ⭐`;
             actionAsHtml = true; actionCashout = true; actionDisabled = true;
         } else {
             actionKey = 'fly-watch'; actionContent = 'Раунд идёт • наблюдаем'; actionDisabled = true;
@@ -4880,7 +4880,7 @@ function syncRocketBetUI(forceValue) {
         actionKey = 'crashed'; actionContent = 'Краш • ждём новый раунд'; actionDisabled = true;
     } else if (betPlaced) {
         actionKey = 'bet-placed:' + activeBetAmount;
-        actionContent = `<img class="inline-star" src="goldstar.webp" alt="?"> Ставка принята (${formatStars(activeBetAmount)} <img class="inline-star" src="goldstar.webp" alt="?">)`;
+        actionContent = `<img class="inline-star" src="goldstar.webp" alt="⭐"> Ставка принята (${formatStars(activeBetAmount)} <img class="inline-star" src="goldstar.webp" alt="⭐">)`;
         actionAsHtml = true; actionDisabled = true;
     } else {
         actionKey = 'place'; actionContent = 'Сделать ставку';
@@ -4991,7 +4991,7 @@ function renderRocketParticipants() {
     }
 
     if (!rows.length) {
-        rocketParticipantsEl.innerHTML = '<div class="rocket-part-empty">Пока никого нет. Сделайте первую ставку ??</div>';
+        rocketParticipantsEl.innerHTML = '<div class="rocket-part-empty">Пока никого нет. Сделайте первую ставку 🚀</div>';
         return;
     }
 
@@ -5000,9 +5000,9 @@ function renderRocketParticipants() {
         <span class="rocket-part-ava">${escapeHtml(r.initial)}</span>
         <span class="rocket-part-info">
             <span class="rocket-part-name">${escapeHtml(r.name)}</span>
-            <span class="rocket-part-amt">${escapeHtml(r.amount)} <img class="inline-star" src="goldstar.webp" alt="?"></span>
+            <span class="rocket-part-amt">${escapeHtml(r.amount)} <img class="inline-star" src="goldstar.webp" alt="⭐"></span>
         </span>
-        ${r.amountWin ? `<span class="rocket-part-right"><span class="rocket-part-win-badge">x${r.mult ? r.mult.toFixed(2) : '—'} <b>+${escapeHtml(r.amount)}</b> <img class="inline-star" src="goldstar.webp" alt="?"></span></span>` : ''}
+        ${r.amountWin ? `<span class="rocket-part-right"><span class="rocket-part-win-badge">x${r.mult ? r.mult.toFixed(2) : '—'} <b>+${escapeHtml(r.amount)}</b> <img class="inline-star" src="goldstar.webp" alt="⭐"></span></span>` : ''}
     </div>`).join('');
 }
 
@@ -6153,7 +6153,7 @@ async function pollRocketStatus() {
             rocketCrashBadge?.classList.remove('show');
             updateRocketTick();
             const shownWin = rocketCashoutWin > 0 ? rocketCashoutWin : rocketBetAmount * rocketCashoutMult;
-            rocketStatusText(rocketCashedOut ? `Вы забрали +${formatStars(shownWin)} ?` : '');
+            rocketStatusText(rocketCashedOut ? `Вы забрали +${formatStars(shownWin)} ⭐` : '');
             if (currentView === 'rocket') startRocketCanvasLoop();
         } else {
             stopRocketCountdown();
@@ -6189,8 +6189,8 @@ async function startRocketRound() {
     }
     if (!tg?.initData) { showAppToast('Откройте игру в Telegram'); return; }
     const bet = rocketBetFromInput();
-    if (!Number.isFinite(bet) || bet < 1) { showAppToast('Минимальная ставка — 1 ?'); return; }
-    if (bet > 150) { showAppToast('Максимальная ставка — 150 ?'); return; }
+    if (!Number.isFinite(bet) || bet < 1) { showAppToast('Минимальная ставка — 1 ⭐'); return; }
+    if (bet > 150) { showAppToast('Максимальная ставка — 150 ⭐'); return; }
     if (bet > balance) {
         openCashierTab('deposit');
         showAppToast('Пополните баланс для игры');
@@ -6204,7 +6204,7 @@ async function startRocketRound() {
     rocketCashedOut = false;
     rocketCashoutMult = 0;
     rocketCashoutWin = 0;
-    rocketStatusText(`Ставка принята (${formatStars(bet)} ?)`);
+    rocketStatusText(`Ставка принята (${formatStars(bet)} ⭐)`);
     syncRocketBetUI();
     renderRocketParticipants();
     try {
@@ -6235,7 +6235,7 @@ async function startRocketRound() {
         if (data.requiredWager !== undefined) userRequiredWager = Number(data.requiredWager) || 0;
         if (data.bonusTargetBalance !== undefined) bonusTargetBalance = Number(data.bonusTargetBalance) || 0;
         updateWithdrawWagerBox();
-        rocketStatusText(`Ставка принята (${formatStars(bet)} ?)`);
+        rocketStatusText(`Ставка принята (${formatStars(bet)} ⭐)`);
         haptic('medium');
         startRocketPolling();
         if (currentView === 'rocket') startRocketCanvasLoop();
@@ -6409,8 +6409,8 @@ async function cashoutRocket(auto = false) {
             if (data.bonusTargetBalance !== undefined) bonusTargetBalance = Number(data.bonusTargetBalance) || 0;
             updateWithdrawWagerBox();
             handleLiveWinsPayload(data);
-            rocketStatusText(`Вы забрали +${formatStars(win)} ?`);
-            showAppToast(`Выигрыш +${formatStars(win)} ?`);
+            rocketStatusText(`Вы забрали +${formatStars(win)} ⭐`);
+            showAppToast(`Выигрыш +${formatStars(win)} ⭐`);
             sfxWin();
             hapticNotify('success');
             renderRocketParticipants();
@@ -6594,7 +6594,7 @@ function rkSyncSheet() {
     const sig = amt + '|' + (blocked ? 1 : 0);
     if (sig === rkSheetSig) return;
     rkSheetSig = sig;
-    btn.innerHTML = `Поставить ${amt} <img class="inline-star" src="goldstar.webp" alt="?">`;
+    btn.innerHTML = `Поставить ${amt} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
     btn.disabled = blocked;
     if (blocked) rkCloseSheet();
     if (!rkSheetChips) rkSheetChips = Array.from(document.querySelectorAll('#rkSheet .rocket-bet-chip[data-rocket-bet]'));
@@ -6737,7 +6737,7 @@ function whSync() {
     });
     document.querySelectorAll('#wheel50View [data-chip]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.chip) === whChip));
     document.querySelectorAll('#wheel50View [data-spot], #whClear').forEach(b => { b.disabled = wheelBusy; });
-    whEl('whSpin').textContent = `КРУТИТЬ • ${whTotal()} ?`;
+    whEl('whSpin').textContent = `КРУТИТЬ • ${whTotal()} ⭐`;
     whEl('whSpin').disabled = wheelBusy || !whTotal();
     whEl('whSoundBtn').style.opacity = soundOn ? 1 : .4;
 }
@@ -6752,7 +6752,7 @@ function initWheel50() {
             const spot = b.dataset.spot;
             if (spot && !wheelBusy) {
                 const next = Math.min(150, whBets[spot] + whChip, whBets[spot] + 500 - whTotal());
-                if (next <= whBets[spot] || next < 1) showAppToast('Лимит: 150 ? на цвет, 500 ? всего');
+                if (next <= whBets[spot] || next < 1) showAppToast('Лимит: 150 ⭐ на цвет, 500 ⭐ всего');
                 else whBets[spot] = next;
             }
             if (b.id === 'whClear') for (const k in whBets) whBets[k] = 0;
@@ -6792,7 +6792,7 @@ async function whPlay() {
             SGFx.burstAt(whEl('whCanvas').parentElement);
             sfxWin();
             hapticNotify('success');
-            showAppToast(`+${formatStars(res.win)} ?`);
+            showAppToast(`+${formatStars(res.win)} ⭐`);
         }
         const chip = document.createElement('span');
         chip.textContent = res.winType;
@@ -8845,10 +8845,10 @@ async function loadAdminAccess() {
         if (!res || res.ok === false) return;
         const navLocks = res.navLocks || { cashier: false, home: false, bonuses: false, profile: false };
         const sectionMap = {
-            cashier: { label: 'Касса', icon: '??' },
-            home: { label: 'Главная', icon: '??' },
-            bonuses: { label: 'Бонусы', icon: '??' },
-            profile: { label: 'Профиль', icon: '??' }
+            cashier: { label: 'Касса', icon: '💰' },
+            home: { label: 'Главная', icon: '🏠' },
+            bonuses: { label: 'Бонусы', icon: '🎁' },
+            profile: { label: 'Профиль', icon: '👤' }
         };
         Object.entries(sectionMap).forEach(([key, info]) => {
             const row = document.querySelector(`.access-row[data-section="${key}"]`);
@@ -8920,7 +8920,7 @@ document.getElementById('lobbyGameCoinflip')?.addEventListener('click', () => sh
 document.getElementById('lobbyGameCases')?.addEventListener('click', () => showView('cases'));
 document.getElementById('lobbyGameSport')?.addEventListener('click', () => {
     haptic('light');
-    showAppToast('? Ставки на спорт — скоро открытие!');
+    showAppToast('⏳ Ставки на спорт — скоро открытие!');
 });
 hdrBackBtn?.addEventListener('click', handleBackNavigation);
 {
@@ -8997,7 +8997,7 @@ document.getElementById('claimDailyQuestBtn').onclick = async () => {
             dailyQuestClaimed = true;
             updateDailyQuestUI();
             updateWithdrawWagerBox();
-            showBanner(`+${formatStars(res.reward ?? dailyQuestReward)} ? за квест!`, 'win', 2600);
+            showBanner(`+${formatStars(res.reward ?? dailyQuestReward)} ⭐ за квест!`, 'win', 2600);
             hapticNotify('success');
         } else {
             showBanner(res.error || 'Квест пока не выполнен', 'lose');
@@ -9044,7 +9044,7 @@ function syncAdminPromoTypeUI() {
     const val = sel?.value === 'deposit_pct' ? 'deposit_pct' : 'stars';
     document.querySelectorAll('#admPromoTypeSeg .adm-seg-btn').forEach(b => b.classList.toggle('active', b.dataset.promoType === val));
     const label = document.getElementById('admPromoValueLabel');
-    if (label) label.innerHTML = val === 'deposit_pct' ? 'Значение (% к депозиту)' : 'Значение (звёзды <img class="inline-star" src="goldstar.webp" alt="?">)';
+    if (label) label.innerHTML = val === 'deposit_pct' ? 'Значение (% к депозиту)' : 'Значение (звёзды <img class="inline-star" src="goldstar.webp" alt="⭐">)';
 }
 document.querySelectorAll('#admPromoTypeSeg .adm-seg-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -9135,7 +9135,7 @@ document.getElementById('customDepositInput')?.addEventListener('input', updateF
         const btn = document.getElementById('withdrawSubmitBtn');
         if (input && btn) {
             const amount = Math.floor(Number(input.value) || 0);
-            btn.innerHTML = withGoldStars(amount > 0 ? `Вывести ${amount} ? >` : `Вывести ? >`);
+            btn.innerHTML = withGoldStars(amount > 0 ? `Вывести ${amount} ⭐ →` : `Вывести ⭐ →`);
         }
     }
 let admSearchTimer = null, admSearchSeq = 0;
@@ -9321,7 +9321,7 @@ promoRedeemBtn.onclick = async () => {
             userRequiredWager = Number(res.requiredWager ?? userRequiredWager);
             if (res.bonusTargetBalance !== undefined) bonusTargetBalance = Number(res.bonusTargetBalance) || 0;
             updateWithdrawWagerBox();
-            showBanner(`+${formatStars(res.amount)} ? (вейджер x${res.wagerMult})`, 'win', 2600);
+            showBanner(`+${formatStars(res.amount)} ⭐ (вейджер x${res.wagerMult})`, 'win', 2600);
         } else if (res.type === 'deposit_pct') {
             pendingDepositPromoPct = Number(res.pct) || 0;
             pendingDepositPromoCode = String(res.code || code);
@@ -9554,7 +9554,7 @@ const SGFx = (() => {
 /* ===== LIMBO: removed ===== */
 
 /* ===== Общие обработчики ===== */
-function sgStar() { return '<img class="inline-star" src="goldstar.webp" alt="?">'; }
+function sgStar() { return '<img class="inline-star" src="goldstar.webp" alt="⭐">'; }
 function sgFmtNum(n) { return Number(n || 0).toLocaleString('ru-RU', { maximumFractionDigits: 2 }); }
 function sgTier(mult) { return mult >= 10 ? 'tier-high' : (mult >= 2 ? 'tier-mid' : 'tier-low'); }
 function sgRequireAuth() {
@@ -9562,8 +9562,8 @@ function sgRequireAuth() {
     return true;
 }
 function sgCheckBet(bet) {
-    if (!Number.isFinite(bet) || bet < 1) { showAppToast('Минимальная ставка — 1 ?'); return false; }
-    if (bet > 150) { showAppToast('Максимальная ставка — 150 ?'); return false; }
+    if (!Number.isFinite(bet) || bet < 1) { showAppToast('Минимальная ставка — 1 ⭐'); return false; }
+    if (bet > 150) { showAppToast('Максимальная ставка — 150 ⭐'); return false; }
     if (bet > balance) { openCashierTab('deposit'); showAppToast('Пополните баланс для игры'); return false; }
     return true;
 }
@@ -10178,7 +10178,7 @@ function mnSyncBtn() {
     const s = SG.mines, btn = mnEl('minesActionBtn');
     if (!btn) return;
     const cash = s.active && s.opened.length > 0;
-    btn.textContent = cash ? `ЗАБРАТЬ • ${s.win} ?` : s.active ? 'ОТКРОЙ КЛЕТКУ' : `ИГРАТЬ • ${s.bet} ?`;
+    btn.textContent = cash ? `ЗАБРАТЬ • ${s.win} ⭐` : s.active ? 'ОТКРОЙ КЛЕТКУ' : `ИГРАТЬ • ${s.bet} ⭐`;
     btn.classList.toggle('is-cashout', cash);
     btn.disabled = s.busy || (s.active && !cash);
     mnEl('minesCountLabel').textContent = `💣 ${s.count}`;
@@ -10187,7 +10187,7 @@ function mnSyncBtn() {
     mnEl('minesBetInput').disabled = s.active || s.busy;
     document.querySelectorAll('.sg-bet-chip[data-game="mines"]').forEach(b => b.disabled = s.active || s.busy);
     mnEl('minesMultVal').textContent = `x${Number(s.mult).toFixed(2)}`;
-    mnEl('minesWinVal').textContent = `${s.win} ?`;
+    mnEl('minesWinVal').textContent = `${s.win} ⭐`;
     renderMinesGrid();
 }
 function mnFail(res) {
@@ -10203,7 +10203,7 @@ function mnFinish(res, win) {
     if (Array.isArray(res.mines)) s.bombs = res.mines;
     if (res.balance != null) updateBalanceUI(res.balance, true);
     try { handleLiveWinsPayload(res); } catch (e) {}
-    if (win > 0) { sfxWin(); hapticNotify('success'); showAppToast(`Выигрыш ${win} ?`); }
+    if (win > 0) { sfxWin(); hapticNotify('success'); showAppToast(`Выигрыш ${win} ⭐`); }
     else { sfxLoss(); hapticNotify('error'); }
 }
 async function mnRequest(job) {
@@ -10273,7 +10273,7 @@ try {
 function cfSyncBtn() {
     const s = SG.coinflip, btn = mnEl('coinflipPlayBtn');
     if (!btn) return;
-    btn.textContent = s.busy ? 'МОНЕТА ЛЕТИТ…' : `БРОСИТЬ • ${s.bet} ?`;
+    btn.textContent = s.busy ? 'МОНЕТА ЛЕТИТ…' : `БРОСИТЬ • ${s.bet} ⭐`;
     btn.disabled = s.busy;
     mnEl('coinflipBetInput').disabled = s.busy;
     document.querySelectorAll('.sg-bet-chip[data-game="coinflip"], .cf-pick-btn').forEach(b => b.disabled = s.busy);
@@ -10320,7 +10320,7 @@ async function cfPlay() {
         await cfSpin(res.landed);
         const win = Number(res.win) || 0, name = res.landed === 'tails' ? 'Решка' : 'Орёл';
         coin.classList.add(win > 0 ? 'is-win' : 'is-lose');
-        status.textContent = win > 0 ? `${name} • +${win} ?` : `${name} • не повезло`;
+        status.textContent = win > 0 ? `${name} • +${win} ⭐` : `${name} • не повезло`;
         updateBalanceUI(res.balance, true);
         if (res.totalWagered !== undefined || res.dailyWagered !== undefined) {
             if (res.totalWagered !== undefined) { userWagered = Number(res.totalWagered) || 0; }
@@ -10582,7 +10582,7 @@ function casesWheelCardHtml(g, i) {
   const r = casesRarity(g.value);
   return `<div class="cases-wheel-card" data-gift="${g.id}" data-idx="${i}" style="--rarity:${r.c};--rarity-rgb:${r.rgb}">
       <div class="cases-wheel-card-img" style="background-image:url('${g.img}')"></div>
-      <div class="cases-wheel-card-value">${formatStars(g.value)} <img class="inline-star" src="goldstar.webp" alt="?"></div>
+      <div class="cases-wheel-card-value">${formatStars(g.value)} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
     </div>`;
 }
 
@@ -11010,12 +11010,12 @@ function casesCaseCardHtml(c) {
     if (!g) return '';
     return `<img class="cases-case-corner ${cornerPos[i] || ''}" src="${g.img}" alt="" loading="lazy" draggable="false">`;
   }).join('');
-  return `<button type="button" class="cases-case-card" data-id="${c.id}" style="--case:${c.accent};--case-rgb:${c.accentRgb}" aria-label="${escapeHtml(c.name)} — открыть за ${c.price} ?">
+  return `<button type="button" class="cases-case-card" data-id="${c.id}" style="--case:${c.accent};--case-rgb:${c.accentRgb}" aria-label="${escapeHtml(c.name)} — открыть за ${c.price} ⭐">
       <span class="cases-case-glow" aria-hidden="true"></span>
       <span class="cases-case-art" aria-hidden="true"><img class="cases-case-photo" src="${c.img}" alt="" loading="lazy" draggable="false" onerror="this.style.display='none';var fb=this.nextElementSibling;if(fb)fb.style.display='block'"><span class="cases-case-fallback" style="display:none"><img class="cases-case-main" src="${main.img || ''}" alt="" loading="lazy" draggable="false">${cornerHtml}</span></span>
       <span class="cases-case-body">
         <span class="cases-case-name">${escapeHtml(c.name)}</span>
-        <span class="cases-case-price">${c.price} <img class="case-star" src="goldstar.webp" alt="?" draggable="false"></span>
+        <span class="cases-case-price">${c.price} <img class="case-star" src="goldstar.webp" alt="⭐" draggable="false"></span>
       </span>
     </button>`;
 }
@@ -11047,7 +11047,7 @@ function casesRenderContent() {
   const c = CASE_BY_ID[casesSelectedId];
   if (!c || !casesContentGrid) return;
   if (casesDetailTitle) casesDetailTitle.textContent = c.name;
-  if (casesDetailSub) casesDetailSub.innerHTML = `${(CASE_SLOTS[c.id] || []).length} подарков · ${c.price} <img class="inline-star" src="goldstar.webp" alt="?">`;
+  if (casesDetailSub) casesDetailSub.innerHTML = `${(CASE_SLOTS[c.id] || []).length} подарков · ${c.price} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
   if (casesDetailThumb) casesDetailThumb.style.backgroundImage = `url('${c.img}'), url('${(GIFT_BY_ID[c.main] || {}).img || ''}')`;
   if (casesCaseDetailPanel) casesCaseDetailPanel.style.setProperty('--case-rgb', c.accentRgb);
   const slots = CASE_SLOTS[c.id] || [];
@@ -11059,7 +11059,7 @@ function casesRenderContent() {
     return `<div class="cases-content-item" style="--rarity:${r.c};--rarity-rgb:${r.rgb}">
       ${g.nft === true ? '<span class="cases-content-nft">NFT</span>' : ''}
       <div class="cases-content-img" style="background-image:url('${g.img}')"></div>
-      <div class="cases-content-value">${formatStars(g.value)} <img class="inline-star" src="goldstar.webp" alt="?"></div>
+      <div class="cases-content-value">${formatStars(g.value)} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
     </div>`;
   }).join('');
   casesSyncOpenPrice();
@@ -11129,7 +11129,7 @@ function casesRenderInventory() {
     if (sumEl) sumEl.style.display = 'none';
     if (sellAllBtn) sellAllBtn.style.display = 'none';
     casesInvGrid.innerHTML = `<div class="cases-inv-empty">
-      <div class="cases-inv-empty-ico">??</div>
+      <div class="cases-inv-empty-ico">🎁</div>
       <div class="cases-inv-empty-title">Инвентарь пока пуст</div>
       <div class="cases-inv-empty-sub">Откройте кейс — выпавшие подарки появятся здесь</div>
       <button type="button" class="cases-inv-empty-btn" onclick="casesSetTab('cases')">К кейсам</button>
@@ -11140,7 +11140,7 @@ function casesRenderInventory() {
   if (sumEl) {
     sumEl.style.display = 'flex';
     sumEl.innerHTML = `<div class="cases-inv-sum-item"><span>Предметов</span><b>${casesInventory.length}</b></div>
-      <div class="cases-inv-sum-item"><span>Общая стоимость</span><b class="gold">${formatStars(total)} <img class="inline-star" src="goldstar.webp" alt="?"></b></div>`;
+      <div class="cases-inv-sum-item"><span>Общая стоимость</span><b class="gold">${formatStars(total)} <img class="inline-star" src="goldstar.webp" alt="⭐"></b></div>`;
   }
   if (sellAllBtn) {
     sellAllBtn.style.display = 'flex';
@@ -11157,9 +11157,9 @@ function casesRenderInventory() {
     return `<div class="cases-inv-card" data-id="${id}" style="--rarity:${r.c};--rarity-rgb:${r.rgb}">
       ${g.nft === true ? '<span class="cases-inv-nft">NFT</span>' : ''}
       <div class="cases-inv-art"><div class="cases-inv-img" style="background-image:url('${img}')"></div></div>
-      <div class="cases-inv-value">${formatStars(val)} <img class="inline-star" src="goldstar.webp" alt="?"></div>
+      <div class="cases-inv-value">${formatStars(val)} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
       <div class="cases-inv-actions">
-        <button type="button" class="cases-inv-btn sell" data-id="${id}">Продать за ${sellPrice} ?</button>
+        <button type="button" class="cases-inv-btn sell" data-id="${id}">Продать за ${sellPrice} ⭐</button>
         <div class="cases-inv-row">
           <button type="button" class="cases-inv-btn wd" data-id="${id}">Вывести</button>
           <button type="button" class="cases-inv-btn upg" data-id="${id}">Улучшить</button>
@@ -11182,7 +11182,7 @@ function casesAddDrop(giftId, value, nick) {
   el.innerHTML = `<div class="cases-live-img" style="background-image:url('${g.img}')"></div>
     <div class="cases-live-body">
       <div class="cases-live-user"><span class="cases-live-ava" style="background:${ava}">${escapeHtml(name.charAt(0).toUpperCase())}</span><span class="cases-live-nick">${escapeHtml(name)}</span></div>
-      <div class="cases-live-val">${Number(value)} <img class="live-star" src="goldstar.webp" alt="?"></div>
+      <div class="cases-live-val">${Number(value)} <img class="live-star" src="goldstar.webp" alt="⭐"></div>
     </div>`;
   casesLiveTape.insertBefore(el, casesLiveTape.firstChild);
   while (casesLiveTape.children.length > 10) casesLiveTape.lastChild.remove();
@@ -11200,7 +11200,7 @@ function casesSyncControls() {
     casesSoundBtn.classList.toggle('active', soundOn);
     casesSoundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
     const ico = casesSoundBtn.querySelector('.cases-ctrl-ico');
-    if (ico) ico.textContent = soundOn ? '??' : '??';
+    if (ico) ico.textContent = soundOn ? '🔊' : '🔇';
   }
 }
 
@@ -11231,7 +11231,7 @@ function casesWireOnce() {
     casesSyncControls();
   });
   casesFairBtn?.addEventListener('click', () => {
-    showAppToast('??? Честная игра: каждый подарок определяется на сервере случайно, по весам кейса');
+    showAppToast('🛡️ Честная игра: каждый подарок определяется на сервере случайно, по весам кейса');
   });
   casesCountRow?.addEventListener('click', e => {
     const btn = e.target.closest('.cases-count-btn');
@@ -11277,7 +11277,7 @@ function casesWireOnce() {
       casesRenderInventory();
       casesPendingItem = null;
       casesCloseWinPopup();
-      showAppToast(`Продано за ${Number(res.soldValue ?? item.value ?? 0)} ?`);
+      showAppToast(`Продано за ${Number(res.soldValue ?? item.value ?? 0)} ⭐`);
     } else {
       casesWinSell.disabled = false;
       showAppToast((res && res.error) || 'Ошибка продажи');
@@ -11307,7 +11307,7 @@ function casesCloseWinPopup() {
   casesWinSell.style.display = 'block';
   casesWinKeep.style.display = 'block';
   casesWinTake.style.display = 'none';
-  casesWinKicker.textContent = '?? Поздравляем!';
+  casesWinKicker.textContent = '🎉 Поздравляем!';
   casesPendingItem = null;
   casesSpinning = false;
   if (casesOpenBtn) casesOpenBtn.disabled = false;
@@ -11341,7 +11341,7 @@ function casesOpenWinPopup(item) {
   if (casesWinCard) casesWinCard.style.setProperty('--win-rgb', r.rgb);
   casesWinImg.style.backgroundImage = `url('${g.img || item.img || ''}')`;
   casesWinName.textContent = g.name || item.name || 'Подарок';
-  casesWinValue.innerHTML = `${formatStars(Number(item.value || 0))} <img class="inline-star" src="goldstar.webp" alt="?">`;
+  casesWinValue.innerHTML = `${formatStars(Number(item.value || 0))} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
   casesWinSellPrice.textContent = formatStars(getGiftSellPrice(item));
   if (isStars) {
     casesWinKicker.textContent = 'Зачислено на баланс!';
@@ -11370,19 +11370,19 @@ function casesRenderMultiPopup(items) {
     const img = g.img || it.img || '';
     if (isStars) {
       return `<div class="cases-multi-item is-stars" style="--rarity:${r.c};--rarity-rgb:${r.rgb}">
-        <div class="cases-multi-img">?</div>
+        <div class="cases-multi-img">⭐</div>
         <div class="cases-multi-name">Звёзды на баланс</div>
-        <div class="cases-multi-val">+${formatStars(Number(it.value || 0))} <img class="inline-star" src="goldstar.webp" alt="?"></div>
+        <div class="cases-multi-val">+${formatStars(Number(it.value || 0))} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
       </div>`;
     }
     return `<div class="cases-multi-item" style="--rarity:${r.c};--rarity-rgb:${r.rgb}">
       <div class="cases-multi-img" style="background-image:url('${img}')"></div>
       <div class="cases-multi-name">${escapeHtml(g.name || it.name || 'Подарок')}</div>
-      <div class="cases-multi-val">${formatStars(Number(it.value || 0))} <img class="inline-star" src="goldstar.webp" alt="?"></div>
+      <div class="cases-multi-val">${formatStars(Number(it.value || 0))} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
     </div>`;
   }).join('');
   const total = list.reduce((s, it) => s + (Number(it && it.value) || 0), 0);
-  if (casesMultiTotal) casesMultiTotal.innerHTML = `Итого: ${formatStars(total)} <img class="inline-star" src="goldstar.webp" alt="?">`;
+  if (casesMultiTotal) casesMultiTotal.innerHTML = `Итого: ${formatStars(total)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
   const sellable = list.filter(it => it && it.type !== 'stars');
   const sellSum = sellable.reduce((s, it) => s + casesMultiSellPrice(it), 0);
   if (casesMultiSellSum) casesMultiSellSum.textContent = formatStars(sellSum);
@@ -11432,7 +11432,7 @@ async function casesMultiSellAllItems() {
     applyServerBalance(res.balance, true);
     casesLastBal = Number(res.balance || 0);
     casesSellLockUntil = Math.max(casesSellLockUntil, Date.now() + 1000);
-    showAppToast(`Продано ${soldCount} шт. за +${formatStars(soldSum)} ?`);
+    showAppToast(`Продано ${soldCount} шт. за +${formatStars(soldSum)} ⭐`);
     try { hapticNotify('success'); } catch (e) {}
     const left = (casesPendingItems || []).filter(it => it && it.type !== 'stars');
     if (!left.length) { casesCloseMultiPopup(); return; }
@@ -11601,7 +11601,7 @@ async function casesSellAllInventory(btn) {
       casesInventory = res.casesInventory || [];
       casesSyncInvCount();
       casesRenderInventory();
-      showAppToast(`Продано ${res.soldCount ?? ''} шт. за +${formatStars(Number(res.soldValue || 0))} ?`);
+      showAppToast(`Продано ${res.soldCount ?? ''} шт. за +${formatStars(Number(res.soldValue || 0))} ⭐`);
       try { hapticNotify('success'); } catch (e) {}
     } else {
       if (btn) btn.disabled = false;
@@ -11626,7 +11626,7 @@ async function casesSellItem(itemId, btn) {
     casesInventory = res.casesInventory || [];
     casesSyncInvCount();
     casesRenderInventory();
-    showAppToast(`Продано за ${Number(res.soldValue ?? 0)} ?`);
+    showAppToast(`Продано за ${Number(res.soldValue ?? 0)} ⭐`);
   } else {
     if (btn) btn.disabled = false;
     showAppToast(res.error || 'Ошибка продажи');
@@ -11792,7 +11792,7 @@ function upgEmptyHtml(ico, title, sub, btnId, btnText) {
 function upgRenderMyGifts() {
   if (!upgMyGiftsGrid) return;
   if (!casesInventory.length) {
-    upgMyGiftsGrid.innerHTML = upgEmptyHtml('??', 'Подарков пока нет', '', 'upgOpenCasesBtn', 'Открыть кейсы');
+    upgMyGiftsGrid.innerHTML = upgEmptyHtml('🎁', 'Подарков пока нет', '', 'upgOpenCasesBtn', 'Открыть кейсы');
     return;
   }
   upgMyGiftsGrid.innerHTML = casesInventory.map(item => {
@@ -11800,8 +11800,8 @@ function upgRenderMyGifts() {
     const active = upgSourceIds.includes(item.id) ? ' active' : '';
     return `<div class="upg-pick-card${active}" data-id="${escapeHtml(String(item.id))}">
       <div class="upg-pick-img" style="background-image:url('${g.img || ''}')"></div>
-      <div class="upg-pick-value">${formatStars(Number(item.value || 0))} <img class="inline-star" src="goldstar.webp" alt="?"></div>
-      <div class="upg-pick-check">?</div>
+      <div class="upg-pick-value">${formatStars(Number(item.value || 0))} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+      <div class="upg-pick-check">✓</div>
     </div>`;
   }).join('');
 }
@@ -11810,7 +11810,7 @@ function upgRenderTargets() {
   if (!upgTargetsGrid) return;
   const { items: srcItems, totalValue: srcVal } = upgGetSelectedItems();
   if (!srcItems.length) {
-    upgTargetsGrid.innerHTML = upgEmptyHtml('??', 'Сначала выберите подарок', 'Цели подбираются под стоимость вашего подарка', 'upgPickSourceBtn', 'Выбрать подарок');
+    upgTargetsGrid.innerHTML = upgEmptyHtml('👆', 'Сначала выберите подарок', 'Цели подбираются под стоимость вашего подарка', 'upgPickSourceBtn', 'Выбрать подарок');
     return;
   }
   let list = upgValidTargets(srcVal);
@@ -11828,7 +11828,7 @@ function upgRenderTargets() {
     const tip = blocked ? `<div class="upg-pick-tip">Доступно после депозита от 100 ⭐</div>` : '';
     return `<div class="${cls}" data-id="${escapeHtml(g.id)}"${blocked ? ' title="Доступно после депозита от 100 ⭐"' : ''}>
       <div class="upg-pick-img" style="background-image:url('${g.img || ''}')"></div>
-      <div class="upg-pick-value">${formatStars(g.value)} <img class="inline-star" src="goldstar.webp" alt="?"></div>
+      <div class="upg-pick-value">${formatStars(g.value)} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
       <div class="upg-pick-check">${blocked ? '!' : '?'}</div>
       ${tip}
     </div>`;
@@ -11886,7 +11886,7 @@ function upgSyncUI() {
     if (upgSourceImg) upgSourceImg.style.backgroundImage = gSrc.img ? `url('${gSrc.img}')` : 'none';
     if (upgSourceImg) upgSourceImg.innerHTML = '';
     if (upgSourceName) upgSourceName.textContent = gSrc.name || src.name || 'Подарок';
-    if (upgSourceVal) upgSourceVal.innerHTML = `${formatStars(srcVal)} <img class="inline-star" src="goldstar.webp" alt="?">`;
+    if (upgSourceVal) upgSourceVal.innerHTML = `${formatStars(srcVal)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
   } else {
     if (upgSourceImg) {
       upgSourceImg.style.backgroundImage = 'none';
@@ -11896,14 +11896,14 @@ function upgSyncUI() {
       }).join('')}</div>`;
     }
     if (upgSourceName) upgSourceName.textContent = `${srcItems.length} подарка`;
-    if (upgSourceVal) upgSourceVal.innerHTML = `${formatStars(srcVal)} <img class="inline-star" src="goldstar.webp" alt="?">`;
+    if (upgSourceVal) upgSourceVal.innerHTML = `${formatStars(srcVal)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
   }
   upgSourceSlot?.classList.toggle('selected', srcItems.length > 0);
 
   if (tgt2) {
     if (upgTargetImg) upgTargetImg.style.backgroundImage = `url('${tgt2.img}')`;
     if (upgTargetName) upgTargetName.textContent = tgt2.name || 'Цель';
-    if (upgTargetVal) upgTargetVal.innerHTML = upgBonusStars > 0 ? `${formatStars(tgt2.value)}+${formatStars(upgBonusStars)} <img class="inline-star" src="goldstar.webp" alt="?">` : `${formatStars(tgt2.value)} <img class="inline-star" src="goldstar.webp" alt="?">`;
+    if (upgTargetVal) upgTargetVal.innerHTML = upgBonusStars > 0 ? `${formatStars(tgt2.value)}+${formatStars(upgBonusStars)} <img class="inline-star" src="goldstar.webp" alt="⭐">` : `${formatStars(tgt2.value)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
   } else {
     if (upgTargetImg) upgTargetImg.style.backgroundImage = 'none';
     if (upgTargetName) upgTargetName.textContent = '';
@@ -11925,7 +11925,7 @@ function upgSyncUI() {
     const pct = maxAdd > 0 ? Math.round(upgAddedStars / maxAdd * 100) : 0;
     upgAddedRange.style.background = `linear-gradient(90deg, #10F296 ${pct}%, #101B16 ${pct}%)`;
   }
-  if (upgAddedLabel) upgAddedLabel.innerHTML = `+${formatStars(upgAddedStars)} <img class="inline-star" src="goldstar.webp" alt="?">`;
+  if (upgAddedLabel) upgAddedLabel.innerHTML = `+${formatStars(upgAddedStars)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
 
   const bal = Math.floor(balance);
   if (upgAddedChips) {
@@ -11943,14 +11943,14 @@ function upgSyncUI() {
     upgPlayBtn.disabled = !ready;
     upgPlayBtn.textContent = upgSpinning ? 'Улучшаем…' : (srcItems.length > 0 && tgt2 ? 'Улучшить' : 'Выберите подарок и цель');
   }
-  if (upgSortBtn) upgSortBtn.textContent = upgSort === 'asc' ? '? Дешевые' : '? Дорогие';
+  if (upgSortBtn) upgSortBtn.textContent = upgSort === 'asc' ? '↑ Дешевые' : '↓ Дорогие';
 
   upgRenderMyGifts();
   upgRenderTargets();
   if (upgMyCount) upgMyCount.textContent = `(${srcItems.length}/3)`;
   if (upgMyConfirmBtn) {
     if (srcItems.length === 0) upgMyConfirmBtn.textContent = 'Закрыть';
-    else upgMyConfirmBtn.textContent = `Выбрать (${srcItems.length} · ${formatStars(srcVal)} ?)`;
+    else upgMyConfirmBtn.textContent = `Выбрать (${srcItems.length} · ${formatStars(srcVal)} ⭐)`;
   }
 }
 
@@ -12111,7 +12111,7 @@ function upgRenderShop() {
     <div class="upg-shop-card">
       <div class="upg-shop-img" style="background-image:url('${g.img}')"></div>
       <div class="upg-shop-name">${escapeHtml(g.name)}</div>
-      <button type="button" class="upg-shop-buy" data-buy-gift="${g.id}">${formatStars(g.value)} <img class="inline-star" src="goldstar.webp" alt="?"></button>
+      <button type="button" class="upg-shop-buy" data-buy-gift="${g.id}">${formatStars(g.value)} <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
     </div>
   `).join('');
   grid.addEventListener('click', async e => {
@@ -12539,8 +12539,8 @@ const INFO_PAGES = {
               '<div>Дополнительные документы и условия вы можете запросить в поддержке.</div>'
     },
     slots: {
-        title: 'Слоты 3?3',
-        html: '<div>Классический слот 3?3 с 5 линиями выплат.</div>' +
+        title: 'Слоты 3×3',
+        html: '<div>Классический слот 3×3 с 5 линиями выплат.</div>' +
               '<div>Соберите три одинаковых символа на любой линии для выигрыша.</div>' +
               '<div>Три Wild на линии дают x60.</div>' +
               '<div>Результат определяется на сервере.</div>'
@@ -12642,8 +12642,8 @@ function rpTrack(path, payload, data) {
     }
     rpRenderStats();
 }
-const RP_GAME_NAMES = { chicken: 'Дорога', rocket: 'Ракетка', pickaxe: 'Кирка', fishing: 'Рыбалка', wheel50: 'Колесо x50', slots: 'Слоты 3?3', upgrade: 'Апгрейд', cases: 'Кейсы', mines: 'Сапёр', coinflip: 'Орёл / Решка' };
-function rpStar(px) { return `<img src="goldstar.webp" alt="?" style="width:${px}px;height:${px}px;object-fit:contain;">`; }
+const RP_GAME_NAMES = { chicken: 'Дорога', rocket: 'Ракетка', pickaxe: 'Кирка', fishing: 'Рыбалка', wheel50: 'Колесо x50', slots: 'Слоты 3×3', upgrade: 'Апгрейд', cases: 'Кейсы', mines: 'Сапёр', coinflip: 'Орёл / Решка' };
+function rpStar(px) { return `<img src="goldstar.webp" alt="⭐" style="width:${px}px;height:${px}px;object-fit:contain;">`; }
 function rpRenderStats() {
     const cut = Date.now() - RP_DAYS * 86400000;
     const ev = rpLoad().filter(e => e && e.t >= cut);
@@ -12701,7 +12701,7 @@ function rpRenderInventory() {
     if (cnt) cnt.textContent = `(${inv.length})`;
     const totalEl = document.getElementById('rpInvTotal');
     const total = inv.reduce((s, it) => s + (Number(it && it.value) || 0), 0);
-    if (totalEl) totalEl.innerHTML = `${formatStars(total)} <img src="goldstar.webp" alt="?">`;
+    if (totalEl) totalEl.innerHTML = `${formatStars(total)} <img src="goldstar.webp" alt="⭐">`;
     const sellAllBtn = document.getElementById('rpInvSellAllBtn');
     const sellAllSumEl = document.getElementById('rpInvSellAllSum');
     const sellable = inv.filter(it => it && it.type !== 'stars');
@@ -12729,10 +12729,10 @@ function rpRenderInventory() {
         const id = escapeHtml(String(item.id || ''));
         const val = Number(item.value || 0);
         const price = rpSellPrice(item);
-        return `<div class="rp-inv-card" role="button" tabindex="0" data-id="${id}" title="Продать за ${formatStars(price)} ?" style="--rarity:${r.c};--rarity-rgb:${r.rgb}">
+        return `<div class="rp-inv-card" role="button" tabindex="0" data-id="${id}" title="Продать за ${formatStars(price)} ⭐" style="--rarity:${r.c};--rarity-rgb:${r.rgb}">
             <div class="rp-inv-img" style="background-image:url('${img}')"></div>
-            <div class="rp-inv-value">${formatStars(val)} <img src="goldstar.webp" alt="?"></div>
-            <div class="rp-inv-sell">+${formatStars(price)} <img src="goldstar.webp" alt="?"></div>
+            <div class="rp-inv-value">${formatStars(val)} <img src="goldstar.webp" alt="⭐"></div>
+            <div class="rp-inv-sell">+${formatStars(price)} <img src="goldstar.webp" alt="⭐"></div>
         </div>`;
     }).join('');
 }
@@ -12771,7 +12771,7 @@ function rpSellGiftNow(id) {
                 casesSyncInvCount();
                 casesRenderInventory();
                 applyServerBalance(Number(res.balance || 0) + rpPendingSellSum(), false);
-                showAppToast(`+${formatStars(Number(res.soldValue ?? pending.price))} ? — подарок продан`);
+                showAppToast(`+${formatStars(Number(res.soldValue ?? pending.price))} ⭐ — подарок продан`);
             } else {
                 rpPendingSells.delete(itemId);
                 if (!casesInventory.some(it => it && String(it.id) === itemId)) {
@@ -12815,7 +12815,7 @@ async function rpSellAllInventory(btn) {
             casesInventory = Array.isArray(res.casesInventory) ? res.casesInventory : [];
             casesSyncInvCount();
             casesRenderInventory();
-            showAppToast(`Продано ${res.soldCount ?? ''} шт. за +${formatStars(Number(res.soldValue || 0))} ?`);
+            showAppToast(`Продано ${res.soldCount ?? ''} шт. за +${formatStars(Number(res.soldValue || 0))} ⭐`);
             try { hapticNotify('success'); } catch (e) {}
         } else {
             showAppToast((res && res.error) || 'Не удалось продать подарки');
@@ -12845,7 +12845,7 @@ function rpOpenGiftModal(id) {
     const nameEl = document.getElementById('rpGiftName');
     if (nameEl) nameEl.textContent = g.name || item.name || 'Подарок';
     const valEl = document.getElementById('rpGiftVal');
-    if (valEl) valEl.innerHTML = `${formatStars(Number(item.value || 0))} <img class="inline-star" src="goldstar.webp" alt="?">`;
+    if (valEl) valEl.innerHTML = `${formatStars(Number(item.value || 0))} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
     const priceEl = document.getElementById('rpGiftSellPrice');
     if (priceEl) priceEl.textContent = formatStars(rpSellPrice(item));
     ['rpGiftSellBtn', 'rpGiftWdBtn', 'rpGiftUpgBtn'].forEach(bid => {
@@ -12946,7 +12946,7 @@ rpRenderProfile();
                 userRequiredWager = Number(res.requiredWager ?? userRequiredWager);
                 if (res.bonusTargetBalance !== undefined) bonusTargetBalance = Number(res.bonusTargetBalance) || 0;
                 updateWithdrawWagerBox();
-                showAppToast(`+${formatStars(res.amount)} ? (вейджер x${res.wagerMult})`);
+                showAppToast(`+${formatStars(res.amount)} ⭐ (вейджер x${res.wagerMult})`);
             } else if (res.type === 'deposit_pct') {
                 pendingDepositPromoPct = Number(res.pct) || 0;
                 pendingDepositPromoCode = String(res.code || code);
