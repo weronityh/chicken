@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-        <link rel="stylesheet" href="styles.css?v=14">
+        <link rel="stylesheet" href="styles.css?v=15">
         <link rel="stylesheet" href="desktop.css?v=5">
 </head>
 <body>
@@ -1524,6 +1524,29 @@
                     </div>
                 </section>
 
+                <!-- VIP status / progress -->
+                <section class="rp-card rp-vip-card" id="rpVipCard" data-vip-level="0">
+                    <div class="rp-vip-glow" aria-hidden="true"></div>
+                    <div class="rp-vip-head">
+                        <div class="rp-vip-rank">
+                            <span class="rp-vip-icon" id="rpVipIcon">🌱</span>
+                            <div class="rp-vip-titles">
+                                <div class="rp-vip-label">VIP-статус</div>
+                                <div class="rp-vip-name" id="rpVipName">Новичок</div>
+                            </div>
+                        </div>
+                        <div class="rp-vip-cb"><span id="rpVipCashback">5</span>%<span class="rp-vip-cb-lbl">кэшбэк</span></div>
+                    </div>
+                    <div class="rp-vip-next" id="rpVipNextText">До Бронза</div>
+                    <div class="rp-vip-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="rpVipBar">
+                        <div class="rp-vip-bar-fill" id="rpVipBarFill"></div>
+                    </div>
+                    <div class="rp-vip-foot">
+                        <span id="rpVipProgressText">0 / 1 000 ⭐</span>
+                        <span id="rpVipPct">0%</span>
+                    </div>
+                </section>
+
                 <!-- Admin (виден только админу, включается в authUser) -->
                 <button class="rp-admin" id="adminOpenBtn" type="button">
                     <span class="rp-admin-ico">👑</span>
@@ -2258,7 +2281,7 @@
 
 </div>
 
-<script src="app.js?v=22"></script>
+<script src="app.js?v=23"></script>
 <script src="desktop.js?v=3"></script>
 <!-- Service Worker отключён, чтобы Telegram WebView не отдавал старый закэшированный HTML -->
 <!-- <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));</script> -->
