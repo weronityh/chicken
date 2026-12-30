@@ -300,10 +300,11 @@ let rocketCloudWindInit = false;
         box.innerHTML = myWithdraws.map(w => {
                 const statusClass = w.status === 'done' ? 'done' : 'pending';
                 const statusText = w.status === 'done' ? '✓ Выплачено' : 'На рассмотрении';
-                const isGift = w && (w.type === 'cases' || w.giftId || w.giftName);
+                const isGift = w && (w.type === 'cases' || w.giftId || w.giftName || w.giftNames || (Array.isArray(w.gifts) && w.gifts.length));
                 const amountText = `${formatStars(w.amount)} ?`;
+                const giftLabel = withdrawalGiftNames(w) || w.giftId || 'Подарок';
                 const typeHtml = isGift
-                    ? `?? Вывод подарка: ${escapeHtml(String(w.giftName || w.giftId || 'Подарок'))} (${amountText})`
+                    ? `?? Вывод подарка: ${escapeHtml(String(giftLabel))} (${amountText})`
                     : 'Вывод средств';
                 return `<div class="rc-hist-row">
                     <div class="rc-hist-left">
@@ -2961,9 +2962,17 @@ function renderAdminPlayerHistory(p) {
             const st = String(w.status || 'pending').toLowerCase();
             const stLabel = st === 'done' ? 'Выплачено' : (st === 'pending' ? 'В ожидании' : st);
             const stCls = st === 'done' ? 'green' : (st === 'pending' ? 'gold' : 'muted');
-            const title = isCase ? `Подарок «${escapeHtml(w.giftName || '—')}»` : 'Вывод Stars';
+            const gNames = withdrawalGiftNames(w);
+            const gTg = withdrawalGiftTgPrice(w);
+            const title = isCase
+                ? (String(gNames).includes(',') ? `Подарки: ${gNames || '—'}` : `Подарок «${gNames || '—'}»`)
+                : 'Вывод Stars';
             const when = admFormatDateTime(w.createdAt || w.ts);
-            const sub = [when || 'дата не указана', w.doneAt ? `выплачено ${admFormatDateTime(w.doneAt)}` : ''].filter(Boolean).join(' · ');
+            const sub = [
+                when || 'дата не указана',
+                w.doneAt ? `выплачено ${admFormatDateTime(w.doneAt)}` : '',
+                isCase && gTg > 0 ? `цена в Telegram: ${formatStars(gTg)} ⭐` : ''
+            ].filter(Boolean).join(' · ');
             const amount = Number(w.amount) || 0;
             return `<div class="adm-hist-row">
                 <span class="adm-hist-ico">${isCase ? '🎁' : '💸'}</span>
@@ -3058,7 +3067,8 @@ async function loadAdminPlayerDetails(userId) {
             lastSeenAt: p.lastSeenAt,
             username: p.username,
             firstName: p.firstName,
-            tgId: p.tgId,
+            id: p.id || selectedAdminPlayer.id,
+            tgId: p.tgId || p.id || selectedAdminPlayer.tgId || selectedAdminPlayer.id,
             notifyEnabled: p.notifyEnabled
         });
         const cached = adminUsersCache.find(x => String(x.id) === id || String(x.tgId) === id);
@@ -3149,7 +3159,7 @@ function adminRenderPlayerInventory(u) {
 async function adminRemoveGift(itemId) {
     if (!selectedAdminPlayer) return;
     if (!(await tgConfirm('Удалить этот подарок из инвентаря игрока?'))) return;
-    const userId = String(selectedAdminPlayer.tgId || selectedAdminPlayer.id);
+    const userId = adminSelectedUserId();
     try {
         const res = await api('/api/admin/give-gift', { userId, action: 'remove', itemId }, 20000);
         if (res && res.ok) {
@@ -3227,7 +3237,11 @@ async function loadAdminWithdraws() {
                     const stCls = st === 'done' ? 'green' : (st === 'pending' ? 'gold' : 'muted');
                     const stLabel = st === 'done' ? 'Выплачено' : (st === 'pending' ? 'В ожидании' : st);
                     const name = w.username ? `@${escapeHtml(w.username)}` : (w.firstName || `ID ${w.tgId}`);
-                    const giftInfo = isCase ? `<br><span style="font-size:11px;color:#8aa694;">Подарок: ${escapeHtml(w.giftName || w.giftId || '—')} (${formatStars(Number(w.tgPrice || 0))} ⭐)</span>` : '';
+                    const gNames = withdrawalGiftNames(w);
+                    const gTg = withdrawalGiftTgPrice(w);
+                    const giftInfo = isCase
+                        ? `<br><span style="font-size:11px;color:#8aa694;">Подарки: ${escapeHtml(gNames || '—')}${gTg > 0 ? ` · в Telegram: ${formatStars(gTg)} ⭐` : ''}</span>`
+                        : '';
                     const hasReal = w.hasRealDeposit ? ' <span style="color:#10F296;font-weight:800;">• деп есть</span>' : '';
                     const when = admFormatDateTime(w.createdAt || w.ts);
                     const row = document.createElement('div');
@@ -3562,39 +3576,56 @@ document.getElementById('admBroadcastText')?.addEventListener('input', (e) => {
     el.dataset.dirty = el.value.trim() ? '1' : '';
 });
 
+function adminSelectedUserId() {
+    if (!selectedAdminPlayer) return '';
+    return String(selectedAdminPlayer.id || selectedAdminPlayer.tgId || '');
+}
+let adminBalanceBusy = false;
 async function adminChangePlayerBalance(sign) {
-    if (!selectedAdminPlayer) return;
+    if (!selectedAdminPlayer || adminBalanceBusy) return;
     const raw = Math.abs(Number(document.getElementById('admPlayerAmount').value) || 0);
-    if (!raw) { showBanner('Введите сумму ?', 'lose'); return; }
+    if (!raw) { showBanner('Введите сумму ⭐', 'lose'); return; }
     const amount = sign * raw;
     const asRealDeposit = sign > 0 && Boolean(document.getElementById('admAsRealDeposit')?.checked);
+    const userId = adminSelectedUserId();
+    if (!/^\d+$/.test(userId)) { showBanner('Не удалось определить ID игрока — откройте карточку заново', 'lose'); return; }
+    adminBalanceBusy = true;
+    const giveBtn = document.getElementById('admPlayerGiveBtn');
+    const takeBtn = document.getElementById('admPlayerTakeBtn');
+    if (giveBtn) giveBtn.disabled = true;
+    if (takeBtn) takeBtn.disabled = true;
     try {
         const res = await api('/api/admin/give', {
-            userId: String(selectedAdminPlayer.tgId || selectedAdminPlayer.id || ''),
+            userId,
             username: selectedAdminPlayer.username || '',
             amount,
             asRealDeposit,
             rtpMode: selectedAdminPlayerRtp
         });
-        if (res.ok) {
+        if (res && res.ok) {
             selectedAdminPlayer.balance = res.newBalance;
-            const cached = adminUsersCache.find(x => String(x.id) === String(selectedAdminPlayer.id) || (selectedAdminPlayer.username && x.username === selectedAdminPlayer.username));
+            selectedAdminPlayer.tgId = selectedAdminPlayer.tgId || userId;
+            const cached = adminUsersCache.find(x => String(x.id) === userId || String(x.tgId) === userId || (selectedAdminPlayer.username && x.username === selectedAdminPlayer.username));
             if (cached) cached.balance = res.newBalance;
             document.getElementById('admPBalance').innerHTML = `${formatStars(res.newBalance)} <img class="inline-star" src="goldstar.webp" alt="?">`;
             document.getElementById('admPlayerAmount').value = '';
             renderAdminUsersList();
-            showBanner(`Баланс обновлён: ${formatStars(res.newBalance)} ?`, 'win');
-            loadAdminPlayerDetails(String(selectedAdminPlayer.tgId || selectedAdminPlayer.id || ''));
+            showBanner(`Баланс обновлён: ${formatStars(res.newBalance)} ⭐`, 'win');
+            loadAdminPlayerDetails(userId);
             const myUn = (tg?.initDataUnsafe?.user?.username || '').toLowerCase();
             const myId = tg?.initDataUnsafe?.user?.id;
-            if ((myId && String(selectedAdminPlayer.id) === String(myId)) || (myUn && res.username === myUn)) {
+            if ((myId && String(userId) === String(myId)) || (myUn && res.username === myUn)) {
                 applyServerBalance(res.newBalance, true);
             }
         } else {
-            showBanner(res.error || 'Ошибка', 'lose');
+            showBanner((res && res.error) || 'Ошибка', 'lose');
         }
     } catch (e) {
         showBanner('Ошибка сети', 'lose');
+    } finally {
+        adminBalanceBusy = false;
+        if (giveBtn) giveBtn.disabled = false;
+        if (takeBtn) takeBtn.disabled = false;
     }
 }
 
@@ -3602,7 +3633,7 @@ async function adminResetPlayerCycle() {
     if (!selectedAdminPlayer) return;
     const confirmed = await tgConfirm('Сбросить баланс и круг игрока? Баланс станет 0 ?, круг начнётся заново.');
     if (!confirmed) return;
-    const userId = selectedAdminPlayer.tgId || selectedAdminPlayer.id;
+    const userId = adminSelectedUserId();
     try {
         const res = await api('/api/admin/give', {
             userId,
@@ -3633,7 +3664,7 @@ async function adminResetPlayerCycle() {
 
 async function adminResetPlayerWager() {
     if (!selectedAdminPlayer) return;
-    const userId = String(selectedAdminPlayer.tgId || selectedAdminPlayer.id || '');
+    const userId = adminSelectedUserId();
     if (!userId) return;
     const confirmed = await tgConfirm('Сбросить вейджер игрока? requiredWager станет 0, игрок сможет выводить средства без отыгрыша.');
     if (!confirmed) return;
@@ -3698,11 +3729,27 @@ const withdrawGiftSelection = document.getElementById('withdrawGiftSelection');
 const withdrawGiftList = document.getElementById('withdrawGiftList');
 const withdrawGiftBudgetEl = document.getElementById('withdrawGiftBudget');
 const withdrawGiftSummaryEl = document.getElementById('withdrawGiftSummary');
+const withdrawGiftRemainingEl = document.getElementById('withdrawGiftRemaining');
+const withdrawGiftErrorEl = document.getElementById('withdrawGiftError');
 const withdrawGiftConfirmBtn = document.getElementById('withdrawGiftConfirmBtn');
 const withdrawGiftBackBtn = document.getElementById('withdrawGiftBackBtn');
 let withdrawBusy = false;
 let selectedWithdrawGifts = [];
 let withdrawAvailableGifts = [];
+let withdrawGiftBudget = 0;
+function resetWithdrawGiftSelectionUI() {
+    selectedWithdrawGifts = [];
+    withdrawAvailableGifts = [];
+    withdrawGiftBudget = 0;
+    if (withdrawGiftErrorEl) withdrawGiftErrorEl.textContent = '';
+    if (withdrawGiftList) withdrawGiftList.innerHTML = '';
+    if (withdrawGiftSelection) withdrawGiftSelection.style.display = 'none';
+    if (withdrawSubmitBtn) withdrawSubmitBtn.style.display = '';
+    if (withdrawChips) withdrawChips.style.display = '';
+    if (withdrawInput) withdrawInput.style.display = '';
+    const maxBtn = document.getElementById('withdrawMaxBtn');
+    if (maxBtn) maxBtn.style.display = '';
+}
 function setWithdrawError(t) { withdrawErrorEl.innerHTML = withGoldStars(t || ''); }
 document.getElementById('withdrawMaxBtn').onclick = () => {
     withdrawInput.value = Math.floor(balance);
@@ -3711,13 +3758,8 @@ document.getElementById('withdrawMaxBtn').onclick = () => {
 };
 withdrawInput.addEventListener('input', () => setWithdrawError(''));
 withdrawGiftBackBtn.onclick = () => {
-    withdrawGiftSelection.style.display = 'none';
-    withdrawSubmitBtn.style.display = '';
-    withdrawChips.style.display = '';
-    withdrawInput.style.display = '';
-    document.getElementById('withdrawMaxBtn').style.display = '';
+    resetWithdrawGiftSelectionUI();
     setWithdrawError('');
-    selectedWithdrawGifts = [];
     updateWithdrawGiftSummary();
 };
 withdrawGiftConfirmBtn.onclick = confirmGiftWithdraw;
@@ -3742,9 +3784,12 @@ async function submitWithdraw() {
             } else if (Array.isArray(data.available)) {
                 withdrawBusy = false; withdrawSubmitBtn.disabled = false;
                 selectedWithdrawGifts = [];
-                withdrawGiftBudgetEl.textContent = data.amount;
-                renderWithdrawGifts(data.available, data.amount);
-                withdrawAvailableGifts = data.available;
+                withdrawGiftBudget = Number(data.amount) || 0;
+                withdrawGiftBudgetEl.textContent = String(withdrawGiftBudget);
+                withdrawAvailableGifts = Array.isArray(data.available) ? data.available : [];
+                if (withdrawGiftErrorEl) withdrawGiftErrorEl.textContent = '';
+                setWithdrawError('');
+                renderWithdrawGifts(withdrawAvailableGifts, withdrawGiftBudget);
                 withdrawSubmitBtn.style.display = 'none';
                 withdrawChips.style.display = 'none';
                 withdrawInput.style.display = 'none';
@@ -3771,8 +3816,8 @@ async function submitWithdraw() {
 }
 async function confirmGiftWithdraw() {
     if (withdrawBusy) return;
-    if (selectedWithdrawGifts.length === 0) { setWithdrawError('Выберите хотя бы один подарок'); hapticNotify('error'); return; }
-    const amount = Math.floor(Number(withdrawInput.value) || 0);
+    if (selectedWithdrawGifts.length === 0) { if (withdrawGiftErrorEl) withdrawGiftErrorEl.textContent = 'Выберите хотя бы один подарок'; hapticNotify('error'); return; }
+    const amount = withdrawGiftBudget || Math.floor(Number(withdrawInput.value) || 0);
     withdrawBusy = true; withdrawGiftConfirmBtn.disabled = true;
     withdrawGiftConfirmBtn.textContent = 'Отправка...';
     try {
@@ -3780,29 +3825,70 @@ async function confirmGiftWithdraw() {
         if (data && data.ok) {
             if (data.balance !== undefined) applyServerBalance(data.balance, true);
             if (Array.isArray(data.withdraws)) { myWithdraws = data.withdraws; renderWithdrawHistory(); }
+            resetWithdrawGiftSelectionUI();
             closeModals();
             hapticNotify('success');
             showBanner('Заявка на вывод подарками отправлена!', 'win', 2600);
         } else {
-            if (!isSuppressedError(data && data.error)) setWithdrawError((data && data.error) || 'Не удалось отправить заявку');
+            const msg = (data && data.error) || 'Не удалось отправить заявку';
+            if (withdrawGiftErrorEl) withdrawGiftErrorEl.textContent = msg;
+            if (!isSuppressedError(data && data.error)) setWithdrawError(msg);
             hapticNotify('error');
         }
     } catch (e) {
+        if (withdrawGiftErrorEl) withdrawGiftErrorEl.textContent = 'Ошибка соединения, попробуйте ещё раз';
         setWithdrawError('Ошибка соединения, попробуйте ещё раз');
         hapticNotify('error');
     } finally {
         withdrawBusy = false; withdrawGiftConfirmBtn.disabled = false;
         withdrawGiftConfirmBtn.textContent = 'Оформить вывод подарками →';
+        updateWithdrawGiftSummary();
     }
 }
+function withdrawalGiftNames(w) {
+    if (!w) return '';
+    if (Array.isArray(w.gifts) && w.gifts.length) {
+        return w.gifts.map(g => (g && (g.name || g.giftId)) || '').filter(Boolean).join(', ');
+    }
+    if (w.giftNames) return String(w.giftNames);
+    if (w.giftName) return String(w.giftName);
+    if (Array.isArray(w.giftIds) && w.giftIds.length) return w.giftIds.map(id => (CASE_GIFTS.find(g => g.id === id)?.name || id)).join(', ');
+    return w.giftId ? String(w.giftId) : '';
+}
+function withdrawalGiftTgPrice(w) {
+    if (!w) return 0;
+    if (Number(w.tgPrice) > 0) return Number(w.tgPrice);
+    if (Array.isArray(w.gifts) && w.gifts.length) {
+        return +w.gifts.reduce((s, g) => s + Number((g && g.tgPrice) || 0), 0).toFixed(2);
+    }
+    return 0;
+}
 function renderWithdrawGifts(available, budget) {
+    const b = Number(budget) || 0;
+    const selectedTotal = selectedWithdrawGifts.reduce((s, x) => s + Number(x.value || 0), 0);
+    const remaining = Math.max(0, b - selectedTotal);
     withdrawGiftList.innerHTML = '';
+    if (!Array.isArray(available) || available.length === 0) {
+        const empty = document.createElement('div');
+        empty.style = 'grid-column:1/-1;padding:14px;text-align:center;font-size:12px;color:#8b95a7;';
+        empty.textContent = `Для суммы ${b} ⭐ пока нет подходящих подарков. Уменьшите сумму или выберите обычный вывод звёзд.`;
+        withdrawGiftList.appendChild(empty);
+        return;
+    }
     for (const g of available) {
+        const val = Number(g.value || 0);
         const selected = selectedWithdrawGifts.some(sg => sg.giftId === g.giftId);
+        const tooBig = !selected && val > remaining;
         const el = document.createElement('div');
-        el.className = 'rc-gift-item ' + (selected ? 'selected' : '');
-        el.style = 'border:1px solid ' + (selected ? '#00E68A' : '#334155') + '; border-radius:8px; padding:6px; background:' + (selected ? '#00261a' : '#0b1216') + '; cursor:pointer; text-align:center; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:11px; color:#cfd8e2;';
-        el.innerHTML = `<img src="${g.img || 'goldstar.webp'}" style="width:48px;height:48px;object-fit:contain;" alt=""> <div style="font-weight:bold;">${escapeHtml(g.name)}</div> <div>${g.value} ⭐</div>`;
+        el.className = 'rc-gift-item' + (selected ? ' selected' : '') + (tooBig ? ' disabled' : '');
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-pressed', selected ? 'true' : 'false');
+        el.title = tooBig ? `Не хватает ${val - remaining} ⭐ до остатка бюджета` : (selected ? 'Нажмите, чтобы убрать' : 'Нажмите, чтобы выбрать');
+        el.style = 'position:relative;border:1px solid ' + (selected ? '#00E68A' : (tooBig ? '#1c2833' : '#334155')) + ';border-radius:8px;padding:6px;background:' + (selected ? '#00261a' : (tooBig ? '#080e12' : '#0b1216')) + ';cursor:' + (tooBig ? 'not-allowed' : 'pointer') + ';opacity:' + (tooBig ? '0.45' : '1') + ';text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#cfd8e2;';
+        el.innerHTML = (selected ? '<div style="position:absolute;top:3px;right:5px;color:#00E68A;font-weight:bold;font-size:13px;">✓</div>' : '')
+            + `<img src="${g.img || 'goldstar.webp'}" style="width:48px;height:48px;object-fit:contain;" alt="">`
+            + `<div style="font-weight:bold;line-height:1.15;">${escapeHtml(g.name || '')}</div>`
+            + `<div style="color:#ffd166;font-weight:bold;">${val} ⭐</div>`;
         el.onclick = () => toggleWithdrawGift(g);
         withdrawGiftList.appendChild(el);
     }
@@ -3811,22 +3897,43 @@ function toggleWithdrawGift(g) {
     const idx = selectedWithdrawGifts.findIndex(sg => sg.giftId === g.giftId);
     if (idx >= 0) {
         selectedWithdrawGifts.splice(idx, 1);
+        if (withdrawGiftErrorEl) withdrawGiftErrorEl.textContent = '';
     } else {
-        const total = selectedWithdrawGifts.reduce((s, x) => s + x.value, 0) + g.value;
-        if (total > Number(withdrawGiftBudgetEl.textContent || 0)) {
-            setWithdrawError('Сумма подарков превышает бюджет'); hapticNotify('error'); return;
+        const total = selectedWithdrawGifts.reduce((s, x) => s + Number(x.value || 0), 0) + Number(g.value || 0);
+        const budget = Number(withdrawGiftBudget || withdrawGiftBudgetEl?.textContent || 0);
+        if (total > budget) {
+            if (withdrawGiftErrorEl) withdrawGiftErrorEl.textContent = `Не хватает ${total - budget} ⭐: сумма выбранных подарков не может превышать ${budget} ⭐`;
+            hapticNotify('error'); return;
         }
         selectedWithdrawGifts.push(g);
+        if (withdrawGiftErrorEl) withdrawGiftErrorEl.textContent = '';
     }
-    renderWithdrawGifts(withdrawAvailableGifts, Number(withdrawGiftBudgetEl.textContent || 0));
+    renderWithdrawGifts(withdrawAvailableGifts, withdrawGiftBudget);
     updateWithdrawGiftSummary();
 }
 function updateWithdrawGiftSummary() {
     const count = selectedWithdrawGifts.length;
-    const total = selectedWithdrawGifts.reduce((s, g) => s + g.value, 0);
-    withdrawGiftSummaryEl.textContent = `Выбрано: ${count} подарков · ${total} ⭐`;
-    withdrawGiftConfirmBtn.disabled = count === 0 || total < 50;
-    withdrawGiftConfirmBtn.style.opacity = (count === 0 || total < 50) ? '0.5' : '1';
+    const total = selectedWithdrawGifts.reduce((s, g) => s + Number(g.value || 0), 0);
+    const budget = Number(withdrawGiftBudget || withdrawGiftBudgetEl?.textContent || 0);
+    const remaining = Math.max(0, budget - total);
+    if (withdrawGiftSummaryEl) {
+        withdrawGiftSummaryEl.textContent = `Выбрано: ${count} ${count === 1 ? 'подарок' : (count >= 2 && count <= 4 ? 'подарка' : 'подарков')} · ${total} ⭐`;
+    }
+    if (withdrawGiftRemainingEl) {
+        if (count > 0 && total < 50) {
+            withdrawGiftRemainingEl.textContent = `До минимального вывода 50 ⭐ не хватает ${50 - total} ⭐`;
+            withdrawGiftRemainingEl.style.color = '#ffb020';
+        } else {
+            withdrawGiftRemainingEl.textContent = `Остаток бюджета: ${remaining} ⭐ из ${budget} ⭐`;
+            withdrawGiftRemainingEl.style.color = '#8b95a7';
+        }
+    }
+    const notEnough = count === 0 || total < 50;
+    if (withdrawGiftConfirmBtn) {
+        withdrawGiftConfirmBtn.disabled = notEnough;
+        withdrawGiftConfirmBtn.style.opacity = notEnough ? '0.5' : '1';
+        withdrawGiftConfirmBtn.textContent = count > 0 ? `Оформить вывод на ${total} ⭐ →` : 'Оформить вывод подарками →';
+    }
 }
 window._withdrawAvailableGifts = [];
 withdrawSubmitBtn.onclick = submitWithdraw;
@@ -7844,6 +7951,8 @@ function pkFinishRound() {
   if (!pkTimelinePlaying) return;
   pkTimelinePlaying = false;
   pkSkip = false;
+  clearTimeout(window.pkEmptyFinishTimer);
+  clearTimeout(window.pkRoundWatchdog);
   pkSpawnParticles(pkPickaxe.x, pkPickaxe.y, PK_TIER_COLORS[pkPickaxe.tier] || '#fff', 18);
   if (_pkOnRoundComplete) {
     const cb = _pkOnRoundComplete;
@@ -8063,6 +8172,15 @@ function pkStartSimulation(onComplete) {
   if (!pkAnimId && !document.hidden) {
     pkAnimId = requestAnimationFrame(pkRender);
   }
+
+  // Страховка от «пустого» раунда: pkStepPhysics выходит при пустом timeline,
+  // поэтому без этого таймера pkBusy навсегда оставался true и игра зависала.
+  clearTimeout(window.pkEmptyFinishTimer);
+  if (!pkTimeline.length) {
+    window.pkEmptyFinishTimer = setTimeout(() => {
+      if (pkTimelinePlaying) pkFinishRound();
+    }, 80);
+  }
 }
 
 
@@ -8117,6 +8235,18 @@ async function pkPlay(forcedMode) {
   }
   pkBusy = true;
   pickaxeBusy = true;
+  // Watchdog: что бы ни случилось с анимацией/ответом, через 70 c разблокируем игру.
+  clearTimeout(window.pkRoundWatchdog);
+  window.pkRoundWatchdog = setTimeout(() => {
+    if (!pkBusy) return;
+    pkBusy = false;
+    pickaxeBusy = false;
+    pkTimelinePlaying = false;
+    pkSlotRaf = 0;
+    pkAutoPlaying = false;
+    pkSync();
+    showAppToast('Раунд прерван, попробуйте ещё раз');
+  }, 70000);
   pkSkip = false;
   pkTimelinePlaying = false;
   pkSlotRaf = 0;
@@ -8142,6 +8272,7 @@ async function pkPlay(forcedMode) {
       if (mode === 'bonus_buy') { pkBonusActive = false; pkBonusTotalWin = 0; pkBonusCost = 0; }
       pkBusy = false;
       pickaxeBusy = false;
+      clearTimeout(window.pkRoundWatchdog);
       pkSync();
       return;
     }
@@ -8193,9 +8324,13 @@ async function pkPlay(forcedMode) {
       resolve();
     }, prevConsecutiveLosses));
 
-    if (pkSpinResult.tier === 'empty') {
+    // Решение «пусто / не пусто» берём из ответа сервера, а не из визуального
+    // колеса: при гарантии 8-го спина клиент мог нарисовать кирку, а сервер вернуть empty.
+    const serverMiss = data?.slotResult?.isMiss === true || data?.slotResult?.id === 'empty';
+    if (serverMiss) {
       pkBusy = false;
       pickaxeBusy = false;
+      clearTimeout(window.pkRoundWatchdog);
       pkSlotRaf = 0;
       applyServerBalance(Number(res.balance) || 0, true);
       if (multEl) multEl.textContent = 'Пусто';
@@ -8217,6 +8352,7 @@ async function pkPlay(forcedMode) {
     pkStartSimulation(() => {
       pkBusy = false;
       pickaxeBusy = false;
+      clearTimeout(window.pkRoundWatchdog);
       pkSlotRaf = 0;
 
             const win = Number(data.totalWin) || 0;
@@ -8263,6 +8399,8 @@ async function pkPlay(forcedMode) {
     pickaxeBusy = false;
     pkTimelinePlaying = false;
     pkSlotRaf = 0;
+    clearTimeout(window.pkRoundWatchdog);
+    clearTimeout(window.pkEmptyFinishTimer);
     pkSync();
   }
 }
@@ -8370,6 +8508,8 @@ function pkDestroyPickaxe() {
   if (pkTimelineRaf) { cancelAnimationFrame(pkTimelineRaf); pkTimelineRaf = 0; }
   clearTimeout(window.pkNextTimer);
   window.pkNextTimer = null;
+  clearTimeout(window.pkRoundWatchdog);
+  clearTimeout(window.pkEmptyFinishTimer);
   pkAutoPlaying = false;
   pkParticles = [];
   pkFloatTexts = [];
@@ -8762,7 +8902,7 @@ document.querySelectorAll('.rtp-mode-btn').forEach(btn => {
             }[selectedAdminPlayerRtp] || 'Авто';
             try {
                 const res = await api('/api/admin/give', {
-                    userId: selectedAdminPlayer.id,
+                    userId: adminSelectedUserId(),
                     username: selectedAdminPlayer.username || '',
                     amount: 0,
                     rtpMode: selectedAdminPlayerRtp
@@ -8787,7 +8927,7 @@ async function confirmWithdrawDone(withdrawId, tgId) {
             loadAdminWithdraws();
             // Обновить карточку игрока, если открыта
             if (selectedAdminPlayer && String(selectedAdminPlayer.tgId || selectedAdminPlayer.id) === String(tgId)) {
-                loadAdminPlayerDetails(selectedAdminPlayer.id);
+                loadAdminPlayerDetails(adminSelectedUserId());
             }
         } else {
             showBanner(res.error || 'Ошибка', 'lose');
@@ -8797,22 +8937,34 @@ async function confirmWithdrawDone(withdrawId, tgId) {
     }
 }
 
+let adminGiftBusy = false;
 async function adminGiveGift(giftId) {
-    if (!selectedAdminPlayer) return;
-    const userId = String(selectedAdminPlayer.tgId || selectedAdminPlayer.id);
+    if (!selectedAdminPlayer || adminGiftBusy) return;
+    const userId = adminSelectedUserId();
+    if (!/^\d+$/.test(userId)) { showBanner('Не удалось определить ID игрока — откройте карточку заново', 'lose'); return; }
     const gift = CASE_GIFTS.find(g => g.id === giftId);
     if (!gift || gift.type === 'stars') { showBanner('Некорректный подарок', 'lose'); return; }
+    const giveBtn = document.getElementById('admGiveGiftBtn');
+    adminGiftBusy = true;
+    if (giveBtn) giveBtn.disabled = true;
     try {
-        const res = await api('/api/admin/give-gift', { userId, action: 'add', giftId }, 20000);
+        const res = await api('/api/admin/give-gift', {
+            userId,
+            username: selectedAdminPlayer.username || '',
+            action: 'add',
+            giftId
+        }, 20000);
         if (res && res.ok) {
-            showBanner(`Подарок «${gift.name}» выдан`, 'win', 2000);
-            document.getElementById('admGiveGiftBtn').disabled = true;
-            loadAdminPlayerDetails(userId);
+            showBanner(`Подарок «${gift.name}» выдан игроку ID ${userId}`, 'win', 2200);
+            await loadAdminPlayerDetails(userId);
         } else {
-            showBanner(res.error || 'Ошибка выдачи подарка', 'lose');
+            showBanner((res && res.error) || 'Ошибка выдачи подарка', 'lose');
         }
     } catch (e) {
         showBanner('Ошибка сети', 'lose');
+    } finally {
+        adminGiftBusy = false;
+        if (giveBtn) giveBtn.disabled = false;
     }
 }
 
