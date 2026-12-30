@@ -1696,7 +1696,7 @@ document.addEventListener('pointerdown', (e) => {
     if (btn && !btn.disabled) haptic('light');
 }, { passive: true });
 
-async function api(path, payload = {}, timeoutMs = 6000) {
+async function api(path, payload = {}, timeoutMs = 25000) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
     try {
