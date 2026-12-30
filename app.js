@@ -3581,6 +3581,13 @@ function adminSelectedUserId() {
     if (!selectedAdminPlayer) return '';
     return String(selectedAdminPlayer.id || selectedAdminPlayer.tgId || '');
 }
+function setAdminPlayerBalanceUI(value) {
+    const html = `${formatStars(value)} <img class="inline-star" src="goldstar.webp" alt="?" style="width:13px;height:13px;vertical-align:-1px;">`;
+    const summary = document.getElementById('admSummaryBalance');
+    if (summary) summary.innerHTML = html;
+    const legacy = document.getElementById('admPBalance');
+    if (legacy) legacy.innerHTML = html;
+}
 let adminBalanceBusy = false;
 async function adminChangePlayerBalance(sign) {
     if (!selectedAdminPlayer || adminBalanceBusy) return;
@@ -3602,14 +3609,15 @@ async function adminChangePlayerBalance(sign) {
             amount,
             asRealDeposit,
             rtpMode: selectedAdminPlayerRtp
-        });
+        }, 25000);
         if (res && res.ok) {
             selectedAdminPlayer.balance = res.newBalance;
             selectedAdminPlayer.tgId = selectedAdminPlayer.tgId || userId;
             const cached = adminUsersCache.find(x => String(x.id) === userId || String(x.tgId) === userId || (selectedAdminPlayer.username && x.username === selectedAdminPlayer.username));
             if (cached) cached.balance = res.newBalance;
-            document.getElementById('admPBalance').innerHTML = `${formatStars(res.newBalance)} <img class="inline-star" src="goldstar.webp" alt="?">`;
-            document.getElementById('admPlayerAmount').value = '';
+            setAdminPlayerBalanceUI(res.newBalance);
+            const amtEl = document.getElementById('admPlayerAmount');
+            if (amtEl) amtEl.value = '';
             renderAdminUsersList();
             showBanner(`Баланс обновлён: ${formatStars(res.newBalance)} ⭐`, 'win');
             loadAdminPlayerDetails(userId);
@@ -3646,8 +3654,9 @@ async function adminResetPlayerCycle() {
             selectedAdminPlayer.balance = newBalance;
             const cached = adminUsersCache.find(x => String(x.id) === String(userId) || (selectedAdminPlayer.username && x.username === selectedAdminPlayer.username));
             if (cached) cached.balance = newBalance;
-            document.getElementById('admPBalance').innerHTML = `${formatStars(newBalance)} <img class="inline-star" src="goldstar.webp" alt="?">`;
-            document.getElementById('admPlayerAmount').value = '';
+            setAdminPlayerBalanceUI(newBalance);
+            const amtEl = document.getElementById('admPlayerAmount');
+            if (amtEl) amtEl.value = '';
             renderAdminUsersList();
             showBanner('Баланс и круг игрока обнулены', 'win');
             loadAdminPlayerDetails(userId);
