@@ -1056,9 +1056,9 @@
                         <li><b>ИГРАТЬ</b> крутит барабан: Пусто (Крест) или Кирка (Дерево 100 HP, Камень 150 HP, Железо 200 HP, Алмаз 400 HP).</li>
                         <li>7 пустых спинов подряд — на 8-й гарантированно выпадает кирка.</li>
                         <li>Кирка падает и отскакивает по 5-колоночной шахте, разрушая блоки.</li>
-                        <li><b>Блоки:</b> Земля/Камень, Медь (+0.01×), Редстоун (+0.05×), Золото (+0.2×), Алмаз (+1×), Изумруд (+5×).</li>
+                        <li><b>Блоки (базовый множитель):</b> Земля 0,01×, Камень 0,02×, Медь 0,1×, Редстоун 0,2×, Золото 0,4×, Алмаз 1×, Изумруд 5×. Итог раунда умножается на 0,79.</li>
                         <li><b>TNT</b> взрывает 3×3 вокруг, <b>Стрела</b> увеличивает кирку ×1.5, <b>Верстак</b> чинит HP и улучшает тир.</li>
-                        <li><b>Бонус 15×</b> даёт 4 бесплатных спина с повышенным шансом на редкие кирки.</li>
+                        <li><b>Бонус 15×</b> — 4 спина подряд: первый по вашей ставке и ещё 3 по ставке 4,67× (в сумме 15× ставки). Шансы и RTP те же, что в обычной игре.</li>
                     </ul>
                     <button type="button" id="pkRulesClose">Понятно</button>
                 </div>
@@ -1750,7 +1750,7 @@
             </div>
             <div class="bonus-buy-kicker">⚡ Бонус 15×</div>
             <h2 class="bonus-buy-title" id="bonusBuyTitle">⚡ Бонус-раунд · Кирка</h2>
-            <p class="bonus-buy-desc" id="bonusBuyDesc">4 спина подряд с повышенным шансом на редкие кирки и глубокие слои. Все 4 спина прокрутятся автоматически!</p>
+            <p class="bonus-buy-desc" id="bonusBuyDesc">4 спина подряд: первый по вашей ставке и ещё 3 по ставке 4,67× (в сумме 15× ставки). Шансы и RTP те же, что в обычной игре. Все 4 спина прокрутятся автоматически!</p>
             <div class="bonus-buy-price">
                 <span class="bonus-buy-price-label">Стоимость бонуса</span>
                 <span class="bonus-buy-price-val"><span id="bonusBuyAmount">150</span> <img class="inline-star" src="goldstar.webp" alt="⭐"></span>
@@ -2360,7 +2360,7 @@
 
 </div>
 
-<script src="app.js?v=26"></script>
+<script src="app.js?v=27"></script>
 <script src="desktop.js?v=3"></script>
 <!-- Service Worker отключён, чтобы Telegram WebView не отдавал старый закэшированный HTML -->
 <!-- <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));</script> -->
