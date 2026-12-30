@@ -1547,6 +1547,9 @@ function setBalanceText(v) {
     if (rpBig) rpBig.textContent = f;
     const cashierHeaderBal = document.getElementById('cashierHeaderBalanceVal');
     if (cashierHeaderBal) cashierHeaderBal.textContent = f;
+    // Баланс в футере «Рыбалки» (плитка BALANCE) обновляется синхронно с верхним балансом
+    const fkBalEl = document.getElementById('fkBalanceVal');
+    if (fkBalEl) { fkBalEl.textContent = f; fkFitBalance(); }
 }
 function updateBalanceUI(newBal, animate = false) {
     const prev = shownBalance;
@@ -6874,213 +6877,448 @@ async function whPlay() {
 const FK_GRID_COLS = 5;
 const FK_GRID_ROWS = 4;
 const FK_CELL_COUNT = FK_GRID_COLS * FK_GRID_ROWS;
+// Отображение поля на экране: 4 колонки × 5 строк (транспонировано относительно бэкенда 5×4)
+const FK_VIEW_COLS = 4;
+const FK_VIEW_ROWS = 5;
 
 const fkEl = id => document.getElementById(id);
 const fkMs = ms => fishTurbo ? ms / 2 : ms;
 const fkWait = ms => new Promise(r => setTimeout(r, fkMs(ms)));
+const fkReduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 let fkGridData = [];
-let fkSeaEl, fkRigsEl, fkBoatEl, fkGridEl, fkFloatsEl, fkWinEl, fkBarEl, fkBonusTextEl, fkCastBtnEl, fkBuyBtnEl;
+let fkCellEls = [];
+let fkSeaEl, fkRigsEl, fkGridEl, fkFloatsEl, fkFxEl, fkWinEl, fkBarEl, fkBonusTextEl, fkCastBtnEl, fkBuyBtnEl;
+let fkFitObs = null;
 
-const FK_HOOK_SVG = '<svg viewBox="0 0 20 20" fill="none" stroke="#c2c2c2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#fkHookGlow)" style="display:block;width:18px;height:18px"><path d="M10 3 L10 11 Q10 16 15 16 L18 11"/><circle cx="10" cy="3" r="1.4" fill="#b9c4cc"/></svg>';
+/* ---------- Спрайты (inline SVG, «рыбы с большими глазами» как в Fish Boom) ---------- */
+const FK_HOOK_SVG = '<svg viewBox="0 0 20 20" fill="none" stroke="#eef8ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:block;width:20px;height:20px"><path d="M10 3 L10 11 Q10 16.5 15 16.5 Q18 16 18.5 12"/><path d="M18.5 12 L16.4 14.6" stroke-width="1.8"/><circle cx="10" cy="2.8" r="1.8" fill="#ffd166" stroke="#8a5a00" stroke-width="1"/></svg>';
 
-function fkSpriteSvg(type) {
-  const eye = '<circle cx="6" cy="6" r="1.6" fill="#111"/><circle cx="5.6" cy="5.6" r="0.5" fill="#fff"/>';
-  const shadow = '<ellipse cx="52" cy="82" rx="24" ry="7" fill="#000" opacity="0.22"/>';
-  const defs = `
-    <defs>
-      <radialGradient id="fkEyeGrad" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#9ca3af"/></radialGradient>
-      <filter id="fkHookGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2" result="blur"/><feComposite in="SourceGraphic" in2="blur" operator="over"/></filter>
-      <filter id="fkGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2" result="blur"/><feComposite in="SourceGraphic" in2="blur" operator="over"/></filter>
-    </defs>`;
+// Удочка: кончик (место выхода лески) в точке (7, 43), рукоять уходит вверх-вправо.
+const FK_ROD_SVG = '<svg viewBox="0 0 72 48" aria-hidden="true">'
+  + '<defs><linearGradient id="fkRodG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".45" stop-color="#d08a32"/><stop offset="1" stop-color="#6e3a12"/></linearGradient></defs>'
+  + '<path d="M67 5 C50 8 28 20 7 43" fill="none" stroke="#3a1d08" stroke-width="7.5" stroke-linecap="round"/>'
+  + '<path d="M67 5 C50 8 28 20 7 43" fill="none" stroke="url(#fkRodG)" stroke-width="4.4" stroke-linecap="round"/>'
+  + '<path d="M62 7 C48 11 31 20 12 39" fill="none" stroke="#fff4cf" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>'
+  + '<path d="M65 7 L68 3" stroke="#2a1406" stroke-width="6" stroke-linecap="round"/>'
+  + '<circle cx="56" cy="17" r="5.4" fill="#ffd35a" stroke="#5a3208" stroke-width="2"/><circle cx="56" cy="17" r="2" fill="#8a5a12"/>'
+  + '<circle cx="7" cy="43" r="4.6" fill="#ffe27a" stroke="#4a2600" stroke-width="1.7"/><circle cx="7" cy="43" r="1.7" fill="#fff"/>'
+  + '</svg>';
+// Высота кончика удочки над сценой (должна совпадать с top у .fk-line в CSS)
+const FK_ROD_TIP_Y = 26;
 
-  if (type === 'small') {
-    return defs + shadow + `
-      <svg viewBox="0 0 100 100" class="fk-sprite fk-sprite-small">
-        <linearGradient id="fkB1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></linearGradient>
-        <linearGradient id="fkB1b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset="1" stop-color="#fbbf24"/></linearGradient>
-        <path d="M20 50 Q40 28 70 52 Q90 52 82 72 Q60 78 40 72 Q22 64 20 50 Z" fill="url(#fkB1)"/>
-        <path d="M20 50 Q40 60 70 56 Q82 56 82 72 Q60 78 40 72 Q22 64 20 50 Z" fill="url(#fkB1b)" opacity="0.55"/>
-        <g fill="#b45309" opacity="0.4"><circle cx="35" cy="53" r="4"/><circle cx="47" cy="51" r="4"/><circle cx="58" cy="53" r="4"/><circle cx="40" cy="59" r="3.5"/><circle cx="53" cy="59" r="3.5"/></g>
-        <path class="fk-tail" d="M20 50 Q0 42 10 30 Q10 48 20 50 Z M20 72 Q0 82 10 92 Q10 72 20 72 Z" fill="#c2410c"/>
-        <path d="M44 32 Q50 14 60 32 Q54 38 46 40 Z" fill="#c2410c" opacity="0.85"/>
-        <path d="M46 68 Q54 86 64 66 Q58 60 48 66 Z" fill="#c2410c" opacity="0.85"/>
-        <circle cx="74" cy="51" r="5" fill="url(#fkEyeGrad)"/><circle cx="75" cy="50" r="2" fill="#111"/>
-      </svg>`;
-  }
-  if (type === 'medium') {
-    return defs + shadow + `
-      <svg viewBox="0 0 100 100" class="fk-sprite fk-sprite-medium">
-        <linearGradient id="fkB2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#065f46"/></linearGradient>
-        <path d="M18 52 Q38 30 72 54 Q92 54 84 74 Q60 80 38 74 Q20 62 18 52 Z" fill="url(#fkB2)"/>
-        <g stroke="#064e3b" stroke-width="3" fill="none" opacity="0.55"><path d="M42 42 Q50 42 58 42"/><path d="M46 54 Q54 54 62 54"/><path d="M50 66 Q58 66 66 66"/></g>
-        <path d="M42 30 Q52 8 66 32 Q58 40 48 36 Z" fill="#15803d" opacity="0.9"/>
-        <path class="fk-tail" d="M18 52 Q-6 42 4 28 Q4 46 18 52 Z M18 74 Q-6 86 4 100 Q4 74 18 74 Z" fill="#15803d"/>
-        <circle cx="76" cy="52" r="5" fill="url(#fkEyeGrad)"/><circle cx="77" cy="51" r="2" fill="#111"/>
-        <circle cx="72" cy="44" r="1.2" fill="#fff" opacity="0.9"/>
-      </svg>`;
-  }
-  if (type === 'big') {
-    return defs + shadow + `
-      <svg viewBox="0 0 100 100" class="fk-sprite fk-sprite-big">
-        <linearGradient id="fkB3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1e3a8a"/><stop offset="0.5" stop-color="#3b82f6"/><stop offset="1" stop-color="#93c5fd"/></linearGradient>
-        <linearGradient id="fkB3b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eff6ff"/><stop offset="1" stop-color="#bfdbfe"/></linearGradient>
-        <path d="M22 54 Q48 24 82 56 Q96 56 90 76 Q62 84 38 76 Q26 62 22 54 Z" fill="url(#fkB3)"/>
-        <path d="M22 54 Q48 64 82 60 Q94 60 90 76 Q62 84 38 76 Q26 62 22 54 Z" fill="url(#fkB3b)" opacity="0.5"/>
-        <path class="fk-tail" d="M22 54 Q-4 44 6 34 Q6 52 22 54 Z M22 78 Q-4 88 6 100 Q6 78 22 78 Z" fill="#1e40af"/>
-        <path d="M50 30 Q64 8 78 32 Q72 40 60 36 Z" fill="#fbbf24" opacity="0.95"/>
-        <path d="M54 70 Q66 90 78 68 Q72 60 58 68 Z" fill="#fbbf24" opacity="0.95"/>
-        <path d="M70 50 Q82 48 86 56 Q80 60 70 56 Z" fill="#fbbf24" opacity="0.95"/>
-        <circle cx="80" cy="53" r="5" fill="url(#fkEyeGrad)"/><circle cx="81" cy="52" r="2" fill="#111"/>
-      </svg>`;
-  }
-  if (type === 'shark') {
-    return defs + shadow + `
-      <svg viewBox="0 0 100 100" class="fk-sprite fk-sprite-shark">
-        <linearGradient id="fkB4" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#64748b"/><stop offset="0.5" stop-color="#94a3b8"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient>
-        <path d="M16 56 Q46 24 86 58 Q98 58 92 78 Q60 86 40 78 Q26 64 16 56 Z" fill="url(#fkB4)"/>
-        <path d="M16 56 Q46 68 86 60 Q94 60 92 78 Q60 86 40 78 Q26 64 16 56 Z" fill="url(#fkB4)" opacity="0.45"/>
-        <path class="fk-tail" d="M16 56 Q-8 44 0 30 Q0 50 16 56 Z M16 80 Q-8 88 0 100 Q0 80 16 80 Z" fill="#475569"/>
-        <path d="M46 20 Q56 4 70 24 Q60 36 48 30 Z" fill="#475569" opacity="0.95"/>
-        <path d="M40 62 Q50 82 64 60 Q56 52 42 60 Z" fill="#64748b" opacity="0.85"/>
-        <path d="M22 48 Q26 44 30 48 Z M28 50 Q32 46 36 50 Z M34 52 Q38 48 42 52 Z" fill="#f1f5f9"/>
-        <circle cx="84" cy="56" r="5" fill="#fff"/><circle cx="85" cy="55" r="2.2" fill="#111"/>
-        <circle cx="82" cy="50" r="1.4" fill="#ef4444" opacity="0.9"/>
-      </svg>`;
-  }
-  if (type === 'gold') {
-    return defs + shadow + `
-      <svg viewBox="0 0 100 100" class="fk-sprite fk-sprite-gold">
-        <radialGradient id="fkGGold" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fffbcc"/><stop offset="0.55" stop-color="#fcd34d"/><stop offset="1" stop-color="#b45309"/></radialGradient>
-        <circle cx="50" cy="56" r="26" fill="url(#fkGGold)" filter="url(#fkGlow)"/>
-        <path d="M30 56 Q40 32 70 56 Q80 56 70 76 Q50 80 30 76 Z" fill="#f59e0b" opacity="0.85"/>
-        <path class="fk-tail" d="M30 56 Q10 46 14 34 Q14 52 30 56 Z M30 78 Q10 90 14 100 Q14 78 30 78 Z" fill="#d97706"/>
-        <path d="M46 36 Q52 22 60 36 Q54 42 48 40 Z" fill="#fcd34d" opacity="0.95"/>
-        <path d="M48 74 Q56 92 66 72 Q60 64 52 72 Z" fill="#fcd34d" opacity="0.95"/>
-        <circle cx="72" cy="54" r="5" fill="#fff"/><circle cx="73" cy="53" r="2" fill="#b45309"/>
-        <path d="M44 42 L46 36 L50 38 L48 32 L54 40 L52 34 L58 42 L56 36 L62 44 Z" fill="#fbbf24" stroke="#b45309" stroke-width="1"/>
-        <g class="fk-spark"><circle cx="22" cy="30" r="1.6" fill="#fff" opacity="0"/><circle cx="78" cy="28" r="1.2" fill="#fff" opacity="0"/><circle cx="30" cy="82" r="1.4" fill="#fff" opacity="0"/><circle cx="70" cy="84" r="1" fill="#fff" opacity="0"/></g>
-      </svg>`;
-  }
-  if (type === 'boot') {
-    return defs + shadow + `
-      <svg viewBox="0 0 100 100" class="fk-sprite fk-sprite-boot">
-        <linearGradient id="fkBb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a16207"/><stop offset="1" stop-color="#5c3a10"/></linearGradient>
-        <path d="M34 62 Q34 30 50 30 Q66 30 66 60 Q64 78 40 80 Q30 78 34 62 Z" fill="url(#fkBb)"/>
-        <path d="M30 80 Q34 88 50 88 Q66 88 70 80 Q68 84 42 84 Q32 82 30 80 Z" fill="#3e2723"/>
-        <rect x="38" y="36" width="8" height="14" rx="2" fill="#7a4a0c" opacity="0.7"/>
-        <path d="M40 36 Q42 32 46 36 L46 42 Q42 42 40 36 Z" fill="#5c3a10"/>
-        <path d="M56 36 Q54 32 50 36 L50 42 Q54 42 56 36 Z" fill="#5c3a10"/>
-        <path d="M50 46 Q54 46 54 54 Q50 54 50 46 Z" fill="#4c2c1a"/>
-        <ellipse cx="46" cy="76" rx="6" ry="4" fill="#3e2723" opacity="0.5"/>
-        <path d="M38 60 Q42 58 46 60 Q46 66 42 64 Q38 62 38 60 Z" fill="#7a4a0c" opacity="0.6"/>
-      </svg>`;
-  }
-  if (type === 'tnt') {
-    return defs + shadow + `
-      <svg viewBox="0 0 100 100" class="fk-sprite fk-sprite-tnt">
-        <linearGradient id="fkBt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#7f1d1d"/></linearGradient>
-        <g>
-          <rect x="24" y="30" width="14" height="40" rx="3" fill="url(#fkBt)" stroke="#450a0a" stroke-width="1.5"/>
-          <rect x="44" y="30" width="14" height="40" rx="3" fill="url(#fkBt)" stroke="#450a0a" stroke-width="1.5"/>
-          <rect x="64" y="30" width="14" height="40" rx="3" fill="url(#fkBt)" stroke="#450a0a" stroke-width="1.5"/>
-          <rect x="24" y="40" width="14" height="6" fill="#111827" opacity="0.95"/>
-          <rect x="44" y="40" width="14" height="6" fill="#111827" opacity="0.95"/>
-          <rect x="64" y="40" width="14" height="6" fill="#111827" opacity="0.95"/>
-          <text x="50" y="56" text-anchor="middle" fill="#fff" font-family="Montserrat,sans-serif" font-weight="900" font-size="11" letter-spacing="1">TNT</text>
-        </g>
-        <path d="M50 30 Q48 20 54 14 Q56 10 50 28 Z" fill="#5c3a10" stroke="#372618" stroke-width="1.2"/>
-        <g class="fk-spark"><circle cx="54" cy="16" r="1.4" fill="#ffd23f" opacity="0"/><circle cx="52" cy="12" r="1" fill="#fff" opacity="0"/><circle cx="56" cy="20" r="1.2" fill="#fb923c" opacity="0"/></g>
-      </svg>`;
-  }
-  return defs + shadow + `<svg viewBox="0 0 100 100" class="fk-sprite"><rect x="20" y="40" width="60" height="36" rx="8" fill="#6b7280"/></svg>`;
+const FK_FISH_PAL = {
+  small:  { hi: '#ffd98a', mid: '#ff9d2e', lo: '#e2650c', fin: '#ffb347', finLo: '#cf5208', line: '#6b2a06', scale: '#b84a0a', lip: '#ff6f61', lipLine: '#7a1c14' },
+  medium: { hi: '#a6f27c', mid: '#3fcc58', lo: '#15803d', fin: '#74e37e', finLo: '#117a3a', line: '#0b4524', scale: '#0e6a34', lip: '#ffa24a', lipLine: '#7a3510' },
+  big:    { hi: '#dcb0ff', mid: '#9d55f2', lo: '#5b21b6', fin: '#b981ff', finLo: '#4c1d95', line: '#2c0f63', scale: '#5a23a8', lip: '#d8a6ff', lipLine: '#3b1580' },
+  shark:  { hi: '#ffa795', mid: '#f2483b', lo: '#b91c1c', fin: '#ff7566', finLo: '#8f140d', line: '#5a0c08', scale: '#8f1a12', lip: '#ff9686', lipLine: '#5a0c08' },
+};
+
+const FK_DORSAL = {
+  round: '<path d="M40 29 C44 14 58 8 70 11 C66 16 66 22 70 30 Z" fill="%F%" stroke="%L%" stroke-width="2.4" stroke-linejoin="round"/><path d="M48 25 L52 15 M56 24 L59 14 M64 25 L66 16" stroke="%L%" stroke-width="1.4" opacity=".35" stroke-linecap="round" fill="none"/>',
+  spiky: '<path d="M34 30 L41 11 L49 23 L57 7 L64 22 L74 10 L76 31 Z" fill="%F%" stroke="%L%" stroke-width="2.4" stroke-linejoin="round"/><path d="M44 25 L41 15 M57 22 L57 12 M68 24 L74 15" stroke="%L%" stroke-width="1.3" opacity=".35" stroke-linecap="round" fill="none"/>',
+  tall:  '<path d="M34 32 C36 14 48 4 60 6 C67 8 66 15 72 19 C79 23 82 29 82 34 Z" fill="%F%" stroke="%L%" stroke-width="2.4" stroke-linejoin="round"/><path d="M44 26 C46 16 52 11 58 11 M56 28 C58 19 63 15 68 16 M68 30 C70 25 74 23 77 24" stroke="%L%" stroke-width="1.4" opacity=".38" stroke-linecap="round" fill="none"/>',
+};
+
+function fkFishSvg(type) {
+  const p = FK_FISH_PAL[type] || FK_FISH_PAL.small;
+  const id = 'fk' + type;
+  const shape = type === 'big' ? 'spiky' : type === 'shark' ? 'tall' : 'round';
+  const dorsal = FK_DORSAL[shape].split('%F%').join('url(#' + id + 'Fin)').split('%L%').join(p.line);
+  return `<svg viewBox="0 0 120 100" class="fk-sprite fk-sprite-fish fk-fish-${type}" aria-hidden="true">
+  <defs>
+    <linearGradient id="${id}Body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.hi}"/><stop offset=".42" stop-color="${p.mid}"/><stop offset="1" stop-color="${p.lo}"/></linearGradient>
+    <linearGradient id="${id}Belly" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.hi}" stop-opacity=".95"/><stop offset="1" stop-color="${p.hi}" stop-opacity="0"/></linearGradient>
+    <linearGradient id="${id}Fin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.fin}"/><stop offset="1" stop-color="${p.finLo}"/></linearGradient>
+    <radialGradient id="${id}Eye" cx="42%" cy="36%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f4fbff"/><stop offset="1" stop-color="#c6d8e6"/></radialGradient>
+  </defs>
+  <ellipse cx="56" cy="91" rx="36" ry="5" fill="#03203c" opacity=".3"/>
+  <g class="fk-tail">
+    <path d="M88 52 C98 44 108 30 118 24 C114 38 110 46 108 52 C110 58 114 66 118 80 C108 74 98 60 88 52 Z" fill="url(#${id}Fin)" stroke="${p.line}" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M94 52 L112 36 M94 52 L112 68" stroke="${p.line}" stroke-width="1.3" opacity=".35" fill="none" stroke-linecap="round"/>
+  </g>
+  ${dorsal}
+  <path d="M90 52 C88 33 70 22 48 23 C30 24 14 36 10 51 C13 65 30 79 50 81 C70 83 88 71 90 52 Z" fill="url(#${id}Body)" stroke="${p.line}" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M22 40 C34 28 58 24 76 32 C62 30 40 32 26 44 Z" fill="#fff" opacity=".3"/>
+  <path d="M14 56 C24 68 40 77 54 78 C70 79 82 71 88 60 C76 68 60 71 44 69 C32 67 22 62 14 56 Z" fill="url(#${id}Belly)" opacity=".9"/>
+  <g stroke="${p.scale}" stroke-width="1.8" fill="none" opacity=".45" stroke-linecap="round">
+    <path d="M56 42 q4.5 5.5 0 11"/><path d="M64 40 q4.5 5.5 0 11"/><path d="M72 42 q4.5 5.5 0 11"/>
+    <path d="M60 55 q4.5 5.5 0 11"/><path d="M68 54 q4.5 5.5 0 11"/><path d="M76 52 q4 5 0 10"/>
+  </g>
+  <path d="M50 60 C57 65 65 68 72 64 C68 74 55 75 48 67 Z" fill="url(#${id}Fin)" stroke="${p.line}" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M11 55 C4 56 1 62 4 67 C8 72 18 72 23 66 C18 64 14 60 16 56 Z" fill="${p.lip}" stroke="${p.lipLine}" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M7 63 C11 64 16 64 20 62" stroke="${p.lipLine}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".75"/>
+  <circle cx="38" cy="37" r="12.5" fill="url(#${id}Eye)" stroke="${p.line}" stroke-width="2.4"/>
+  <circle cx="22" cy="42" r="10.5" fill="url(#${id}Eye)" stroke="${p.line}" stroke-width="2.4"/>
+  <circle cx="36" cy="39" r="6.2" fill="#16202c"/><circle cx="33.6" cy="36" r="2.3" fill="#fff"/>
+  <circle cx="20" cy="44" r="5.4" fill="#16202c"/><circle cx="18" cy="41.6" r="2" fill="#fff"/>
+</svg>`;
 }
 
-function fkBuildCell(type, mult, idx) {
+function fkGoldSvg() {
+  return `<svg viewBox="0 0 140 100" class="fk-sprite fk-sprite-fish fk-fish-gold" aria-hidden="true">
+  <defs>
+    <linearGradient id="fkGoldBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe36e"/><stop offset=".4" stop-color="#ffc21a"/><stop offset=".8" stop-color="#f09a00"/><stop offset="1" stop-color="#c97400"/></linearGradient>
+    <linearGradient id="fkGoldFin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff176"/><stop offset=".55" stop-color="#ffc107"/><stop offset="1" stop-color="#d98400"/></linearGradient>
+    <linearGradient id="fkGoldBelly" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbd6" stop-opacity=".95"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></linearGradient>
+    <radialGradient id="fkGoldEye" cx="42%" cy="36%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#fffdf2"/><stop offset="1" stop-color="#f0d79a"/></radialGradient>
+  </defs>
+  <ellipse cx="64" cy="91" rx="40" ry="5" fill="#3a2400" opacity=".32"/>
+  <g class="fk-tail">
+    <path d="M104 52 C114 44 126 26 138 18 C134 36 130 46 128 52 C130 58 134 68 138 84 C126 76 114 60 104 52 Z" fill="url(#fkGoldFin)" stroke="#8a4b00" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M112 52 L130 30 M112 52 L130 74" stroke="#8a4b00" stroke-width="1.3" opacity=".4" fill="none" stroke-linecap="round"/>
+  </g>
+  <path d="M36 34 L42 15 L50 27 L58 7 L66 24 L75 9 L82 26 L92 13 L94 38 Z" fill="url(#fkGoldFin)" stroke="#8a4b00" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M50 30 L50 22 M58 28 L58 16 M66 28 L66 18 M75 28 L75 17 M84 30 L88 22" stroke="#8a4b00" stroke-width="1.3" opacity=".4" stroke-linecap="round" fill="none"/>
+  <circle cx="58" cy="25" r="3.2" fill="#ff4d5e" stroke="#7a1420" stroke-width="1.4"/>
+  <path d="M106 52 C101 37 84 27 62 27 C43 27 25 36 14 45 C8 49 4 51 6 56 C14 65 34 76 58 77 C82 78 100 69 106 52 Z" fill="url(#fkGoldBody)" stroke="#8a4b00" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M24 42 C38 32 60 29 80 35 C64 33 44 36 28 46 Z" fill="#fff" opacity=".42"/>
+  <path d="M12 56 C22 66 40 75 58 76 C80 77 98 68 104 56 C92 67 72 71 54 69 C36 67 22 62 12 56 Z" fill="url(#fkGoldBelly)" opacity=".95"/>
+  <g stroke="#b86a00" stroke-width="1.8" fill="none" opacity=".5" stroke-linecap="round">
+    <path d="M62 44 q5 6 0 12"/><path d="M70 41 q5 6 0 12"/><path d="M78 42 q5 6 0 12"/><path d="M86 45 q5 6 0 11"/>
+    <path d="M66 57 q5 6 0 12"/><path d="M74 56 q5 6 0 12"/><path d="M82 55 q5 5 1 11"/><path d="M90 54 q4 5 0 10"/>
+  </g>
+  <path d="M56 61 C64 66 73 69 81 64 C77 76 62 77 54 68 Z" fill="url(#fkGoldFin)" stroke="#8a4b00" stroke-width="1.9" stroke-linejoin="round"/>
+  <path d="M10 52 C2 52 0 58 3 63 C7 69 18 69 23 63 C18 62 13 58 15 54 Z" fill="#ffb02e" stroke="#7a3d00" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M6 60 C10 61 15 61 20 59" stroke="#7a3d00" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".75"/>
+  <circle cx="50" cy="40" r="11" fill="url(#fkGoldEye)" stroke="#7a4300" stroke-width="2.4"/>
+  <circle cx="32" cy="45" r="10.5" fill="url(#fkGoldEye)" stroke="#7a4300" stroke-width="2.4"/>
+  <circle cx="47.5" cy="42" r="5.8" fill="#1c1508"/><circle cx="45.4" cy="39.4" r="2.2" fill="#fff"/>
+  <circle cx="29.5" cy="47" r="5.6" fill="#1c1508"/><circle cx="27.6" cy="44.6" r="2.1" fill="#fff"/>
+  <g class="fk-spark"><circle cx="108" cy="22" r="2.2" fill="#fff" opacity="0"/><circle cx="22" cy="28" r="1.7" fill="#fff" opacity="0"/><circle cx="118" cy="60" r="1.8" fill="#fff" opacity="0"/><circle cx="70" cy="12" r="1.5" fill="#fff" opacity="0"/></g>
+</svg>`;
+}
+
+function fkTntSvg() {
+  return `<svg viewBox="0 0 120 100" class="fk-sprite fk-sprite-tnt" aria-hidden="true">
+  <defs>
+    <radialGradient id="fkTntBubble" cx="34%" cy="28%" r="76%"><stop offset="0" stop-color="#ffffff" stop-opacity=".75"/><stop offset=".38" stop-color="#c9f4ff" stop-opacity=".3"/><stop offset=".78" stop-color="#5cc6ee" stop-opacity=".14"/><stop offset="1" stop-color="#2a8fd0" stop-opacity=".34"/></radialGradient>
+    <linearGradient id="fkTntRed" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7a5c"/><stop offset=".35" stop-color="#f43f2e"/><stop offset="1" stop-color="#a81414"/></linearGradient>
+    <linearGradient id="fkTntCap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a3412"/><stop offset="1" stop-color="#431407"/></linearGradient>
+  </defs>
+  <circle cx="60" cy="52" r="43" fill="url(#fkTntBubble)" stroke="rgba(224,250,255,.9)" stroke-width="2.6"/>
+  <path d="M26 44 A37 37 0 0 1 56 16" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M88 68 A37 37 0 0 1 74 82" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="102" cy="22" r="4.6" fill="rgba(215,246,255,.35)" stroke="rgba(230,250,255,.85)" stroke-width="1.5"/>
+  <circle cx="108" cy="12" r="2.4" fill="rgba(215,246,255,.4)" stroke="rgba(230,250,255,.8)" stroke-width="1.2"/>
+  <circle cx="18" cy="24" r="3" fill="rgba(215,246,255,.35)" stroke="rgba(230,250,255,.8)" stroke-width="1.2"/>
+  <g transform="rotate(-24 60 54)">
+    <path d="M58 34 C54 24 66 20 66 12 C66 7 74 6 76 2" fill="none" stroke="#b45309" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M58 34 C54 24 66 20 66 12 C66 7 74 6 76 2" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round"/>
+    <rect x="50" y="32" width="20" height="48" rx="6" fill="url(#fkTntRed)" stroke="#5c0c0c" stroke-width="2.6"/>
+    <rect x="53" y="28" width="14" height="8" rx="2.5" fill="url(#fkTntCap)" stroke="#431407" stroke-width="1.6"/>
+    <rect x="53.5" y="38" width="4" height="36" rx="2" fill="#fff" opacity=".38"/>
+    <text x="60" y="64" text-anchor="middle" fill="#fff" font-family="Montserrat, Arial, sans-serif" font-weight="900" font-size="11.5" letter-spacing=".4">TNT</text>
+    <g class="fk-spark">
+      <circle cx="77" cy="2" r="3" fill="#fff59d" opacity="0"/>
+      <circle cx="74" cy="0" r="2.2" fill="#ffb703" opacity="0"/>
+      <circle cx="81" cy="5" r="1.9" fill="#fb8500" opacity="0"/>
+      <circle cx="72" cy="6" r="1.5" fill="#fff" opacity="0"/>
+    </g>
+  </g>
+</svg>`;
+}
+
+function fkBootSvg() {
+  return `<svg viewBox="0 0 120 100" class="fk-sprite fk-sprite-boot" aria-hidden="true">
+  <defs>
+    <linearGradient id="fkBootBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b07a48"/><stop offset=".55" stop-color="#7c4a22"/><stop offset="1" stop-color="#4a2a10"/></linearGradient>
+    <linearGradient id="fkBootCuff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c99562"/><stop offset="1" stop-color="#8a5a2c"/></linearGradient>
+  </defs>
+  <ellipse cx="58" cy="90" rx="36" ry="5" fill="#031c38" opacity=".32"/>
+  <g transform="rotate(-10 60 55)">
+    <path d="M52 24 H86 V62 C86 68 80 72 74 74 L36 82 C24 84 16 78 16 69 C16 60 24 56 34 55 L52 52 Z" fill="url(#fkBootBody)" stroke="#2c1908" stroke-width="2.8" stroke-linejoin="round"/>
+    <rect x="49" y="16" width="40" height="13" rx="5" fill="url(#fkBootCuff)" stroke="#2c1908" stroke-width="2.6"/>
+    <path d="M20 76 C30 84 54 80 84 68 L86 76 C58 88 30 90 20 84 Z" fill="#231207" stroke="#170b03" stroke-width="2"/>
+    <rect x="58" y="40" width="20" height="18" rx="4" fill="#5f8fa8" opacity=".55" stroke="#2c1908" stroke-width="1.6"/>
+    <path d="M62 44 L74 54 M74 44 L62 54" stroke="#2c1908" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M58 34 C56 30 60 28 60 24 M74 34 C72 30 76 28 76 24" stroke="#2c1908" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M56 58 C54 64 56 68 60 70" stroke="#2c1908" stroke-width="1.6" fill="none" opacity=".5" stroke-linecap="round"/>
+  </g>
+  <circle cx="98" cy="34" r="4" fill="rgba(215,246,255,.3)" stroke="rgba(230,250,255,.8)" stroke-width="1.4"/>
+  <circle cx="104" cy="24" r="2.2" fill="rgba(215,246,255,.35)" stroke="rgba(230,250,255,.8)" stroke-width="1.2"/>
+</svg>`;
+}
+
+function fkSpriteSvg(type) {
+  if (type === 'gold') return fkGoldSvg();
+  if (type === 'tnt') return fkTntSvg();
+  if (type === 'boot') return fkBootSvg();
+  if (FK_FISH_PAL[type]) return fkFishSvg(type);
+  return fkFishSvg('small');
+}
+
+/* ---------- Выплаты на чёрных плашках (как в Fish Boom: $3, $1 500, TNT) ---------- */
+function fkCurrentBet() {
+  if (fkState.fishFreeSpins > 0) return Number(fkState.fishFreeBet) || Number(fkEl('fkBet')?.value) || 1;
+  return Number(fkEl('fkBet')?.value) || 1;
+}
+
+function fkFormatMoney(v) {
+  const n = Math.round(Math.max(0, Number(v) || 0) * 100) / 100;
+  const s = Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+  const parts = s.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return '$' + parts.join('.');
+}
+
+function fkLabelFor(type, mult, bet) {
+  if (type === 'tnt') return 'TNT';
+  return fkFormatMoney((Number(mult) || 0) * bet);
+}
+
+function fkLabelK(text) {
+  const n = String(text).length;
+  if (n <= 4) return 0.225;
+  if (n === 5) return 0.195;
+  if (n === 6) return 0.17;
+  if (n === 7) return 0.148;
+  if (n === 8) return 0.132;
+  return 0.118;
+}
+
+function fkBuildCell(type, mult, idx, slot) {
   const cell = document.createElement('div');
   cell.className = 'fk-cell fk-' + type;
-  cell.style.setProperty('--in', ((idx % 5) * 45) + 'ms');
+  const delay = (slot % FK_VIEW_COLS) * 35 + Math.floor(slot / FK_VIEW_COLS) * 22 + (idx % 2) * 10;
+  cell.style.setProperty('--in', delay + 'ms');
+  cell.style.setProperty('--bob', (-(idx % 7) * 0.37).toFixed(2) + 's');
   cell.dataset.t = type;
-  cell.dataset.m = mult;
-  cell.innerHTML = `<div class="fk-sprite-wrap"><img class="fk-sprite" src="fish_${type}.webp" alt="${type}" loading="lazy" draggable="false"></div>` +
-    '<div class="fk-mult-wrap"><em class="fk-mult-cap">' +
-    (type === 'tnt' ? 'TNT' : mult === 0 ? '0x' : 'x' + mult) +
-    '</em></div>';
+  cell.dataset.m = String(mult);
+  cell.dataset.idx = String(idx);
+  const label = fkLabelFor(type, mult, fkCurrentBet());
+  cell.innerHTML = '<i class="fk-cell-bubble"></i><div class="fk-sprite-wrap">' + fkSpriteSvg(type) + '</div>' +
+    '<div class="fk-mult-wrap"><em class="fk-mult-cap" style="--k:' + fkLabelK(label) + '">' + label + '</em></div>';
   return cell;
 }
 
 function fkRenderGrid(grid) {
+  if (!fkGridEl) return;
   fkGridEl.innerHTML = '';
   fkGridData = grid;
-  grid.forEach((c, i) => {
-    fkGridEl.appendChild(fkBuildCell(c.t, c.m, i));
-  });
+  fkCellEls = new Array(FK_CELL_COUNT);
+  // Бэкенд отдаёт поле 5×4 (индекс = row*5 + col). Показываем его транспонированным:
+  // 4 колонки × 5 строк, как в оригинальном Fish Boom, сохраняя соседство клеток (для TNT 3×3).
+  for (let slot = 0; slot < FK_CELL_COUNT; slot++) {
+    const dR = Math.floor(slot / FK_VIEW_COLS);
+    const dC = slot % FK_VIEW_COLS;
+    const idx = dC * FK_GRID_COLS + dR;
+    const c = grid[idx] || { t: 'small', m: 0 };
+    const cell = fkBuildCell(c.t, c.m, idx, slot);
+    fkCellEls[idx] = cell;
+    fkGridEl.appendChild(cell);
+  }
   fkUpdateLabels();
 }
 
 const FK_INIT_M = { small: 1.5, medium: 3, big: 8, shark: 20, gold: 50, boot: 0, tnt: 0 };
+// Стартовая витрина (порядок — визуальный, 4×5, как на референсе)
+const FK_PREVIEW = [
+  'tnt', 'small', 'small', 'tnt',
+  'gold', 'gold', 'medium', 'medium',
+  'big', 'big', 'gold', 'shark',
+  'shark', 'shark', 'tnt', 'shark',
+  'gold', 'gold', 'medium', 'big',
+];
 
 function fkInitGrid() {
-  const grid = [];
-  const types = ['small','medium','boot','big','small','shark','boot'];
-  for (let i = 0; i < FK_CELL_COUNT; i++) {
-    const t = types[i % types.length];
-    grid.push({ t: t, m: FK_INIT_M[t] });
+  const grid = new Array(FK_CELL_COUNT);
+  for (let slot = 0; slot < FK_CELL_COUNT; slot++) {
+    const dR = Math.floor(slot / FK_VIEW_COLS);
+    const dC = slot % FK_VIEW_COLS;
+    const idx = dC * FK_GRID_COLS + dR;
+    const t = FK_PREVIEW[slot] || 'small';
+    grid[idx] = { t: t, m: FK_INIT_M[t] };
   }
   fkRenderGrid(grid);
 }
 
 function fkUpdateLabels() {
-  const bet = fkState.fishFreeSpins ? fkState.fishFreeBet : (Number(fkEl('fkBet').value) || 10);
+  if (!fkGridEl) return;
+  const bet = fkCurrentBet();
   fkGridEl.querySelectorAll('.fk-cell').forEach(cell => {
     const t = cell.dataset.t;
     const m = Number(cell.dataset.m);
     const em = cell.querySelector('.fk-mult-cap');
-    if (t === 'tnt') { em.textContent = 'TNT'; }
-    else if (m === 0) { em.textContent = '0'; }
-    else { em.textContent = 'x' + m; }
+    if (!em) return;
+    const label = fkLabelFor(t, m, bet);
+    em.textContent = label;
+    em.style.setProperty('--k', String(fkLabelK(label)));
   });
+}
+
+/* ---------- Подгонка сетки под сцену (квадратные карточки 4×5) ---------- */
+function fkFitGrid() {
+  if (!fkSeaEl || !fkGridEl) return;
+  const w = fkSeaEl.clientWidth, h = fkSeaEl.clientHeight;
+  if (w < 20 || h < 20) return;
+  const gap = Math.max(3, Math.round(Math.min(w, h) * 0.008));
+  const maxW = w - 28, maxH = h - 10;
+  const gridH = Math.min(maxH, maxW * (FK_VIEW_ROWS / FK_VIEW_COLS));
+  const gridW = gridH * (FK_VIEW_COLS / FK_VIEW_ROWS);
+  fkGridEl.style.width = gridW.toFixed(1) + 'px';
+  fkGridEl.style.height = gridH.toFixed(1) + 'px';
+  fkGridEl.style.setProperty('--fk-gap', gap + 'px');
+  const cellW = (gridW - gap * (FK_VIEW_COLS - 1)) / FK_VIEW_COLS;
+  fkGridEl.style.setProperty('--fk-cell', cellW.toFixed(1) + 'px');
 }
 
 function fkSync() {
   if (!fishBusy) fkUpdateLabels();
   const fs = fkState.fishFreeSpins;
-  const bet = Number(fkEl('fkBet').value) || 10;
+  const bet = Number(fkEl('fkBet').value) || 1;
+  const tntBet = +(bet * 15).toFixed(2);
   fkBonusTextEl.textContent = fs ? '🎣 БЕСПЛАТНЫЕ ЗАБРОСЫ: ' + fs : '🎣 Улов до бонуса: ' + fkState.fishShards + ' / 5';
-  fkBarEl.style.transform = 'scaleX(' + (fs ? 1 : fkState.fishShards / 5) + ')';
-  fkCastBtnEl.textContent = fs ? 'БЕСПЛАТНЫЙ ЗАБРОС (' + fs + ')' : 'ЗАБРОСИТЬ • ' + bet + ' ⭐';
+  fkBarEl.style.transform = 'scaleX(' + (fs ? 1 : Math.min(1, fkState.fishShards / 5)) + ')';
+
+  // Кнопка PLAY: во время заброса «занята» (пульсирует), в серии бонуса показывает бейдж FREE
   fkCastBtnEl.disabled = fishBusy;
-  fkBuyBtnEl.disabled = fishBusy || fs > 0;
+  fkCastBtnEl.classList.toggle('fk-free', fs > 0);
+  fkCastBtnEl.setAttribute('aria-label', (fs ? 'Бесплатный заброс (' + fs + '). ' : 'Играть. ') + 'Удерживайте для турбо');
+  const freeBadge = fkEl('fkFreeBadge');
+  if (freeBadge) {
+    freeBadge.hidden = !fs;
+    if (fs) freeBadge.textContent = 'FREE ' + fs;
+  }
+
+  // BALANCE — текущий баланс игрока в звёздах
+  const balEl = fkEl('fkBalanceVal');
+  if (balEl) balEl.textContent = formatStars(balance);
+
+  // TNT BET — стоимость бонус-раунда 15× (режим bonus_buy в /api/fishing/cast)
+  if (fkBuyBtnEl) {
+    fkBuyBtnEl.disabled = fishBusy || fs > 0;
+    const tntValEl = fkEl('fkTntBetVal');
+    if (tntValEl) tntValEl.textContent = formatStars(tntBet);
+    fkBuyBtnEl.setAttribute('aria-label', 'TNT BET — бонус-раунд 15× за ' + formatStars(tntBet) + ' ⭐');
+    fkBuyBtnEl.title = 'TNT BET: бонус-раунд 15× — ' + formatStars(tntBet) + ' ⭐';
+  }
+  fkFitBalance();
+
+  // BET: блокируем ввод и быстрые чипы во время заброса и серии бесплатных забросов
   const fkLockBet = fishBusy || fs > 0;
   const fkBetInput = fkEl('fkBet');
   if (fkBetInput) fkBetInput.disabled = fkLockBet;
+  fkFitBetInput();
   const fkFishingView = fkEl('fishingView');
   if (fkFishingView) {
     fkFishingView.querySelectorAll('.fk-bet-btn, .fk-chip').forEach(function(btn) {
       btn.disabled = fkLockBet;
     });
   }
-  fkBuyBtnEl.textContent = '⚡ Бонус 15× • ' + formatStars(bet * 15) + ' ⭐';
-  fkEl('fkAutoBtn').setAttribute('aria-pressed', fishAuto);
-  fkEl('fkAutoBtn').textContent = fishAuto ? 'Стоп' : 'Авто';
+  if (fkLockBet) fkCloseQuickBet();
+
+  // Авто-игра и звук
+  const autoBtn = fkEl('fkAutoBtn');
+  if (autoBtn) {
+    autoBtn.setAttribute('aria-pressed', fishAuto ? 'true' : 'false');
+    autoBtn.setAttribute('aria-label', fishAuto ? 'Остановить авто-игру' : 'Авто-игра');
+    autoBtn.title = fishAuto ? 'Остановить авто-игру' : 'Авто-игра';
+  }
   fkEl('fkSoundBtn').style.opacity = soundOn ? 1 : 0.4;
 }
 
 function fkSetBet(v) {
   fkEl('fkBet').value = Math.min(150, Math.max(1, Math.floor(Number(v) || 1)));
+  fkFitBetInput();
+}
+
+/* Ширина поля ставки подстраивается под число, чтобы звёздочка стояла сразу после значения.
+   Пока поле в фокусе на устройствах с мышью — оставляем запас под ввод нескольких цифр. */
+let fkCoarsePointer = false;
+let fkBetMeasureCtx = null;
+function fkBetTextWidth(txt, font) {
+  if (!fkBetMeasureCtx) fkBetMeasureCtx = document.createElement('canvas').getContext('2d');
+  fkBetMeasureCtx.font = font;
+  return fkBetMeasureCtx.measureText(txt).width;
+}
+function fkFitBetInput() {
+  const inp = fkEl('fkBet');
+  if (!inp) return;
+  const val = String(inp.value == null ? '' : inp.value);
+  const cs = getComputedStyle(inp);
+  const font = (cs.fontStyle || 'normal') + ' ' + (cs.fontWeight || '700') + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+  const ls = parseFloat(cs.letterSpacing) || 0;
+  const need = fkBetTextWidth(val, font) + ls * val.length;
+  const editing = document.activeElement === inp && !fkCoarsePointer;
+  // В режиме редактирования (мышь/клавиатура) оставляем запас ещё на пару цифр
+  const extra = editing ? fkBetTextWidth('00', font) + 2 : 1.5;
+  inp.style.width = Math.ceil(need + extra) + 'px';
+}
+
+/* BALANCE / TNT BET: если сумма не помещается в плитку (узкие экраны), пропорционально уменьшаем шрифт */
+function fkFitStatVal(val) {
+  const box = val && val.parentElement;
+  if (!box) return;
+  val.style.fontSize = '';
+  if (!box.clientWidth) return; // вид скрыт — подгоним при следующем fkSync
+  const star = box.querySelector('.fk-star');
+  const cs = getComputedStyle(box);
+  const gap = parseFloat(cs.columnGap || cs.gap) || 0;
+  const avail = box.clientWidth - (star ? star.getBoundingClientRect().width : 0) - gap;
+  const need = val.scrollWidth;
+  if (avail > 0 && need > avail) {
+    const base = parseFloat(getComputedStyle(val).fontSize) || 14;
+    val.style.fontSize = Math.max(8.5, base * avail / need - 0.15).toFixed(2) + 'px';
+  }
+}
+function fkFitBalance() {
+  fkFitStatVal(fkEl('fkBalanceVal'));
+  fkFitStatVal(fkEl('fkTntBetVal'));
+}
+
+/* ---------- Быстрый выбор ставки (поповер над плиткой BET) ---------- */
+let fkQuickBetEl = null;
+let fkBetPointerDown = false;
+let fkHoldTimer = 0, fkTurboHeld = false;
+
+function fkBetTile() {
+  const inp = fkEl('fkBet');
+  return inp && inp.closest ? inp.closest('.fk-bet') : null;
+}
+function fkOpenQuickBet() {
+  if (!fkQuickBetEl || fishBusy || fkState.fishFreeSpins > 0) return;
+  fkQuickBetEl.classList.add('open');
+  const tile = fkBetTile();
+  if (tile) tile.classList.add('fk-bet-open');
+}
+function fkCloseQuickBet() {
+  if (fkQuickBetEl) fkQuickBetEl.classList.remove('open');
+  const tile = fkBetTile();
+  if (tile) tile.classList.remove('fk-bet-open');
+}
+
+/* ---------- «HOLD FOR TURBO»: удержание круглой кнопки PLAY включает турбо ---------- */
+function fkTurboHoldStart() {
+  fkHoldTimer = 0;
+  if (!fkCastBtnEl || fkTurboHeld) return;
+  fkTurboHeld = true;
+  fishTurbo = true;
+  fkCastBtnEl.classList.add('fk-turbo-on');
+  haptic('medium');
+  if (soundOn) tone(520, 0.08, 'triangle', 0.05, 0, 760);
+  if (!fishBusy) fkPlay();
+}
+function fkTurboHoldEnd() {
+  if (fkHoldTimer) { clearTimeout(fkHoldTimer); fkHoldTimer = 0; }
+  if (!fkTurboHeld) return;
+  fkTurboHeld = false;
+  fishTurbo = false;
+  if (fkCastBtnEl) fkCastBtnEl.classList.remove('fk-turbo-on');
 }
 
 function fkInit() {
   fkSeaEl = fkEl('fkSea');
   fkRigsEl = fkEl('fkRigs');
-  fkBoatEl = fkEl('fkBoat');
   fkGridEl = fkEl('fkGrid');
   fkFloatsEl = fkEl('fkFloats');
+  fkFxEl = fkEl('fkFx');
   fkWinEl = fkEl('fkWin');
   fkBarEl = fkEl('fkBar');
   fkBonusTextEl = fkEl('fkBonusText');
   fkCastBtnEl = fkEl('fkCast');
   fkBuyBtnEl = fkEl('fkBuy');
+  fkQuickBetEl = fkEl('fkQuickBet');
 
   if (!fishBusy) fkInitGrid();
 
@@ -7089,205 +7327,728 @@ function fkInit() {
     fkEl('fishingView').addEventListener('click', function(e) {
       const b = e.target.closest('button');
       if (!b) return;
-      const v = Number(fkEl('fkBet').value) || 10;
+      const v = Number(fkEl('fkBet').value) || 1;
       if (b.dataset.bet) {
         if (b.dataset.bet === 'max') fkSetBet(balance);
         else fkSetBet(b.dataset.bet);
+        fkCloseQuickBet();
       }
       if (b.dataset.op) fkSetBet(v + (b.dataset.op === 'plus' ? 1 : -1));
       if (b.id === 'fkRulesBtn') fkEl('fkRules').hidden = !fkEl('fkRules').hidden;
       if (b.id === 'fkSoundBtn') { soundOn = !soundOn; saveSetting('soundOn', soundOn); fkSync(); }
-      if (b.id === 'fkTurbo') { fishTurbo = !fishTurbo; b.setAttribute('aria-pressed', fishTurbo); }
       if (b.id === 'fkAutoBtn') { fishAuto = !fishAuto; b.setAttribute('aria-pressed', fishAuto); if (fishAuto) fkPlay(); }
-      if (b.id === 'fkCast') fkPlay();
-      if (b.id === 'fkBuy') openBonusBuyModal('fishing');
+      if (b.id === 'fkCast') { fkCloseQuickBet(); fkPlay(); }
+      if (b.id === 'fkBuy') { fkCloseQuickBet(); openBonusBuyModal('fishing'); }
       fkSync();
     });
-    fkEl('fkBet').addEventListener('change', function(e) { fkSetBet(e.target.value); fkSync(); });
+
+    const betInput = fkEl('fkBet');
+    if (betInput) {
+      // На тач-устройствах не поднимаем цифровую клавиатуру: ставка меняется стрелками и быстрыми чипами
+      fkCoarsePointer = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      if (fkCoarsePointer) betInput.setAttribute('inputmode', 'none');
+      betInput.addEventListener('input', fkFitBetInput);
+      betInput.addEventListener('change', function(e) { fkSetBet(e.target.value); fkSync(); });
+      betInput.addEventListener('pointerdown', function() { fkBetPointerDown = true; });
+      betInput.addEventListener('focus', function() { fkFitBetInput(); if (!fkBetPointerDown) fkOpenQuickBet(); });
+      betInput.addEventListener('click', function() { fkBetPointerDown = false; });
+      betInput.addEventListener('blur', function() { fkBetPointerDown = false; fkFitBetInput(); });
+      // Клик по любой точке плитки BET (не по стрелкам) открывает/закрывает быстрый выбор ставки
+      const betTileEl = fkBetTile();
+      if (betTileEl) {
+        betTileEl.addEventListener('click', function(e) {
+          if (e.target.closest && e.target.closest('.fk-bet-btn')) return;
+          if (fkQuickBetEl && fkQuickBetEl.classList.contains('open')) fkCloseQuickBet();
+          else fkOpenQuickBet();
+        });
+      }
+    }
+    document.addEventListener('pointerdown', function(e) {
+      if (!fkQuickBetEl || !fkQuickBetEl.classList.contains('open')) return;
+      if (e.target.closest && e.target.closest('.fk-bet')) return;
+      fkCloseQuickBet();
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && fkQuickBetEl && fkQuickBetEl.classList.contains('open')) {
+        fkCloseQuickBet();
+        if (fkEl('fkBet')) fkEl('fkBet').blur();
+      }
+    });
+
+    // HOLD FOR TURBO: короткое нажатие — обычный заброс, удержание ~0.3 с — турбо-заброс
+    if (fkCastBtnEl) {
+      fkCastBtnEl.addEventListener('pointerdown', function(e) {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (fkHoldTimer) clearTimeout(fkHoldTimer);
+        fkHoldTimer = setTimeout(fkTurboHoldStart, 300);
+      });
+      fkCastBtnEl.addEventListener('pointerleave', fkTurboHoldEnd);
+      fkCastBtnEl.addEventListener('pointercancel', fkTurboHoldEnd);
+      fkCastBtnEl.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+    }
+    window.addEventListener('pointerup', fkTurboHoldEnd);
+    window.addEventListener('pointercancel', fkTurboHoldEnd);
+    window.addEventListener('blur', fkTurboHoldEnd);
+
+    if (typeof ResizeObserver !== 'undefined' && fkSeaEl) {
+      fkFitObs = new ResizeObserver(function() { fkFitGrid(); });
+      fkFitObs.observe(fkSeaEl);
+    }
+    window.addEventListener('resize', function() { fkFitGrid(); fkFitBalance(); });
+    // После загрузки веб-шрифтов пересчитываем ширину поля ставки и размер BALANCE
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+      document.fonts.ready.then(function() { if (fkReady) { fkFitBetInput(); fkFitBalance(); } });
+    }
   }
   fkSync();
+  fkFitGrid();
   fkDecor();
 }
 
 function fkCellPos(cell) {
-  const crect = cell.getBoundingClientRect();
+  // Считаем от offset-геометрии сетки: анимации появления/тряски меняют transform клетки,
+  // а координаты для крючков и эффектов должны оставаться стабильными.
+  const grect = fkGridEl.getBoundingClientRect();
   const srect = fkSeaEl.getBoundingClientRect();
-  return { x: crect.left + crect.width / 2 - srect.left, y: crect.top + crect.height / 2 - srect.top };
-}
-function fkBoatPos() {
-  const brect = fkBoatEl.getBoundingClientRect();
-  const srect = fkSeaEl.getBoundingClientRect();
-  return { x: brect.left + brect.width / 2 - srect.left, y: brect.top - srect.top + brect.height * 0.65 };
+  const w = cell.offsetWidth || 64;
+  const h = cell.offsetHeight || 64;
+  const left = grect.left + cell.offsetLeft;
+  const top = grect.top + cell.offsetTop;
+  return {
+    x: left + w / 2 - srect.left,
+    y: top + h * 0.42 - srect.top,
+    cy: top + h / 2 - srect.top,
+    w: w,
+  };
 }
 
+/* ---------- Декор: лучи света, пузырьки, дальние рыбки ---------- */
 function fkDecor() {
-  if (!fkSeaEl || fkSeaEl.dataset.decorReady) return; fkSeaEl.dataset.decorReady = '1';
+  if (!fkSeaEl || fkSeaEl.dataset.decorReady) return;
+  fkSeaEl.dataset.decorReady = '1';
   const rays = fkSeaEl.querySelector('.fk-rays');
-  const bubbles = fkSeaEl.querySelector('.fk-bubbles');
   if (rays) {
-    for (let i = 0; i < 6; i++) {
-      const ray = document.createElement('div');
+    const cfg = [
+      { l: 6,  w: 74, r: -15, d: 0,   o: .85, t: 6.4 },
+      { l: 18, w: 46, r: -10, d: 1.2, o: .6,  t: 7.6 },
+      { l: 31, w: 92, r: -5,  d: .4,  o: .78, t: 6.0 },
+      { l: 46, w: 54, r: 1,   d: 2.1, o: .55, t: 8.2 },
+      { l: 59, w: 98, r: 6,   d: .9,  o: .8,  t: 6.8 },
+      { l: 73, w: 50, r: 11,  d: 1.7, o: .6,  t: 7.2 },
+      { l: 86, w: 82, r: 16,  d: .2,  o: .85, t: 6.2 },
+    ];
+    cfg.forEach(function(c) {
+      const ray = document.createElement('i');
       ray.className = 'fk-ray';
-      ray.style.setProperty('--r', (-28 + i * 12) + 'deg');
-      ray.style.setProperty('--d', (i * 1.05) + 's');
+      ray.style.left = c.l + '%';
+      ray.style.width = c.w + 'px';
+      ray.style.setProperty('--r', c.r + 'deg');
+      ray.style.setProperty('--d', c.d + 's');
+      ray.style.setProperty('--o', String(c.o));
+      ray.style.setProperty('--t', c.t + 's');
       rays.appendChild(ray);
-    }
+    });
   }
+  const bubbles = fkSeaEl.querySelector('.fk-bubbles');
   if (bubbles) {
-    for (let i = 0; i < 10; i++) {
-      const b = document.createElement('div');
+    const seaH = fkSeaEl.clientHeight || 420;
+    for (let i = 0; i < 14; i++) {
+      const b = document.createElement('i');
       b.className = 'fk-bubble';
-      b.style.left = (8 + Math.random() * 84) + '%';
-      b.style.top = (66 + Math.random() * 28) + '%';
-      b.style.animation = 'fkBubble ' + (3 + Math.random() * 5) + 's ease-out infinite';
-      b.style.animationDelay = (Math.random() * 6) + 's';
+      const s = 4 + Math.random() * 9;
+      b.style.width = s.toFixed(1) + 'px';
+      b.style.height = s.toFixed(1) + 'px';
+      b.style.left = (4 + Math.random() * 92).toFixed(1) + '%';
+      b.style.bottom = (-4 - Math.random() * 10).toFixed(1) + '%';
+      b.style.setProperty('--bx', (Math.random() * 44 - 22).toFixed(0) + 'px');
+      b.style.setProperty('--rise', Math.round(seaH * (0.75 + Math.random() * 0.5)) + 'px');
+      b.style.animationDuration = (6 + Math.random() * 7).toFixed(2) + 's';
+      b.style.animationDelay = (-Math.random() * 12).toFixed(2) + 's';
       bubbles.appendChild(b);
     }
   }
+  const drift = fkSeaEl.querySelector('.fk-far-fish');
+  if (drift) {
+    const fishPath = '<svg viewBox="0 0 100 50" aria-hidden="true"><path d="M6 25 C18 9 46 6 66 20 L92 6 C86 17 84 22 84 25 C84 28 86 33 92 44 L66 30 C46 44 18 41 6 25 Z"/></svg>';
+    const fleet = [
+      { top: 16, w: 44, t: 30, d: -4,  rev: false },
+      { top: 34, w: 30, t: 42, d: -21, rev: false },
+      { top: 58, w: 50, t: 36, d: -12, rev: true },
+      { top: 78, w: 34, t: 48, d: -30, rev: true },
+    ];
+    fleet.forEach(function(f) {
+      const el = document.createElement('i');
+      if (f.rev) el.className = 'fk-rev';
+      el.style.top = f.top + '%';
+      el.style.width = f.w + 'px';
+      el.style.height = (f.w * 0.5).toFixed(1) + 'px';
+      el.style.setProperty('--t', f.t + 's');
+      el.style.setProperty('--d', f.d + 's');
+      el.innerHTML = fishPath;
+      drift.appendChild(el);
+    });
+  }
 }
 
-function fkFloat(text, color, x, y) {
+/* ---------- Всплывающие суммы, пузырьки и подъём рыбы на крючке ---------- */
+function fkFxLayer() {
+  return fkFxEl || fkFloatsEl;
+}
+
+// Золотые искорки вокруг всплывающей суммы
+function fkFloatSparkles(x, y, big) {
+  if (fkReduced()) return;
+  const layer = fkFxLayer();
+  if (!layer) return;
+  const n = big ? 8 : 5;
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('i');
+    s.className = 'fk-fx-spark';
+    const sz = 4 + Math.random() * 5 + (big ? 3 : 0);
+    s.style.width = sz.toFixed(1) + 'px';
+    s.style.height = sz.toFixed(1) + 'px';
+    s.style.left = x + 'px';
+    s.style.top = (y - 10) + 'px';
+    layer.appendChild(s);
+    const ang = Math.random() * Math.PI * 2;
+    const d = 18 + Math.random() * 36 + (big ? 20 : 0);
+    const dx = Math.cos(ang) * d, dy = Math.sin(ang) * d - 24;
+    const a = s.animate([
+      { transform: 'translate(-50%,-50%) scale(0) rotate(0deg)', opacity: 0 },
+      { transform: 'translate(-50%,-50%) translate(' + (dx * .5).toFixed(1) + 'px,' + (dy * .5).toFixed(1) + 'px) scale(1.2) rotate(90deg)', opacity: 1, offset: .35 },
+      { transform: 'translate(-50%,-50%) translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(.2) rotate(180deg)', opacity: 0 }
+    ], { duration: fkMs(620 + Math.random() * 300), delay: fkMs(50 + Math.random() * 140), easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards' });
+    a.finished.then(() => s.remove()).catch(() => s.remove());
+  }
+}
+
+// Всплывающая сумма выигрыша: «выпрыгивает» с отскоком, поднимается и растворяется
+function fkFloat(text, color, x, y, opts) {
+  opts = opts || {};
+  if (!fkFloatsEl) return;
+  const tone = opts.tone || 'gold';
   const el = document.createElement('div');
-  el.className = 'fk-float';
-  el.textContent = text;
-  el.style.color = color;
+  el.className = 'fk-float ' + (tone === 'boot' ? 'fk-float-boot' : 'fk-float-gold');
+  el.dataset.text = String(text);
+  if (tone === 'boot') {
+    el.textContent = text;
+    el.style.color = color || '#c7d9ea';
+  } else {
+    const span = document.createElement('span');
+    span.className = 'fk-float-txt';
+    span.textContent = text;
+    el.appendChild(span);
+    fkFloatSparkles(x, y, text.length > 7 || opts.big === true);
+  }
+  const len = String(text).length;
+  const fs = opts.size || Math.max(17, Math.min(32, 33 - Math.max(0, len - 4) * 1.65));
+  el.style.fontSize = fs.toFixed(1) + 'px';
   el.style.left = x + 'px';
   el.style.top = (y - 10) + 'px';
   fkFloatsEl.appendChild(el);
+  if (fkReduced() || typeof el.animate !== 'function') {
+    // Без анимации сумма всё равно должна быть видна игроку
+    el.style.opacity = '1';
+    setTimeout(function() { el.remove(); }, fkMs(1000));
+    return;
+  }
   el.animate([
-    { transform: 'translateY(0)', opacity: 0 },
-    { transform: 'translateY(-30px)', opacity: 1 },
-    { transform: 'translateY(-44px)', opacity: 0 }
-  ], { duration: 950, easing: 'ease-out', fill: 'forwards' }).finished.then(() => el.remove());
+    { transform: 'translate3d(0, 16px, 0) scale(.32) rotate(-9deg)', opacity: 0, filter: 'blur(1.5px) brightness(1.5)', offset: 0 },
+    { transform: 'translate3d(0, -7px, 0) scale(1.28) rotate(4deg)', opacity: 1, filter: 'blur(0) brightness(1.35)', offset: .16 },
+    { transform: 'translate3d(0, 3px, 0) scale(.93) rotate(-2deg)', opacity: 1, filter: 'blur(0) brightness(1.1)', offset: .29 },
+    { transform: 'translate3d(0, -5px, 0) scale(1.09) rotate(1deg)', opacity: 1, filter: 'blur(0) brightness(1)', offset: .41 },
+    { transform: 'translate3d(0, -18px, 0) scale(1) rotate(0deg)', opacity: 1, filter: 'blur(0) brightness(1)', offset: .58 },
+    { transform: 'translate3d(0, -46px, 0) scale(.94) rotate(0deg)', opacity: .85, filter: 'blur(0) brightness(1)', offset: .82 },
+    { transform: 'translate3d(0, -76px, 0) scale(.78) rotate(0deg)', opacity: 0, filter: 'blur(2.5px) brightness(1.1)', offset: 1 }
+  ], { duration: fkMs(opts.duration || 1180), easing: 'linear', fill: 'forwards' }).finished
+    .then(() => el.remove()).catch(() => el.remove());
 }
 
-async function fkLiftSprite(cell, x, y, boat) {
+// Одиночный пузырёк, поднимающийся вверх (для появления карточек и поимки)
+function fkSpawnBubbleRise(x, y, size, rise, drift, delay, dur) {
+  if (fkReduced()) return;
+  const layer = fkFxLayer();
+  if (!layer) return;
+  const b = document.createElement('i');
+  b.className = 'fk-fx-bubble';
+  b.style.width = size.toFixed(1) + 'px';
+  b.style.height = size.toFixed(1) + 'px';
+  b.style.left = x.toFixed(1) + 'px';
+  b.style.top = y.toFixed(1) + 'px';
+  layer.appendChild(b);
+  const a = b.animate([
+    { transform: 'translate(-50%,-50%) translate(0,0) scale(.2)', opacity: 0 },
+    { transform: 'translate(-50%,-50%) translate(' + (drift * .5).toFixed(1) + 'px,' + (-rise * .45).toFixed(1) + 'px) scale(1)', opacity: .95, offset: .35 },
+    { transform: 'translate(-50%,-50%) translate(' + (-drift * .35).toFixed(1) + 'px,' + (-rise * .8).toFixed(1) + 'px) scale(.92)', opacity: .8, offset: .72 },
+    { transform: 'translate(-50%,-50%) translate(' + (drift * .4).toFixed(1) + 'px,' + (-rise).toFixed(1) + 'px) scale(.65)', opacity: 0 }
+  ], { duration: fkMs(dur || 720), delay: fkMs(delay || 0), easing: 'cubic-bezier(.25,.55,.35,1)', fill: 'backwards' });
+  a.finished.then(() => b.remove()).catch(() => b.remove());
+}
+
+// Появление поля: из каждой карточки выпрыгивают пузырьки (в такт её materialize-анимации)
+function fkSpawnEntryFx(cells) {
+  if (fkReduced() || !cells) return;
+  for (let i = 0; i < cells.length; i++) {
+    const cell = cells[i];
+    if (!cell) continue;
+    const p = fkCellPos(cell);
+    const delay = parseFloat(cell.style.getPropertyValue('--in')) || 0;
+    const count = cell.dataset.t === 'gold' ? 3 : 2;
+    for (let k = 0; k < count; k++) {
+      fkSpawnBubbleRise(
+        p.x + (Math.random() * 2 - 1) * p.w * 0.3,
+        p.cy + (Math.random() * 0.5 - 0.15) * p.w,
+        4.5 + Math.random() * 8,
+        34 + Math.random() * 46,
+        (Math.random() * 2 - 1) * 16,
+        delay + 50 + k * 90 + Math.random() * 110,
+        600 + Math.random() * 300
+      );
+    }
+  }
+}
+
+// Всплеск на поверхности воды в точке выхода лески
+function fkSpawnSplash(x, delay) {
+  if (fkReduced()) return;
+  const layer = fkFxLayer();
+  if (!layer) return;
+  for (let i = 0; i < 2; i++) {
+    const ring = document.createElement('i');
+    ring.className = 'fk-fx-ripple';
+    ring.style.left = x.toFixed(1) + 'px';
+    ring.style.top = '0px';
+    layer.appendChild(ring);
+    const a = ring.animate([
+      { transform: 'scale(.2,.25)', opacity: .95 },
+      { transform: 'scale(1.2,.85)', opacity: .55, offset: .45 },
+      { transform: 'scale(2.5,1.4)', opacity: 0 }
+    ], { duration: fkMs(620), delay: fkMs((delay || 0) + i * 110), easing: 'cubic-bezier(.15,.65,.3,1)', fill: 'backwards' });
+    a.finished.then(() => ring.remove()).catch(() => ring.remove());
+  }
+  for (let i = 0; i < 5; i++) {
+    const d = document.createElement('i');
+    d.className = 'fk-fx-drop';
+    const sz = 3 + Math.random() * 4;
+    d.style.width = sz.toFixed(1) + 'px';
+    d.style.height = sz.toFixed(1) + 'px';
+    d.style.left = (x + (Math.random() * 2 - 1) * 8).toFixed(1) + 'px';
+    d.style.top = '0px';
+    layer.appendChild(d);
+    const dx = (Math.random() * 2 - 1) * 36;
+    const up = 14 + Math.random() * 24;
+    const a = d.animate([
+      { transform: 'translate(-50%,-50%) translate(0,0) scale(.4)', opacity: 1 },
+      { transform: 'translate(-50%,-50%) translate(' + (dx * .6).toFixed(1) + 'px,' + (-up).toFixed(1) + 'px) scale(1)', opacity: 1, offset: .45 },
+      { transform: 'translate(-50%,-50%) translate(' + dx.toFixed(1) + 'px,' + (up * .35).toFixed(1) + 'px) scale(.5)', opacity: 0 }
+    ], { duration: fkMs(540), delay: fkMs((delay || 0) + 30 + Math.random() * 40), easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'backwards' });
+    a.finished.then(() => d.remove()).catch(() => d.remove());
+  }
+}
+
+// Прицел-колечко на клетке, куда опускается крючок
+function fkShowTarget(x, y, size) {
+  const layer = fkFxLayer();
+  if (!layer || fkReduced()) return { el: null, remove: function() {} };
+  const t = document.createElement('i');
+  t.className = 'fk-fx-target';
+  const s = Math.max(30, (size || 64) * 0.86);
+  t.style.left = x.toFixed(1) + 'px';
+  t.style.top = y.toFixed(1) + 'px';
+  t.style.width = s.toFixed(1) + 'px';
+  t.style.height = s.toFixed(1) + 'px';
+  layer.appendChild(t);
+  return {
+    el: t,
+    remove: function() {
+      if (!t.isConnected) return;
+      t.style.transition = 'opacity .16s ease';
+      t.style.opacity = '0';
+      setTimeout(function() { t.remove(); }, fkMs(180));
+    }
+  };
+}
+
+// Всплеск-колечко и пузырьки в момент поимки рыбы
+function fkCatchBurst(pos, gold) {
+  if (fkReduced()) return;
+  const layer = fkFxLayer();
+  if (!layer) return;
+  const d = Math.max(36, (pos.w || 64) * 0.92);
+  const ring = document.createElement('i');
+  ring.className = 'fk-fx-ring' + (gold ? ' fk-fx-ring-gold' : '');
+  ring.style.width = d.toFixed(1) + 'px';
+  ring.style.height = d.toFixed(1) + 'px';
+  ring.style.left = pos.x.toFixed(1) + 'px';
+  ring.style.top = pos.cy.toFixed(1) + 'px';
+  layer.appendChild(ring);
+  const a = ring.animate([
+    { transform: 'translate(-50%,-50%) scale(.35)', opacity: .95 },
+    { transform: 'translate(-50%,-50%) scale(1.05)', opacity: .7, offset: .45 },
+    { transform: 'translate(-50%,-50%) scale(1.5)', opacity: 0 }
+  ], { duration: fkMs(560), easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'forwards' });
+  a.finished.then(() => ring.remove()).catch(() => ring.remove());
+  const n = gold ? 8 : 5;
+  for (let i = 0; i < n; i++) {
+    fkSpawnBubbleRise(
+      pos.x + (Math.random() * 2 - 1) * (pos.w || 64) * 0.24,
+      pos.cy + (Math.random() * 2 - 1) * 8,
+      4 + Math.random() * 7,
+      26 + Math.random() * 40,
+      (Math.random() * 2 - 1) * 20,
+      20 + Math.random() * 130,
+      540 + Math.random() * 300
+    );
+  }
+}
+
+// Взрыв TNT: ядро-вспышка, ударные волны, разлетающиеся пузыри и золотые искры
+function fkSpawnTntFx(cell) {
+  const p = fkCellPos(cell);
+  const sr = fkSeaEl ? fkSeaEl.getBoundingClientRect() : null;
+  const flash = fkEl('fkFlash');
+  if (flash && sr && sr.width && sr.height) {
+    flash.style.setProperty('--fx', ((p.x / sr.width) * 100).toFixed(1) + '%');
+    flash.style.setProperty('--fy', ((p.cy / sr.height) * 100).toFixed(1) + '%');
+  }
+  if (fkReduced()) return;
+  const layer = fkFxLayer();
+  if (!layer) return;
+  const size = Math.max(54, p.w || 64);
+
+  // Яркое ядро взрыва
+  const core = document.createElement('i');
+  core.className = 'fk-fx-core';
+  core.style.left = p.x.toFixed(1) + 'px';
+  core.style.top = p.cy.toFixed(1) + 'px';
+  core.style.width = (size * 2.35).toFixed(1) + 'px';
+  core.style.height = (size * 2.35).toFixed(1) + 'px';
+  layer.appendChild(core);
+  const ac = core.animate([
+    { transform: 'translate(-50%,-50%) scale(.15) rotate(0deg)', opacity: 0 },
+    { transform: 'translate(-50%,-50%) scale(.9) rotate(8deg)', opacity: 1, offset: .22 },
+    { transform: 'translate(-50%,-50%) scale(1.25) rotate(16deg)', opacity: 1, offset: .48 },
+    { transform: 'translate(-50%,-50%) scale(1.8) rotate(24deg)', opacity: 0 }
+  ], { duration: fkMs(600), easing: 'cubic-bezier(.12,.72,.28,1)', fill: 'forwards' });
+  ac.finished.then(() => core.remove()).catch(() => core.remove());
+
+  // Ударные волны
+  for (let i = 0; i < 3; i++) {
+    const r = document.createElement('i');
+    r.className = 'fk-fx-shock' + (i === 0 ? ' fk-fx-shock-hot' : '');
+    const s = size * (1.1 + i * 0.55);
+    r.style.width = s.toFixed(1) + 'px';
+    r.style.height = s.toFixed(1) + 'px';
+    r.style.left = p.x.toFixed(1) + 'px';
+    r.style.top = p.cy.toFixed(1) + 'px';
+    layer.appendChild(r);
+    const ar = r.animate([
+      { transform: 'translate(-50%,-50%) scale(.22)', opacity: .95 },
+      { transform: 'translate(-50%,-50%) scale(1.2)', opacity: .6, offset: .5 },
+      { transform: 'translate(-50%,-50%) scale(2.15)', opacity: 0 }
+    ], { duration: fkMs(600 + i * 90), delay: fkMs(i * 70), easing: 'cubic-bezier(.1,.72,.25,1)', fill: 'backwards' });
+    ar.finished.then(() => r.remove()).catch(() => r.remove());
+  }
+
+  // Разлетающиеся пузыри (обычные и золотые)
+  const count = 30;
+  for (let i = 0; i < count; i++) {
+    const ang = (i / count) * Math.PI * 2 + (Math.random() - .5) * .5;
+    const dist = size * (0.95 + Math.random() * 2.5);
+    const dx = Math.cos(ang) * dist;
+    const dy = Math.sin(ang) * dist * 0.9 - size * 0.18;
+    const gold = i % 4 === 0;
+    const b = document.createElement('i');
+    b.className = 'fk-fx-bubble' + (gold ? ' fk-fx-bubble-gold' : '');
+    const sz = 4 + Math.random() * size * (gold ? 0.16 : 0.2);
+    b.style.width = sz.toFixed(1) + 'px';
+    b.style.height = sz.toFixed(1) + 'px';
+    b.style.left = p.x.toFixed(1) + 'px';
+    b.style.top = p.cy.toFixed(1) + 'px';
+    layer.appendChild(b);
+    const ab = b.animate([
+      { transform: 'translate(-50%,-50%) translate(0,0) scale(.2)', opacity: 0 },
+      { transform: 'translate(-50%,-50%) translate(' + (dx * .45).toFixed(1) + 'px,' + (dy * .42 - 10).toFixed(1) + 'px) scale(1.15)', opacity: 1, offset: .28 },
+      { transform: 'translate(-50%,-50%) translate(' + (dx * .82).toFixed(1) + 'px,' + (dy * .82 - 12).toFixed(1) + 'px) scale(.95)', opacity: .92, offset: .66 },
+      { transform: 'translate(-50%,-50%) translate(' + dx.toFixed(1) + 'px,' + (dy - 26).toFixed(1) + 'px) scale(.4)', opacity: 0 }
+    ], { duration: fkMs(540 + Math.random() * 460), delay: fkMs(Math.random() * 80), easing: 'cubic-bezier(.14,.68,.3,1)', fill: 'backwards' });
+    ab.finished.then(() => b.remove()).catch(() => b.remove());
+  }
+
+  // Золотые звёздочки-искры
+  for (let i = 0; i < 12; i++) {
+    const ang = (i / 12) * Math.PI * 2 + Math.random() * .5;
+    const dist = size * (0.9 + Math.random() * 2.2);
+    const dx = Math.cos(ang) * dist;
+    const dy = Math.sin(ang) * dist * 0.9;
+    const s = document.createElement('i');
+    s.className = 'fk-fx-spark';
+    const sz = 6 + Math.random() * 7;
+    s.style.width = sz.toFixed(1) + 'px';
+    s.style.height = sz.toFixed(1) + 'px';
+    s.style.left = p.x.toFixed(1) + 'px';
+    s.style.top = p.cy.toFixed(1) + 'px';
+    layer.appendChild(s);
+    const as = s.animate([
+      { transform: 'translate(-50%,-50%) translate(0,0) scale(.2) rotate(0deg)', opacity: 0 },
+      { transform: 'translate(-50%,-50%) translate(' + (dx * .5).toFixed(1) + 'px,' + (dy * .5).toFixed(1) + 'px) scale(1.3) rotate(120deg)', opacity: 1, offset: .3 },
+      { transform: 'translate(-50%,-50%) translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(.1) rotate(260deg)', opacity: 0 }
+    ], { duration: fkMs(520 + Math.random() * 260), delay: fkMs(Math.random() * 90), easing: 'cubic-bezier(.18,.72,.3,1)', fill: 'backwards' });
+    as.finished.then(() => s.remove()).catch(() => s.remove());
+  }
+}
+
+async function fkLiftSprite(cell, x, y) {
   const sprite = cell.querySelector('.fk-sprite');
-  if (!sprite) return;
+  if (!sprite || sprite.dataset.lifted === '1') return;
+  sprite.dataset.lifted = '1';
   const clone = sprite.cloneNode(true);
-  clone.className = 'fk-lift';
-  clone.style.left = (x - 26) + 'px';
-  clone.style.top = (y - 26) + 'px';
+  clone.classList.remove('fk-sprite');
+  clone.classList.add('fk-lift');
+  clone.removeAttribute('style');
+  const cw = cell.offsetWidth || 70;
+  const w = cw * 1.02, h = cw * 0.82;
+  clone.style.width = w.toFixed(1) + 'px';
+  clone.style.height = h.toFixed(1) + 'px';
+  clone.style.left = (x - w / 2).toFixed(1) + 'px';
+  clone.style.top = (y - h / 2).toFixed(1) + 'px';
   fkFloatsEl.appendChild(clone);
   void clone.offsetWidth;
-  await clone.animate([
-    { transform: 'translate3d(0,0,0) scale(1)', opacity: 1 },
-    { transform: 'translate3d(' + (boat.x - x) + 'px, ' + (boat.y - y) + 'px, 0) scale(0.45)', opacity: 0 }
-  ], { duration: fkMs(520), easing: 'ease-in', fill: 'forwards' }).finished;
+  // Прячем оригинал сразу, чтобы рыба не «двоилась» под летящей копией
+  sprite.style.visibility = 'hidden';
+  cell.classList.add('fk-emptied');
+  const rise = y + h + 30;
+  const sway = (Math.round(x) % 2 ? 1 : -1) * 12;
+  try {
+    await clone.animate([
+      { transform: 'translate3d(0,0,0) scale(1.06) rotate(0deg)', opacity: 1, offset: 0 },
+      { transform: 'translate3d(' + (sway * .25).toFixed(1) + 'px,' + (-rise * .18).toFixed(1) + 'px,0) scale(1.12) rotate(-4deg)', opacity: 1, offset: .22 },
+      { transform: 'translate3d(' + (sway * .6).toFixed(1) + 'px,' + (-rise * .72).toFixed(1) + 'px,0) scale(.74) rotate(-6deg)', opacity: .95, offset: .72 },
+      { transform: 'translate3d(' + sway + 'px,' + (-rise).toFixed(1) + 'px,0) scale(.46) rotate(-11deg)', opacity: 0 }
+    ], { duration: fkMs(620), easing: 'cubic-bezier(.3,0,.55,1)', fill: 'forwards' }).finished;
+  } catch (e) {}
   clone.remove();
-  sprite.style.opacity = '0';
 }
 
-async function fkTntBoom(tntCell, tntCells, cells, boat) {
+// Рыба, выброшенная взрывом TNT: разлетается от центра взрыва с вращением
+async function fkBlastSprite(cell, x, y, origin) {
+  const sprite = cell.querySelector('.fk-sprite');
+  if (!sprite || sprite.dataset.lifted === '1') return;
+  sprite.dataset.lifted = '1';
+  const clone = sprite.cloneNode(true);
+  clone.classList.remove('fk-sprite');
+  clone.classList.add('fk-lift');
+  clone.removeAttribute('style');
+  const cw = cell.offsetWidth || 70;
+  const w = cw * 1.02, h = cw * 0.82;
+  clone.style.width = w.toFixed(1) + 'px';
+  clone.style.height = h.toFixed(3) + 'px';
+  clone.style.left = (x - w / 2).toFixed(1) + 'px';
+  clone.style.top = (y - h / 2).toFixed(1) + 'px';
+  fkFloatsEl.appendChild(clone);
+  void clone.offsetWidth;
+  sprite.style.visibility = 'hidden';
+  cell.classList.add('fk-emptied');
+  const baseAng = Math.atan2(y - origin.cy, x - origin.x);
+  const ang = baseAng + (Math.random() - .5) * .55;
+  const dist = Math.hypot(x - origin.x, y - origin.cy) + cw * (1.25 + Math.random() * .5);
+  const dx = Math.cos(ang) * dist;
+  const dy = Math.sin(ang) * dist - cw * .18;
+  const rot = (dx >= 0 ? 1 : -1) * (70 + Math.random() * 150);
+  try {
+    await clone.animate([
+      { transform: 'translate3d(0,0,0) scale(1.08) rotate(0deg)', opacity: 1, filter: 'brightness(1)', offset: 0 },
+      { transform: 'translate3d(' + (dx * .42).toFixed(1) + 'px,' + (dy * .42 - cw * .32).toFixed(1) + 'px,0) scale(1.22) rotate(' + (rot * .55).toFixed(0) + 'deg)', opacity: 1, filter: 'brightness(1.7)', offset: .32 },
+      { transform: 'translate3d(' + (dx * .8).toFixed(1) + 'px,' + (dy * .8 - cw * .22).toFixed(1) + 'px,0) scale(.85) rotate(' + (rot * .85).toFixed(0) + 'deg)', opacity: .9, filter: 'brightness(1.4)', offset: .68 },
+      { transform: 'translate3d(' + dx.toFixed(1) + 'px,' + (dy - cw * .1).toFixed(1) + 'px,0) scale(.32) rotate(' + rot.toFixed(0) + 'deg)', opacity: 0, filter: 'brightness(2.3)', offset: 1 }
+    ], { duration: fkMs(640 + Math.random() * 160), easing: 'cubic-bezier(.12,.7,.3,1)', fill: 'forwards' }).finished;
+  } catch (e) {}
+  clone.remove();
+}
+
+/* ---------- Крючки и удочки: спуск с поверхности, подъём, TNT ---------- */
+async function fkDropHook(rig, dist) {
+  const dur = fkMs(510);
+  rig.line.style.transformOrigin = '50% 0%';
+  // Удочка делает взмах, на поверхности воды расходится всплеск
+  if (rig.rod) {
+    rig.rod.classList.remove('fk-whip');
+    void rig.rod.offsetWidth;
+    rig.rod.classList.add('fk-whip');
+  }
+  fkSpawnSplash(rig.x || 0, 0);
+  if (soundOn) tone(420, 0.13, 'sine', 0.035, 0, 190);
+  const topY = FK_ROD_TIP_Y;
+  const lineLen = Math.max(8, dist - topY);
+  const over = lineLen + Math.min(16, Math.max(4, lineLen * 0.05));
+  const hookStart = topY - 8;
+  const lineAnim = rig.line.animate([
+    { transform: 'translateX(-50%) scaleY(0)' },
+    { transform: 'translateX(-50%) scaleY(' + over.toFixed(1) + ')', offset: .68 },
+    { transform: 'translateX(-50%) scaleY(' + lineLen.toFixed(1) + ')' }
+  ], { duration: dur, easing: 'cubic-bezier(.26,.9,.36,1.04)', fill: 'forwards' });
+  const hookAnim = rig.hookEl.animate([
+    { transform: 'translate(-50%, ' + hookStart.toFixed(1) + 'px) scale(.5) rotate(-32deg)', offset: 0 },
+    { transform: 'translate(-50%, ' + Math.max(hookStart, dist * .68 - 10).toFixed(1) + 'px) scale(1.08) rotate(10deg)', offset: .68 },
+    { transform: 'translate(-50%, ' + (dist - 6).toFixed(1) + 'px) scale(1) rotate(0deg)' }
+  ], { duration: dur, easing: 'cubic-bezier(.26,.9,.36,1.04)', fill: 'forwards' });
+  await Promise.all([lineAnim.finished, hookAnim.finished]);
+}
+
+async function fkRetractRig(rig, dist) {
+  const dur = fkMs(370);
+  const topY = FK_ROD_TIP_Y;
+  const lineLen = Math.max(8, dist - topY);
+  const sway = (Math.round(dist) % 2 ? 1 : -1) * 14;
+  const lineAnim = rig.line.animate([
+    { transform: 'translateX(-50%) scaleY(' + lineLen.toFixed(1) + ')' },
+    { transform: 'translateX(-50%) scaleY(0)' }
+  ], { duration: dur, easing: 'cubic-bezier(.45,.05,.75,.45)', fill: 'forwards' });
+  const hookAnim = rig.hookEl.animate([
+    { transform: 'translate(-50%, ' + (dist - 6).toFixed(1) + 'px) rotate(0deg)', offset: 0 },
+    { transform: 'translate(-50%, ' + Math.max(topY - 8, dist * .42).toFixed(1) + 'px) rotate(' + sway + 'deg)', offset: .45 },
+    { transform: 'translate(-50%, ' + (topY - 8).toFixed(1) + 'px) rotate(0deg)' }
+  ], { duration: dur, easing: 'cubic-bezier(.45,.05,.75,.45)', fill: 'forwards' });
+  await Promise.all([lineAnim.finished, hookAnim.finished]);
+}
+
+async function fkTntBoom(tntCell, tntCells, cells) {
   tntCell.classList.add('fk-fuse');
-  await fkWait(120);
+  if (soundOn) {
+    tone(180, 0.06, 'square', 0.05);
+    setTimeout(function() { if (soundOn) tone(230, 0.05, 'square', 0.06); }, fkMs(110));
+    setTimeout(function() { if (soundOn) tone(290, 0.05, 'square', 0.07); }, fkMs(200));
+  }
+  await fkWait(260);
   tntCell.classList.remove('fk-fuse');
-  await fkWait(130);
+  tntCell.classList.add('fk-boomed');
+  // Ядро взрыва, ударные волны и разлетающиеся пузыри
+  fkSpawnTntFx(tntCell);
+  await fkWait(60);
 
   fkSeaEl.classList.add('boom');
   const flash = fkEl('fkFlash');
-  if (flash) flash.classList.add('active');
+  if (flash) { flash.classList.remove('active'); void flash.offsetWidth; flash.classList.add('active'); }
   tone(45, 0.55, 'sawtooth', 0.17, 0, 20);
   tone(80, 0.4, 'square', 0.12);
+  tone(140, 0.22, 'triangle', 0.08, 0.02, 40);
   haptic('heavy');
 
+  const bet = fkCurrentBet();
+  const origin = fkCellPos(tntCell);
   const lifts = [];
+  let k = 0;
   for (const ci of tntCells) {
     const c = cells[ci];
     if (!c) continue;
+    const p = fkCellPos(c);
     c.classList.add('hit');
-    const cap = c.querySelector('.fk-mult-cap');
-    fkFloat(cap ? cap.textContent : 'x1', '#fbbf24', fkCellPos(c).x, fkCellPos(c).y);
+    const m = Number(c.dataset.m) || 0;
+    if (m > 0) {
+      const text = '+' + fkFormatMoney(m * bet);
+      const delay = k * 55;
+      k++;
+      setTimeout(function() {
+        fkFloat(text, '#ffe36e', p.x, p.cy, { tone: 'gold', big: m >= 20 });
+      }, fkMs(delay));
+    }
     const sprite = c.querySelector('.fk-sprite');
-    if (sprite && sprite.style.opacity !== '0' && c.dataset.t !== 'tnt') {
-      lifts.push(fkLiftSprite(c, fkCellPos(c).x, fkCellPos(c).y, boat));
+    if (sprite && sprite.style.visibility !== 'hidden' && c.dataset.t !== 'tnt') {
+      lifts.push(fkBlastSprite(c, p.x, p.cy, origin));
     }
   }
   await Promise.all(lifts);
-  await fkWait(fkMs(400));
+  await fkWait(280);
   fkSeaEl.classList.remove('boom');
   if (flash) flash.classList.remove('active');
+  // Соседние TNT-клетки, попавшие под взрыв, тоже «сгорают»
+  for (const ci of tntCells) {
+    const c = cells[ci];
+    if (c && c.dataset.t === 'tnt') { c.classList.add('fk-boomed'); }
+  }
 }
 
-async function fkDropAndCatch(rig, hook, boat, tntCells, cells) {
-  const dx = hook.x - boat.x;
-  const dy = hook.y - boat.y;
-  const len = Math.hypot(dx, dy);
-  const angle = Math.atan2(dy, dx) - Math.PI / 2;
-  const dur = fkMs(500);
-  rig.line.style.transformOrigin = '50% 0%';
-  await Promise.all([
-    rig.line.animate([
-      { transform: `translateX(-50%) rotate(${angle}rad) scaleY(0)` },
-      { transform: `translateX(-50%) rotate(${angle}rad) scaleY(${len})` }
-    ], { duration: dur, easing: 'ease-in-out', fill: 'forwards' }).finished,
-    rig.hookEl.animate([
-      { transform: 'translate(-50%, 0)' },
-      { transform: `translate(calc(-50% + ${dx}px), ${dy}px)` }
-    ], { duration: dur, easing: 'ease-in-out', fill: 'forwards' }).finished
-  ]);
-
+async function fkDropAndCatch(rig, hook, dist, tntCells, cells) {
   const t = hook.h;
   const cell = hook.cell;
-  const pos = fkCellPos(cell);
+  const pos = hook.pos;
+  const target = fkShowTarget(pos.x, pos.cy, pos.w || 64);
+  await fkDropHook(rig, dist);
+  target.remove();
+  await fkWait(80);
+  const bet = fkCurrentBet();
+
   if (t.t === 'tnt') {
-    await fkTntBoom(cell, tntCells, cells, boat);
-  } else if (t.t === 'boot') {
+    await fkTntBoom(cell, tntCells, cells);
+    await fkRetractRig(rig, dist);
+    return;
+  }
+
+  const retract = fkRetractRig(rig, dist);
+  if (t.t === 'boot') {
     cell.classList.add('fk-dim');
-    await fkWait(fkMs(200));
-    cell.classList.remove('fk-dim');
-    fkFloat('0x', '#94a3b8', pos.x, pos.y);
-    await fkLiftSprite(cell, pos.x, pos.y, boat);
+    fkCatchBurst(pos, false);
+    fkFloat('$0', '#c7d9ea', pos.x, pos.cy, { tone: 'boot' });
+    if (soundOn) tone(180, 0.14, 'sine', 0.06, 0, 110);
+    await fkWait(fkMs(150));
+    await fkLiftSprite(cell, pos.x, pos.y);
+    await retract;
   } else {
     cell.classList.add('caught');
-    fkFloat('+x' + t.m, '#fbbf24', pos.x, pos.y);
-    await fkWait(fkMs(180));
-    await fkLiftSprite(cell, pos.x, pos.y, boat);
+    fkCatchBurst(pos, t.t === 'gold' || t.t === 'shark');
+    fkFloat('+' + fkFormatMoney((Number(t.m) || 0) * bet), '#ffe36e', pos.x, pos.cy, { tone: 'gold', big: t.t === 'gold' || t.t === 'shark' });
+    if (soundOn) tone(620 + Math.min(5, Math.round(Number(t.m) || 0)) * 70, 0.09, 'triangle', 0.06);
+    haptic('light');
+    await fkWait(fkMs(170));
+    await fkLiftSprite(cell, pos.x, pos.y);
     cell.classList.remove('caught');
+    await retract;
   }
 }
 
 async function fkAnimateCast(res) {
   const grid = res.grid || [];
   fkRenderGrid(grid);
+  // Пузырьки выпрыгивают из карточек в такт их появлению
+  fkSpawnEntryFx(fkCellEls);
+  await fkWait(30);
 
-  const cells = fkGridEl.children;
+  const cells = fkCellEls;
+  const seaW = fkSeaEl ? fkSeaEl.clientWidth : 360;
   const hooks = (res.hooks || []).map(function(h) {
     const cell = cells[h.cell];
     if (!cell) return null;
     const p = fkCellPos(cell);
-    return { h: h, cell: cell, x: p.x, y: p.y };
+    return { h: h, cell: cell, pos: p, x: p.x, y: p.y };
   }).filter(Boolean);
 
-  const boat = fkBoatPos();
-
-  fkBoatEl.classList.add('is-casting');
-  await fkWait(200);
-
-  const rigs = hooks.map(function(hook, i) {
+  const rigs = hooks.map(function(hook) {
     const rig = document.createElement('div');
     rig.className = 'fk-rig';
-    rig.style.setProperty('--i', String(i));
-    rig.style.left = boat.x + 'px';
-    rig.style.top = boat.y + 'px';
-    rig.style.opacity = '1';
+    rig.style.left = hook.x.toFixed(1) + 'px';
+    rig.style.top = '0px';
     rig.innerHTML = '<div class="fk-line"></div><div class="fk-hook">' + FK_HOOK_SVG + '</div>';
+    // Удочка входит в кадр сверху; у правого края зеркалим её, чтобы не обрезалась
+    const rod = document.createElement('div');
+    rod.className = 'fk-rod' + (hook.x > seaW * 0.62 ? ' fk-flip' : '');
+    rod.innerHTML = FK_ROD_SVG;
+    rig.insertBefore(rod, rig.firstChild);
     fkRigsEl.appendChild(rig);
-    return { rig, line: rig.querySelector('.fk-line'), hookEl: rig.querySelector('.fk-hook') };
+    return { rig: rig, line: rig.querySelector('.fk-line'), hookEl: rig.querySelector('.fk-hook'), rod: rod, x: hook.x };
   });
 
-  await fkWait(100);
+  await fkWait(110);
 
   const jobs = [];
   for (let i = 0; i < rigs.length; i++) {
-    if (i > 0) await fkWait(120);
-    jobs.push(fkDropAndCatch(rigs[i], hooks[i], boat, res.tntCells || [], cells));
+    if (i > 0) await fkWait(130);
+    const dist = Math.max(24, hooks[i].y - 6);
+    jobs.push(fkDropAndCatch(rigs[i], hooks[i], dist, res.tntCells || [], cells));
   }
   await Promise.all(jobs);
 
-  fkBoatEl.classList.remove('is-casting');
   rigs.forEach(function(r) { r.rig.remove(); });
-  await fkWait(250);
+  await fkWait(140);
   fkGridEl.querySelectorAll('.fk-cell.hit').forEach(function(c) { c.classList.remove('hit'); });
 }
 
