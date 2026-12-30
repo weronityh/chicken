@@ -1,0 +1,87 @@
+/* Всё действует только при html.pc, телефоны эти правила не получают */
+.pc-side { display: none; }
+html.pc .pc-side { display: flex; flex-direction: column; gap: 2px; position: fixed; z-index: 100; top: 0; bottom: 0; left: 0; width: 232px; padding: 16px 12px; overflow-y: auto; background: #0E1713; border-right: 1px solid rgba(255,255,255,0.07); box-sizing: border-box; }
+html.pc .pc-logo { font-size: 20px; font-weight: 900; color: #10F296; padding: 4px 12px 16px; }
+html.pc .pc-side button { flex-shrink: 0; text-align: left; padding: 10px 12px; border: 0; border-radius: 10px; background: none; color: #b7d3c4; font: 700 14px/1.2 Montserrat, sans-serif; cursor: pointer; }
+html.pc .pc-side button:hover { background: rgba(0,230,138,0.08); color: #fff; }
+html.pc .pc-side button.active { background: rgba(0,230,138,0.14); color: #10F296; }
+html.pc .pc-side-title { padding: 16px 12px 6px; font-size: 12px; font-weight: 800; color: #6f8f7e; }
+html.pc #chickenScreen .app { max-width: none; width: auto; margin: 0 0 0 232px; }
+html.pc #chickenScreen .header { max-width: 1180px; width: 100%; margin: 0 auto; padding-left: 24px; padding-right: 24px; box-sizing: border-box; }
+html.pc #chickenScreen .cr-bottom-nav { display: none !important; }
+html.pc #chickenScreen #lobbyView { padding: 8px max(24px, calc((100% - 1132px) / 2)) 32px; }
+html.pc #chickenScreen .banner-carousel { max-width: 640px; margin-left: auto; margin-right: auto; }
+html.pc #chickenScreen .lobby-games-grid { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 14px; }
+html.pc #chickenScreen .lobby-game-card { cursor: pointer; transition: transform .15s; }
+html.pc #chickenScreen .lobby-game-card:hover { transform: translateY(-4px); }
+html.pc #chickenScreen .modal-bg:not(#adminModal):not(#adminPlayerModal) { align-items: center; }
+html.pc #chickenScreen .sg-scene { width: auto; box-sizing: border-box; }
+
+/* ===== Этап 2: игры. Ставки слева, поле по центру ===== */
+html.pc #chickenScreen .app > :is(section, .game-view):not(#lobbyView) { width: calc(100% - 48px); max-width: 1132px; margin: 0 auto 16px; }
+html.pc #chickenScreen #minesView:not([style*="display: none"]):not([style*="display:none"]) { display: grid !important; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: auto minmax(440px, 1fr); grid-template-areas: 'top top' 'side field'; gap: 12px 20px; flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 0; }
+html.pc #chickenScreen #minesView > .rocket-toolbar { grid-area: top; min-width: 0; margin: 0; }
+html.pc #chickenScreen #minesView > .sg-content { grid-area: side; min-width: 0; margin: 0; }
+html.pc #chickenScreen #minesView > .sg-scene { grid-area: field; min-width: 0; margin: 0; }
+html.pc #chickenScreen #minesView > .sg-content { align-self: start; }
+html.pc #chickenScreen #minesView > .sg-scene { height: 100%; max-height: 640px; }
+html.pc #chickenScreen #coinflipView:not([style*="display: none"]):not([style*="display:none"]) { display: grid !important; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: auto minmax(440px, 1fr); grid-template-areas: 'top top' 'side field'; gap: 12px 20px; flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 0; }
+html.pc #chickenScreen #coinflipView > .rocket-toolbar { grid-area: top; min-width: 0; margin: 0; }
+html.pc #chickenScreen #coinflipView > .sg-content { grid-area: side; min-width: 0; margin: 0; }
+html.pc #chickenScreen #coinflipView > .sg-scene { grid-area: field; min-width: 0; margin: 0; }
+html.pc #chickenScreen #coinflipView > .sg-content { align-self: start; }
+html.pc #chickenScreen #coinflipView > .sg-scene { height: 100%; max-height: 640px; }
+html.pc #chickenScreen #slotsView:not([style*="display: none"]):not([style*="display:none"]) { display: grid !important; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: auto minmax(440px, 1fr); grid-template-areas: 'top top' 'side field'; gap: 12px 20px; flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 0; }
+html.pc #chickenScreen #slotsView > .rocket-toolbar { grid-area: top; min-width: 0; margin: 0; }
+html.pc #chickenScreen #slotsView > .sg-content { grid-area: side; min-width: 0; margin: 0; }
+html.pc #chickenScreen #slotsView > .sg-scene { grid-area: field; min-width: 0; margin: 0; }
+html.pc #chickenScreen #slotsView > .sg-content { align-self: start; }
+html.pc #chickenScreen #slotsView > .sg-scene { height: 100%; max-height: 640px; }
+html.pc #chickenScreen #rocketView:not([style*="display: none"]):not([style*="display:none"]) { display: grid !important; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: auto minmax(440px, 1fr); grid-template-areas: 'top top' 'side field'; gap: 12px 20px; flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 0; }
+html.pc #chickenScreen #rocketView > .rocket-toolbar { grid-area: top; min-width: 0; margin: 0; }
+html.pc #chickenScreen #rocketView > .rocket-content { grid-area: side; min-width: 0; margin: 0; }
+html.pc #chickenScreen #rocketView > #rocketScene { grid-area: field; min-width: 0; margin: 0; }
+html.pc #chickenScreen #rocketView > .rocket-content { align-self: start; }
+html.pc #chickenScreen #rocketView > #rocketScene { height: 100%; max-height: 640px; }
+html.pc #chickenScreen #chickenView:not([style*="display: none"]):not([style*="display:none"]) { display: grid !important; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: minmax(460px, 1fr); grid-template-areas: 'side field'; gap: 12px 20px; flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 0; }
+html.pc #chickenScreen #chickenView > .controls-wrap { grid-area: side; min-width: 0; margin: 0; }
+html.pc #chickenScreen #chickenView > .arena { grid-area: field; min-width: 0; margin: 0; }
+html.pc #chickenScreen #chickenView > .controls-wrap { align-self: center; }
+html.pc #chickenScreen #chickenView > .arena { height: 100%; max-height: 640px; }
+html.pc #chickenScreen #fishingView:not([style*="display: none"]):not([style*="display:none"]) { display: grid !important; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: 'top field' 'buy field' 'side field'; gap: 12px 20px; flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 0; }
+html.pc #chickenScreen #fishingView > .fk-top { grid-area: top; min-width: 0; margin: 0; }
+html.pc #chickenScreen #fishingView > #fkBuy { grid-area: buy; min-width: 0; margin: 0; }
+html.pc #chickenScreen #fishingView > .fk-controls { grid-area: side; min-width: 0; margin: 0; }
+html.pc #chickenScreen #fishingView > #fkSea { grid-area: field; min-width: 0; margin: 0; }
+html.pc #chickenScreen #fishingView > #fkSea { height: 100%; min-height: 480px; max-height: 660px; }
+html.pc #chickenScreen #fishingView > .fk-controls { align-self: start; }
+html.pc #chickenScreen #pickaxeView:not([style*="display: none"]):not([style*="display:none"]) { display: grid !important; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: minmax(500px, 1fr); grid-template-areas: 'side field'; gap: 12px 20px; flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 0; }
+html.pc #chickenScreen #pickaxeView > .pk-panel { grid-area: side; min-width: 0; margin: 0; }
+html.pc #chickenScreen #pickaxeView > .pk-mine-wrap { grid-area: field; min-width: 0; margin: 0; }
+html.pc #chickenScreen #pickaxeView > .pk-panel { align-self: center; }
+html.pc #chickenScreen #pickaxeView > .pk-mine-wrap { width: 100%; max-width: 620px; justify-self: center; }
+html.pc #chickenScreen #wheel50View { max-width: 640px; }
+html.pc #chickenScreen #upgradeView { max-width: 640px; }
+html.pc #chickenScreen #casesView .cases-list-panel [class*="grid"] { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+html.pc #chickenScreen #chickenView > .controls-wrap { flex-direction: column; width: 100%; padding: 0; max-width: none; }
+html.pc #chickenScreen #chickenView > .controls-wrap > * { width: 100%; max-width: none; flex: 0 0 auto; }
+html.pc #chickenScreen #chickenView { padding-top: 12px; box-sizing: border-box; grid-template-rows: minmax(460px, 640px) !important; align-content: start; }
+html.pc #chickenScreen #chickenView .controls-card { display: flex; flex-direction: column; align-items: stretch; gap: 10px; } html.pc #chickenScreen #chickenView .controls-card > * { width: 100%; max-width: none; margin-left: 0; margin-right: 0; }
+
+/* ===== Этап 3: касса, бонусы, профиль, админка ===== */
+html.pc #chickenScreen .modal-bg { justify-content: center; }
+html.pc #chickenScreen .modal-bg .rc-sheet { width: 520px; max-width: calc(100vw - 48px); height: auto; min-height: 0; max-height: 88vh; overflow-y: auto; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1); }
+html.pc #chickenScreen #menuModal { left: 232px; }
+html.pc #chickenScreen #menuModal .rp-page { width: 100%; max-width: 960px; margin: 0 auto; }
+html.pc #chickenScreen #menuModal .rp-scroll { display: block; columns: 2; column-gap: 16px; }
+html.pc #chickenScreen #menuModal .rp-scroll > * { break-inside: avoid; margin: 0 0 16px; }
+html.pc #chickenScreen #adminModal, html.pc #chickenScreen #adminPlayerModal { align-items: center; }
+html.pc #chickenScreen #adminModal .adm-wrap,
+html.pc #chickenScreen #adminPlayerModal .adm-player-wrap { max-width: 1100px; width: calc(100vw - 64px); height: 90vh; border-radius: 20px; }
+html.pc #chickenScreen #adminModal .adm-stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+html.pc #chickenScreen #adminModal .adm-users-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+html.pc #chickenScreen #adminModal .adm-users-list > .adm-empty { grid-column: 1 / -1; }
+html.pc #chickenScreen #adminPlayerModal .adm-player-body { display: block; columns: 2; column-gap: 12px; }
+html.pc #chickenScreen #adminPlayerModal .adm-player-body > * { break-inside: avoid; }
+html.pc #chickenScreen #adminPlayerModal .adm-summary-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+html.pc #chickenScreen #adminPlayerModal .adm-summary-stat:nth-child(n) { grid-column: auto; }
