@@ -169,6 +169,7 @@ let topWinsList = [];
 let myWithdraws = [];
 const FIRST_DEPOSIT_BONUS_PCT = 15; // должно совпадать с FIRST_DEPOSIT_BONUS_PCT в worker.js (0.15)
 let firstDepositBonusAvailable = false, userWagered = 0, userRequiredWager = 0, bonusTargetBalance = 0;
+let pendingBonusWagerRequired = 0, pendingBonusWagerProgress = 0;
 let userTotalDonated = 0, userRealDonated = 0, userHasAdminGiven = false, minDonatedToWithdraw = 0, pendingDepositPromoPct = 0, pendingDepositPromoCode = '';
 let happyHourPct = 0;
 let dailyWagered = 0, dailyQuestTarget = 800, dailyQuestReward = 15, dailyQuestClaimed = false;
@@ -668,7 +669,8 @@ async function spinWheel() {
             if (wheelImgEl) wheelImgEl.style.transform = `rotate(${wheelRotation}deg)`;
             wheelSpinning = false;
             updateWheelUI();
-            if (res.balance !== undefined) { applyServerBalance(res.balance, true); updateWithdrawWagerBox(); updateFirstDepositUI(); }
+            if (res.balance !== undefined) { applyServerBalance(res.balance, true); updateFirstDepositUI(); }
+            applyBonusServerState(res);
             if (res.pendingDepositPromoPct !== undefined) pendingDepositPromoPct = Number(res.pendingDepositPromoPct) || 0;
             if (res.pendingDepositPromoCode !== undefined) pendingDepositPromoCode = String(res.pendingDepositPromoCode || '');
             updateFirstDepositUI();
@@ -809,7 +811,7 @@ async function claimStreakReward() {
             }
             if (res.balance !== undefined) applyServerBalance(res.balance, true);
             if (res.requiredWager !== undefined) userRequiredWager = Number(res.requiredWager) || userRequiredWager;
-            updateWithdrawWagerBox();
+            applyBonusServerState(res);
             const reward = Number(res.reward) || 0;
             renderStreakModal();
             updateLobbyStreakWidget();
@@ -1957,8 +1959,11 @@ async function authUserRequest() {
             normalizeRocketHistory(data);
             renderRocketHistory();
             window.currentBonusBalance = Number(data.bonusBalance || 0);
+            pendingBonusWagerRequired = Number(data.bonusWagerRequired || 0);
+            pendingBonusWagerProgress = Number(data.bonusWagerProgress || 0);
             const bonusEl = document.getElementById('rpBonusBalanceVal');
             if (bonusEl) bonusEl.textContent = formatStars(window.currentBonusBalance);
+            renderPendingBonusInfo();
             allTimeWon = data.totalWon || 0; allTimeLost = data.totalLost || 0;
             refCount = Number(data.refCount) || 0;
             if (Array.isArray(data.withdraws)) { myWithdraws = data.withdraws; renderWithdrawHistory(); }
@@ -2690,7 +2695,7 @@ function setAutoRounds(n) { cfgAutoRounds = Math.max(1, Math.floor(Number(n)) ||
 function changeAutoStep(d) { cfgAutoStep = Math.max(1, cfgAutoStep + d); saveSetting('cfgAutoStep', cfgAutoStep); updateAutoPreview(); }
 async function buyStars(amount) {
     amount = Math.floor(Number(amount) || 0);
-    if (amount < 10) { showBanner('Депозит от 10 ⭐', 'lose'); return; }
+    if (amount < DEPOSIT_MIN) { showBanner(`Депозит от ${DEPOSIT_MIN} ⭐`, 'lose'); return; }
     if (amount > 500) { showBanner('Максимум 500 ⭐', 'lose'); return; }
     if (!tg?.initData) { showBanner('Откройте игру в Telegram', 'lose'); return; }
     const btn = document.getElementById('depositSubmitBtn');
@@ -2955,7 +2960,7 @@ function adminRenderPlayerDetails(p) {
     if (!wagerDone) hints.push(`Осталось отыграть ${formatStars(left)} ⭐.`);
     if (storedReq > req + 0.009) hints.push(`В профиле указан вейджер ${formatStars(storedReq)} ⭐, но при текущем балансе он не блокирует вывод.`);
     if (bonusTarget > 0) hints.push(`Для вывода также нужно дойти до баланса ${formatStars(bonusTarget)} ⭐ (бонусная цель).`);
-    if (!hints.length) hints.push('Отыгрыш завершён — вывод не ограничен вейджером.');
+    if (!hints.length) hints.push('Нет активного отложенного бонуса — реальные звёзды можно выводить сразу.');
     const hintEl = document.getElementById('admPWagerHint');
     if (hintEl) {
         hintEl.textContent = hints.join(' ');
@@ -4001,7 +4006,8 @@ document.getElementById('minBetBtn').onclick = () => { if (!gameActive) { betInp
 document.getElementById('maxBetBtn').onclick = () => { if (!gameActive) { betInput.value = Math.min(150, Math.max(1, Math.floor(balance))); syncQuickBetHighlight(); triggerBetBump(); } };
 
 /* ===== Вывод подарками ===== */
-const WITHDRAW_MIN = 50;
+const WITHDRAW_MIN = 15;
+const DEPOSIT_MIN = 15;
 const withdrawInput = document.getElementById('withdrawInput');
 const withdrawErrorEl = document.getElementById('withdrawError');
 const withdrawSubmitBtn = document.getElementById('withdrawSubmitBtn');
@@ -4054,6 +4060,11 @@ async function submitWithdraw() {
     if (amount < WITHDRAW_MIN) { setWithdrawError(`Минимальный вывод — ${WITHDRAW_MIN} ⭐`); hapticNotify('error'); return; }
     if (amount > Math.floor(balance)) { setWithdrawError('Недостаточно ⭐ на балансе'); hapticNotify('error'); return; }
     if (!tg?.initData) { setWithdrawError('Откройте игру в Telegram'); return; }
+    const pendingBon = Number(window.currentBonusBalance || 0);
+    if (pendingBon > 0) {
+        const okGo = await tgConfirm(`Отложенный бонус ${formatStars(pendingBon)} ⭐ не выводится и сгорит при выводе. Продолжить?`);
+        if (!okGo) return;
+    }
     withdrawBusy = true; withdrawSubmitBtn.disabled = true;
     withdrawSubmitBtn.textContent = 'Загрузка подарков...';
     try {
@@ -4062,10 +4073,16 @@ async function submitWithdraw() {
             if (data.withdrawId) {
                 if (data.balance !== undefined) applyServerBalance(data.balance, true);
                 if (data.bonusTargetBalance !== undefined) bonusTargetBalance = Number(data.bonusTargetBalance) || 0;
+                window.currentBonusBalance = Number(data.bonusBalance || 0);
+                pendingBonusWagerRequired = 0;
+                pendingBonusWagerProgress = 0;
+                renderPendingBonusInfo();
+                updateWithdrawWagerBox();
                 if (Array.isArray(data.withdraws)) { myWithdraws = data.withdraws; renderWithdrawHistory(); }
                 closeModals();
                 hapticNotify('success');
-                showBanner('Заявка на вывод отправлена!', 'win', 2600);
+                const forfeited = Number(data.forfeitedBonus || 0);
+                showBanner(forfeited > 0 ? `Заявка отправлена! Бонус ${formatStars(forfeited)} ⭐ сгорел.` : 'Заявка на вывод отправлена!', 'win', 2600);
             } else if (Array.isArray(data.available)) {
                 withdrawBusy = false; withdrawSubmitBtn.disabled = false;
                 selectedWithdrawGifts = [];
@@ -4111,11 +4128,17 @@ async function confirmGiftWithdraw() {
         const data = await api('/api/withdraw', { amount, giftIds: selectedWithdrawGifts.map(g => g.giftId) });
         if (data && data.ok) {
             if (data.balance !== undefined) applyServerBalance(data.balance, true);
+            window.currentBonusBalance = Number(data.bonusBalance || 0);
+            pendingBonusWagerRequired = 0;
+            pendingBonusWagerProgress = 0;
+            renderPendingBonusInfo();
+            updateWithdrawWagerBox();
             if (Array.isArray(data.withdraws)) { myWithdraws = data.withdraws; renderWithdrawHistory(); }
             resetWithdrawGiftSelectionUI();
             closeModals();
             hapticNotify('success');
-            showBanner('Заявка на вывод подарками отправлена!', 'win', 2600);
+            const forfeited = Number(data.forfeitedBonus || 0);
+            showBanner(forfeited > 0 ? `Заявка отправлена! Бонус ${formatStars(forfeited)} ⭐ сгорел.` : 'Заявка на вывод подарками отправлена!', 'win', 2600);
         } else {
             const msg = (data && data.error) || 'Не удалось отправить заявку';
             if (withdrawGiftErrorEl) withdrawGiftErrorEl.textContent = msg;
@@ -4150,10 +4173,13 @@ function withdrawalGiftTgPrice(w) {
     }
     return 0;
 }
+function withdrawGiftCost(g) {
+    return Number((g && (g.tgPrice || g.value)) || 0);
+}
 function renderWithdrawGifts(available, budget) {
     const b = Number(budget) || 0;
-    const selectedTotal = selectedWithdrawGifts.reduce((s, x) => s + Number(x.value || 0), 0);
-    const remaining = Math.max(0, b - selectedTotal);
+    const selectedTotal = selectedWithdrawGifts.reduce((s, x) => s + withdrawGiftCost(x), 0);
+    const remaining = Math.max(0, +(b - selectedTotal).toFixed(2));
     withdrawGiftList.innerHTML = '';
     if (!Array.isArray(available) || available.length === 0) {
         const empty = document.createElement('div');
@@ -4163,7 +4189,7 @@ function renderWithdrawGifts(available, budget) {
         return;
     }
     for (const g of available) {
-        const val = Number(g.value || 0);
+        const val = withdrawGiftCost(g);
         const selected = selectedWithdrawGifts.some(sg => sg.giftId === g.giftId);
         const tooBig = !selected && val > remaining;
         const el = document.createElement('div');
@@ -4175,7 +4201,8 @@ function renderWithdrawGifts(available, budget) {
         el.innerHTML = (selected ? '<div style="position:absolute;top:3px;right:5px;color:#00E68A;font-weight:bold;font-size:13px;">✓</div>' : '')
             + `<img src="${g.img || 'goldstar.webp'}" style="width:48px;height:48px;object-fit:contain;" alt="">`
             + `<div style="font-weight:bold;line-height:1.15;">${escapeHtml(g.name || '')}</div>`
-            + `<div style="color:#ffd166;font-weight:bold;">${val} ⭐</div>`;
+            + `<div style="color:#ffd166;font-weight:bold;">${val} ⭐</div>`
+            + (Number(g.value || 0) !== val ? `<div style="color:#8b95a7;font-size:10px;">номинал ${Number(g.value || 0)} ⭐</div>` : '');
         el.onclick = () => toggleWithdrawGift(g);
         withdrawGiftList.appendChild(el);
     }
@@ -4186,7 +4213,7 @@ function toggleWithdrawGift(g) {
         selectedWithdrawGifts.splice(idx, 1);
         if (withdrawGiftErrorEl) withdrawGiftErrorEl.textContent = '';
     } else {
-        const total = selectedWithdrawGifts.reduce((s, x) => s + Number(x.value || 0), 0) + Number(g.value || 0);
+        const total = +(selectedWithdrawGifts.reduce((s, x) => s + withdrawGiftCost(x), 0) + withdrawGiftCost(g)).toFixed(2);
         const budget = Number(withdrawGiftBudget || withdrawGiftBudgetEl?.textContent || 0);
         if (total > budget) {
             if (withdrawGiftErrorEl) withdrawGiftErrorEl.textContent = `Не хватает ${total - budget} ⭐: сумма выбранных подарков не может превышать ${budget} ⭐`;
@@ -4200,22 +4227,22 @@ function toggleWithdrawGift(g) {
 }
 function updateWithdrawGiftSummary() {
     const count = selectedWithdrawGifts.length;
-    const total = selectedWithdrawGifts.reduce((s, g) => s + Number(g.value || 0), 0);
+    const total = +selectedWithdrawGifts.reduce((s, g) => s + withdrawGiftCost(g), 0).toFixed(2);
     const budget = Number(withdrawGiftBudget || withdrawGiftBudgetEl?.textContent || 0);
-    const remaining = Math.max(0, budget - total);
+    const remaining = Math.max(0, +(budget - total).toFixed(2));
     if (withdrawGiftSummaryEl) {
         withdrawGiftSummaryEl.textContent = `Выбрано: ${count} ${count === 1 ? 'подарок' : (count >= 2 && count <= 4 ? 'подарка' : 'подарков')} · ${total} ⭐`;
     }
     if (withdrawGiftRemainingEl) {
-        if (count > 0 && total < 50) {
-            withdrawGiftRemainingEl.textContent = `До минимального вывода 50 ⭐ не хватает ${50 - total} ⭐`;
+        if (count > 0 && total < WITHDRAW_MIN) {
+            withdrawGiftRemainingEl.textContent = `До минимального вывода ${WITHDRAW_MIN} ⭐ не хватает ${+(WITHDRAW_MIN - total).toFixed(2)} ⭐`;
             withdrawGiftRemainingEl.style.color = '#ffb020';
         } else {
             withdrawGiftRemainingEl.textContent = `Остаток бюджета: ${remaining} ⭐ из ${budget} ⭐`;
             withdrawGiftRemainingEl.style.color = '#8b95a7';
         }
     }
-    const notEnough = count === 0 || total < 50;
+    const notEnough = count === 0 || total < WITHDRAW_MIN;
     if (withdrawGiftConfirmBtn) {
         withdrawGiftConfirmBtn.disabled = notEnough || withdrawBusy;
         withdrawGiftConfirmBtn.style.opacity = notEnough ? '0.5' : '1';
@@ -4321,15 +4348,45 @@ function updateWithdrawWagerBox() {
     }
     const box = document.getElementById('withdrawWagerBox');
     if (!box) return;
-    if (userRequiredWager > 0 && userWagered < userRequiredWager) {
+    const bonusBalNow = Number(window.currentBonusBalance || 0);
+    // Отыгрыш отложенного бонуса: реальные ставки засчитываются в прогресс,
+    // после выполнения бонус переводится в реальные Stars.
+    if (bonusBalNow > 0 && pendingBonusWagerRequired > 0) {
         box.style.display = 'block';
         const txt = document.getElementById('withdrawWagerText');
-        if (txt) txt.innerHTML = withGoldStars(`${formatStars(userWagered)} / ${formatStars(userRequiredWager)} ⭐`);
+        if (txt) txt.innerHTML = withGoldStars(`${formatStars(Math.min(pendingBonusWagerProgress, pendingBonusWagerRequired))} / ${formatStars(pendingBonusWagerRequired)} ⭐`);
         const fill = document.getElementById('withdrawWagerFill');
-        if (fill) fill.style.width = `${Math.max(0, Math.min(100, (userWagered / userRequiredWager) * 100)).toFixed(1)}%`;
+        if (fill) fill.style.width = `${Math.max(0, Math.min(100, (pendingBonusWagerProgress / pendingBonusWagerRequired) * 100)).toFixed(1)}%`;
     } else {
         box.style.display = 'none';
     }
+}
+function applyBonusServerState(data) {
+    if (!data) return;
+    if (data.bonusBalance !== undefined) window.currentBonusBalance = Number(data.bonusBalance || 0);
+    if (data.bonusWagerRequired !== undefined) pendingBonusWagerRequired = Number(data.bonusWagerRequired || 0);
+    if (data.bonusWagerProgress !== undefined) pendingBonusWagerProgress = Number(data.bonusWagerProgress || 0);
+    renderPendingBonusInfo();
+    updateWithdrawWagerBox();
+}
+function renderPendingBonusInfo() {
+    const bonusBal = Number(window.currentBonusBalance || 0);
+    const req = Number(pendingBonusWagerRequired || 0);
+    const prog = Number(pendingBonusWagerProgress || 0);
+    const infoEl = document.getElementById('rpBonusWagerVal');
+    if (infoEl) {
+        if (bonusBal > 0 && req > 0) {
+            infoEl.textContent = `${formatStars(Math.min(prog, req))} / ${formatStars(req)} ⭐`;
+        } else if (bonusBal > 0) {
+            infoEl.textContent = 'готов к переводу';
+        } else {
+            infoEl.textContent = '—';
+        }
+    }
+    const partEl = document.getElementById('cashierBonusPart');
+    if (partEl) partEl.innerHTML = `${formatStars(bonusBal)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
+    const banner = document.getElementById('withdrawBonusInfoBanner');
+    if (banner) banner.style.display = bonusBal > 0 ? 'block' : 'none';
 }
 function switchCashierTab(tab) {
     if (tab !== 'deposit' && tab !== 'withdraw' && tab !== 'history') tab = 'deposit';
@@ -4459,7 +4516,8 @@ async function claimCashback() {
                 ? Number(data.nextCashbackAt) || 0
                 : Date.now() + 24 * 60 * 60 * 1000;
             if (data.requiredWager !== undefined) userRequiredWager = Number(data.requiredWager) || userRequiredWager;
-            showBanner(`Кэшбэк +${formatStars(got)} ⭐ получен!`, 'win');
+            applyBonusServerState(data);
+            showBanner(`Кэшбэк +${formatStars(got)} ⭐ на отложенный бонус!`, 'win');
             updateCashbackTimer();
             updateCashbackBtn();
             updateBonusBannerCards();
@@ -10249,8 +10307,8 @@ document.getElementById('claimDailyQuestBtn').onclick = async () => {
             if (res.bonusTargetBalance !== undefined) bonusTargetBalance = Number(res.bonusTargetBalance) || 0;
             dailyQuestClaimed = true;
             updateDailyQuestUI();
-            updateWithdrawWagerBox();
-            showBanner(`+${formatStars(res.reward ?? dailyQuestReward)} ⭐ за квест!`, 'win', 2600);
+            applyBonusServerState(res);
+            showBanner(`+${formatStars(res.reward ?? dailyQuestReward)} ⭐ на отложенный бонус за квест!`, 'win', 2600);
             hapticNotify('success');
         } else {
             showBanner(res.error || 'Квест пока не выполнен', 'lose');
@@ -10544,8 +10602,8 @@ promoRedeemBtn.onclick = async () => {
             applyServerBalance(res.balance, true);
             userRequiredWager = Number(res.requiredWager ?? userRequiredWager);
             if (res.bonusTargetBalance !== undefined) bonusTargetBalance = Number(res.bonusTargetBalance) || 0;
-            updateWithdrawWagerBox();
-            showBanner(`+${formatStars(res.amount)} ⭐ (вейджер x${res.wagerMult})`, 'win', 2600);
+            applyBonusServerState(res);
+            showBanner(`+${formatStars(res.amount)} ⭐ на отложенный бонус (отыгрыш x${res.wagerMult})`, 'win', 2600);
         } else if (res.type === 'deposit_pct') {
             pendingDepositPromoPct = Number(res.pct) || 0;
             pendingDepositPromoCode = String(res.code || code);
@@ -14153,8 +14211,8 @@ rpRenderProfile();
                 applyServerBalance(res.balance, true);
                 userRequiredWager = Number(res.requiredWager ?? userRequiredWager);
                 if (res.bonusTargetBalance !== undefined) bonusTargetBalance = Number(res.bonusTargetBalance) || 0;
-                updateWithdrawWagerBox();
-                showAppToast(`+${formatStars(res.amount)} ⭐ (вейджер x${res.wagerMult})`);
+                applyBonusServerState(res);
+                showAppToast(`+${formatStars(res.amount)} ⭐ на отложенный бонус (отыгрыш x${res.wagerMult})`);
             } else if (res.type === 'deposit_pct') {
                 pendingDepositPromoPct = Number(res.pct) || 0;
                 pendingDepositPromoCode = String(res.code || code);
