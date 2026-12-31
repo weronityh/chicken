@@ -213,7 +213,7 @@ function admKeyboardBind() {
     const blurActive = () => { const a = document.activeElement; if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) a.blur(); };
     ['admPlayerGiveBtn','admPlayerTakeBtn','admGiveGiftBtn'].forEach(id => { const b = document.getElementById(id); if (b) b.addEventListener('click', blurActive); });
     document.querySelectorAll('#adminPlayerModal .adm-preset').forEach(b => b.addEventListener('click', blurActive));
-    document.querySelectorAll('#adminPlayerModal .adm-chip,#adminPlayerModal .adm-rtp-btn,#admPlayerModal .adm-history-tab').forEach(b => b.addEventListener('click', blurActive));
+    document.querySelectorAll('#adminPlayerModal .adm-chip,#admPlayerModal .adm-history-tab').forEach(b => b.addEventListener('click', blurActive));
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
             const active = document.activeElement;
@@ -318,7 +318,7 @@ let rocketCloudWindInit = false;
     }
 let liveQueue = [], liveInitialized = false, liveShowing = false, liveHideTimer = null;
 const seenLiveIds = new Set();
-let adminUsersCache = [], selectedAdminPlayer = null, selectedAdminPlayerRtp = 'auto';
+let adminUsersCache = [], selectedAdminPlayer = null;
 
 const FIRE_FRAMES = [
     'fire_1.9ad83785.png', 'fire_2.c0e631ce.png', 'fire_3.142913d2.png', 'fire_4.e9c50911.png',
@@ -2767,18 +2767,9 @@ function escapeHtml(str) {
 function withGoldStars(str) {
     return escapeHtml(str).replace(/[??]/g, '<img class="inline-star" src="goldstar.webp" alt="⭐">');
 }
-function adminRtpBadge(u) {
-    const rtpMode = u?.rtpMode || 'auto';
-    const pct = Math.round(Number(u?.currentRtp) || 90);
-    const labels = {
-        auto: `Авто ${pct}%`,
-        novice: `1-й деп ${pct}%`,
-        experienced: `2-й деп ${pct}%`,
-        fixed95: '95%',
-        streamer: 'Реклама +'
-    };
-    const cls = rtpMode === 'streamer' ? 'green' : (rtpMode === 'experienced' ? 'gold' : (rtpMode === 'novice' ? 'green' : (rtpMode === 'fixed95' ? 'blue' : 'muted')));
-    return `<span class="adm-badge ${cls}">${labels[rtpMode] || `Авто ${pct}%`}</span>`;
+function adminRtpBadge() {
+    // RTP фиксирован для всех игроков и игр — персональных режимов больше нет.
+    return '<span class="adm-badge muted">RTP 94%</span>';
 }
 function renderAdminUsersList() {
     const box = document.getElementById('admPlayersList');
@@ -2918,10 +2909,7 @@ function adminRenderPlayerDetails(p) {
     const profitEl = document.getElementById('admSummaryProfit');
     if (profitEl) { profitEl.innerHTML = `${net >= 0 ? '+' : ''}${formatStars(net)}`; profitEl.classList.toggle('neg', net < 0); }
 
-    // RTP / уведомления
-    const rtpMode = p.rtpMode || 'auto';
-    selectedAdminPlayerRtp = rtpMode;
-    document.querySelectorAll('.rtp-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.rtp === rtpMode));
+    // Уведомления (RTP фиксирован — 94%)
     const notifyCb = document.getElementById('admPlayerNotify');
     if (notifyCb) notifyCb.checked = Boolean(p.notifyEnabled);
 
@@ -3326,7 +3314,6 @@ async function loadAdminPlayerDetails(userId) {
             totalDeposits: p.totalDeposits,
             totalWithdrawn: p.totalWithdrawn,
             netProfit: p.netProfit,
-            rtpMode: p.rtpMode,
             currentRtp: p.currentRtp,
             casesInventory: p.casesInventory,
             totalWagered: p.totalWagered,
@@ -3892,8 +3879,7 @@ async function adminChangePlayerBalance(sign) {
             userId,
             username: selectedAdminPlayer.username || '',
             amount,
-            asRealDeposit,
-            rtpMode: selectedAdminPlayerRtp
+            asRealDeposit
         }, 25000);
         if (res && res.ok) {
             selectedAdminPlayer.balance = res.newBalance;
@@ -6713,7 +6699,7 @@ window.addEventListener('resize', rkPositionSheet);
 /* ============================================================
    КОЛЕСО x50
    ============================================================ */
-// 50 секторов: доли секторов подобраны близко к реальным вероятностям (RTP 93%).
+// 50 секторов: доли секторов подобраны близко к реальным вероятностям (RTP 93,46%).
 const WH_SECTORS = [
     'x50', 'x2', 'x4', 'x5', 'x2', 'x10', 'x2', 'x4', 'x2', 'x5', 'x2', 'x4', 'x2', 'x5', 'x2', 'x4', 'x10', 'x2', 'x2', 'x4',
     'x5', 'x2', 'x4', 'x2', 'x10', 'x2', 'x5', 'x2', 'x4', 'x2', 'x5', 'x4', 'x2', 'x2', 'x10', 'x4', 'x2', 'x5', 'x2', 'x4',
@@ -10287,35 +10273,6 @@ document.getElementById('admGiveGiftBtn')?.addEventListener('click', () => {
 });
 document.getElementById('admPlayerResetBtn').onclick = adminResetPlayerCycle;
 document.getElementById('admPlayerResetWagerBtn').onclick = adminResetPlayerWager;
-document.querySelectorAll('.rtp-mode-btn').forEach(btn => {
-    btn.onclick = async () => {
-        document.querySelectorAll('.rtp-mode-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        selectedAdminPlayerRtp = btn.dataset.rtp;
-        if (selectedAdminPlayer) {
-            document.getElementById('admPRtpMode').textContent = {
-                streamer: 'Реклама (+Плюс)',
-        fixed95: 'Всегда 95%',
-        novice: 'Новичок',
-        experienced: 'Опытный',
-        auto: 'Авто'
-            }[selectedAdminPlayerRtp] || 'Авто';
-            try {
-                const res = await api('/api/admin/give', {
-                    userId: adminSelectedUserId(),
-                    username: selectedAdminPlayer.username || '',
-                    amount: 0,
-                    rtpMode: selectedAdminPlayerRtp
-                });
-                if (res.ok) {
-                    selectedAdminPlayer.rtpMode = selectedAdminPlayerRtp;
-            const cached = adminUsersCache.find(x => String(x.tgId || x.id) === String(selectedAdminPlayer.tgId || selectedAdminPlayer.id) || (selectedAdminPlayer.username && x.username === selectedAdminPlayer.username));
-                    if (cached) cached.rtpMode = selectedAdminPlayerRtp;
-                }
-            } catch (e) {}
-        }
-    };
-});
 
 async function confirmWithdrawDone(withdrawId, tgId) {
     if (!withdrawId) return;
@@ -11443,96 +11400,98 @@ SG_GAMES.forEach(game => {
 
 /* ================= КЕЙСЫ / ПОДАРКИ ТЕЛЕГРАМ (клиент) ================= */
 const CASE_GIFTS = [
-  { id: 'gift_bear', name: 'Медвежонок', img: 'gift_bear.webp', value: 17, tgPrice: 15 },
-  { id: 'gift_heart', name: 'Сердце', img: 'gift_heart.webp', value: 17, tgPrice: 15 },
-  { id: 'gift_rose', name: 'Роза', img: 'gift_rose.webp', value: 29, tgPrice: 25 },
-  { id: 'gift_box', name: 'Коробка', img: 'gift_box.webp', value: 29, tgPrice: 25 },
-  { id: 'gift_cake', name: 'Торт', img: 'gift_cake.webp', value: 57, tgPrice: 50 },
-  { id: 'gift_rocket', name: 'Ракета', img: 'gift_rocket.webp', value: 57, tgPrice: 50 },
-  { id: 'gift_bouquet', name: 'Букет', img: 'gift_bouquet.webp', value: 57, tgPrice: 50 },
-  { id: 'gift_trophy', name: 'Трофей', img: 'gift_trophy.webp', value: 115, tgPrice: 100 },
-  { id: 'gift_diamond', name: 'Алмаз', img: 'gift_diamond.webp', value: 115, tgPrice: 100 },
-  { id: 'gift_ring', name: 'Кольцо', img: 'gift_ring.webp', value: 115, tgPrice: 100 },
-  { id: 'gift_champagne', name: 'Шампанское', img: 'gift_champagne.webp', value: 57, tgPrice: 50 },
-  { id: 'gift_candy', name: 'Candy Cane', img: 'gift_candy.webp', value: 393, tgPrice: 342, nft: true },
-  { id: 'gift_liberty', name: 'Liberty Figure', img: 'liberty_gift.webp', value: 422, tgPrice: 367, nft: true },
-  { id: 'gift_lolpop', name: 'Lollipop', img: 'gift_lolpop.webp', value: 393, tgPrice: 342, nft: true },
-  { id: 'gift_cupcake', name: 'Whip Cupcake', img: 'gift_cupcake.webp', value: 944, tgPrice: 821, nft: true },
-  { id: 'gift_socks', name: 'Fresh Socks', img: 'noski_gift.webp', value: 393, tgPrice: 342, nft: true },
-  { id: 'gift_calendar', name: 'Календарь', img: 'gift_calendar.webp', value: 450, tgPrice: 391, nft: true },
-  { id: 'gift_sword', name: 'Light Sword', img: 'lightsword_gift.webp', value: 562, tgPrice: 489, nft: true },
-  { id: 'gift_bells', name: 'Jingle Bells', img: 'gift_bells.webp', value: 730, tgPrice: 635, nft: true },
-  { id: 'gift_signet', name: 'Печать', img: 'gift_signet.webp', value: 3145, tgPrice: 2735, nft: true },
-  { id: 'gift_crystal', name: 'Кристалл', img: 'gift_crystal.webp', value: 1234, tgPrice: 1073, nft: true },
-  { id: 'gift_voodoo', name: 'Voodoo Doll', img: 'gift_voodoo.webp', value: 3877, tgPrice: 3371, nft: true },
-  { id: 'gift_cigar', name: 'Vintage Cigar', img: 'gift_cigar.webp', value: 3932, tgPrice: 3419, nft: true },
-  { id: 'gift_watch', name: 'Swiss Watch', img: 'gift_watch.webp', value: 4438, tgPrice: 3859, nft: true },
-  { id: 'gift_shard', name: 'Astral Shard', img: 'gift_shard.webp', value: 9831, tgPrice: 8549, nft: true },
-  { id: 'gift_peach', name: 'Precious Peach', img: 'gift_peach.webp', value: 22415, tgPrice: 19491, nft: true },
-  { id: 'gift_cap', name: 'Кепка', img: 'gift_cap.webp', value: 33595, tgPrice: 29213, nft: true },
-  { id: 'gift_pepe', name: 'Pepe', img: 'gift_pepe.webp', value: 842673, tgPrice: 732759, nft: true },
-  { id: 'stars_5', name: '5 звёзд', img: 'goldstar.webp', value: 5, tgPrice: 5, type: 'stars' },
-  { id: 'stars_10', name: '10 звёзд', img: 'goldstar.webp', value: 10, tgPrice: 10, type: 'stars' },
-  { id: 'stars_20', name: '20 звёзд', img: 'goldstar.webp', value: 20, tgPrice: 20, type: 'stars' },
-  { id: 'stars_35', name: '35 звёзд', img: 'goldstar.webp', value: 35, tgPrice: 35, type: 'stars' },
-  { id: 'stars_75', name: '75 звёзд', img: 'goldstar.webp', value: 75, tgPrice: 75, type: 'stars' },
-  { id: 'stars_150', name: '150 звёзд', img: 'goldstar.webp', value: 150, tgPrice: 150, type: 'stars' },
-  { id: 'stars_250', name: '250 звёзд', img: 'goldstar.webp', value: 250, tgPrice: 250, type: 'stars' },
-  { id: 'stars_300', name: '300 звёзд', img: 'goldstar.webp', value: 300, tgPrice: 300, type: 'stars' },
-  { id: 'stars_400', name: '400 звёзд', img: 'goldstar.webp', value: 400, tgPrice: 400, type: 'stars' },
-  { id: 'stars_1000', name: '1000 звёзд', img: 'goldstar.webp', value: 1000, tgPrice: 1000, type: 'stars' },
-  { id: 'stars_1200', name: '1200 звёзд', img: 'goldstar.webp', value: 1200, tgPrice: 1200, type: 'stars' },
-  { id: 'stars_1500', name: '1500 звёзд', img: 'goldstar.webp', value: 1500, tgPrice: 1500, type: 'stars' },
-  { id: 'stars_1600', name: '1600 звёзд', img: 'goldstar.webp', value: 1600, tgPrice: 1600, type: 'stars' },
-  { id: 'gift_icecream', name: 'Мороженое', img: 'gift_icecream.webp', value: 393, tgPrice: 342, nft: true },
-  { id: 'gift_bday', name: 'Happy B-Day', img: 'gift_bday.webp', value: 393, tgPrice: 342, nft: true },
-  { id: 'gift_stellar_rocket', name: 'Stellar Rocket', img: 'gift_stellar_rocket.webp', value: 393, tgPrice: 342, nft: true },
-  { id: 'gift_cocoa', name: 'Hot Cocoa', img: 'gift_cocoa.webp', value: 393, tgPrice: 342, nft: true },
-  { id: 'gift_snoop', name: 'Snoop Dogg', img: 'gift_snoop.webp', value: 450, tgPrice: 391, nft: true },
-  { id: 'gift_lemon_bouquet', name: 'Lemon Bouquet', img: 'gift_lemon_bouquet.webp', value: 450, tgPrice: 391, nft: true },
-  { id: 'gift_input_key', name: 'Input Key', img: 'gift_input_key.webp', value: 505, tgPrice: 439, nft: true },
-  { id: 'gift_mask', name: 'Маска', img: 'gift_mask.webp', value: 787, tgPrice: 684, nft: true },
-  { id: 'gift_moon', name: 'Moon Pendant', img: 'gift_moon.webp', value: 562, tgPrice: 489, nft: true },
-  { id: 'gift_peonies', name: 'Lush Bouquet', img: 'gift_peonies.webp', value: 562, tgPrice: 489, nft: true },
-  { id: 'gift_mittens', name: 'Варежки', img: 'gift_mittens.webp', value: 668, tgPrice: 581, nft: true },
-  { id: 'gift_mochi', name: 'Mochi', img: 'gift_mochi.webp', value: 704, tgPrice: 612, nft: true },
-  { id: 'gift_chimp', name: 'Jolly Chimp', img: 'gift_chimp.webp', value: 787, tgPrice: 684, nft: true },
-  { id: 'gift_eye', name: 'Evil Eye', img: 'gift_eye.webp', value: 837, tgPrice: 728, nft: true },
-  { id: 'gift_bell', name: 'Sleigh Bell', img: 'gift_bell.webp', value: 849, tgPrice: 738, nft: true },
-  { id: 'gift_sakura', name: 'Sakura', img: 'gift_sakura.webp', value: 938, tgPrice: 816, nft: true },
-  { id: 'gift_ufc', name: 'UFC Box', img: 'gift_ufc.webp', value: 1404, tgPrice: 1221, nft: true },
-  { id: 'gift_pumpkin', name: 'Тыква', img: 'gift_pumpkin.webp', value: 1124, tgPrice: 977, nft: true },
-  { id: 'gift_broom', name: 'Метла', img: 'gift_broom.webp', value: 1118, tgPrice: 972, nft: true },
-  { id: 'gift_cigar_snoop', name: 'Snoop Cigar', img: 'gift_cigar_snoop.webp', value: 1124, tgPrice: 977, nft: true },
-  { id: 'gift_dryer', name: 'Фен', img: 'gift_dryer.webp', value: 1124, tgPrice: 977, nft: true },
-  { id: 'gift_web_heart', name: 'Spider Heart', img: 'gift_web_heart.webp', value: 1404, tgPrice: 1221, nft: true },
-  { id: 'gift_heels', name: 'Туфельки', img: 'gift_heels.webp', value: 1517, tgPrice: 1319, nft: true },
-  { id: 'gift_pacifier', name: 'Соска', img: 'gift_pacifier.webp', value: 1910, tgPrice: 1661, nft: true },
-  { id: 'gift_locket', name: 'Медальон', img: 'gift_locket.webp', value: 1966, tgPrice: 1710, nft: true },
-  { id: 'gift_eagle', name: 'Crystal Eagle', img: 'gift_eagle.webp', value: 2528, tgPrice: 2198, nft: true },
-  { id: 'gift_eternal_rose', name: 'Eternal Rose', img: 'gift_eternal_rose.webp', value: 2809, tgPrice: 2443, nft: true },
-  { id: 'gift_pink_bear', name: 'Plush Bear', img: 'gift_pink_bear.webp', value: 2697, tgPrice: 2345, nft: true },
-  { id: 'gift_diamond_ring', name: 'Diamond Ring', img: 'gift_diamond_ring.webp', value: 2809, tgPrice: 2443, nft: true },
-  { id: 'gift_skull', name: 'Electric Skull', img: 'gift_skull.webp', value: 2921, tgPrice: 2540, nft: true },
-  { id: 'gift_helmet', name: 'Neko Helmet', img: 'gift_helmet.webp', value: 2977, tgPrice: 2589, nft: true },
-  { id: 'gift_genie_lamp', name: 'Genie Lamp', img: 'gift_genie_lamp.webp', value: 3371, tgPrice: 2931, nft: true },
-  { id: 'gift_frog', name: 'Kiss the Frog', img: 'gift_frog.webp', value: 4663, tgPrice: 4055, nft: true },
-  { id: 'gift_potion', name: 'Love Potion', img: 'gift_potion.webp', value: 1291, tgPrice: 1123, nft: true },
-  { id: 'gift_lowrider', name: 'Lowrider', img: 'gift_lowrider.webp', value: 5898, tgPrice: 5129, nft: true },
-  { id: 'gift_perfume', name: 'Парфюм №5', img: 'gift_perfume.webp', value: 6741, tgPrice: 5862, nft: true },
-  { id: 'gift_oscar', name: 'Оскар', img: 'gift_oscar.webp', value: 6179, tgPrice: 5373, nft: true },
-  { id: 'gift_brick', name: '1 APR Brick', img: 'gift_brick.webp', value: 6854, tgPrice: 5960, nft: true },
-  { id: 'gift_bag', name: 'Loot Bag', img: 'gift_bag.webp', value: 10955, tgPrice: 9526, nft: true },
-  { id: 'gift_westside', name: 'Westside Sign', img: 'gift_westside.webp', value: 11798, tgPrice: 10259, nft: true },
-  { id: 'gift_cat', name: 'Scared Cat', img: 'gift_cat.webp', value: 19943, tgPrice: 17342, nft: true }
+  { id: 'gift_bear', name: 'Медвежонок', img: 'gift_bear.webp', value: 15.3, tgPrice: 15 },
+  { id: 'gift_heart', name: 'Сердце', img: 'gift_heart.webp', value: 15.3, tgPrice: 15 },
+  { id: 'gift_rose', name: 'Роза', img: 'gift_rose.webp', value: 25.5, tgPrice: 25 },
+  { id: 'gift_box', name: 'Коробка', img: 'gift_box.webp', value: 25.5, tgPrice: 25 },
+  { id: 'gift_cake', name: 'Торт', img: 'gift_cake.webp', value: 51, tgPrice: 50 },
+  { id: 'gift_rocket', name: 'Ракета', img: 'gift_rocket.webp', value: 51, tgPrice: 50 },
+  { id: 'gift_bouquet', name: 'Букет', img: 'gift_bouquet.webp', value: 51, tgPrice: 50 },
+  { id: 'gift_trophy', name: 'Трофей', img: 'gift_trophy.webp', value: 102, tgPrice: 100 },
+  { id: 'gift_diamond', name: 'Алмаз', img: 'gift_diamond.webp', value: 102, tgPrice: 100 },
+  { id: 'gift_ring', name: 'Кольцо', img: 'gift_ring.webp', value: 102, tgPrice: 100 },
+  { id: 'gift_champagne', name: 'Шампанское', img: 'gift_champagne.webp', value: 51, tgPrice: 50 },
+  { id: 'gift_candy', name: 'Candy Cane', img: 'gift_candy.webp', value: 348.84, tgPrice: 342, nft: true },
+  { id: 'gift_liberty', name: 'Liberty Figure', img: 'liberty_gift.webp', value: 374.34, tgPrice: 367, nft: true },
+  { id: 'gift_lolpop', name: 'Lollipop', img: 'gift_lolpop.webp', value: 348.84, tgPrice: 342, nft: true },
+  { id: 'gift_cupcake', name: 'Whip Cupcake', img: 'gift_cupcake.webp', value: 837.42, tgPrice: 821, nft: true },
+  { id: 'gift_socks', name: 'Fresh Socks', img: 'noski_gift.webp', value: 348.84, tgPrice: 342, nft: true },
+  { id: 'gift_calendar', name: 'Календарь', img: 'gift_calendar.webp', value: 398.82, tgPrice: 391, nft: true },
+  { id: 'gift_sword', name: 'Light Sword', img: 'lightsword_gift.webp', value: 498.78, tgPrice: 489, nft: true },
+  { id: 'gift_bells', name: 'Jingle Bells', img: 'gift_bells.webp', value: 647.7, tgPrice: 635, nft: true },
+  { id: 'gift_signet', name: 'Печать', img: 'gift_signet.webp', value: 2789.7, tgPrice: 2735, nft: true },
+  { id: 'gift_crystal', name: 'Кристалл', img: 'gift_crystal.webp', value: 1094.46, tgPrice: 1073, nft: true },
+  { id: 'gift_voodoo', name: 'Voodoo Doll', img: 'gift_voodoo.webp', value: 3438.42, tgPrice: 3371, nft: true },
+  { id: 'gift_cigar', name: 'Vintage Cigar', img: 'gift_cigar.webp', value: 3487.38, tgPrice: 3419, nft: true },
+  { id: 'gift_watch', name: 'Swiss Watch', img: 'gift_watch.webp', value: 3936.18, tgPrice: 3859, nft: true },
+  { id: 'gift_shard', name: 'Astral Shard', img: 'gift_shard.webp', value: 8719.98, tgPrice: 8549, nft: true },
+  { id: 'gift_peach', name: 'Precious Peach', img: 'gift_peach.webp', value: 19880.82, tgPrice: 19491, nft: true },
+  { id: 'gift_cap', name: 'Кепка', img: 'gift_cap.webp', value: 29797.26, tgPrice: 29213, nft: true },
+  { id: 'gift_pepe', name: 'Pepe', img: 'gift_pepe.webp', value: 747414.18, tgPrice: 732759, nft: true },
+  { id: 'stars_5', name: '5 звёзд', img: 'goldstar.webp', value: 5.1, tgPrice: 5, type: 'stars' },
+  { id: 'stars_10', name: '10 звёзд', img: 'goldstar.webp', value: 10.2, tgPrice: 10, type: 'stars' },
+  { id: 'stars_20', name: '20 звёзд', img: 'goldstar.webp', value: 20.4, tgPrice: 20, type: 'stars' },
+  { id: 'stars_35', name: '35 звёзд', img: 'goldstar.webp', value: 35.7, tgPrice: 35, type: 'stars' },
+  { id: 'stars_75', name: '75 звёзд', img: 'goldstar.webp', value: 76.5, tgPrice: 75, type: 'stars' },
+  { id: 'stars_150', name: '150 звёзд', img: 'goldstar.webp', value: 153, tgPrice: 150, type: 'stars' },
+  { id: 'stars_250', name: '250 звёзд', img: 'goldstar.webp', value: 255, tgPrice: 250, type: 'stars' },
+  { id: 'stars_300', name: '300 звёзд', img: 'goldstar.webp', value: 306, tgPrice: 300, type: 'stars' },
+  { id: 'stars_400', name: '400 звёзд', img: 'goldstar.webp', value: 408, tgPrice: 400, type: 'stars' },
+  { id: 'stars_1000', name: '1000 звёзд', img: 'goldstar.webp', value: 1020, tgPrice: 1000, type: 'stars' },
+  { id: 'stars_1200', name: '1200 звёзд', img: 'goldstar.webp', value: 1224, tgPrice: 1200, type: 'stars' },
+  { id: 'stars_1500', name: '1500 звёзд', img: 'goldstar.webp', value: 1530, tgPrice: 1500, type: 'stars' },
+  { id: 'stars_1600', name: '1600 звёзд', img: 'goldstar.webp', value: 1632, tgPrice: 1600, type: 'stars' },
+  { id: 'gift_icecream', name: 'Мороженое', img: 'gift_icecream.webp', value: 348.84, tgPrice: 342, nft: true },
+  { id: 'gift_bday', name: 'Happy B-Day', img: 'gift_bday.webp', value: 348.84, tgPrice: 342, nft: true },
+  { id: 'gift_stellar_rocket', name: 'Stellar Rocket', img: 'gift_stellar_rocket.webp', value: 348.84, tgPrice: 342, nft: true },
+  { id: 'gift_cocoa', name: 'Hot Cocoa', img: 'gift_cocoa.webp', value: 348.84, tgPrice: 342, nft: true },
+  { id: 'gift_snoop', name: 'Snoop Dogg', img: 'gift_snoop.webp', value: 398.82, tgPrice: 391, nft: true },
+  { id: 'gift_lemon_bouquet', name: 'Lemon Bouquet', img: 'gift_lemon_bouquet.webp', value: 398.82, tgPrice: 391, nft: true },
+  { id: 'gift_input_key', name: 'Input Key', img: 'gift_input_key.webp', value: 447.78, tgPrice: 439, nft: true },
+  { id: 'gift_mask', name: 'Маска', img: 'gift_mask.webp', value: 697.68, tgPrice: 684, nft: true },
+  { id: 'gift_moon', name: 'Moon Pendant', img: 'gift_moon.webp', value: 498.78, tgPrice: 489, nft: true },
+  { id: 'gift_peonies', name: 'Lush Bouquet', img: 'gift_peonies.webp', value: 498.78, tgPrice: 489, nft: true },
+  { id: 'gift_mittens', name: 'Варежки', img: 'gift_mittens.webp', value: 592.62, tgPrice: 581, nft: true },
+  { id: 'gift_mochi', name: 'Mochi', img: 'gift_mochi.webp', value: 624.24, tgPrice: 612, nft: true },
+  { id: 'gift_chimp', name: 'Jolly Chimp', img: 'gift_chimp.webp', value: 697.68, tgPrice: 684, nft: true },
+  { id: 'gift_eye', name: 'Evil Eye', img: 'gift_eye.webp', value: 742.56, tgPrice: 728, nft: true },
+  { id: 'gift_bell', name: 'Sleigh Bell', img: 'gift_bell.webp', value: 752.76, tgPrice: 738, nft: true },
+  { id: 'gift_sakura', name: 'Sakura', img: 'gift_sakura.webp', value: 832.32, tgPrice: 816, nft: true },
+  { id: 'gift_ufc', name: 'UFC Box', img: 'gift_ufc.webp', value: 1245.42, tgPrice: 1221, nft: true },
+  { id: 'gift_pumpkin', name: 'Тыква', img: 'gift_pumpkin.webp', value: 996.54, tgPrice: 977, nft: true },
+  { id: 'gift_broom', name: 'Метла', img: 'gift_broom.webp', value: 991.44, tgPrice: 972, nft: true },
+  { id: 'gift_cigar_snoop', name: 'Snoop Cigar', img: 'gift_cigar_snoop.webp', value: 996.54, tgPrice: 977, nft: true },
+  { id: 'gift_dryer', name: 'Фен', img: 'gift_dryer.webp', value: 996.54, tgPrice: 977, nft: true },
+  { id: 'gift_web_heart', name: 'Spider Heart', img: 'gift_web_heart.webp', value: 1245.42, tgPrice: 1221, nft: true },
+  { id: 'gift_heels', name: 'Туфельки', img: 'gift_heels.webp', value: 1345.38, tgPrice: 1319, nft: true },
+  { id: 'gift_pacifier', name: 'Соска', img: 'gift_pacifier.webp', value: 1694.22, tgPrice: 1661, nft: true },
+  { id: 'gift_locket', name: 'Медальон', img: 'gift_locket.webp', value: 1744.2, tgPrice: 1710, nft: true },
+  { id: 'gift_eagle', name: 'Crystal Eagle', img: 'gift_eagle.webp', value: 2241.96, tgPrice: 2198, nft: true },
+  { id: 'gift_eternal_rose', name: 'Eternal Rose', img: 'gift_eternal_rose.webp', value: 2491.86, tgPrice: 2443, nft: true },
+  { id: 'gift_pink_bear', name: 'Plush Bear', img: 'gift_pink_bear.webp', value: 2391.9, tgPrice: 2345, nft: true },
+  { id: 'gift_diamond_ring', name: 'Diamond Ring', img: 'gift_diamond_ring.webp', value: 2491.86, tgPrice: 2443, nft: true },
+  { id: 'gift_skull', name: 'Electric Skull', img: 'gift_skull.webp', value: 2590.8, tgPrice: 2540, nft: true },
+  { id: 'gift_helmet', name: 'Neko Helmet', img: 'gift_helmet.webp', value: 2640.78, tgPrice: 2589, nft: true },
+  { id: 'gift_genie_lamp', name: 'Genie Lamp', img: 'gift_genie_lamp.webp', value: 2989.62, tgPrice: 2931, nft: true },
+  { id: 'gift_frog', name: 'Kiss the Frog', img: 'gift_frog.webp', value: 4136.1, tgPrice: 4055, nft: true },
+  { id: 'gift_potion', name: 'Love Potion', img: 'gift_potion.webp', value: 1145.46, tgPrice: 1123, nft: true },
+  { id: 'gift_lowrider', name: 'Lowrider', img: 'gift_lowrider.webp', value: 5231.58, tgPrice: 5129, nft: true },
+  { id: 'gift_perfume', name: 'Парфюм №5', img: 'gift_perfume.webp', value: 5979.24, tgPrice: 5862, nft: true },
+  { id: 'gift_oscar', name: 'Оскар', img: 'gift_oscar.webp', value: 5480.46, tgPrice: 5373, nft: true },
+  { id: 'gift_brick', name: '1 APR Brick', img: 'gift_brick.webp', value: 6079.2, tgPrice: 5960, nft: true },
+  { id: 'gift_bag', name: 'Loot Bag', img: 'gift_bag.webp', value: 9716.52, tgPrice: 9526, nft: true },
+  { id: 'gift_westside', name: 'Westside Sign', img: 'gift_westside.webp', value: 10464.18, tgPrice: 10259, nft: true },
+  { id: 'gift_cat', name: 'Scared Cat', img: 'gift_cat.webp', value: 17688.84, tgPrice: 17342, nft: true }
 ];
 const GIFT_BY_ID = Object.fromEntries(CASE_GIFTS.map(g => [g.id, g]));
 
 function getGiftSellPrice(item) {
   if (!item || item.type === 'stars') return 0;
   const gift = GIFT_BY_ID[item.giftId];
-  // Единая цена везде: value (tgPrice +15%)
-  return Number(gift?.value ?? item.value ?? 0);
+  // Новые предметы хранят value по наценке 2%; старые предметы (до смены наценки) сохраняют свою value.
+  const stored = Number(item.value);
+  if (Number.isFinite(stored) && stored > 0) return stored;
+  return Number(gift?.value ?? 0);
 }
 
 /* Главный подарок и 4 угловых — строго из подарков этого же кейса */
@@ -13586,14 +13545,15 @@ window.renderRefList = renderRefList;
 const INFO_PAGES = {
     upgrade: {
         title: 'Апгрейдер',
-        html: '<div>Выберите свой подарок и цель дороже него. Шанс показан зелёной дугой на колесе.</div>' +
-              '<div>Можно докинуть звёзды с баланса — шанс вырастет. Если белая полоска остановится на зелёной дуге, вы победили.</div>' +
-              '<div>При проигрыше исходный подарок сгорает. Результат определяется на сервере.</div>'
+        html: '<div>Выберите свой подарок и цель дороже него. На колесе показан шанс 100% / множитель (например, 50% для x2).</div>' +
+              '<div>Реальный шанс выигрыша на сервере — 94% / множитель (например, 47% для x2): RTP апгрейдера всегда 94%. Если белая полоска остановится на зелёной дуге, вы победили.</div>' +
+              '<div>Можно докинуть звёзды с баланса — множитель и шанс пересчитаются. При проигрыше исходный подарок сгорает. Результат определяется на сервере.</div>'
     },
     fair: {
         title: 'Честная игра',
-        html: '<div>Каждый раунд рассчитывается на сервере, а не в приложении. Коэффициенты и правила одинаковы для всех игроков.</div>' +
-              '<div>Выигрыш считается по коэффициенту на момент нажатия <b>«Забрать»</b>.</div>' +
+        html: '<div>Каждый раунд рассчитывается на сервере, а не в приложении. RTP всех игр — 94% (одинаков для всех игроков, без сессий и персональных корректировок).</div>' +
+              '<div>В апгрейдере реальный шанс победы равен 94% / множитель. В колесе x50 вероятности исходов: x2 — 46,73%, x4 — 23,36%, x5 — 18,69%, x10 — 9,35%, x50 — 1,87% (RTP 93,46%).</div>' +
+              '<div>Цены подарков включают наценку 2% к цене в Telegram Stars. Выигрыш считается по коэффициенту на момент нажатия <b>«Забрать»</b>.</div>' +
               '<div>Если вы заметили ошибку в начислении, напишите в поддержку — мы проверим историю раунда.</div>'
     },
     privacy: {
@@ -14193,6 +14153,6 @@ kbBindModal('cashierModal');
 kbBindModal('adminModal');
 kbBindModal('adminPlayerModal');
 ['rkPlaceBtn','depositSubmitBtn','withdrawSubmitBtn'].forEach(id => { const b = document.getElementById(id); if (b) b.addEventListener('click', kbBlurActive); });
-document.querySelectorAll('#adminPlayerModal .adm-preset,#adminPlayerModal .adm-chip,#adminPlayerModal .adm-rtp-btn,#adminPlayerModal .adm-history-tab,#adminPlayerModal .adm-btn.green,#adminPlayerModal .adm-btn.red').forEach(b => b.addEventListener('click', kbBlurActive));
+document.querySelectorAll('#adminPlayerModal .adm-preset,#adminPlayerModal .adm-chip,#adminPlayerModal .adm-history-tab,#adminPlayerModal .adm-btn.green,#adminPlayerModal .adm-btn.red').forEach(b => b.addEventListener('click', kbBlurActive));
 
 })();
