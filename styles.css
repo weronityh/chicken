@@ -12499,6 +12499,139 @@ html.pc #chickenScreen #wheel50View #whSpin,
 html.pc #chickenScreen #wheel50View #whRules { max-width: 460px; }
 html.pc #chickenScreen #wheel50View .wh-spots button { height: 62px; }
 html.pc #chickenScreen #wheel50View #whSpin { height: 54px; font-size: 17px; }
+
+/* ===== Реферальный баннер: «Пригласи друга и получи 5 звёзд / и получай процент» ===== */
+.ref-banner {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    container-type: size;
+    border-radius: var(--rx-r-card, 18px) !important;
+    border: 1px solid rgba(255, 210, 58, 0.34) !important;
+    background:
+        radial-gradient(circle at 82% 34%, rgba(255, 210, 58, 0.24), transparent 36%),
+        radial-gradient(circle at 8% 105%, rgba(0, 230, 138, 0.20), transparent 48%),
+        linear-gradient(135deg, #0C1F17 0%, #0A1511 52%, #12170D 100%) !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38), inset 0 0 26px rgba(0, 0, 0, 0.32) !important;
+}
+.ref-banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.10) 1px, transparent 1.2px);
+    background-size: 14px 14px;
+    opacity: 0.35;
+    pointer-events: none;
+    z-index: 1;
+}
+.ref-banner-copy {
+    position: absolute;
+    left: 7%;
+    top: 9%;
+    right: 33%;
+    bottom: 9%;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.5%;
+    min-width: 0;
+    text-align: left;
+    pointer-events: none;
+}
+.ref-banner-kicker {
+    font-size: clamp(8px, 5.4cqw, 19px);
+    line-height: 1.06;
+    font-weight: 800;
+    color: #CFE3D7;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+.ref-banner-title {
+    font-size: clamp(10px, 6.8cqw, 26px);
+    line-height: 1.06;
+    font-weight: 900;
+    color: #FFFFFF;
+    white-space: nowrap;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+.ref-banner-num {
+    color: #FFD23A;
+    font-size: 1.16em;
+    line-height: 1;
+    text-shadow: 0 0 16px rgba(255, 210, 58, 0.6);
+}
+.ref-banner-percent {
+    margin-top: 1%;
+    font-size: clamp(8px, 5.6cqw, 20px);
+    line-height: 1.06;
+    font-weight: 900;
+    color: #FFD76A;
+    white-space: nowrap;
+    text-shadow: 0 0 12px rgba(255, 210, 58, 0.28);
+}
+.ref-banner-star {
+    position: absolute;
+    top: 9%;
+    right: 5%;
+    width: 27%;
+    aspect-ratio: 1 / 1;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(-10deg);
+    filter: drop-shadow(0 0 14px rgba(255, 210, 58, 0.5));
+    pointer-events: none;
+}
+.ref-banner-star img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+#bonusRefCard .bonus-art-overlay {
+    left: auto;
+    right: 4.5%;
+    bottom: 7%;
+    width: 30%;
+    height: 18%;
+}
+#bonusRefCard .bonus-art-overlay .rp-btn {
+    font-size: clamp(8px, 3.8cqw, 13px);
+    padding: 0 2px;
+    white-space: nowrap;
+}
+.ref-rules-banner {
+    border-radius: var(--rx-r-card, 18px) !important;
+    border: 1px solid rgba(255, 210, 58, 0.34) !important;
+    background: transparent !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3) !important;
+}
+.ref-rules-banner .ref-banner {
+    border: none !important;
+    border-radius: var(--rx-r-card, 18px) !important;
+    box-shadow: none !important;
+}
+.ref-rules-banner .ref-banner-copy { right: 35%; }
+
+/* ===== Фон главной (лобби) ===== */
+#chickenScreen #chickenApp[data-view="lobby"] {
+    background-color: #070C0A !important;
+    background-image:
+        linear-gradient(180deg, rgba(5, 9, 7, 0.18) 0%, rgba(5, 9, 7, 0.34) 42%, rgba(5, 9, 7, 0.78) 100%),
+        url('Zadfonokey.webp') !important;
+    background-repeat: no-repeat !important;
+    background-position: center top !important;
+    background-size: cover !important;
+    background-attachment: scroll !important;
+}
+#chickenScreen #chickenApp[data-view="lobby"] #lobbyView {
+    background: transparent !important;
+}
 @media (prefers-reduced-motion: reduce) {
     #wheel50View #whCenter.win { animation: none; }
 }
