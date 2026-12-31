@@ -1136,7 +1136,7 @@ function updateFirstDepositUI() {
 
 function updateNavLocksUI() {
     const navMap = {
-        cashier: [document.getElementById('navCashierBtn')],
+        cashier: [document.getElementById('navShopBtn')],
         home: [document.getElementById('navGameBtn')],
         bonuses: [document.getElementById('navBonusBtn'), document.getElementById('navWheelBtn')],
         profile: [document.getElementById('menuBtn')]
@@ -1550,6 +1550,8 @@ function setBalanceText(v) {
     if (rpBig) rpBig.textContent = f;
     const cashierHeaderBal = document.getElementById('cashierHeaderBalanceVal');
     if (cashierHeaderBal) cashierHeaderBal.textContent = f;
+    const shopBalEl = document.getElementById('shopBalanceVal');
+    if (shopBalEl) shopBalEl.textContent = f;
     // Баланс в футере «Рыбалки» (плитка BALANCE) обновляется синхронно с верхним балансом
     const fkBalEl = document.getElementById('fkBalanceVal');
     if (fkBalEl) { fkBalEl.textContent = f; fkFitBalance(); }
@@ -1987,7 +1989,11 @@ async function authUserRequest() {
             if (isAdminUser) { 
                 document.getElementById('adminOpenBtn').style.display = 'flex'; 
                 document.getElementById('adminOpenBtnSettings').style.display = 'flex'; 
+                const adminSupBtn = document.getElementById('adminSupportBtnSettings');
+                if (adminSupBtn) adminSupBtn.style.display = 'flex';
+                startAdminSupportBadgePolling();
             }
+            if (typeof updateSupportUnreadUI === 'function') updateSupportUnreadUI(Number(data.supportUnread) || 0);
             // navLocks from backend
             if (data.navLocks) {
                 navLocks = { ...navLocks, ...data.navLocks };
@@ -4288,22 +4294,13 @@ if (tgUser) {
 }
 updateReferralCard();
 
-// Support buttons click handler (opens Telegram bot with support menu)
+// Support buttons open in-app chat with administration
 function openSupportLink() {
-    const url = `https://t.me/${BOT_USERNAME}?start=support`;
-    try {
-        // Не закрываем мини-приложение перед переходом: в актуальных версиях Telegram tg.close() может закрыть его раньше, чем откроется чат
-        if (tg?.openTelegramLink) {
-            tg.openTelegramLink(url);
-        } else {
-            window.open(url, '_blank');
-        }
-    } catch (e) {
-        window.open(url, '_blank');
-    }
+    openSupportChat();
 }
-document.getElementById('navSupportBtn')?.addEventListener('click', openSupportLink);
-document.getElementById('navSupportBtnSettings')?.addEventListener('click', () => { closeSettingsPanel(); openSupportLink(); });
+document.getElementById('navSupportBtn')?.addEventListener('click', openSupportChat);
+document.getElementById('navSupportBtnSettings')?.addEventListener('click', () => { closeSettingsPanel(); openSupportChat(); });
+document.getElementById('adminSupportBtnSettings')?.addEventListener('click', () => { closeSettingsPanel(); openAdminSupportChat(); });
 
 // Admin button in profile top row
 document.getElementById('adminOpenBtn')?.addEventListener('click', () => {
@@ -4345,7 +4342,6 @@ function openCashierTab(tab) {
     document.getElementById('cashierModal').classList.add('open');
     switchCashierTab(tab);
     authUser();
-    setActiveNav('navCashierBtn');
 }
 function updateWithdrawWagerBox() {
     const bonusBox = document.getElementById('withdrawBonusTargetBox');
@@ -4500,6 +4496,9 @@ function openSettingsPanel() {
     const overlay = document.getElementById('settingsPanelOverlay');
     if (panel) { panel.classList.add('open'); }
     if (overlay) { overlay.classList.add('open'); }
+    if (typeof isAdminUser !== 'undefined' && isAdminUser) {
+        try { refreshAdminSupportBadge(); } catch (e) {}
+    }
 }
 function closeSettingsPanel() {
     const panel = document.getElementById('settingsPanel');
@@ -10299,9 +10298,10 @@ if (window.visualViewport) {
     });
 }
 
-document.getElementById('navCashierBtn').onclick = () => {
+document.getElementById('navShopBtn').onclick = () => {
     if (pickaxeBusy) { showAppToast('Сначала завершите активный раунд'); return; }
-    if (!checkNavLock('cashier')) return; setActiveNav('navCashierBtn'); openCashierTab('deposit');
+    if (!checkNavLock('cashier')) return;
+    openShop();
 };
 document.getElementById('navGameBtn').onclick = () => {
     if (pickaxeBusy) { showAppToast('Сначала завершите активный раунд'); return; }
@@ -13402,59 +13402,10 @@ async function upgPlay() {
     upgJustSpun = false;
   }
 }
-function upgRenderShop() {
-  const grid = document.getElementById('upgShopGrid');
-  if (!grid || grid.dataset.ready) return;
-  grid.dataset.ready = '1';
-  const gifts = CASE_GIFTS.filter(g => g.type !== 'stars' && g.id !== 'gift_pepe').sort((a, b) => a.value - b.value);
-  grid.innerHTML = gifts.map(g => `
-    <div class="upg-shop-card">
-      <div class="upg-shop-img" style="background-image:url('${g.img}')"></div>
-      <div class="upg-shop-name">${escapeHtml(g.name)}</div>
-      <button type="button" class="upg-shop-buy" data-buy-gift="${g.id}">${formatStars(g.value)} <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
-    </div>
-  `).join('');
-  grid.addEventListener('click', async e => {
-    const btn = e.target.closest('.upg-shop-buy');
-    if (!btn || btn.disabled || upgSpinning) return;
-    const giftId = btn.dataset.buyGift;
-    const gift = GIFT_BY_ID[giftId];
-    if (!gift) return;
-    if (balance < gift.value) { openCashierTab('deposit'); showAppToast('Недостаточно звёзд'); return; }
-    btn.disabled = true;
-    try {
-      const res = await api('/api/gifts/buy', { giftId });
-      if (res && res.ok) {
-        applyServerBalance(res.balance, true);
-        if (res.bonusBalance !== undefined) {
-          window.currentBonusBalance = Number(res.bonusBalance || 0);
-          const bonusEl = document.getElementById('rpBonusBalanceVal');
-          if (bonusEl) bonusEl.textContent = formatStars(window.currentBonusBalance);
-        }
-        casesInventory = res.casesInventory || casesInventory;
-        casesSyncInvCount();
-        casesRenderInventory();
-        if (res.item && upgSourceIds.length < 3) {
-          upgSourceIds.push(res.item.id);
-        }
-        upgSyncUI();
-        hapticNotify('success');
-        showAppToast(`Куплено: ${gift.name} — добавлено в апгрейд`);
-      } else {
-        showAppToast(res?.error || 'Ошибка покупки');
-      }
-    } catch (err) {
-      showAppToast('Ошибка сети');
-    } finally {
-      btn.disabled = false;
-    }
-  });
-}
 let upgWired = false;
 function upgWire() {
   if (upgWired) return;
   upgWired = true;
-    upgRenderShop();
     const ALL_UPG_PRESETS = [
     { id: 'p1', label: '1%' }, { id: 'p5', label: '5%' }, { id: 'p10', label: '10%' },
     { id: 'p15', label: '15%' }, { id: 'p25', label: '25%' }, { id: 'p30', label: '30%' },
@@ -13818,11 +13769,6 @@ const INFO_PAGES = {
         html: '<div>Для работы игры используются данные вашего Telegram-аккаунта: ID, имя, username и фото профиля.</div>' +
               '<div>Эти данные нужны для авторизации, баланса и истории операций.</div>' +
               '<div>По вопросам данных обращайтесь в поддержку.</div>'
-    },
-    docs: {
-        title: 'Документы',
-        html: '<div>Правила платформы доступны в разделе <b>«Правила»</b>.</div>' +
-              '<div>Дополнительные документы и условия вы можете запросить в поддержке.</div>'
     },
     slots: {
         title: 'Слоты 3×3',
@@ -14260,7 +14206,7 @@ rpRenderProfile();
 })();
 
 /* ---- Поддержка / информационные страницы ---- */
-document.querySelectorAll('#menuModal [data-rp-support]').forEach(b => b.addEventListener('click', openSupportLink));
+document.querySelectorAll('#menuModal [data-rp-support]').forEach(b => b.addEventListener('click', openSupportChat));
 const rpInfoModal = document.getElementById('infoModal');
 function rpOpenInfo(key) {
     const p = INFO_PAGES[key];
@@ -14273,6 +14219,514 @@ function rpCloseInfo() { rpInfoModal?.classList.remove('open'); }
 document.querySelectorAll('#menuModal [data-rp-info]').forEach(b => b.addEventListener('click', () => rpOpenInfo(b.dataset.rpInfo)));
 document.getElementById('infoBackBtn')?.addEventListener('click', rpCloseInfo);
 document.getElementById('infoCloseBtn')?.addEventListener('click', rpCloseInfo);
+
+/* ================= МАГАЗИН ПОДАРКОВ ================= */
+const SHOP_TIERS = [
+    { id: 'accessible', label: 'Доступные', hint: 'до 150 ⭐', max: 150 },
+    { id: 'medium', label: 'Средние', hint: '150 – 3 000 ⭐', min: 150, max: 3000 },
+    { id: 'expensive', label: 'Дорогие', hint: 'от 3 000 ⭐', min: 3000 }
+];
+let shopCategory = 'all';
+const shopBusyIds = new Set();
+function shopGiftTier(g) {
+    const v = Number(g?.value) || 0;
+    return v <= 150 ? 'accessible' : (v <= 3000 ? 'medium' : 'expensive');
+}
+function shopAllGifts() {
+    return CASE_GIFTS.filter(g => g && g.type !== 'stars');
+}
+function shopCountOwned(giftId) {
+    const inv = Array.isArray(casesInventory) ? casesInventory : [];
+    let n = 0;
+    for (const it of inv) if (it && it.giftId === giftId) n++;
+    return n;
+}
+function shopCardHtml(g) {
+    const tier = shopGiftTier(g);
+    const owned = shopCountOwned(g.id);
+    const price = Number(g.value) || 0;
+    const canBuy = balance >= price;
+    const busy = shopBusyIds.has(g.id);
+    return `<article class="shop-card shop-card-${tier}${canBuy ? '' : ' is-locked'}" data-shop-card="${escapeHtml(g.id)}">
+        <div class="shop-card-glow" aria-hidden="true"></div>
+        ${g.nft ? '<span class="shop-nft">NFT</span>' : ''}
+        ${owned ? `<span class="shop-owned">×${owned}</span>` : ''}
+        <div class="shop-card-art"><img src="${escapeHtml(g.img)}" alt="${escapeHtml(g.name)}" loading="lazy" draggable="false"></div>
+        <div class="shop-card-name">${escapeHtml(g.name)}</div>
+        <button type="button" class="shop-buy-btn${canBuy ? '' : ' is-short'}" data-shop-buy="${escapeHtml(g.id)}"${busy ? ' disabled' : ''}>
+            ${busy ? '<span class="shop-btn-spin"></span>' : `${formatStars(price)} <img class="inline-star" src="goldstar.webp" alt="⭐">`}
+        </button>
+    </article>`;
+}
+function shopRenderSection(tier, list) {
+    if (!list.length) return '';
+    return `<section class="shop-section shop-section-${tier.id}">
+        <div class="shop-section-head">
+            <div class="shop-section-title"><span class="shop-section-dot"></span>${tier.label}<span class="shop-section-hint">${tier.hint}</span></div>
+            <span class="shop-section-count">${list.length}</span>
+        </div>
+        <div class="shop-grid">${list.map(shopCardHtml).join('')}</div>
+    </section>`;
+}
+function renderShop() {
+    const root = document.getElementById('shopGrid');
+    if (!root) return;
+    const all = shopAllGifts();
+    const counts = { accessible: 0, medium: 0, expensive: 0 };
+    all.forEach(g => { counts[shopGiftTier(g)]++; });
+    const cntAll = document.getElementById('shopCountAll');
+    if (cntAll) cntAll.textContent = String(all.length);
+    document.querySelectorAll('#shopTabs .shop-tab').forEach(t => {
+        const active = t.dataset.shopCat === shopCategory;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    const sorted = [...all].sort((a, b) => Number(a.value) - Number(b.value));
+    if (shopCategory === 'all') {
+        root.innerHTML = SHOP_TIERS.map(t => shopRenderSection(t, sorted.filter(g => shopGiftTier(g) === t.id))).join('');
+    } else {
+        const t = SHOP_TIERS.find(x => x.id === shopCategory) || SHOP_TIERS[0];
+        root.innerHTML = shopRenderSection(t, sorted.filter(g => shopGiftTier(g) === t.id));
+    }
+    const balEl = document.getElementById('shopBalanceVal');
+    if (balEl) balEl.textContent = formatStars(balance);
+}
+function openShop(cat) {
+    if (typeof cat === 'string' && ['all', 'accessible', 'medium', 'expensive'].includes(cat)) shopCategory = cat;
+    closeModals();
+    const modal = document.getElementById('shopModal');
+    if (!modal) return;
+    modal.classList.add('open');
+    renderShop();
+    setActiveNav('navShopBtn');
+    const sc = document.getElementById('shopScroll');
+    if (sc) sc.scrollTop = 0;
+    try { tg?.HapticFeedback?.impactOccurred?.('light'); } catch (e) {}
+}
+document.getElementById('shopTabs')?.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-shop-cat]');
+    if (!b) return;
+    shopCategory = b.dataset.shopCat || 'all';
+    renderShop();
+    const sc = document.getElementById('shopScroll');
+    if (sc) sc.scrollTop = 0;
+    try { tg?.HapticFeedback?.impactOccurred?.('light'); } catch (e) {}
+});
+document.getElementById('shopBalancePill')?.addEventListener('click', () => { openCashierTab('deposit'); });
+document.getElementById('shopGrid')?.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-shop-buy]');
+    if (!btn || btn.disabled) return;
+    const giftId = btn.dataset.shopBuy;
+    const gift = GIFT_BY_ID[giftId];
+    if (!gift || shopBusyIds.has(giftId)) return;
+    const price = Number(gift.value) || 0;
+    if (balance < price) {
+        showAppToast(`Не хватает ${formatStars(price - balance)} ⭐ — пополните баланс`);
+        hapticNotify('warning');
+        return;
+    }
+    shopBusyIds.add(giftId);
+    renderShop();
+    let bought = false;
+    try {
+        const res = await api('/api/gifts/buy', { giftId });
+        if (res && res.ok) {
+            applyServerBalance(res.balance, true);
+            if (res.bonusBalance !== undefined) {
+                window.currentBonusBalance = Number(res.bonusBalance || 0);
+                const bonusEl = document.getElementById('rpBonusBalanceVal');
+                if (bonusEl) bonusEl.textContent = formatStars(window.currentBonusBalance);
+            }
+            casesInventory = Array.isArray(res.casesInventory) ? res.casesInventory : casesInventory;
+            casesSyncInvCount();
+            try { casesRenderInventory(); } catch (err) {}
+            try { rpRenderProfile(); } catch (err) {}
+            hapticNotify('success');
+            bought = true;
+        } else {
+            showAppToast(res?.error || 'Ошибка покупки');
+            hapticNotify('error');
+        }
+    } catch (err) {
+        showAppToast('Ошибка сети');
+    } finally {
+        shopBusyIds.delete(giftId);
+        renderShop();
+        if (bought) {
+            requestAnimationFrame(() => {
+                const card = document.querySelector(`[data-shop-card="${giftId}"]`);
+                if (card) {
+                    card.classList.add('shop-bought');
+                    setTimeout(() => card.classList.remove('shop-bought'), 1100);
+                }
+            });
+            showAppToast(`🎁 ${gift.name} — добавлен в инвентарь`);
+        }
+    }
+});
+
+/* ================= ЧАТ ПОДДЕРЖКИ ================= */
+let supportPollTimer = null, supportLastKey = '', supportPolling = false, supportSending = false;
+function supportEsc(s) { return escapeHtml(String(s === undefined || s === null ? '' : s)); }
+function supportTime(ts) {
+    try {
+        const d = new Date(Number(ts) || Date.now());
+        return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return ''; }
+}
+function supportRenderMessages(container, messages, viewer) {
+    if (!container) return;
+    const list = Array.isArray(messages) ? messages : [];
+    if (!list.length) {
+        container.innerHTML = `<div class="chat-empty">
+            <div class="chat-empty-ico">💬</div>
+            <div class="chat-empty-title">Напишите нам</div>
+            <div class="chat-empty-sub">Опишите вопрос — администратор ответит вам прямо здесь, в приложении</div>
+        </div>`;
+        container.dataset.ready = '';
+        return;
+    }
+    const nearBottom = (container.scrollHeight - container.scrollTop - container.clientHeight) < 140;
+    container.innerHTML = list.map(m => {
+        const isAdminMsg = m && m.from === 'admin';
+        const mine = viewer === 'admin' ? isAdminMsg : !isAdminMsg;
+        const sender = isAdminMsg ? 'Поддержка' : 'Игрок';
+        const text = supportEsc(m?.text).replace(/\n/g, '<br>');
+        return `<div class="chat-row ${mine ? 'mine' : 'theirs'}">
+            <div class="chat-bubble">
+                ${!mine && viewer === 'admin' ? `<div class="chat-sender">${sender}</div>` : ''}
+                <div class="chat-text">${text}</div>
+                <div class="chat-meta">${supportTime(m?.ts)}</div>
+            </div>
+        </div>`;
+    }).join('');
+    if (nearBottom || !container.dataset.ready) {
+        container.scrollTop = container.scrollHeight;
+        container.dataset.ready = '1';
+    }
+}
+function updateSupportUnreadUI(n) {
+    const show = Number(n) > 0;
+    ['supportUnreadDot', 'supportUnreadDotSettings'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = show ? 'inline-flex' : 'none';
+    });
+}
+function bindChatInput(input, sendFn) {
+    if (!input) return;
+    input.addEventListener('input', () => {
+        input.style.height = 'auto';
+        input.style.height = Math.min(120, Math.max(24, input.scrollHeight)) + 'px';
+    });
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendFn();
+        }
+    });
+}
+async function loadSupportThread(force) {
+    if (supportPolling) return;
+    supportPolling = true;
+    try {
+        const res = await api('/api/support/thread');
+        if (!res || res.ok === false) {
+            if (force) {
+                const box = document.getElementById('supportMessages');
+                if (box) box.innerHTML = `<div class="chat-empty"><div class="chat-empty-ico">⚠️</div><div class="chat-empty-title">Не удалось загрузить чат</div><div class="chat-empty-sub">${supportEsc(res?.error || 'Проверьте соединение')}</div></div>`;
+            }
+            return;
+        }
+        const msgs = Array.isArray(res.messages) ? res.messages : (Array.isArray(res.thread?.messages) ? res.thread.messages : []);
+        const key = JSON.stringify(msgs.map(m => [m.id, m.from, m.text, m.ts]));
+        if (!force && key === supportLastKey) return;
+        supportLastKey = key;
+        supportRenderMessages(document.getElementById('supportMessages'), msgs, 'user');
+    } finally {
+        supportPolling = false;
+    }
+}
+function openSupportChat() {
+    closeSettingsPanel();
+    closeModals();
+    const modal = document.getElementById('supportModal');
+    if (!modal) return;
+    modal.classList.add('open');
+    supportLastKey = '';
+    updateSupportUnreadUI(0);
+    const box = document.getElementById('supportMessages');
+    if (box) {
+        box.dataset.ready = '';
+        box.innerHTML = '<div class="chat-loading"><span class="shop-btn-spin"></span> Загрузка чата...</div>';
+    }
+    loadSupportThread(true);
+    if (supportPollTimer) clearInterval(supportPollTimer);
+    supportPollTimer = setInterval(() => {
+        const m = document.getElementById('supportModal');
+        if (!m || !m.classList.contains('open')) {
+            clearInterval(supportPollTimer);
+            supportPollTimer = null;
+            return;
+        }
+        loadSupportThread(false);
+    }, 2500);
+    setTimeout(() => { try { document.getElementById('supportInput')?.focus(); } catch (e) {} }, 260);
+}
+async function sendSupportMessage() {
+    if (supportSending) return;
+    const input = document.getElementById('supportInput');
+    const btn = document.getElementById('supportSendBtn');
+    const text = String(input?.value || '').trim();
+    if (!text) { showAppToast('Введите сообщение'); return; }
+    if (text.length > 1000) { showAppToast('Сообщение слишком длинное'); return; }
+    supportSending = true;
+    if (btn) btn.disabled = true;
+    try {
+        const res = await api('/api/support/send', { text });
+        if (res && res.ok) {
+            if (input) { input.value = ''; input.style.height = 'auto'; }
+            const msgs = Array.isArray(res.messages) ? res.messages : (Array.isArray(res.thread?.messages) ? res.thread.messages : []);
+            supportLastKey = JSON.stringify(msgs.map(m => [m.id, m.from, m.text, m.ts]));
+            const box = document.getElementById('supportMessages');
+            if (box) box.dataset.ready = '';
+            supportRenderMessages(box, msgs, 'user');
+            try { tg?.HapticFeedback?.impactOccurred?.('light'); } catch (e) {}
+        } else {
+            showAppToast(res?.error || 'Не удалось отправить сообщение');
+        }
+    } finally {
+        supportSending = false;
+        if (btn) btn.disabled = false;
+        try { input?.focus(); } catch (e) {}
+    }
+}
+bindChatInput(document.getElementById('supportInput'), sendSupportMessage);
+document.getElementById('supportSendBtn')?.addEventListener('click', sendSupportMessage);
+document.getElementById('supportCloseBtn')?.addEventListener('click', () => {
+    if (supportPollTimer) { clearInterval(supportPollTimer); supportPollTimer = null; }
+    document.getElementById('supportModal')?.classList.remove('open');
+});
+
+/* ================= ЧАТ ПОДДЕРЖКИ (АДМИН) ================= */
+let adminSupportThreads = [], adminSupportActiveId = '', adminSupportPollTimer = null, adminSupportBadgeTimer = null;
+let adminSupportLoading = false, adminSupportThreadLoading = false, adminSupportSending = false;
+let adminSupportLastKey = '', adminSupportPeerName = 'Игрок';
+function startAdminSupportBadgePolling() {
+    if (!isAdminUser || adminSupportBadgeTimer) return;
+    refreshAdminSupportBadge();
+    adminSupportBadgeTimer = setInterval(() => {
+        if (document.visibilityState === 'hidden') return;
+        refreshAdminSupportBadge();
+    }, 15000);
+}
+function updateAdminSupportBadge(n) {
+    const b = document.getElementById('adminSupportUnreadBadge');
+    if (b) {
+        b.textContent = String(n);
+        b.style.display = n > 0 ? 'inline-flex' : 'none';
+    }
+}
+async function refreshAdminSupportBadge() {
+    if (!isAdminUser) return;
+    try {
+        const res = await api('/api/admin/support/threads');
+        if (res && res.ok) {
+            adminSupportThreads = Array.isArray(res.threads) ? res.threads : [];
+            if (!adminSupportActiveId) renderAdminSupportList();
+            updateAdminSupportBadge(Number(res.totalUnread) || 0);
+        }
+    } catch (e) {}
+}
+function renderAdminSupportList() {
+    const listEl = document.getElementById('adminSupportList');
+    if (!listEl) return;
+    if (!adminSupportThreads.length) {
+        listEl.innerHTML = `<div class="chat-empty">
+            <div class="chat-empty-ico">📭</div>
+            <div class="chat-empty-title">Пока нет сообщений</div>
+            <div class="chat-empty-sub">Когда игрок напишет в поддержку, его сообщение появится здесь</div>
+        </div>`;
+        return;
+    }
+    listEl.innerHTML = adminSupportThreads.map(t => {
+        const name = [t.firstName, t.lastName].filter(Boolean).join(' ') || (t.username ? '@' + t.username : 'Игрок');
+        const initial = String(name).trim().charAt(0).toUpperCase() || 'И';
+        const unread = Number(t.unreadAdmin || 0);
+        return `<button type="button" class="admin-thread-item${unread > 0 ? ' has-unread' : ''}" data-admin-thread="${supportEsc(t.userId)}">
+            <span class="admin-thread-ava">${supportEsc(initial)}</span>
+            <span class="admin-thread-main">
+                <span class="admin-thread-top"><span class="admin-thread-name">${supportEsc(name)}</span><span class="admin-thread-time">${supportTime(t.lastAt)}</span></span>
+                <span class="admin-thread-bottom"><span class="admin-thread-preview">${t.lastFrom === 'admin' ? 'Вы: ' : ''}${supportEsc(t.lastText || 'Нет сообщений')}</span>${unread > 0 ? `<span class="admin-thread-badge">${unread}</span>` : ''}</span>
+            </span>
+        </button>`;
+    }).join('');
+}
+async function loadAdminSupportThreads(force) {
+    if (adminSupportLoading) return;
+    adminSupportLoading = true;
+    try {
+        const res = await api('/api/admin/support/threads');
+        if (!res || !res.ok) return;
+        adminSupportThreads = Array.isArray(res.threads) ? res.threads : [];
+        updateAdminSupportBadge(Number(res.totalUnread) || 0);
+        if (adminSupportActiveId) return;
+        if (force) renderAdminSupportList();
+        else {
+            const listEl = document.getElementById('adminSupportList');
+            // Обновляем список только если он открыт; при новых сообщениях перерисовываем
+            const sig = JSON.stringify(adminSupportThreads.map(t => [t.userId, t.lastAt, t.unreadAdmin, t.lastText]));
+            if (listEl && listEl.dataset.sig !== sig) {
+                listEl.dataset.sig = sig;
+                renderAdminSupportList();
+            }
+        }
+    } finally {
+        adminSupportLoading = false;
+    }
+}
+function adminSupportShowList() {
+    adminSupportActiveId = '';
+    const listEl = document.getElementById('adminSupportList');
+    const chatEl = document.getElementById('adminSupportChat');
+    if (listEl) listEl.style.display = 'flex';
+    if (chatEl) chatEl.style.display = 'none';
+    const titleEl = document.getElementById('adminSupportTitle');
+    const subEl = document.getElementById('adminSupportSub');
+    if (titleEl) titleEl.textContent = 'Сообщения поддержки';
+    if (subEl) subEl.textContent = 'Диалоги игроков';
+    loadAdminSupportThreads(true);
+}
+async function loadAdminSupportThread(userId, force) {
+    if (String(adminSupportActiveId) !== String(userId) || adminSupportThreadLoading) return;
+    adminSupportThreadLoading = true;
+    try {
+        const res = await api('/api/admin/support/thread', { userId: String(userId) });
+        if (String(adminSupportActiveId) !== String(userId)) return;
+        if (!res || !res.ok) {
+            if (force) {
+                const box = document.getElementById('adminSupportMessages');
+                if (box) box.innerHTML = `<div class="chat-empty"><div class="chat-empty-ico">⚠️</div><div class="chat-empty-title">Не удалось открыть диалог</div><div class="chat-empty-sub">${supportEsc(res?.error || 'Попробуйте позже')}</div></div>`;
+            }
+            return;
+        }
+        const msgs = Array.isArray(res.messages) ? res.messages : (Array.isArray(res.thread?.messages) ? res.thread.messages : []);
+        const key = JSON.stringify(msgs.map(m => [m.id, m.from, m.text, m.ts]));
+        if (!force && key === adminSupportLastKey) return;
+        adminSupportLastKey = key;
+        if (res.thread) {
+            const name = [res.thread.firstName, res.thread.lastName].filter(Boolean).join(' ') || (res.thread.username ? '@' + res.thread.username : 'Игрок');
+            adminSupportPeerName = name;
+            const titleEl = document.getElementById('adminSupportTitle');
+            const subEl = document.getElementById('adminSupportSub');
+            if (titleEl) titleEl.textContent = name;
+            if (subEl) subEl.textContent = (res.thread.username ? '@' + res.thread.username + ' · ' : '') + 'ID ' + String(userId);
+            const t = adminSupportThreads.find(x => String(x.userId) === String(userId));
+            if (t) {
+                t.unreadAdmin = 0;
+                t.firstName = res.thread.firstName || t.firstName;
+                t.lastName = res.thread.lastName || t.lastName;
+                t.username = res.thread.username || t.username;
+                updateAdminSupportBadge(adminSupportThreads.reduce((s, x) => s + Number(x.unreadAdmin || 0), 0));
+            }
+        }
+        const box = document.getElementById('adminSupportMessages');
+        if (box) box.dataset.ready = force ? '' : box.dataset.ready;
+        supportRenderMessages(box, msgs, 'admin');
+    } finally {
+        adminSupportThreadLoading = false;
+    }
+}
+function openAdminSupportThread(userId) {
+    adminSupportActiveId = String(userId);
+    adminSupportLastKey = '';
+    const listEl = document.getElementById('adminSupportList');
+    const chatEl = document.getElementById('adminSupportChat');
+    if (listEl) listEl.style.display = 'none';
+    if (chatEl) chatEl.style.display = 'flex';
+    const t = adminSupportThreads.find(x => String(x.userId) === adminSupportActiveId);
+    const name = [t?.firstName, t?.lastName].filter(Boolean).join(' ') || (t?.username ? '@' + t.username : 'Игрок');
+    adminSupportPeerName = name;
+    const titleEl = document.getElementById('adminSupportTitle');
+    const subEl = document.getElementById('adminSupportSub');
+    if (titleEl) titleEl.textContent = name;
+    if (subEl) subEl.textContent = (t?.username ? '@' + t.username + ' · ' : '') + 'ID ' + adminSupportActiveId;
+    const box = document.getElementById('adminSupportMessages');
+    if (box) {
+        box.dataset.ready = '';
+        box.innerHTML = '<div class="chat-loading"><span class="shop-btn-spin"></span> Загрузка диалога...</div>';
+    }
+    loadAdminSupportThread(adminSupportActiveId, true);
+    setTimeout(() => { try { document.getElementById('adminSupportInput')?.focus(); } catch (e) {} }, 220);
+}
+function openAdminSupportChat() {
+    if (!isAdminUser) { showAppToast('Доступ запрещён'); return; }
+    closeSettingsPanel();
+    closeModals();
+    const modal = document.getElementById('adminSupportModal');
+    if (!modal) return;
+    modal.classList.add('open');
+    adminSupportShowList();
+    if (adminSupportPollTimer) clearInterval(adminSupportPollTimer);
+    adminSupportPollTimer = setInterval(() => {
+        const m = document.getElementById('adminSupportModal');
+        if (!m || !m.classList.contains('open')) {
+            clearInterval(adminSupportPollTimer);
+            adminSupportPollTimer = null;
+            return;
+        }
+        if (adminSupportActiveId) loadAdminSupportThread(adminSupportActiveId, false);
+        else loadAdminSupportThreads(false);
+    }, 2500);
+}
+async function sendAdminSupportMessage() {
+    if (adminSupportSending || !adminSupportActiveId) return;
+    const input = document.getElementById('adminSupportInput');
+    const btn = document.getElementById('adminSupportSendBtn');
+    const text = String(input?.value || '').trim();
+    if (!text) { showAppToast('Введите сообщение'); return; }
+    adminSupportSending = true;
+    if (btn) btn.disabled = true;
+    try {
+        const res = await api('/api/admin/support/reply', { userId: adminSupportActiveId, text });
+        if (res && res.ok) {
+            if (input) { input.value = ''; input.style.height = 'auto'; }
+            const msgs = Array.isArray(res.messages) ? res.messages : (Array.isArray(res.thread?.messages) ? res.thread.messages : []);
+            adminSupportLastKey = JSON.stringify(msgs.map(m => [m.id, m.from, m.text, m.ts]));
+            const box = document.getElementById('adminSupportMessages');
+            if (box) box.dataset.ready = '';
+            supportRenderMessages(box, msgs, 'admin');
+            const t = adminSupportThreads.find(x => String(x.userId) === String(adminSupportActiveId));
+            if (t) { t.lastAt = Date.now(); t.lastText = text.slice(0, 160); t.lastFrom = 'admin'; }
+            try { tg?.HapticFeedback?.impactOccurred?.('light'); } catch (e) {}
+        } else {
+            showAppToast(res?.error || 'Не удалось отправить ответ');
+        }
+    } finally {
+        adminSupportSending = false;
+        if (btn) btn.disabled = false;
+        try { input?.focus(); } catch (e) {}
+    }
+}
+bindChatInput(document.getElementById('adminSupportInput'), sendAdminSupportMessage);
+document.getElementById('adminSupportSendBtn')?.addEventListener('click', sendAdminSupportMessage);
+document.getElementById('adminSupportList')?.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-admin-thread]');
+    if (!b) return;
+    openAdminSupportThread(b.dataset.adminThread);
+});
+document.getElementById('adminSupportBackBtn')?.addEventListener('click', () => {
+    if (adminSupportActiveId) {
+        adminSupportShowList();
+    } else {
+        if (adminSupportPollTimer) { clearInterval(adminSupportPollTimer); adminSupportPollTimer = null; }
+        document.getElementById('adminSupportModal')?.classList.remove('open');
+        refreshAdminSupportBadge();
+    }
+});
+window.openShop = openShop;
+window.openSupportChat = openSupportChat;
+window.openAdminSupportChat = openAdminSupportChat;
+window.refreshAdminSupportBadge = refreshAdminSupportBadge;
 
 /* ---- Касса: суммы, подгонка ширины поля, заголовок ---- */
 function rcFit(inp) {
