@@ -151,10 +151,10 @@ function saveSetting(key, val) {
 
 let balance = 0, currentDiff = 'medium', gameActive = false, currentGameId = null;
 let pickaxeBusy = false;
-let fishBusy = false, fishAuto = false, fishTurbo = false, fkReady = false, fkTotal = 0, fkBonusCost = 0;
+let fishBusy = false, fishAuto = false, fishTurbo = false, fishTnt = false, fkReady = false;
 let wheelBusy = false, whReady = false, whChip = 10, whRot = 0;
 const whBets = { x2: 0, x4: 0, x5: 0, x10: 0, x50: 0 };
-let fkState = { fishShards: 0, fishFreeSpins: 0, fishFreeBet: 0 };
+let fkState = { fishBars: {}, fishFreeSpins: 0, fishFreeBet: 0, fishFreeTotal: 0, fishFsGrid: null, fishFsCount: 0 };
 let pkAutoPlaying = false;
 
 /* ---------- КИРКА (Falling Pickaxe) — состояние совместимости (убрано) ---------- */
@@ -6951,12 +6951,15 @@ async function whPlay() {
    РЫБАЛКА (Fish Boom 1:1)
    ============================================================ */
 
-const FK_GRID_COLS = 5;
-const FK_GRID_ROWS = 4;
+// Официальное поле Fish Boom: 4 колонки × 5 строк, индекс = row * 4 + col.
+const FK_GRID_COLS = 4;
+const FK_GRID_ROWS = 5;
 const FK_CELL_COUNT = FK_GRID_COLS * FK_GRID_ROWS;
-// Отображение поля на экране: 4 колонки × 5 строк (транспонировано относительно бэкенда 5×4)
-const FK_VIEW_COLS = 4;
-const FK_VIEW_ROWS = 5;
+const FK_VIEW_COLS = FK_GRID_COLS;
+const FK_VIEW_ROWS = FK_GRID_ROWS;
+const FK_MAX_BAR = 55;
+// Типы бэкенда -> визуальные спрайты (Low1 — мелкая оранжевая, ..., High1 — золотой король).
+const FK_TYPE_TO_VISUAL = { Low1: 'small', Low2: 'medium', Med1: 'big', Med2: 'shark', High1: 'gold', High2: 'big', Dynamite: 'tnt', Empty: 'empty' };
 
 const fkEl = id => document.getElementById(id);
 const fkMs = ms => fishTurbo ? ms / 2 : ms;
@@ -7141,6 +7144,7 @@ function fkFormatMoney(v) {
 
 function fkLabelFor(type, mult, bet) {
   if (type === 'tnt') return 'TNT';
+  if (type === 'empty') return '';
   return fkFormatMoney((Number(mult) || 0) * bet);
 }
 
@@ -7154,15 +7158,33 @@ function fkLabelK(text) {
   return 0.118;
 }
 
-function fkBuildCell(type, mult, idx, slot) {
+function fkNormalizeCell(raw, idx) {
+  const r = raw || {};
+  const ft = r.ft || r.type || 'Empty';
+  const visual = FK_TYPE_TO_VISUAL[ft] || 'empty';
+  const m = (ft === 'Dynamite' || ft === 'Empty') ? 0 : Number(r.amount ?? r.m ?? 0);
+  const cell = { t: visual, ft: ft, m: m, raw: r, index: idx };
+  if (ft === 'High2') cell.pair = true;
+  return cell;
+}
+
+function fkBuildCell(c, idx, slot) {
+  const type = c.t;
+  const mult = c.m;
   const cell = document.createElement('div');
-  cell.className = 'fk-cell fk-' + type;
+  cell.className = 'fk-cell fk-' + type + ' fk-type-' + String(c.ft || '').toLowerCase() + (c.pair ? ' fk-high2' : '');
   const delay = (slot % FK_VIEW_COLS) * 35 + Math.floor(slot / FK_VIEW_COLS) * 22 + (idx % 2) * 10;
   cell.style.setProperty('--in', delay + 'ms');
   cell.style.setProperty('--bob', (-(idx % 7) * 0.37).toFixed(2) + 's');
   cell.dataset.t = type;
+  cell.dataset.ft = c.ft || '';
   cell.dataset.m = String(mult);
   cell.dataset.idx = String(idx);
+  if (c.raw && c.raw.isTriggered) cell.dataset.triggered = '1';
+  if (type === 'empty') {
+    cell.innerHTML = '<i class="fk-empty-ripple"></i>';
+    return cell;
+  }
   const label = fkLabelFor(type, mult, fkCurrentBet());
   cell.innerHTML = '<i class="fk-cell-bubble"></i><div class="fk-sprite-wrap">' + fkSpriteSvg(type) + '</div>' +
     '<div class="fk-mult-wrap"><em class="fk-mult-cap" style="--k:' + fkLabelK(label) + '">' + label + '</em></div>';
@@ -7172,42 +7194,30 @@ function fkBuildCell(type, mult, idx, slot) {
 function fkRenderGrid(grid) {
   if (!fkGridEl) return;
   fkGridEl.innerHTML = '';
-  fkGridData = grid;
+  const norm = new Array(FK_CELL_COUNT);
   fkCellEls = new Array(FK_CELL_COUNT);
-  // Бэкенд отдаёт поле 5×4 (индекс = row*5 + col). Показываем его транспонированным:
-  // 4 колонки × 5 строк, как в оригинальном Fish Boom, сохраняя соседство клеток (для TNT 3×3).
-  for (let slot = 0; slot < FK_CELL_COUNT; slot++) {
-    const dR = Math.floor(slot / FK_VIEW_COLS);
-    const dC = slot % FK_VIEW_COLS;
-    const idx = dC * FK_GRID_COLS + dR;
-    const c = grid[idx] || { t: 'small', m: 0 };
-    const cell = fkBuildCell(c.t, c.m, idx, slot);
+  for (let idx = 0; idx < FK_CELL_COUNT; idx++) {
+    const c = fkNormalizeCell((grid && grid[idx]) || { type: 'Empty' }, idx);
+    norm[idx] = c;
+    const cell = fkBuildCell(c, idx, idx);
     fkCellEls[idx] = cell;
     fkGridEl.appendChild(cell);
   }
+  fkGridData = norm;
   fkUpdateLabels();
 }
 
-const FK_INIT_M = { small: 1.5, medium: 3, big: 8, shark: 20, gold: 50, boot: 0, tnt: 0 };
-// Стартовая витрина (порядок — визуальный, 4×5, как на референсе)
+// Стартовая витрина: 4 колонки × 5 строк, как в Fish Boom.
 const FK_PREVIEW = [
-  'tnt', 'small', 'small', 'tnt',
-  'gold', 'gold', 'medium', 'medium',
-  'big', 'big', 'gold', 'shark',
-  'shark', 'shark', 'tnt', 'shark',
-  'gold', 'gold', 'medium', 'big',
+  { type: 'Low1', amount: 0.75 }, { type: 'Empty' }, { type: 'Low2', amount: 1.5 }, { type: 'Empty' },
+  { type: 'Med1', amount: 4 }, { type: 'High2', amount: 7 }, { type: 'High2', amount: 7 }, { type: 'Low1', amount: 0.5 },
+  { type: 'Empty' }, { type: 'Low1', amount: 1 }, { type: 'Dynamite' }, { type: 'Med2', amount: 10 },
+  { type: 'High1', amount: 25 }, { type: 'Empty' }, { type: 'Low2', amount: 0.75 }, { type: 'Empty' },
+  { type: 'Empty' }, { type: 'Low2', amount: 1 }, { type: 'High1', amount: 100 }, { type: 'Empty' },
 ];
 
 function fkInitGrid() {
-  const grid = new Array(FK_CELL_COUNT);
-  for (let slot = 0; slot < FK_CELL_COUNT; slot++) {
-    const dR = Math.floor(slot / FK_VIEW_COLS);
-    const dC = slot % FK_VIEW_COLS;
-    const idx = dC * FK_GRID_COLS + dR;
-    const t = FK_PREVIEW[slot] || 'small';
-    grid[idx] = { t: t, m: FK_INIT_M[t] };
-  }
-  fkRenderGrid(grid);
+  fkRenderGrid(FK_PREVIEW);
 }
 
 function fkUpdateLabels() {
@@ -7242,38 +7252,48 @@ function fkFitGrid() {
 
 function fkSync() {
   if (!fishBusy) fkUpdateLabels();
-  const fs = fkState.fishFreeSpins;
+  const fs = Number(fkState.fishFreeSpins) || 0;
+  const pending = Array.isArray(fkState.fishFsGrid) && fkState.fishFsGrid.length === 9;
+  const miniEl = fkEl('fkMini');
+  const miniOpen = !!(miniEl && !miniEl.hidden);
   const bet = Number(fkEl('fkBet').value) || 1;
-  const tntBet = +(bet * 15).toFixed(2);
-  fkBonusTextEl.textContent = fs ? '🎣 БЕСПЛАТНЫЕ ЗАБРОСЫ: ' + fs : '🎣 Улов до бонуса: ' + fkState.fishShards + ' / 5';
-  fkBarEl.style.transform = 'scaleX(' + (fs ? 1 : Math.min(1, fkState.fishShards / 5)) + ')';
+  const bars = (fkState.fishBars && typeof fkState.fishBars === 'object') ? fkState.fishBars : {};
+  const barNow = Math.max(0, Math.min(FK_MAX_BAR, Number(bars[String(bet)] || 0)));
+  const tntBet = +(bet * 2).toFixed(2);
+  if (pending) fkBonusTextEl.textContent = '🎣 FREE SPIN MINI-GAME';
+  else if (fs > 0) fkBonusTextEl.textContent = '🎣 FREE SPINS: ' + fs + ' · WIN ' + fkFormatMoney(fkState.fishFreeTotal || 0);
+  else fkBonusTextEl.textContent = '🎣 Bet Bar: ' + barNow + ' / ' + FK_MAX_BAR;
+  fkBarEl.style.transform = 'scaleX(' + ((fs > 0 || pending) ? 1 : Math.min(1, barNow / FK_MAX_BAR)) + ')';
 
-  // Кнопка PLAY: во время заброса «занята» (пульсирует), в серии бонуса показывает бейдж FREE
-  fkCastBtnEl.disabled = fishBusy;
-  fkCastBtnEl.classList.toggle('fk-free', fs > 0);
-  fkCastBtnEl.setAttribute('aria-label', (fs ? 'Бесплатный заброс (' + fs + '). ' : 'Играть. ') + 'Удерживайте для турбо');
+  // Кнопка PLAY: во время спина «занята», в серии бонуса показывает бейдж FREE / MINI
+  fkCastBtnEl.disabled = fishBusy || pending || miniOpen;
+  fkCastBtnEl.classList.toggle('fk-free', fs > 0 || pending || miniOpen);
+  fkCastBtnEl.setAttribute('aria-label', (pending ? 'Мини-игра. ' : fs ? 'Бесплатные вращения (' + fs + '). ' : 'Играть. ') + 'Удерживайте для турбо');
   const freeBadge = fkEl('fkFreeBadge');
   if (freeBadge) {
-    freeBadge.hidden = !fs;
-    if (fs) freeBadge.textContent = 'FREE ' + fs;
+    freeBadge.hidden = !(fs > 0 || pending);
+    if (pending) freeBadge.textContent = 'MINI';
+    else if (fs > 0) freeBadge.textContent = 'FREE ' + fs;
   }
 
   // BALANCE — текущий баланс игрока в звёздах
   const balEl = fkEl('fkBalanceVal');
   if (balEl) balEl.textContent = formatStars(balance);
 
-  // TNT BET — стоимость бонус-раунда 15× (режим bonus_buy в /api/fishing/cast)
+  // TNT BET — режим за 2× ставки: гарантирует Dynamite на поле, Bet Bar не заполняет
   if (fkBuyBtnEl) {
-    fkBuyBtnEl.disabled = fishBusy || fs > 0;
+    fkBuyBtnEl.disabled = fishBusy || fs > 0 || pending || miniOpen;
+    fkBuyBtnEl.classList.toggle('fk-tnt-on', fishTnt);
+    fkBuyBtnEl.setAttribute('aria-pressed', fishTnt ? 'true' : 'false');
     const tntValEl = fkEl('fkTntBetVal');
     if (tntValEl) tntValEl.textContent = formatStars(tntBet);
-    fkBuyBtnEl.setAttribute('aria-label', 'TNT BET — бонус-раунд 15× за ' + formatStars(tntBet) + ' ⭐');
-    fkBuyBtnEl.title = 'TNT BET: бонус-раунд 15× — ' + formatStars(tntBet) + ' ⭐';
+    fkBuyBtnEl.setAttribute('aria-label', 'TNT BET — спин с Dynamite за ' + formatStars(tntBet) + ' ⭐ (2× ставки)');
+    fkBuyBtnEl.title = (fishTnt ? 'TNT BET включён: ' : 'TNT BET: ') + formatStars(tntBet) + ' ⭐ за спин (2× ставки)';
   }
   fkFitBalance();
 
-  // BET: блокируем ввод и быстрые чипы во время заброса и серии бесплатных забросов
-  const fkLockBet = fishBusy || fs > 0;
+  // BET: блокируем ввод и быстрые чипы во время спина, мини-игры и free spins
+  const fkLockBet = fishBusy || fs > 0 || pending || miniOpen;
   const fkBetInput = fkEl('fkBet');
   if (fkBetInput) fkBetInput.disabled = fkLockBet;
   fkFitBetInput();
@@ -7354,7 +7374,8 @@ function fkBetTile() {
   return inp && inp.closest ? inp.closest('.fk-bet') : null;
 }
 function fkOpenQuickBet() {
-  if (!fkQuickBetEl || fishBusy || fkState.fishFreeSpins > 0) return;
+  const pending = Array.isArray(fkState.fishFsGrid) && fkState.fishFsGrid.length === 9;
+  if (!fkQuickBetEl || fishBusy || fkState.fishFreeSpins > 0 || pending) return;
   fkQuickBetEl.classList.add('open');
   const tile = fkBetTile();
   if (tile) tile.classList.add('fk-bet-open');
@@ -7415,9 +7436,16 @@ function fkInit() {
       if (b.id === 'fkSoundBtn') { soundOn = !soundOn; saveSetting('soundOn', soundOn); fkSync(); }
       if (b.id === 'fkAutoBtn') { fishAuto = !fishAuto; b.setAttribute('aria-pressed', fishAuto); if (fishAuto) fkPlay(); }
       if (b.id === 'fkCast') { fkCloseQuickBet(); fkPlay(); }
-      if (b.id === 'fkBuy') { fkCloseQuickBet(); openBonusBuyModal('fishing'); }
+      if (b.id === 'fkBuy') {
+        if (fishBusy || fkState.fishFreeSpins > 0 || (Array.isArray(fkState.fishFsGrid) && fkState.fishFsGrid.length === 9)) return;
+        fishTnt = !fishTnt;
+        fkCloseQuickBet();
+        if (soundOn) tone(fishTnt ? 520 : 340, 0.08, 'triangle', 0.05);
+      }
       fkSync();
     });
+    const miniBtn = fkEl('fkMiniBtn');
+    if (miniBtn) miniBtn.addEventListener('click', fkMiniButtonClick);
 
     const betInput = fkEl('fkBet');
     if (betInput) {
@@ -7480,6 +7508,12 @@ function fkInit() {
   fkSync();
   fkFitGrid();
   fkDecor();
+  // Восстановление после перезагрузки: показываем мини-игру или продолжаем free spins.
+  if (Array.isArray(fkState.fishFsGrid) && fkState.fishFsGrid.length === 9) {
+    setTimeout(function() { if (!fishBusy) fkShowMiniPrepare(fkState.fishFsGrid); }, 120);
+  } else if (fkState.fishFreeSpins > 0 && currentView === 'fishing') {
+    setTimeout(function() { if (!fishBusy && currentView === 'fishing') fkRunFreeSpins(); }, 500);
+  }
 }
 
 function fkCellPos(cell) {
@@ -8045,8 +8079,8 @@ async function fkTntBoom(tntCell, tntCells, cells) {
   }
 }
 
-async function fkDropAndCatch(rig, hook, dist, tntCells, cells) {
-  const t = hook.h;
+async function fkDropAndCatch(rig, hook, dist, tntCells, cells, res) {
+  const t = fkGridData[hook.idx] || { t: 'empty', ft: 'Empty', m: 0 };
   const cell = hook.cell;
   const pos = hook.pos;
   const target = fkShowTarget(pos.x, pos.cy, pos.w || 64);
@@ -8054,6 +8088,7 @@ async function fkDropAndCatch(rig, hook, dist, tntCells, cells) {
   target.remove();
   await fkWait(80);
   const bet = fkCurrentBet();
+  const winMult = Number(res && res.coeff) || 0;
 
   if (t.t === 'tnt') {
     await fkTntBoom(cell, tntCells, cells);
@@ -8062,23 +8097,31 @@ async function fkDropAndCatch(rig, hook, dist, tntCells, cells) {
   }
 
   const retract = fkRetractRig(rig, dist);
-  if (t.t === 'boot') {
+  if (t.t === 'empty' || t.t === 'boot') {
     cell.classList.add('fk-dim');
     fkCatchBurst(pos, false);
-    fkFloat('$0', '#c7d9ea', pos.x, pos.cy, { tone: 'boot' });
     if (soundOn) tone(180, 0.14, 'sine', 0.06, 0, 110);
-    await fkWait(fkMs(150));
-    await fkLiftSprite(cell, pos.x, pos.y);
+    await fkWait(fkMs(130));
     await retract;
   } else {
     cell.classList.add('caught');
-    fkCatchBurst(pos, t.t === 'gold' || t.t === 'shark');
-    fkFloat('+' + fkFormatMoney((Number(t.m) || 0) * bet), '#ffe36e', pos.x, pos.cy, { tone: 'gold', big: t.t === 'gold' || t.t === 'shark' });
-    if (soundOn) tone(620 + Math.min(5, Math.round(Number(t.m) || 0)) * 70, 0.09, 'triangle', 0.06);
+    const partnerIdx = (res && res.partnerIndex !== null && res.partnerIndex !== undefined) ? Number(res.partnerIndex) : -1;
+    const partner = (t.pair && Number.isInteger(partnerIdx) && cells[partnerIdx]) ? cells[partnerIdx] : null;
+    if (partner) partner.classList.add('caught');
+    const big = t.t === 'gold' || t.t === 'shark' || !!partner || winMult >= 15;
+    fkCatchBurst(pos, big);
+    fkFloat('+' + fkFormatMoney(winMult * bet), '#ffe36e', pos.x, pos.cy, { tone: 'gold', big: big });
+    if (soundOn) tone(620 + Math.min(6, Math.round(winMult)) * 65, 0.09, 'triangle', 0.06);
     haptic('light');
     await fkWait(fkMs(170));
-    await fkLiftSprite(cell, pos.x, pos.y);
+    const lifts = [fkLiftSprite(cell, pos.x, pos.y)];
+    if (partner) {
+      const pp = fkCellPos(partner);
+      lifts.push(fkLiftSprite(partner, pp.x, pp.y));
+    }
+    await Promise.all(lifts);
     cell.classList.remove('caught');
+    if (partner) partner.classList.remove('caught');
     await retract;
   }
 }
@@ -8092,11 +8135,11 @@ async function fkAnimateCast(res) {
 
   const cells = fkCellEls;
   const seaW = fkSeaEl ? fkSeaEl.clientWidth : 360;
-  const hooks = (res.hooks || []).map(function(h) {
-    const cell = cells[h.cell];
+  const hooks = (res.prizePosition === null || res.prizePosition === undefined ? [] : [res.prizePosition]).map(function(idx) {
+    const cell = cells[idx];
     if (!cell) return null;
     const p = fkCellPos(cell);
-    return { h: h, cell: cell, pos: p, x: p.x, y: p.y };
+    return { idx: idx, cell: cell, pos: p, x: p.x, y: p.y };
   }).filter(Boolean);
 
   const rigs = hooks.map(function(hook) {
@@ -8115,12 +8158,15 @@ async function fkAnimateCast(res) {
   });
 
   await fkWait(110);
+  const tntCells = (res.grid || [])
+    .filter(function(c) { return c && c.isTriggered && c.index !== res.prizePosition; })
+    .map(function(c) { return c.index; });
 
   const jobs = [];
   for (let i = 0; i < rigs.length; i++) {
     if (i > 0) await fkWait(130);
     const dist = Math.max(24, hooks[i].y - 6);
-    jobs.push(fkDropAndCatch(rigs[i], hooks[i], dist, res.tntCells || [], cells));
+    jobs.push(fkDropAndCatch(rigs[i], hooks[i], dist, tntCells, cells, res));
   }
   await Promise.all(jobs);
 
@@ -8129,12 +8175,157 @@ async function fkAnimateCast(res) {
   fkGridEl.querySelectorAll('.fk-cell.hit').forEach(function(c) { c.classList.remove('hit'); });
 }
 
+/* ---------- Free Spin Mini-Game (3×3) и серия free spins ---------- */
+let fkMiniRevealing = false, fkMiniReady = false, fkMiniCount = 0;
+
+function fkShowMiniPrepare(gridVals) {
+  const el = fkEl('fkMini');
+  if (!el || !Array.isArray(gridVals) || gridVals.length !== 9) return;
+  fkMiniReady = false;
+  fkMiniRevealing = false;
+  fkMiniCount = 0;
+  const sub = fkEl('fkMiniSub');
+  if (sub) sub.textContent = 'Поймайте летающую рыбу';
+  const grid = fkEl('fkMiniGrid');
+  if (grid) {
+    grid.innerHTML = '';
+    gridVals.forEach(function(v, i) {
+      const cell = document.createElement('div');
+      cell.className = 'fk-mini-cell';
+      cell.dataset.i = String(i);
+      cell.innerHTML = '<span class="fk-mini-fish">' + fkFishSvg('gold') + '</span><b class="fk-mini-num">' + v + '</b>';
+      grid.appendChild(cell);
+    });
+  }
+  const btn = fkEl('fkMiniBtn');
+  if (btn) { btn.disabled = false; btn.textContent = 'КРУТИТЬ'; }
+  el.hidden = false;
+  if (fkReady) fkSync();
+}
+
+async function fkMiniReveal() {
+  if (fishBusy || fkMiniRevealing || fkMiniReady) return;
+  fkMiniRevealing = true;
+  fishBusy = true;
+  const btn = fkEl('fkMiniBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '...'; }
+  const grid = fkEl('fkMiniGrid');
+  if (grid) grid.querySelectorAll('.fk-mini-cell').forEach(function(c) { c.classList.remove('win'); c.classList.add('spinning'); });
+  fkSync();
+  let res = null;
+  try {
+    res = await api('/api/fishing/cast', { action: 'step' });
+    if (!res?.ok) {
+      showAppToast(res?.error || 'Не удалось запустить мини-игру');
+      if (res) fkApplyState(res);
+      return;
+    }
+    fkApplyState(res);
+    await fkWait(650);
+    if (grid) {
+      grid.querySelectorAll('.fk-mini-cell').forEach(function(c) { c.classList.remove('spinning'); });
+      const winCell = grid.querySelector('.fk-mini-cell[data-i="' + Number(res.freeSpinsGridPosition) + '"]');
+      if (winCell) winCell.classList.add('win');
+    }
+    fkMiniCount = Number(res.freeSpinCount) || 0;
+    fkMiniReady = true;
+    const sub = fkEl('fkMiniSub');
+    if (sub) sub.textContent = 'Поймано ' + fkMiniCount + ' бесплатных вращений!';
+    if (btn) { btn.disabled = false; btn.textContent = 'ЗАБРАТЬ ' + fkMiniCount + ' FS'; }
+    if (soundOn) tone(760, 0.16, 'triangle', 0.06, 0, 980);
+    hapticNotify('success');
+  } catch (e) {
+    console.error('fishing mini-game:', e);
+    showAppToast('Ошибка мини-игры');
+  } finally {
+    fkMiniRevealing = false;
+    fishBusy = false;
+    fkSync();
+  }
+}
+
+function fkMiniButtonClick() {
+  if (fkMiniRevealing || fishBusy) return;
+  if (!fkMiniReady) { fkMiniReveal(); return; }
+  const el = fkEl('fkMini');
+  if (el) el.hidden = true;
+  fkMiniReady = false;
+  fkRunFreeSpins();
+}
+
+async function fkRunFreeSpins() {
+  if (fishBusy) return;
+  if (fkState.fishFreeSpins <= 0) return;
+  const miniEl = fkEl('fkMini');
+  if (miniEl) miniEl.hidden = true;
+  fkMiniReady = false;
+  const baseBet = Number(fkState.fishFreeBet) || Number(fkEl('fkBet').value) || 1;
+  const initial = Number(fkState.fishFsCount) || Number(fkState.fishFreeSpins) || 0;
+  let total = 0;
+  while (fkState.fishFreeSpins > 0) {
+    fishBusy = true;
+    fkSync();
+    try {
+      const res = await api('/api/fishing/cast', { action: 'step' });
+      if (!res?.ok) {
+        showAppToast(res?.error || 'Ошибка бесплатного вращения');
+        if (res) fkApplyState(res);
+        break;
+      }
+      fkWinEl.textContent = '';
+      await fkAnimateCast(res);
+      sgApplyUserData(res, true);
+      fkApplyState(res);
+      total = Number(res.freeSpinWinAmount) || total;
+      const left = Number(res.freeSpinRoundLeft) || 0;
+      const shownCount = Number(res.freeSpinCount) || initial;
+      fkWinEl.textContent = 'FREE ' + left + ' / ' + shownCount + (res.roundWin > 0 ? ' · +' + formatStars(res.roundWin) + ' ⭐' : '');
+      if (res.roundWin > 0) {
+        if (soundOn) tone(720, 0.08, 'triangle', 0.055, 0, 940);
+        if (Number(res.coeff) >= 5) hapticNotify('success');
+      }
+      await fkWait(res.isFinished ? 260 : 420);
+    } catch (e) {
+      console.error('fishing free spin:', e);
+      break;
+    } finally {
+      fishBusy = false;
+      fkSync();
+    }
+  }
+  fishBusy = false;
+  fkSync();
+  if (total > 0) {
+    fkWinEl.textContent = 'FREE SPINS: + ' + formatStars(total) + ' ⭐';
+    sfxWin();
+    hapticNotify('success');
+    await fkWait(520);
+    openBonusResultModal({ game: 'fishing', win: total, cost: 0, bet: baseBet });
+  } else {
+    await fkWait(300);
+  }
+  if (fishAuto && currentView === 'fishing') {
+    setTimeout(function fkAfterBonus() {
+      if (currentView !== 'fishing' || fishBusy) return;
+      if (document.getElementById('bonusResultModal')?.classList.contains('open')) {
+        setTimeout(fkAfterBonus, 300);
+        return;
+      }
+      if (fishAuto && fkState.fishFreeSpins <= 0 && !(Array.isArray(fkState.fishFsGrid) && fkState.fishFsGrid.length === 9)) fkPlay();
+    }, 900);
+  }
+}
+
 async function fkPlay(forced) {
   if (fishBusy) return;
+  const miniOverlay = fkEl('fkMini');
+  if (miniOverlay && !miniOverlay.hidden) return;
+  if (fkState.fishFreeSpins > 0) { fkRunFreeSpins(); return; }
+  if (Array.isArray(fkState.fishFsGrid) && fkState.fishFsGrid.length === 9) { fkShowMiniPrepare(fkState.fishFsGrid); return; }
   fkSetBet(fkEl('fkBet').value);
   const bet = Number(fkEl('fkBet').value);
-  const mode = fkState.fishFreeSpins > 0 ? 'freespin' : (forced === 'bonus_buy' ? 'bonus_buy' : 'normal');
-  const cost = bet * { normal: 1, bonus_buy: 15, freespin: 0 }[mode];
+  const useTnt = !!fishTnt;
+  const cost = +(bet * (useTnt ? 2 : 1)).toFixed(2);
   if (balance < cost) {
     fishAuto = false;
     fkSync();
@@ -8148,12 +8339,11 @@ async function fkPlay(forced) {
   try {
     updateBalanceUI(balance - cost, true);
     debited = true;
-    const res = await api('/api/fishing/cast', { bet, mode });
+    const res = await api('/api/fishing/cast', { action: 'bet', bet, isUseDynamite: useTnt });
     if (!res?.ok) {
       updateBalanceUI(balance + cost, true);
       if (res) fkApplyState(res);
-      if (mode === 'bonus_buy') fkBonusCost = 0;
-      showAppToast(res?.error || 'Не удалось забросить');
+      showAppToast(res?.error || 'Не удалось сделать спин');
       return;
     }
     debited = false;
@@ -8166,49 +8356,43 @@ async function fkPlay(forced) {
     failed = false;
     if (res.win > 0) {
       fkWinEl.textContent = '+ ' + formatStars(res.win) + ' ⭐';
-      if (res.totalMult >= 1) { sfxWin(); hapticNotify('success'); }
+      if (Number(res.coeff) >= 1) { sfxWin(); hapticNotify('success'); }
     }
-    // Запоминаем стоимость купленного бонуса (для серии за осколки стоимость = 0)
-    if (res.mode === 'bonus_buy') fkBonusCost = +(bet * 15).toFixed(2);
-    if (res.mode !== 'normal') {
-      fkTotal += res.win;
-      if (!res.fishFreeSpins) {
-        const bonusTotal = fkTotal;
-        const bonusCost = fkBonusCost;
-        const bonusBet = Number(res.fishFreeBet) || bet;
-        fkTotal = 0;
-        fkBonusCost = 0;
-        fkWinEl.textContent = 'Бонус: + ' + formatStars(bonusTotal) + ' ⭐';
-        await fkWait(600);
-        openBonusResultModal({ game: 'fishing', win: bonusTotal, cost: bonusCost, bet: bonusBet });
-      }
+    if (res.isFreeSpinRoundPrepare && Array.isArray(res.freeSpinsGrid)) {
+      fkShowMiniPrepare(res.freeSpinsGrid);
     }
   } catch (e) {
     console.error('fishing:', e);
     if (debited) updateBalanceUI(balance + cost, true);
-    if (mode === 'bonus_buy') fkBonusCost = 0;
   } finally {
     if (failed) fishAuto = false;
     fishBusy = false;
     fkSync();
-    const series = fkState.fishFreeSpins > 0 && !failed;
-    if ((series || fishAuto) && currentView === 'fishing') {
+    const hasBonus = fkState.fishFreeSpins > 0 || (Array.isArray(fkState.fishFsGrid) && fkState.fishFsGrid.length === 9);
+    if (!failed && !hasBonus && fishAuto && currentView === 'fishing') {
       setTimeout(function fkAutoTick() {
         if (currentView !== 'fishing') return;
-        // Пока открыто окно подтверждения/итогов бонуса — не запускаем заброс за ним
         if (fishBusy || document.getElementById('bonusBuyModal')?.classList.contains('open') || document.getElementById('bonusResultModal')?.classList.contains('open')) {
           setTimeout(fkAutoTick, 250);
           return;
         }
-        if (fkState.fishFreeSpins > 0 || fishAuto) fkPlay();
-      }, series ? 700 : 600);
+        if (fishAuto && fkState.fishFreeSpins <= 0) fkPlay();
+      }, 600);
     }
   }
 }
 
 function fkApplyState(data) {
   if (!data) return;
-  for (const k in fkState) if (data[k] !== undefined) fkState[k] = Number(data[k]) || 0;
+  if (data.fishBars && typeof data.fishBars === 'object' && !Array.isArray(data.fishBars)) fkState.fishBars = Object.assign({}, data.fishBars);
+  for (const k of ['fishFreeSpins', 'fishFreeBet', 'fishFreeTotal', 'fishFsCount']) {
+    if (data[k] !== undefined) fkState[k] = Number(data[k]) || 0;
+  }
+  if (data.fishFsGrid !== undefined) {
+    fkState.fishFsGrid = (Array.isArray(data.fishFsGrid) && data.fishFsGrid.length === 9)
+      ? data.fishFsGrid.map(function(v) { return Number(v) || 1; })
+      : null;
+  }
   if (fkReady) fkSync();
 }
 window.initFishing = fkInit;
@@ -13329,7 +13513,7 @@ renderRoad(); updateActionButtons(); syncQuickBetHighlight(); updateDailyQuestUI
 buildBannerSlides();
 
 /* ============================================================
-   Подтверждение покупки бонус-раунда 15× (Кирка / Рыбалка)
+   Подтверждение покупки бонус-раунда 15× (Кирка)
    ============================================================ */
 const BONUS_BUY_CONFIG = {
     pickaxe: {
@@ -13338,13 +13522,6 @@ const BONUS_BUY_CONFIG = {
         icon: '⛏',
         tag: 'Бонус 15× · Кирка',
         img: 'bonus_pickaxe.webp'
-    },
-    fishing: {
-        title: '⚡ Бонус-раунд · Рыбалка',
-        desc: '5 забросов без сапог с повышенным шансом на крупный улов. Все забросы прокрутятся автоматически!',
-        icon: '🎣',
-        tag: 'Бонус 15× · Рыбалка',
-        img: 'bonus_buy_fishing.webp'
     }
 };
 let bonusBuyGame = null;
@@ -13365,7 +13542,6 @@ function openBonusBuyModal(game) {
     if (!cfg) return;
     // Не открываем во время активного раунда или серии бесплатных спинов
     if (game === 'pickaxe' && (pkBusy || pkFreeSpins > 0)) return;
-    if (game === 'fishing' && (fishBusy || fkState.fishFreeSpins > 0)) return;
 
     const bet = bonusBuyBet(game);
     const cost = +(bet * 15).toFixed(2);
@@ -13442,10 +13618,7 @@ function confirmBonusBuy() {
         showAppToast('Недостаточно звёзд');
         return;
     }
-    if (game === 'fishing') {
-        if (fishBusy || fkState.fishFreeSpins > 0) return;
-        fkPlay('bonus_buy');
-    } else if (game === 'pickaxe') {
+    if (game === 'pickaxe') {
         if (pkBusy || pkFreeSpins > 0) return;
         pkPlay('bonus_buy');
     }
@@ -13618,10 +13791,16 @@ function rpTrack(path, payload, data) {
         rpPush({ t: Date.now(), k: 's', g: 'wheel50', b: bet });
         if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'wheel50', b: bet, w: win });
     } else if (path === '/api/fishing/cast' && data.ok) {
-        const cost = Number(data.cost) || 0;
         const win = Number(data.win) || 0;
-        rpPush({ t: Date.now(), k: 's', g: 'fishing', b: cost });
-        if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'fishing', b: cost, w: win });
+        const isStep = !!(payload && payload.action === 'step');
+        if (isStep) {
+            // Шаги мини-игры и free spins — не новая ставка, только выигрыш.
+            if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'fishing', b: Number(data.betAmount) || 0, w: win });
+        } else {
+            const cost = Number(data.cost) || 0;
+            rpPush({ t: Date.now(), k: 's', g: 'fishing', b: cost });
+            if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'fishing', b: cost, w: win });
+        }
     } else if (path === '/api/pickaxe/play' && data.ok) {
         const bet = Number(payload && payload.bet) || 0;
         const win = Number(data.result?.totalWin ?? data.win) || 0;
