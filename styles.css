@@ -12635,3 +12635,214 @@ html.pc #chickenScreen #wheel50View #whSpin { height: 54px; font-size: 17px; }
 @media (prefers-reduced-motion: reduce) {
     #wheel50View #whCenter.win { animation: none; }
 }
+
+/* ===== Fishing Fish Boom: пустые клетки, Big Fish, TNT BET и мини-игра ===== */
+.fk-cell.fk-empty {
+    border-color: rgba(180, 232, 255, .10);
+    background: linear-gradient(180deg, rgba(210, 244, 255, .05) 0%, rgba(12, 76, 128, .08) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+.fk-cell.fk-empty::before { display: none; }
+.fk-empty-ripple {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 42%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1.5px solid rgba(205, 242, 255, .22);
+    transform: translate(-50%, -50%);
+    animation: fkEmptyRipple 2.8s ease-in-out infinite;
+    animation-delay: var(--bob, 0s);
+    pointer-events: none;
+}
+@keyframes fkEmptyRipple {
+    0%, 100% { opacity: .18; transform: translate(-50%, -50%) scale(.82); }
+    50% { opacity: .5; transform: translate(-50%, -50%) scale(1.08); }
+}
+.fk-cell.fk-high2 {
+    border-color: rgba(205, 160, 255, .72);
+    background: radial-gradient(circle at 50% 42%, rgba(166, 96, 255, .36) 0%, rgba(86, 48, 196, .16) 48%, rgba(10, 64, 118, .22) 100%);
+    box-shadow: inset 0 0 16px rgba(186, 126, 255, .32), 0 0 14px rgba(150, 92, 255, .34);
+    animation: fkCellBubbleIn .62s cubic-bezier(.22,.9,.32,1.08) backwards, fkHigh2Glow 2s ease-in-out infinite;
+}
+.fk-cell.fk-high2 .fk-sprite {
+    filter: drop-shadow(0 0 8px rgba(198, 146, 255, .9)) drop-shadow(0 3px 3px rgba(30, 8, 70, .5));
+}
+@keyframes fkHigh2Glow {
+    0%, 100% { box-shadow: inset 0 0 16px rgba(186, 126, 255, .26), 0 0 10px rgba(150, 92, 255, .26); }
+    50% { box-shadow: inset 0 0 22px rgba(210, 164, 255, .44), 0 0 20px rgba(170, 112, 255, .5); }
+}
+.fk-cell.fk-type-low1 { border-color: rgba(255, 196, 118, .38); }
+.fk-cell.fk-type-low2 { border-color: rgba(130, 230, 150, .38); }
+.fk-cell.fk-type-med1 { border-color: rgba(126, 196, 255, .42); }
+.fk-cell.fk-type-med2 { border-color: rgba(255, 132, 132, .46); }
+.fk-cell.fk-type-high1 {
+    border-color: rgba(255, 224, 120, .72);
+    box-shadow: inset 0 0 20px rgba(255, 208, 76, .34), 0 0 16px rgba(255, 196, 60, .36);
+}
+.fk-cell[data-triggered="1"] {
+    box-shadow: inset 0 0 0 1px rgba(255, 150, 90, .55), 0 0 0 2px rgba(255, 120, 60, .16);
+}
+.fk-tntbet.fk-tnt-on {
+    background: linear-gradient(180deg, rgba(150, 46, 34, .82) 0%, rgba(86, 22, 18, .88) 100%);
+    border-color: rgba(255, 142, 100, .75);
+    box-shadow: inset 0 1px 0 rgba(255, 220, 200, .25), 0 0 0 2px rgba(255, 110, 70, .22), 0 0 14px rgba(255, 90, 50, .36);
+}
+.fk-tntbet.fk-tnt-on .fk-stat-lbl { color: #ffd7c8; }
+
+/* --- Free Spin Mini-Game: оверлей внутри .fk-sea --- */
+.fk-mini {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    background: radial-gradient(circle at 50% 45%, rgba(4, 34, 70, .72) 0%, rgba(2, 14, 34, .88) 100%);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    animation: fkMiniFadeIn .22s ease-out both;
+}
+.fk-mini[hidden] { display: none !important; }
+.fk-mini-card {
+    width: min(94%, 330px);
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 14px 12px;
+    border-radius: 20px;
+    border: 1.5px solid rgba(255, 214, 102, .58);
+    background: linear-gradient(180deg, rgba(14, 70, 122, .96) 0%, rgba(4, 28, 62, .98) 100%);
+    box-shadow: 0 18px 42px rgba(0, 8, 26, .68), inset 0 1px 0 rgba(255, 255, 255, .2), 0 0 26px rgba(255, 196, 70, .16);
+    animation: fkMiniCardIn .32s cubic-bezier(.2, 1.25, .36, 1) both;
+}
+.fk-mini-title {
+    display: block;
+    font-family: "Luckiest Guy", Montserrat, system-ui, sans-serif;
+    font-size: clamp(17px, 5vw, 23px);
+    line-height: 1.08;
+    letter-spacing: .4px;
+    text-align: center;
+    color: #ffe36e;
+    text-shadow: 0 2px 0 rgba(104, 44, 0, .85), 0 0 18px rgba(255, 200, 70, .5);
+}
+.fk-mini-sub {
+    display: block;
+    min-height: 16px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+    color: #d5f2ff;
+}
+.fk-mini-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+.fk-mini-cell {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    border: 1px solid rgba(176, 232, 255, .34);
+    background: radial-gradient(circle at 50% 36%, rgba(92, 190, 246, .3) 0%, rgba(10, 62, 116, .38) 72%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 -5px 10px rgba(1, 18, 48, .26);
+    overflow: hidden;
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease, opacity .18s ease;
+}
+.fk-mini-fish {
+    position: absolute;
+    inset: 8% 8% 26%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: .92;
+    transition: opacity .18s ease, transform .18s ease, filter .18s ease;
+}
+.fk-mini-fish svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+    filter: drop-shadow(0 3px 3px rgba(1, 16, 42, .5));
+    animation: fkFishBob 2.4s ease-in-out infinite;
+}
+.fk-mini-num {
+    position: absolute;
+    left: 5%;
+    right: 5%;
+    bottom: 5%;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 23%;
+    border-radius: 999px;
+    background: rgba(3, 14, 30, .78);
+    color: #ffe36e;
+    font-size: clamp(12px, 3.6vw, 16px);
+    font-weight: 900;
+    line-height: 1;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .65);
+}
+.fk-mini-cell.spinning .fk-mini-fish { animation: fkMiniShake .28s linear infinite; }
+.fk-mini-cell.spinning { border-color: rgba(255, 224, 120, .62); }
+.fk-mini-cell.win {
+    border-color: #ffe36e;
+    background: radial-gradient(circle at 50% 36%, rgba(255, 220, 96, .48) 0%, rgba(16, 82, 140, .42) 76%);
+    box-shadow: 0 0 0 2px rgba(255, 214, 90, .72), 0 0 22px rgba(255, 200, 70, .72), inset 0 1px 0 rgba(255, 255, 255, .3);
+    animation: fkMiniWinPulse .8s ease-in-out infinite;
+    z-index: 2;
+}
+.fk-mini-cell.win .fk-mini-fish { opacity: 1; filter: drop-shadow(0 0 8px rgba(255, 224, 120, .95)); }
+.fk-mini-cell.used:not(.win) { opacity: .35; }
+.fk-mini-btn {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 16px;
+    border-radius: 13px;
+    border: 1px solid rgba(255, 244, 190, .7);
+    background: linear-gradient(180deg, #ffe36e 0%, #ffb81f 52%, #e8890a 100%);
+    color: #4a2200;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: .5px;
+    line-height: 1.1;
+    text-transform: uppercase;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, .45);
+    box-shadow: 0 5px 14px rgba(0, 10, 30, .45), inset 0 1px 0 rgba(255, 255, 255, .6);
+    cursor: pointer;
+}
+#fishingView .fk-mini-btn:disabled { opacity: .55; }
+@keyframes fkMiniFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fkMiniCardIn {
+    0% { opacity: 0; transform: translateY(12px) scale(.9); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes fkMiniShake {
+    0%, 100% { transform: translate(0, 0) rotate(-3deg); }
+    25% { transform: translate(-2px, 2px) rotate(3deg); }
+    50% { transform: translate(2px, -1px) rotate(-2deg); }
+    75% { transform: translate(-1px, -2px) rotate(2deg); }
+}
+@keyframes fkMiniWinPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .fk-cell.fk-high2,
+    .fk-empty-ripple,
+    .fk-mini,
+    .fk-mini-card,
+    .fk-mini-cell.win,
+    .fk-mini-cell.spinning .fk-mini-fish,
+    .fk-mini-fish svg { animation: none !important; }
+}
