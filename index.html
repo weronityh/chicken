@@ -20,7 +20,6 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
         <link rel="stylesheet" href="styles.css?v=23">
         <link rel="stylesheet" href="desktop.css?v=8">
-        <link rel="stylesheet" href="sermat-skin.css?v=2">
 </head>
 <body>
 <div id="appLoader" class="app-loader">
@@ -145,6 +144,14 @@
 
             <div class="banner-carousel" id="bannerCarousel">
                 <div class="banner-track" id="bannerTrack">
+                    <div class="banner-slide" id="bannerSlideFirstDep" style="display:none;">
+                        <div class="banner-slot">
+                            <img src="promo_slide_1.webp" alt="Бонус" onerror="this.style.display='none'">
+                        </div>
+                        <div class="banner-slide-content">
+                            <button class="banner-btn" type="button" onclick="event.stopPropagation(); openCashierTab('deposit')">Пополнить →</button>
+                        </div>
+                    </div>
                     <div class="banner-slide" id="bannerSlideHappyHour" style="display:none;">
                         <div class="banner-slot">
                             <img src="promo_slide_2.webp" alt="Счастливый час" onerror="this.style.display='none'">
@@ -1173,6 +1180,7 @@
                     </div>
 
                     <div id="depositNeedBanner" class="rc-banner" style="display:none;"></div>
+                    <div id="firstDepBanner" class="rc-banner good" style="display:none;">Бонус на первый депозит: <b>+<span id="firstDepBannerPct">10</span>%</b> <img src="goldstar.webp" alt="⭐"></div>
                     <div id="depositPromoBanner" class="rc-banner good" style="display:none;"></div>
 
                     <div class="rc-lbl">Сумма пополнения</div>
@@ -1295,6 +1303,15 @@
 
             <div class="rc-body">
                 <div class="bonus-rp-list">
+                    <section class="rp-card bonus-rp-card" id="bonusFirstDepCard" onclick="openCashierTab('deposit')">
+                        <span class="bonus-rp-ico">🎁</span>
+                        <div class="bonus-rp-info">
+                            <div class="bonus-rp-title">+<span id="bonusFirstDepPctTitle">15</span>% к первому депозиту</div>
+                            <div class="bonus-rp-desc">Пополни от 100 <img class="inline-star" src="goldstar.webp" alt="⭐"> и забери бонус</div>
+                        </div>
+                        <button class="rp-btn primary bonus-rp-btn" type="button" onclick="closeModals(); openCashierTab('deposit')">Получить +<span id="bonusFirstDepPctBtn">15</span>%</button>
+                    </section>
+
                     <section class="bonus-art-card" id="bonusWheelCard" onclick="openBonusWheel()">
                         <img src="bon_wheel_new.webp" alt="Колесо фортуны" loading="lazy" decoding="async">
                         <span id="hubWheelTimer" class="bonus-art-timer">Через 0 ч 0 мин</span>
@@ -1448,50 +1465,56 @@
                 </button>
             </div>
             <div class="rc-body ref-body">
-                <div class="gs-friends-sub">Зови друзей — получай <b style="color:#fff;">10%</b> с их пополнений и <b style="color:#c4b5fd;">билеты</b></div>
+                <section class="ref-card ref-rules ref-rules-banner">
+                    <div class="ref-banner ref-banner-static" role="img" aria-label="Пригласи друга и получи 5 звёзд, и получай процент">
+                        <div class="ref-banner-copy">
+                            <div class="ref-banner-kicker">Пригласи друга</div>
+                            <div class="ref-banner-title">и получи <span class="ref-banner-num">5</span> звёзд</div>
+                            <div class="ref-banner-percent">и получай процент</div>
+                        </div>
+                        <div class="ref-banner-star"><img src="goldstar.webp" alt="" draggable="false" loading="lazy" decoding="async"></div>
+                    </div>
+                </section>
 
-                <section class="gs-friends-card">
-                    <div class="gs-friends-stats">
-                        <div class="gs-friends-stat"><b id="refCount">0</b><span>Друзей</span></div>
-                        <div class="gs-friends-stat"><b id="refActive">0</b><span>Активных</span></div>
-                        <div class="gs-friends-stat"><b id="refEarned">0</b><span>⭐ Доход</span></div>
+                <section class="ref-card ref-invite-card">
+                    <div class="ref-row">
+                        <div class="ref-row-info">
+                            <div class="ref-row-label">Моя ссылка</div>
+                            <div class="ref-row-value" id="refLinkText"></div>
+                        </div>
+                        <button class="ref-copy-btn" id="copyRefBtnHub" type="button" onclick="copyReferralLink()">Копировать</button>
                     </div>
-                    <div class="gs-friends-actions">
-                        <button class="gs-btn green" id="shareRefBtnHub" type="button" onclick="shareReferral()">
-                            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M21.5 3.2L2.8 10.4c-1.1.4-1.1 1.9 0 2.3l4.7 1.6 1.7 5.3c.3 1 1.6 1.2 2.2.4l2.5-2.8 4.7 3.4c.9.6 2.1.1 2.3-.9l3-15.1c.2-1.1-.9-1.9-1.9-1.4zM9.4 14.5l8.4-7.3-6.7 8.6-.3 3.1-1.4-4.4z"/></svg>
-                            Пригласить друга
-                        </button>
-                        <button class="gs-btn dark" id="copyRefBtnHub" type="button" onclick="copyReferralLink()">Ссылка</button>
+                    <div class="ref-row">
+                        <div class="ref-row-info">
+                            <div class="ref-row-label">Промокод</div>
+                            <div class="ref-row-value ref-code" id="refPromoCode">REF</div>
+                        </div>
+                        <button class="ref-copy-btn" id="copyRefCodeBtn" type="button" onclick="copyReferralCode()">Копировать</button>
                     </div>
+                    <button class="ref-invite-btn" id="shareRefBtnHub" type="button" onclick="shareReferral()">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 3.2L2.8 10.4c-1.1.4-1.1 1.9 0 2.3l4.7 1.6 1.7 5.3c.3 1 1.6 1.2 2.2.4l2.5-2.8 4.7 3.4c.9.6 2.1.1 2.3-.9l3-15.1c.2-1.1-.9-1.9-1.9-1.4zM9.4 14.5l8.4-7.3-6.7 8.6-.3 3.1-1.4-4.4z"/></svg>
+                        Пригласить
+                    </button>
                     <div class="ref-copy-status" id="refCopyStatus" aria-live="polite"></div>
                 </section>
 
-                <section class="gs-friends-card">
-                    <div class="gs-friends-h">Твой промокод</div>
-                    <div class="gs-link-row" style="margin-bottom:10px;">
-                        <div class="gs-code-display" id="refPromoCode">REF</div>
-                        <button class="gs-mini-btn" id="copyRefCodeBtn" type="button" onclick="copyReferralCode()">Копировать</button>
+                <div class="ref-stats-grid">
+                    <div class="ref-stat-tile"><div class="ref-stat-val" id="refCount">0</div><div class="ref-stat-lbl">Друзей</div></div>
+                    <div class="ref-stat-tile"><div class="ref-stat-val" id="refActive">0</div><div class="ref-stat-lbl">С бонусом</div></div>
+                    <div class="ref-stat-tile"><div class="ref-stat-val" id="refEarned">0 <img src="goldstar.webp" alt="⭐"></div><div class="ref-stat-lbl">Заработано</div></div>
+                </div>
+
+                <section class="ref-income-card">
+                    <div class="ref-income-left">
+                        <div class="ref-income-val"><span id="refEarnedBig">0</span> <img src="goldstar.webp" alt="⭐"> <span class="ref-income-pct">5%</span></div>
+<div class="ref-income-title">Доход с друзей</div>
+<div class="ref-income-sub">+5 <img class="inline-star" src="goldstar.webp" alt="⭐"> за 1-й депозит друга от 100 <img class="inline-star" src="goldstar.webp" alt="⭐"> + 5% с каждого слитого депозита друга</div>
                     </div>
-                    <div class="gs-friends-h" style="margin-top:14px;">Твоя ссылка</div>
-                    <div class="gs-link-row">
-                        <div class="gs-link-val" id="refLinkText"></div>
-                    </div>
+                    <div class="ref-income-state" id="refIncomeState">Копится</div>
                 </section>
 
-                <section class="gs-friends-card">
-                    <div class="gs-friends-h">Что ты получаешь</div>
-                    <div class="gs-perks">
-                        <div class="gs-perk"><span style="font-size:20px;">💸</span><div><b>10%</b> с пополнений друзей<small>Начисляем на бонусный баланс, отыгрыш x5</small></div></div>
-                        <div class="gs-perk"><span style="font-size:20px;">🎟️</span><div><b>+7 билетов</b> за друга<small>Друг за 7 дней пополнил от 100 ⭐ и сделал оборот от 300 ⭐</small></div></div>
-                        <div class="gs-perk"><span style="font-size:20px;">🎁</span><div><b>Билеты</b> за активность<small>Ежедневные задания и промокоды тоже приносят билеты</small></div></div>
-                    </div>
-                    <div class="gs-friends-note">Доход с друзей: <b id="refEarnedBig" style="color:#fff;">0</b> ⭐ · <span id="refIncomeState">За месяц: 0 ⭐</span><br>До 5 засчитанных друзей в сутки. Взаимные приглашения и мультиаккаунты не начисляются.</div>
-                </section>
-
-                <section class="gs-friends-card">
-                    <div class="gs-friends-h">Твои друзья</div>
-                    <div id="refListBox" class="ref-list-box">Загрузка…</div>
-                </section>
+                <div class="ref-friends-head">Ваши друзья</div>
+                <div id="refListBox" class="ref-list-box">Загрузка…</div>
             </div>
         </div>
     </div>
@@ -2355,9 +2378,8 @@
 
 </div>
 
-<script src="app.js?v=33"></script>
+<script src="app.js?v=32"></script>
 <script src="desktop.js?v=3"></script>
-<script src="sermat-skin.js?v=3"></script>
 <!-- Service Worker отключён, чтобы Telegram WebView не отдавал старый закэшированный HTML -->
 <!-- <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));</script> -->
 <script>
