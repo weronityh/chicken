@@ -135,7 +135,7 @@
 
   const sideFoot = document.createElement('div');
   sideFoot.className = 'pc-side-foot';
-  sideFoot.textContent = 'SermatPlay · игры на Telegram Stars ⭐';
+  sideFoot.innerHTML = 'SermatPlay · игры на Telegram Stars <img class="inline-star" src="goldstar.webp" alt="⭐">';
   side.appendChild(sideFoot);
 
   app.parentElement.appendChild(side);
