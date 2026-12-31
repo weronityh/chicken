@@ -167,10 +167,11 @@ let nextWheelAt = 0, canWheel = false;
 let refCount = 0, refEarned = 0, refMonthEarned = 0, refMonthKey = '', refList = [];
 let topWinsList = [];
 let myWithdraws = [];
-const FIRST_DEPOSIT_BONUS_PCT = 15; // должно совпадать с FIRST_DEPOSIT_BONUS_PCT в worker.js (0.15)
+const FIRST_DEPOSIT_BONUS_PCT = 10; // должно совпадать с FIRST_DEPOSIT_BONUS_PCT в worker.js (0.10)
 let firstDepositBonusAvailable = false, userWagered = 0, userRequiredWager = 0, bonusTargetBalance = 0;
 let pendingBonusWagerRequired = 0, pendingBonusWagerProgress = 0;
 let userTotalDonated = 0, userRealDonated = 0, userHasAdminGiven = false, minDonatedToWithdraw = 0, pendingDepositPromoPct = 0, pendingDepositPromoCode = '';
+let withdrawableBalance = 0, lockedBonusBalance = 0, firstDepositUnlockTarget = 0;
 let happyHourPct = 0;
 let dailyWagered = 0, dailyQuestTarget = 800, dailyQuestReward = 15, dailyQuestClaimed = false;
 let vipLevel = 0, vipName = 'Новичок', vipCashbackPct = 5;let streakCount = 0, streakClaimedToday = false, streakRewards = [1, 1, 2, 3, 4, 5, 10];
@@ -303,7 +304,7 @@ let rocketCloudWindInit = false;
                 const statusClass = w.status === 'done' ? 'done' : 'pending';
                 const statusText = w.status === 'done' ? '✓ Выплачено' : 'На рассмотрении';
                 const isGift = w && (w.type === 'cases' || w.giftId || w.giftName || w.giftNames || (Array.isArray(w.gifts) && w.gifts.length));
-                const amountText = `${formatStars(w.amount)} ⭐`;
+                const amountText = `${formatStars(w.amount)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
                 const giftLabel = withdrawalGiftNames(w) || w.giftId || 'Подарок';
                 const typeHtml = isGift
                     ? `🎁 Вывод подарка: ${escapeHtml(String(giftLabel))} (${amountText})`
@@ -747,7 +748,7 @@ function updateLobbyStreakWidget() {
             : `Сегодня получено • стрик ${activeCount} дн.`;
     } else {
         const reward = rewards[curDay - 1] || 0;
-        el.textContent = `День ${curDay} из 7 • награда ${formatStars(reward)} ⭐`;
+        el.innerHTML = withGoldStars(`День ${curDay} из 7 • награда ${formatStars(reward)} ⭐`);
     }
 }
 function renderStreakModal() {
@@ -773,9 +774,9 @@ function renderStreakModal() {
     const lockHint = document.getElementById('streakLockHint');
     if (lockHint) {
         lockHint.style.display = streakLockUntilDay7 ? 'block' : 'none';
-        lockHint.textContent = streakLockUntilDay7
+        lockHint.innerHTML = withGoldStars(streakLockUntilDay7
             ? 'Вывод бонусных звёзд откроется после получения награды 7-го дня стрика (или после пополнения от 100 ⭐).'
-            : '';
+            : '');
     }
     if (btn) {
         if (streakClaimedToday) {
@@ -784,7 +785,7 @@ function renderStreakModal() {
         } else {
             const reward = rewards[curDay - 1] || 0;
             btn.disabled = false;
-            btn.textContent = `Забрать +${formatStars(reward)} ⭐`;
+            btn.innerHTML = withGoldStars(`Забрать +${formatStars(reward)} ⭐`);
         }
     }
 }
@@ -862,9 +863,9 @@ function syncLeaderboardTabs() {
     if (titleEl) titleEl.textContent = isRace ? 'Гонка дня' : 'Топ рефоводов';
     const noteEl = document.getElementById('lbNote');
     if (noteEl) {
-        noteEl.textContent = isRace
+        noteEl.innerHTML = withGoldStars(isRace
             ? 'Топ-5 игроков по обороту за сегодня делят призовой фонд 100 ⭐'
-            : 'Топ-10 рефоводов по доходу с друзей за этот месяц';
+            : 'Топ-10 рефоводов по доходу с друзей за этот месяц');
     }
 }
 function renderLeaderboardBanner() {
@@ -876,10 +877,10 @@ function renderLeaderboardBanner() {
             ? leaderboardData.prizes
             : [45, 25, 15, 10, 5];
         const fund = prizes.reduce((sum, p) => sum + (Number(p) || 0), 0);
-        banner.innerHTML = `Ваш оборот сегодня: <b>${formatStars(myWager)}</b> ⭐<br>Призовой фонд: <b>${formatStars(fund)}</b> ⭐`;
+        banner.innerHTML = `Ваш оборот сегодня: <b>${formatStars(myWager)}</b> <img class="inline-star" src="goldstar.webp" alt="⭐"><br>Призовой фонд: <b>${formatStars(fund)}</b> <img class="inline-star" src="goldstar.webp" alt="⭐">`;
     } else {
         const monthEarned = Number(leaderboardData?.myRefMonthEarned ?? refMonthEarned) || 0;
-        banner.innerHTML = `Ваши друзья: <b>${formatStars(refCount)}</b><br>За месяц: <b>${formatStars(monthEarned)}</b> ⭐`;
+        banner.innerHTML = `Ваши друзья: <b>${formatStars(refCount)}</b><br>За месяц: <b>${formatStars(monthEarned)}</b> <img class="inline-star" src="goldstar.webp" alt="⭐">`;
     }
 }
 function renderLeaderboard() {
@@ -908,7 +909,7 @@ function renderLeaderboard() {
             <div class="lb-place">${place}</div>
             <div class="lb-info">
                 <div class="lb-name">${escapeHtml(String(name))}</div>
-                <div class="lb-sub">${escapeHtml(subText)}</div>
+                <div class="lb-sub">${withGoldStars(subText)}</div>
             </div>
             <div class="lb-val">${formatStars(value)} <img src="goldstar.webp" alt="⭐"></div>
         </div>`;
@@ -992,7 +993,7 @@ document.getElementById('admOverviewCasesPoolBtn')?.addEventListener('click', as
             const b = res.casesBank;
             const poolEl = document.getElementById('admOverviewCasesPool');
             if (poolEl) poolEl.innerHTML = `${formatStars(Number(b.pool) || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
-            if (status) status.textContent = `Резерв установлен: ${formatStars(Number(b.pool) || 0)} ⭐`;
+            if (status) status.innerHTML = withGoldStars(`Резерв установлен: ${formatStars(Number(b.pool) || 0)} ⭐`);
             input.value = '';
             setTimeout(() => { if (status) status.textContent = ''; }, 2500);
             hapticNotify('success');
@@ -1834,7 +1835,7 @@ function updateReferralCard() {
     if (earnedBigEl) earnedBigEl.textContent = formatStars(refEarned);
     if (incomeStateEl) {
         const monthVal = Number(refMonthEarned) || 0;
-        incomeStateEl.textContent = monthVal > 0 ? `За месяц: +${formatStars(monthVal)} ⭐` : 'За месяц: 0 ⭐';
+        incomeStateEl.innerHTML = withGoldStars(monthVal > 0 ? `За месяц: +${formatStars(monthVal)} ⭐` : 'За месяц: 0 ⭐');
         incomeStateEl.classList.toggle('earned', monthVal > 0);
         if (refMonthKey) incomeStateEl.title = `Период: ${refMonthKey}`;
     }
@@ -2001,6 +2002,9 @@ async function authUserRequest() {
             bonusTargetBalance = Number(data.bonusTargetBalance) || 0;
             userTotalDonated = Number(data.totalDonated) || 0;
             userRealDonated = Number(data.realDonated) || 0;
+            withdrawableBalance = Number(data.withdrawable ?? data.balance) || 0;
+            lockedBonusBalance = Number(data.lockedBonus) || 0;
+            firstDepositUnlockTarget = Number(data.firstDepositUnlockTarget) || 0;
             userHasAdminGiven = !!data.hasAdminGiven;
             minDonatedToWithdraw = Number(data.minDonatedToWithdraw) || 0;
             const srvResetSeq = Number(data.statsResetSeq) || 0;
@@ -2131,9 +2135,9 @@ function updateVipCardUI(data) {
     if (barEl) barEl.setAttribute('aria-valuenow', String(Math.round(pct)));
     if (pctEl) pctEl.textContent = (Number.isInteger(pct) ? pct : pct.toFixed(1)) + '%';
     if (progressEl) {
-        progressEl.textContent = isMax
+        progressEl.innerHTML = withGoldStars(isMax
             ? `${formatStars(current)} ⭐ · МАКСИМУМ`
-            : `${formatStars(current)} / ${formatStars(nextWager)} ⭐`;
+            : `${formatStars(current)} / ${formatStars(nextWager)} ⭐`);
     }
     card.dataset.vipLevel = String(level);
 }
@@ -2770,7 +2774,7 @@ function escapeHtml(str) {
     try { return JSON.parse(str); } catch (e) { return fallback; }
 }
 function withGoldStars(str) {
-    return escapeHtml(str).replace(/[??]/g, '<img class="inline-star" src="goldstar.webp" alt="⭐">');
+    return escapeHtml(str).replace(/[⭐🌟]/g, '<img class="inline-star" src="goldstar.webp" alt="⭐">');
 }
 function adminRtpBadge() {
     // RTP фиксирован для всех игроков и игр — персональных режимов больше нет.
@@ -2850,7 +2854,7 @@ function admGameInfo(key) {
 }
 function admResetPlayerDetailsView() {
     const setHTML = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
-    const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+    const setText = (id, text) => { const el = document.getElementById(id); if (el) el.innerHTML = withGoldStars(text); };
     setHTML('admPNetProfit', '…');
     setHTML('admPTurnover', '…');
     setText('admPGamesPlayed', '…');
@@ -2896,7 +2900,7 @@ function admResetPlayerDetailsView() {
 function adminRenderPlayerDetails(p) {
     if (!p) return;
     const setHTML = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
-    const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+    const setText = (id, text) => { const el = document.getElementById(id); if (el) el.innerHTML = withGoldStars(text); };
 
     // Компактная сводка
     setText('admSummaryName', p.firstName || (p.username ? `@${String(p.username).replace(/^@+/, '')}` : `Игрок ${p.tgId}`));
@@ -2963,7 +2967,7 @@ function adminRenderPlayerDetails(p) {
     if (!hints.length) hints.push('Нет активного отложенного бонуса — реальные звёзды можно выводить сразу.');
     const hintEl = document.getElementById('admPWagerHint');
     if (hintEl) {
-        hintEl.textContent = hints.join(' ');
+        hintEl.innerHTML = withGoldStars(hints.join(' '));
         hintEl.classList.toggle('warn', !wagerDone || bonusTarget > 0);
     }
     const resetBtn = document.getElementById('admPlayerResetWagerBtn');
@@ -2976,7 +2980,7 @@ function adminRenderPlayerDetails(p) {
 }
 
 function renderAdminPlayerHistory(p) {
-    const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+    const setText = (id, text) => { const el = document.getElementById(id); if (el) el.innerHTML = withGoldStars(text); };
     // Игры
     const games = Array.isArray(p.recentGames) ? p.recentGames : [];
     const gamesBox = document.getElementById('admPGamesList');
@@ -2998,7 +3002,7 @@ function renderAdminPlayerHistory(p) {
                 <span class="adm-hist-ico">${info.ico}</span>
                 <div class="adm-hist-main">
                     <div class="adm-hist-title">${escapeHtml(info.name)}</div>
-                    <div class="adm-hist-sub">${escapeHtml(parts.join(' · '))}</div>
+                    <div class="adm-hist-sub">${withGoldStars(parts.join(' · '))}</div>
                 </div>
                 <div class="adm-hist-val ${isWin ? 'win' : 'lose'}">${isWin ? '+' + formatStars(win) : '−' + formatStars(bet)} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
             </div>`;
@@ -3013,7 +3017,7 @@ function renderAdminPlayerHistory(p) {
             const when = admFormatDateTime(d.createdAt);
             const sub = [when || 'дата не указана', d.id ? `ID ${String(d.id).slice(0, 14)}` : ''].filter(Boolean).join(' · ');
             return `<div class="adm-hist-row">
-                <span class="adm-hist-ico">⭐</span>
+                <span class="adm-hist-ico"><img class="inline-star" src="goldstar.webp" alt="⭐"></span>
                 <div class="adm-hist-main">
                     <div class="adm-hist-title">Пополнение Stars</div>
                     <div class="adm-hist-sub">${escapeHtml(sub)}</div>
@@ -3048,7 +3052,7 @@ function renderAdminPlayerHistory(p) {
                 <span class="adm-hist-ico">${isCase ? '🎁' : '💸'}</span>
                 <div class="adm-hist-main">
                     <div class="adm-hist-title">${escapeHtml(title)}</div>
-                    <div class="adm-hist-sub">${escapeHtml(sub)}</div>
+                    <div class="adm-hist-sub">${withGoldStars(sub)}</div>
                 </div>
                 <div class="adm-hist-side">
                     <div class="adm-hist-val ${st === 'done' ? 'lose' : 'gold'}">${formatStars(amount)} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
@@ -3073,7 +3077,7 @@ function admTxInfo(type) {
     const map = {
         bet: { ico: '🎲', name: 'Ставка' },
         win: { ico: '🏆', name: 'Выигрыш' },
-        deposit: { ico: '⭐', name: 'Пополнение' },
+        deposit: { ico: '<img class="inline-star" src="goldstar.webp" alt="⭐">', name: 'Пополнение' },
         gift_sell: { ico: '💰', name: 'Продажа подарка' },
         gift_buy: { ico: '🛍', name: 'Покупка подарка' },
         withdraw: { ico: '💸', name: 'Вывод подарками' },
@@ -3151,11 +3155,11 @@ function renderAdminTransactions(items) {
             <span class="adm-hist-ico">${info.ico}</span>
             <div class="adm-hist-main">
                 <div class="adm-hist-title">${escapeHtml(info.name)}</div>
-                <div class="adm-hist-sub">${escapeHtml(sub)}</div>
-                <div class="adm-hist-sub" style="opacity:.75;">Баланс: ${escapeHtml(balText)}</div>
+                <div class="adm-hist-sub">${withGoldStars(sub)}</div>
+                <div class="adm-hist-sub" style="opacity:.75;">Баланс: ${withGoldStars(balText)}</div>
             </div>
             <div class="adm-hist-side">
-                <div class="adm-hist-val ${valCls}">${escapeHtml(valText)}</div>
+                <div class="adm-hist-val ${valCls}">${withGoldStars(valText)}</div>
             </div>
         </div>`;
     }).join('');
@@ -3252,7 +3256,7 @@ function renderAdminGiftPicker() {
             return `<div class="adm-gift-item ${active}" data-gift-id="${escapeHtml(g.id)}">
                 <img src="${escapeHtml(g.img)}" alt="${escapeHtml(g.name)}">
                 <div class="adm-gift-item-name">${escapeHtml(g.name)}</div>
-                <div class="adm-gift-item-price">${formatStars(Number(g.tgPrice || 0))} ⭐</div>
+                <div class="adm-gift-item-price">${formatStars(Number(g.tgPrice || 0))} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
             </div>`;
         }).join('');
     };
@@ -3266,7 +3270,7 @@ function renderAdminGiftPicker() {
         selected = g;
         if (previewImg) previewImg.src = g.img;
         if (previewName) previewName.textContent = g.name;
-        if (previewPrice) previewPrice.textContent = `${formatStars(Number(g.tgPrice || 0))} ⭐`;
+        if (previewPrice) previewPrice.innerHTML = withGoldStars(`${formatStars(Number(g.tgPrice || 0))} ⭐`);
         if (selId) selId.value = g.id;
         if (giveBtn) giveBtn.disabled = false;
     };
@@ -3459,7 +3463,7 @@ async function loadAdminPanelData() {
 }
 
 async function loadAdminOverview(force = false) {
-    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.innerHTML = withGoldStars(val); };
     const setCB = (id, val) => { const el = document.getElementById(id); if (el) el.innerHTML = val; };
     try {
         const res = await api('/api/admin/stats', force ? { force: true } : {}, 20000);
@@ -3518,7 +3522,7 @@ async function loadAdminWithdraws() {
                     const gNames = withdrawalGiftNames(w);
                     const gTg = withdrawalGiftTgPrice(w);
                     const giftInfo = isCase
-                        ? `<br><span style="font-size:11px;color:#8aa694;">Подарки: ${escapeHtml(gNames || '—')}${gTg > 0 ? ` · в Telegram: ${formatStars(gTg)} ⭐` : ''}</span>`
+                        ? `<br><span style="font-size:11px;color:#8aa694;">Подарки: ${escapeHtml(gNames || '—')}${gTg > 0 ? ` · в Telegram: ${formatStars(gTg)} <img class="inline-star" src="goldstar.webp" alt="⭐">` : ''}</span>`
                         : '';
                     const hasReal = w.hasRealDeposit ? ' <span style="color:#10F296;font-weight:800;">• деп есть</span>' : '';
                     const when = admFormatDateTime(w.createdAt || w.ts);
@@ -4042,8 +4046,15 @@ function resetWithdrawGiftSelectionUI() {
     if (maxBtn) maxBtn.style.display = '';
 }
 function setWithdrawError(t) { withdrawErrorEl.innerHTML = withGoldStars(t || ''); }
+function getClientWithdrawable() {
+    const b = Number(balance) || 0;
+    const locked = Number(lockedBonusBalance) || 0;
+    if (locked <= 0) return Math.floor(b);
+    if (firstDepositUnlockTarget > 0 && b >= firstDepositUnlockTarget) return Math.floor(b);
+    return Math.floor(Math.max(0, b - locked));
+}
 document.getElementById('withdrawMaxBtn').onclick = () => {
-    withdrawInput.value = Math.floor(balance);
+    withdrawInput.value = getClientWithdrawable();
     setWithdrawError('');
     updateWithdrawSubmitBtn();
 };
@@ -4058,11 +4069,22 @@ async function submitWithdraw() {
     if (withdrawBusy) return;
     const amount = Math.floor(Number(withdrawInput.value) || 0);
     if (amount < WITHDRAW_MIN) { setWithdrawError(`Минимальный вывод — ${WITHDRAW_MIN} ⭐`); hapticNotify('error'); return; }
-    if (amount > Math.floor(balance)) { setWithdrawError('Недостаточно ⭐ на балансе'); hapticNotify('error'); return; }
+    const avail = getClientWithdrawable();
+    if (amount > avail) {
+        const hint = lockedBonusBalance > 0
+            ? (firstDepositUnlockTarget > 0 ? ` (бонус ${formatStars(lockedBonusBalance)} ⭐ сгорит; дойдите до баланса ${formatStars(firstDepositUnlockTarget)} ⭐, чтобы вывести всё)` : ` (бонус ${formatStars(lockedBonusBalance)} ⭐ сгорит)`)
+            : '';
+        setWithdrawError(`Доступно к выводу: ${avail} ⭐${hint}`);
+        hapticNotify('error');
+        return;
+    }
     if (!tg?.initData) { setWithdrawError('Откройте игру в Telegram'); return; }
     const pendingBon = Number(window.currentBonusBalance || 0);
-    if (pendingBon > 0) {
-        const okGo = await tgConfirm(`Отложенный бонус ${formatStars(pendingBon)} ⭐ не выводится и сгорит при выводе. Продолжить?`);
+    if (pendingBon > 0 || lockedBonusBalance > 0) {
+        const msg = pendingBon > 0
+            ? `Отложенный бонус ${formatStars(pendingBon)} ⭐ не выводится и сгорит при выводе. Продолжить?`
+            : `Неотыгранный бонус ${formatStars(lockedBonusBalance)} ⭐ сгорит при выводе. Продолжить?`;
+        const okGo = await tgConfirm(msg);
         if (!okGo) return;
     }
     withdrawBusy = true; withdrawSubmitBtn.disabled = true;
@@ -4072,6 +4094,8 @@ async function submitWithdraw() {
         if (data && data.ok) {
             if (data.withdrawId) {
                 if (data.balance !== undefined) applyServerBalance(data.balance, true);
+                withdrawableBalance = Number(data.withdrawable ?? data.balance ?? withdrawableBalance);
+                lockedBonusBalance = 0;
                 if (data.bonusTargetBalance !== undefined) bonusTargetBalance = Number(data.bonusTargetBalance) || 0;
                 window.currentBonusBalance = Number(data.bonusBalance || 0);
                 pendingBonusWagerRequired = 0;
@@ -4128,6 +4152,8 @@ async function confirmGiftWithdraw() {
         const data = await api('/api/withdraw', { amount, giftIds: selectedWithdrawGifts.map(g => g.giftId) });
         if (data && data.ok) {
             if (data.balance !== undefined) applyServerBalance(data.balance, true);
+            withdrawableBalance = Number(data.withdrawable ?? data.balance ?? withdrawableBalance);
+            lockedBonusBalance = 0;
             window.currentBonusBalance = Number(data.bonusBalance || 0);
             pendingBonusWagerRequired = 0;
             pendingBonusWagerProgress = 0;
@@ -4184,7 +4210,7 @@ function renderWithdrawGifts(available, budget) {
     if (!Array.isArray(available) || available.length === 0) {
         const empty = document.createElement('div');
         empty.style = 'grid-column:1/-1;padding:14px;text-align:center;font-size:12px;color:#8b95a7;';
-        empty.textContent = `Для суммы ${b} ⭐ пока нет подходящих подарков. Уменьшите сумму или выберите обычный вывод звёзд.`;
+        empty.innerHTML = withGoldStars(`Для суммы ${b} ⭐ пока нет подходящих подарков. Уменьшите сумму или выберите обычный вывод звёзд.`);
         withdrawGiftList.appendChild(empty);
         return;
     }
@@ -4201,8 +4227,8 @@ function renderWithdrawGifts(available, budget) {
         el.innerHTML = (selected ? '<div style="position:absolute;top:3px;right:5px;color:#00E68A;font-weight:bold;font-size:13px;">✓</div>' : '')
             + `<img src="${g.img || 'goldstar.webp'}" style="width:48px;height:48px;object-fit:contain;" alt="">`
             + `<div style="font-weight:bold;line-height:1.15;">${escapeHtml(g.name || '')}</div>`
-            + `<div style="color:#ffd166;font-weight:bold;">${val} ⭐</div>`
-            + (Number(g.value || 0) !== val ? `<div style="color:#8b95a7;font-size:10px;">номинал ${Number(g.value || 0)} ⭐</div>` : '');
+            + `<div style="color:#ffd166;font-weight:bold;">${val} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>`
+            + (Number(g.value || 0) !== val ? `<div style="color:#8b95a7;font-size:10px;">номинал ${Number(g.value || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>` : '');
         el.onclick = () => toggleWithdrawGift(g);
         withdrawGiftList.appendChild(el);
     }
@@ -4216,7 +4242,7 @@ function toggleWithdrawGift(g) {
         const total = +(selectedWithdrawGifts.reduce((s, x) => s + withdrawGiftCost(x), 0) + withdrawGiftCost(g)).toFixed(2);
         const budget = Number(withdrawGiftBudget || withdrawGiftBudgetEl?.textContent || 0);
         if (total > budget) {
-            if (withdrawGiftErrorEl) withdrawGiftErrorEl.textContent = `Не хватает ${total - budget} ⭐: сумма выбранных подарков не может превышать ${budget} ⭐`;
+            if (withdrawGiftErrorEl) withdrawGiftErrorEl.innerHTML = withGoldStars(`Не хватает ${total - budget} ⭐: сумма выбранных подарков не может превышать ${budget} ⭐`);
             hapticNotify('error'); return;
         }
         selectedWithdrawGifts.push(g);
@@ -4231,14 +4257,14 @@ function updateWithdrawGiftSummary() {
     const budget = Number(withdrawGiftBudget || withdrawGiftBudgetEl?.textContent || 0);
     const remaining = Math.max(0, +(budget - total).toFixed(2));
     if (withdrawGiftSummaryEl) {
-        withdrawGiftSummaryEl.textContent = `Выбрано: ${count} ${count === 1 ? 'подарок' : (count >= 2 && count <= 4 ? 'подарка' : 'подарков')} · ${total} ⭐`;
+        withdrawGiftSummaryEl.innerHTML = withGoldStars(`Выбрано: ${count} ${count === 1 ? 'подарок' : (count >= 2 && count <= 4 ? 'подарка' : 'подарков')} · ${total} ⭐`);
     }
     if (withdrawGiftRemainingEl) {
         if (count > 0 && total < WITHDRAW_MIN) {
-            withdrawGiftRemainingEl.textContent = `До минимального вывода ${WITHDRAW_MIN} ⭐ не хватает ${+(WITHDRAW_MIN - total).toFixed(2)} ⭐`;
+            withdrawGiftRemainingEl.innerHTML = withGoldStars(`До минимального вывода ${WITHDRAW_MIN} ⭐ не хватает ${+(WITHDRAW_MIN - total).toFixed(2)} ⭐`);
             withdrawGiftRemainingEl.style.color = '#ffb020';
         } else {
-            withdrawGiftRemainingEl.textContent = `Остаток бюджета: ${remaining} ⭐ из ${budget} ⭐`;
+            withdrawGiftRemainingEl.innerHTML = withGoldStars(`Остаток бюджета: ${remaining} ⭐ из ${budget} ⭐`);
             withdrawGiftRemainingEl.style.color = '#8b95a7';
         }
     }
@@ -4376,7 +4402,7 @@ function renderPendingBonusInfo() {
     const infoEl = document.getElementById('rpBonusWagerVal');
     if (infoEl) {
         if (bonusBal > 0 && req > 0) {
-            infoEl.textContent = `${formatStars(Math.min(prog, req))} / ${formatStars(req)} ⭐`;
+            infoEl.innerHTML = withGoldStars(`${formatStars(Math.min(prog, req))} / ${formatStars(req)} ⭐`);
         } else if (bonusBal > 0) {
             infoEl.textContent = 'готов к переводу';
         } else {
@@ -4970,13 +4996,13 @@ function syncRocketBetUI(forceValue) {
         if (rocketBetActive && !rocketCashedOut) {
             const winTxt = (rocketBetAmount * rocketMultiplier).toFixed(2);
             actionKey = 'fly-win:' + winTxt;
-            actionContent = `<img class="inline-star" src="goldstar.webp" alt="⭐"> Забрать +${winTxt} ⭐`;
+            actionContent = `<img class="inline-star" src="goldstar.webp" alt="⭐"> Забрать +${winTxt} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
             actionAsHtml = true; actionCashout = true; actionGold = rocketMultiplier >= 1.01;
         } else if (rocketCashedOut) {
             const win = rocketCashoutWin > 0 ? rocketCashoutWin : rocketBetAmount * rocketCashoutMult;
             const winTxt = Number(win).toFixed(2);
             actionKey = 'fly-won:' + winTxt;
-            actionContent = `<img class="inline-star" src="goldstar.webp" alt="⭐"> Забрано +${winTxt} ⭐`;
+            actionContent = `<img class="inline-star" src="goldstar.webp" alt="⭐"> Забрано +${winTxt} <img class="inline-star" src="goldstar.webp" alt="⭐">`;
             actionAsHtml = true; actionCashout = true; actionDisabled = true;
         } else {
             actionKey = 'fly-watch'; actionContent = 'Раунд идёт • наблюдаем'; actionDisabled = true;
@@ -6925,7 +6951,7 @@ function whSync() {
     });
     document.querySelectorAll('#wheel50View [data-chip]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.chip) === whChip));
     document.querySelectorAll('#wheel50View [data-spot], #whClear').forEach(b => { b.disabled = wheelBusy; });
-    whEl('whSpin').textContent = wheelBusy ? 'КРУТИМ…' : `КРУТИТЬ • ${whTotal()} ⭐`;
+    whEl('whSpin').innerHTML = withGoldStars(wheelBusy ? 'КРУТИМ…' : `КРУТИТЬ • ${whTotal()} ⭐`);
     whEl('whSpin').disabled = wheelBusy || !whTotal();
     whEl('whSoundBtn').style.opacity = soundOn ? 1 : .4;
 }
@@ -8337,7 +8363,7 @@ async function fkRunFreeSpins() {
       total = Number(res.freeSpinWinAmount) || total;
       const left = Number(res.freeSpinRoundLeft) || 0;
       const shownCount = Number(res.freeSpinCount) || initial;
-      fkWinEl.textContent = 'FREE ' + left + ' / ' + shownCount + (res.roundWin > 0 ? ' · +' + formatStars(res.roundWin) + ' ⭐' : '');
+      fkWinEl.innerHTML = withGoldStars('FREE ' + left + ' / ' + shownCount + (res.roundWin > 0 ? ' · +' + formatStars(res.roundWin) + ' ⭐' : ''));
       if (res.roundWin > 0) {
         if (soundOn) tone(720, 0.08, 'triangle', 0.055, 0, 940);
         if (Number(res.coeff) >= 5) hapticNotify('success');
@@ -8354,7 +8380,7 @@ async function fkRunFreeSpins() {
   fishBusy = false;
   fkSync();
   if (total > 0) {
-    fkWinEl.textContent = 'FREE SPINS: + ' + formatStars(total) + ' ⭐';
+    fkWinEl.innerHTML = withGoldStars('FREE SPINS: + ' + formatStars(total) + ' ⭐');
     sfxWin();
     hapticNotify('success');
     await fkWait(520);
@@ -8413,7 +8439,7 @@ async function fkPlay(forced) {
     }
     failed = false;
     if (res.win > 0) {
-      fkWinEl.textContent = '+ ' + formatStars(res.win) + ' ⭐';
+      fkWinEl.innerHTML = withGoldStars('+ ' + formatStars(res.win) + ' ⭐');
       if (Number(res.coeff) >= 1) { sfxWin(); hapticNotify('success'); }
     }
     if (res.isFreeSpinRoundPrepare && Array.isArray(res.freeSpinsGrid)) {
@@ -9380,9 +9406,9 @@ function pkStepPhysics(dt) {
     pkWinShown = Number(ev.mult) || 0;
 
     if (multEl) {
-      multEl.textContent = pkWinShown > 0
+      multEl.innerHTML = withGoldStars(pkWinShown > 0
         ? '+' + formatStars(bet * pkWinShown) + ' ⭐ · x' + pkWinShown.toFixed(2)
-        : 'x0.00';
+        : 'x0.00');
     }
 
     if (ev.action === 'pos') {
@@ -9957,7 +9983,7 @@ async function pkPlay(forcedMode) {
       if (win > 0) {
         sfxWin();
         hapticNotify('success');
-        if (multEl) multEl.textContent = `+${formatStars(win)} ⭐ · x${finalMult.toFixed(2)}`;
+        if (multEl) multEl.innerHTML = withGoldStars(`+${formatStars(win)} ⭐ · x${finalMult.toFixed(2)}`);
       } else {
         // Если серия бонуса заканчивается с общим плюсом — не играем звук проигрыша,
         // его сменит победный звук итогового окна
@@ -10011,9 +10037,9 @@ function pkSync() {
   const playBtn = pkEl('pkPlay');
   if (playBtn) {
     playBtn.disabled = busy;
-    playBtn.textContent = busy
+    playBtn.innerHTML = withGoldStars(busy
       ? 'КИРКА ПАДАЕТ…'
-      : (pkFreeSpins > 0 ? `БЕСПЛАТНЫЙ СПИН (${pkFreeSpins})` : `ИГРАТЬ · ${formatStars(bet)} ⭐`);
+      : (pkFreeSpins > 0 ? `БЕСПЛАТНЫЙ СПИН (${pkFreeSpins})` : `ИГРАТЬ · ${formatStars(bet)} ⭐`));
   }
   const buyBtn = pkEl('pkBuyBtn');
   if (buyBtn) {
@@ -11460,7 +11486,7 @@ function mnSyncBtn() {
     const s = SG.mines, btn = mnEl('minesActionBtn');
     if (!btn) return;
     const cash = s.active && s.opened.length > 0;
-    btn.textContent = cash ? `ЗАБРАТЬ • ${s.win} ⭐` : s.active ? 'ОТКРОЙ КЛЕТКУ' : `ИГРАТЬ • ${s.bet} ⭐`;
+    btn.innerHTML = withGoldStars(cash ? `ЗАБРАТЬ • ${s.win} ⭐` : s.active ? 'ОТКРОЙ КЛЕТКУ' : `ИГРАТЬ • ${s.bet} ⭐`);
     btn.classList.toggle('is-cashout', cash);
     btn.disabled = s.busy || (s.active && !cash);
     mnEl('minesCountLabel').textContent = `💣 ${s.count}`;
@@ -11469,7 +11495,7 @@ function mnSyncBtn() {
     mnEl('minesBetInput').disabled = s.active || s.busy;
     document.querySelectorAll('.sg-bet-chip[data-game="mines"]').forEach(b => b.disabled = s.active || s.busy);
     mnEl('minesMultVal').textContent = `x${Number(s.mult).toFixed(2)}`;
-    mnEl('minesWinVal').textContent = `${s.win} ⭐`;
+    mnEl('minesWinVal').innerHTML = withGoldStars(`${s.win} ⭐`);
     renderMinesGrid();
 }
 function mnFail(res) {
@@ -11555,7 +11581,7 @@ try {
 function cfSyncBtn() {
     const s = SG.coinflip, btn = mnEl('coinflipPlayBtn');
     if (!btn) return;
-    btn.textContent = s.busy ? 'МОНЕТА ЛЕТИТ…' : `БРОСИТЬ • ${s.bet} ⭐`;
+    btn.innerHTML = withGoldStars(s.busy ? 'МОНЕТА ЛЕТИТ…' : `БРОСИТЬ • ${s.bet} ⭐`);
     btn.disabled = s.busy;
     mnEl('coinflipBetInput').disabled = s.busy;
     document.querySelectorAll('.sg-bet-chip[data-game="coinflip"], .cf-pick-btn').forEach(b => b.disabled = s.busy);
@@ -11602,7 +11628,7 @@ async function cfPlay() {
         await cfSpin(res.landed);
         const win = Number(res.win) || 0, name = res.landed === 'tails' ? 'Решка' : 'Орёл';
         coin.classList.add(win > 0 ? 'is-win' : 'is-lose');
-        status.textContent = win > 0 ? `${name} • +${win} ⭐` : `${name} • не повезло`;
+        status.innerHTML = withGoldStars(win > 0 ? `${name} • +${win} ⭐` : `${name} • не повезло`);
         updateBalanceUI(res.balance, true);
         if (res.totalWagered !== undefined || res.dailyWagered !== undefined) {
             if (res.totalWagered !== undefined) { userWagered = Number(res.totalWagered) || 0; }
@@ -11610,7 +11636,7 @@ async function cfPlay() {
             updateDailyQuestUI();
             updateWithdrawWagerBox();
         }
-        sgPushHistory('coinflip', { label: `${res.landed === 'tails' ? '⭐' : '🦅'} ${win > 0 ? 'x2' : 'x0'}`, cls: win > 0 ? 'tier-mid' : 'sg-loss' });
+        sgPushHistory('coinflip', { label: `${res.landed === 'tails' ? '<img class="inline-star" src="goldstar.webp" alt="⭐">' : '🦅'} ${win > 0 ? 'x2' : 'x0'}`, cls: win > 0 ? 'tier-mid' : 'sg-loss' });
         try { handleLiveWinsPayload(res); } catch (e) {}
         if (win > 0) { sfxWin(); hapticNotify('success'); }
         else { sfxLoss(); hapticNotify('error'); }
@@ -12443,7 +12469,7 @@ function casesRenderInventory() {
       <div class="cases-inv-art"><div class="cases-inv-img" style="background-image:url('${img}')"></div></div>
       <div class="cases-inv-value">${formatStars(val)} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
       <div class="cases-inv-actions">
-        <button type="button" class="cases-inv-btn sell" data-id="${id}">Продать за ${sellPrice} ⭐</button>
+        <button type="button" class="cases-inv-btn sell" data-id="${id}">Продать за ${sellPrice} <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
         <div class="cases-inv-row">
           <button type="button" class="cases-inv-btn wd" data-id="${id}">Вывести</button>
           <button type="button" class="cases-inv-btn upg" data-id="${id}">Улучшить</button>
@@ -12654,7 +12680,7 @@ function casesRenderMultiPopup(items) {
     const img = g.img || it.img || '';
     if (isStars) {
       return `<div class="cases-multi-item is-stars" style="--rarity:${r.c};--rarity-rgb:${r.rgb}">
-        <div class="cases-multi-img">⭐</div>
+        <div class="cases-multi-img"><img class="inline-star" src="goldstar.webp" alt="⭐"></div>
         <div class="cases-multi-name">Звёзды на баланс</div>
         <div class="cases-multi-val">+${formatStars(Number(it.value || 0))} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
       </div>`;
@@ -13224,7 +13250,7 @@ function upgSyncUI() {
   if (upgMyCount) upgMyCount.textContent = `(${srcItems.length}/3)`;
   if (upgMyConfirmBtn) {
     if (srcItems.length === 0) upgMyConfirmBtn.textContent = 'Закрыть';
-    else upgMyConfirmBtn.textContent = `Выбрать (${srcItems.length} · ${formatStars(srcVal)} ⭐)`;
+    else upgMyConfirmBtn.innerHTML = withGoldStars(`Выбрать (${srcItems.length} · ${formatStars(srcVal)} ⭐)`);
   }
 }
 
@@ -13626,7 +13652,7 @@ function openBonusBuyModal(game) {
     if (title) title.textContent = cfg.title;
     if (desc) desc.textContent = cfg.desc;
     if (amount) amount.textContent = formatStars(cost);
-    if (confirmBtn) confirmBtn.textContent = 'Купить и крутить · ' + formatStars(cost) + ' ⭐';
+    if (confirmBtn) confirmBtn.innerHTML = withGoldStars('Купить и крутить · ' + formatStars(cost) + ' ⭐');
     if (icon) icon.textContent = cfg.icon;
     if (tag) tag.textContent = cfg.tag;
     if (art) art.dataset.game = game;
@@ -13727,7 +13753,7 @@ function openBonusResultModal(opts) {
     if (sum) sum.innerHTML = '+' + formatStars(win) + ' <img class="bonus-result-star" src="goldstar.webp" alt="⭐">';
     if (sub) {
         const mult = base > 0 ? 'x' + (win / base).toFixed(2) : '';
-        if (cost > 0) sub.textContent = 'Куплено за ' + formatStars(cost) + ' ⭐' + (mult ? ' · Итог ' + mult : '');
+        if (cost > 0) sub.innerHTML = withGoldStars('Куплено за ' + formatStars(cost) + ' ⭐' + (mult ? ' · Итог ' + mult : ''));
         else if (mult) sub.textContent = 'Бонусная серия · Итог ' + mult;
         else sub.textContent = 'Бонусная серия завершена';
     }
