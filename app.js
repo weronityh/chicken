@@ -167,11 +167,9 @@ let nextWheelAt = 0, canWheel = false;
 let refCount = 0, refEarned = 0, refMonthEarned = 0, refMonthKey = '', refList = [];
 let topWinsList = [];
 let myWithdraws = [];
-const FIRST_DEPOSIT_BONUS_PCT = 10; // должно совпадать с FIRST_DEPOSIT_BONUS_PCT в worker.js (0.10)
-let firstDepositBonusAvailable = false, userWagered = 0, userRequiredWager = 0, bonusTargetBalance = 0;
+let userWagered = 0, userRequiredWager = 0, bonusTargetBalance = 0;
 let pendingBonusWagerRequired = 0, pendingBonusWagerProgress = 0;
 let userTotalDonated = 0, userRealDonated = 0, userHasAdminGiven = false, minDonatedToWithdraw = 0, pendingDepositPromoPct = 0, pendingDepositPromoCode = '';
-let withdrawableBalance = 0, lockedBonusBalance = 0, firstDepositUnlockTarget = 0;
 let happyHourPct = 0;
 let dailyWagered = 0, dailyQuestTarget = 800, dailyQuestReward = 15, dailyQuestClaimed = false;
 let vipLevel = 0, vipName = 'Новичок', vipCashbackPct = 5;let streakCount = 0, streakClaimedToday = false, streakRewards = [1, 1, 2, 3, 4, 5, 10];
@@ -1040,7 +1038,7 @@ function updateCashbackBtn() {
 }
 
 function getDepositBonusPct() {
-    const basePct = Math.max(firstDepositBonusAvailable ? FIRST_DEPOSIT_BONUS_PCT : 0, Number(pendingDepositPromoPct) || 0);
+    const basePct = Number(pendingDepositPromoPct) || 0;
     return Math.max(basePct, Number(happyHourPct) || 0);
 }
 
@@ -1049,9 +1047,9 @@ function updateFirstDepositPreview() {
     const input = document.getElementById('customDepositInput');
     if (!preview) return;
     // Точная копия расчёта из worker.js (successful_payment):
-    // 1-й и 2-й+ депозит: применяется только один наибольший бонус — промо/стартовый или Счастливый час.
+    // применяется только один наибольший бонус — промокод или Счастливый час.
     const promoPct = Math.max(0, Number(pendingDepositPromoPct) || 0);
-    const basePct = firstDepositBonusAvailable ? Math.max(FIRST_DEPOSIT_BONUS_PCT, promoPct) : promoPct;
+    const basePct = promoPct;
     const hhPct = Math.max(0, Number(happyHourPct) || 0);
     let effectivePct, effectiveHhPct;
     if (hhPct > basePct) {
@@ -1082,24 +1080,9 @@ function updateFirstDepositPreview() {
 }
 
 function updateFirstDepositUI() {
-    ['firstDepBannerPct', 'bonusFirstDepPctTitle', 'bonusFirstDepPctBtn'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = String(FIRST_DEPOSIT_BONUS_PCT);
-    });
-    const banner = document.getElementById('firstDepBanner');
-    const card = document.getElementById('bonusFirstDepCard');
     const promoBanner = document.getElementById('depositPromoBanner');
     const hubPromoStatus = document.getElementById('hubPromoStatus');
     const bonusPromoActiveBanner = document.getElementById('bonusPromoActiveBanner');
-
-    if (banner) banner.style.display = firstDepositBonusAvailable ? 'block' : 'none';
-    if (card) card.style.display = firstDepositBonusAvailable ? 'flex' : 'none';
-    const firstDepDesc = card?.querySelector('.bonus-rp-desc');
-    if (firstDepDesc) {
-        firstDepDesc.innerHTML = firstDepositBonusAvailable
-            ? 'Пополни от 100 <img class="inline-star" src="goldstar.webp" alt="⭐"> и забери бонус'
-            : 'Бонус доступен при первом пополнении от 100 <img class="inline-star" src="goldstar.webp" alt="⭐">';
-    }
 
     if (promoBanner) {
         if (pendingDepositPromoPct > 0) {
@@ -1290,10 +1273,10 @@ function openRefBonusFromCard() {
         openRefBanner();
         return;
     }
-    // Фолбэк, если модальное окно рефералки отсутствует: плавно ведём к блоку «Друзья (5%)».
+    // Фолбэк, если модальное окно рефералки отсутствует: плавно ведём к блоку «Друзья (10%)».
     let target = null;
     document.querySelectorAll('h1, h2, h3, .rc-title, .bonus-rp-detail-title').forEach((el) => {
-        if (!target && /Друзья\s*\(5%\)/i.test((el.textContent || '').trim())) {
+        if (!target && /Друзья\s*\((?:5|10)%\)/i.test((el.textContent || '').trim())) {
             target = el.closest('.rp-card, .rc-sheet, section') || el;
         }
     });
@@ -1371,12 +1354,10 @@ let bannerActiveIdx = 0;
 let bannerTimer = null;
 
 function updateBannerVisibility() {
-    const firstDep = document.getElementById('bannerSlideFirstDep');
     const hh = document.getElementById('bannerSlideHappyHour');
     const quest = document.getElementById('bannerSlideQuest');
     const ref = document.getElementById('bannerSlideRef');
 
-    if (firstDep) firstDep.style.display = firstDepositBonusAvailable ? 'block' : 'none';
     if (hh) hh.style.display = happyHourPct > 0 ? 'block' : 'none';
     if (quest) quest.style.display = !dailyQuestClaimed ? 'block' : 'none';
     if (ref) ref.style.display = 'block';
@@ -1923,7 +1904,7 @@ function copyReferralCode() {
 }
 function shareReferral() {
     const link = getReferralLink();
-    const text = `Играй в SermatPlay ⭐ Бонус +${FIRST_DEPOSIT_BONUS_PCT}% к первому пополнению! Приглашай друзей — получай 5 ⭐ за друга и процент с его игры.`;
+    const text = 'Играй в SermatPlay ⭐ Быстрые игры на Stars с мгновенным выводом! Приглашай друзей — получай 10% с их пополнений и билеты за друзей.';
     const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
     const webApp = window.Telegram?.WebApp;
     try {
@@ -1972,6 +1953,7 @@ async function authUserRequest() {
             refMonthEarned = Number(data.refMonthEarned) || 0;
             refMonthKey = String(data.refMonthKey || '');
             refList = Array.isArray(data.refList) ? data.refList : [];
+            if (typeof window.sermatSyncTickets === 'function') window.sermatSyncTickets(Number(data.tickets) || 0);
             renderRefList();
             updateReferralCard();
             updateProfileStats();
@@ -1993,7 +1975,6 @@ async function authUserRequest() {
                 navLocks = { ...navLocks, ...data.navLocks };
                 updateNavLocksUI();
             }
-            firstDepositBonusAvailable = !!data.firstDepositBonusAvailable;
             happyHourPct = Number(data.happyHourPct || 0);
             document.querySelectorAll('.hh-pct-num').forEach(el => el.textContent = String(happyHourPct));
             document.querySelectorAll('.hh-img-banner').forEach(el => el.style.display = happyHourPct > 0 ? 'flex' : 'none');
@@ -2002,9 +1983,6 @@ async function authUserRequest() {
             bonusTargetBalance = Number(data.bonusTargetBalance) || 0;
             userTotalDonated = Number(data.totalDonated) || 0;
             userRealDonated = Number(data.realDonated) || 0;
-            withdrawableBalance = Number(data.withdrawable ?? data.balance) || 0;
-            lockedBonusBalance = Number(data.lockedBonus) || 0;
-            firstDepositUnlockTarget = Number(data.firstDepositUnlockTarget) || 0;
             userHasAdminGiven = !!data.hasAdminGiven;
             minDonatedToWithdraw = Number(data.minDonatedToWithdraw) || 0;
             const srvResetSeq = Number(data.statsResetSeq) || 0;
@@ -2537,9 +2515,7 @@ async function startGame() {
         hapticNotify('error');
         const needBanner = document.getElementById('depositNeedBanner');
         if (needBanner) {
-            needBanner.textContent = firstDepositBonusAvailable
-                ? `Пополните баланс для игры (+${FIRST_DEPOSIT_BONUS_PCT}% к первому депозиту)`
-                : 'Пополните баланс, чтобы продолжить игру';
+            needBanner.textContent = 'Пополните баланс, чтобы продолжить игру';
             needBanner.style.display = 'block';
         }
         return;
@@ -2708,7 +2684,6 @@ async function buyStars(amount) {
         const data = await api('/api/create-invoice', { amount });
         if (!data.ok || !data.invoiceUrl) { showBanner(data.error || 'Ошибка инвойса', 'lose'); return; }
         closeModals();
-        const hadFirstDepBonus = firstDepositBonusAvailable;
         const bonusPct = getDepositBonusPct();
         tg.openInvoice(data.invoiceUrl, async (status) => { 
             if (status === 'paid') { 
@@ -4047,11 +4022,7 @@ function resetWithdrawGiftSelectionUI() {
 }
 function setWithdrawError(t) { withdrawErrorEl.innerHTML = withGoldStars(t || ''); }
 function getClientWithdrawable() {
-    const b = Number(balance) || 0;
-    const locked = Number(lockedBonusBalance) || 0;
-    if (locked <= 0) return Math.floor(b);
-    if (firstDepositUnlockTarget > 0 && b >= firstDepositUnlockTarget) return Math.floor(b);
-    return Math.floor(Math.max(0, b - locked));
+    return Math.floor(Number(balance) || 0);
 }
 document.getElementById('withdrawMaxBtn').onclick = () => {
     withdrawInput.value = getClientWithdrawable();
@@ -4069,22 +4040,11 @@ async function submitWithdraw() {
     if (withdrawBusy) return;
     const amount = Math.floor(Number(withdrawInput.value) || 0);
     if (amount < WITHDRAW_MIN) { setWithdrawError(`Минимальный вывод — ${WITHDRAW_MIN} ⭐`); hapticNotify('error'); return; }
-    const avail = getClientWithdrawable();
-    if (amount > avail) {
-        const hint = lockedBonusBalance > 0
-            ? (firstDepositUnlockTarget > 0 ? ` (бонус ${formatStars(lockedBonusBalance)} ⭐ сгорит; дойдите до баланса ${formatStars(firstDepositUnlockTarget)} ⭐, чтобы вывести всё)` : ` (бонус ${formatStars(lockedBonusBalance)} ⭐ сгорит)`)
-            : '';
-        setWithdrawError(`Доступно к выводу: ${avail} ⭐${hint}`);
-        hapticNotify('error');
-        return;
-    }
+    if (amount > Math.floor(balance)) { setWithdrawError('Недостаточно ⭐ на балансе'); hapticNotify('error'); return; }
     if (!tg?.initData) { setWithdrawError('Откройте игру в Telegram'); return; }
     const pendingBon = Number(window.currentBonusBalance || 0);
-    if (pendingBon > 0 || lockedBonusBalance > 0) {
-        const msg = pendingBon > 0
-            ? `Отложенный бонус ${formatStars(pendingBon)} ⭐ не выводится и сгорит при выводе. Продолжить?`
-            : `Неотыгранный бонус ${formatStars(lockedBonusBalance)} ⭐ сгорит при выводе. Продолжить?`;
-        const okGo = await tgConfirm(msg);
+    if (pendingBon > 0) {
+        const okGo = await tgConfirm(`Отложенный бонус ${formatStars(pendingBon)} ⭐ не выводится и сгорит при выводе. Продолжить?`);
         if (!okGo) return;
     }
     withdrawBusy = true; withdrawSubmitBtn.disabled = true;
@@ -4094,8 +4054,6 @@ async function submitWithdraw() {
         if (data && data.ok) {
             if (data.withdrawId) {
                 if (data.balance !== undefined) applyServerBalance(data.balance, true);
-                withdrawableBalance = Number(data.withdrawable ?? data.balance ?? withdrawableBalance);
-                lockedBonusBalance = 0;
                 if (data.bonusTargetBalance !== undefined) bonusTargetBalance = Number(data.bonusTargetBalance) || 0;
                 window.currentBonusBalance = Number(data.bonusBalance || 0);
                 pendingBonusWagerRequired = 0;
@@ -4152,8 +4110,6 @@ async function confirmGiftWithdraw() {
         const data = await api('/api/withdraw', { amount, giftIds: selectedWithdrawGifts.map(g => g.giftId) });
         if (data && data.ok) {
             if (data.balance !== undefined) applyServerBalance(data.balance, true);
-            withdrawableBalance = Number(data.withdrawable ?? data.balance ?? withdrawableBalance);
-            lockedBonusBalance = 0;
             window.currentBonusBalance = Number(data.bonusBalance || 0);
             pendingBonusWagerRequired = 0;
             pendingBonusWagerProgress = 0;
