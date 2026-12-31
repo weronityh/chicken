@@ -1191,7 +1191,7 @@
                     <div id="firstDepPreview" class="rc-bonus" style="display:none;"></div>
 
                     <div class="rc-chips" id="depositChips">
-                        <button type="button" class="rc-add" data-add="10">10 <img src="goldstar.webp" alt="⭐"></button>
+                        <button type="button" class="rc-add" data-add="15">15 <img src="goldstar.webp" alt="⭐"></button>
                         <button type="button" class="rc-add" data-add="25">25 <img src="goldstar.webp" alt="⭐"></button>
                         <button type="button" class="rc-add" data-add="50">50 <img src="goldstar.webp" alt="⭐"></button>
                         <button type="button" class="rc-add" data-add="100">100 <img src="goldstar.webp" alt="⭐"></button>
@@ -1200,7 +1200,7 @@
 
                     <button class="rc-submit" id="depositSubmitBtn" type="button" onclick="document.getElementById('customDepositInput').blur(); buyStars(document.getElementById('customDepositInput').value)">Оплатить звёздами</button>
                     <p class="rc-hint">При нажатии кнопки «Оплатить звёздами» вы подтверждаете своё совершеннолетие (18+).</p>
-                    <p class="rc-hint">Мин. 10 <img src="goldstar.webp" alt="⭐"> • Макс. 500 <img src="goldstar.webp" alt="⭐"> • Мгновенно</p>
+                    <p class="rc-hint">Мин. 15 <img src="goldstar.webp" alt="⭐"> • Макс. 500 <img src="goldstar.webp" alt="⭐"> • Мгновенно</p>
                     <p class="rc-hint">🔒 Официальный платёж Telegram Stars</p>
                 </div>
 
@@ -1213,12 +1213,12 @@
                     <div class="rc-banner" id="withdrawBonusInfoBanner" style="display:none; font-size: 12.5px; color: #8b95a7; margin-bottom: 8px;">
                         <span>На бонусном счете: </span>
                         <b id="cashierBonusPart" style="color: #3ee27a;">0 ⭐</b>
-                        <div style="font-size: 11px; color: #6b7C74; margin-top: 2px;">Вы можете выводить только средства с основного счета. Бонусы требуют отыгрыша по вейджеру.</div>
+                        <div style="font-size: 11px; color: #6b7C74; margin-top: 2px;">Реальные звёзды (баланс) можно вывести в любой момент. Отложенный бонус не участвует в ставках и не выводится: он перейдёт в реальные звёзды после отыгрыша реальными ставками. При выводе отложенный бонус сгорает.</div>
                     </div>
 
                     <div id="withdrawWagerBox" class="rc-banner" style="display:none;">
                         <div style="display:flex; justify-content:space-between; gap:10px;">
-                            <span>Отыгрыш</span>
+                            <span>Отыгрыш бонуса реальными ставками</span>
                             <b id="withdrawWagerText">0 / 0 <img src="goldstar.webp" alt="⭐"></b>
                         </div>
                         <div style="height:5px; margin-top:8px; background:#070C0A; border-radius:99px; overflow:hidden;">
@@ -1227,7 +1227,7 @@
                     </div>
 
                     <div id="withdrawStreakLockHint" class="rc-banner" style="display:none; color:#FFB84D;">
-                        Вывод бонусных звёзд откроется после получения награды 7-го дня стрика (или после пополнения от 10 ⭐).
+                        Вывод откроется после получения награды 7-го дня стрика (или после пополнения от 15 ⭐).
                     </div>
 
                     <div id="withdrawBonusTargetBox" class="rc-banner good" style="display:none;">
@@ -1242,12 +1242,13 @@
 
                     <div class="rc-lbl" id="withdrawAmountLabel">Сумма вывода</div>
                     <div class="rc-amount" id="withdrawAmountRow">
-                        <input type="number" id="withdrawInput" min="50" step="1" inputmode="numeric" placeholder="Сумма, от 50" autocomplete="off">
+                        <input type="number" id="withdrawInput" min="15" step="1" inputmode="numeric" placeholder="Сумма, от 15" autocomplete="off">
                         <img class="rc-amount-star" src="goldstar.webp" alt="⭐" style="display:none;">
                         <button class="rc-max" id="withdrawMaxBtn" type="button">Макс</button>
                     </div>
 
                     <div class="rc-chips" id="withdrawChips">
+                        <button class="cashier-chip" type="button" data-amount="15">15 <img src="goldstar.webp" alt="⭐"></button>
                         <button class="cashier-chip" type="button" data-amount="50">50 <img src="goldstar.webp" alt="⭐"></button>
                         <button class="cashier-chip" type="button" data-amount="100">100 <img src="goldstar.webp" alt="⭐"></button>
                         <button class="cashier-chip" type="button" data-amount="250">250 <img src="goldstar.webp" alt="⭐"></button>
@@ -1256,7 +1257,7 @@
 
                     <div id="withdrawGiftSelection" style="display:none; margin-top:10px; padding:12px 10px 0; background:#0b1216; border:1px solid #1c2833; border-radius:12px;">
                         <div class="rc-lbl" style="margin-top:0;">🎁 Вывод подарками: выберите подарки на сумму до <span id="withdrawGiftBudget">0</span> ⭐</div>
-                        <div style="font-size:11px;color:#8b95a7;margin:4px 0 8px;">Сумма выбранных подарков спишется с баланса, а администрация отправит их вам в Telegram. Минимум — 50 ⭐. Можно выбрать несколько подарков.</div>
+                        <div style="font-size:11px;color:#8b95a7;margin:4px 0 8px;">Стоимость подарков (по цене в Telegram Stars) спишется с реального баланса, а администрация отправит их вам в Telegram. Минимум — 15 ⭐. Можно выбрать несколько подарков.</div>
                         <div id="withdrawGiftList" class="rc-gift-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap:8px; margin:8px 0; max-height:260px; overflow-y:auto; padding:4px; background:#070c0a; border:1px solid #1c2833; border-radius:10px;"></div>
                         <div class="rc-gift-summary" id="withdrawGiftSummary" style="font-size:12px; color:#cfd8e2; margin:4px 0;">Выбрано: 0 подарков · 0 ⭐</div>
                         <div class="rc-gift-summary" id="withdrawGiftRemaining" style="font-size:12px; color:#8b95a7; margin:4px 0;">Остаток бюджета: 0 ⭐</div>
@@ -1269,8 +1270,8 @@
 
                     <div class="rc-err" id="withdrawError" aria-live="polite"></div>
 
-                    <button class="rc-submit" id="withdrawSubmitBtn" type="button">Вывести 50 <img src="goldstar.webp" alt="⭐"> →</button>
-                    <p class="rc-hint">Минимум 50 <img src="goldstar.webp" alt="⭐"> • Обработка: до 15 минут</p>
+                    <button class="rc-submit" id="withdrawSubmitBtn" type="button">Вывести 15 <img src="goldstar.webp" alt="⭐"> →</button>
+                    <p class="rc-hint">Минимум 15 <img src="goldstar.webp" alt="⭐"> • Вывод сразу, без вейджера • Обработка: до 15 минут</p>
                     <p class="rc-hint">🔒 Вывод на баланс вашего Telegram-аккаунта</p>
                 </div>
 
@@ -1394,7 +1395,7 @@
             <div class="rc-body">
                 <section class="rp-card bonus-rp-detail">
                     <div class="bonus-rp-detail-title" id="cashbackModalDesc">Возврат 10% от чистого минуса</div>
-                    <div class="bonus-rp-detail-desc">Кэшбэк начисляется раз в 24 часа. Для вывода его нужно отыграть (вейджер x2).</div>
+                    <div class="bonus-rp-detail-desc">Кэшбэк начисляется раз в 24 часа на отложенный бонус. Чтобы перевести его в реальные звёзды, сделайте реальных ставок на сумму в 2.5 раза больше бонуса. При выводе отложенный бонус сгорает.</div>
                     <div id="cashbackInfo" class="bonus-rp-amount"></div>
                     <div id="cbModalTimer" class="bonus-rp-amount" style="margin-top:8px; font-size:13px; color:#ffd23a; font-weight:800;"></div>
                     <button class="rp-btn primary bonus-rp-submit" id="claimCashbackBtnOld" type="button" onclick="claimCashback()">Забрать кэшбэк</button>
@@ -1441,7 +1442,7 @@
             <div class="rc-body">
                 <section class="rp-card bonus-rp-detail">
                     <div class="bonus-rp-detail-title">Активируй промокод</div>
-                    <div class="bonus-rp-detail-desc">Введи код и получи звёзды на баланс или бонус к следующему депозиту.</div>
+                    <div class="bonus-rp-detail-desc">Введи код и получи звёзды на отложенный бонус (перейдёт в реальные звёзды после отыгрыша реальными ставками) или бонус к следующему депозиту.</div>
                     <div id="bonusPromoActiveBanner" class="rp-banner" style="display:none;"></div>
                     <div class="rp-promo-row">
                         <input id="promoCodeInput" type="text" placeholder="Введите промокод" style="text-transform:uppercase;" autocomplete="off">
@@ -1614,8 +1615,11 @@
                     </div>
                     <div class="rp-bal-label">Баланс</div>
                     <div class="rp-bal-big"><img src="goldstar.webp" alt="⭐"><span id="rpBalanceBig">0</span></div>
-                    <div style="font-size: 12px; color: #8b95a7; text-align: center; margin-top: -6px; margin-bottom: 12px;">
-                        Бонусный счет: <b id="rpBonusBalanceVal" style="color: #3ee27a;">0</b> <img class="inline-star" src="goldstar.webp" alt="⭐">
+                    <div style="font-size: 12px; color: #8b95a7; text-align: center; margin-top: -6px; margin-bottom: 4px;">
+                        Отложенный бонус: <b id="rpBonusBalanceVal" style="color: #3ee27a;">0</b> <img class="inline-star" src="goldstar.webp" alt="⭐">
+                    </div>
+                    <div style="font-size: 11px; color: #6B7C74; text-align: center; margin-bottom: 12px;">
+                        Отыгрыш бонуса реальными ставками: <b id="rpBonusWagerVal" style="color: #93c5fd;">—</b>
                     </div>
                     <div class="rp-btn-row">
                         <button class="rp-btn primary" type="button" onclick="openCashierTab('deposit')">Пополнить</button>
