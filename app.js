@@ -11747,7 +11747,7 @@ const CASE_GIFTS = [
   { id: 'gift_perfume', name: 'Парфюм №5', img: 'gift_perfume.webp', value: 5979, tgPrice: 5862, nft: true },
   { id: 'gift_oscar', name: 'Оскар', img: 'gift_oscar.webp', value: 5480, tgPrice: 5373, nft: true },
   { id: 'gift_brick', name: '1 APR Brick', img: 'gift_brick.webp', value: 6079, tgPrice: 5960, nft: true },
-  { id: 'gift_bag', name: 'Loot Bag', img: 'gift_bag.webp', value: 9717, tgPrice: 9526, nft: true },
+  { id: 'gift_bag', name: 'Loot Bag', img: 'Bag.webp', value: 9717, tgPrice: 9526, nft: true },
   { id: 'gift_westside', name: 'Westside Sign', img: 'gift_westside.webp', value: 10464, tgPrice: 10259, nft: true },
   { id: 'gift_cat', name: 'Scared Cat', img: 'gift_cat.webp', value: 17689, tgPrice: 17342, nft: true }
 ];
