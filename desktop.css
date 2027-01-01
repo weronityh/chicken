@@ -425,9 +425,7 @@ html.pc #chickenScreen .app > :is(section, .game-view):not(#lobbyView) {
     max-width: 1240px;
     margin: 0 auto 20px;
 }
-html.pc #chickenScreen .sg-scene { width: auto; box-sizing: border-box; margin: 0; }
 
-html.pc #chickenScreen .sg-content,
 html.pc #chickenScreen .rocket-content,
 html.pc #chickenScreen .pk-panel,
 html.pc #chickenScreen .fk-controls {
@@ -440,36 +438,17 @@ html.pc #chickenScreen .fk-controls {
 }
 html.pc #chickenScreen .rocket-toolbar { padding: 4px 2px; }
 
-/* Сапёр */
-html.pc #chickenScreen #minesView:not([style*="display: none"]):not([style*="display:none"]) { display: grid !important; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: auto minmax(440px, 1fr); grid-template-areas: 'top top' 'side field'; gap: 12px 22px; flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 0; box-sizing: border-box; }
-html.pc #chickenScreen #minesView > .rocket-toolbar { grid-area: top; min-width: 0; margin: 0; }
-html.pc #chickenScreen #minesView > .sg-content { grid-area: side; min-width: 0; margin: 0; align-self: start; }
-html.pc #chickenScreen #minesView > .sg-scene { grid-area: field; min-width: 0; margin: 0; height: 100%; max-height: 660px; }
-
-/* Орёл и Решка */
-html.pc #chickenScreen #coinflipView:not([style*="display: none"]):not([style*="display:none"]) { display: grid !important; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: auto minmax(440px, 1fr); grid-template-areas: 'top top' 'side field'; gap: 12px 22px; flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 0; box-sizing: border-box; }
-html.pc #chickenScreen #coinflipView > .rocket-toolbar { grid-area: top; min-width: 0; margin: 0; }
-html.pc #chickenScreen #coinflipView > .sg-content { grid-area: side; min-width: 0; margin: 0; align-self: start; }
-html.pc #chickenScreen #coinflipView > .sg-scene { grid-area: field; min-width: 0; margin: 0; height: 100%; max-height: 660px; }
-
-/* Слоты 3×3 */
-html.pc #chickenScreen #slotsView:not([style*="display: none"]):not([style*="display:none"]) { display: grid !important; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: auto minmax(440px, 1fr); grid-template-areas: 'top top' 'side field'; gap: 12px 22px; flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 0; box-sizing: border-box; }
-html.pc #chickenScreen #slotsView > .rocket-toolbar { grid-area: top; min-width: 0; margin: 0; }
-html.pc #chickenScreen #slotsView > .sg-content { grid-area: side; min-width: 0; margin: 0; align-self: start; }
-html.pc #chickenScreen #slotsView > .sg-scene { grid-area: field; min-width: 0; margin: 0; height: 100%; max-height: 660px; }
-
 /* Ракетка */
 html.pc #chickenScreen #rocketView:not([style*="display: none"]):not([style*="display:none"]) { display: grid !important; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: auto minmax(440px, 1fr); grid-template-areas: 'top top' 'side field'; gap: 12px 22px; flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 0; box-sizing: border-box; }
 html.pc #chickenScreen #rocketView > .rocket-toolbar { grid-area: top; min-width: 0; margin: 0; }
 html.pc #chickenScreen #rocketView > .rocket-content { grid-area: side; min-width: 0; margin: 0; align-self: start; }
 html.pc #chickenScreen #rocketView > #rocketScene { grid-area: field; min-width: 0; margin: 0; height: 100%; max-height: 660px; }
 
-/* Chicken Road */
-html.pc #chickenScreen #chickenView:not([style*="display: none"]):not([style*="display:none"]) { display: grid !important; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: minmax(460px, 1fr); grid-template-areas: 'side field'; gap: 12px 22px; flex: 1; min-height: 0; overflow-y: auto; padding: 12px 0 0; box-sizing: border-box; align-content: start; }
-html.pc #chickenScreen #chickenView > .controls-wrap { grid-area: side; min-width: 0; margin: 0; align-self: center; flex-direction: column; width: 100%; padding: 18px; max-width: none; border-radius: 20px; background: var(--pc-panel); border: 1px solid var(--pc-line); box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35); box-sizing: border-box; }
-html.pc #chickenScreen #chickenView > .controls-wrap > * { width: 100%; max-width: none; flex: 0 0 auto; margin-left: 0; margin-right: 0; }
-html.pc #chickenScreen #chickenView .controls-card { display: flex; flex-direction: column; align-items: stretch; gap: 10px; background: transparent; border: none; box-shadow: none; padding: 0; border-radius: 0; }
-html.pc #chickenScreen #chickenView > .arena { grid-area: field; min-width: 0; margin: 0; height: 100%; max-height: 660px; border-radius: 20px; overflow: hidden; }
+/* Слоты 3×3 */
+html.pc #chickenScreen #slotsView:not([style*="display: none"]):not([style*="display:none"]) { display: grid !important; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: auto minmax(440px, 1fr); grid-template-areas: 'top top' 'side field'; gap: 14px 18px; align-items: start; }
+html.pc #chickenScreen #slotsView > .rocket-toolbar { grid-area: top; min-width: 0; margin: 0; }
+html.pc #chickenScreen #slotsView > .sg-content { grid-area: side; min-width: 0; margin: 0; align-self: start; }
+html.pc #chickenScreen #slotsView > .sg-scene { grid-area: field; min-width: 0; margin: 0; height: 100%; max-height: 660px; }
 
 /* Рыбалка — поле на всю ширину, футер Fish Boom (BALANCE / TNT BET / BET / PLAY / АВТО) внизу */
 html.pc #chickenScreen #fishingView:not([style*="display: none"]):not([style*="display:none"]) {
@@ -497,8 +476,7 @@ html.pc #chickenScreen #pickaxeView:not([style*="display: none"]):not([style*="d
 html.pc #chickenScreen #pickaxeView > .pk-panel { grid-area: side; min-width: 0; margin: 0; align-self: center; }
 html.pc #chickenScreen #pickaxeView > .pk-mine-wrap { grid-area: field; min-width: 0; margin: 0; width: 100%; max-width: 620px; justify-self: center; border-radius: 20px; overflow: hidden; border: 1px solid var(--pc-line); }
 
-/* Колесо x50 / Апгрейд / Кейсы */
-html.pc #chickenScreen #wheel50View { max-width: 760px; }
+/* Апгрейд / Кейсы */
 html.pc #chickenScreen #upgradeView { max-width: 760px; }
 html.pc #chickenScreen #casesView .cases-list-panel [class*="grid"] { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
 
@@ -798,23 +776,14 @@ html.pc #chickenScreen #lobbyView .lobby-wins-empty {
 }
 
 /* ---------- Игровые панели ---------- */
-html.pc #chickenScreen .sg-content,
 html.pc #chickenScreen .rocket-content,
 html.pc #chickenScreen .pk-panel,
-html.pc #chickenScreen .fk-controls,
-html.pc #chickenScreen #chickenView > .controls-wrap {
+html.pc #chickenScreen .fk-controls {
     border-radius: 16px !important;
     background: rgba(18, 24, 21, 0.85) !important;
     border: 1px solid rgba(255, 255, 255, 0.07) !important;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 12px 30px rgba(0, 0, 0, 0.25) !important;
 }
-html.pc #chickenScreen #chickenView .controls-card {
-    background: transparent !important;
-    border: none !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-}
-html.pc #chickenScreen #chickenView > .arena,
 html.pc #chickenScreen #fishingView > #fkSea,
 html.pc #chickenScreen #pickaxeView > .pk-mine-wrap { border-radius: 16px !important; }
 
@@ -878,4 +847,39 @@ html.pc #chickenScreen #fishingView #fkRules {
     max-width: 720px;
     margin: 0 auto;
     max-height: calc(100% - 250px);
+}
+
+/* ---------- Tower / Башня ---------- */
+html.pc #chickenScreen #towerView {
+    padding-bottom: 0 !important;
+    width: calc(100% - 56px);
+    max-width: 1240px;
+    margin: 14px auto 18px;
+    flex: 1;
+    min-height: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--pc-line);
+    box-sizing: border-box;
+}
+html.pc #chickenScreen #towerView .tw-scene { min-height: 0; }
+html.pc #chickenScreen #towerView .tw-top-actions { right: 16px; top: 14px; }
+html.pc #chickenScreen #towerView .tw-brand { left: 18px; top: 14px; }
+html.pc #chickenScreen #towerView .tw-progress { left: 16px; top: 70px; bottom: 22px; }
+html.pc #chickenScreen #towerView .tw-panel {
+    border-radius: 0;
+    padding: 12px 18px 14px;
+}
+html.pc #chickenScreen #towerView .tw-quickbets { justify-content: flex-start; }
+html.pc #chickenScreen #towerView .tw-quickbets button { max-width: 78px; height: 30px; }
+html.pc #chickenScreen #towerView .tw-mode-row { max-width: 720px; margin: 0 auto 10px; }
+html.pc #chickenScreen #towerView .tw-panel-top { max-width: 720px; margin: 0 auto; }
+html.pc #chickenScreen #towerView .tw-panel-bottom { max-width: 720px; margin: 10px auto 0; }
+html.pc #chickenScreen #towerView .tw-go-btn { width: 64px; height: 64px; }
+html.pc #chickenScreen #towerView .tw-reset-btn:hover:not(:disabled) { border-color: rgba(255, 255, 255, 0.24); color: #fff; }
+html.pc #chickenScreen #lobbyView .lobby-game-tower .lobby-game-art-inner { background: transparent; }
+html.pc #chickenScreen #lobbyView .lobby-game-tower .tw-card-scene {
+    background:
+        radial-gradient(circle at 79% 20%, rgba(255, 249, 196, 0.95) 0 7%, rgba(255, 236, 150, 0.4) 8% 12%, transparent 20%),
+        linear-gradient(180deg, #2ba7e6 0%, #61cdf9 46%, #b7ecff 76%, #e7faff 100%);
 }
