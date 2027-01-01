@@ -9323,12 +9323,23 @@ document.querySelectorAll('.access-toggle').forEach(btn => {
 
 /* ============================================================
    TOWER / БАШНЯ (клиент)
+   Модульные спрайты (base / middle / roof) + маятник + физика падения
    ============================================================ */
 const TW_FLOORS = 10;
 const TW_MIN_BET = 1;
 const TW_MAX_BET = 150;
 const TW_MAX_WIN = 15000;
 const TW_DEFAULT_MULTIPLIERS = [1.04, 1.22, 1.53, 2.04, 2.92, 4.50, 7.50, 13.63, 27.27, 60.61];
+// Архитектура башни: 3 спрайта вместо 10 разных картинок.
+// 1-й этаж — фундамент, 2..9 — типовые этажи, 10-й — крыша.
+const TW_SPRITES = {
+    base: 'images/tower_base.webp',
+    middle: 'images/tower_middle.webp',
+    roof: 'images/tower_roof.webp'
+};
+const TW_PEND_AMP = 0.22;        // амплитуда раскачки маятника, рад (~12.6°)
+const TW_PEND_PERIOD = 1900;     // период полного качания, мс
+const TW_GRAVITY = 5200;         // «вес» блока, px/с²
 let twLastBet = 0;
 
 const tw = {
@@ -9361,6 +9372,10 @@ function twMultList() {
         : [];
     return arr.length ? arr : TW_DEFAULT_MULTIPLIERS.slice();
 }
+function twTotalFloors() {
+    const list = twMultList();
+    return Math.max(TW_FLOORS, list.length);
+}
 function twCurrentMult() {
     const list = twMultList();
     if (tw.step <= 0) return 1;
@@ -9381,6 +9396,46 @@ function twSyncBalance() {
 function twClearAnimations(el) {
     if (!el) return;
     try { if (typeof el.getAnimations === 'function') el.getAnimations().forEach(a => a.cancel()); } catch (e) {}
+}
+
+/* ---------- Спрайты этажей ---------- */
+// Какой спрайт нужен для этажа step (1..total): base -> middle -> roof.
+function twSpriteForStep(step, total) {
+    const n = Math.max(1, Math.floor(Number(step) || 1));
+    const last = Math.max(2, Math.floor(Number(total) || TW_FLOORS));
+    if (n <= 1) return TW_SPRITES.base;
+    if (n >= last) return TW_SPRITES.roof;
+    return TW_SPRITES.middle;
+}
+// Подставляет нужную картинку в .tw-block и запоминает её в data-атрибутах.
+function twSetSprite(blockEl, step, total) {
+    if (!blockEl) return;
+    const src = twSpriteForStep(step, total);
+    blockEl.dataset.sprite = src;
+    const floor = blockEl.closest ? blockEl.closest('.tw-floor') : null;
+    if (floor) floor.dataset.sprite = src;
+    let img = blockEl.querySelector('.tw-block-sprite');
+    if (!img) {
+        img = document.createElement('img');
+        img.className = 'tw-block-sprite';
+        img.alt = '';
+        img.draggable = false;
+        blockEl.insertBefore(img, blockEl.firstChild);
+    }
+    if (img.dataset.src !== src) {
+        img.dataset.src = src;
+        img.onerror = () => blockEl.classList.add('no-sprite');
+        img.onload = () => blockEl.classList.remove('no-sprite');
+        img.src = src;
+    }
+}
+// Блок на крюке всегда выглядит как следующий этаж башни.
+function twSyncHangingBlock() {
+    const block = twEl('twBlock');
+    if (!block) return;
+    const total = twTotalFloors();
+    const nextStep = Math.min(total, Math.max(0, tw.step) + 1);
+    twSetSprite(block, nextStep, total);
 }
 
 /* ---------- Шкала прогресса ---------- */
@@ -9481,7 +9536,7 @@ function twUpdateUI() {
     twSyncBalance();
 }
 
-/* ---------- Визуал башни ---------- */
+/* ---------- Камера и геометрия башни ---------- */
 function twSetCamShift(px, animate) {
     const tower = twEl('twTower');
     if (!tower) return;
@@ -9496,6 +9551,11 @@ function twSetCamShift(px, animate) {
     }
 }
 function twFloorHeight() {
+    const floor = document.querySelector('#twTower .tw-floor');
+    if (floor) {
+        const h = floor.getBoundingClientRect().height;
+        if (h > 0) return h;
+    }
     const block = twEl('twBlock');
     if (!block) return 60;
     const h = block.getBoundingClientRect().height || block.offsetHeight;
@@ -9525,24 +9585,98 @@ function twCamShiftFor(step, bh) {
     const pinY = H * twTopTargetFraction();      // y верха башни, когда камера уже поехала
     const baseY = H - groundH;                    // y низа башни без сдвига камеры (на земле)
     const visibleSpan = Math.max(0, baseY - pinY);
-    return Math.max(0, step * bh - visibleSpan);
+    // Этажи разной высоты (спрайты с разными пропорциями), поэтому берём
+    // фактическую высоту стопки из DOM, а bh — только запасной вариант.
+    const tower = twEl('twTower');
+    const stackH = tower && tower.offsetHeight > 0 ? tower.offsetHeight : step * (bh || 60);
+    return Math.max(0, stackH - visibleSpan);
 }
-function twMakeFloor(index) {
+function twMakeFloor(index, total) {
     const floor = document.createElement('div');
     floor.className = 'tw-floor';
-    floor.dataset.variant = String((((index - 1) % 5) + 5) % 5);
-    floor.innerHTML = '<div class="tw-block"><span class="tw-block-roof"></span><span class="tw-block-face"><i class="tw-win"></i><i class="tw-win"></i><i class="tw-win"></i></span><span class="tw-block-plinth"></span></div>';
+    floor.dataset.step = String(index);
+    floor.innerHTML = '<div class="tw-block"><img class="tw-block-sprite" alt="" draggable="false"><span class="tw-block-shine"></span></div>';
+    twSetSprite(floor.querySelector('.tw-block'), index, total == null ? twTotalFloors() : total);
     return floor;
 }
-function twResetBlockVisual() {
+
+/* ---------- Маятник (крюк с блоком) ---------- */
+const twPend = { raf: 0, running: false, last: 0, phase: 0, angle: 0, omega: 0, amp: TW_PEND_AMP };
+
+function twPendulumAmp() {
+    if (reduceMotion) return 0;
+    // Чем выше башня, тем чуть шире раскачка — как в оригинале
+    return TW_PEND_AMP + Math.min(5, Math.max(0, tw.step)) * 0.012;
+}
+function twPendulumTick(now) {
+    if (!twPend.running) return;
+    if (!twPend.last) twPend.last = now;
+    const dt = Math.min(0.05, Math.max(0, (now - twPend.last) / 1000));
+    twPend.last = now;
+    twPend.phase += dt;
+    twPend.amp = twPendulumAmp();
+    const w = (Math.PI * 2) / (TW_PEND_PERIOD / 1000);
+    twPend.angle = twPend.amp * Math.sin(w * twPend.phase);
+    twPend.omega = twPend.amp * w * Math.cos(w * twPend.phase);
+    const hookWrap = twEl('twHookWrap');
+    if (hookWrap) hookWrap.style.transform = `rotate(${twPend.angle}rad)`;
+}
+function twPendulumStart(resetPhase) {
+    const hookWrap = twEl('twHookWrap');
+    if (!hookWrap) return;
+    if (twPend.running) return;
+    if (resetPhase !== false) {
+        twPend.phase = 0;
+        twPend.last = 0;
+        twPend.angle = 0;
+        twPend.omega = twPendulumAmp() * ((Math.PI * 2) / (TW_PEND_PERIOD / 1000));
+    }
+    twPend.amp = twPendulumAmp();
+    twPend.running = true;
+    hookWrap.style.transform = `rotate(${twPend.angle}rad)`;
+    // setInterval, а не requestAnimationFrame: маятник не замирает в фоновой вкладке
+    twPend.raf = setInterval(() => { if (twPend.running) twPendulumTick(performance.now()); }, 16);
+}
+function twPendulumStop(resetVisual) {
+    if (twPend.raf) clearInterval(twPend.raf);
+    twPend.raf = 0;
+    twPend.running = false;
+    twPend.last = 0;
+    if (resetVisual) {
+        twPend.angle = 0;
+        twPend.omega = 0;
+        twPend.phase = 0;
+        const hookWrap = twEl('twHookWrap');
+        if (hookWrap) hookWrap.style.transform = '';
+    }
+}
+
+/* ---------- Блок: крюк <-> полёт ---------- */
+function twRestoreBlockToHook() {
     const block = twEl('twBlock');
     const hookWrap = twEl('twHookWrap');
-    if (block) {
-        twClearAnimations(block);
-        block.style.opacity = '';
-        block.style.transform = '';
-    }
-    if (hookWrap) hookWrap.style.animation = '';
+    if (!block || !hookWrap) return;
+    twClearAnimations(block);
+    block.classList.remove('is-flying', 'is-missed');
+    block.style.position = '';
+    block.style.left = '';
+    block.style.top = '';
+    block.style.width = '';
+    block.style.height = '';
+    block.style.transform = '';
+    block.style.opacity = '';
+    block.style.zIndex = '';
+    block.style.transformOrigin = '';
+    if (block.parentElement !== hookWrap) hookWrap.appendChild(block);
+}
+function twResetBlockVisual() {
+    twCancelFlight();
+    twPendulumStop(false);
+    twRestoreBlockToHook();
+    const hookWrap = twEl('twHookWrap');
+    if (hookWrap) hookWrap.style.transform = '';
+    const block = twEl('twBlock');
+    if (block) { block.style.opacity = ''; block.style.transform = ''; }
 }
 function twShowPop(text, isWin) {
     const el = twEl('twMultPop');
@@ -9563,9 +9697,221 @@ function twShowBadge(text, kind) {
     el.classList.add('show');
 }
 
+/* ---------- Эффекты: пыль, искры, тряска, пружина ---------- */
+function twSpawnDust(cx, y, width) {
+    const world = twEl('twWorld');
+    if (!world) return;
+    const n = reduceMotion ? 4 : 14;
+    const half = Math.max(20, (Number(width) || 120) * 0.5);
+    for (let i = 0; i < n; i++) {
+        const d = document.createElement('span');
+        d.className = 'tw-dust';
+        const size = 6 + Math.random() * 13;
+        const dir = (i % 2 === 0) ? -1 : 1;
+        const sx = cx + dir * (half * (0.35 + Math.random() * 0.45));
+        d.style.left = `${sx}px`;
+        d.style.top = `${y}px`;
+        d.style.width = `${size}px`;
+        d.style.height = `${size}px`;
+        d.style.marginLeft = `${-size / 2}px`;
+        d.style.marginTop = `${-size / 2}px`;
+        world.appendChild(d);
+        if (!d.animate) { d.remove(); continue; }
+        const vx = dir * (26 + Math.random() * 78);
+        const vy = -(14 + Math.random() * 56);
+        const rot = (Math.random() - 0.5) * 160;
+        const dur = 460 + Math.random() * 380;
+        const anim = d.animate([
+            { transform: 'translate3d(0, 0, 0) scale(0.45) rotate(0deg)', opacity: 0 },
+            { transform: `translate3d(${vx * 0.4}px, ${vy}px, 0) scale(1.12) rotate(${rot * 0.4}deg)`, opacity: 0.9, offset: 0.28 },
+            { transform: `translate3d(${vx}px, ${vy * 0.4 + 28}px, 0) scale(1.65) rotate(${rot}deg)`, opacity: 0 }
+        ], { duration: dur, easing: 'cubic-bezier(.2,.65,.3,1)', fill: 'forwards' });
+        const cleanup = () => d.remove();
+        anim.onfinish = cleanup;
+        anim.oncancel = cleanup;
+    }
+}
+// Пыль + искры + кольцо в точке удара блока о башню/фундамент.
+function twImpactFx(floorEl) {
+    if (!floorEl) return;
+    const world = twEl('twWorld');
+    try {
+        if (world) {
+            const r = floorEl.getBoundingClientRect();
+            const wr = world.getBoundingClientRect();
+            twSpawnDust(r.left - wr.left + r.width / 2, r.bottom - wr.top, r.width);
+        }
+    } catch (e) {}
+    try {
+        if (typeof SGFx !== 'undefined' && SGFx.burstAt) {
+            SGFx.burstAt(floorEl, {
+                count: 18,
+                spread: 84,
+                colors: ['#ffe066', '#fff3b0', '#ffb020', '#7dffc0', '#ffffff'],
+                shape: 'star',
+                gravity: 420,
+                duration: 720,
+                ring: { from: 16, to: 104, duration: 470, color: '#ffe066' }
+            });
+        }
+    } catch (e) {}
+}
+// Пружинящее сжатие этажа по высоте (scaleY) в момент приземления.
+function twBounceFloor(floorEl) {
+    const b = floorEl && floorEl.querySelector('.tw-block');
+    if (!b || typeof b.animate !== 'function') return;
+    b.style.transformOrigin = '50% 100%';
+    const frames = reduceMotion
+        ? [{ transform: 'scaleY(1)' }, { transform: 'scaleY(0.94)' }, { transform: 'scaleY(1)' }]
+        : [
+            { transform: 'scaleY(1) scaleX(1)' },
+            { transform: 'scaleY(0.72) scaleX(1.07)', offset: 0.18 },
+            { transform: 'scaleY(1.09) scaleX(0.96)', offset: 0.46 },
+            { transform: 'scaleY(0.95) scaleX(1.015)', offset: 0.68 },
+            { transform: 'scaleY(1) scaleX(1)' }
+        ];
+    try {
+        const anim = b.animate(frames, { duration: reduceMotion ? 120 : 460, easing: 'cubic-bezier(.3,.7,.4,1)' });
+        const cleanup = () => { b.style.transformOrigin = ''; };
+        anim.onfinish = cleanup;
+        anim.oncancel = cleanup;
+    } catch (e) {}
+}
+function twShakeWorld(strength) {
+    const world = twEl('twWorld');
+    try { if (typeof SGFx !== 'undefined' && SGFx.shake) SGFx.shake(world, 'tw-shake'); } catch (e) {}
+}
+
+/* ---------- Полёт блока (rAF-физика) ---------- */
+const twFlight = { raf: 0, active: false, cancel: false, resolve: null };
+
+function twCancelFlight() {
+    if (!twFlight.active) return;
+    twFlight.cancel = true;
+    if (twFlight.raf) clearInterval(twFlight.raf);
+    twFlight.raf = 0;
+    twFlight.active = false;
+    const r = twFlight.resolve;
+    twFlight.resolve = null;
+    if (r) r({ aborted: true });
+}
+// f: { x, y, vx, vy, rot, vrot, startX, startY, targetX, targetY, bw, bh, towerHalf, worldH, result, dir, t }
+// Интеграция идёт фиксированными под-шагами (1/60 c), поэтому полёт не зависит
+// от частоты кадров: даже если вкладка была свёрнута, блок долетит за пару тиков.
+function twRunFlight(f, el) {
+    return new Promise(resolve => {
+        twFlight.active = true;
+        twFlight.cancel = false;
+        twFlight.resolve = resolve;
+        let last = 0;
+        let done = false;
+        const g = TW_GRAVITY;
+        const finish = (outcome) => {
+            if (done) return;
+            done = true;
+            if (twFlight.raf) clearInterval(twFlight.raf);
+            twFlight.raf = 0;
+            twFlight.active = false;
+            twFlight.resolve = null;
+            resolve(outcome);
+        };
+        const render = () => {
+            el.style.transform = `translate3d(${f.x - f.startX}px, ${f.y - f.startY}px, 0) rotate(${f.rot}rad)`;
+        };
+        // Один под-шаг симуляции. Возвращает исход, если полёт завершён, иначе null.
+        const simulate = (dt) => {
+            const res = f.result;
+            if (res && !res.ok) return { aborted: true };
+            const lost = !!(res && res.ok && res.lost);
+            const win = !!(res && res.ok && !res.lost);
+
+            if (win) {
+                // «Магнит» к центру башни: блок мягко доводится до этажа
+                const k = Math.min(1, dt * (10 + Math.max(0, 22 - f.t * 24)));
+                f.x += (f.targetX - f.x) * k;
+                f.vx *= Math.exp(-dt * 12);
+                f.rot += (0 - f.rot) * Math.min(1, dt * 10);
+                f.vrot *= Math.exp(-dt * 12);
+            } else if (lost) {
+                if (!f.dir) {
+                    const offNow = f.x - f.targetX;
+                    f.dir = Math.abs(offNow) > 2 ? (offNow > 0 ? 1 : -1) : (Math.random() < 0.5 ? -1 : 1);
+                }
+                // Уводим блок мимо башни: к моменту касания он уже вне её контура
+                const need = f.towerHalf + f.bw * 0.42;
+                const off = (f.x - f.targetX) * f.dir;
+                if (off < need) {
+                    const remainY = Math.max(0, f.targetY + f.bh * 0.25 - f.y);
+                    const tRemain = Math.max(0.03, (-f.vy + Math.sqrt(f.vy * f.vy + 2 * g * remainY)) / g);
+                    const required = (need - off) / tRemain;
+                    f.vx = f.dir * Math.max(f.vx * f.dir, required, 170);
+                    if (f.y >= f.targetY - 0.5) f.x += f.dir * Math.min(need - off, dt * 760);
+                }
+                f.vrot += f.dir * 9 * dt;
+            } else {
+                // Ответ сервера ещё в пути — блок падает строго вниз
+                f.vx *= Math.exp(-dt * 2.5);
+            }
+
+            f.vy = Math.min(f.vy + g * dt, 4200);
+            const nextY = f.y + f.vy * dt;
+            const nextX = f.x + f.vx * dt;
+
+            if (!lost && nextY >= f.targetY) {
+                // Коснулись плоскости башни
+                if (win && Math.abs(nextX - f.targetX) <= Math.max(8, f.bw * 0.05)) {
+                    f.x = f.targetX;
+                    f.y = f.targetY;
+                    f.vy = 0;
+                    render();
+                    return { landed: true };
+                }
+                // Иначе (ждём ответ или магнит ещё не довёл до центра) держим блок на плоскости
+                f.y = f.targetY;
+                f.x = nextX;
+                f.vy = 0;
+            } else {
+                f.x = nextX;
+                f.y = nextY;
+            }
+            f.rot += f.vrot * dt;
+            f.t += dt;
+
+            if (lost) {
+                // Промах: блок уходит вниз за пределы сцены и тает
+                const fadeStart = f.worldH - f.bh * 0.2;
+                if (f.y > fadeStart) {
+                    el.style.opacity = String(Math.max(0, 1 - (f.y - fadeStart) / (f.bh * 1.8)));
+                }
+                if (f.y > f.worldH + f.bh * 1.1) { el.style.opacity = '0'; return { missed: true }; }
+            }
+            return null;
+        };
+        const tick = (now) => {
+            if (!twFlight.active || twFlight.cancel) { finish({ aborted: true }); return; }
+            if (!last) last = now;
+            // Сколько реального времени прошло с прошлого кадра (не больше 0.6 c за тик)
+            let elapsed = Math.min(0.6, Math.max(0, (now - last) / 1000));
+            last = now;
+            if (elapsed <= 0) return;
+            while (elapsed > 0) {
+                const h = Math.min(elapsed, 1 / 60);
+                elapsed -= h;
+                const outcome = simulate(h);
+                if (outcome) { finish(outcome); return; }
+            }
+            render();
+        };
+        // Интервальный планировщик: полёт идёт даже если rAF вкладки «спит»
+        twFlight.raf = setInterval(() => { if (twFlight.active) tick(performance.now()); }, 16);
+    });
+}
+
 /* ---------- Сброс в ожидание ---------- */
 function twResetToIdle() {
     const tower = twEl('twTower');
+    twCancelFlight();
+    twPendulumStop(false);
     tw.active = false;
     tw.busy = false;
     tw.gameId = '';
@@ -9577,7 +9923,11 @@ function twResetToIdle() {
     towerBusy = false;
     if (tower) tower.innerHTML = '';
     twSetCamShift(0, false);
-    twResetBlockVisual();
+    twRestoreBlockToHook();
+    twSyncHangingBlock();
+    const block = twEl('twBlock');
+    if (block) block.style.opacity = '';
+    twPendulumStart(true);
     twRenderProgress();
     twUpdateUI();
 }
@@ -9585,6 +9935,8 @@ function twResetToIdle() {
 /* ---------- Восстановление активной игры с сервера ---------- */
 function twRestoreActive(active) {
     const tower = twEl('twTower');
+    twCancelFlight();
+    twPendulumStop(false);
     const rawList = Array.isArray(active.multipliers) ? active.multipliers : [];
     const list = rawList.map(Number).filter(n => Number.isFinite(n) && n > 0);
     tw.multipliers = list.length ? list : TW_DEFAULT_MULTIPLIERS.slice();
@@ -9598,28 +9950,30 @@ function twRestoreActive(active) {
     towerBusy = false;
     twLastBet = tw.bet;
 
-    twResetBlockVisual();
     const staleBadge = twEl('twResultBadge');
     if (staleBadge) { staleBadge.classList.remove('show', 'win', 'lose'); staleBadge.textContent = ''; }
     const stalePop = twEl('twMultPop');
     if (stalePop) stalePop.classList.remove('show', 'is-win');
     if (tower) {
         tower.innerHTML = '';
-        for (let i = 1; i <= step; i++) tower.appendChild(twMakeFloor(i));
+        for (let i = 1; i <= step; i++) tower.appendChild(twMakeFloor(i, len));
     }
+    twRestoreBlockToHook();
+    twSyncHangingBlock();
     const bh = twFloorHeight();
     twSetCamShift(twCamShiftFor(step, bh), false);
     const block = twEl('twBlock');
-    const hookWrap = twEl('twHookWrap');
-    if (block) block.style.opacity = step >= len ? '0' : '';
-    if (hookWrap) hookWrap.style.animation = step >= len ? 'none' : '';
+    const complete = step >= len;
+    if (block) block.style.opacity = complete ? '0' : '';
+    if (complete) twPendulumStop(true);
+    else twPendulumStart(true);
     const betInput = twEl('twBetInput');
     if (betInput) betInput.value = String(tw.bet);
     if (step > 0) tw.winPreview = twWinPreview();
 
     twRenderProgress();
     twUpdateUI();
-    twSetStatus(step >= len
+    twSetStatus(complete
         ? `Верх башни! Заберите ${formatStars(twWinning())} ⭐`
         : (step > 0
             ? `Игра восстановлена · ${step}/${len} · заберите ${formatStars(twWinning())} ⭐`
@@ -9655,8 +10009,12 @@ function twApplyAuth(active) {
     } else if (tw.active) {
         twResetToIdle();
         twResetBlockVisual();
+        twPendulumStart(true);
         twSetStatus('Игра завершена. Выберите ставку и нажмите GO');
     } else {
+        twSyncHangingBlock();
+        if (tw.step < twMultList().length) twPendulumStart(false);
+        else twPendulumStop(true);
         twSyncBalance();
         twUpdateUI();
     }
@@ -9666,6 +10024,8 @@ function twOnEnter() {
     twSyncBalance();
     if (tw.hasPendingAuth) twApplyAuth(tw.pendingAuth);
     else {
+        twSyncHangingBlock();
+        if (!tw.active || tw.step < twMultList().length) twPendulumStart(false);
         twRenderProgress();
         twUpdateUI();
     }
@@ -9721,7 +10081,11 @@ async function twStart() {
     const tower = twEl('twTower');
     if (tower) tower.innerHTML = '';
     twSetCamShift(0, false);
-    twResetBlockVisual();
+    twRestoreBlockToHook();
+    twSyncHangingBlock();
+    const block = twEl('twBlock');
+    if (block) block.style.opacity = '';
+    twPendulumStop(true);
     const badge = twEl('twResultBadge');
     if (badge) { badge.classList.remove('show', 'win', 'lose'); badge.textContent = ''; }
     const pop = twEl('twMultPop');
@@ -9747,49 +10111,70 @@ async function twDoStep() {
     const block = twEl('twBlock');
     const hookWrap = twEl('twHookWrap');
     const tower = twEl('twTower');
-    const scene = twEl('twScene');
-    if (!block || !tower) {
+    const world = twEl('twWorld');
+    if (!block || !tower || !world || !hookWrap) {
         tw.busy = false;
         towerBusy = false;
         twUpdateUI();
         return;
     }
 
-    // Замораживаем покачивание крюка и меряем дистанцию падения
-    if (hookWrap) hookWrap.style.animation = 'none';
     twClearAnimations(block);
-    block.style.transform = '';
-    block.style.opacity = '';
+    // 1. Замораживаем маятник в текущей фазе — блок отрывается от крюка здесь и сейчас
+    twPendulumStop(true);
+    const theta = twPend.angle;
+    const omega = twPend.omega;
+    hookWrap.style.transform = `rotate(${theta}rad)`;
 
+    const wRect = world.getBoundingClientRect();
     const bRect = block.getBoundingClientRect();
     const tRect = tower.getBoundingClientRect();
-    const dy = Math.max(0, tRect.top - bRect.bottom);
     const bh = bRect.height || twFloorHeight();
     const bw = bRect.width || 120;
-    const dropMs = reduceMotion ? 80 : 420;
+    const L = Math.max(36, (hookWrap.offsetHeight || (bh + 28)) - bh / 2); // длина маятника до центра блока
+    const worldH = world.clientHeight || wRect.height || 480;
 
-    let dropAnim = null;
-    try {
-        dropAnim = block.animate([
-            { transform: 'translate3d(0, 0, 0)' },
-            { transform: `translate3d(0, ${dy}px, 0)` }
-        ], { duration: dropMs, easing: 'cubic-bezier(0.45, 0, 0.9, 0.62)', fill: 'forwards' });
-    } catch (e) { dropAnim = null; }
+    const startX = bRect.left - wRect.left;
+    const startY = bRect.top - wRect.top;
+    const towerCx = tRect.left + tRect.width / 2 - wRect.left;
+    const targetX = towerCx - bw / 2;
+    const targetY = tRect.top - wRect.top - bh;
 
-    const apiPromise = api('/api/tower/step', { gameId: tw.gameId });
-    // Страховка по таймеру: если WAAPI-анимация не завершится (фоновая вкладка,
-    // троттлинг кадров), шаг всё равно продолжится и игра не зависнет.
-    const animFallback = twWait(dropMs + 120).then(() => null);
-    const animPromise = (dropAnim && dropAnim.finished)
-        ? Promise.race([dropAnim.finished.catch(() => {}), animFallback])
-        : twWait(dropMs);
-    const results = await Promise.all([apiPromise, animPromise]);
-    const res = results[0];
+    // 2. Переносим блок из крана в мир и запускаем свободное падение
+    world.appendChild(block);
+    block.classList.add('is-flying');
+    block.style.left = `${startX}px`;
+    block.style.top = `${startY}px`;
+    block.style.width = `${bw}px`;
+    block.style.height = `${bh}px`;
+    block.style.opacity = '1';
+    block.style.transform = 'translate3d(0, 0, 0) rotate(0rad)';
 
-    if (!res || !res.ok) {
-        twClearAnimations(block);
-        block.style.transform = '';
-        if (hookWrap) hookWrap.style.animation = '';
+    const flight = {
+        x: startX, y: startY,
+        vx: L * omega, vy: 0,
+        rot: theta * 0.62, vrot: omega * 0.45,
+        startX, startY, targetX, targetY,
+        bw, bh, worldH,
+        towerHalf: (tRect.width || bw) / 2,
+        result: null, dir: 0, t: 0
+    };
+
+    const apiPromise = api('/api/tower/step', { gameId: tw.gameId }).then(r => {
+        flight.result = r || { ok: false, error: 'Ошибка соединения' };
+        return flight.result;
+    }).catch(() => {
+        flight.result = { ok: false, error: 'Ошибка соединения' };
+        return flight.result;
+    });
+
+    const outcome = await twRunFlight(flight, block);
+    const res = flight.result || (outcome.aborted ? { ok: false, error: 'Игра завершена' } : await apiPromise) || { ok: false, error: 'Ошибка соединения' };
+
+    /* ---------- ОШИБКА / ОБРЫВ СВЯЗИ: возвращаем блок на крюк ---------- */
+    if (!res || !res.ok || outcome.aborted) {
+        twRestoreBlockToHook();
+        if (tw.active && tw.step < len) twPendulumStart(false);
         tw.busy = false;
         towerBusy = false;
         twUpdateUI();
@@ -9805,37 +10190,15 @@ async function twDoStep() {
         return;
     }
 
-    /* ---------- ПРОИГРЫШ: блок промахивается и падает вниз ---------- */
+    /* ---------- ПРОИГРЫШ: блок промахнулся и сорвался вниз ---------- */
     if (res.lost) {
-        twClearAnimations(block);
-        block.style.transform = `translate3d(0, ${dy}px, 0)`;
         if (typeof sfxLoss === 'function') sfxLoss();
         hapticNotify('error');
-        const world = twEl('twWorld');
-        try { if (typeof SGFx !== 'undefined' && SGFx.shake) SGFx.shake(world, 'tw-shake'); } catch (e) {}
+        twShakeWorld();
         twShowBadge('ПРОМАХ', 'lose');
         twSetStatus('Блок сорвался! Попробуйте снова');
-
-        const dir = Math.random() < 0.5 ? -1 : 1;
-        const fallMs = reduceMotion ? 120 : 620;
-        const sceneH = scene ? scene.getBoundingClientRect().height : 520;
-        const fallDist = (sceneH > 0 ? sceneH : 520) + bh * 2;
-        let fallAnim = null;
-        try {
-            fallAnim = block.animate([
-                { transform: `translate3d(0, ${dy}px, 0) rotate(0deg)`, opacity: 1 },
-                { transform: `translate3d(${dir * bw * 0.24}px, ${dy + bh * 1.1}px, 0) rotate(${dir * 9}deg)`, opacity: 1, offset: 0.35 },
-                { transform: `translate3d(${dir * bw * 0.86}px, ${dy + fallDist}px, 0) rotate(${dir * 34}deg)`, opacity: 0.82 }
-            ], { duration: fallMs, easing: 'cubic-bezier(0.4, 0, 0.75, 0.55)', fill: 'forwards' });
-        } catch (e) { fallAnim = null; }
-
-        if (fallAnim && fallAnim.finished) {
-            await Promise.race([fallAnim.finished.catch(() => {}), twWait(fallMs + 140)]);
-        } else {
-            await twWait(fallMs);
-        }
-        await twWait(reduceMotion ? 0 : 140);
-
+        twSpawnDust(flight.targetX + bw / 2 + (flight.dir || 1) * bw * 0.35, flight.targetY, bw * 0.6);
+        await twWait(reduceMotion ? 60 : 260);
         twResetToIdle();
         twSetStatus('Блок сорвался! Выберите ставку и нажмите GO');
         return;
@@ -9847,29 +10210,20 @@ async function twDoStep() {
     tw.step = newStep;
     tw.winPreview = Number(res.winPreview) || twWinPreview();
 
-    // Прячем летящий блок и превращаем его в новый этаж на текущем месте
-    twClearAnimations(block);
-    block.style.transform = '';
-    block.style.opacity = '0';
-    if (hookWrap) hookWrap.style.animation = 'none';
+    // Возвращаем «летающий» блок на крюк (до следующего броска он будет скрыт)
+    twRestoreBlockToHook();
+    if (hookWrap) hookWrap.style.transform = '';
+    twSyncHangingBlock();
+    const blockAfter = twEl('twBlock');
+    if (blockAfter) blockAfter.style.opacity = '0';
 
-    const floorEl = twMakeFloor(newStep);
+    const floorEl = twMakeFloor(newStep, len);
     tower.appendChild(floorEl);
 
-    // Искры и вспышка в точке стыковки
-    try {
-        if (typeof SGFx !== 'undefined' && SGFx.burstAt) {
-            SGFx.burstAt(floorEl, {
-                count: 18,
-                spread: 76,
-                colors: ['#ffe066', '#fff3b0', '#ffb020', '#7dffc0', '#ffffff'],
-                shape: 'star',
-                gravity: 420,
-                duration: 720,
-                ring: { from: 16, to: 96, duration: 460, color: '#ffe066' }
-            });
-        }
-    } catch (e) {}
+    // Сочность: пружина (scaleY), пыль, искры, тряска экрана, звук
+    twBounceFloor(floorEl);
+    twImpactFx(floorEl);
+    twShakeWorld();
     try { if (typeof sfxStep === 'function') sfxStep(newStep); } catch (e) {}
     haptic('medium');
 
@@ -9886,17 +10240,19 @@ async function twDoStep() {
     await twWait(reduceMotion ? 40 : 430);
 
     if (newStep < len) {
-        // Готовим крюк к следующему блоку
-        block.style.opacity = '';
-        block.style.transform = '';
-        if (hookWrap) hookWrap.style.animation = '';
+        // Готовим крюк к следующему блоку: показываем спрайт следующего этажа
+        const blockNow = twEl('twBlock');
+        twSyncHangingBlock();
+        if (blockNow) blockNow.style.opacity = '';
+        twPendulumStart(true);
         tw.busy = false;
         towerBusy = false;
         twUpdateUI();
         twSetStatus(`Дальше ${twFmtMult(list[newStep])} · заберите ${formatStars(tw.winPreview)} ⭐`);
     } else {
-        block.style.opacity = '0';
-        if (hookWrap) hookWrap.style.animation = 'none';
+        const blockNow = twEl('twBlock');
+        if (blockNow) blockNow.style.opacity = '0';
+        twPendulumStop(true);
         tw.busy = false;
         towerBusy = false;
         twUpdateUI();
@@ -9909,11 +10265,13 @@ async function twCashout() {
     if (!tw.active || tw.busy || tw.step <= 0) return;
     tw.busy = true;
     towerBusy = true;
+    twPendulumStop(true);
     twUpdateUI();
     twSetStatus('Забираем выигрыш...');
 
     const res = await api('/api/tower/cashout', { gameId: tw.gameId });
     if (!res || !res.ok) {
+        if (tw.active) twPendulumStart(false);
         tw.busy = false;
         towerBusy = false;
         twUpdateUI();
@@ -9936,6 +10294,7 @@ async function twCashout() {
     twSyncBalance();
     try { if (typeof sfxWin === 'function') sfxWin(); } catch (e) {}
     hapticNotify('success');
+    twShakeWorld();
 
     twShowBadge(`+${formatStars(win)} ⭐`, 'win');
     twShowPop(`+${formatStars(win)} ⭐`, true);
@@ -9956,6 +10315,7 @@ async function twCashout() {
             });
         }
     } catch (e) {}
+    if (topFloor) twBounceFloor(topFloor);
     twSetStatus(`Выигрыш +${formatStars(win)} ⭐ за ${twFmtMult(mult)} · этаж ${tw.step}`);
 
     await twWait(reduceMotion ? 120 : 850);
@@ -9970,16 +10330,22 @@ function twHandleReset() {
     tw.step = 0;
     tw.winPreview = 0;
     tw.multipliers = TW_DEFAULT_MULTIPLIERS.slice();
+    twCancelFlight();
+    twPendulumStop(false);
     const tower = twEl('twTower');
     if (tower) tower.innerHTML = '';
     twSetCamShift(0, false);
-    twResetBlockVisual();
+    twRestoreBlockToHook();
+    twSyncHangingBlock();
+    const block = twEl('twBlock');
+    if (block) block.style.opacity = '';
     const betInput = twEl('twBetInput');
     if (betInput) betInput.value = String(tw.bet);
     const badge = twEl('twResultBadge');
     if (badge) { badge.classList.remove('show', 'win', 'lose'); badge.textContent = ''; }
     const pop = twEl('twMultPop');
     if (pop) pop.classList.remove('show');
+    twPendulumStart(true);
     twRenderProgress();
     twUpdateUI();
     twSetStatus('Ставка сброшена. Нажмите GO');
@@ -10043,12 +10409,27 @@ function twInit() {
     });
 
     window.addEventListener('resize', () => {
-        if (currentView === 'tower') twUpdateProgressFill();
+        if (currentView === 'tower') {
+            twUpdateProgressFill();
+            if (!tw.active) {
+                const tower = twEl('twTower');
+                const bh = twFloorHeight();
+                if (tower) twSetCamShift(twCamShiftFor(tw.step, bh), false);
+            }
+        }
+    });
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden || currentView !== 'tower') return;
+        if (!tw.active || (!tw.busy && tw.step < twMultList().length)) {
+            if (tw.active || !tw.busy) twPendulumStart(false);
+        }
     });
 
     if (betInput) tw.bet = twClampBet(betInput.value || tw.bet);
+    twSyncHangingBlock();
     twRenderProgress();
     twUpdateUI();
+    if (view.style.display !== 'none') twPendulumStart(false);
 }
 
 /* ============================================================
