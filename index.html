@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-        <link rel="stylesheet" href="styles.css?v=28">
+        <link rel="stylesheet" href="styles.css?v=30">
         <link rel="stylesheet" href="desktop.css?v=14">
 </head>
 <body>
@@ -853,10 +853,9 @@
                         <div class="tw-crane-rope"></div>
                         <div class="tw-hook-wrap" id="twHookWrap">
                             <div class="tw-hook"></div>
-                            <div class="tw-block tw-block-hanging" id="twBlock">
-                                <span class="tw-block-roof"></span>
-                                <span class="tw-block-face"><i class="tw-win"></i><i class="tw-win"></i><i class="tw-win"></i></span>
-                                <span class="tw-block-plinth"></span>
+                            <div class="tw-block tw-block-hanging" id="twBlock" data-sprite="images/tower_base.webp">
+                                <img class="tw-block-sprite" src="images/tower_base.webp" alt="" draggable="false">
+                                <span class="tw-block-shine"></span>
                             </div>
                         </div>
                     </div>
@@ -2242,7 +2241,7 @@
 
 </div>
 
-<script src="app.js?v=40"></script>
+<script src="app.js?v=42"></script>
 <script src="desktop.js?v=6"></script>
 <!-- Service Worker отключён, чтобы Telegram WebView не отдавал старый закэшированный HTML -->
 <!-- <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));</script> -->
