@@ -17,8 +17,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-        <link rel="stylesheet" href="styles.css?v=27">
-        <link rel="stylesheet" href="desktop.css?v=13">
+        <link rel="stylesheet" href="styles.css?v=28">
+        <link rel="stylesheet" href="desktop.css?v=14">
 </head>
 <body>
 <div id="appLoader" class="app-loader">
@@ -225,6 +225,21 @@
                 </button>
                 <button class="lobby-game-card lobby-game-pickaxe" id="lobbyGamePickaxe" type="button">
                     <span class="lobby-game-art"><div class="lobby-game-art-inner"><img src="Pickaxenewglavnaya.webp" alt="" loading="lazy" onerror="this.style.display='none'"></div></span>
+                </button>
+                <button class="lobby-game-card lobby-game-tower" id="lobbyGameTower" type="button">
+                    <span class="lobby-game-badge new">🏗 NEW · x60</span>
+                    <span class="lobby-game-art">
+                        <span class="lobby-game-art-inner tw-card-scene" aria-hidden="true">
+                            <span class="tw-card-cloud c1"></span>
+                            <span class="tw-card-cloud c2"></span>
+                            <span class="tw-card-hook"></span>
+                            <span class="tw-card-tower"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                        </span>
+                    </span>
+                    <span class="lobby-game-copy">
+                        <span class="lobby-game-name">Tower</span>
+                        <span class="lobby-game-sub">Башня · до x60</span>
+                    </span>
                 </button>
             </div>
 
@@ -791,6 +806,103 @@
                     <button type="button" id="pkTurbo" aria-pressed="false">Турбо</button>
                     <button type="button" id="pkPlay">ИГРАТЬ</button>
                     <button type="button" id="pkAutoBtn" aria-pressed="false">Авто</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TOWER (БАШНЯ) ================= -->
+        <section id="towerView" class="tower-view" style="display:none;" aria-label="Башня">
+            <div class="tw-scene" id="twScene">
+                <div class="tw-sun" aria-hidden="true"></div>
+                <div class="tw-clouds" aria-hidden="true">
+                    <span class="tw-cloud c1"></span>
+                    <span class="tw-cloud c2"></span>
+                    <span class="tw-cloud c3"></span>
+                    <span class="tw-cloud c4"></span>
+                    <span class="tw-cloud c5"></span>
+                    <span class="tw-cloud c6"></span>
+                </div>
+                <div class="tw-skyline" aria-hidden="true">
+                    <i style="--h:52%;--w:11%"></i>
+                    <i style="--h:82%;--w:9%"></i>
+                    <i style="--h:64%;--w:12%"></i>
+                    <i style="--h:96%;--w:10%"></i>
+                    <i style="--h:70%;--w:13%"></i>
+                    <i style="--h:88%;--w:9%"></i>
+                    <i style="--h:58%;--w:12%"></i>
+                    <i style="--h:78%;--w:10%"></i>
+                    <i style="--h:48%;--w:11%"></i>
+                </div>
+
+                <div class="tw-brand" aria-hidden="true"><span>TOWER</span><b>DASH</b></div>
+                <div class="tw-top-actions">
+                    <button class="tw-icon-btn" id="twSoundBtn" type="button" aria-label="Звук" aria-pressed="true">🔊</button>
+                    <button class="tw-icon-btn" id="twRulesBtn" type="button" aria-label="Правила">?</button>
+                </div>
+
+                <div class="tw-progress" id="twProgress" aria-label="Шкала множителей">
+                    <div class="tw-progress-track"><div class="tw-progress-fill" id="twProgressFill"></div></div>
+                    <div class="tw-progress-nodes" id="twProgressNodes"></div>
+                </div>
+
+                <div class="tw-world" id="twWorld">
+                    <div class="tw-ground" aria-hidden="true"></div>
+                    <div class="tw-tower" id="twTower"></div>
+                    <div class="tw-crane" id="twCrane" aria-hidden="true">
+                        <div class="tw-trolley"></div>
+                        <div class="tw-crane-rope"></div>
+                        <div class="tw-hook-wrap" id="twHookWrap">
+                            <div class="tw-hook"></div>
+                            <div class="tw-block tw-block-hanging" id="twBlock">
+                                <span class="tw-block-roof"></span>
+                                <span class="tw-block-face"><i class="tw-win"></i><i class="tw-win"></i><i class="tw-win"></i></span>
+                                <span class="tw-block-plinth"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tw-result-badge" id="twResultBadge"></div>
+                    <div class="tw-mult-pop" id="twMultPop">x1.00</div>
+                </div>
+
+                <div class="tw-status" id="twStatus">Выберите ставку и нажмите GO</div>
+            </div>
+
+            <div class="tw-panel">
+                <div class="tw-quickbets" id="twQuickBets">
+                    <button type="button" data-bet="1">1</button>
+                    <button type="button" data-bet="5">5</button>
+                    <button type="button" data-bet="10" class="active">10</button>
+                    <button type="button" data-bet="25">25</button>
+                    <button type="button" data-bet="50">50</button>
+                    <button type="button" data-bet="150">MAX</button>
+                </div>
+                <div class="tw-panel-top">
+                    <div class="tw-stat">
+                        <span class="tw-stat-label">Баланс</span>
+                        <b class="tw-stat-value"><span id="twBalance">0</span><img src="goldstar.webp" alt="⭐" onerror="this.style.display='none'"></b>
+                    </div>
+                    <div class="tw-bet-box">
+                        <span class="tw-stat-label">Ставка</span>
+                        <div class="tw-bet-row">
+                            <button type="button" class="tw-bet-step" id="twBetMinus" aria-label="Уменьшить ставку">−</button>
+                            <input id="twBetInput" type="number" inputmode="numeric" min="1" max="150" step="1" value="10" aria-label="Ставка">
+                            <button type="button" class="tw-bet-step" id="twBetPlus" aria-label="Увеличить ставку">+</button>
+                        </div>
+                    </div>
+                    <button type="button" class="tw-cashout" id="twCashoutBtn" disabled>
+                        <span class="tw-cashout-label">CASHOUT</span>
+                        <b id="twCashoutVal">0 ⭐</b>
+                    </button>
+                </div>
+                <div class="tw-panel-bottom">
+                    <button type="button" class="tw-reset-btn" id="twResetBtn" aria-label="Сброс">↺<span>СБРОС</span></button>
+                    <button type="button" class="tw-go-btn" id="twGoBtn" aria-label="Играть">
+                        <span class="tw-go-txt" id="twGoTxt">GO</span>
+                    </button>
+                    <div class="tw-step-pill">
+                        <span>ЭТАЖ</span>
+                        <b id="twStepVal">0/10</b>
+                    </div>
                 </div>
             </div>
         </section>
@@ -2130,7 +2242,7 @@
 
 </div>
 
-<script src="app.js?v=39"></script>
+<script src="app.js?v=40"></script>
 <script src="desktop.js?v=6"></script>
 <!-- Service Worker отключён, чтобы Telegram WebView не отдавал старый закэшированный HTML -->
 <!-- <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));</script> -->
