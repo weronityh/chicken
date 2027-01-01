@@ -2096,9 +2096,58 @@ async function authUserRequest() {
                     mnSave();
                     mnSyncBtn();
                 }
-            } catch (e) {}
-        }
-    } catch (e) { console.error(e); }
+} catch (e) {}
+}
+
+async function loadAdminGifts() {
+    if (!isAdminUser) return;
+    try {
+        renderGiftPriceUI();
+    } catch (e) {}
+}
+
+function renderGiftPriceUI() {
+    const giftPriceList = document.getElementById('giftPriceList');
+    if (!giftPriceList) return;
+    
+    // Render all gifts from GIFT_CONFIG (defined in worker.js)
+    // We'll list the ones that have tgPrice and value
+    let html = '';
+    for (const giftId in GIFT_CONFIG) {
+        const gift = GIFT_CONFIG[giftId];
+        if (!gift || !gift.tgPrice) continue;
+        html += `
+            <div class="adm-access-row" style="padding: 8px 0; border-bottom: 1px solid var(--stroke);">
+                <div style="flex: 1;">
+                    <strong>${gift.name || giftId}</strong><br>
+                    <small>tgPrice: ${gift.tgPrice} ⭐ | value: ${gift.value}</small>
+                </div>
+                <input class="adm-input" style="width: 80px; margin-left: 10px;" 
+                       type="number" 
+                       id="gift_price_${giftId}" 
+                       value="${gift.tgPrice}" 
+                       min="1"
+                       inputmode="numeric">
+                <button class="adm-btn small" style="margin-left: 5px;" 
+                        data-gift-id="${giftId}"
+                        onclick="saveGiftPrice('${giftId}')">Сохр.</button>
+            </div>
+        `;
+    }
+    giftPriceList.innerHTML = html ? html : '<div class="adm-empty">Подарки не найдены</div>';
+}
+
+function saveGiftPrice(giftId) {
+    const tgPrice = Number(document.getElementById(`gift_price_${giftId}`)?.value) || 0;
+    api('/api/admin/gift-price', { giftId, tgPrice })
+        .then(res => {
+            if (res && res.ok) {
+                // Refresh the UI
+                renderGiftPriceUI();
+                showAppToast(`Цена ${giftId} обновлена`);
+            }
+        })
+        .catch(() => showAppToast('Ошибка сохранения'));
 }
 
 const VIP_LEVEL_ICONS = ['🌱', '🥉', '🥈', '🥇', '💎'];
@@ -3645,14 +3694,15 @@ function formatLastSeen(ts) {
     return `${p(d.getDate())}.${p(d.getMonth() + 1)} в ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 function switchAdminTab(tab) {
-    const allowed = ['overview', 'withdraws', 'players', 'promo', 'access'];
+    const allowed = ['overview', 'withdraws', 'players', 'promo', 'access', 'gifts'];
     adminTab = allowed.includes(tab) ? tab : 'overview';
     const tabMap = {
         overview: ['admTabOverview', 'admPanelOverview'],
         withdraws: ['admTabWithdraws', 'admPanelWithdraws'],
         players: ['admTabPlayers', 'admPanelPlayers'],
         promo: ['admTabPromo', 'admPanelPromo'],
-        access: ['admTabAccess', 'admPanelAccess']
+        access: ['admTabAccess', 'admPanelAccess'],
+        gifts: ['admTabGifts', 'admPanelGifts']
     };
     Object.entries(tabMap).forEach(([key, [btnId, panelId]]) => {
         const btn = document.getElementById(btnId);
@@ -3667,6 +3717,7 @@ function switchAdminTab(tab) {
     else if (adminTab === 'players') loadAdminPlayers();
     else if (adminTab === 'promo' && isAdminUser) loadAdminPromos();
     else if (adminTab === 'access' && isAdminUser) loadAdminAccess();
+    else if (adminTab === 'gifts' && isAdminUser) loadAdminGifts();
 }
 
 function renderAdminPromosList() {
@@ -10396,6 +10447,7 @@ document.getElementById('admTabWithdraws')?.addEventListener('click', () => swit
 document.getElementById('admTabPlayers')?.addEventListener('click', () => switchAdminTab('players'));
 document.getElementById('admTabPromo')?.addEventListener('click', () => switchAdminTab('promo'));
 document.getElementById('admTabAccess')?.addEventListener('click', () => switchAdminTab('access'));
+        document.getElementById('admTabGifts')?.addEventListener('click', () => switchAdminTab('gifts'));
 document.getElementById('adminCreatePromoBtn').onclick = createAdminPromo;
 document.getElementById('admPromoType').addEventListener('change', (e) => {
     const wager = document.getElementById('admPromoWager');
