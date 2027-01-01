@@ -11035,6 +11035,8 @@ body { color: var(--rx-text); }
     overflow: hidden; box-sizing: border-box;
     background: #0a0e13;
     padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
 }
 #chickenApp[data-view="tower"] { background: #070c0a; }
 
@@ -11042,12 +11044,12 @@ body { color: var(--rx-text); }
     position: relative; flex: 1; min-height: 210px; overflow: hidden;
     background:
         radial-gradient(ellipse 80% 55% at 82% 12%, rgba(255, 250, 205, 0.55) 0%, rgba(255, 250, 205, 0) 62%),
-        linear-gradient(180deg, #2aa7e6 0%, #56c8f7 34%, #94e0ff 66%, #dff7ff 100%);
+        linear-gradient(180deg, #1f9be0 0%, #45bdf4 32%, #8adcff 64%, #dff7ff 100%);
     isolation: isolate;
 }
 #towerView .tw-scene::after {
     content: ''; position: absolute; inset: 0; z-index: 5; pointer-events: none;
-    background: linear-gradient(180deg, rgba(5, 40, 70, 0.14) 0%, transparent 16%, transparent 78%, rgba(5, 40, 70, 0.16) 100%);
+    background: linear-gradient(180deg, rgba(5, 40, 70, 0.16) 0%, transparent 15%, transparent 76%, rgba(5, 40, 70, 0.2) 100%);
 }
 
 #towerView .tw-sun {
@@ -11121,13 +11123,13 @@ body { color: var(--rx-text); }
 
 /* ---------- Шкала множителей ---------- */
 #towerView .tw-progress {
-    position: absolute; left: 8px; top: 54px; bottom: 16px; width: 76px;
+    position: absolute; left: 8px; top: 54px; bottom: 16px; width: 78px;
     z-index: 7; pointer-events: none;
 }
 #towerView .tw-progress-track {
     position: absolute; left: 13px; top: 9px; bottom: 9px; width: 6px;
     border-radius: 99px; overflow: hidden;
-    background: rgba(8, 34, 52, 0.4);
+    background: rgba(8, 34, 52, 0.42);
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.24);
 }
 #towerView .tw-progress-fill {
@@ -11142,9 +11144,21 @@ body { color: var(--rx-text); }
     display: flex; flex-direction: column-reverse; justify-content: space-between; align-items: flex-start;
 }
 #towerView .tw-progress-node {
+    position: relative;
     display: flex; align-items: center; gap: 5px; height: 22px; flex: 0 0 auto;
     transition: transform 0.25s ease;
 }
+/* Плотная шкала для 35–40 этажей: маленькие точки, подписи только у ключевых этажей */
+#towerView .tw-progress.dense .tw-progress-node { height: auto; flex: 1 1 0; min-height: 0; max-height: 9px; gap: 0; }
+#towerView .tw-progress.dense .tw-node-dot { width: 6px; height: 6px; margin-left: 13px; border-width: 2px; }
+#towerView .tw-progress.dense .tw-node-val {
+    position: absolute; left: 24px; top: 50%; transform: translateY(-50%);
+    display: none; font-size: 8.5px; line-height: 1; white-space: nowrap;
+}
+#towerView .tw-progress.dense .tw-progress-node.major .tw-node-val { display: block; }
+#towerView .tw-progress.dense .tw-progress-node.current .tw-node-val { transform: translateY(-50%) scale(1.12); transform-origin: left center; }
+#towerView .tw-progress.dense .tw-progress-node.current .tw-node-dot { box-shadow: 0 0 0 2px rgba(78, 240, 138, 0.3), 0 0 8px rgba(78, 240, 138, 0.95); }
+#towerView .tw-progress.dense .tw-progress-node.next .tw-node-dot { box-shadow: 0 0 0 2px rgba(255, 224, 102, 0.35); }
 #towerView .tw-node-dot {
     width: 15px; height: 15px; margin-left: 8px; border-radius: 50%; flex: 0 0 auto;
     background: #eaf7ff; border: 3px solid rgba(20, 78, 110, 0.72);
@@ -11173,7 +11187,7 @@ body { color: var(--rx-text); }
     animation: twNodePulse 1.35s ease-in-out infinite;
 }
 #towerView .tw-progress-node.current .tw-node-val {
-    color: #d8ffe6; transform: scale(1.14); transform-origin: left center;
+    color: #d8ffe6; transform: scale(1.16); transform-origin: left center;
     text-shadow: 0 1px 0 #0a6b36, 0 0 10px rgba(78, 240, 138, 0.8);
 }
 #towerView .tw-progress-node.next .tw-node-dot {
@@ -11186,6 +11200,7 @@ body { color: var(--rx-text); }
 
 /* ---------- Игровой мир ---------- */
 #towerView .tw-world { position: absolute; inset: 0; overflow: hidden; z-index: 2; }
+#towerView .tw-world.tw-shake { animation: twShake 0.42s cubic-bezier(.36,.07,.19,.97) both; }
 
 #towerView .tw-ground {
     position: absolute; left: 0; right: 0; bottom: 0; height: var(--tw-ground-h); z-index: 1;
@@ -11214,53 +11229,40 @@ body { color: var(--rx-text); }
     will-change: transform; z-index: 3;
 }
 #towerView .tw-floor {
-    position: relative; width: 100%; height: var(--tw-bh); flex: 0 0 auto;
+    /* Высота этажа следует пропорциям спрайта (см. aspect-ratio ниже) */
+    position: relative; width: 100%; height: auto; aspect-ratio: 1.7 / 1; flex: 0 0 auto;
 }
+#towerView .tw-floor[data-sprite$="tower_base.webp"] { aspect-ratio: 882 / 583; }
+#towerView .tw-floor[data-sprite$="tower_middle.webp"] { aspect-ratio: 717 / 425; }
+#towerView .tw-floor[data-sprite$="tower_roof.webp"] { aspect-ratio: 780 / 369; }
 #towerView .tw-block {
-    position: relative; width: 100%; height: var(--tw-bh);
-    border-radius: 5px; overflow: hidden; box-sizing: border-box;
+    position: relative; width: 100%; height: 100%;
+    box-sizing: border-box;
+    /* Фолбэк, если спрайт почему-то не загрузился (класс no-sprite) */
     background: linear-gradient(180deg, #f7e9c6 0%, #e6cd96 56%, #cca96b 100%);
-    box-shadow:
-        0 5px 0 rgba(86, 52, 22, 0.28),
-        inset 0 1px 0 rgba(255, 255, 255, 0.78),
-        inset 0 -3px 0 rgba(128, 82, 38, 0.28);
+    border-radius: 8px;
+    box-shadow: 0 4px 0 rgba(86, 52, 22, 0.22);
+    -webkit-user-drag: none;
 }
-#towerView .tw-floor[data-variant="1"] .tw-block {
-    background: linear-gradient(180deg, #ffe0b0 0%, #f0b979 56%, #d09051 100%);
+#towerView .tw-floor:nth-child(4n + 2) .tw-block { background: linear-gradient(180deg, #ffe0b0 0%, #f0b979 56%, #d09051 100%); }
+#towerView .tw-floor:nth-child(4n + 3) .tw-block { background: linear-gradient(180deg, #c9ebff 0%, #96c9ec 56%, #6ea4ca 100%); }
+#towerView .tw-floor:nth-child(4n + 4) .tw-block { background: linear-gradient(180deg, #ffd6ca 0%, #f0a595 56%, #cb7b6b 100%); }
+#towerView .tw-block-sprite {
+    position: absolute; inset: 0; z-index: 1;
+    display: block; width: 100%; height: 100%;
+    object-fit: fill; pointer-events: none;
+    -webkit-user-drag: none; user-select: none;
+    filter: drop-shadow(0 3px 2px rgba(24, 58, 84, 0.22));
 }
-#towerView .tw-floor[data-variant="2"] .tw-block {
-    background: linear-gradient(180deg, #c9ebff 0%, #96c9ec 56%, #6ea4ca 100%);
+#towerView .tw-block.no-sprite { overflow: hidden; }
+#towerView .tw-block.no-sprite .tw-block-sprite { display: none; }
+#towerView .tw-block-shine {
+    position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    border-radius: 8px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 26%, rgba(0, 20, 40, 0) 76%, rgba(0, 20, 40, 0.12) 100%);
+    opacity: 0.6;
+    mix-blend-mode: soft-light;
 }
-#towerView .tw-floor[data-variant="3"] .tw-block {
-    background: linear-gradient(180deg, #ffd6ca 0%, #f0a595 56%, #cb7b6b 100%);
-}
-#towerView .tw-floor[data-variant="4"] .tw-block {
-    background: linear-gradient(180deg, #dff2c6 0%, #afd992 56%, #86b76b 100%);
-}
-#towerView .tw-block-roof,
-#towerView .tw-block-plinth { position: absolute; left: 0; right: 0; pointer-events: none; }
-#towerView .tw-block-roof {
-    top: 0; height: 17%;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.2));
-    border-bottom: 2px solid rgba(120, 82, 38, 0.25);
-    box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.45);
-}
-#towerView .tw-block-plinth {
-    bottom: 0; height: 15%;
-    background: linear-gradient(180deg, rgba(109, 70, 32, 0.18), rgba(109, 70, 32, 0.4));
-    border-top: 1px solid rgba(255, 255, 255, 0.28);
-}
-#towerView .tw-block-face {
-    position: absolute; left: 7%; right: 7%; top: 19%; bottom: 17%;
-    display: flex; align-items: center; justify-content: space-around; gap: 6%;
-}
-#towerView .tw-win {
-    display: block; width: 22%; height: 72%; border-radius: 3px;
-    background: linear-gradient(180deg, #4b91bd 0%, #2c6b96 52%, #1d4f73 100%);
-    border: 2px solid rgba(255, 255, 255, 0.55);
-    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 3px rgba(0, 0, 0, 0.22), 0 1px 0 rgba(90, 52, 20, 0.25);
-}
-#towerView .tw-floor .tw-win:nth-child(2) { height: 86%; }
 
 #towerView .tw-crane {
     position: absolute; top: 0; left: 50%; transform: translateX(-50%);
@@ -11285,12 +11287,13 @@ body { color: var(--rx-text); }
 }
 #towerView .tw-hook-wrap {
     display: flex; flex-direction: column; align-items: center; width: var(--tw-bw);
+    /* Раскачкой управляет JS-маятник (twPendulumTick): transform: rotate(angle) */
     transform-origin: 50% 0;
-    animation: twSway 2.8s ease-in-out infinite alternate;
+    transform: rotate(0rad);
     will-change: transform;
 }
 #towerView .tw-hook {
-    position: relative; width: 26px; height: 22px; margin-top: -2px; margin-bottom: 2px;
+    position: relative; width: 26px; height: 22px; margin-top: -2px; margin-bottom: 2px; flex: 0 0 auto;
     border: 5px solid #29313b; border-top: none; border-radius: 0 0 15px 15px;
     box-sizing: border-box; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.25));
 }
@@ -11303,11 +11306,31 @@ body { color: var(--rx-text); }
     background: #29313b; border-radius: 3px; transform: rotate(-24deg);
 }
 #towerView .tw-block-hanging {
-    box-shadow:
-        0 9px 18px rgba(16, 62, 92, 0.28),
-        0 5px 0 rgba(86, 52, 22, 0.28),
-        inset 0 1px 0 rgba(255, 255, 255, 0.8),
-        inset 0 -3px 0 rgba(128, 82, 38, 0.28);
+    flex: 0 0 auto; height: auto; width: var(--tw-bw); aspect-ratio: 1.7 / 1;
+    filter: drop-shadow(0 10px 10px rgba(16, 62, 92, 0.3));
+    will-change: transform, opacity;
+}
+#towerView .tw-block-hanging[data-sprite$="tower_base.webp"] { aspect-ratio: 882 / 583; }
+#towerView .tw-block-hanging[data-sprite$="tower_middle.webp"] { aspect-ratio: 717 / 425; }
+#towerView .tw-block-hanging[data-sprite$="tower_roof.webp"] { aspect-ratio: 780 / 369; }
+/* Летящий блок: тот же DOM-элемент, но вынут из крана и живёт в мире */
+#towerView .tw-block.is-flying {
+    position: absolute !important;
+    margin: 0 !important;
+    z-index: 6;
+    transition: none !important;
+    transform-origin: 50% 100%;
+    pointer-events: none;
+    filter: drop-shadow(0 8px 8px rgba(16, 62, 92, 0.26));
+    will-change: transform, opacity;
+}
+
+/* ---------- Пыль от удара ---------- */
+#towerView .tw-dust {
+    position: absolute; z-index: 5; pointer-events: none;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 34%, rgba(255, 252, 240, 0.95) 0%, rgba(244, 228, 196, 0.75) 55%, rgba(214, 190, 144, 0.35) 100%);
+    box-shadow: 0 2px 4px rgba(40, 60, 80, 0.16);
     will-change: transform, opacity;
 }
 
@@ -11507,10 +11530,6 @@ body { color: var(--rx-text); }
 #towerView .tw-step-pill span { font-size: 8px; font-weight: 800; letter-spacing: 0.7px; color: #8fa4b8; }
 #towerView .tw-step-pill b { font-size: 13px; font-weight: 900; color: #ffe066; }
 
-@keyframes twSway {
-    from { transform: rotate(-2.4deg); }
-    to { transform: rotate(2.4deg); }
-}
 @keyframes twCloudFloat {
     from { transform: translateX(-12px); }
     to { transform: translateX(18px); }
@@ -11548,26 +11567,192 @@ body { color: var(--rx-text); }
     100% { opacity: 0; transform: translate(-50%, -62%) scale(0.9); }
 }
 @keyframes twShake {
-    0%, 100% { transform: translate3d(0, 0, 0); }
-    20% { transform: translate3d(-6px, 2px, 0); }
-    40% { transform: translate3d(5px, -2px, 0); }
-    60% { transform: translate3d(-4px, 1px, 0); }
-    80% { transform: translate3d(3px, 0, 0); }
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    15% { transform: translate3d(-5px, 3px, 0) rotate(-0.4deg); }
+    30% { transform: translate3d(5px, -3px, 0) rotate(0.4deg); }
+    45% { transform: translate3d(-4px, 2px, 0) rotate(-0.3deg); }
+    60% { transform: translate3d(3px, -2px, 0) rotate(0.25deg); }
+    78% { transform: translate3d(-2px, 1px, 0) rotate(-0.15deg); }
 }
-.tw-shake { animation: twShake 0.45s ease-out; }
+.tw-shake { animation: twShake 0.42s cubic-bezier(.36,.07,.19,.97) both; }
 
+/* ---------- Сложность и Buy Bonus ---------- */
+#towerView .tw-mode-row {
+    display: flex; align-items: stretch; gap: 6px; margin-bottom: 7px;
+}
+#towerView .tw-diff {
+    flex: 1 1 auto; min-width: 0; display: flex; gap: 4px;
+    padding: 3px; border-radius: 12px;
+    background: linear-gradient(180deg, #131920 0%, #0c1117 100%);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+#towerView .tw-diff button {
+    flex: 1 1 0; min-width: 0; height: 28px; padding: 0 2px;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    border: 1px solid transparent; border-radius: 9px; cursor: pointer;
+    background: transparent; color: #9fb4c7;
+    font-size: clamp(9.5px, 2.7vw, 11px); font-weight: 800; white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+#towerView .tw-diff button small {
+    font-size: 8px; font-weight: 800; opacity: 0.65; padding: 1px 3px; border-radius: 5px;
+    background: rgba(255, 255, 255, 0.08);
+}
+#towerView .tw-diff button.active {
+    color: #ffe066; border-color: rgba(255, 212, 59, 0.55);
+    background: linear-gradient(180deg, #4a3a12 0%, #2b2208 100%);
+    box-shadow: 0 0 10px rgba(255, 200, 60, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+#towerView .tw-diff button.active small { background: rgba(255, 224, 102, 0.18); opacity: 0.9; }
+#towerView .tw-diff button:active:not(:disabled) { transform: scale(0.96); }
+#towerView .tw-diff button:disabled { opacity: 0.45; cursor: default; }
+#towerView .tw-bonus-btn {
+    flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    height: 36px; padding: 0 11px; border-radius: 12px; cursor: pointer;
+    border: 1px solid rgba(255, 212, 59, 0.55); color: #ffe066;
+    background: linear-gradient(180deg, #5a2b7a 0%, #35174d 55%, #220e33 100%);
+    font-size: 10px; font-weight: 900; letter-spacing: 0.4px;
+    box-shadow: 0 4px 0 #170825, 0 7px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    transition: transform 0.1s ease, filter 0.15s ease, opacity 0.15s ease;
+}
+#towerView .tw-bonus-btn span { font-size: 9.5px; }
+#towerView .tw-bonus-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 #170825, 0 4px 8px rgba(0, 0, 0, 0.35); }
+#towerView .tw-bonus-btn:disabled { filter: grayscale(0.6) brightness(0.65); opacity: 0.65; cursor: default; }
+
+#towerView .tw-bottom-left { justify-self: start; display: flex; align-items: center; gap: 6px; min-width: 0; }
+#towerView .tw-bottom-left .tw-reset-btn { justify-self: auto; }
+#towerView .tw-auto-btn {
+    height: 36px; padding: 0 10px; border-radius: 12px; cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: linear-gradient(180deg, #2b333e 0%, #1a2028 100%);
+    color: #c8d8e6; font-size: 9.5px; font-weight: 900; letter-spacing: 0.3px; white-space: nowrap;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 3px 6px rgba(0, 0, 0, 0.25);
+    transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+#towerView .tw-auto-btn.active {
+    color: #d8ffe6; border-color: rgba(78, 240, 138, 0.6);
+    background: linear-gradient(180deg, #14522f 0%, #0b2f1b 100%);
+    box-shadow: 0 0 12px rgba(53, 226, 122, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+#towerView .tw-auto-btn:active:not(:disabled) { transform: scale(0.95); }
+#towerView .tw-auto-btn:disabled { opacity: 0.4; cursor: default; }
+
+/* Падающий блок в бонусной анимации */
+#towerView .tw-block.tw-bonus-fall {
+    position: absolute; z-index: 6; pointer-events: none;
+    border-radius: 8px;
+    box-shadow: 0 8px 14px rgba(0, 0, 0, 0.28);
+    will-change: transform, opacity;
+}
+
+/* ---------- Модалки Башни (Buy Bonus / Автоигра) ---------- */
+#towerView .tw-modal {
+    position: fixed; inset: 0; z-index: 140;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px; background: rgba(3, 8, 14, 0.74);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+#towerView .tw-modal[hidden] { display: none !important; }
+#towerView .tw-modal-card {
+    width: min(430px, 100%); max-height: calc(100vh - 40px); overflow-y: auto;
+    padding: 14px 14px 12px; border-radius: 20px; box-sizing: border-box;
+    background: linear-gradient(180deg, #202a36 0%, #121820 60%, #0b0f15 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    color: #eaf4ff;
+    animation: twModalIn 0.22s cubic-bezier(.2,.8,.3,1);
+}
+#towerView .tw-modal-head {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
+}
+#towerView .tw-modal-head b { font-size: 15px; font-weight: 900; letter-spacing: 0.6px; color: #ffe066; }
+#towerView .tw-modal-close {
+    width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06); color: #fff; font-size: 20px; line-height: 1; cursor: pointer;
+}
+#towerView .tw-bonus-list { display: flex; flex-direction: column; gap: 10px; }
+#towerView .tw-bonus-card {
+    display: grid; grid-template-columns: 42px minmax(0, 1fr); column-gap: 10px; row-gap: 3px; align-items: center;
+    text-align: left; padding: 10px 12px; border-radius: 16px; cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.14); color: #eaf4ff;
+    background: linear-gradient(135deg, #233247 0%, #141d2a 70%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 14px rgba(0, 0, 0, 0.3);
+    transition: transform 0.1s ease, filter 0.15s ease, border-color 0.15s ease;
+}
+#towerView .tw-bonus-city { background: linear-gradient(135deg, #3d2a5a 0%, #1d1730 70%); }
+#towerView .tw-bonus-card:active:not(:disabled) { transform: scale(0.98); }
+#towerView .tw-bonus-card:disabled { filter: grayscale(0.65) brightness(0.62); opacity: 0.7; cursor: default; }
+#towerView .tw-bonus-ico {
+    grid-row: 1 / 3; width: 42px; height: 42px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+    background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12);
+}
+#towerView .tw-bonus-name { font-size: 14px; font-weight: 900; color: #fff; line-height: 1.15; }
+#towerView .tw-bonus-desc { grid-column: 1 / 3; font-size: 11px; line-height: 1.35; color: #a9bdd0; }
+#towerView .tw-bonus-price { grid-column: 1 / 3; margin-top: 3px; font-size: 11px; font-weight: 800; color: #ffe066; }
+#towerView .tw-bonus-price b { font-size: 13px; color: #fff; }
+#towerView .tw-modal-note { margin-top: 9px; font-size: 10px; line-height: 1.35; color: #7f95aa; text-align: center; }
+#towerView .tw-auto-card { width: min(360px, 100%); }
+#towerView .tw-auto-field {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 11px; margin-bottom: 8px; border-radius: 12px;
+    background: linear-gradient(180deg, #1c242f 0%, #131922 100%); border: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 12px; font-weight: 800; color: #cfe2ef;
+}
+#towerView .tw-auto-field input {
+    width: 84px; height: 32px; padding: 0 6px; border-radius: 9px; border: none; outline: none;
+    background: #0c1117; color: #ffe066; font-size: 15px; font-weight: 900; text-align: center;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+#towerView .tw-auto-field input:focus { box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5), 0 0 0 1px #ffd43b; }
+#towerView .tw-auto-row { display: flex; gap: 8px; margin-top: 4px; }
+#towerView .tw-auto-row button {
+    flex: 1; height: 42px; border-radius: 12px; border: none; cursor: pointer;
+    font-size: 12px; font-weight: 900; letter-spacing: 0.5px;
+    transition: transform 0.1s ease, filter 0.15s ease;
+}
+#towerView .tw-auto-row button:active { transform: scale(0.97); }
+#towerView .tw-auto-stop {
+    color: #ffd6d6; background: linear-gradient(180deg, #52202a 0%, #2f1118 100%);
+    border: 1px solid rgba(255, 110, 110, 0.35) !important;
+}
+#towerView .tw-auto-start {
+    color: #08351c; background: linear-gradient(180deg, #9bffc0 0%, #35e27a 45%, #12b85c 100%);
+    box-shadow: 0 5px 0 #045f2e, inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+@keyframes twModalIn {
+    from { opacity: 0; transform: translateY(14px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (max-width: 420px) {
+    #towerView .tw-panel-bottom { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; }
+    #towerView .tw-bottom-left { gap: 4px; }
+    #towerView .tw-reset-btn { padding: 0 8px 0 7px; gap: 4px; font-size: 9.5px; }
+    #towerView .tw-auto-btn { padding: 0 7px; font-size: 9px; }
+    #towerView .tw-go-btn { width: 58px; height: 58px; font-size: 16px; }
+}
 @media (max-width: 360px) {
     #towerView.tower-view { --tw-bw: 100px; --tw-bh: clamp(50px, 9vh, 64px); }
-    #towerView .tw-progress { width: 66px; }
+    #towerView .tw-progress { width: 68px; }
     #towerView .tw-node-val { font-size: 9px; }
     #towerView .tw-reset-btn span { display: none; }
     #towerView .tw-reset-btn { padding: 0 11px; font-size: 15px; }
+    #towerView .tw-diff button small { display: none; }
+    #towerView .tw-bonus-btn { padding: 0 8px; }
+    #towerView .tw-bonus-btn span { display: none; }
 }
 @media (max-height: 640px) {
     #towerView.tower-view { --tw-top-target: 38%; --tw-bh: clamp(50px, 8.6vh, 62px); --tw-hang-gap: clamp(68px, 11vh, 92px); }
     #towerView .tw-panel { padding-top: 6px; padding-bottom: 6px; }
-    #towerView .tw-quickbets button { height: 25px; }
-    #towerView .tw-go-btn { width: 56px; height: 56px; font-size: 15px; }
+    #towerView .tw-quickbets { margin-bottom: 5px; }
+    #towerView .tw-quickbets button { height: 24px; }
+    #towerView .tw-mode-row { margin-bottom: 5px; }
+    #towerView .tw-diff button { height: 24px; }
+    #towerView .tw-bonus-btn { height: 30px; }
+    #towerView .tw-auto-btn, #towerView .tw-reset-btn { height: 32px; }
+    #towerView .tw-go-btn { width: 54px; height: 54px; font-size: 15px; }
+    #towerView .tw-panel-bottom { margin-top: 6px; }
 }
 @media (max-height: 720px) {
     #towerView.tower-view { --tw-hang-gap: clamp(72px, 12vh, 100px); }
