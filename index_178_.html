@@ -1,0 +1,2385 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>SermatPlay</title>
+    <meta property="og:title" content="SermatPlay">
+    <meta property="og:description" content="Быстрые и честные игры на Stars с мгновенным выводом">
+    <meta property="og:image" content="sermatplay_logo.png?v=1">
+    <meta name="twitter:title" content="SermatPlay">
+    <meta name="twitter:description" content="Быстрые и честные игры на Stars с мгновенным выводом">
+    <meta name="twitter:image" content="sermatplay_logo.png?v=1">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preload" as="image" href="sermatplay_logo.png?v=1">
+    <link rel="preload" as="image" href="goldstar.webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+        <link rel="stylesheet" href="styles.css?v=31">
+        <link rel="stylesheet" href="desktop.css?v=15">
+        <link rel="stylesheet" href="towerdash.css?v=8">
+</head>
+<body>
+<div id="appLoader" class="app-loader">
+    <div class="app-loader-glow"></div>
+    <img class="app-loader-logo" src="sermatplay_logo.png?v=1" alt="SermatPlay">
+    <div class="app-loader-bar"><i></i></div>
+</div>
+<!-- ================= SERMATPLAY ================= -->
+<div id="chickenScreen" class="game-screen">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+        <linearGradient id="cfOuter" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffb21a"/><stop offset="0.38" stop-color="#ff6a00"/>
+            <stop offset="0.78" stop-color="#f02a12"/><stop offset="1" stop-color="#c8140e"/>
+        </linearGradient>
+        <linearGradient id="cfMid" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#fff07a"/><stop offset="0.5" stop-color="#ffc21f"/><stop offset="1" stop-color="#ff8a12"/>
+        </linearGradient>
+        <linearGradient id="cfCore" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#fffbd0"/><stop offset="1" stop-color="#ffe98a"/>
+        </linearGradient>
+        <linearGradient id="flame1Outer" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffcc33"/><stop offset="0.25" stop-color="#ff8800"/><stop offset="0.6" stop-color="#ff3300"/><stop offset="1" stop-color="#cc1100"/>
+        </linearGradient>
+        <linearGradient id="flame1Mid" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#fff5aa"/><stop offset="0.4" stop-color="#ffdd44"/><stop offset="0.75" stop-color="#ff8822"/><stop offset="1" stop-color="#ff4400"/>
+        </linearGradient>
+        <linearGradient id="flame1Core" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#ffffcc"/><stop offset="1" stop-color="#fff088"/>
+        </linearGradient>
+        <linearGradient id="flame2Outer" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffbb22"/><stop offset="0.3" stop-color="#ff7700"/><stop offset="0.65" stop-color="#ee2200"/><stop offset="1" stop-color="#aa1100"/>
+        </linearGradient>
+        <linearGradient id="flame2Mid" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#fff399"/><stop offset="0.45" stop-color="#ffcc33"/><stop offset="0.8" stop-color="#ff7711"/><stop offset="1" stop-color="#dd3300"/>
+        </linearGradient>
+        <linearGradient id="flame2Core" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#fffebb"/><stop offset="1" stop-color="#ffee77"/>
+        </linearGradient>
+        <linearGradient id="flame3Outer" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffaa11"/><stop offset="0.28" stop-color="#ff6600"/><stop offset="0.62" stop-color="#dd1100"/><stop offset="1" stop-color="#990000"/>
+        </linearGradient>
+        <linearGradient id="flame3Mid" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#fff088"/><stop offset="0.4" stop-color="#ffbb22"/><stop offset="0.78" stop-color="#ff6611"/><stop offset="1" stop-color="#cc2200"/>
+        </linearGradient>
+        <linearGradient id="flame3Core" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#fffddd"/><stop offset="1" stop-color="#fff8aa"/>
+        </linearGradient>
+        <linearGradient id="flame4Outer" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ff9900"/><stop offset="0.32" stop-color="#ff5500"/><stop offset="0.68" stop-color="#cc0000"/><stop offset="1" stop-color="#880000"/>
+        </linearGradient>
+        <linearGradient id="flame4Mid" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffeebb"/><stop offset="0.42" stop-color="#ffaa11"/><stop offset="0.82" stop-color="#ff5511"/><stop offset="1" stop-color="#bb1100"/>
+        </linearGradient>
+        <linearGradient id="flame4Core" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#fffccc"/><stop offset="1" stop-color="#fff599"/>
+        </linearGradient>
+        <linearGradient id="flame5Outer" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffcc44"/><stop offset="0.3" stop-color="#ff9900"/><stop offset="0.65" stop-color="#ff2200"/><stop offset="1" stop-color="#bb0000"/>
+        </linearGradient>
+        <linearGradient id="flame5Mid" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffffbb"/><stop offset="0.38" stop-color="#ffdd55"/><stop offset="0.75" stop-color="#ff8833"/><stop offset="1" stop-color="#ff3300"/>
+        </linearGradient>
+        <linearGradient id="flame5Core" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#ffffdd"/><stop offset="1" stop-color="#fffccc"/>
+        </linearGradient>
+        <linearGradient id="flame6Outer" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffdd55"/><stop offset="0.35" stop-color="#ff8800"/><stop offset="0.7" stop-color="#ee1100"/><stop offset="1" stop-color="#aa0000"/>
+        </linearGradient>
+        <linearGradient id="flame6Mid" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffffcc"/><stop offset="0.4" stop-color="#ffee66"/><stop offset="0.8" stop-color="#ff9944"/><stop offset="1" stop-color="#ff4411"/>
+        </linearGradient>
+        <linearGradient id="flame6Core" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#ffffee"/><stop offset="1" stop-color="#fffddd"/>
+        </linearGradient>
+        <radialGradient id="fireGlowSoft" cx="50%" cy="100%" r="50%" fx="50%" fy="100%">
+            <stop offset="0" stop-color="rgba(255,240,170,0.6)"/><stop offset="0.3" stop-color="rgba(255,180,50,0.35)"/>
+            <stop offset="0.6" stop-color="rgba(255,100,20,0.15)"/><stop offset="1" stop-color="rgba(255,40,0,0)"/>
+        </radialGradient>
+        <radialGradient id="fireGlowOuter" cx="50%" cy="100%" r="50%" fx="50%" fy="100%">
+            <stop offset="0" stop-color="rgba(255,255,220,0.4)"/><stop offset="0.4" stop-color="rgba(255,200,60,0.2)"/>
+            <stop offset="0.75" stop-color="rgba(255,80,10,0.08)"/><stop offset="1" stop-color="rgba(255,20,0,0)"/>
+        </radialGradient>
+    </defs>
+</svg>
+
+    <div class="app" id="chickenApp" data-view="cases">
+        <header class="header">
+            <div class="top-wallet-bar" id="topWalletBar">
+                <img class="hdr-glass-img" id="hdrLogoBtn" src="sermatplay_logo.png?v=1" alt="SermatPlay" role="button" tabindex="0">
+                <button class="hdr-back-btn" id="hdrBackBtn" type="button" aria-label="Назад в лобби" style="display:none;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+                    <span class="hdr-back-label">Назад</span>
+                </button>
+                <button class="hdr-balance" type="button" onclick="openCashierTab('deposit')" aria-label="Баланс">
+                    <span class="wallet-bal-val">
+                        <span id="balanceVal">0</span>
+                        <img class="bal-star" src="goldstar.webp" alt="⭐" onerror="this.onerror=null;this.src='goldstar.png'">
+                    </span>
+                </button>
+                <div class="hdr-actions">
+                    <button class="topup-pill-btn" type="button" onclick="openCashierTab('deposit')">Пополнить</button>
+                </div>
+            </div>
+        </header>
+
+        <section id="lobbyView" class="lobby-view" aria-label="Игры">
+            <div class="hh-img-banner" style="display:none;margin-top:8px;margin-bottom:10px;" onclick="openCashierTab('deposit')">
+              <div class="hh-stars-layer" aria-hidden="true">
+                <img src="goldstar.webp" class="hh-star s1" alt="">
+                <img src="goldstar.webp" class="hh-star s2" alt="">
+                <img src="goldstar.webp" class="hh-star s3" alt="">
+                <img src="goldstar.webp" class="hh-star s4" alt="">
+                <img src="goldstar.webp" class="hh-star s5" alt="">
+              </div>
+              <div class="hh-center-text">
+                <div class="hh-title">⚡ СЧАСТЛИВЫЙ ЧАС</div>
+                <div class="hh-sub">+<span class="hh-pct-num">10</span>% К ПОПОЛНЕНИЮ</div>
+              </div>
+              <button type="button" class="hh-btn" onclick="event.stopPropagation(); openCashierTab('deposit')">Забрать →</button>
+            </div>
+
+            <div class="banner-carousel" id="bannerCarousel">
+                <div class="banner-track" id="bannerTrack">
+                    <div class="banner-slide" id="bannerSlideFirstDep" style="display:none;">
+                        <div class="banner-slot">
+                            <img src="promo_slide_1.webp" alt="Бонус" onerror="this.style.display='none'">
+                        </div>
+                        <div class="banner-slide-content">
+                            <button class="banner-btn" type="button" onclick="event.stopPropagation(); openCashierTab('deposit')">Пополнить →</button>
+                        </div>
+                    </div>
+                    <div class="banner-slide" id="bannerSlideHappyHour" style="display:none;">
+                        <div class="banner-slot">
+                            <img src="promo_slide_2.webp" alt="Счастливый час" onerror="this.style.display='none'">
+                        </div>
+                        <div class="banner-slide-content">
+                            <div class="banner-hh-live">+<span id="bannerHappyHourPct">10</span>%</div>
+                            <button class="banner-btn" type="button" onclick="event.stopPropagation(); openCashierTab('deposit')">Пополнить →</button>
+                        </div>
+                    </div>
+                    <div class="banner-slide" id="bannerSlideQuest" style="display:none;">
+                        <div class="banner-slot">
+                            <img src="promo_slide_3.webp" alt="Квест" onerror="this.style.display='none'">
+                        </div>
+                        <div class="banner-slide-content">
+                            <div class="banner-actions">
+                                <button class="banner-btn" type="button" onclick="event.stopPropagation(); closeModals(); document.getElementById('bonusQuestModal')?.classList.add('open');">Открыть →</button>
+                                <span class="banner-quest-pill"><span id="bannerQuestProgress">0</span> / 800 <img class="inline-star" src="goldstar.webp" alt="⭐"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="banner-slide" id="bannerSlideRef" style="display:none;">
+                        <div class="banner-slot">
+                            <img src="promo_slide_4.webp" alt="Рефералка" onerror="this.style.display='none'">
+                        </div>
+                        <div class="banner-slide-content">
+                            <button class="banner-btn" type="button" onclick="event.stopPropagation(); openRefBanner()">Открыть →</button>
+                        </div>
+                    </div>
+                    <div class="banner-slide" id="bannerSlideWheel" style="display:none;">
+                        <div class="banner-slot">
+                            <img src="banner_wheel_new.webp" alt="Колесо фортуны" onerror="this.style.display='none'">
+                        </div>
+                        <div class="banner-slide-content">
+                            <button class="banner-btn" type="button" onclick="event.stopPropagation(); openBonusWheel()">Крутить →</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="banner-progress-wrap"><div class="banner-progress" id="bannerProgress"></div></div>
+                <div class="banner-dots" id="bannerDots"></div>
+            </div>
+
+            <div class="lobby-top-widgets">
+                <button type="button" class="lobby-widget-btn" onclick="openLeaderboardModal()">
+                    <span class="lobby-widget-ico">🏆</span>
+                    <span class="lobby-widget-ttl">Гонка дня</span>
+                    <span class="lobby-widget-sub">Призы 100 <img class="inline-star" src="goldstar.webp" alt="⭐"></span>
+                </button>
+                <button type="button" class="lobby-widget-btn" onclick="openStreakModal()">
+                    <span class="lobby-widget-ico">📅</span>
+                    <span class="lobby-widget-ttl">Стрик входа</span>
+                    <span class="lobby-widget-sub" id="lobbyStreakSub">7 дней подряд</span>
+                </button>
+            </div>
+
+            <div class="lobby-section-head">
+                <span class="lobby-section-emoji">🔥</span>
+                <h2>Игры</h2>
+            </div>
+
+            <div class="lobby-games-grid">
+                <button class="lobby-game-card lobby-game-slots" id="lobbyGameSlots" type="button">
+                    <span class="lobby-game-badge new">⚡ x75</span>
+                    <span class="lobby-game-art">
+                        <span class="lobby-game-art-inner"><img src="Slotnenwglavnaya.webp" alt="SLOTS 3×3" loading="lazy"></span>
+                    </span>
+                </button>
+                <button class="lobby-game-card lobby-game-rocket" id="lobbyGameRocket" type="button">
+                    <span class="lobby-game-badge hit">🚀 LIVE</span>
+                    <span class="lobby-game-art">
+                        <span class="lobby-game-art-inner"><img src="Rocketnenwglavnaya.webp" alt="Rocket" fetchpriority="high"></span>
+                    </span>
+                </button>
+                <button class="lobby-game-card lobby-game-pickaxe" id="lobbyGamePickaxe" type="button">
+                    <span class="lobby-game-art"><div class="lobby-game-art-inner"><img src="Pickaxenewglavnaya.webp" alt="" loading="lazy" onerror="this.style.display='none'"></div></span>
+                </button>
+                <button class="lobby-game-card lobby-game-tower" id="lobbyGameTower" type="button">
+                    <span class="lobby-game-badge new">🏗 NEW · Tower Town</span>
+                    <span class="lobby-game-art">
+                        <span class="lobby-game-art-inner tw-card-scene" aria-hidden="true">
+                            <span class="tw-card-cloud c1"></span>
+                            <span class="tw-card-cloud c2"></span>
+                            <span class="tw-card-hook"></span>
+                            <span class="tw-card-tower"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                        </span>
+                    </span>
+                    <span class="lobby-game-copy">
+                        <span class="lobby-game-name">Башня</span>
+                        <span class="lobby-game-sub">Tower Town · до x13952</span>
+                    </span>
+                </button>
+            </div>
+
+            <div class="lobby-section-head">
+                <span class="lobby-section-emoji">⚡</span>
+                <h2>Последние заносы</h2>
+                <span class="lobby-live-pill"><i></i> LIVE</span>
+            </div>
+            <div class="lobby-wins-list" id="lobbyWinsList">
+                <div class="lobby-wins-empty">Пока нет заносов — стань первым 🔥</div>
+            </div>
+        </section>
+
+        <section id="rocketView" class="rocket-view" style="display:none;" aria-label="Ракетка">
+            <div class="rocket-toolbar">
+                <div class="rocket-toolbar-left">
+                    <button class="rocket-sound-btn" id="rocketSoundBtn" type="button" aria-label="Звук">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                    </button>
+                    <div class="rocket-history-strip" id="rocketHistoryStrip"></div>
+                </div>
+                <div class="rocket-toolbar-right">
+                    <button class="rocket-icon-btn" id="rocketFairBtn" type="button" aria-label="Честная игра">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                    </button>
+                    <button class="rocket-icon-btn" id="rocketHelpBtn" type="button" aria-label="Правила">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="rocket-scene" id="rocketScene">
+                <canvas id="rocketCanvas" aria-hidden="true"></canvas>
+                <div class="rocket-parallax" id="rocketParallax" style="display:none"></div>
+                <div class="rocket-sky-vignette" aria-hidden="true" style="display:none"></div>
+                <div class="rocket-fog" aria-hidden="true" style="display:none"></div>
+                <div class="rocket-mult" id="rocketMult">1.00<span>x</span></div>
+                <div class="rocket-state" id="rocketState"></div>
+                <div class="rocket-countdown-wrap hidden" id="rocketCountdownWrap">
+                    <svg class="rk-ring" viewBox="0 0 100 100" aria-hidden="true">
+                        <circle class="rk-ring-track" cx="50" cy="50" r="46"/>
+                        <circle class="rk-ring-arc" id="rocketRingArc" cx="50" cy="50" r="46"/>
+                    </svg>
+                    <div class="rocket-countdown-number" id="rocketCountdown">7</div>
+                </div>
+                <div class="rocket-crash-badge" id="rocketCrashBadge">КРАШ</div>
+            </div>
+
+            <div class="rocket-content">
+                <button class="rocket-action-btn" id="rocketActionBtn" type="button">Сделать ставку</button>
+
+                <div class="rocket-participants-stats">
+                    <span>Игроков <b id="rocketPartsCount">0</b> · банк <b id="rocketPartsBank">0</b> <img class="inline-star" src="goldstar.webp" alt="⭐"></span>
+                </div>
+                <div class="rocket-participants-list" id="rocketParticipants"></div>
+            </div>
+
+            <div class="rk-sheet-backdrop" id="rkSheetBackdrop"></div>
+            <div class="rk-sheet" id="rkSheet" role="dialog" aria-label="Ставка в Ракетке">
+                <div class="rk-grab" id="rkGrab"></div>
+                <h3>Ставка в Ракетке</h3>
+                <div class="rk-label">Сумма, <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+                <div class="rk-input-wrap">
+                    <input id="rocketBetInput" type="number" min="1" max="150" step="1" value="1" inputmode="numeric" aria-label="Сумма ставки">
+                </div>
+                <div class="rk-chips" id="rocketBetChipRow">
+                    <button type="button" class="rocket-bet-chip" data-rocket-bet="1">1 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                    <button type="button" class="rocket-bet-chip" data-rocket-bet="5">5 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                    <button type="button" class="rocket-bet-chip" data-rocket-bet="10">10 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                    <button type="button" class="rocket-bet-chip" data-rocket-bet="25">25 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                    <button type="button" class="rocket-bet-chip rk-all" id="rocketMaxBtn">Всё</button>
+                </div>
+                <div class="rk-auto">
+                    <label class="rocket-toggle" aria-label="Включить автовывод">
+                        <input type="checkbox" id="rocketAutoToggle">
+                        <span class="rocket-toggle-track"><i></i></span>
+                    </label>
+                    <div class="rk-auto-txt">
+                        <b>Автовывод</b>
+                        <span>Заберёт само на этом множителе</span>
+                    </div>
+                    <input id="rocketAutoCashout" type="number" min="1.1" step="0.1" value="2.00" inputmode="decimal" aria-label="Автовывод">
+                </div>
+                <button class="rk-place-btn" id="rkPlaceBtn" type="button">Поставить 10 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+            </div>
+        </section>
+
+        <!-- ==================== КЕЙСЫ / ПОДАРКИ ТЕЛЕГРАМ ==================== -->
+        <section id="slotsView" class="rocket-view sg-view" style="display:none;" aria-label="Слоты 3×3">
+            <div class="rocket-toolbar">
+                <div class="rocket-toolbar-left">
+                    <button type="button" class="rocket-sound-btn sg-sound-btn active" aria-label="Звук"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6"/></svg></button>
+                </div>
+                <div class="rocket-toolbar-right">
+                    <button type="button" class="rocket-icon-btn sg-info-btn" data-sg-info="fair" aria-label="Честная игра"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-2.9 8-7 10-4.1-2-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></button>
+                    <button type="button" class="rocket-icon-btn sg-info-btn" data-sg-info="slots" aria-label="Правила и выплаты"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button>
+                </div>
+            </div>
+            <div class="sg-scene sl-stage">
+                <div class="sl-machine">
+                    <div id="slotsStatus" class="sl-status" aria-live="polite">Крутите барабаны</div>
+                    <div class="sl-frame">
+                        <div class="sl-window">
+                            <div class="sl-reel">
+                                <div>
+                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
+                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
+                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
+                                </div>
+                            </div>
+                            <div class="sl-reel">
+                                <div>
+                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
+                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
+                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
+                                </div>
+                            </div>
+                            <div class="sl-reel">
+                                <div>
+                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
+                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
+                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
+                                </div>
+                            </div>
+                            <svg id="slotsLinesSvg" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+                        </div>
+                    </div>
+                    <button type="button" id="slotsPaytableBtn" class="sl-lines-btn">Линии и выплаты</button>
+                </div>
+            </div>
+            <div class="sg-content sl-content-grid">
+                <div class="sl-ctrl-left">
+                    <div class="sl-bet-row">
+                        <div class="sl-bet-panel" role="group" aria-label="Ставка">
+                            <button type="button" id="slotsBetMinus" class="sl-bet-step" aria-label="Уменьшить ставку на 20">−</button>
+                            <label class="sl-bet-field" for="slotsBetInput">
+                                <img class="sl-bet-star" src="goldstar.webp" alt="⭐">
+                                <input id="slotsBetInput" type="number" inputmode="numeric" min="1" max="150" step="1" value="1" aria-label="Ставка от 1 до 150">
+                            </label>
+                            <button type="button" id="slotsBetPlus" class="sl-bet-step" aria-label="Увеличить ставку на 20">+</button>
+                        </div>
+                        <button type="button" id="slotsBetMax" class="sl-bet-max" aria-label="Максимальная ставка 150">MAX</button>
+                    </div>
+                    <div class="sl-toggles">
+                        <button type="button" id="slotsTurbo" class="sl-toggle" aria-pressed="false"><span class="sl-bolt" aria-hidden="true">⚡</span>Турбо</button>
+                        <button type="button" id="slotsAutoBtn" class="sl-toggle" aria-pressed="false"><svg class="sl-auto-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-15-6.7L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15 6.7L21 16"/><path d="M16 16h5v5"/></svg>Авто</button>
+                    </div>
+                </div>
+                <button type="button" id="slotsSpinBtn" class="sg-spin">КРУТИТЬ • 10 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+            </div>
+        </section>
+
+        <section id="casesView" class="rocket-view sg-view" style="display:none;" aria-label="Кейсы и подарки Telegram">
+            <div class="cases-scroll" id="casesScroll">
+                <!-- LIVE-лента дропов -->
+                <div class="cases-live">
+                    <div class="cases-live-label" aria-hidden="true"><i class="cases-live-dot"></i>LIVE</div>
+                    <div class="cases-live-tape" id="casesLiveTape"></div>
+                </div>
+
+                <!-- Вкладки-пилюли -->
+                <div class="cases-toolbar">
+                    <div class="cases-tabs" role="tablist">
+                        <button class="cases-tab active" type="button" role="tab" data-tab="cases" aria-selected="true">Все кейсы</button>
+                        <button class="cases-tab" type="button" role="tab" data-tab="inventory" aria-selected="false">Инвентарь <span class="cases-inv-count">(0)</span></button>
+                        <button class="cases-tab" type="button" role="tab" data-tab="upgrade" aria-selected="false">Апгрейд</button>
+                    </div>
+                </div>
+
+                <!-- Экран «Все кейсы» -->
+                <div id="casesCasesPanel" class="cases-list-panel">
+                    <div class="cases-case-grid" id="casesCaseGrid"></div>
+                </div>
+
+                <!-- Экран «Инвентарь» -->
+                <div id="casesInventoryPanel" class="cases-panel" style="display:none;">
+                    <div class="cases-inv-head">
+                        <div class="cases-inv-title">Инвентарь подарков</div>
+                        <div class="cases-inv-hint" id="casesInvHint"></div>
+                    </div>
+                    <div class="cases-inv-summary" id="casesInvSummary" style="display:none;"></div>
+                    <button type="button" class="cases-inv-sellall-btn" id="casesInvSellAllBtn" style="display:none;">Продать всё за <span id="casesInvSellAllSum">0</span> <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                    <div class="cases-inv-grid" id="casesInvGrid"></div>
+                </div>
+
+                <!-- Экран открытого кейса -->
+                <div id="casesCaseDetailPanel" class="cases-detail-panel" style="display:none;">
+                    <div class="cases-detail-head">
+                        <button type="button" class="cases-detail-back" id="casesDetailBack">← Все кейсы</button>
+                        <div class="cases-detail-hero">
+                            <div class="cases-detail-thumb" id="casesDetailThumb" aria-hidden="true"></div>
+                            <div class="cases-detail-hero-copy">
+                                <div class="cases-detail-title" id="casesDetailTitle">Стартовый</div>
+                                <div class="cases-detail-sub" id="casesDetailSub">Кейс подарков Telegram</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Рулетка в стиле CS2 -->
+                    <div class="cases-wheel-section" id="casesWheelSection">
+                        <div class="cases-wheel-stage" id="casesWheelStageSingle">
+                            <div class="cases-wheel-pointer top" aria-hidden="true"></div>
+                            <div class="cases-wheel-beam" aria-hidden="true"></div>
+                            <div class="cases-wheel-wrap" id="casesWheelWrap">
+                                <div class="cases-wheel" id="casesWheel"></div>
+                            </div>
+                            <div class="cases-wheel-pointer bottom" aria-hidden="true"></div>
+                        </div>
+                        <div class="cases-wheel-multi" id="casesWheelMulti" aria-hidden="true"></div>
+                    </div>
+
+                    <!-- Управление -->
+                    <div class="cases-open-wrap">
+                        <div class="cases-count-row" id="casesCountRow" role="group" aria-label="Количество кейсов за раз">
+                            <span class="cases-count-label">За раз:</span>
+                            <button type="button" class="cases-count-btn active" data-count="1" aria-pressed="true">1</button>
+                            <button type="button" class="cases-count-btn" data-count="2" aria-pressed="false">2</button>
+                            <button type="button" class="cases-count-btn" data-count="3" aria-pressed="false">3</button>
+                            <button type="button" class="cases-count-btn" data-count="4" aria-pressed="false">4</button>
+                            <button type="button" class="cases-count-btn" data-count="5" aria-pressed="false">5</button>
+                        </div>
+                        <button class="cases-open-btn" id="casesOpenBtn" type="button"><span id="casesOpenLabel">Открыть за</span> <span id="casesOpenPrice">50</span> <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                        <div class="cases-controls-row">
+                            <button class="cases-ctrl-btn active sg-sound-btn" id="casesSoundBtn" type="button" aria-pressed="true"><span class="cases-ctrl-ico">🔊</span>Звук</button>
+                            <button class="cases-ctrl-btn" id="casesFairBtn" type="button"><span class="cases-ctrl-ico">🛡️</span>Честная игра</button>
+                        </div>
+                    </div>
+
+                    <!-- Что может выпасть -->
+                    <div class="cases-content-card">
+                        <div class="cases-content-title">Что может выпасть</div>
+                        <div class="cases-content-grid" id="casesContentGrid"></div>
+                    </div>
+
+                    <!-- Ещё кейсы -->
+                    <div class="cases-more">
+                        <div class="cases-content-title">Ещё кейсы</div>
+                        <div class="cases-case-grid" id="casesMoreGrid"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Окно выигрыша -->
+            <div class="cases-win-popup" id="casesWinPopup" aria-hidden="true">
+                <div class="cases-win-card" id="casesWinCard">
+                    <button type="button" class="cases-win-close" id="casesWinClose" aria-label="Закрыть">×</button>
+                    <div class="cases-win-fx" id="casesWinFx" aria-hidden="true"></div>
+                    <div class="cases-win-kicker" id="casesWinKicker">🎉 Поздравляем!</div>
+                    <div class="cases-win-img" id="casesWinImg" style="background-image:none" aria-hidden="true"></div>
+                    <div class="cases-win-name" id="casesWinName">Подарок</div>
+                    <div class="cases-win-value" id="casesWinValue">0 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+                    <div class="cases-win-actions">
+                        <button class="cases-win-btn sell" id="casesWinSell" type="button">Продать за <span id="casesWinSellPrice">0</span> <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                        <button class="cases-win-btn keep" id="casesWinKeep" type="button">В инвентарь</button>
+                        <button class="cases-win-btn take" id="casesWinTake" type="button" style="display:none">Забрать</button>
+                    </div>
+                </div>
+            </div>
+            <!-- Окно выигрыша (пачка 2–5) -->
+            <div class="cases-win-popup" id="casesMultiPopup" aria-hidden="true">
+                <div class="cases-win-card cases-multi-card" id="casesMultiCard">
+                    <button type="button" class="cases-win-close" id="casesMultiClose" aria-label="Закрыть">×</button>
+                    <div class="cases-multi-kicker" id="casesMultiKicker">🎉 Ваши подарки</div>
+                    <div class="cases-multi-grid" id="casesMultiGrid"></div>
+                    <div class="cases-multi-total" id="casesMultiTotal">Итого: 0 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+                    <div class="cases-win-actions cases-multi-actions">
+                        <button class="cases-win-btn sell" id="casesMultiSellAll" type="button">Продать всё за <span id="casesMultiSellSum">0</span> <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                        <button class="cases-win-btn keep" id="casesMultiKeep" type="button">В инвентарь</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="upgradeView" class="game-view sg-view" style="display:none;" aria-label="Апгрейд подарков">
+            <div class="upg-scroll">
+                <div class="upg-toolbar">
+                    <div class="upg-toolbar-right">
+                        <button class="upg-tool-btn" id="upgRulesBtn" type="button" aria-label="Правила"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button>
+                        <button class="upg-tool-btn" id="upgFairBtn" type="button" aria-label="Честная игра">🛡️</button>
+                    </div>
+                </div>
+
+                <div class="upg-wheel-box" id="upgWheelBox" aria-hidden="true">
+                    <svg class="upg-wheel-ticks" viewBox="0 0 128 128"><line x1="64" y1="2.2" x2="64" y2="7.4" transform="rotate(0 64 64)" class="t big"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(6 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(12 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(18 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(24 64 64)" class="t"/><line x1="64" y1="2.2" x2="64" y2="7.4" transform="rotate(30 64 64)" class="t big"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(36 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(42 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(48 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(54 64 64)" class="t"/><line x1="64" y1="2.2" x2="64" y2="7.4" transform="rotate(60 64 64)" class="t big"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(66 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(72 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(78 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(84 64 64)" class="t"/><line x1="64" y1="2.2" x2="64" y2="7.4" transform="rotate(90 64 64)" class="t big"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(96 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(102 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(108 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(114 64 64)" class="t"/><line x1="64" y1="2.2" x2="64" y2="7.4" transform="rotate(120 64 64)" class="t big"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(126 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(132 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(138 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(144 64 64)" class="t"/><line x1="64" y1="2.2" x2="64" y2="7.4" transform="rotate(150 64 64)" class="t big"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(156 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(162 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(168 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(174 64 64)" class="t"/><line x1="64" y1="2.2" x2="64" y2="7.4" transform="rotate(180 64 64)" class="t big"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(186 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(192 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(198 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(204 64 64)" class="t"/><line x1="64" y1="2.2" x2="64" y2="7.4" transform="rotate(210 64 64)" class="t big"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(216 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(222 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(228 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(234 64 64)" class="t"/><line x1="64" y1="2.2" x2="64" y2="7.4" transform="rotate(240 64 64)" class="t big"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(246 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(252 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(258 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(264 64 64)" class="t"/><line x1="64" y1="2.2" x2="64" y2="7.4" transform="rotate(270 64 64)" class="t big"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(276 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(282 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(288 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(294 64 64)" class="t"/><line x1="64" y1="2.2" x2="64" y2="7.4" transform="rotate(300 64 64)" class="t big"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(306 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(312 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(318 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(324 64 64)" class="t"/><line x1="64" y1="2.2" x2="64" y2="7.4" transform="rotate(330 64 64)" class="t big"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(336 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(342 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(348 64 64)" class="t"/><line x1="64" y1="3.4" x2="64" y2="7.4" transform="rotate(354 64 64)" class="t"/></svg>
+                    <div class="upg-wheel-arc" id="upgWheelArcWrap">
+                        <svg id="upgWheelArc" viewBox="0 0 128 128">
+                            <circle cx="64" cy="64" r="50" class="arc-bg" />
+                            <circle id="upgWheelArcFill" class="arc-fill" cx="64" cy="64" r="50" />
+                        </svg>
+                    </div>
+                    <div id="upgPointerWrap"><div class="upg-ray"></div></div>
+                    <div class="upg-wheel-info">
+                        <div id="upgChanceView">0%</div>
+                        <div id="upgMultView">x0.00</div>
+                    </div>
+                </div>
+
+                <div class="upg-pick-row">
+                    <button class="upg-slot" id="upgSourceSlot" type="button" aria-label="Выбрать подарок">
+                        <div class="sel-empty"><span class="sel-plus">+</span><span class="sel-label">Выбрать подарок</span></div>
+                        <div class="sel-fill">
+                            <div class="slot-img" id="upgSourceImg" aria-hidden="true" style="background-image:none;"></div>
+                            <div class="sel-txt"><div class="slot-name" id="upgSourceName"></div><div class="slot-val" id="upgSourceVal"></div></div>
+                        </div>
+                    </button>
+                    <div class="upg-arrow" aria-hidden="true">→</div>
+                    <button class="upg-slot" id="upgTargetSlot" type="button" aria-label="Выбрать цель">
+                        <div class="sel-empty"><span class="sel-plus">+</span><span class="sel-label">Выбрать цель</span></div>
+                        <div class="sel-fill">
+                            <div class="slot-img" id="upgTargetImg" aria-hidden="true" style="background-image:none;"></div>
+                            <div class="sel-txt"><div class="slot-name" id="upgTargetName"></div><div class="slot-val" id="upgTargetVal"></div></div>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="upg-boost">
+                    <div id="upgAddedLabel">+0 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+                    <input type="range" id="upgAddedRange" min="0" max="1" step="1" value="0" aria-label="Докинуть звёзд">
+                    <div class="upg-added-chips" id="upgAddedChips">
+                        <button type="button" class="upg-added-chip" data-upg-add="max">Макс</button>
+                    </div>
+                </div>
+
+                <div class="upg-quick-wrap">
+                 <div class="upg-quick" id="upgQuickFilters"></div>
+                 <button type="button" class="upg-quick-cfg" id="upgPresetsBtn" title="Настроить шансы" aria-label="Настроить шансы">⚙️</button>
+             </div>
+            </div>
+
+            <div class="upg-footer">
+                <button class="cases-open-btn" id="upgPlayBtn" type="button" disabled>Выберите подарок и цель</button>
+            </div>
+
+            <div class="rk-sheet-backdrop" id="upgSheetBackdrop"></div>
+            <div class="rk-sheet upg-sheet" id="upgMySheet" role="dialog" aria-label="Мои предметы">
+                <div class="rk-grab"></div>
+                <div class="upg-sheet-head">
+                    <h3>Мои предметы <span id="upgMyCount">(0/3)</span></h3>
+                    <div class="upg-sheet-hint">До 3 подарков в одном апгрейде</div>
+                    <button class="upg-sheet-btn" id="upgMyClose" type="button" aria-label="Закрыть">✕</button>
+                </div>
+                <div class="upg-sheet-body"><div class="upg-grid" id="upgMyGiftsGrid"></div></div>
+                <div class="upg-sheet-foot"><button class="cases-open-btn" id="upgMyConfirmBtn" type="button">Закрыть</button></div>
+            </div>
+            <div class="rk-sheet upg-sheet" id="upgPresetsSheet" role="dialog" aria-label="Настройка шансов">
+             <div class="rk-grab"></div>
+             <div class="upg-sheet-head">
+                 <h3>Быстрые шансы <span id="upgPresetsCount">(5/5)</span></h3>
+                 <button class="upg-sheet-btn" id="upgPresetsClose" type="button" aria-label="Закрыть">✕</button>
+             </div>
+             <div class="upg-sheet-hint" style="margin:-6px 0 10px;">Выберите до 5 кнопок для панели</div>
+             <div class="upg-sheet-body"><div class="upg-presets-grid" id="upgPresetsGrid"></div></div>
+             <div class="upg-sheet-foot"><button class="cases-open-btn" id="upgPresetsSave" type="button">Готово</button></div>
+         </div>
+            <div class="rk-sheet upg-sheet" id="upgTargetSheet" role="dialog" aria-label="Хочу получить">
+                <div class="rk-grab"></div>
+                <div class="upg-sheet-head">
+                    <h3>Хочу получить</h3>
+                    <button class="upg-sheet-btn" id="upgSortBtn" type="button">⇅ Дешевые</button>
+                    <button class="upg-sheet-btn" id="upgTargetClose" type="button" aria-label="Закрыть">✕</button>
+                </div>
+                <label class="upg-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="upgSearchInput" type="search" placeholder="Поиск" autocomplete="off" aria-label="Поиск подарка"></label>
+                <div class="upg-sheet-body"><div class="upg-grid" id="upgTargetsGrid"></div></div>
+            </div>
+        </section>
+
+        <section id="fishingView" style="display:none;" aria-label="Рыбалка">
+            <div class="fk-top">
+                <div class="fk-bonus"><span id="fkBonusText">🎣 Улов до бонуса: 0 / 5</span><span class="fk-bar"><i id="fkBar"></i></span></div>
+                <button type="button" id="fkRulesBtn" aria-label="Правила">?</button>
+                <button type="button" id="fkSoundBtn" aria-label="Звук">♪</button>
+            </div>
+            <p id="fkRules" hidden>Поле 4×5. Крючок опускается в одну из 20 клеток и цепляет рыбу или Dynamite. Рыба платит свой множитель; Big Fish соединяет две соседние клетки и суммирует их множители; Dynamite взрывается и платит 20× (в TNT BET — сумму соседних клеток). Каждый обычный спин заполняет Bet Bar на 1 пузырёк (55 = мини-игра), кроме TNT BET, free spins и выпадения Dynamite. В мини-игре поймайте летающую рыбу, чтобы получить от 2 до 50 бесплатных вращений. TNT BET стоит 2× ставки и гарантирует Dynamite на поле. RTP всех режимов — 94%.</p>
+
+            <div id="fkSea" class="fk-sea">
+                <div class="fk-scene" aria-hidden="true">
+                    <div class="fk-light"></div>
+                    <div class="fk-rays"></div>
+                    <div class="fk-far-fish"></div>
+                    <svg class="fk-seabed" viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="fkRockFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e79b3"/><stop offset="1" stop-color="#0b4478"/></linearGradient>
+                            <linearGradient id="fkRockNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#125a94"/><stop offset="1" stop-color="#073363"/></linearGradient>
+                            <linearGradient id="fkRockDeep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b406f"/><stop offset="1" stop-color="#041d3d"/></linearGradient>
+                        </defs>
+                        <path d="M0 160 V96 C14 88 22 64 40 58 C54 54 60 72 74 78 C90 86 98 106 112 114 C126 122 136 134 140 160 Z" fill="url(#fkRockFar)" opacity=".8"/>
+                        <path d="M400 160 V82 C384 74 374 52 358 48 C344 45 336 62 324 72 C310 84 300 100 288 112 C276 124 270 142 268 160 Z" fill="url(#fkRockFar)" opacity=".75"/>
+                        <g fill="none" stroke="#2a9bc0" stroke-width="5" stroke-linecap="round" opacity=".6">
+                            <path d="M52 104 V78 M52 90 C44 82 40 74 38 64 M52 84 C60 78 66 70 68 60 M68 104 V86"/>
+                            <path d="M330 118 V92 M330 104 C322 96 318 88 316 80 M330 98 C338 92 344 84 346 74"/>
+                        </g>
+                        <path d="M0 160 V120 C24 114 36 98 56 100 C80 102 90 122 116 130 C148 140 176 136 206 142 C250 150 300 138 340 126 C362 120 382 110 400 114 V160 Z" fill="url(#fkRockNear)"/>
+                        <path d="M0 160 V140 C40 130 86 142 128 146 C190 152 250 146 310 140 C346 136 376 130 400 136 V160 Z" fill="url(#fkRockDeep)"/>
+                        <g fill="#0d4c80" opacity=".7">
+                            <ellipse cx="96" cy="146" rx="26" ry="8"/><ellipse cx="292" cy="146" rx="34" ry="9"/><ellipse cx="196" cy="152" rx="22" ry="6"/>
+                        </g>
+                    </svg>
+                    <div class="fk-weed fk-weed-left">
+                        <svg viewBox="0 0 90 300" preserveAspectRatio="xMidYMax meet">
+                            <defs>
+                                <linearGradient id="fkW1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#0b6b5e"/><stop offset="1" stop-color="#2ed0a0"/></linearGradient>
+                                <linearGradient id="fkW2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#0a5670"/><stop offset="1" stop-color="#1fb0c2"/></linearGradient>
+                            </defs>
+                            <path class="fk-blade fk-b1" d="M30 300 C6 262 44 228 22 184 C8 152 36 122 24 84 C20 66 26 46 32 30 C40 56 38 82 48 108 C62 144 34 178 50 214 C64 246 42 272 58 300 Z" fill="url(#fkW1)"/>
+                            <path class="fk-blade fk-b2" d="M52 300 C44 270 68 246 56 214 C48 190 70 168 64 140 C60 122 68 104 74 92 C76 114 84 132 80 156 C76 184 88 206 78 234 C70 258 84 280 74 300 Z" fill="url(#fkW2)" opacity=".9"/>
+                            <path class="fk-blade fk-b3" d="M14 300 C4 280 20 258 10 234 C4 218 16 200 14 178 C22 198 24 214 26 236 C28 260 26 280 34 300 Z" fill="#0f8f7a" opacity=".85"/>
+                        </svg>
+                    </div>
+                    <div class="fk-weed fk-weed-right">
+                        <svg viewBox="0 0 90 300" preserveAspectRatio="xMidYMax meet">
+                            <defs>
+                                <linearGradient id="fkW3" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#0b6b5e"/><stop offset="1" stop-color="#2ed0a0"/></linearGradient>
+                                <linearGradient id="fkW4" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#0a5670"/><stop offset="1" stop-color="#1fb0c2"/></linearGradient>
+                            </defs>
+                            <path class="fk-blade fk-b1" d="M30 300 C6 262 44 228 22 184 C8 152 36 122 24 84 C20 66 26 46 32 30 C40 56 38 82 48 108 C62 144 34 178 50 214 C64 246 42 272 58 300 Z" fill="url(#fkW3)"/>
+                            <path class="fk-blade fk-b2" d="M52 300 C44 270 68 246 56 214 C48 190 70 168 64 140 C60 122 68 104 74 92 C76 114 84 132 80 156 C76 184 88 206 78 234 C70 258 84 280 74 300 Z" fill="url(#fkW4)" opacity=".9"/>
+                            <path class="fk-blade fk-b3" d="M14 300 C4 280 20 258 10 234 C4 218 16 200 14 178 C22 198 24 214 26 236 C28 260 26 280 34 300 Z" fill="#0f8f7a" opacity=".85"/>
+                        </svg>
+                    </div>
+                    <div class="fk-vignette"></div>
+                    <div class="fk-bubbles"></div>
+                </div>
+                <div class="fk-rigs" id="fkRigs" aria-hidden="true"></div>
+                <div id="fkGrid" class="fk-grid"></div>
+                <div class="fk-fx" id="fkFx" aria-hidden="true"></div>
+                <div class="fk-floats" id="fkFloats" aria-hidden="true"></div>
+                <div class="fk-flash" id="fkFlash" aria-hidden="true"></div>
+                <b id="fkWin" role="status" class="fk-win-text"></b>
+                <div id="fkMini" class="fk-mini" hidden>
+                    <div class="fk-mini-card">
+                        <b class="fk-mini-title">FREE SPIN MINI-GAME</b>
+                        <span class="fk-mini-sub" id="fkMiniSub">Поймайте летающую рыбу</span>
+                        <div class="fk-mini-grid" id="fkMiniGrid"></div>
+                        <button type="button" id="fkMiniBtn" class="fk-mini-btn">КРУТИТЬ</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Нижняя панель управления в стиле Fish Boom (InOut): BALANCE / TNT BET / BET / PLAY (HOLD FOR TURBO) / АВТО -->
+            <div class="fk-controls" role="group" aria-label="Панель управления">
+                <svg class="fk-defs" width="0" height="0" aria-hidden="true" focusable="false">
+                    <defs>
+                        <linearGradient id="fkStarGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a6"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+                        <linearGradient id="fkTntRed" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7a5c"/><stop offset=".4" stop-color="#f43f2e"/><stop offset="1" stop-color="#a81414"/></linearGradient>
+                    </defs>
+                </svg>
+
+                <div class="fk-stat fk-balance" aria-label="Баланс">
+                    <span class="fk-stat-lbl">BALANCE</span>
+                    <span class="fk-stat-val"><b id="fkBalanceVal">0</b><svg class="fk-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.1l-5.9 3.1 1.2-6.5L2.5 9.1l6.6-.9z" fill="url(#fkStarGrad)" stroke="#a35a00" stroke-width="1.3" stroke-linejoin="round"/></svg></span>
+                </div>
+
+                <button type="button" id="fkBuy" class="fk-stat fk-tntbet" aria-label="TNT BET — спин с Dynamite за двойную ставку">
+                    <span class="fk-stat-lbl">TNT BET</span>
+                    <span class="fk-stat-val"><b id="fkTntBetVal">2</b><svg class="fk-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.1l-5.9 3.1 1.2-6.5L2.5 9.1l6.6-.9z" fill="url(#fkStarGrad)" stroke="#a35a00" stroke-width="1.3" stroke-linejoin="round"/></svg></span>
+                    <svg class="fk-tnt-ico" viewBox="0 0 30 42" aria-hidden="true">
+                        <g transform="rotate(22 15 24)">
+                            <path d="M14 10 C10 6 18 5 17 0" fill="none" stroke="#8a4a08" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M14 10 C10 6 18 5 17 0" fill="none" stroke="#fbbf24" stroke-width="1.3" stroke-linecap="round"/>
+                            <circle cx="17" cy="0.8" r="2.6" fill="#ffd166"/><circle cx="17" cy="0.8" r="1.2" fill="#fff8d0"/>
+                            <rect x="8" y="9" width="14" height="29" rx="4" fill="url(#fkTntRed)" stroke="#5c0c0c" stroke-width="1.8"/>
+                            <rect x="10" y="6" width="10" height="5.5" rx="1.8" fill="#7c2d12" stroke="#431407" stroke-width="1.2"/>
+                            <rect x="10.4" y="12" width="2.6" height="21" rx="1.3" fill="#fff" opacity=".38"/>
+                            <text x="15" y="28.5" text-anchor="middle" fill="#fff" font-family="Montserrat, Arial, sans-serif" font-weight="900" font-size="7.6" letter-spacing=".2">TNT</text>
+                        </g>
+                    </svg>
+                </button>
+
+                <div class="fk-stat fk-bet">
+                    <span class="fk-stat-lbl">BET</span>
+                    <span class="fk-stat-val fk-bet-val"><input id="fkBet" type="number" inputmode="numeric" min="1" max="150" value="1" aria-label="Ставка" autocomplete="off" class="fk-bet-input"><svg class="fk-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.1l-5.9 3.1 1.2-6.5L2.5 9.1l6.6-.9z" fill="url(#fkStarGrad)" stroke="#a35a00" stroke-width="1.3" stroke-linejoin="round"/></svg></span>
+                    <span class="fk-bet-steps">
+                        <button type="button" data-op="plus" class="fk-bet-btn fk-step-up" aria-label="Увеличить ставку" title="Увеличить ставку"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                        <button type="button" data-op="minus" class="fk-bet-btn fk-step-down" aria-label="Уменьшить ставку" title="Уменьшить ставку"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                    </span>
+                    <div class="fk-quickbet" id="fkQuickBet" role="group" aria-label="Быстрый выбор ставки">
+                        <button type="button" data-bet="1" class="fk-chip">1</button>
+                        <button type="button" data-bet="5" class="fk-chip">5</button>
+                        <button type="button" data-bet="10" class="fk-chip">10</button>
+                        <button type="button" data-bet="25" class="fk-chip">25</button>
+                        <button type="button" data-bet="50" class="fk-chip">50</button>
+                        <button type="button" data-bet="max" class="fk-chip fk-chip-max">MAX</button>
+                    </div>
+                </div>
+
+                <button type="button" id="fkCast" class="fk-play" aria-label="Играть. Удерживайте для турбо">
+                    <span class="fk-play-core" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.1v13.8c0 .95 1.04 1.53 1.84 1.03l11.1-6.9c.74-.46.74-1.53 0-1.99L9.84 4.07C9.04 3.57 8 4.15 8 5.1z"/></svg></span>
+                    <span class="fk-play-ring" aria-hidden="true">
+                        <svg viewBox="0 0 100 100" focusable="false">
+                            <defs>
+                                <path id="fkRingTop" d="M 13 50 A 37 37 0 0 1 87 50"/>
+                                <path id="fkRingBot" d="M 9 50 A 41 41 0 0 0 91 50"/>
+                            </defs>
+                            <text class="fk-ring-txt"><textPath href="#fkRingTop" startOffset="50%" text-anchor="middle">HOLD</textPath></text>
+                            <text class="fk-ring-txt fk-ring-txt-bot"><textPath href="#fkRingBot" startOffset="50%" text-anchor="middle">FOR TURBO</textPath></text>
+                        </svg>
+                    </span>
+                    <b class="fk-free-badge" id="fkFreeBadge" hidden></b>
+                </button>
+
+                <button type="button" id="fkAutoBtn" class="fk-auto" aria-pressed="false" aria-label="Авто-игра" title="Авто-игра">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 11.2a8 8 0 0 0-14.3-4.4L4 8.6"/><path d="M4 4.2v4.4h4.4"/>
+                        <path d="M4 12.8a8 8 0 0 0 14.3 4.4L20 15.4"/><path d="M20 19.8v-4.4h-4.4"/>
+                        <path d="M10.4 9.3l4.6 2.7-4.6 2.7z" fill="currentColor" stroke="none"/>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+       <section id="pickaxeView" style="display: none; flex-direction: column; height: 100%; overflow: hidden; position: relative; padding-bottom: 84px; box-sizing: border-box;">
+
+            <div id="pkRules" class="pk-rules" hidden>
+                <div class="pk-rules-inner">
+                    <b>⛏ Falling Pickaxe</b>
+                    <ul>
+                        <li><b>ИГРАТЬ</b> крутит барабан: Пусто (Крест) или Кирка (Дерево 100 HP, Камень 150 HP, Железо 200 HP, Алмаз 400 HP).</li>
+                        <li>7 пустых спинов подряд — на 8-й гарантированно выпадает кирка.</li>
+                        <li>Кирка падает и отскакивает по 5-колоночной шахте, разрушая блоки.</li>
+                        <li><b>Блоки (базовый множитель):</b> Земля 0,01×, Камень 0,02×, Медь 0,1×, Редстоун 0,2×, Золото 0,4×, Алмаз 1×, Изумруд 5×. Итог раунда умножается на 0,79.</li>
+                        <li><b>TNT</b> взрывает 3×3 вокруг, <b>Стрела</b> увеличивает кирку ×1.5, <b>Верстак</b> чинит HP и улучшает тир.</li>
+                        <li><b>Бонус 15×</b> — 4 спина подряд: первый по вашей ставке и ещё 3 по ставке 4,67× (в сумме 15× ставки). Шансы и RTP те же, что в обычной игре.</li>
+                    </ul>
+                    <button type="button" id="pkRulesClose">Понятно</button>
+                </div>
+            </div>
+
+            <div class="pk-reel-overlay" id="pkReelOverlay" style="display:none">
+                <canvas id="pkReelCanvas" class="pk-reel-canvas"></canvas>
+                <div id="pkReelResult" class="pk-reel-result"></div>
+            </div>
+
+            <div class="pk-mine-wrap">
+                <button type="button" id="pkSoundBtn" class="pk-sound" aria-label="Звук" aria-pressed="true">🔊</button>
+                <canvas id="pkCanvas" class="pk-mine-canvas" aria-label="Шахта"></canvas>
+                <div id="pkWin" class="pk-win"></div>
+                <div id="pkRunWin" class="pk-run-win"></div>
+                <div id="pkMultOverlay" class="pk-mult-overlay" role="status" aria-live="polite">
+                    <b id="pkMult">x0.00</b>
+                </div>
+                <button type="button" id="pkSkip" class="pk-skip" aria-label="Пропустить" hidden>⏩</button>
+                <button type="button" id="pkBuyBtn" class="pk-buy-float" aria-label="Бонус 15×">
+                    <img src="pk_buy_btn.webp" alt="Бонус 15×" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                    <span class="pk-buy-fallback" style="display:none">⚡ 15×</span>
+                </button>
+            </div>
+
+            <div class="pk-panel">
+                <div class="pk-bet">
+                    <button type="button" data-op="minus">−</button>
+                    <input id="pkBet" type="number" inputmode="numeric" min="1" max="150" value="1" aria-label="Ставка">
+                    <button type="button" data-op="plus">+</button>
+                    <button type="button" data-op="half">1/2</button>
+                    <button type="button" data-op="dbl">×2</button>
+                    <button type="button" data-bet="max">MAX</button>
+                </div>
+                <div class="pk-chips">
+                    <button type="button" data-bet="1">1</button>
+                    <button type="button" data-bet="5">5</button>
+                    <button type="button" data-bet="10">10</button>
+                    <button type="button" data-bet="25">25</button>
+                    <button type="button" data-bet="50">50</button>
+                </div>
+                <div class="pk-actions">
+                    <button type="button" id="pkTurbo" aria-pressed="false">Турбо</button>
+                    <button type="button" id="pkPlay">ИГРАТЬ</button>
+                    <button type="button" id="pkAutoBtn" aria-pressed="false">Авто</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TOWER (БАШНЯ) ================= -->
+        <section id="towerView" class="tower-view td-root" style="display:none;" data-mode="idle" aria-label="Башня">
+            <div class="td-stage" id="tdStage">
+                <canvas class="td-canvas" id="tdCanvas" aria-hidden="true"></canvas>
+            </div>
+
+            <img class="td-logo" src="towerdash/assets/v2/logo.webp" alt="Tower Town" draggable="false">
+
+            <button class="td-sound" id="tdSoundBtn" type="button" aria-label="Звук">
+                <svg class="td-ico-on" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg>
+                <svg class="td-ico-off" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M16 9l5 6M21 9l-5 6"/></svg>
+            </button>
+            <button class="td-menu" id="tdMenuBtn" type="button" aria-label="Меню"><i></i><i></i><i></i></button>
+
+            <div class="td-ladder" id="tdLadder">
+                <div class="td-lad-track" id="tdLadTrack"></div>
+                <div class="td-lad-fill" id="tdLadFill" style="display:none;"></div>
+                <div class="td-lad-node"></div>
+                <div class="td-lad-node"></div>
+                <div class="td-lad-node"></div>
+                <div class="td-lad-node"></div>
+                <div class="td-lad-lbl"></div>
+                <div class="td-lad-lbl"></div>
+                <div class="td-lad-lbl"></div>
+                <div class="td-lad-lbl"></div>
+                <button class="td-lad-arrow td-lad-up is-grey" id="tdLadUp" type="button" aria-label="Выше"></button>
+                <button class="td-lad-arrow td-lad-down is-grey" id="tdLadDown" type="button" aria-label="Ниже"></button>
+            </div>
+
+            <button class="td-buybonus" id="tdBuyBonus" type="button" aria-label="Купить бонус"><span class="td-bb-star">★</span><span>БОНУСЫ</span></button>
+
+            <div class="td-lives" id="tdLives" hidden>
+                <div class="td-lives-title">ПОПЫТКИ</div>
+                <div class="td-lives-row" id="tdLivesRow">
+                    <span class="td-helm"><svg viewBox="0 0 64 48" aria-hidden="true"><path class="h-brim" d="M2 36c8-5 18-6 30-6s22 1 30 6c-8 3-18 5-30 5S10 39 2 36z"/><path class="h-body" d="M12 34c0-13 8-24 20-24s20 11 20 24c-6 3-13 4-20 4s-14-1-20-4z"/><path class="h-ridge" d="M29 11h6v25h-6z"/></svg></span>
+                    <span class="td-helm"><svg viewBox="0 0 64 48" aria-hidden="true"><path class="h-brim" d="M2 36c8-5 18-6 30-6s22 1 30 6c-8 3-18 5-30 5S10 39 2 36z"/><path class="h-body" d="M12 34c0-13 8-24 20-24s20 11 20 24c-6 3-13 4-20 4s-14-1-20-4z"/><path class="h-ridge" d="M29 11h6v25h-6z"/></svg></span>
+                    <span class="td-helm"><svg viewBox="0 0 64 48" aria-hidden="true"><path class="h-brim" d="M2 36c8-5 18-6 30-6s22 1 30 6c-8 3-18 5-30 5S10 39 2 36z"/><path class="h-body" d="M12 34c0-13 8-24 20-24s20 11 20 24c-6 3-13 4-20 4s-14-1-20-4z"/><path class="h-ridge" d="M29 11h6v25h-6z"/></svg></span>
+                </div>
+            </div>
+
+            <div class="td-cityhud" id="tdCityHud" hidden>
+                <div class="td-city-round" id="tdCityRound">ДОМ 1/13</div>
+                <div class="td-city-sum" id="tdCitySum">x0.00</div>
+            </div>
+
+            <div class="td-qc" id="tdQc">
+                <div class="td-qc-card">
+                    <div class="td-qc-head"><span>ДОМ ПРИНЯТ</span><i>✓</i></div>
+                    <div class="td-qc-t1">ПРОВЕРКА КАЧЕСТВА</div>
+                    <div class="td-qc-val" id="tdQcVal">1.04X</div>
+                    <div class="td-qc-stamp" id="tdQcStamp">ЗАЧЁТ</div>
+                </div>
+            </div>
+
+            <div class="td-hud" id="tdHud">
+                <div class="td-panel"></div>
+                <div class="td-betzone" id="tdBetBtn" role="button" tabindex="0" aria-label="Ставка">
+                    <span class="td-lbl">СТАВКА</span>
+                    <span class="td-betval"><span class="td-cur">★</span><span id="tdBetVal">10</span></span>
+                </div>
+                <button class="td-chev td-bet-up" id="tdBetUp" type="button" aria-label="Увеличить ставку"></button>
+                <button class="td-chev td-bet-down td-chev-down" id="tdBetDown" type="button" aria-label="Уменьшить ставку"></button>
+                <button class="td-go play" id="tdGo" type="button" aria-label="Играть">
+                    <span class="td-go-core"><span class="td-go-txt" id="tdGoTxt">GO</span><span class="td-go-play"></span></span>
+                </button>
+                <button class="td-chev td-diff-up" id="tdDiffUp" type="button" aria-label="Сменить сложность"></button>
+                <button class="td-chev td-diff-down td-chev-down" id="tdDiffDown" type="button" aria-label="Сменить сложность"></button>
+                <div class="td-right-idle" id="tdRightIdle">
+                    <span class="td-lbl">СЛОЖНОСТЬ</span>
+                    <span class="td-diffval" id="tdDiffVal">СРЕДНЯЯ</span>
+                </div>
+                <button class="td-cash" id="tdCashBtn" type="button" hidden>
+                    <span class="td-lbl">ЗАБРАТЬ</span>
+                    <span class="td-cashval"><span class="td-cur">★</span><span id="tdCashVal">0</span></span>
+                </button>
+                <div class="td-bonuscell" id="tdBonusCell" hidden>
+                    <span class="td-lbl" id="tdBonusLbl">БОНУС</span>
+                    <span class="td-bonusval" id="tdBonusVal">x1.00</span>
+                </div>
+                <div class="td-balance">
+                    <span class="td-bal-lbl">БАЛАНС</span>
+                    <span class="td-bal-star">★</span>
+                    <b id="tdBalVal">0</b>
+                </div>
+            </div>
+
+            <button class="td-autochip" id="tdAutoChip" type="button" hidden>
+                <span class="td-chip-dot"></span>
+                <span id="tdAutoChipTxt">АВТО · 3 · 10</span>
+                <b>СТОП</b>
+            </button>
+
+            <div class="td-win" id="tdWin" hidden>
+                <div class="td-win-title">ВЫИГРЫШ!</div>
+                <div class="td-win-amt" id="tdWinAmt">+0 ★</div>
+            </div>
+
+            <div class="td-complete" id="tdComplete" hidden>
+                <div class="td-complete-card">
+                    <div class="td-complete-roof"><i></i><i></i><i></i><i></i><i></i></div>
+                    <div class="td-complete-txt">БАШНЯ ГОТОВА!</div>
+                    <div class="td-complete-sub">Башня достроена до конца — забирайте выигрыш!</div>
+                </div>
+            </div>
+
+            <div class="td-mask" id="tdMask"></div>
+
+            <div class="td-sheet" id="tdSheetMenu" role="dialog" aria-label="Меню">
+                <div class="td-sh-title">МЕНЮ</div>
+                <button class="td-sh-close" type="button" data-close-sheet aria-label="Закрыть">✕</button>
+                <div class="td-menu-grid">
+                    <button class="td-btn gold" id="tdMenuAuto" type="button">АВТОИГРА</button>
+                    <button class="td-btn gold" id="tdMenuBonus" type="button">БОНУСЫ</button>
+                    <button class="td-btn" id="tdMenuRules" type="button">ПРАВИЛА</button>
+                    <button class="td-btn" id="tdMenuSound" type="button">ЗВУК: ВКЛ</button>
+                </div>
+                <div class="td-sheet-note">Стройте башню дом за домом и забирайте выигрыш в любой момент. В бонусах «Три попытки» и «Город мечты» можно сорвать крупный куш!</div>
+            </div>
+
+            <div class="td-sheet" id="tdSheetBonus" role="dialog" aria-label="Бонусы">
+                <div class="td-sh-title">БОНУСЫ</div>
+                <button class="td-sh-close" type="button" data-close-sheet aria-label="Закрыть">✕</button>
+                <div class="td-bcards">
+                    <div class="td-bcard">
+                        <div class="td-bcard-art" aria-hidden="true">
+                            <svg viewBox="0 0 120 92"><defs><linearGradient id="tdSg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b5e"/><stop offset="1" stop-color="#c23a55"/></linearGradient></defs><rect x="4" y="6" width="112" height="80" rx="16" fill="#241a52"/><rect x="8" y="10" width="104" height="72" rx="13" fill="url(#tdSg1)"/><path d="M12 70c10-6 22-7 48-7s38 1 48 7c-12 5-28 8-48 8s-36-3-48-8z" fill="#3a2d7a"/><path d="M30 66c0-20 13-37 30-37s30 17 30 37c-9 5-19 6-30 6s-21-1-30-6z" fill="#ffd23f"/><path d="M57 24h6v42h-6z" fill="#f2a51c"/><path d="M30 58h60c0 3-1 6-2 8H32c-1-2-2-5-2-8z" fill="#2ec4b6"/><circle cx="60" cy="20" r="5" fill="#ffe9c4"/></svg>
+                        </div>
+                        <div class="td-bcard-name">Три попытки</div>
+                        <div class="td-bcard-desc">3 попытки построить башню. Упавший дом отнимает попытку, но построенные этажи остаются.</div>
+                        <div class="td-bcard-price">50× ставки · <b id="tdBonusPrice3">500 ⭐</b></div>
+                        <button class="td-btn gold buy" id="tdBuyThreeLives" type="button">КУПИТЬ</button>
+                    </div>
+                    <div class="td-bcard">
+                        <div class="td-bcard-art" aria-hidden="true">
+                            <svg viewBox="0 0 120 92"><defs><linearGradient id="tdSg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2d8a"/><stop offset="1" stop-color="#6b3fa0"/></linearGradient></defs><rect x="4" y="6" width="112" height="80" rx="16" fill="#241a52"/><rect x="8" y="10" width="104" height="72" rx="13" fill="url(#tdSg2)"/><circle cx="88" cy="30" r="10" fill="#ffb86b"/><rect x="18" y="54" width="14" height="28" fill="#ff6b5e"/><path d="M18 54l7-8 7 8z" fill="#ffe9c4"/><rect x="36" y="40" width="16" height="42" fill="#2ec4b6"/><path d="M36 40l8-10 8 10z" fill="#ffd23f"/><rect x="56" y="50" width="14" height="32" fill="#e9e0fa"/><path d="M56 50l7-7 7 7z" fill="#ff6b5e"/><rect x="74" y="44" width="16" height="38" fill="#ffd23f"/><path d="M74 44l8-9 8 9z" fill="#2ec4b6"/><rect x="94" y="58" width="12" height="24" fill="#b06a3b"/><path d="M94 58l6-7 6 7z" fill="#ffe9c4"/><g fill="#ffe9c4"><rect x="22" y="60" width="3" height="4"/><rect x="26" y="68" width="3" height="4"/><rect x="41" y="48" width="3" height="4"/><rect x="46" y="58" width="3" height="4"/><rect x="41" y="68" width="3" height="4"/><rect x="60" y="58" width="3" height="4"/><rect x="79" y="52" width="3" height="4"/><rect x="84" y="62" width="3" height="4"/><rect x="98" y="66" width="3" height="4"/></g><rect x="8" y="78" width="104" height="4" fill="#1b1040" opacity="0.5"/></svg>
+                        </div>
+                        <div class="td-bcard-name">Город мечты</div>
+                        <div class="td-bcard-desc">13 домов в «Средней» сложности строятся автоматически. Множители всех домов суммируются.</div>
+                        <div class="td-bcard-price">100× ставки · <b id="tdBonusPriceBc">1 000 ⭐</b></div>
+                        <button class="td-btn gold buy" id="tdBuyBuildCity" type="button">КУПИТЬ</button>
+                    </div>
+                </div>
+                <div class="td-sheet-note">Цена бонуса зависит от ставки и списывается сразу. Результат определяется на сервере.</div>
+            </div>
+
+            <div class="td-sheet" id="tdSheetAuto" role="dialog" aria-label="Автоигра">
+                <div class="td-sh-title">АВТОИГРА</div>
+                <button class="td-sh-close" type="button" data-close-sheet aria-label="Закрыть">✕</button>
+                <div class="td-arow">
+                    <span>Забрать на этаже</span>
+                    <div class="td-stepper">
+                        <button type="button" id="tdAutoStepMinus" aria-label="Меньше">−</button>
+                        <input id="tdAutoStepVal" type="number" inputmode="numeric" min="1" max="38" step="1" value="3" aria-label="Этаж для кэшаута">
+                        <button type="button" id="tdAutoStepPlus" aria-label="Больше">+</button>
+                    </div>
+                </div>
+                <div class="td-arow">
+                    <span>Количество раундов</span>
+                    <div class="td-stepper">
+                        <button type="button" id="tdAutoRoundsMinus" aria-label="Меньше">−</button>
+                        <input id="tdAutoRoundsVal" type="number" inputmode="numeric" min="1" max="100" step="1" value="10" aria-label="Раундов">
+                        <button type="button" id="tdAutoRoundsPlus" aria-label="Больше">+</button>
+                    </div>
+                </div>
+                <label class="td-acheck"><input type="checkbox" id="tdAutoInf"> Бесконечно (∞) — не останавливаться после раундов</label>
+                <div class="td-arow td-arow-btns">
+                    <button class="td-btn gold" id="tdAutoToggle" type="button">СТАРТ</button>
+                </div>
+                <div class="td-sheet-note">Каждый раунд играет с текущей ставкой и сложностью и забирает выигрыш на выбранном этаже (или раньше, если блок сорвётся).</div>
+            </div>
+
+            <div class="td-betpop" id="tdBetPop" role="dialog" aria-label="Ставка">
+                <div class="td-bp-title"><b>СТАВКА</b><span id="tdBpBet">★ 10</span></div>
+                <div class="td-bp-presets" id="tdBetPresets"></div>
+                <div class="td-bp-custom">
+                    <button type="button" id="tdBetMinus" aria-label="Меньше">−</button>
+                    <input id="tdBetInput" type="number" inputmode="numeric" min="1" max="150" step="1" value="10" aria-label="Ставка">
+                    <button type="button" id="tdBetPlus" aria-label="Больше">+</button>
+                    <button class="td-bp-ok td-btn gold" id="tdBetPopOk" type="button">OK</button>
+                </div>
+            </div>
+
+            <div class="td-loading" id="tdLoading">
+                <img class="td-load-logo" src="towerdash/assets/v2/logo.webp" alt="Tower Town" draggable="false">
+                <div class="td-load-bar"><i id="tdLoadFill"></i></div>
+                <div class="td-load-txt">ЗАГРУЗКА</div>
+            </div>
+        </section>
+
+        <div class="app-toast" id="appToast" role="status" aria-live="polite"></div>
+
+<nav class="cr-bottom-nav" aria-label="Навигация">
+            <button class="cr-nav-item" id="navShopBtn" type="button">
+                <span class="cr-nav-ico">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 8h9a4.5 4.5 0 0 1 4.4 5.4l-.7 3.2a2.4 2.4 0 0 1-4.2 1l-1.4-1.6H9.4L8 17.6a2.4 2.4 0 0 1-4.2-1l-.7-3.2A4.5 4.5 0 0 1 7.5 8z"/><path d="M8 11.2v2.4"/><path d="M6.8 12.4h2.4"/><circle cx="15.4" cy="11.6" r=".8" fill="currentColor" stroke="none"/><circle cx="17.4" cy="13.6" r=".8" fill="currentColor" stroke="none"/></svg>
+                </span>
+                <span>Игры</span>
+            </button>
+            <button class="cr-nav-item active" id="navGameBtn" type="button">
+                <span class="cr-nav-ico">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.5 5.4 4.5h13.2l1.2 5"/><path d="M5.4 9.5V19.5h13.2V9.5"/><path d="M9.4 19.5v-4.7h5.2v4.7"/><path d="M4.2 9.5a2.3 2.3 0 0 0 4.2 1.1 2.3 2.3 0 0 0 3.6 0 2.3 2.3 0 0 0 3.6 0 2.3 2.3 0 0 0 4.2-1.1"/></svg>
+                </span>
+                <span>Кейсы</span>
+            </button>
+            <button class="cr-nav-item cr-nav-wheel" id="navWheelBtn" type="button">
+                <span class="wheel-orb"><img src="wheel_prizes.webp" alt="Wheel"></span>
+                <span>Колесо</span>
+            </button>
+            <button class="cr-nav-item" id="navBonusBtn" type="button">
+                <span class="cr-nav-ico">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5v-7"/><path d="M2.5 7.5h19v4h-19z"/><path d="M12 7.5V21"/><path d="M12 7.5H8.2a2.7 2.7 0 1 1 0-5.4c2.9 0 3.8 5.4 3.8 5.4z"/><path d="M12 7.5h3.8a2.7 2.7 0 1 0 0-5.4C12.9 2.1 12 7.5 12 7.5z"/></svg>
+                    <span class="cr-nav-dot" id="bonusNavDot" style="display:none;"></span>
+                </span>
+                <span>Бонусы</span>
+            </button>
+            <button class="cr-nav-item" id="menuBtn" type="button">
+                <span class="cr-nav-ico">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </span>
+                <span>Профиль</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ================= МАГАЗИН ПОДАРКОВ ================= -->
+    <div class="modal-bg" id="shopModal" role="dialog" aria-modal="true" aria-label="Магазин подарков">
+        <div class="rc-sheet shop-sheet">
+            <div class="rc-head shop-head">
+                <button class="rc-circle" type="button" onclick="closeModals()" aria-label="Назад">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <div class="shop-head-title">
+                    <h2 class="rc-title">Магазин подарков</h2>
+                    <div class="shop-head-sub">Мгновенная доставка в инвентарь</div>
+                </div>
+                <button class="shop-balance-pill" type="button" id="shopBalancePill" aria-label="Баланс">
+                    <img src="goldstar.webp" alt="⭐">
+                    <span id="shopBalanceVal">0</span>
+                </button>
+            </div>
+            <div class="shop-hero">
+                <div class="shop-hero-glow" aria-hidden="true"></div>
+                <div class="shop-hero-txt">
+                    <div class="shop-hero-title">🎁 Витрина подарков</div>
+                    <div class="shop-hero-sub">Все подарки Telegram в одном месте — от доступных до легендарных</div>
+                </div>
+                <div class="shop-hero-art" aria-hidden="true">🛍️</div>
+            </div>
+            <div class="shop-tabs" id="shopTabs" role="tablist" aria-label="Категории подарков">
+                <button class="shop-tab active" type="button" role="tab" data-shop-cat="all" aria-selected="true">Все <span class="shop-tab-count" id="shopCountAll">0</span></button>
+                <button class="shop-tab" type="button" role="tab" data-shop-cat="accessible" aria-selected="false">Доступные</button>
+                <button class="shop-tab" type="button" role="tab" data-shop-cat="medium" aria-selected="false">Средние</button>
+                <button class="shop-tab" type="button" role="tab" data-shop-cat="expensive" aria-selected="false">Дорогие</button>
+            </div>
+            <div class="shop-scroll" id="shopScroll">
+                <div id="shopGrid" class="shop-grid-root"></div>
+                <div class="shop-bottom-note">Подарки зачисляются в инвентарь мгновенно. Продать или улучшить их можно в профиле и апгрейдере.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= ЧАТ ПОДДЕРЖКИ (ИГРОК) ================= -->
+    <div class="modal-bg" id="supportModal" role="dialog" aria-modal="true" aria-label="Поддержка">
+        <div class="rc-sheet chat-sheet">
+            <div class="chat-head">
+                <button class="rc-circle" type="button" id="supportCloseBtn" aria-label="Назад">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <div class="chat-agent">
+                    <div class="chat-agent-ava">🛡️<span class="chat-online-dot"></span></div>
+                    <div class="chat-agent-info">
+                        <div class="chat-agent-name">Поддержка</div>
+                        <div class="chat-agent-status" id="supportChatStatus">Администрация онлайн</div>
+                    </div>
+                </div>
+            </div>
+            <div class="chat-messages" id="supportMessages">
+                <div class="chat-empty">
+                    <div class="chat-empty-ico">💬</div>
+                    <div class="chat-empty-title">Напишите нам</div>
+                    <div class="chat-empty-sub">Опишите вопрос — администратор ответит вам прямо здесь, в приложении</div>
+                </div>
+            </div>
+            <div class="chat-composer">
+                <textarea id="supportInput" rows="1" maxlength="1000" placeholder="Напишите сообщение..." autocomplete="off"></textarea>
+                <button class="chat-send-btn" type="button" id="supportSendBtn" aria-label="Отправить">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= ЧАТ ПОДДЕРЖКИ (АДМИН) ================= -->
+    <div class="modal-bg" id="adminSupportModal" role="dialog" aria-modal="true" aria-label="Сообщения поддержки">
+        <div class="rc-sheet chat-sheet admin-support-sheet">
+            <div class="chat-head">
+                <button class="rc-circle" type="button" id="adminSupportBackBtn" aria-label="Назад">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <div class="chat-agent">
+                    <div class="chat-agent-ava admin">👑</div>
+                    <div class="chat-agent-info">
+                        <div class="chat-agent-name" id="adminSupportTitle">Сообщения поддержки</div>
+                        <div class="chat-agent-status" id="adminSupportSub">Диалоги игроков</div>
+                    </div>
+                </div>
+            </div>
+            <div class="admin-support-list" id="adminSupportList"></div>
+            <div class="admin-support-chat" id="adminSupportChat" style="display:none;">
+                <div class="chat-messages" id="adminSupportMessages"></div>
+                <div class="chat-composer">
+                    <textarea id="adminSupportInput" rows="1" maxlength="1000" placeholder="Ответить игроку..." autocomplete="off"></textarea>
+                    <button class="chat-send-btn" type="button" id="adminSupportSendBtn" aria-label="Отправить">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-bg" id="cashierModal">
+        <div class="rc-sheet">
+            <!-- Header -->
+            <div class="rc-head">
+                <button class="rc-circle" type="button" onclick="closeModals()" aria-label="Назад">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <h2 class="rc-title" id="rcTitle">Пополнить баланс</h2>
+                <button class="rc-circle" type="button" onclick="closeModals()" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="rc-tabs" role="tablist">
+                <button class="rc-tab active" type="button" role="tab" data-tab="deposit" onclick="switchCashierTab('deposit')"><img src="goldstar.webp" alt="">Пополнение</button>
+                <button class="rc-tab" type="button" role="tab" data-tab="withdraw" onclick="switchCashierTab('withdraw')">Вывод</button>
+                <button class="rc-tab" type="button" role="tab" data-tab="history" onclick="switchCashierTab('history')">История</button>
+            </div>
+
+            <div class="rc-body">
+                <!-- DEPOSIT -->
+                <div id="cashierDepositTab" role="tabpanel">
+                    <div class="rc-balrow">
+                        <span>Ваш баланс</span>
+                        <span class="v"><span id="depositBalanceVal">0</span><img src="goldstar.webp" alt="⭐"></span>
+                    </div>
+
+                    <div id="depositNeedBanner" class="rc-banner" style="display:none;"></div>
+                    <div id="firstDepBanner" class="rc-banner good" style="display:none;">Бонус на первый депозит: <b>+<span id="firstDepBannerPct">10</span>%</b> <img src="goldstar.webp" alt="⭐"></div>
+                    <div id="depositPromoBanner" class="rc-banner good" style="display:none;"></div>
+
+                    <div class="rc-lbl">Сумма пополнения</div>
+                    <div class="rc-amount">
+                        <input type="number" id="customDepositInput" value="10" min="10" max="500" inputmode="numeric" placeholder="10" autocomplete="off">
+                        <img class="rc-amount-star" src="goldstar.webp" alt="⭐">
+                    </div>
+                    <div id="firstDepPreview" class="rc-bonus" style="display:none;"></div>
+
+                    <div class="rc-chips" id="depositChips">
+                        <button type="button" class="rc-add" data-add="15">15 <img src="goldstar.webp" alt="⭐"></button>
+                        <button type="button" class="rc-add" data-add="25">25 <img src="goldstar.webp" alt="⭐"></button>
+                        <button type="button" class="rc-add" data-add="50">50 <img src="goldstar.webp" alt="⭐"></button>
+                        <button type="button" class="rc-add" data-add="100">100 <img src="goldstar.webp" alt="⭐"></button>
+                        <button type="button" class="rc-add" data-add="250">250 <img src="goldstar.webp" alt="⭐"></button>
+                    </div>
+
+                    <button class="rc-submit" id="depositSubmitBtn" type="button" onclick="document.getElementById('customDepositInput').blur(); buyStars(document.getElementById('customDepositInput').value)">Оплатить звёздами</button>
+                    <p class="rc-hint">При нажатии кнопки «Оплатить звёздами» вы подтверждаете своё совершеннолетие (18+).</p>
+                    <p class="rc-hint">Мин. 15 <img src="goldstar.webp" alt="⭐"> • Макс. 500 <img src="goldstar.webp" alt="⭐"> • Мгновенно</p>
+                    <p class="rc-hint">🔒 Официальный платёж Telegram Stars</p>
+                </div>
+
+                <!-- WITHDRAW -->
+                <div id="cashierWithdrawTab" role="tabpanel" style="display:none;">
+                    <div class="rc-balrow">
+                        <span>Доступно к выводу</span>
+                        <span class="v"><span id="withdrawBalanceVal">0</span><img src="goldstar.webp" alt="⭐"></span>
+                    </div>
+                    <div class="rc-banner" id="withdrawBonusInfoBanner" style="display:none; font-size: 12.5px; color: #8b95a7; margin-bottom: 8px;">
+                        <span>На бонусном счете: </span>
+                        <b id="cashierBonusPart" style="color: #3ee27a;">0 <img class="inline-star" src="goldstar.webp" alt="⭐"></b>
+                        <div style="font-size: 11px; color: #6b7C74; margin-top: 2px;">Реальные звёзды (баланс) можно вывести в любой момент. Отложенный бонус не участвует в ставках и не выводится: он перейдёт в реальные звёзды после отыгрыша реальными ставками. При выводе отложенный бонус сгорает.</div>
+                    </div>
+
+                    <div id="withdrawWagerBox" class="rc-banner" style="display:none;">
+                        <div style="display:flex; justify-content:space-between; gap:10px;">
+                            <span>Отыгрыш бонуса реальными ставками</span>
+                            <b id="withdrawWagerText">0 / 0 <img src="goldstar.webp" alt="⭐"></b>
+                        </div>
+                        <div style="height:5px; margin-top:8px; background:#070C0A; border-radius:99px; overflow:hidden;">
+                            <div id="withdrawWagerFill" style="height:100%; width:0%; background:#00E68A; border-radius:99px; transition:width 0.25s ease;"></div>
+                        </div>
+                    </div>
+
+                    <div id="withdrawStreakLockHint" class="rc-banner" style="display:none; color:#FFB84D;">
+                        Вывод откроется после получения награды 7-го дня стрика (или после пополнения от 15 <img class="inline-star" src="goldstar.webp" alt="⭐">).
+                    </div>
+
+                    <div id="withdrawBonusTargetBox" class="rc-banner good" style="display:none;">
+                        <div style="display:flex; justify-content:space-between; gap:10px;">
+                            <span>Цель для вывода с бонусом</span>
+                            <b id="withdrawBonusTargetText" style="color:#00E68A;">0 <img src="goldstar.webp" alt="⭐"></b>
+                        </div>
+                        <div style="margin-top:5px; font-size:11px; color:#6B7C74;">Дойдите до этой суммы баланса, чтобы разблокировать вывод.</div>
+                    </div>
+
+                    <div id="withdrawDonationHint" class="rc-banner" style="display:none;"></div>
+
+                    <div class="rc-lbl" id="withdrawAmountLabel">Сумма вывода</div>
+                    <div class="rc-amount" id="withdrawAmountRow">
+                        <input type="number" id="withdrawInput" min="15" step="1" inputmode="numeric" placeholder="Сумма, от 15" autocomplete="off">
+                        <img class="rc-amount-star" src="goldstar.webp" alt="⭐" style="display:none;">
+                        <button class="rc-max" id="withdrawMaxBtn" type="button">Макс</button>
+                    </div>
+
+                    <div class="rc-chips" id="withdrawChips">
+                        <button class="cashier-chip" type="button" data-amount="15">15 <img src="goldstar.webp" alt="⭐"></button>
+                        <button class="cashier-chip" type="button" data-amount="50">50 <img src="goldstar.webp" alt="⭐"></button>
+                        <button class="cashier-chip" type="button" data-amount="100">100 <img src="goldstar.webp" alt="⭐"></button>
+                        <button class="cashier-chip" type="button" data-amount="250">250 <img src="goldstar.webp" alt="⭐"></button>
+                        <button class="cashier-chip" type="button" data-amount="500">500 <img src="goldstar.webp" alt="⭐"></button>
+                    </div>
+
+                    <div id="withdrawGiftSelection" style="display:none; margin-top:10px; padding:12px 10px 0; background:#0b1216; border:1px solid #1c2833; border-radius:12px;">
+                        <div class="rc-lbl" style="margin-top:0;">🎁 Вывод подарками: выберите подарки на сумму до <span id="withdrawGiftBudget">0</span> <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+                        <div style="font-size:11px;color:#8b95a7;margin:4px 0 8px;">Стоимость подарков (по цене в Telegram Stars) спишется с реального баланса, а администрация отправит их вам в Telegram. Минимум — 15 <img class="inline-star" src="goldstar.webp" alt="⭐">. Можно выбрать несколько подарков.</div>
+                        <div id="withdrawGiftList" class="rc-gift-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap:8px; margin:8px 0; max-height:260px; overflow-y:auto; padding:4px; background:#070c0a; border:1px solid #1c2833; border-radius:10px;"></div>
+                        <div class="rc-gift-summary" id="withdrawGiftSummary" style="font-size:12px; color:#cfd8e2; margin:4px 0;">Выбрано: 0 подарков · 0 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+                        <div class="rc-gift-summary" id="withdrawGiftRemaining" style="font-size:12px; color:#8b95a7; margin:4px 0;">Остаток бюджета: 0 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+                        <div class="rc-err" id="withdrawGiftError" aria-live="polite"></div>
+                        <div style="position:sticky; bottom:0; z-index:2; background:linear-gradient(180deg, rgba(11,18,22,0) 0%, #0b1216 22%); padding:10px 0 8px; margin:0 -10px; padding-left:10px; padding-right:10px;">
+                            <button class="rc-submit" id="withdrawGiftConfirmBtn" type="button" style="width:100%;">Оформить вывод подарками →</button>
+                        </div>
+                        <button class="rc-ghost" id="withdrawGiftBackBtn" type="button" style="margin:0 0 8px; background:transparent; border:1px solid #334155; color:#94a3b8; padding:6px 12px; border-radius:6px; cursor:pointer;">← Назад к сумме</button>
+                    </div>
+
+                    <div class="rc-err" id="withdrawError" aria-live="polite"></div>
+
+                    <button class="rc-submit" id="withdrawSubmitBtn" type="button">Вывести 15 <img src="goldstar.webp" alt="⭐"> →</button>
+                    <p class="rc-hint">Минимум 15 <img src="goldstar.webp" alt="⭐"> • Вывод сразу, без вейджера • Обработка: до 15 минут</p>
+                    <p class="rc-hint">🔒 Вывод на баланс вашего Telegram-аккаунта</p>
+                </div>
+
+                <!-- HISTORY -->
+                <div id="cashierHistoryTab" role="tabpanel" style="display:none;">
+                    <div class="rc-hist">
+                        <div class="rc-hist-head">
+                            <span>Последние транзакции</span>
+                            <span id="cashierHistoryCount">Всего: 0</span>
+                        </div>
+                        <div id="withdrawHistory"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-bg" id="topUpModal">
+        <div class="rc-sheet">
+            <div class="rc-head">
+                <button class="rc-circle" type="button" onclick="closeModals()" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <h2 class="rc-title">Бонусы</h2>
+                <button class="rc-circle" type="button" onclick="closeModals()" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="rc-body">
+                <div class="bonus-rp-list">
+                    <section class="rp-card bonus-rp-card" id="bonusFirstDepCard" onclick="openCashierTab('deposit')">
+                        <span class="bonus-rp-ico">🎁</span>
+                        <div class="bonus-rp-info">
+                            <div class="bonus-rp-title">+<span id="bonusFirstDepPctTitle">15</span>% к первому депозиту</div>
+                            <div class="bonus-rp-desc">Пополни от 100 <img class="inline-star" src="goldstar.webp" alt="⭐"> и забери бонус</div>
+                        </div>
+                        <button class="rp-btn primary bonus-rp-btn" type="button" onclick="closeModals(); openCashierTab('deposit')">Получить +<span id="bonusFirstDepPctBtn">15</span>%</button>
+                    </section>
+
+                    <section class="bonus-art-card" id="bonusWheelCard" onclick="openBonusWheel()">
+                        <img src="bon_wheel_new.webp" alt="Колесо фортуны" loading="lazy" decoding="async">
+                        <span id="hubWheelTimer" class="bonus-art-timer">Через 0 ч 0 мин</span>
+                        <div class="bonus-art-overlay">
+                            <button class="rp-btn primary" id="hubWheelBtn" type="button" onclick="event.stopPropagation(); openBonusWheel()">Крутить</button>
+                        </div>
+                    </section>
+
+                    <section class="bonus-art-card" id="bonusCashbackCard" onclick="openCashbackBanner()">
+                        <img src="bon_cashback_new.webp" alt="Кэшбэк 10%" loading="lazy" decoding="async">
+                        <span id="hubCashbackTimer" class="bonus-art-timer">Через 0 ч 0 мин</span>
+                        <div class="bonus-art-overlay">
+                            <button class="rp-btn primary" id="hubCashbackBannerBtn" type="button" onclick="event.stopPropagation(); openCashbackBanner()">Забрать <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                        </div>
+                    </section>
+
+                    <section class="bonus-art-card" id="bonusQuestCard" onclick="openQuestBanner()">
+                        <img src="bon_quest_new.webp" alt="Ежедневный квест" loading="lazy" decoding="async">
+                        <div class="bonus-art-overlay">
+                            <button class="rp-btn primary" id="hubQuestBannerBtn" type="button" onclick="event.stopPropagation(); openQuestBanner()">Открыть</button>
+                        </div>
+                    </section>
+
+                    <section class="bonus-art-card" id="bonusPromoCard" onclick="openPromoBanner()">
+                        <img src="bon_promo_new.webp" alt="Промокод" loading="lazy" decoding="async">
+                        <div class="bonus-art-overlay">
+                            <button class="rp-btn primary" id="hubPromoBannerBtn" type="button" onclick="event.stopPropagation(); openPromoBanner()">Ввести код</button>
+                        </div>
+                    </section>
+
+                    <section class="bonus-art-card ref-banner" id="bonusRefCard" onclick="openRefBonusFromCard()" role="button" tabindex="0" aria-label="Пригласи друга и получи 5 звёзд, и получай процент" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRefBonusFromCard();}">
+                        <div class="ref-banner-copy">
+                            <div class="ref-banner-kicker">Пригласи друга</div>
+                            <div class="ref-banner-title">и получи <span class="ref-banner-num">5</span> звёзд</div>
+                            <div class="ref-banner-percent">и получай процент</div>
+                        </div>
+                        <div class="ref-banner-star"><img src="goldstar.webp" alt="⭐" draggable="false" loading="lazy" decoding="async"></div>
+                        <div class="bonus-art-overlay">
+                            <button class="rp-btn primary" id="hubRefBannerBtn" type="button" onclick="event.stopPropagation(); openRefBonusFromCard();">Друзья (0)</button>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-bg" id="bonusWheelModal">
+        <div class="rc-sheet" style="background: linear-gradient(180deg, #0F1F18 0%, #0A140D 60%, #070B07 100%); border-top: 1px solid #05C476;">
+            <div class="rc-head">
+                <button class="rc-circle" type="button" onclick="closeBonusWheel()" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+                <h2 class="rc-title">Колесо фортуны</h2>
+                <button class="rc-circle" type="button" onclick="closeBonusWheel()" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+            </div>
+            <div class="rc-body" style="display:flex;flex-direction:column;gap:14px;align-items:center;padding:10px 14px 22px;">
+                <div style="position:relative;width:270px;height:270px;">
+                    <img id="wheelImg" src="wheel_prizes.webp" alt="Колесо фортуны" style="width:270px;height:270px;display:block;border-radius:50%;will-change:transform;user-select:none;pointer-events:none;">
+                    <div id="wheelPointer" style="position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(0deg);transform-origin:50% 0%;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-bottom:28px solid #F59E0B;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.5));z-index:10;transition:transform 0.09s ease-out;"></div>
+                </div>
+                <div id="wheelResult" style="font-size:17px;font-weight:900;color:#fff;text-align:center;min-height:22px;"></div>
+                <button id="wheelSpinBtn" class="rp-btn primary" style="width:210px;height:52px;font-size:16px;font-weight:800;border-radius:14px;background:linear-gradient(180deg,#05C476,#04A05C);border:none;color:#fff;box-shadow:0 0 20px rgba(5,196,118,0.45);">Крутить</button>
+                <div id="wheelTimer" style="font-size:12px;font-weight:800;color:#8B94A5;margin-top:6px;">Крутить можно раз в 24 часа</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-bg" id="bonusCashbackModal">
+        <div class="rc-sheet">
+            <div class="rc-head">
+                <button class="rc-circle" type="button" onclick="closeBonusModals(); openBonusesHub()" aria-label="Назад">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <h2 class="rc-title" id="cashbackModalTitle">Кэшбэк 10%</h2>
+                <button class="rc-circle" type="button" onclick="closeModals()" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="rc-body">
+                <section class="rp-card bonus-rp-detail">
+                    <div class="bonus-rp-detail-title" id="cashbackModalDesc">Возврат 10% от чистого минуса</div>
+                    <div class="bonus-rp-detail-desc">Кэшбэк начисляется раз в 24 часа на отложенный бонус. Чтобы перевести его в реальные звёзды, сделайте реальных ставок на сумму в 2.5 раза больше бонуса. При выводе отложенный бонус сгорает.</div>
+                    <div id="cashbackInfo" class="bonus-rp-amount"></div>
+                    <div id="cbModalTimer" class="bonus-rp-amount" style="margin-top:8px; font-size:13px; color:#ffd23a; font-weight:800;"></div>
+                    <button class="rp-btn primary bonus-rp-submit" id="claimCashbackBtnOld" type="button" onclick="claimCashback()">Забрать кэшбэк</button>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-bg" id="bonusQuestModal">
+        <div class="rc-sheet">
+            <div class="rc-head">
+                <button class="rc-circle" type="button" onclick="closeBonusModals(); openBonusesHub()" aria-label="Назад">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <h2 class="rc-title">Ежедневный квест</h2>
+                <button class="rc-circle" type="button" onclick="closeModals()" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="rc-body">
+                <section class="rp-card bonus-rp-detail">
+                    <div class="bonus-rp-detail-title">Ежедневный квест</div>
+                    <div class="bonus-rp-detail-desc" id="dailyQuestDesc">Вам необходимо совершить ставок на 800 <img class="inline-star" src="goldstar.webp" alt="⭐"> для получения бонуса</div>
+                    <div class="rp-progress"><div id="dailyQuestFill"></div></div>
+                    <div id="dailyQuestProgressText" class="bonus-rp-progress-text">0 / 800 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+                    <div class="bonus-rp-detail-desc" style="font-size:11.5px; color:#6B7C74;">Прогресс сбрасывается каждый день в 00:00 UTC</div>
+                    <button class="rp-btn primary bonus-rp-submit" id="claimDailyQuestBtn" type="button">Забрать +15 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-bg" id="bonusPromoModal">
+        <div class="rc-sheet">
+            <div class="rc-head">
+                <button class="rc-circle" type="button" onclick="closeBonusModals(); openBonusesHub()" aria-label="Назад">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <h2 class="rc-title">Промокод</h2>
+                <button class="rc-circle" type="button" onclick="closeModals()" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="rc-body">
+                <section class="rp-card bonus-rp-detail">
+                    <div class="bonus-rp-detail-title">Активируй промокод</div>
+                    <div class="bonus-rp-detail-desc">Введи код и получи звёзды на отложенный бонус (перейдёт в реальные звёзды после отыгрыша реальными ставками) или бонус к следующему депозиту.</div>
+                    <div id="bonusPromoActiveBanner" class="rp-banner" style="display:none;"></div>
+                    <div class="rp-promo-row">
+                        <input id="promoCodeInput" type="text" placeholder="Введите промокод" style="text-transform:uppercase;" autocomplete="off">
+                        <button id="promoRedeemBtn" type="button">Активировать</button>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-bg" id="bonusRefModal">
+        <div class="rc-sheet">
+            <div class="rc-head">
+                <button class="rc-circle" type="button" onclick="closeBonusModals(); openBonusesHub()" aria-label="Назад">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <h2 class="rc-title">Друзья</h2>
+                <button class="rc-circle" type="button" onclick="closeModals()" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="rc-body ref-body">
+                <section class="ref-card ref-rules ref-rules-banner">
+                    <div class="ref-banner ref-banner-static" role="img" aria-label="Пригласи друга и получи 5 звёзд, и получай процент">
+                        <div class="ref-banner-copy">
+                            <div class="ref-banner-kicker">Пригласи друга</div>
+                            <div class="ref-banner-title">и получи <span class="ref-banner-num">5</span> звёзд</div>
+                            <div class="ref-banner-percent">и получай процент</div>
+                        </div>
+                        <div class="ref-banner-star"><img src="goldstar.webp" alt="" draggable="false" loading="lazy" decoding="async"></div>
+                    </div>
+                </section>
+
+                <section class="ref-card ref-invite-card">
+                    <div class="ref-row">
+                        <div class="ref-row-info">
+                            <div class="ref-row-label">Моя ссылка</div>
+                            <div class="ref-row-value" id="refLinkText"></div>
+                        </div>
+                        <button class="ref-copy-btn" id="copyRefBtnHub" type="button" onclick="copyReferralLink()">Копировать</button>
+                    </div>
+                    <div class="ref-row">
+                        <div class="ref-row-info">
+                            <div class="ref-row-label">Промокод</div>
+                            <div class="ref-row-value ref-code" id="refPromoCode">REF</div>
+                        </div>
+                        <button class="ref-copy-btn" id="copyRefCodeBtn" type="button" onclick="copyReferralCode()">Копировать</button>
+                    </div>
+                    <button class="ref-invite-btn" id="shareRefBtnHub" type="button" onclick="shareReferral()">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 3.2L2.8 10.4c-1.1.4-1.1 1.9 0 2.3l4.7 1.6 1.7 5.3c.3 1 1.6 1.2 2.2.4l2.5-2.8 4.7 3.4c.9.6 2.1.1 2.3-.9l3-15.1c.2-1.1-.9-1.9-1.9-1.4zM9.4 14.5l8.4-7.3-6.7 8.6-.3 3.1-1.4-4.4z"/></svg>
+                        Пригласить
+                    </button>
+                    <div class="ref-copy-status" id="refCopyStatus" aria-live="polite"></div>
+                </section>
+
+                <div class="ref-stats-grid">
+                    <div class="ref-stat-tile"><div class="ref-stat-val" id="refCount">0</div><div class="ref-stat-lbl">Друзей</div></div>
+                    <div class="ref-stat-tile"><div class="ref-stat-val" id="refActive">0</div><div class="ref-stat-lbl">С бонусом</div></div>
+                    <div class="ref-stat-tile"><div class="ref-stat-val" id="refEarned">0 <img src="goldstar.webp" alt="⭐"></div><div class="ref-stat-lbl">Заработано</div></div>
+                </div>
+
+                <section class="ref-income-card">
+                    <div class="ref-income-left">
+                        <div class="ref-income-val"><span id="refEarnedBig">0</span> <img src="goldstar.webp" alt="⭐"> <span class="ref-income-pct">5%</span></div>
+<div class="ref-income-title">Доход с друзей</div>
+<div class="ref-income-sub">+5 <img class="inline-star" src="goldstar.webp" alt="⭐"> за 1-й депозит друга от 100 <img class="inline-star" src="goldstar.webp" alt="⭐"> + 5% с каждого слитого депозита друга</div>
+                    </div>
+                    <div class="ref-income-state" id="refIncomeState">Копится</div>
+                </section>
+
+                <div class="ref-friends-head">Ваши друзья</div>
+                <div id="refListBox" class="ref-list-box">Загрузка…</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-bg" id="howModal">
+        <div class="modal-card">
+            <div class="modal-title"><span>Правила игры</span><button class="close-x" onclick="closeModals()">✕</button></div>
+            <div style="font-size:13px; color:#d8ddf0; line-height:1.55; display:flex; flex-direction:column; gap:8px;">
+                <div><b>1.</b> Укажите сумму вашей ставки от <b>1</b> до <b>150 <img class="inline-star" src="goldstar.webp" alt="⭐"></b>.</div>
+                <div><b>2.</b> Раз в 24 часа в разделе <b>«Бонусы»</b> можно забрать <b>10% кэшбэк</b> от проигранных средств.</div>
+                <div><b>Ракетка:</b> ставьте и забирайте выигрыш до взрыва ракеты — чем выше полёт, тем выше множитель.</div>
+                <div><b>Рыбалка:</b> три крючка вытягивают рыбу, множители улова складываются.</div>
+                <div><b>Кирка:</b> рулетка выбирает кирку, а она пробивает слои шахты. Чем глубже, тем выше множитель.</div>
+                <div><b>Слоты 3×3:</b> соберите три одинаковых символа в линии на 3 барабанах для выигрыша.</div>
+                <div><b>Кейсы:</b> откройте кейс и получите случайный приз из выпадающего набора.</div>
+                <div><b>Апгрейд:</b> улучшите подарок колесом фортуны — попадание в зелёную зону дарит новый предмет, в тёмную — сжигает вложенные.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-bg" id="topModal">
+        <div class="modal-card">
+            <div class="modal-title"><span>🏆 Топ выигрышей</span><button class="close-x" onclick="closeModals()">✕</button></div>
+            <div style="display:flex; flex-direction:column; gap:6px;" id="topListBox">
+                <div class="top-row" style="justify-content:center; color:var(--muted);">Пока нет выигрышей</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-bg" id="menuModal">
+        <div class="rp-page">
+            <!-- Top bar: logo | balance | top-up | avatar -->
+            <div class="rp-top">
+                <img class="rp-logo" src="sermatplay_logo.png?v=1" alt="SermatPlay">
+                <button class="rp-pill" type="button" onclick="openCashierTab('deposit')" aria-label="Баланс">
+                    <img src="goldstar.webp" alt="⭐">
+                    <span id="menuProfileBalance">0</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <button class="rp-topup" type="button" onclick="openCashierTab('deposit')">Пополнить</button>
+                <button class="rp-avatar-sm" id="rpHeaderAvatar" type="button" onclick="openSettingsPanel()" aria-label="Настройки">S</button>
+            </div>
+
+            <div class="rp-scroll">
+                <!-- Profile / balance card -->
+                <section class="rp-card">
+                    <div class="rp-user">
+                        <div class="rp-av" id="menuAvatar"></div>
+                        <div class="rp-user-info">
+                            <div id="menuFirstName">Игрок</div>
+                            <div id="menuUserName">@username</div>
+                        </div>
+                    </div>
+                    <div class="rp-bal-label">Баланс</div>
+                    <div class="rp-bal-big"><img src="goldstar.webp" alt="⭐"><span id="rpBalanceBig">0</span></div>
+                    <div style="font-size: 12px; color: #8b95a7; text-align: center; margin-top: -6px; margin-bottom: 4px;">
+                        Отложенный бонус: <b id="rpBonusBalanceVal" style="color: #3ee27a;">0</b> <img class="inline-star" src="goldstar.webp" alt="⭐">
+                    </div>
+                    <div style="font-size: 11px; color: #6B7C74; text-align: center; margin-bottom: 12px;">
+                        Отыгрыш бонуса реальными ставками: <b id="rpBonusWagerVal" style="color: #93c5fd;">—</b>
+                    </div>
+                    <div class="rp-btn-row">
+                        <button class="rp-btn primary" type="button" onclick="openCashierTab('deposit')">Пополнить</button>
+                        <button class="rp-btn" type="button" onclick="openCashierTab('withdraw')">Вывести</button>
+                    </div>
+                </section>
+
+                <!-- VIP status / progress -->
+                <section class="rp-card rp-vip-card" id="rpVipCard" data-vip-level="0">
+                    <div class="rp-vip-glow" aria-hidden="true"></div>
+                    <div class="rp-vip-head">
+                        <div class="rp-vip-rank">
+                            <span class="rp-vip-icon" id="rpVipIcon">🌱</span>
+                            <div class="rp-vip-titles">
+                                <div class="rp-vip-label">VIP-статус</div>
+                                <div class="rp-vip-name" id="rpVipName">Новичок</div>
+                            </div>
+                        </div>
+                        <div class="rp-vip-cb"><span id="rpVipCashback">5</span>%<span class="rp-vip-cb-lbl">кэшбэк</span></div>
+                    </div>
+                    <div class="rp-vip-next" id="rpVipNextText">До Бронза</div>
+                    <div class="rp-vip-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="rpVipBar">
+                        <div class="rp-vip-bar-fill" id="rpVipBarFill"></div>
+                    </div>
+                    <div class="rp-vip-foot">
+                        <span id="rpVipProgressText">0 / 1 000 <img class="inline-star" src="goldstar.webp" alt="⭐"></span>
+                        <span id="rpVipPct">0%</span>
+                    </div>
+                </section>
+
+                <!-- Admin (виден только админу, включается в authUser) -->
+                <button class="rp-admin" id="adminOpenBtn" type="button">
+                    <span class="rp-admin-ico">👑</span>
+                    <span class="grow">Админ-панель</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+
+                <!-- Inventory (tap-to-sell) -->
+                <section class="rp-card rp-inv" id="profileInventoryCard">
+                    <div class="rp-inv-head">
+                        <div class="rp-inv-title">🎁 Инвентарь <span class="rp-inv-count" id="rpInvCount">(0)</span></div>
+                        <div class="rp-inv-total" id="rpInvTotal">0 <img src="goldstar.webp" alt="⭐"></div>
+                    </div>
+                    <div class="rp-inv-hint">Нажмите на подарок, чтобы вывести, продать или улучшить</div>
+                    <button type="button" class="rp-inv-sellall" id="rpInvSellAllBtn" style="display:none;">Продать всё за <span id="rpInvSellAllSum">0</span> <img src="goldstar.webp" alt="⭐"></button>
+                    <div class="rp-inv-grid" id="rpInvGrid"></div>
+                </section>
+
+                <!-- Promo -->
+                <section class="rp-card rp-promo">
+                    <div class="rp-head"><span class="ico">🎁</span><h3>Промокод</h3></div>
+                    <div class="rp-ticket"></div>
+                    <div class="rp-promo-row">
+                        <input id="rpPromoInput" type="text" placeholder="Ваш код" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false">
+                        <button id="rpPromoBtn" type="button">Активировать</button>
+                    </div>
+                </section>
+
+                <!-- Cashback -->
+                <section class="rp-card rp-cashback" id="profileCashbackCard">
+                    <div class="rp-cash-head">
+                        <span class="rp-cash-ico">💸</span>
+                        <div class="rp-cash-copy">
+                            <div class="rp-cash-title" id="profileCashbackTitle">Кэшбэк 5% • Новичок</div>
+                            <div class="rp-cash-sub">Возврат от чистого минуса</div>
+                        </div>
+                        <div class="rp-cash-amount"><span id="cashbackAmount">0</span><img src="goldstar.webp" alt="⭐"></div>
+                    </div>
+                    <div class="rp-cash-meta">
+                        <span id="cashbackTimer">Доступно сейчас</span>
+                        <button class="rp-btn primary rp-cash-claim" id="claimCashbackBtn" type="button">Забрать кэшбэк</button>
+                    </div>
+                </section>
+
+                <!-- Friends -->
+                <section class="rp-card rp-friends">
+                    <span class="ico">👥</span>
+                    <div class="txt">
+                        <div class="ttl">Друзья</div>
+                        <div class="sub">Получайте доход с их игры</div>
+                        <div class="refs"><span>Друзей: <b id="refCountValue">0</b></span><span>Заработано: <b id="refEarnedValue">0</b></span></div>
+                    </div>
+                    <button class="go" id="shareRefBtn" type="button" onclick="shareReferral()">Пригласить</button>
+                </section>
+
+                <!-- Statistics -->
+                <div class="rp-stat-head"><h2>Моя статистика</h2><span>за 30 дней</span></div>
+                <section class="rp-card rp-best">
+                    <div class="tr">🏆</div>
+                    <div>
+                        <div class="lbl">Лучший выигрыш</div>
+                        <div class="val" id="rpBestWin">пока нет</div>
+                        <div class="sub" id="rpBestSub">выигрыши за 30 дней появятся здесь</div>
+                    </div>
+                </section>
+                <div class="rp-grid">
+                    <section class="rp-card rp-stat"><div class="lbl">Оборот</div><div class="val" id="rpTurnover">0 <img src="goldstar.webp" alt="⭐"></div></section>
+                    <section class="rp-card rp-stat"><div class="lbl">Игр сыграно</div><div class="val" id="rpGames">0</div></section>
+                    <section class="rp-card rp-stat"><div class="lbl">Выигрышей</div><div class="val" id="rpWins">0</div></section>
+                    <section class="rp-card rp-stat"><div class="lbl">Любимая игра</div><div class="val small" id="rpFav">нет</div></section>
+                </div>
+
+                <!-- Fair play / Support quick rows -->
+                <section class="rp-card rp-list">
+                    <button class="rp-row" type="button" data-rp-info="fair">
+                        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.5-3.1 8.3-7.5 9.5-4.4-1.2-7.5-5-7.5-9.5V6L12 3z"/><path d="M8.8 12l2.3 2.3 4.2-4.6"/></svg></span>
+                        <span class="grow">Честная игра</span>
+                        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                    </button>
+                    <button class="rp-row" id="navSupportBtn" type="button" data-rp-support>
+                        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.4-1.6 2-4 2h-2"/></svg></span>
+                        <span class="grow">Поддержка<span class="rp-row-sub">Чат с администрацией</span></span>
+                        <span class="support-unread-dot" id="supportUnreadDot" style="display:none;"></span>
+                        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                    </button>
+                </section>
+
+                <section class="rp-card rp-links">
+                    <button class="rp-row" id="howToBtn" type="button"><span class="grow">Правила</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+                    <button class="rp-row" type="button" data-rp-info="privacy"><span class="grow">Конфиденциальность</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+                </section>
+
+                <div class="rp-foot">
+                    <img src="sermatplay_logo.png?v=1" alt="SermatPlay">
+                    <div class="r"><span class="age">18+</span><span id="rpCopy">© SermatPlay</span></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Подтверждение покупки бонус-раунда 15× (Кирка / Рыбалка) -->
+    <div class="modal-bg" id="bonusBuyModal" role="dialog" aria-modal="true" aria-labelledby="bonusBuyTitle" aria-describedby="bonusBuyDesc">
+        <div class="bonus-buy-card" id="bonusBuyCard">
+            <button type="button" class="cases-win-close" id="bonusBuyCloseBtn" aria-label="Закрыть">✕</button>
+            <div class="bonus-buy-art" id="bonusBuyArt" data-game="pickaxe">
+                <!-- Свой баннер 16:9 подставляется в data-src-pickaxe / data-src-fishing (или замените src у #bonusBuyImg) -->
+                <img id="bonusBuyImg" class="bonus-buy-img" alt="" decoding="async" style="display:none; width:100%; height:100%; object-fit:cover;"
+                     data-src-pickaxe="bonus_pickaxe.webp" data-src-fishing="bonus_buy_fishing.webp">
+                <div class="bonus-buy-art-fallback" id="bonusBuyArtFallback" aria-hidden="true">
+                    <span class="bonus-buy-art-ico" id="bonusBuyArtIco">⛏</span>
+                    <span class="bonus-buy-art-tag" id="bonusBuyArtTag">Бонус 15× · Кирка</span>
+                </div>
+            </div>
+            <div class="bonus-buy-kicker">⚡ Бонус 15×</div>
+            <h2 class="bonus-buy-title" id="bonusBuyTitle">⚡ Бонус-раунд · Кирка</h2>
+            <p class="bonus-buy-desc" id="bonusBuyDesc">4 спина подряд: первый по вашей ставке и ещё 3 по ставке 4,67× (в сумме 15× ставки). Шансы и RTP те же, что в обычной игре. Все 4 спина прокрутятся автоматически!</p>
+            <div class="bonus-buy-price">
+                <span class="bonus-buy-price-label">Стоимость бонуса</span>
+                <span class="bonus-buy-price-val"><span id="bonusBuyAmount">150</span> <img class="inline-star" src="goldstar.webp" alt="⭐"></span>
+            </div>
+            <div class="bonus-buy-actions">
+                <button type="button" class="bonus-buy-btn confirm" id="bonusBuyConfirmBtn">Купить и крутить · 150 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                <button type="button" class="bonus-buy-btn cancel" id="bonusBuyCancelBtn">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Итог бонус-раунда (Кирка / Рыбалка) -->
+    <div class="modal-bg" id="bonusResultModal" role="dialog" aria-modal="true" aria-labelledby="bonusResultTitle" aria-describedby="bonusResultSub">
+        <div class="bonus-result-card" id="bonusResultCard" data-game="pickaxe">
+            <button type="button" class="cases-win-close" id="bonusResultCloseBtn" aria-label="Закрыть">✕</button>
+            <div class="bonus-result-glow" aria-hidden="true"></div>
+            <div class="bonus-result-kicker" id="bonusResultKicker">⚡ Бонус 15×</div>
+            <div class="bonus-result-art" id="bonusResultArt" aria-hidden="true">🎉</div>
+            <h2 class="bonus-result-title" id="bonusResultTitle">🎉 Бонус-раунд завершён!</h2>
+            <div class="bonus-result-sum" id="bonusResultSum">+0 <img class="bonus-result-star" src="goldstar.webp" alt="⭐"></div>
+            <div class="bonus-result-sub" id="bonusResultSub">Куплено за 150 <img class="inline-star" src="goldstar.webp" alt="⭐"> · Итог x0.00</div>
+            <button type="button" class="bonus-result-btn" id="bonusResultOkBtn">Забрать</button>
+        </div>
+    </div>
+
+    <!-- Стрик входа (7 дней) -->
+    <!-- Окно действий с подарком в профиле -->
+    <div class="modal-bg" id="rpGiftModal">
+        <div class="rp-gift-card" id="rpGiftCard">
+            <button type="button" class="cases-win-close" id="rpGiftCloseBtn" aria-label="Закрыть">✕</button>
+            <div class="rp-gift-glow" aria-hidden="true"></div>
+            <div class="rp-gift-img" id="rpGiftImg"></div>
+            <div class="rp-gift-name" id="rpGiftName">Подарок</div>
+            <div class="rp-gift-val" id="rpGiftVal">0 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+            <div class="rp-gift-actions">
+                <button type="button" class="rp-gift-btn sell" id="rpGiftSellBtn">Продать за <span id="rpGiftSellPrice">0</span> <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                <div class="rp-gift-row">
+                    <button type="button" class="rp-gift-btn wd" id="rpGiftWdBtn">Вывести</button>
+                    <button type="button" class="rp-gift-btn upg" id="rpGiftUpgBtn">Апгрейд</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-bg" id="streakModal">
+        <div class="rc-sheet">
+            <div class="rc-head">
+                <button class="rc-circle" type="button" onclick="closeModals()" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+                <h2 class="rc-title">Стрик входа</h2>
+            </div>
+            <div class="rc-body">
+                <section class="rp-card bonus-rp-detail">
+                    <div class="bonus-rp-detail-title">📅 Заходи каждый день</div>
+                    <div class="bonus-rp-detail-desc" id="streakDesc">Забирай награду 7 дней подряд — с каждым днём она больше.</div>
+                    <div class="streak-grid" id="streakGrid"></div>
+                    <div class="bonus-rp-detail-desc" id="streakLockHint" style="display:none; color:#FFB84D; margin-top:8px;"></div>
+                    <button class="rp-btn primary bonus-rp-submit" id="claimStreakBtn" type="button">Забрать награду</button>
+                    <div class="bonus-rp-detail-desc" style="font-size:11.5px; color:#6B7C74;">Если пропустить день, прогресс стрика начнётся заново.</div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- Гонка дня / Топ рефоводов -->
+    <div class="modal-bg" id="leaderboardModal">
+        <div class="rc-sheet">
+            <div class="rc-head">
+                <button class="rc-circle" type="button" onclick="closeModals()" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+                <h2 class="rc-title" id="lbModalTitle">Гонка дня</h2>
+            </div>
+            <div class="rc-tabs" style="grid-template-columns:1fr 1fr;">
+                <button class="rc-tab active" id="lbTabRace" type="button" onclick="switchLeaderboardTab('race')">🏆 Гонка дня</button>
+                <button class="rc-tab" id="lbTabRefs" type="button" onclick="switchLeaderboardTab('refs')">👥 Топ рефоводов</button>
+            </div>
+            <div class="rc-body">
+                <div class="rp-banner" id="lbMyRankBanner" style="margin-bottom:10px;">Загрузка...</div>
+                <div id="lbList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                <div class="bonus-rp-detail-desc" id="lbNote" style="font-size:11.5px; color:#6B7C74; margin-top:10px;">Топ-5 игроков по обороту за сегодня делят призовой фонд 100 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Требуется подписка на канал -->
+    <div class="modal-bg" id="subRequiredModal">
+        <div class="rc-sheet">
+            <div class="rc-head">
+                <button class="rc-circle" type="button" onclick="closeModals()" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+                <h2 class="rc-title">Нужна подписка</h2>
+            </div>
+            <div class="rc-body">
+                <section class="rp-card bonus-rp-detail">
+                    <div class="bonus-rp-detail-title">📢 Подпишитесь на канал</div>
+                    <div class="bonus-rp-detail-desc">Чтобы получать бонусы, подпишитесь на наш Telegram-канал. После подписки вернитесь в игру и попробуйте снова.</div>
+                    <button class="rp-btn primary bonus-rp-submit" id="subOpenChannelBtn" type="button">Открыть канал</button>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info page (Честная игра / Конфиденциальность / Документы) -->
+    <div class="modal-bg" id="infoModal">
+        <div class="rc-sheet">
+            <div class="rc-head">
+                <button class="rc-circle" type="button" id="infoBackBtn" aria-label="Назад">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <h2 class="rc-title" id="infoModalTitle"></h2>
+                <button class="rc-circle" type="button" id="infoCloseBtn" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="rc-info-body" id="infoModalBody"></div>
+        </div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div class="settings-panel-overlay" id="settingsPanelOverlay" onclick="closeSettingsPanel()"></div>
+    <div class="settings-panel" id="settingsPanel" onclick="if(event.target===this)closeSettingsPanel()">
+        <div class="settings-panel-content">
+            <div class="settings-panel-header">
+                <span class="settings-panel-title">Настройки</span>
+                <button class="settings-panel-close" type="button" onclick="closeSettingsPanel()" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="settings-panel-body">
+                <div class="settings-item">
+                    <div class="settings-item-label">Звук</div>
+                    <div class="settings-item-desc">Звуки шагов, выигрыша и проигрыша</div>
+                    <div class="settings-switch-row">
+                        <span style="font-size:13.5px; font-weight:600; color:#E5E7EB;">Вкл / Выкл</span>
+                        <button class="settings-switch" id="soundSwitch" aria-label="Звук"></button>
+                    </div>
+                </div>
+                <div class="settings-divider"></div>
+                <button class="settings-link-btn" id="howToBtnSettings" type="button" onclick="closeSettingsPanel(); document.getElementById('howModal').classList.add('open');">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    <span>Правила игры</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;color:#8B94A5;margin-left:auto;"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+                <button class="settings-link-btn" id="menuTopBtn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                    <span>Топ выигрышей</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;color:#8B94A5;margin-left:auto;"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+                <button class="settings-link-btn" id="navSupportBtnSettings" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.4-1.6 2-4 2h-2"/></svg>
+                    <span>Поддержка</span>
+                    <span class="support-unread-dot" id="supportUnreadDotSettings" style="display:none;margin-left:auto;"></span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;color:#8B94A5;margin-left:6px;"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+                <button class="settings-link-btn admin" id="adminSupportBtnSettings" type="button" style="display:none;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>Сообщения поддержки</span>
+                    <span class="support-admin-badge" id="adminSupportUnreadBadge" style="display:none;">0</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;color:#8B94A5;margin-left:auto;"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+                <button class="settings-link-btn admin" id="adminOpenBtnSettings" type="button" style="display:none;" onclick="closeSettingsPanel(); document.getElementById('adminOpenBtn').click();">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    <span>Админка</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;color:#8B94A5;margin-left:auto;"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-bg" id="adminModal">
+        <div class="adm-wrap">
+            <!-- Header -->
+            <div class="adm-header">
+                <div class="adm-brand">
+                    <span class="adm-brand-ico">👑</span>
+                    <div>
+                        <div class="adm-brand-title">Админ-панель Pro</div>
+                        <div class="adm-brand-sub">SermatPlay control center</div>
+                    </div>
+                </div>
+                <button class="adm-close" type="button" onclick="closeModals()" aria-label="Закрыть">✕</button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="adm-tabs" role="tablist">
+                <button class="adm-tab active" id="admTabOverview" type="button" role="tab" aria-selected="true">📊 Обзор</button>
+                <button class="adm-tab" id="admTabWithdraws" type="button" role="tab" aria-selected="false">💸 Выводы</button>
+                <button class="adm-tab" id="admTabPlayers" type="button" role="tab" aria-selected="false">👥 Игроки</button>
+                <button class="adm-tab" id="admTabPromo" type="button" role="tab" aria-selected="false">🎁 Промо / Рассылка</button>
+                <button class="adm-tab" id="admTabGifts" type="button" role="tab" aria-selected="false">🎁 Цены подарков</button>
+            </div>
+
+            <!-- Scrollable panels -->
+            <div class="adm-panels" id="admPanels">
+
+                <!-- ================= OVERVIEW / КАССА ================= -->
+                <div class="adm-panel active" id="admPanelOverview">
+                    <div class="adm-row-title">
+                        <span class="adm-ico">💎</span>
+                        <span>Чистый профит казино</span>
+                    </div>
+                    <div class="adm-stat-grid">
+                        <div class="adm-stat-card">
+                            <div class="adm-stat-top"><span class="adm-stat-label">Чистый профит</span><span class="adm-stat-ico">💎</span></div>
+                            <div class="adm-stat-val gold" id="admOverviewNetProfit">—</div>
+                            <div class="adm-stat-sub" id="admOverviewProfitSub">Пополнено: — • Выведено (с деп.): —</div>
+                        </div>
+                        <div class="adm-stat-card">
+                            <div class="adm-stat-top"><span class="adm-stat-label">Всего игроков</span><span class="adm-stat-ico">👥</span></div>
+                            <div class="adm-stat-val" id="admOverviewUsers">—</div>
+                            <div class="adm-stat-sub">аккаунтов в базе</div>
+                        </div>
+                        <div class="adm-stat-card">
+                            <div class="adm-stat-top"><span class="adm-stat-label">Онлайн 15 мин</span><span class="adm-stat-ico">🟢</span></div>
+                            <div class="adm-stat-val green" id="admOverviewOnline15">—</div>
+                            <div class="adm-stat-sub" id="admOverviewOnlineSub">за 24 ч: —</div>
+                        </div>
+                        <div class="adm-stat-card">
+                            <div class="adm-stat-top"><span class="adm-stat-label">Оборот игр</span><span class="adm-stat-ico">🎮</span></div>
+                            <div class="adm-stat-val" id="admOverviewTurnover">—</div>
+                            <div class="adm-stat-sub">сумма ставок</div>
+                        </div>
+                    </div>
+
+                    <div class="adm-card">
+                        <div class="adm-card-title"><span class="ico">📦</span>Касса кейсов</div>
+                        <div class="adm-stat-grid">
+                            <div class="adm-stat-card">
+                                <div class="adm-stat-top"><span class="adm-stat-label">Оборот кейсов</span></div>
+                                <div class="adm-stat-val" id="admOverviewCasesBet">—</div>
+                                <div class="adm-stat-sub">ставок на открытие</div>
+                            </div>
+                            <div class="adm-stat-card">
+                                <div class="adm-stat-top"><span class="adm-stat-label">Выдано призами</span></div>
+                                <div class="adm-stat-val" id="admOverviewCasesOut">—</div>
+                                <div class="adm-stat-sub">в подарках и звёздах</div>
+                            </div>
+                            <div class="adm-stat-card">
+                                <div class="adm-stat-top"><span class="adm-stat-label">Призовой резерв</span></div>
+                                <div class="adm-stat-val gold" id="admOverviewCasesPool">—</div>
+                                <div class="adm-stat-sub">текущий буфер кассы</div>
+                            </div>
+                            <div class="adm-stat-card">
+                                <div class="adm-stat-top"><span class="adm-stat-label">Прибыль кассы</span></div>
+                                <div class="adm-stat-val" id="admOverviewCasesProfit">—</div>
+                                <div class="adm-stat-sub">house edge от ставок</div>
+                            </div>
+                        </div>
+                        <div class="adm-input-row" style="margin-top:10px; gap:8px; align-items:center;">
+                            <input id="admOverviewCasesPoolInput" class="adm-input" type="number" step="0.01" min="-500" max="500000" placeholder="Новый pool" inputmode="decimal">
+                            <button class="adm-btn ghost" id="admOverviewCasesPoolBtn" type="button" style="height:44px;">Установить резерв</button>
+                        </div>
+                        <div id="admOverviewCasesPoolStatus" class="adm-card-desc" style="margin-top:6px;"></div>
+                    </div>
+
+                    <div class="adm-actions">
+                        <button class="adm-btn gold" id="admOverviewPayoutRaceBtn" type="button">🏆 Выплатить призы вчерашней Гонки дня</button>
+                        <button class="adm-btn ghost" id="admOverviewRefreshBtn" type="button">↻ Обновить</button>
+                        <span id="admOverviewRefreshHint" class="adm-card-desc" style="font-size:11px;"></span>
+                    </div>
+                </div>
+
+                <!-- ================= ВЫВОДЫ ================= -->
+                <div class="adm-panel" id="admPanelWithdraws">
+                    <div class="adm-row-title">
+                        <span class="adm-ico">💸</span>
+                        <span>Управление выводами</span>
+                    </div>
+                    <div class="adm-toolbar">
+                        <span id="admWithdrawsPendingCount" class="adm-pill">Ожидают: 0</span>
+                        <div class="adm-seg" role="group">
+                            <button class="adm-seg-btn active" data-wd-status="pending" type="button">В ожидании</button>
+                            <button class="adm-seg-btn" data-wd-status="done" type="button">Выплачено</button>
+                            <button class="adm-seg-btn" data-wd-status="all" type="button">Все</button>
+                        </div>
+                        <button class="adm-btn ghost" id="admWithdrawsRefreshBtn" type="button">↻ Обновить</button>
+                    </div>
+                    <div class="adm-users-list" id="admWithdrawsList">
+                        <div class="adm-empty">Нажмите «Обновить» для загрузки заявок</div>
+                    </div>
+                </div>
+
+                <!-- ================= ИГРОКИ ================= -->
+                <div class="adm-panel" id="admPanelPlayers">
+                    <div class="adm-row-title">
+                        <span class="adm-ico">👥</span>
+                        <span>Игроки</span>
+                    </div>
+                    <div class="adm-search">
+                        <span class="adm-search-ico">🔍</span>
+                        <input type="text" class="adm-search-input" id="admPlayersSearch" placeholder="Поиск по @username или Telegram ID..." autocomplete="off" spellcheck="false" enterkeyhint="done">
+                    </div>
+                    <div class="adm-chips" role="group">
+                        <button class="adm-chip active" data-filter="all" type="button">Все</button>
+                        <button class="adm-chip" data-filter="online" type="button">Онлайн</button>
+                        <button class="adm-chip" data-filter="24h" type="button">За 24 ч</button>
+                        <button class="adm-chip" data-filter="donated" type="button">С депозитом</button>
+                    </div>
+                    <div class="adm-users-list" id="admPlayersList">
+                        <div class="adm-empty">Загрузка списка игроков...</div>
+                    </div>
+                    <div class="adm-more-row" style="display:none;" id="admPlayersMoreRow">
+                        <button class="adm-btn ghost" id="admPlayersMoreBtn" type="button">Показать ещё</button>
+                    </div>
+                </div>
+
+                <!-- ================= ПРОМО / РАССЫЛКА ================= -->
+                <div class="adm-panel" id="admPanelPromo">
+                    <div class="adm-card gold">
+                        <div class="adm-card-title"><span class="ico">🎁</span>Быстрое создание промокода</div>
+                        <div>
+                            <div class="adm-field-label">Тип награды</div>
+                            <div class="adm-seg" id="admPromoTypeSeg">
+                                <button class="adm-seg-btn active" type="button" data-promo-type="stars"><img class="inline-star" src="goldstar.webp" alt="⭐"> Звёзды на баланс</button>
+                                <button class="adm-seg-btn" type="button" data-promo-type="deposit_pct">% к депозиту</button>
+                            </div>
+                            <select id="admPromoType" style="display:none;">
+                                <option value="stars">Звёзды на баланс</option>
+                                <option value="deposit_pct">% к следующему депозиту</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="adm-field-label">Код промокода</div>
+                            <div class="adm-input-row">
+                                <input id="admPromoCode" class="adm-input" placeholder="Например BONUS50" style="text-transform:uppercase;" autocomplete="off" spellcheck="false" enterkeyhint="done">
+                                <button class="adm-input-icon-btn" id="admPromoGenBtn" type="button" title="Сгенерировать случайный код" aria-label="Сгенерировать код">🎲</button>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="adm-field-label" id="admPromoValueLabel">Значение (звёзды <img class="inline-star" src="goldstar.webp" alt="⭐">)</div>
+                            <input id="admPromoValue" class="adm-input" type="number" min="1" placeholder="Например 50" inputmode="numeric" enterkeyhint="done">
+                        </div>
+                        <div class="adm-grid-2">
+                            <div>
+                                <div class="adm-field-label">Макс. активаций</div>
+                                <input id="admPromoMaxUses" class="adm-input" type="number" min="1" value="50" inputmode="numeric">
+                            </div>
+                            <div>
+                                <div class="adm-field-label">Вейджер</div>
+                                <input id="admPromoWager" class="adm-input" type="number" min="1" step="0.1" value="6" inputmode="decimal">
+                            </div>
+                        </div>
+                        <button class="adm-btn green" id="adminCreatePromoBtn" type="button">Создать промокод</button>
+                    </div>
+
+                    <div class="adm-section-label">Созданные промокоды</div>
+                    <div class="adm-promos-grid" id="admPromosList">
+                        <div class="adm-empty">Загрузка промокодов...</div>
+                    </div>
+
+                    <div class="adm-card">
+                        <div class="adm-card-title"><span class="ico">⚡</span>Глобальные акции</div>
+                        <div class="adm-card-desc">Настройки действуют на всех игроков.</div>
+                        <div class="adm-toggle-row">
+                            <div class="adm-toggle-copy">
+                                <div class="adm-toggle-title">⚡ Счастливый час</div>
+                                <div class="adm-toggle-sub">+% к любому депозиту</div>
+                            </div>
+                            <input id="admHappyHourToggle" class="adm-switch-input" type="checkbox" aria-label="Счастливый час">
+                        </div>
+                        <div class="adm-input-row">
+                            <div style="flex:1; min-width:0;">
+                                <div class="adm-field-label">Процент бонуса</div>
+                                <input id="admHappyHourPct" class="adm-input" type="number" min="0" max="100" placeholder="0" inputmode="numeric">
+                            </div>
+                            <button class="adm-btn ghost" id="admSaveHappyHourBtn" type="button" style="align-self:flex-end; height:44px;">Сохранить</button>
+                        </div>
+                        <button class="adm-btn gold" id="admSavePromoConfigBtn" type="button">Сохранить акции</button>
+                    </div>
+
+                    <div class="adm-card">
+                        <div class="adm-card-title"><span class="ico">📣</span>Рассылка игрокам в бота</div>
+                        <div class="adm-card-desc">Отправит сообщение всем игрокам в Telegram с кнопкой «Начать выигрывать».</div>
+                        <textarea id="admBroadcastText" class="adm-input" rows="3" style="height: auto; min-height: 82px; padding: 10px 12px; line-height: 1.4; resize: vertical;" placeholder="Текст рассылки..." enterkeyhint="done"></textarea>
+                        <div class="adm-grid-2">
+                            <button class="adm-btn ghost" id="admBroadcastTestBtn" type="button">👁 Тест себе</button>
+                            <button class="adm-btn green" id="admBroadcastBtn" type="button">📣 Отправить всем</button>
+                        </div>
+                        <div id="admBroadcastStatus" class="adm-card-desc" style="display:none; margin-top:2px;"></div>
+                    </div>
+                </div>
+
+                <!-- ================= ДОСТУП ================= -->
+                <div class="adm-panel" id="admPanelAccess">
+                    <div class="adm-row-title">
+                        <span class="adm-ico">🔐</span>
+                        <span>Доступ к разделам сайта</span>
+                    </div>
+                    <div class="adm-card">
+                        <div class="adm-card-title"><span class="ico">🔐</span>Закрытие разделов</div>
+                        <div class="adm-card-desc">Закрытые разделы не будут доступны обычным пользователям.</div>
+                        <div class="adm-access-list">
+                            <div class="access-row adm-access-row" data-section="cashier">
+                                <div class="adm-access-left">
+                                    <span class="adm-access-ico">💰</span>
+                                    <div>
+                                        <div class="adm-access-title">Касса</div>
+                                        <div class="adm-access-sub">Пополнение и вывод средств</div>
+                                    </div>
+                                </div>
+                                <button class="access-toggle adm-access-toggle" type="button">Закрыт</button>
+                            </div>
+                            <div class="access-row adm-access-row" data-section="home">
+                                <div class="adm-access-left">
+                                    <span class="adm-access-ico">🏠</span>
+                                    <div>
+                                        <div class="adm-access-title">Главная</div>
+                                        <div class="adm-access-sub">Лобби с играми</div>
+                                    </div>
+                                </div>
+                                <button class="access-toggle adm-access-toggle" type="button">Закрыт</button>
+                            </div>
+                            <div class="access-row adm-access-row" data-section="bonuses">
+                                <div class="adm-access-left">
+                                    <span class="adm-access-ico">🎁</span>
+                                    <div>
+                                        <div class="adm-access-title">Бонусы</div>
+                                        <div class="adm-access-sub">Кэшбэк, квесты, промокоды, рефералы</div>
+                                    </div>
+                                </div>
+                                <button class="access-toggle adm-access-toggle" type="button">Закрыт</button>
+                            </div>
+                            <div class="access-row adm-access-row" data-section="profile">
+                                <div class="adm-access-left">
+                                    <span class="adm-access-ico">👤</span>
+                                    <div>
+                                        <div class="adm-access-title">Профиль</div>
+                                        <div class="adm-access-sub">Статистика, настройки, поддержка</div>
+                                    </div>
+                                </div>
+                                <button class="access-toggle adm-access-toggle" type="button">Закрыт</button>
+                            </div>
+                        </div>
+                    </div>
+<div class="adm-card-desc" style="font-size:11px; color:#5a7064;">Изменения вступают в силу сразу для всех пользователей мини-апп.</div>
+                </div>
+            </div>
+
+                <!-- ================= GIFT PRICES ================= -->
+                <div class="adm-panel" id="admPanelGifts">
+                    <div class="adm-row-title">
+                        <span class="adm-ico">🎁</span>
+                        <span>Цены подарков в кейсах</span>
+                    </div>
+                    <div class="adm-card">
+                        <div class="adm-card-title">Настройка стоимости подарков</div>
+                        <div class="adm-card-desc">Изменение цены автоматически пересчитает шансы (RTP 93%) при следующем открытии кейса</div>
+                        <div style="margin-top:15px;">
+                            <div class="adm-field-label">GIFT_VALUE_MARKUP: 1.05 (фиксированный)</div>
+                        </div>
+                        <div id="giftPriceList" style="max-height: 400px; overflow-y: auto; margin-top: 10px;"></div>
+                        <div style="margin-top: 20px; display: flex; gap: 10px;">
+                            <input id="newGiftPriceId" class="adm-input" style="flex: 1; min-width: 150px;" placeholder="giftId (например gift_bear)" inputmode="text">
+                            <input id="newGiftPriceValue" class="adm-input" style="flex: 0 0 100px; width: 100px;" type="number" min="1" placeholder="tgPrice">
+                            <button class="adm-btn" id="saveGiftPriceBtn" style="flex: 0 0 120px;">Сохранить цену</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    <div class="modal-bg" id="adminPlayerModal">
+        <div class="adm-player-wrap">
+            <div class="adm-player-head">
+                <button class="adm-player-back" id="admBackToListBtn" type="button">← Игроки</button>
+                <span class="adm-player-name" id="admPlayerTitle">Игрок</span>
+                <button class="adm-player-close" type="button" onclick="closeModals()" aria-label="Закрыть">✕</button>
+            </div>
+            <div class="adm-player-sub" id="admPlayerSub">@username • ID</div>
+
+            <!-- Компактная сводка вверху -->
+            <div class="adm-player-summary">
+                <div class="adm-summary-ava" id="admSummaryAva">U</div>
+                <div class="adm-summary-info">
+                    <div class="adm-summary-name" id="admSummaryName">Игрок</div>
+                    <div class="adm-summary-meta">
+                        <span id="admSummaryTgId">ID</span>
+                        <span class="adm-summary-sep">·</span>
+                        <span id="admSummaryLastSeen">Последний вход: —</span>
+                    </div>
+                </div>
+                <div class="adm-summary-stats">
+                    <div class="adm-summary-stat">
+                        <small>Баланс</small>
+                        <b id="admSummaryBalance">0 <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:14px;height:14px;vertical-align:-1px;"></b>
+                    </div>
+                    <div class="adm-summary-stat">
+                        <small>Бонусный</small>
+                        <b id="admSummaryBonus">0 <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:14px;height:14px;vertical-align:-1px;"></b>
+                    </div>
+                    <div class="adm-summary-stat">
+                        <small>Депозиты</small>
+                        <b id="admSummaryDeposits">0 <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:14px;height:14px;vertical-align:-1px;"></b>
+                    </div>
+                    <div class="adm-summary-stat">
+                        <small>Выводы</small>
+                        <b id="admSummaryWithdraws">0 <img class="inline-star" src="goldstar.webp" alt="⭐" style="width:14px;height:14px;vertical-align:-1px;"></b>
+                    </div>
+                    <div class="adm-summary-stat adm-summary-profit">
+                        <small>Профит казино</small>
+                        <b id="admSummaryProfit">—</b>
+                    </div>
+                </div>
+            </div>
+
+            <div class="adm-player-body" id="admPlayerBody">
+                <!-- Управление балансом -->
+                <div class="adm-block">
+                    <div class="adm-block-title">💰 Управление балансом <span class="adm-code-note">сумма в звёздах</span></div>
+                    <div class="adm-amount-wrap">
+                        <input type="number" class="adm-input auto-select" id="admPlayerAmount" placeholder="Введите сумму" min="1" inputmode="numeric" enterkeyhint="done">
+                        <img class="inline-star adm-amount-star" src="goldstar.webp" alt="⭐">
+                    </div>
+                    <div class="adm-presets">
+                        <button class="adm-preset adm-q" data-adm-amt="50" type="button">50</button>
+                        <button class="adm-preset adm-q" data-adm-amt="100" type="button">100</button>
+                        <button class="adm-preset adm-q" data-adm-amt="250" type="button">250</button>
+                        <button class="adm-preset adm-q" data-adm-amt="500" type="button">500</button>
+                        <button class="adm-preset adm-q" data-adm-amt="1000" type="button">1000</button>
+                    </div>
+                    <label class="adm-real-deposit-label" style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#b7d3c4;cursor:pointer;padding:4px 0;">
+                        <input type="checkbox" id="admAsRealDeposit" style="width:16px;height:16px;accent-color:#00E68A;">
+                        <span>Как реальный депозит (за наличные)</span>
+                    </label>
+                    <div class="adm-balance-actions">
+                        <button class="adm-btn green" id="admPlayerGiveBtn" type="button">+ Выдать <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                        <button class="adm-btn red" id="admPlayerTakeBtn" type="button">− Забрать <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+                    </div>
+                </div>
+
+                <!-- Выдать подарок -->
+                <div class="adm-block">
+                    <div class="adm-block-title">🎁 Выдать подарок</div>
+                    <div class="adm-gift-picker">
+                        <input type="text" class="adm-input" id="admGiftSearch" placeholder="Поиск подарка по названию или цене..." autocomplete="off" spellcheck="false" enterkeyhint="done">
+                        <div class="adm-gift-list" id="admGiftList"></div>
+                    </div>
+                    <div class="adm-gift-preview">
+                        <div class="adm-gift-preview-card">
+                            <img class="adm-gift-preview-img" id="admGiftPreviewImg" src="goldstar.webp" alt="">
+                            <div class="adm-gift-preview-info">
+                                <div class="adm-gift-preview-name" id="admGiftPreviewName">Подарок</div>
+                                <div class="adm-gift-preview-price" id="admGiftPreviewPrice">— <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+                                <input type="hidden" id="admGiftSelectedId">
+                                <input type="hidden" id="admGiftSelectedItemId">
+                            </div>
+                            <button class="adm-btn gold" id="admGiveGiftBtn" type="button" disabled>🎁 Выдать подарок</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Инвентарь подарков -->
+                <div class="adm-block">
+                    <div class="adm-block-title">🎒 Инвентарь подарков <span id="admInvTotal">0</span></div>
+                    <div class="adm-inv-grid" id="admInvGrid">
+                        <div class="adm-empty">Инвентарь пуст</div>
+                    </div>
+                </div>
+
+                <!-- RTP фиксирован; уведомления и вейджер -->
+                <div class="adm-block">
+                    <div class="adm-block-title">🎰 RTP и вейджер</div>
+                    <div class="adm-badge muted" style="margin-bottom:6px;">RTP 94% — одинаковый для всех игроков и игр</div>
+                    <label class="adm-notify-label" style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#b7d3c4;cursor:pointer;padding:6px 0 2px;">
+                        <input type="checkbox" id="admPlayerNotify" style="width:16px;height:16px;accent-color:#00E68A;">
+                        <span>Уведомления о заносе в общий чат (от x1.5 от ставки)</span>
+                    </label>
+                    <div class="adm-wager-block">
+                        <div class="adm-block-title" style="margin-top:8px;">🎯 Вейджер (отыгрыш) <span class="adm-badge muted" id="admPWagerBadge">…</span></div>
+                        <div class="adm-wager-row">
+                            <div class="adm-wager-cell"><small>Отыграно</small><b id="admPWagerDone">…</b></div>
+                            <div class="adm-wager-cell"><small>Нужно отыграть</small><b id="admPWagerReq">…</b></div>
+                            <div class="adm-wager-cell"><small>Осталось</small><b id="admPWagerLeft">…</b></div>
+                        </div>
+                        <div class="adm-wager-bar" id="admPWagerBar"><span id="admPWagerFill"></span></div>
+                        <div class="adm-wager-hint" id="admPWagerHint">Загрузка данных вейджера…</div>
+                        <button class="adm-btn danger-soft" id="admPlayerResetWagerBtn" type="button">🔓 Сбросить вейджер</button>
+                        <div class="adm-reset-hint">Обнулит requiredWager и бонусную цель вывода.</div>
+                    </div>
+                </div>
+
+                <!-- История (вкладки внутри карточки) -->
+                <div class="adm-block">
+                    <div class="adm-block-title">🕹 История</div>
+                    <div class="adm-history-tabs" role="tablist">
+                        <button class="adm-history-tab active" data-history="games" type="button" role="tab">Игры</button>
+                        <button class="adm-history-tab" data-history="deposits" type="button" role="tab">Пополнения</button>
+                        <button class="adm-history-tab" data-history="withdraws" type="button" role="tab">Выводы</button>
+                    </div>
+                    <div class="adm-history-panels">
+                        <div class="adm-history-panel active" id="admHistGames">
+                            <div class="adm-hist-list scroll" id="admPGamesList"><div class="adm-empty">Загрузка...</div></div>
+                            <span id="admPGamesCount" class="adm-code-note"></span>
+                        </div>
+                        <div class="adm-history-panel" id="admHistDeposits">
+                            <div class="adm-hist-list scroll" id="admPDepositsList"><div class="adm-empty">Загрузка...</div></div>
+                            <span id="admPDepCount" class="adm-code-note"></span>
+                        </div>
+                        <div class="adm-history-panel" id="admHistWithdraws">
+                            <div class="adm-hist-list scroll" id="admPWithdrawsList"><div class="adm-empty">Загрузка...</div></div>
+                            <span id="admPWithdrawCount" class="adm-code-note"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Журнал транзакций (D1: transactions) -->
+                <div class="adm-block">
+                    <div class="adm-block-title">🧾 Транзакции <span class="adm-code-note">последние 25 на страницу</span></div>
+                    <div class="adm-hist-list scroll" id="admTransactionsList"><div class="adm-empty">Загрузка...</div></div>
+                    <div id="admTransactionsPager" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">
+                        <button class="adm-btn ghost" id="admTransactionsPrevBtn" type="button" disabled>← Назад</button>
+                        <span class="adm-code-note" id="admTransactionsPageInfo">Стр. 1</span>
+                        <button class="adm-btn ghost" id="admTransactionsNextBtn" type="button" disabled>Вперёд →</button>
+                    </div>
+                </div>
+
+                <!-- Сброс аккаунта в самом низу -->
+                <div class="adm-reset-zone">
+                    <button class="adm-btn danger-soft" id="admPlayerResetBtn" type="button">🧹 Сбросить баланс и круг игрока</button>
+                    <div class="adm-reset-hint">Обнулит баланс и начнёт круг заново. Потребуется подтверждение.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+                    
+
+    
+
+</div>
+
+<script src="app.js?v=43"></script>
+<script src="desktop.js?v=7"></script>
+        <script src="towerdash.js?v=8"></script>
+<!-- Service Worker отключён, чтобы Telegram WebView не отдавал старый закэшированный HTML -->
+<!-- <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));</script> -->
+<script>
+/* ================= APP LOADER EMERGENCY HIDE (outside main IIFE) ================= */
+/* Гарантированно скроет и удалит #appLoader даже если в основном скрипте произошла ошибка. */
+(function () {
+    const loader = document.getElementById('appLoader');
+    if (!loader) return;
+    let loaderHidden = false;
+    const hideLoader = () => {
+        if (loaderHidden) return;
+        loaderHidden = true;
+        loader.classList.add('hide');
+        setTimeout(() => { try { loader.remove(); } catch (e) {} }, 400);
+    };
+    setTimeout(() => hideLoader(), 5000);
+})();
+</script>
+<script>
+/* Кирка: растягивает экран до нижней навигации и обновляет canvas */
+(function () {
+  var view = document.getElementById('pickaxeView');
+  if (!view) return;
+  function fit() {
+    if (view.style.display === 'none') return;
+    var nav = document.querySelector('.cr-bottom-nav');
+    var tg = window.Telegram && window.Telegram.WebApp;
+    var vh = (tg && tg.viewportStableHeight) || window.innerHeight;
+    var r = nav && nav.getBoundingClientRect();
+    var bottom = r && r.height ? r.top - 4 : vh;
+    var h = bottom - view.getBoundingClientRect().top;
+    view.style.height = Math.max(470, Math.floor(h)) + 'px';
+    if (typeof pkResizeCanvas === 'function') pkResizeCanvas();
+    if (typeof pkEnsureLoop === 'function') pkEnsureLoop();
+  }
+  new MutationObserver(function () {
+    var shown = view.style.display !== 'none';
+    if (shown !== view._shown) { view._shown = shown; requestAnimationFrame(fit); }
+  }).observe(view, { attributes: true, attributeFilter: ['style'] });
+  window.addEventListener('resize', fit);
+  if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.onEvent) window.Telegram.WebApp.onEvent('viewportChanged', fit);
+})();
+</script>
+</body>
+</html>

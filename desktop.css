@@ -444,11 +444,55 @@ html.pc #chickenScreen #rocketView > .rocket-toolbar { grid-area: top; min-width
 html.pc #chickenScreen #rocketView > .rocket-content { grid-area: side; min-width: 0; margin: 0; align-self: start; }
 html.pc #chickenScreen #rocketView > #rocketScene { grid-area: field; min-width: 0; margin: 0; height: 100%; max-height: 660px; }
 
-/* Слоты 3×3 */
-html.pc #chickenScreen #slotsView:not([style*="display: none"]):not([style*="display:none"]) { display: grid !important; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: auto minmax(440px, 1fr); grid-template-areas: 'top top' 'side field'; gap: 14px 18px; align-items: start; }
-html.pc #chickenScreen #slotsView > .rocket-toolbar { grid-area: top; min-width: 0; margin: 0; }
-html.pc #chickenScreen #slotsView > .sg-content { grid-area: side; min-width: 0; margin: 0; align-self: start; }
-html.pc #chickenScreen #slotsView > .sg-scene { grid-area: field; min-width: 0; margin: 0; height: 100%; max-height: 660px; }
+/* Слоты 3×3 — та же раскладка, что на телефоне (барабаны сверху, все кнопки под ними), только по центру ПК-экрана */
+html.pc #chickenScreen #slotsView {
+    padding-bottom: 14px !important;
+    background:
+        radial-gradient(70% 50% at 50% 0%, rgba(52, 235, 140, .10) 0%, transparent 64%),
+        linear-gradient(180deg, #07150f 0%, #05100c 55%, #040b08 100%) !important;
+}
+html.pc #chickenScreen #slotsView:not([style*="display: none"]):not([style*="display:none"]) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 560px);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'top' 'field' 'side';
+    justify-content: center;
+    align-items: stretch;
+    gap: 10px 0;
+    overflow: hidden !important;
+}
+html.pc #chickenScreen #slotsView > .rocket-toolbar { grid-area: top; min-width: 0; margin: 0 6px !important; }
+html.pc #chickenScreen #slotsView > .sg-scene {
+    grid-area: field;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100%;
+    min-height: 0 !important;
+    max-height: 560px;
+    margin: 0 !important;
+    padding: 4px 0 !important;
+}
+html.pc #chickenScreen #slotsView .sl-machine { width: min(100cqw, 420px, calc(100cqh * .75)); }
+html.pc #chickenScreen #slotsView > .sg-content {
+    grid-area: side;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 4px 6px 0 !important;
+    align-self: end;
+}
+html.pc #chickenScreen #slotsView .sl-bet-panel,
+html.pc #chickenScreen #slotsView .sl-bet-max { height: 46px !important; }
+html.pc #chickenScreen #slotsView .sl-bet-step,
+html.pc #chickenScreen #slotsView .sl-bet-field { height: 36px !important; }
+html.pc #chickenScreen #slotsView .sl-toggle { height: 42px !important; }
+html.pc #chickenScreen #slotsView .sg-spin { min-height: 96px !important; font-size: 16px !important; }
+html.pc #chickenScreen #slotsView .sl-lines-btn:hover { border-color: rgba(61, 245, 160, .35) !important; color: #dfffef !important; }
+html.pc #chickenScreen #slotsView .sl-bet-step:hover:not(:disabled),
+html.pc #chickenScreen #slotsView .sl-toggle:hover,
+html.pc #chickenScreen #slotsView .sl-bet-max:hover:not(:disabled) { border-color: rgba(61, 245, 160, .32) !important; color: #dfffef !important; }
+html.pc #chickenScreen #slotsView .sg-spin:hover:not(:disabled) { filter: brightness(1.05); }
 
 /* Рыбалка — поле на всю ширину, футер Fish Boom (BALANCE / TNT BET / BET / PLAY / АВТО) внизу */
 html.pc #chickenScreen #fishingView:not([style*="display: none"]):not([style*="display:none"]) {

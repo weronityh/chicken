@@ -16,34 +16,27 @@
 
   const CATS = [
     { id: 'all', icon: '🎮', label: 'Все игры', short: 'Все' },
-    { id: 'fast', icon: '⚡', label: 'Быстрые игры', short: 'Быстрые' },
-    { id: 'crash', icon: '🚀', label: 'Краш-игры', short: 'Краш-игры' },
     { id: 'slots', icon: '🎰', label: 'Слоты', short: 'Слоты' },
-    { id: 'cases', icon: '🎁', label: 'Кейсы', short: 'Кейсы' },
-    { id: 'upgrade', icon: '📈', label: 'Апгрейд', short: 'Апгрейд' },
-    { id: 'sport', icon: '🏆', label: 'Спорт', short: 'Спорт' },
+    { id: 'rocket', icon: '🚀', label: 'Ракетка', short: 'Ракетка' },
+    { id: 'pickaxe', icon: '⛏️', label: 'Кирка', short: 'Кирка' },
+    { id: 'tower', icon: '🏗', label: 'Башня', short: 'Башня' },
   ];
 
   const CAT_CARDS = {
-    fast: ['lobbyGamePickaxe', 'lobbyGameMines', 'lobbyGameCoinflip', 'lobbyGameWheel50', 'lobbyGameFishing'],
-    crash: ['lobbyGameChicken', 'lobbyGameRocket'],
     slots: ['lobbyGameSlots'],
-    cases: ['lobbyGameCases'],
-    upgrade: ['lobbyGameUpgrade'],
-    sport: ['lobbyGameSport'],
+    rocket: ['lobbyGameRocket'],
+    pickaxe: ['lobbyGamePickaxe'],
+    tower: ['lobbyGameTower'],
   };
 
   const GAME_VIEWS = {
-    pickaxe: { name: 'Кирка', cat: 'fast' },
-    mines: { name: 'Сапёр', cat: 'fast' },
-    coinflip: { name: 'Орёл и Решка', cat: 'fast' },
-    wheel50: { name: 'Колесо x50', cat: 'fast' },
-    fishing: { name: 'Рыбалка', cat: 'fast' },
-    slots: { name: 'Слоты 3×3', cat: 'slots' },
     cases: { name: 'Кейсы', cat: 'cases' },
-    upgrade: { name: 'Апгрейд', cat: 'upgrade' },
-    chicken: { name: 'Chicken Road', cat: 'crash' },
-    rocket: { name: 'Ракетка', cat: 'crash' },
+    upgrade: { name: 'Апгрейд', cat: 'cases' },
+    slots: { name: 'Слоты 3×3', cat: 'slots' },
+    rocket: { name: 'Ракетка', cat: 'rocket' },
+    pickaxe: { name: 'Кирка', cat: 'pickaxe' },
+    tower: { name: 'Башня', cat: 'tower' },
+    fishing: { name: 'Рыбалка', cat: 'fishing' },
   };
 
   let currentCat = 'all';
@@ -58,7 +51,7 @@
   if (topBar) {
     topTitle = document.createElement('div');
     topTitle.className = 'pc-topbar-title pc-only';
-    topTitle.textContent = 'Лобби';
+    topTitle.textContent = 'Кейсы';
     const balanceBtn = topBar.querySelector('.hdr-balance');
     if (balanceBtn) topBar.insertBefore(topTitle, balanceBtn);
     else topBar.appendChild(topTitle);
@@ -110,8 +103,11 @@
     sideBtns.forEach(b => b.classList.toggle('active', b.dataset.nav === key));
   };
   const clickEl = (id) => { const el = document.getElementById(id); if (el) el.click(); };
+  const goCases = () => {
+    if ((app.dataset.view || 'cases') !== 'cases') clickEl('navGameBtn');
+  };
   const goLobby = () => {
-    if ((app.dataset.view || 'lobby') !== 'lobby') clickEl('navGameBtn');
+    if ((app.dataset.view || 'cases') !== 'lobby') clickEl('navShopBtn');
   };
   const openCategory = (cat) => {
     currentCat = cat;
@@ -121,14 +117,21 @@
   };
 
   addTitle('Разделы');
-  addBtn('🏠', 'Лобби', 'cat:all', () => openCategory('all'));
-  ['fast', 'crash', 'slots', 'cases', 'upgrade', 'sport'].forEach(id => {
+  addBtn('🎁', 'Кейсы', 'view:cases', () => { setActiveSide('view:cases'); goCases(); });
+  addBtn('🎮', 'Игры', 'view:games', () => openCategory('all'));
+
+  addTitle('Игры');
+  ['slots', 'rocket', 'pickaxe', 'tower'].forEach(id => {
     const c = CATS.find(x => x.id === id);
     if (c) addBtn(c.icon, c.label, 'cat:' + id, () => openCategory(id));
   });
+  // Рыбалка есть только как отдельный экран (карточки в лобби у неё нет)
+  addBtn('🎣', 'Рыбалка', 'cat:fishing', () => {
+    setActiveSide('cat:fishing');
+    if (typeof window.showView === 'function') window.showView('fishing');
+  });
 
   addTitle('Сервисы');
-  addBtn('💳', 'Касса', 'srv:cashier', () => { setActiveSide('srv:cashier'); clickEl('navCashierBtn'); });
   addBtn('🎁', 'Бонусы', 'srv:bonus', () => { setActiveSide('srv:bonus'); clickEl('navBonusBtn'); });
   addBtn('🎡', 'Колесо призов', 'srv:wheel', () => { setActiveSide('srv:wheel'); clickEl('navWheelBtn'); });
   addBtn('👤', 'Профиль', 'srv:profile', () => { setActiveSide('srv:profile'); clickEl('menuBtn'); });
@@ -176,7 +179,7 @@
     card.dataset.pcCat = cardCats[card.id] || 'all';
     const hint = document.createElement('span');
     hint.className = 'pc-card-play pc-only';
-    hint.textContent = card.id === 'lobbyGameSport' ? 'Скоро' : 'Играть';
+    hint.textContent = 'Играть';
     card.appendChild(hint);
   });
 
@@ -195,15 +198,16 @@
   }
 
   function syncHeaderAndNav() {
-    const view = app.dataset.view || 'lobby';
+    const view = app.dataset.view || 'cases';
     if (view === 'lobby') {
       const c = CATS.find(x => x.id === currentCat) || CATS[0];
-      if (topTitle) topTitle.textContent = currentCat === 'all' ? 'Лобби' : (c.icon + ' ' + c.label);
-      setActiveSide('cat:' + currentCat);
+      if (topTitle) topTitle.textContent = currentCat === 'all' ? 'Игры' : (c.icon + ' ' + c.label);
+      setActiveSide(currentCat === 'all' ? 'view:games' : ('cat:' + currentCat));
     } else {
       const g = GAME_VIEWS[view];
-      if (topTitle) topTitle.textContent = g ? g.name : 'Игра';
-      if (g) setActiveSide('cat:' + g.cat);
+      if (topTitle) topTitle.textContent = g ? g.name : (view === 'cases' ? 'Кейсы' : 'Игры');
+      if (view === 'cases' || view === 'upgrade') setActiveSide('view:cases');
+      else if (g) setActiveSide('cat:' + g.cat);
     }
   }
 
