@@ -1,6 +1,7 @@
 /* =====================================================================
-   TOWER DASH — 1:1 ремейк (towerdash.js)
-   Работает поверх хоста window.__tdHost (app.js) и ассетов towerdash/assets.
+   TOWER TOWN — «Башня» (towerdash.js)
+   Оригинальный визуал: вечерний городок, дома-этажи, кран-балка с клешнёй,
+   процедурный звук (WebAudio, без аудиофайлов). Работает поверх window.__tdHost.
    ===================================================================== */
 (function () {
     'use strict';
@@ -8,30 +9,23 @@
     const H = window.__tdHost;
     if (!H) { console.warn('[towerdash] host bridge not found'); return; }
     const TW = H.tw;
-    const META = window.TD_META || {};
 
-    const IMG_BASE = 'towerdash/assets/img/';
-    const SFX_BASE = 'towerdash/assets/sfx/';
+    const IMG_BASE = 'towerdash/assets/v2/';
     const P = 190;          // шаг этажа (вирт. px)
-    const K = 0.95;         // масштаб спрайта блока
+    const K = 0.95;         // масштаб спрайта дома (300 * K = 285)
     const MAXW = 15000;
     const BET_MIN = 1, BET_MAX = 150;
     const BET_PRESETS = [1, 3, 5, 10, 20, 50, 100, 150];
     const BET_STEPS = [1, 2, 3, 5, 10, 15, 20, 30, 50, 75, 100, 150];
     const DIFF_KEYS = ['EASY', 'MEDIUM', 'HARD'];
+    const DIFF_LABEL = { EASY: 'ЛЁГКАЯ', MEDIUM: 'СРЕДНЯЯ', HARD: 'СЛОЖНАЯ' };
     const TD_POSES_KEY = 'td_blockPoses';
     const MUSIC_NAMES = ['musicMainLayer1', 'musicMainLayer2', 'musicMainLayer3', 'musicMainLayer4', 'musicBonus1', 'musicBonus2'];
-    const SFX_PRELOAD = [
-        'blockLaunch', 'blockHit1', 'blockHit2', 'blockHit3', 'blockHit4', 'blockHit5', 'blockDestroy',
-        'bonusBlockHit1', 'bonusBlockHit2', 'bonusBlockHit3', 'bonusBlockHit4', 'bonusBlockHit5', 'bonusBlockDestroy',
-        'AttemptLost', 'QualityControl', 'stingerFail', 'stingerWin', 'stingerCashoutWinLabel', 'uiCashoutWinLabel',
-        'modalWinOpen', 'modalCoinFallEnd', 'ConstructionComplete', 'FreeSpinsBuildingSwap', 'FreeSpinsCounterIncrease',
-        'FreeSpinsCounterFinal', 'uiBonusMultiplierShow', 'uiSwooshToStart', 'buyBonusOpen', 'modalClose', 'uiTransition',
-        'voiceCharacterLineWin1', 'voiceCharacterLineWin2', 'voiceCharacterLineWin3', 'voiceCharacterLineWin4',
-        'voiceCharacterLineMove1', 'voiceCharacterLineMove2', 'voiceCharacterLineMove3', 'voiceCharacterLineMove4',
-        'voiceCharacterLineMove5', 'voiceCharacterLineMove6', 'voiceCharacterLineMove7', 'voiceCharacterLineMove8',
-        'voiceCharacterLineFail1', 'voiceCharacterLineFail2', 'voiceCharacterLineFail3', 'voiceCharacterLineFail4',
-        'voiceCharacterLineBonusStart1', 'voiceCharacterLineBonusStart2', 'voiceCharacterLineBonusStart3'
+    /* 15 webp в towerdash/assets/v2 — больше никаких картинок игре не нужно */
+    const IMG_NAMES = [
+        'bg', 'logo', 'crane', 'coin', 'smoke',
+        'blk_base_brick', 'blk_base_shop', 'blk_mid_brick', 'blk_mid_glass', 'blk_mid_wood', 'blk_mid_panel',
+        'blk_top_mansard', 'blk_top_flat', 'blk_top_spire', 'blk_broken'
     ];
 
     const EL = {};
@@ -57,7 +51,7 @@
         unlocked: false, imgs: new Map(), xCache: new Map(), poses: null,
         music: {}, loops: {}, sfxPool: new Map(),
         nodes: [], lbls: [],
-        localActiveSince: 0, authIssuedAt: 0,
+        localActiveSince: 0, authIssuedAt: 0, retryT: null,
         qcTimers: [],
         stars: [], clouds: []
     };
@@ -88,36 +82,20 @@
     function tdLandY() { return td.vh - 459; }
 
     /* ------------------------------------------------------------------ images */
-    function tdMeta(atlas, key) { const a = META[atlas]; return a ? a[key] : null; }
-    function tdGetImg(atlas, key) {
-        const id = atlas + '/' + key;
-        let im = td.imgs.get(id);
+    function tdImg(name) {
+        let im = td.imgs.get(name);
         if (!im) {
             im = new Image();
             im.onload = function () { im._ok = true; };
-            im.src = IMG_BASE + id + '.png';
-            td.imgs.set(id, im);
+            im.src = IMG_BASE + name + '.webp';
+            td.imgs.set(name, im);
         }
         return im;
     }
     function tdImgOk(im) { return !!(im && im.complete && im.naturalWidth > 0); }
 
     function tdPreload() {
-        const jobs = [];
-        const add = function (atlas, keys) { keys.forEach(function (k) { jobs.push([atlas, k]); }); };
-        const tKeys = ['kran2', 'kran3', 'kran4', 'components_block10_1', 'lines'];
-        for (let i = 1; i <= 10; i++) { tKeys.push('components_block' + i + '_2', 'components_block' + i + '_broken'); if (i <= 7) tKeys.push('components_block' + i + '_3', 'components_block' + i + '_1'); }
-        for (let i = 0; i < 10; i++) { tKeys.push('smoke_fx_middle_smoke_fx_2_' + String(i).padStart(5, '0'), 'drop_fx_smoke_fx_4_' + String(i).padStart(5, '0')); }
-        add('tower', tKeys.filter(function (k) { return !!(META.tower && META.tower[k]); }));
-        add('back_main', ['city_2_1', 'first_floor_08_1', 'first_floor_09_1', 'first_floor_05_1', 'first_floor_16_1', 'first_floor_11_1', 'first_floor_14_1', 'first_floor_15_1', 'star']);
-        add('quality_cntrl', ['quality_cntrl_folder_2', 'quality_cntrl_txt_2', 'quality_cntrl_well_done', 'quality_cntrl_txt_1']);
-        add('helmet', ['images_helmet_helmet_yellow', 'images_helmet_helmet_grey']);
-        add('construction_complete', ['card_04_1']);
-        add('bonus_card', ['kaska_kaska_01', 'kran_kran_10']);
-        const coinKeys = []; for (let i = 0; i < 14; i++) coinKeys.push('coin_coin_' + String(i).padStart(5, '0'));
-        add('coins', coinKeys);
-        add('ui', ['logo', 'buy_bonus']);
-
+        const jobs = IMG_NAMES.slice();
         return new Promise(function (resolve) {
             let done = 0, finished = false; const total = jobs.length || 1;
             const fin = function () { if (finished) return; finished = true; resolve(); };
@@ -127,14 +105,13 @@
                 if (EL.tdLoadFill) EL.tdLoadFill.style.width = Math.min(100, Math.round(done / total * 100)) + '%';
                 if (done >= total) { clearTimeout(to); fin(); }
             };
-            jobs.forEach(function (job) {
-                const id = job[0] + '/' + job[1];
-                let im = td.imgs.get(id);
+            jobs.forEach(function (name) {
+                let im = td.imgs.get(name);
                 if (im && (im._ok || im._done)) { tick(); return; }
-                if (!im) { im = new Image(); td.imgs.set(id, im); }
+                if (!im) { im = new Image(); td.imgs.set(name, im); }
                 im.onload = function () { im._ok = true; im._done = true; tick(); };
                 im.onerror = function () { im._done = true; tick(); };
-                im.src = IMG_BASE + id + '.png';
+                im.src = IMG_BASE + name + '.webp';
             });
         });
     }
@@ -177,83 +154,250 @@
         arr[e] = v;
         return v;
     }
+    /* Дома-этажи (towerdash/assets/v2):
+       blk_base_brick «Кирпичный дом», blk_base_shop «Лавка»,
+       blk_mid_brick «Кирпичный этаж», blk_mid_glass «Стеклянный этаж»,
+       blk_mid_wood «Деревянный этаж», blk_mid_panel «Панельный этаж»,
+       blk_top_mansard «Мансарда», blk_top_flat «Плоская крыша с баком», blk_top_spire «Башенка со шпилем»,
+       blk_broken «Руины». */
+    const SKIN_MIDS = ['blk_mid_brick', 'blk_mid_glass', 'blk_mid_wood', 'blk_mid_panel'];
+    const SKIN_TOPS = ['blk_top_mansard', 'blk_top_flat', 'blk_top_spire'];
     function tdSkin(key, e, len) {
-        if (e <= 0) return 'components_block10_1';
-        if (e >= len - 1) {
-            const r = 1 + (tdHash(key + '|r' + e) % 7);
-            return 'components_block' + r + '_3';
-        }
-        const r2 = 1 + (tdHash(key + '|r' + e) % 10);
-        return 'components_block' + r2 + '_2';
+        if (e <= 0) return (tdHash(key + '|b') & 1) ? 'blk_base_shop' : 'blk_base_brick';
+        if (e >= len - 1) return SKIN_TOPS[tdHash(key + '|r' + e) % SKIN_TOPS.length];
+        return SKIN_MIDS[tdHash(key + '|r' + e) % SKIN_MIDS.length];
     }
-    function tdBrokenSkin(skin) { return String(skin).replace(/_(\d+)$/, '_broken'); }
+    function tdBrokenSkin(skin) { return 'blk_broken'; }
     function tdCurrentKey() {
         if (td.mode === 'bonus' && td.bonus) return td.bonus.key;
         return TW.gameId || 'idle';
     }
 
-    /* ------------------------------------------------------------------ audio */
+    /* ------------------------------------------------------------------ audio (WebAudio-синтез) */
+    /* Никаких mp3: все звуки и фоновая музыка синтезируются осцилляторами и шумом. */
+    const AU = { ctx: null, master: null, musicBus: null, sfxBus: null, noise: null, gains: {}, timer: null, on: false, next: 0, step: 0, loops: {} };
+
+    function tdAuEnsure() {
+        if (AU.ctx) return AU.ctx;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try {
+            AU.ctx = new AC();
+            AU.master = AU.ctx.createGain(); AU.master.gain.value = 0.85; AU.master.connect(AU.ctx.destination);
+            AU.musicBus = AU.ctx.createGain(); AU.musicBus.gain.value = 1; AU.musicBus.connect(AU.master);
+            AU.sfxBus = AU.ctx.createGain(); AU.sfxBus.gain.value = 1; AU.sfxBus.connect(AU.master);
+            const len = Math.floor(AU.ctx.sampleRate * 1);
+            const buf = AU.ctx.createBuffer(1, len, AU.ctx.sampleRate);
+            const d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+            AU.noise = buf;
+            tdAuGraph();
+            if (!AU.timer) AU.timer = setInterval(tdMusicPump, 60);
+        } catch (e) { AU.ctx = null; }
+        return AU.ctx;
+    }
+    function tdAuGraph() {
+        if (!AU.ctx) return;
+        for (let i = 0; i < MUSIC_NAMES.length; i++) {
+            if (AU.gains[i]) continue;
+            try {
+                const g = AU.ctx.createGain(); g.gain.value = 0; g.connect(AU.musicBus);
+                AU.gains[i] = g;
+            } catch (e) {}
+        }
+    }
+    function tdTone(o) {
+        const ctx = AU.ctx; if (!ctx || ctx.state !== 'running') return;
+        try {
+            const t0 = ctx.currentTime + Math.max(0, o.t || 0);
+            const dur = Math.max(0.02, o.dur || 0.15);
+            const osc = ctx.createOscillator(); const g = ctx.createGain();
+            osc.type = o.type || 'sine';
+            osc.frequency.setValueAtTime(Math.max(20, o.f || 440), t0);
+            if (o.f2) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.f2), t0 + dur);
+            const v = Math.max(0.0002, o.vol === undefined ? 0.2 : o.vol);
+            const atk = Math.min(dur * 0.5, o.attack === undefined ? 0.006 : o.attack);
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(v, t0 + atk);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(g); g.connect(o.dest || AU.sfxBus);
+            osc.start(t0); osc.stop(t0 + dur + 0.04);
+        } catch (e) {}
+    }
+    function tdNoise(o) {
+        const ctx = AU.ctx; if (!ctx || ctx.state !== 'running' || !AU.noise) return;
+        try {
+            const t0 = ctx.currentTime + Math.max(0, o.t || 0);
+            const dur = Math.max(0.02, o.dur || 0.15);
+            const src = ctx.createBufferSource(); src.buffer = AU.noise; src.loop = true;
+            const flt = ctx.createBiquadFilter(); flt.type = o.type || 'lowpass';
+            flt.frequency.setValueAtTime(Math.max(30, o.f || 1200), t0);
+            if (o.f2) flt.frequency.exponentialRampToValueAtTime(Math.max(30, o.f2), t0 + dur);
+            flt.Q.value = o.q || 0.8;
+            const g = ctx.createGain(); const v = Math.max(0.0002, o.vol === undefined ? 0.2 : o.vol);
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(v, t0 + Math.min(dur * 0.5, o.attack === undefined ? 0.006 : o.attack));
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            src.connect(flt); flt.connect(g); g.connect(o.dest || AU.sfxBus);
+            src.start(t0, Math.random() * 0.5); src.stop(t0 + dur + 0.05);
+        } catch (e) {}
+    }
+    function tdArp(freqs, step, dur, type, vol, t0) {
+        for (let i = 0; i < freqs.length; i++) tdTone({ f: freqs[i], t: (t0 || 0) + i * step, dur: dur, type: type, vol: vol });
+    }
     function tdSfx(name, vol) {
         if (!name || !H.soundOn || !td.unlocked) return;
+        if (!AU.ctx) return;
+        const V = Math.max(0, Math.min(1, vol === undefined ? 1 : vol));
+        const n = String(name);
         try {
-            let arr = td.sfxPool.get(name);
-            if (!arr) { arr = []; td.sfxPool.set(name, arr); }
-            let a = null;
-            for (let i = 0; i < arr.length; i++) { if (arr[i].paused || arr[i].ended) { a = arr[i]; break; } }
-            if (!a && arr.length < 4) { a = new Audio(SFX_BASE + name + '.mp3'); a.preload = 'auto'; arr.push(a); }
-            if (!a) a = arr[0];
-            try { a.currentTime = 0; } catch (e) {}
-            a.volume = Math.max(0, Math.min(1, vol === undefined ? 1 : vol));
-            const p = a.play();
-            if (p && p.catch) p.catch(function () {});
+            if (/^blockLaunch|^uiSwoosh/.test(n)) {
+                tdNoise({ dur: 0.24, vol: 0.16 * V, type: 'bandpass', f: 420, f2: 2600, q: 1.1 });
+                tdTone({ f: 300, f2: 760, dur: 0.22, type: 'triangle', vol: 0.11 * V });
+            } else if (/^blockHit|^bonusBlockHit/.test(n)) {
+                const k = parseInt(n.replace(/\D+/g, ''), 10) || 1;
+                tdTone({ f: 150 - k * 9, f2: 48, dur: 0.22, type: 'sine', vol: 0.46 * V, attack: 0.002 });
+                tdNoise({ dur: 0.08, vol: 0.2 * V, type: 'lowpass', f: 800 + k * 130 });
+                tdTone({ f: 500 + k * 60, dur: 0.07, type: 'triangle', vol: 0.1 * V });
+            } else if (/^blockDestroy|^bonusBlockDestroy/.test(n)) {
+                tdNoise({ dur: 0.5, vol: 0.34 * V, type: 'lowpass', f: 1700, f2: 160 });
+                tdTone({ f: 180, f2: 46, dur: 0.48, type: 'sawtooth', vol: 0.16 * V });
+                tdTone({ f: 240, f2: 70, dur: 0.3, type: 'square', vol: 0.06 * V, t: 0.05 });
+            } else if (/^AttemptLost/.test(n)) {
+                tdTone({ f: 392, f2: 220, dur: 0.32, type: 'triangle', vol: 0.22 * V });
+                tdTone({ f: 294, f2: 165, dur: 0.36, type: 'triangle', vol: 0.2 * V, t: 0.12 });
+            } else if (/^stingerFail/.test(n)) {
+                tdTone({ f: 330, f2: 150, dur: 0.42, type: 'sawtooth', vol: 0.12 * V });
+                tdNoise({ dur: 0.3, vol: 0.16 * V, type: 'lowpass', f: 900, f2: 200 });
+            } else if (/^stingerWin/.test(n)) {
+                tdArp([523.25, 659.25, 783.99, 1046.5], 0.085, 0.34, 'triangle', 0.2 * V);
+            } else if (/^stingerCashoutWinLabel|^uiCashoutWinLabel|^modalWinOpen/.test(n)) {
+                tdArp([659.25, 880, 1318.5], 0.06, 0.26, 'triangle', 0.14 * V);
+            } else if (/^modalCoinFallEnd/.test(n)) {
+                for (let i = 0; i < 4; i++) tdTone({ f: 1500 + Math.random() * 1300, t: i * 0.05, dur: 0.09, type: 'triangle', vol: 0.13 * V });
+            } else if (/^ConstructionComplete/.test(n)) {
+                tdArp([392, 523.25, 659.25, 783.99, 1046.5], 0.1, 0.42, 'triangle', 0.2 * V);
+                tdArp([523.25, 659.25, 783.99], 0.02, 0.7, 'triangle', 0.09 * V, 0.55);
+                tdNoise({ t: 0.5, dur: 0.5, vol: 0.08 * V, type: 'highpass', f: 4500 });
+            } else if (/^FreeSpinsCounterIncrease/.test(n)) {
+                tdTone({ f: 880, dur: 0.09, type: 'triangle', vol: 0.16 * V });
+                tdTone({ f: 1174.7, t: 0.06, dur: 0.12, type: 'triangle', vol: 0.14 * V });
+            } else if (/^FreeSpinsCounterFinal/.test(n)) {
+                tdTone({ f: 659.25, dur: 0.12, type: 'triangle', vol: 0.14 * V });
+                tdTone({ f: 987.77, t: 0.08, dur: 0.16, type: 'triangle', vol: 0.12 * V });
+            } else if (/^FreeSpinsBuildingSwap/.test(n)) {
+                tdNoise({ dur: 0.22, vol: 0.14 * V, type: 'bandpass', f: 700, f2: 2400, q: 1.2 });
+                tdTone({ f: 392, f2: 587.3, dur: 0.2, type: 'triangle', vol: 0.12 * V });
+            } else if (/^uiBonusMultiplierShow/.test(n)) {
+                tdArp([440, 554.4, 659.3], 0.07, 0.24, 'square', 0.07 * V);
+            } else if (/^QualityControl/.test(n)) {
+                tdTone({ f: 170, f2: 70, dur: 0.12, type: 'sine', vol: 0.34 * V, attack: 0.002 });
+                tdTone({ f: 1318.5, t: 0.07, dur: 0.16, type: 'triangle', vol: 0.14 * V });
+                tdTone({ f: 1760, t: 0.14, dur: 0.2, type: 'triangle', vol: 0.12 * V });
+            } else if (/^modalClose/.test(n)) {
+                tdTone({ f: 520, f2: 320, dur: 0.11, type: 'triangle', vol: 0.13 * V });
+            } else if (/^uiTransition/.test(n)) {
+                tdNoise({ dur: 0.16, vol: 0.1 * V, type: 'bandpass', f: 900, f2: 1900, q: 1.0 });
+            } else if (/^buyBonusOpen/.test(n)) {
+                tdTone({ f: 523.25, dur: 0.1, type: 'triangle', vol: 0.16 * V });
+                tdTone({ f: 783.99, t: 0.08, dur: 0.2, type: 'triangle', vol: 0.16 * V });
+            } else if (/^voiceCharacterLine/.test(n)) {
+                const k = parseInt(n.replace(/\D+/g, ''), 10) || 1;
+                const fail = /Fail/.test(n), bs = /BonusStart/.test(n);
+                const base = fail ? 250 : (bs ? 440 : 330);
+                const seq = fail ? [-3, -5, -7] : (bs ? [0, 4, 7, 12] : [0, 3, 5, 3]);
+                for (let i = 0; i < seq.length; i++) {
+                    const f = base * Math.pow(2, seq[i] / 12) * (1 + (k % 3) * 0.06);
+                    tdTone({ f: f, t: i * 0.095, dur: 0.11, type: 'square', vol: 0.055 * V, attack: 0.02 });
+                    tdTone({ f: f * 2, t: i * 0.095, dur: 0.09, type: 'triangle', vol: 0.05 * V });
+                }
+            }
         } catch (e) {}
     }
     function tdLoopStart(name, vol) {
-        if (!H.soundOn || !td.unlocked) return;
-        try {
-            let a = td.loops[name];
-            if (!a) { a = new Audio(SFX_BASE + name + '.mp3'); a.loop = true; a.preload = 'auto'; td.loops[name] = a; }
-            a.volume = Math.max(0, Math.min(1, vol === undefined ? 0.4 : vol));
-            try { a.currentTime = 0; } catch (e) {}
-            const p = a.play(); if (p && p.catch) p.catch(function () {});
-        } catch (e) {}
+        if (!H.soundOn || !td.unlocked || !AU.ctx) return;
+        const v = vol === undefined ? 0.4 : vol;
+        if (/modalCoinFallLoop/.test(name)) {
+            tdLoopStop(name);
+            let k = 0;
+            AU.loops[name] = setInterval(function () {
+                if (!H.soundOn || !td.unlocked || !AU.ctx) return;
+                const f = 1500 + ((k++ * 397) % 1300);
+                tdTone({ f: f, dur: 0.07, type: 'triangle', vol: 0.2 * v });
+                if (k % 3 === 0) tdTone({ f: f * 1.5, dur: 0.05, type: 'sine', vol: 0.12 * v });
+            }, 95);
+        }
     }
     function tdLoopStop(name) {
-        const a = td.loops[name];
-        if (!a) return;
-        try { a.pause(); a.currentTime = 0; } catch (e) {}
+        const t = AU.loops[name];
+        if (t) { clearInterval(t); delete AU.loops[name]; }
     }
     function tdVoiceFail() { tdSfx('voiceCharacterLineFail' + (1 + Math.floor(Math.random() * 4)), 0.9); }
     function tdVoiceWin() { tdSfx('voiceCharacterLineWin' + (1 + Math.floor(Math.random() * 4)), 0.95); }
     function tdVoiceBonusStart() { tdSfx('voiceCharacterLineBonusStart' + (1 + Math.floor(Math.random() * 3)), 0.95); }
 
     function tdInitAudio() {
-        MUSIC_NAMES.forEach(function (n) {
-            try {
-                const el = new Audio(SFX_BASE + n + '.mp3');
-                el.preload = 'auto'; el.loop = true; el.volume = 0;
-                td.music[n] = { el: el, vol: 0, lastVol: -1 };
-            } catch (e) {}
-        });
-        SFX_PRELOAD.forEach(function (n) {
-            try { const a = new Audio(SFX_BASE + n + '.mp3'); a.preload = 'auto'; td.sfxPool.set(n, [a]); } catch (e) {}
-        });
+        MUSIC_NAMES.forEach(function (n) { td.music[n] = { vol: 0, lastVol: -1 }; });
     }
     function tdUnlockAudio() {
         if (td.unlocked) return;
         td.unlocked = true;
-        try {
-            MUSIC_NAMES.forEach(function (n) {
-                const m = td.music[n]; if (!m) return;
-                m.el.volume = 0;
-                const p = m.el.play(); if (p && p.catch) p.catch(function () {});
-            });
-        } catch (e) {}
+        const ctx = tdAuEnsure();
+        if (!ctx) return;
+        try { if (ctx.state === 'suspended' && ctx.resume) ctx.resume(); } catch (e) {}
+        AU.next = 0;
         tdUpdateMusic(0.05);
+    }
+    const MUS_ROOTS = [45, 45, 41, 41, 48, 48, 43, 43];
+    function tdMidi(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+    function tdMusicStep(i, t) {
+        const ctx = AU.ctx; if (!ctx) return;
+        const s = i % 16;
+        const root = MUS_ROOTS[(i >> 2) % 8];
+        const rel = function () { return t - ctx.currentTime; };
+        const g = function (idx) { return AU.gains[idx] || AU.musicBus; };
+        const on = function (idx) { const m = td.music[MUSIC_NAMES[idx]]; return !!(m && m.vol > 0.004); };
+        if (on(0)) {
+            if (s % 4 === 0) {
+                tdTone({ f: tdMidi(root - 12), t: rel(), dur: 0.5, type: 'triangle', vol: 0.34, dest: g(0), attack: 0.01 });
+                tdTone({ f: 110, f2: 44, t: rel(), dur: 0.14, type: 'sine', vol: 0.3, dest: g(0), attack: 0.002 });
+            }
+            if (s % 2 === 0) tdNoise({ t: rel(), dur: 0.035, vol: 0.045, type: 'highpass', f: 6500, dest: g(0) });
+        }
+        if (on(1) && s % 2 === 0) {
+            const arp = [12, 19, 24, 19, 12, 19, 24, 19];
+            tdTone({ f: tdMidi(root + arp[(s >> 1) % 8]), t: rel(), dur: 0.17, type: 'triangle', vol: 0.17, dest: g(1) });
+        }
+        if (on(2) && s % 2 === 0) {
+            const mel = [12, 15, 19, 17, 15, 12, 10, 12];
+            tdTone({ f: tdMidi(root + 12 + mel[(s >> 1) % 8]), t: rel() + 0.06, dur: 0.3, type: 'sine', vol: 0.2, dest: g(2), attack: 0.03 });
+        }
+        if (on(3) && s % 4 === 2) {
+            tdTone({ f: tdMidi(root + 24 + (s % 8 === 2 ? 0 : 7)), t: rel(), dur: 0.26, type: 'triangle', vol: 0.14, dest: g(3) });
+        }
+        if (on(4)) {
+            const pat = [0, 4, 7, 12, 7, 4, 12, 16];
+            tdTone({ f: tdMidi(root + 12 + pat[s % 8]), t: rel(), dur: 0.09, type: 'square', vol: 0.055, dest: g(4) });
+            if (s % 4 === 2) tdNoise({ t: rel(), dur: 0.07, vol: 0.09, type: 'bandpass', f: 1800, q: 0.7, dest: g(4) });
+        }
+        if (on(5) && s % 2 === 0) {
+            tdTone({ f: tdMidi(root + 24 + [0, 7, 12, 7][(s >> 1) % 4]), t: rel(), dur: 0.22, type: 'triangle', vol: 0.15, dest: g(5) });
+        }
+    }
+    function tdMusicPump() {
+        const ctx = AU.ctx; if (!ctx) return;
+        if (!AU.on || ctx.state !== 'running') { AU.next = 0; return; }
+        const now = ctx.currentTime;
+        if (AU.next < now) AU.next = now + 0.06;
+        let guard = 0;
+        while (AU.next < now + 0.24 && guard++ < 8) {
+            tdMusicStep(AU.step, AU.next);
+            AU.step++; AU.next += 0.125;
+        }
     }
     function tdUpdateMusic(dt) {
         const inTower = H.currentView === 'tower';
         const active = td.unlocked && H.soundOn && inTower && !document.hidden;
+        AU.on = !!active;
         const bonus = !!(TW.bonusPlaying && td.mode === 'bonus');
         const alt = td.alt;
         for (let i = 0; i < MUSIC_NAMES.length; i++) {
@@ -273,22 +417,13 @@
             }
             m.vol += (tgt - m.vol) * Math.min(1, dt * 4);
             if (Math.abs(m.vol - tgt) < 0.002) m.vol = tgt;
-            if (m.vol !== m.lastVol) { try { m.el.volume = Math.max(0, Math.min(1, m.vol)); } catch (e) {} m.lastVol = m.vol; }
-            const el = m.el;
-            if (active) {
-                if (isBonus) {
-                    if (tgt > 0.001 && el.paused) {
-                        try { el.currentTime = 0; } catch (e) {}
-                        try { const p = el.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
-                    } else if (tgt <= 0.001 && m.vol === 0 && !el.paused) {
-                        try { el.pause(); el.currentTime = 0; } catch (e) {}
-                    }
-                } else if (el.paused && tgt > 0.001) {
-                    try { const p = el.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+            if (m.vol !== m.lastVol) {
+                m.lastVol = m.vol;
+                const g = AU.gains[i];
+                if (g && AU.ctx) {
+                    try { g.gain.setTargetAtTime(Math.max(0, Math.min(1, m.vol * 0.9)), AU.ctx.currentTime, 0.06); }
+                    catch (e) { try { g.gain.value = m.vol * 0.9; } catch (e2) {} }
                 }
-            } else {
-                if (!el.paused) { try { el.pause(); } catch (e) {} }
-                if (m.vol === 0) { try { if (el.currentTime !== 0) el.currentTime = 0; } catch (e) {} }
             }
         }
     }
@@ -316,19 +451,20 @@
         const size = opts.size || (/^\+/.test(text) ? 68 : (cyr ? 58 : 78));
         td.popups.push(tdMakePopup(text, size, opts));
     }
+    /* Дым (smoke.webp): p — прогресс 0..1, scale — размер в долях 256-текстуры (вирт. px / 256) */
     function tdSpawnMissSmoke(x, y) {
         const now = performance.now();
-        td.smokes.push({ prefix: 'smoke_fx_middle_smoke_fx_2_', x: x + (Math.random() * 60 - 30), y: y - 10 + Math.random() * 20, vx: (Math.random() - 0.5) * 60, vy: -30 - Math.random() * 30, scale: 1.05 + Math.random() * 0.25, alpha: 0.9, delay: 0, dur: 520, t0: now });
-        td.smokes.push({ prefix: 'smoke_fx_middle_smoke_fx_2_', x: x + (Math.random() * 80 - 40), y: y + (Math.random() * 30 - 20), vx: (Math.random() - 0.5) * 80, vy: -20 - Math.random() * 25, scale: 0.9 + Math.random() * 0.25, alpha: 0.85, delay: 70, dur: 600, t0: now });
+        td.smokes.push({ x: x + (Math.random() * 60 - 30), y: y - 10 + Math.random() * 20, vx: (Math.random() - 0.5) * 60, vy: -30 - Math.random() * 30, scale: 0.92 + Math.random() * 0.22, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.9, alpha: 0.9, delay: 0, dur: 520, t0: now });
+        td.smokes.push({ x: x + (Math.random() * 80 - 40), y: y + (Math.random() * 30 - 20), vx: (Math.random() - 0.5) * 80, vy: -20 - Math.random() * 25, scale: 0.78 + Math.random() * 0.22, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.9, alpha: 0.85, delay: 70, dur: 600, t0: now });
         for (let i = 0; i < 3; i++) {
-            td.smokes.push({ prefix: 'drop_fx_smoke_fx_4_', x: x + (Math.random() * 130 - 65), y: y + (Math.random() * 60 - 20), vx: (Math.random() - 0.5) * 110, vy: -10 + Math.random() * 30, scale: 0.85 + Math.random() * 0.35, alpha: 0.8, delay: 30 + i * 55, dur: 520 + Math.random() * 160, t0: now });
+            td.smokes.push({ x: x + (Math.random() * 130 - 65), y: y + (Math.random() * 60 - 20), vx: (Math.random() - 0.5) * 110, vy: -10 + Math.random() * 30, scale: 0.7 + Math.random() * 0.3, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 1.2, alpha: 0.8, delay: 30 + i * 55, dur: 520 + Math.random() * 160, t0: now });
         }
     }
     function tdSpawnLandSmoke(xOff) {
         const now = performance.now();
         const x = td.fx + xOff, y = tdLandY() + 30;
-        td.smokes.push({ prefix: 'drop_fx_smoke_fx_4_', x: x - 105, y: y, vx: -50, vy: -8, scale: 0.6, alpha: 0.5, delay: 0, dur: 420, t0: now });
-        td.smokes.push({ prefix: 'drop_fx_smoke_fx_4_', x: x + 105, y: y, vx: 50, vy: -8, scale: 0.6, alpha: 0.5, delay: 20, dur: 420, t0: now });
+        td.smokes.push({ x: x - 105, y: y, vx: -50, vy: -8, scale: 0.5, rot: Math.random() * 6.28, vr: -0.5, alpha: 0.5, delay: 0, dur: 420, t0: now });
+        td.smokes.push({ x: x + 105, y: y, vx: 50, vy: -8, scale: 0.5, rot: Math.random() * 6.28, vr: 0.5, alpha: 0.5, delay: 20, dur: 420, t0: now });
     }
     function tdCoinBurst(n) {
         const now = performance.now();
@@ -339,7 +475,7 @@
                 x: td.fx + (Math.random() - 0.5) * 220,
                 y: td.vh * 0.38 + (Math.random() - 0.5) * 80,
                 vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, g: 1450,
-                size: 44 + Math.random() * 28, phase: Math.random() * 14, life: 1.15 + Math.random() * 0.35,
+                size: 44 + Math.random() * 28, spin: 7 + Math.random() * 7, phase: Math.random() * 14, life: 1.15 + Math.random() * 0.35,
                 t0: now
             });
         }
@@ -486,18 +622,13 @@
     }
     function tdUpdateCities() {}
     function tdUpdateCityHud(round, acc) {
-        if (EL.tdCityRound) EL.tdCityRound.textContent = 'ROUND ' + Math.max(1, round) + '/13';
+        if (EL.tdCityRound) EL.tdCityRound.textContent = 'ДОМ ' + Math.max(1, round) + '/13';
         if (EL.tdCitySum) EL.tdCitySum.textContent = 'x' + (Number(acc) || 0).toFixed(2);
     }
     function tdUpdateLives(n) {
         if (!EL.tdLivesRow) return;
-        const imgs = EL.tdLivesRow.querySelectorAll('img');
-        for (let i = 0; i < imgs.length; i++) {
-            const yellow = i < n;
-            const want = IMG_BASE + 'helmet/images_helmet_helmet_' + (yellow ? 'yellow' : 'grey') + '.png';
-            if (imgs[i].getAttribute('src') !== want) imgs[i].setAttribute('src', want);
-            imgs[i].classList.toggle('off', !yellow);
-        }
+        const items = EL.tdLivesRow.children;
+        for (let i = 0; i < items.length; i++) items[i].classList.toggle('off', i >= n);
     }
     function tdUpdateUI() {
         if (!EL.tdGo) return;
@@ -523,10 +654,10 @@
         EL.tdBonusCell.hidden = !inBonus;
         if (inBonus && td.bonus) {
             if (td.bonus.type === 'buildYourCity') {
-                EL.tdBonusLbl.textContent = 'TOTAL';
+                EL.tdBonusLbl.textContent = 'ИТОГО';
                 EL.tdBonusVal.textContent = 'x' + (Number(td.bonus.acc) || 0).toFixed(2);
             } else {
-                EL.tdBonusLbl.textContent = 'BONUS';
+                EL.tdBonusLbl.textContent = 'БОНУС';
                 EL.tdBonusVal.textContent = 'x' + tdFmtNum(H.twCurrentMult());
             }
         }
@@ -539,7 +670,7 @@
         const lockCtl = !inIdle || busy || flow;
         EL.tdBetBtn.classList.toggle('locked', lockCtl);
         EL.tdBetVal.textContent = H.formatStars(td.bet);
-        EL.tdDiffVal.textContent = td.difficulty;
+        EL.tdDiffVal.textContent = DIFF_LABEL[td.difficulty] || td.difficulty;
         EL.tdBetUp.disabled = lockCtl || td.bet >= BET_MAX;
         EL.tdBetDown.disabled = lockCtl || td.bet <= BET_MIN;
         const di = DIFF_KEYS.indexOf(td.difficulty);
@@ -554,7 +685,7 @@
         // auto chip
         const autoOn = !!TW.auto.on;
         EL.tdAutoChip.hidden = !autoOn;
-        if (autoOn) EL.tdAutoChipTxt.textContent = 'AUTO · ' + (TW.auto.cashStep || 3) + ' · ' + (td.autoCfg.inf ? '∞' : Math.max(0, TW.auto.roundsLeft | 0));
+        if (autoOn) EL.tdAutoChipTxt.textContent = 'АВТО · ' + (TW.auto.cashStep || 3) + ' · ' + (td.autoCfg.inf ? '∞' : Math.max(0, TW.auto.roundsLeft | 0));
 
         // sound / menu / auto toggle labels
         EL.tdSoundBtn.classList.toggle('muted', !H.soundOn);
@@ -573,7 +704,7 @@
         if (!EL.tdAutoChip) return;
         const autoOn = !!TW.auto.on;
         EL.tdAutoChip.hidden = !autoOn;
-        if (autoOn) EL.tdAutoChipTxt.textContent = 'AUTO · ' + (TW.auto.cashStep || 3) + ' · ' + (td.autoCfg.inf ? '∞' : Math.max(0, TW.auto.roundsLeft | 0));
+        if (autoOn) EL.tdAutoChipTxt.textContent = 'АВТО · ' + (TW.auto.cashStep || 3) + ' · ' + (td.autoCfg.inf ? '∞' : Math.max(0, TW.auto.roundsLeft | 0));
     }
 
     function tdResetIdle(keepBusy) {
@@ -625,6 +756,16 @@
         H.hapticNotify('error');
         return String(msg || '');
     }
+    /* Сервер держит блокировку 600 мс на игровые запросы (ответ 429 «Слишком быстро…»).
+       Это не ошибка раунда: тихо повторяем запрос чуть позже, не показывая тост. */
+    function tdIsFastErr(res) { return !!(res && /слишком быстро|подождите/i.test(String(res.error || ''))); }
+    function tdBusyRetry(fn, delay) {
+        if (td.retryT) clearTimeout(td.retryT);
+        td.retryT = setTimeout(function () {
+            td.retryT = null;
+            if (H.currentView === 'tower' && !td.busy && !td.flow && !TW.bonusPlaying) fn();
+        }, delay || 650);
+    }
 
     async function tdStart(bonusType) {
         if (td.busy || td.flow || TW.bonusPlaying || td.mode !== 'idle') return;
@@ -650,6 +791,11 @@
         if (!res || !res.ok) {
             tdSetBusy(false);
             if (!(res && res.needSub)) {
+                if (tdIsFastErr(res)) {
+                    tdUpdateUI();
+                    tdBusyRetry(function () { tdStart(bonusType); });
+                    return;
+                }
                 const msg = tdErrText(res);
                 if (TW.auto.on) tdAutoStop();
                 if (/уже есть активная игра/i.test(msg)) { try { await H.authUser(); } catch (e) {} }
@@ -695,7 +841,7 @@
         const now = performance.now();
         const cr = tdCraneAt((now - td.t0) / 1000);
         const C = tdHangCenter(cr);
-        const apiP = H.api('/api/tower/step', {});
+        const apiP = H.api('/api/tower/step', { gameId: TW.gameId });
         tdSfx('blockLaunch', 0.85);
         H.haptic('light');
         td.hangVisible = false;
@@ -707,7 +853,15 @@
         if (!res || !res.ok) {
             td.hangVisible = true;
             if (!(res && res.needSub)) {
-                const msg = tdErrText(res);
+                const msg = (res && res.error) || 'Ошибка сети';
+                const fast = tdIsFastErr(res);
+                if (!fast) tdErrText(res);
+                if (fast) {
+                    tdSetBusy(false); tdUpdateUI();
+                    if (TW.auto.on) tdAutoContinue();
+                    else tdBusyRetry(tdDoStep);
+                    return;
+                }
                 if (TW.auto.on) tdAutoStop();
                 if (/завершен|не найден|пройдите хотя бы/i.test(msg)) {
                     await tdResetFlow();
@@ -810,9 +964,15 @@
         tdSetBusy(true);
         tdUpdateUI();
         H.haptic('medium');
-        const res = await H.api('/api/tower/cashout', {});
+        const res = await H.api('/api/tower/cashout', { gameId: TW.gameId });
         if (!res || !res.ok) {
             if (res && res.needSub) { tdSetBusy(false); tdUpdateUI(); return; }
+            if (tdIsFastErr(res)) {
+                tdSetBusy(false); tdUpdateUI();
+                if (TW.auto.on) tdAutoContinue();
+                else tdBusyRetry(function () { tdCashout(force); });
+                return;
+            }
             const msg = tdErrText(res);
             if (TW.auto.on) tdAutoStop();
             if (/завершен|не найден|пройдите хотя бы/i.test(msg)) {
@@ -1255,58 +1415,132 @@
     }
 
     /* ------------------------------------------------------------------ draw */
-    function tdDrawFrame(ctx, atlas, key, cx, cy, scale, alpha, rot) {
-        const m = tdMeta(atlas, key); const im = tdGetImg(atlas, key);
-        if (!m || !tdImgOk(im)) return;
+    /* дом-блок: спрайт 300×300 (весь дом), рисуем по центру (cx, cy) */
+    function tdDrawBlock(ctx, name, cx, cy, scale, rot, alpha) {
+        const im = tdImg(name);
+        if (!tdImgOk(im)) return;
         ctx.save();
         if (alpha !== undefined && alpha !== 1) ctx.globalAlpha *= Math.max(0, alpha);
         ctx.translate(cx, cy);
         if (rot) ctx.rotate(rot);
-        ctx.drawImage(im, (m[2] - m[4] / 2) * scale, (m[3] - m[5] / 2) * scale, m[0] * scale, m[1] * scale);
+        ctx.drawImage(im, -150 * scale, -150 * scale, 300 * scale, 300 * scale);
         ctx.restore();
     }
-    function tdDrawBoxRot(ctx, atlas, key, cx, cy, scale, rot) {
-        const m = tdMeta(atlas, key); const im = tdGetImg(atlas, key);
-        if (!m || !tdImgOk(im)) return;
+    function tdDrawSmoke(ctx, s, now) {
+        const age = now - s.t0 - s.delay;
+        if (age < 0) return;
+        const p = Math.min(1, age / s.dur);
+        const im = tdImg('smoke');
+        if (!tdImgOk(im)) return;
+        const sc = s.scale * (0.55 + 0.95 * tdEaseOutCubic(p));
+        const alpha = Math.max(0, (1 - p * p)) * s.alpha;
+        if (alpha <= 0.01) return;
         ctx.save();
-        ctx.translate(cx, cy);
-        if (rot) ctx.rotate(rot);
-        ctx.drawImage(im, (m[2] - 149) * scale, (m[3] - 149) * scale, m[0] * scale, m[1] * scale);
+        ctx.globalAlpha *= alpha;
+        ctx.translate(s.x + s.vx * p, s.y + s.vy * p);
+        ctx.rotate(s.rot + (s.vr || 0) * p);
+        ctx.drawImage(im, -128 * sc, -128 * sc, 256 * sc, 256 * sc);
         ctx.restore();
     }
-    function tdDrawBg(ctx, key, natW, natH, scale, bottomY, alpha) {
-        const m = tdMeta('back_main', key); const im = tdGetImg('back_main', key);
-        if (!m || !tdImgOk(im)) return;
-        let w = natW * scale, h = natH * scale;
-        const minW = td.vw + 40;
-        if (w < minW) { const k = minW / w; w = minW; h = h * k; }
-        ctx.globalAlpha = alpha;
-        ctx.drawImage(im, td.fx - w / 2, bottomY - h, w, h);
-        ctx.globalAlpha = 1;
-    }
+    /* кран-балка: процедурная ферма на всю ширину сцены + тележка с клешнёй (crane.webp) */
     function tdDrawCrane(ctx, cr) {
-        const cy = cr.craneY;
-        const im4 = tdGetImg('tower', 'kran4');
-        const cableH = Math.max(20, cy - 22);
-        if (tdImgOk(im4)) ctx.drawImage(im4, cr.px - 15.5, 0, 31, cableH);
-        const im3 = tdGetImg('tower', 'kran3');
-        if (tdImgOk(im3)) ctx.drawImage(im3, cr.px - 22 * 0.92, cy - 32.5 * 0.92, 44 * 0.92, 65 * 0.92);
-        const im2 = tdGetImg('tower', 'kran2');
-        if (tdImgOk(im2)) ctx.drawImage(im2, cr.px - 13.5 * 1.4, cr.clawY - 16 * 1.4, 27 * 1.4, 32 * 1.4);
+        const vw = td.vw, by = 42, bh = 20;
+        ctx.save();
+        // ферма
+        ctx.fillStyle = '#241a52';
+        ctx.fillRect(-40, by - 4, vw + 80, bh + 8);
+        ctx.fillStyle = '#ffd23f';
+        ctx.fillRect(-40, by, vw + 80, bh);
+        ctx.fillStyle = '#f2a51c';
+        ctx.fillRect(-40, by + bh - 5, vw + 80, 5);
+        ctx.strokeStyle = '#241a52'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+        ctx.beginPath();
+        const seg = 46;
+        for (let x = -seg, i = 0; x < vw + seg; x += seg, i++) {
+            ctx.moveTo(x, by + 1); ctx.lineTo(x + seg, by + bh - 1);
+            ctx.moveTo(x + seg, by + 1); ctx.lineTo(x, by + bh - 1);
+            ctx.moveTo(x, by + 1); ctx.lineTo(x, by + bh - 1);
+        }
+        ctx.stroke();
+        // рельс снизу
+        ctx.fillStyle = '#3a2d7a';
+        ctx.fillRect(-40, by + bh + 4, vw + 80, 4);
+        // тросы подъёма тележки к балке
+        ctx.strokeStyle = '#1c1638'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cr.px - 40, cr.craneY - 54); ctx.lineTo(cr.px - 40, by + bh + 8);
+        ctx.moveTo(cr.px + 40, cr.craneY - 54); ctx.lineTo(cr.px + 40, by + bh + 8);
+        ctx.stroke();
+        // тележка + клешня (якорь крюка в локальной (80,140) из 160×150)
+        const im = tdImg('crane');
+        if (tdImgOk(im)) ctx.drawImage(im, cr.px - 80, cr.clawY - 140, 160, 150);
+        // мигалки на концах балки
+        const blink = 0.55 + 0.45 * Math.sin(performance.now() / 240);
+        ctx.globalAlpha = blink;
+        ctx.fillStyle = '#ff6b5e';
+        ctx.beginPath(); ctx.arc(14, by - 10, 6, 0, 6.2832); ctx.fill();
+        ctx.beginPath(); ctx.arc(vw - 14, by - 10, 6, 0, 6.2832); ctx.fill();
+        ctx.restore();
     }
     function tdDrawRopes(ctx, cr, C) {
         const c = Math.cos(cr.rot), s = Math.sin(cr.rot);
         ctx.save();
-        ctx.strokeStyle = '#2b1d12'; ctx.lineWidth = 2.8; ctx.lineCap = 'round';
-        const pts = [[-26, -92], [26, -92]];
+        ctx.lineCap = 'round';
+        const pts = [[-92, -92], [92, -92]];
         for (let i = 0; i < pts.length; i++) {
             const lx = pts[i][0], ly = pts[i][1];
             const ax = C.x + lx * c - ly * s, ay = C.y + lx * s + ly * c;
             ctx.beginPath();
-            ctx.moveTo(cr.px + (lx < 0 ? -5 : 5), cr.clawY + 18);
+            ctx.moveTo(cr.px + (lx < 0 ? -6 : 6), cr.clawY + (lx < 0 ? 4 : 8));
             ctx.lineTo(ax, ay);
-            ctx.stroke();
+            ctx.strokeStyle = '#1c1638'; ctx.lineWidth = 5; ctx.stroke();
+            ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2.2; ctx.stroke();
+            // крепление на крыше
+            ctx.fillStyle = '#1c1638';
+            ctx.beginPath(); ctx.arc(ax, ay, 5, 0, 6.2832); ctx.fill();
         }
+        ctx.restore();
+    }
+    function tdDrawFlash(ctx, f, now) {
+        const p = tdClamp01((now - f.t0) / f.dur);
+        const a = Math.max(0, 1 - p);
+        if (a <= 0.01) return;
+        const r = 60 + 130 * tdEaseOutCubic(p) * (f.s || 2) * 0.55;
+        ctx.save();
+        const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
+        g.addColorStop(0, 'rgba(255,240,190,' + (0.95 * a).toFixed(3) + ')');
+        g.addColorStop(0.45, 'rgba(255,210,63,' + (0.55 * a).toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(255,107,94,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, 6.2832); ctx.fill();
+        if (p < 0.7) {
+            ctx.globalAlpha = (1 - p / 0.7);
+            ctx.strokeStyle = '#fff3c8'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+            const r1 = 26 + 80 * tdEaseOutCubic(p), r2 = r1 + 16;
+            for (let i = 0; i < 8; i++) {
+                const ang = i * Math.PI / 4 + 0.2;
+                ctx.beginPath();
+                ctx.moveTo(f.x + Math.cos(ang) * r1, f.y + Math.sin(ang) * r1);
+                ctx.lineTo(f.x + Math.cos(ang) * r2, f.y + Math.sin(ang) * r2);
+                ctx.stroke();
+            }
+        }
+        ctx.restore();
+    }
+    function tdDrawCloud(ctx, x, y, w, h, col, a) {
+        if (a <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha *= a;
+        ctx.fillStyle = col;
+        const r = h / 2;
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arc(x + r, y, r, Math.PI * 0.5, Math.PI * 1.5);
+        ctx.arc(x + w * 0.36, y - h * 0.28, r * 1.15, Math.PI * 0.95, Math.PI * 1.9);
+        ctx.arc(x + w * 0.64, y - h * 0.16, r * 1.05, Math.PI * 1.15, Math.PI * 1.95);
+        ctx.arc(x + w - r, y, r, Math.PI * 1.5, Math.PI * 0.5);
+        ctx.closePath();
+        ctx.fill();
         ctx.restore();
     }
     function tdDrawPopup(ctx, p, now) {
@@ -1325,14 +1559,14 @@
         ctx.globalAlpha = alpha;
         ctx.translate(p.x, p.y - rise);
         ctx.scale(sc, sc);
-        ctx.font = cyr ? ('900 ' + size + 'px "Montserrat", "Segoe UI", sans-serif') : ('400 ' + size + 'px "Luckiest Guy", "Montserrat", sans-serif');
+        ctx.font = cyr ? ('900 ' + size + 'px "Segoe UI", Arial, sans-serif') : ('900 ' + size + 'px "Arial Black", "Segoe UI Black", Impact, sans-serif');
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.lineJoin = 'round'; ctx.miterLimit = 2;
         const g = ctx.createLinearGradient(0, -size * 0.5, 0, size * 0.5);
-        g.addColorStop(0, '#fff27a'); g.addColorStop(0.5, '#ffe23c'); g.addColorStop(1, '#f7a600');
-        ctx.shadowColor = 'rgba(0,0,0,0.38)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 7;
-        ctx.lineWidth = size * 0.13;
-        ctx.strokeStyle = '#5b2b05';
+        g.addColorStop(0, '#fff6d8'); g.addColorStop(0.5, '#ffd23f'); g.addColorStop(1, '#ff8a3d');
+        ctx.shadowColor = 'rgba(12,8,40,0.55)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 7;
+        ctx.lineWidth = size * 0.14;
+        ctx.strokeStyle = '#241a52';
         ctx.strokeText(txt, 0, 0);
         ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
         ctx.fillStyle = g;
@@ -1357,94 +1591,86 @@
         const skyMix = td.skyMix, alt = td.alt, ws = td.worldShift;
         const groundRest = vh - 190, landY = groundRest - 269;
 
-        /* --- sky --- */
-        if (skyMix < 0.999) {
+        /* --- фон: вечерний городок (bg.webp, 1170×2000), прижат к низу сцены --- */
+        const bg = tdImg('bg');
+        if (tdImgOk(bg)) {
+            const BW = 1170, BH = 2000;
+            const sc = Math.max(vw / BW, vh / BH);
+            const dw = BW * sc, dh = BH * sc;
+            const dx = (vw - dw) / 2;
+            const dy = (vh - dh) + Math.min(P * 10, ws * 0.10);
+            ctx.drawImage(bg, dx, dy, dw, dh);
+        } else {
             const g = ctx.createLinearGradient(0, 0, 0, vh);
-            g.addColorStop(0, '#57e1eb'); g.addColorStop(0.35, '#8fe6e9'); g.addColorStop(0.7, '#c8ece6'); g.addColorStop(1, '#d2efe9');
-            ctx.globalAlpha = 1; ctx.fillStyle = g;
-            ctx.fillRect(-40, -40, vw + 80, vh + 80);
+            g.addColorStop(0, '#17123d'); g.addColorStop(0.55, '#5a2d7c'); g.addColorStop(0.8, '#ff6b5e'); g.addColorStop(1, '#ffb86b');
+            ctx.fillStyle = g; ctx.fillRect(-40, -40, vw + 80, vh + 80);
         }
-        if (skyMix > 0.001) {
+        /* ночной оверлей с высотой башни */
+        if (alt > 0.01) {
             const g = ctx.createLinearGradient(0, 0, 0, vh);
-            g.addColorStop(0, tdMixHex('#12c7f4', '#0658c6', alt));
-            g.addColorStop(1, tdMixHex('#10bdf2', '#086fd5', alt));
-            ctx.globalAlpha = skyMix; ctx.fillStyle = g;
-            ctx.fillRect(-40, -40, vw + 80, vh + 80);
-            ctx.globalAlpha = 1;
+            g.addColorStop(0, 'rgba(12,9,44,' + (0.62 * alt).toFixed(3) + ')');
+            g.addColorStop(0.7, 'rgba(24,14,64,' + (0.34 * alt).toFixed(3) + ')');
+            g.addColorStop(1, 'rgba(24,14,64,' + (0.12 * alt).toFixed(3) + ')');
+            ctx.fillStyle = g; ctx.fillRect(-40, -40, vw + 80, vh + 80);
+            // тёплое свечение у горизонта
+            const hg = ctx.createRadialGradient(fx, vh * 0.72, 10, fx, vh * 0.72, vh * 0.55);
+            hg.addColorStop(0, 'rgba(255,140,90,' + (0.20 * alt).toFixed(3) + ')');
+            hg.addColorStop(1, 'rgba(255,140,90,0)');
+            ctx.fillStyle = hg; ctx.fillRect(-40, 0, vw + 80, vh);
         }
 
-        /* --- stars --- */
-        if (alt > 0.02) {
-            const im = tdGetImg('back_main', 'star');
-            if (tdImgOk(im)) {
-                for (let i = 0; i < td.stars.length; i++) {
-                    const s = td.stars[i];
-                    const tw = 0.55 + 0.45 * Math.sin(tSec * s.sp + s.ph);
-                    const a = tdClamp01(alt * tw * 1.15);
-                    if (a <= 0.03) continue;
-                    let sy = (s.y - ws * 0.10) % (vh * 0.86); if (sy < 0) sy += vh * 0.86;
-                    const sz = s.s * 170;
-                    ctx.globalAlpha = a;
-                    ctx.drawImage(im, s.x * (vw / 592), sy, sz, sz * 164 / 167);
+        /* --- звёзды (процедурные) --- */
+        const starA = 0.25 + alt * 0.75;
+        if (starA > 0.03) {
+            for (let i = 0; i < td.stars.length; i++) {
+                const s = td.stars[i];
+                const tw = 0.55 + 0.45 * Math.sin(tSec * s.sp + s.ph);
+                const a = tdClamp01(starA * tw);
+                if (a <= 0.03) continue;
+                let sy = (s.y - ws * 0.10) % (vh * 0.72); if (sy < 0) sy += vh * 0.72;
+                const sx = s.x * (vw / 592) % (vw + 20) - 10;
+                const r = 1.1 + tdClamp01((s.s - 0.055) / 0.075) * 1.9;
+                ctx.globalAlpha = a;
+                ctx.fillStyle = '#fff3d6';
+                ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.2832); ctx.fill();
+                if (r > 1.7) {
+                    ctx.strokeStyle = 'rgba(255,243,214,' + (0.7 * a).toFixed(3) + ')'; ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(sx - r * 2.4, sy); ctx.lineTo(sx + r * 2.4, sy);
+                    ctx.moveTo(sx, sy - r * 2.4); ctx.lineTo(sx, sy + r * 2.4);
+                    ctx.stroke();
                 }
-                ctx.globalAlpha = 1;
-            }
-        }
-
-        /* --- clouds --- */
-        const cloudA = Math.max(0, 0.95 - alt * 0.75);
-        if (cloudA > 0.01) {
-            for (let i = 0; i < td.clouds.length; i++) {
-                const c = td.clouds[i];
-                const m = tdMeta('back_main', c.k); const im = tdGetImg('back_main', c.k);
-                if (!m || !tdImgOk(im)) continue;
-                const w = m[0], h = m[1];
-                const span = vw + w + 160;
-                let x = (c.x * span + c.sp * tSec) % span; if (x < 0) x += span; x -= w + 80;
-                const y = c.y - ws * 0.06;
-                ctx.globalAlpha = cloudA * c.a;
-                ctx.drawImage(im, x, y, w, h);
             }
             ctx.globalAlpha = 1;
         }
 
-        /* --- backgrounds --- */
-        if (skyMix < 0.999) tdDrawBg(ctx, 'city_2_1', 1079, 671, 0.70, groundRest - 92 + ws, 0.92 * (1 - skyMix));
-        if (skyMix > 0.001) tdDrawBg(ctx, 'first_floor_09_1', 816, 486, 1.0, groundRest + ws + 10, skyMix);
-        tdDrawBg(ctx, 'first_floor_08_1', 1062, 367, 1.0, groundRest + ws + 200, 1);
-        tdDrawBg(ctx, 'first_floor_05_1', 502, 61, 1.0, groundRest + ws + 26, 1);
-
-        /* --- landing flashes --- */
-        for (let i = 0; i < td.flashes.length; i++) {
-            const f = td.flashes[i];
-            const p = tdClamp01((now - f.t0) / f.dur);
-            const s = 0.75 + (f.s - 0.75) * tdEaseOutCubic(p);
-            tdDrawFrame(ctx, 'back_main', 'first_floor_16_1', f.x, f.y, s, Math.max(0, 1 - p * p));
+        /* --- облака (процедурные) --- */
+        const cloudA = Math.max(0.12, 0.85 - alt * 0.55);
+        for (let i = 0; i < td.clouds.length; i++) {
+            const c = td.clouds[i];
+            const span = vw + c.w + 160;
+            let x = (c.x * span + c.sp * tSec) % span; if (x < 0) x += span; x -= c.w + 80;
+            const y = c.y - ws * 0.06 * c.dp;
+            tdDrawCloud(ctx, x, y, c.w, c.h, c.col, cloudA * c.a);
         }
 
-        /* --- smoke --- */
-        for (let i = 0; i < td.smokes.length; i++) {
-            const s = td.smokes[i];
-            const age = now - s.t0 - s.delay;
-            if (age < 0) continue;
-            const p = Math.min(1, age / s.dur);
-            const idx = Math.min(9, Math.floor(p * 10));
-            const key = s.prefix + String(idx).padStart(5, '0');
-            const sc = s.scale * (0.75 + 0.45 * p);
-            tdDrawFrame(ctx, 'tower', key, s.x + s.vx * p, s.y + s.vy * p, sc, (1 - p * p) * s.alpha);
-        }
+        /* --- вспышки приземления --- */
+        for (let i = 0; i < td.flashes.length; i++) tdDrawFlash(ctx, td.flashes[i], now);
 
-        /* --- landed blocks --- */
+        /* --- дым --- */
+        for (let i = 0; i < td.smokes.length; i++) tdDrawSmoke(ctx, td.smokes[i], now);
+
+        /* --- уложенные дома --- */
         for (let i = 0; i < td.blocks.length; i++) {
             const b = td.blocks[i];
             const top = landY + P * (td.n - 1 - b.e) + td.cam;
-            tdDrawBoxRot(ctx, 'tower', b.skin, fx + b.xOff - 149 + 149, top + 149, K, 0);
+            tdDrawBlock(ctx, b.skin, fx + b.xOff, top + 149, K, 0, 1);
         }
         if (td.brokenBlock) {
-            tdDrawBoxRot(ctx, 'tower', td.brokenBlock.skin, fx + td.brokenBlock.xOff, landY - P + 149, K, 0);
+            tdDrawBlock(ctx, td.brokenBlock.skin, fx + td.brokenBlock.xOff, landY - P + 149, K, 0, 1);
         }
 
-        /* --- crane + hanging block --- */
+        /* --- кран + висящий дом --- */
         const cr = tdCraneAt(tSec);
         tdDrawCrane(ctx, cr);
         if (td.hangVisible && !td.falling && !td.flow && !td.resetFx) {
@@ -1455,11 +1681,11 @@
                 const skin = tdSkin(key, e, len);
                 const C = tdHangCenter(cr);
                 tdDrawRopes(ctx, cr, C);
-                tdDrawBoxRot(ctx, 'tower', skin, C.x, C.y, K, cr.rot);
+                tdDrawBlock(ctx, skin, C.x, C.y, K, cr.rot, 1);
             }
         }
 
-        /* --- falling block --- */
+        /* --- падающий дом --- */
         if (td.falling) {
             const f = td.falling;
             const p = tdClamp01((now - f.t0) / f.dur);
@@ -1467,35 +1693,43 @@
             const x = f.cx0 + (tx - f.cx0) * p;
             const y = f.cy0 + (ty - f.cy0) * (p * p);
             const rot = f.rot0 * (1 - p);
-            tdDrawBoxRot(ctx, 'tower', f.skin, x, y, K, rot);
+            tdDrawBlock(ctx, f.skin, x, y, K, rot, 1);
         }
 
-        /* --- broken tumbling block --- */
+        /* --- рушащийся дом --- */
         if (td.brokenFall) {
             const b = td.brokenFall;
             const p = tdClamp01((now - b.t0) / b.dur);
             const x = b.cx0 + b.dir * 110 * p;
             const y = b.cy0 + 1650 * p * p;
             const rot = b.dir * (0.35 + 5.2 * p);
-            tdDrawBoxRot(ctx, 'tower', b.skin, x, y, K, rot);
+            tdDrawBlock(ctx, b.skin, x, y, K, rot, 1);
             td.brokenBlock = null;
         }
 
-        /* --- popups --- */
+        /* --- всплывающие подписи --- */
         for (let i = 0; i < td.popups.length; i++) tdDrawPopup(ctx, td.popups[i], now);
 
-        /* --- coins --- */
-        for (let i = 0; i < td.coins.length; i++) {
-            const c = td.coins[i];
-            const age = (now - c.t0) / 1000;
-            if (age < 0 || age > c.life) continue;
-            const frame = Math.floor(age * 24 + c.phase) % 14;
-            const key = 'coin_coin_' + String(frame).padStart(5, '0');
-            const alpha = Math.min(1, (c.life - age) / 0.25);
-            tdDrawFrame(ctx, 'coins', key, c.x, c.y, c.size / 188, Math.max(0, alpha), 0);
+        /* --- монеты (coin.webp, вращение через scaleX) --- */
+        const coin = tdImg('coin');
+        if (tdImgOk(coin)) {
+            for (let i = 0; i < td.coins.length; i++) {
+                const c = td.coins[i];
+                const age = (now - c.t0) / 1000;
+                if (age < 0 || age > c.life) continue;
+                const alpha = Math.min(1, (c.life - age) / 0.25);
+                const sx = Math.max(0.16, Math.abs(Math.cos(age * (c.spin || 8) + (c.phase || 0))));
+                const sz = c.size;
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, alpha);
+                ctx.translate(c.x, c.y);
+                ctx.scale(sx, 1);
+                ctx.drawImage(coin, -sz / 2, -sz / 2, sz, sz);
+                ctx.restore();
+            }
         }
 
-        /* --- reset overlay --- */
+        /* --- занавес сброса --- */
         if (td.resetFx) {
             const p = tdClamp01((now - td.resetFx.t0) / td.resetFx.dur);
             let a;
@@ -1503,7 +1737,7 @@
             else if (p < 0.42) a = 1;
             else a = 1 - tdSmooth((p - 0.42) / 0.58);
             if (a > 0.001) {
-                ctx.globalAlpha = a; ctx.fillStyle = '#0843b4';
+                ctx.globalAlpha = a; ctx.fillStyle = '#1b1040';
                 ctx.fillRect(-40, -40, vw + 80, vh + 80);
                 ctx.globalAlpha = 1;
             }
@@ -1627,11 +1861,6 @@
             'tdAutoInf', 'tdAutoToggle'];
         ids.forEach(function (id) { EL[id] = document.getElementById(id); });
 
-        // статические картинки из data-img
-        root.querySelectorAll('img[data-img]').forEach(function (img) {
-            const key = img.getAttribute('data-img');
-            if (key) img.src = IMG_BASE + key + '.png';
-        });
         td.nodes = Array.prototype.slice.call(root.querySelectorAll('.td-lad-node'));
         td.lbls = Array.prototype.slice.call(root.querySelectorAll('.td-lad-lbl'));
 
@@ -1658,11 +1887,11 @@
             }
         })();
         td.clouds = [
-            { k: 'first_floor_11_1', x: 0.10, y: 86, sp: 5, a: 0.95 },
-            { k: 'first_floor_15_1', x: 0.62, y: 318, sp: 3.5, a: 0.9 },
-            { k: 'first_floor_14_1', x: 0.86, y: 196, sp: 4.5, a: 0.9 },
-            { k: 'first_floor_11_1', x: 0.40, y: 546, sp: 6.5, a: 0.85 },
-            { k: 'first_floor_14_1', x: 0.26, y: 640, sp: 3, a: 0.8 }
+            { x: 0.10, y: 150, w: 190, h: 46, sp: 4.5, dp: 1.0, a: 0.38, col: '#b07ad6' },
+            { x: 0.62, y: 330, w: 240, h: 52, sp: 3.2, dp: 1.3, a: 0.44, col: '#ff9c8a' },
+            { x: 0.86, y: 250, w: 150, h: 38, sp: 5.2, dp: 1.1, a: 0.32, col: '#8a6ad0' },
+            { x: 0.40, y: 520, w: 300, h: 56, sp: 6.0, dp: 1.6, a: 0.40, col: '#ffb08a' },
+            { x: 0.26, y: 680, w: 210, h: 44, sp: 3.0, dp: 1.9, a: 0.34, col: '#ff8f9a' }
         ];
 
         tdInitAudio();

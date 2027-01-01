@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -19,7 +19,7 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
         <link rel="stylesheet" href="styles.css?v=30">
         <link rel="stylesheet" href="desktop.css?v=14">
-        <link rel="stylesheet" href="towerdash.css?v=3">
+        <link rel="stylesheet" href="towerdash.css?v=7">
 </head>
 <body>
 <div id="appLoader" class="app-loader">
@@ -228,7 +228,7 @@
                     <span class="lobby-game-art"><div class="lobby-game-art-inner"><img src="Pickaxenewglavnaya.webp" alt="" loading="lazy" onerror="this.style.display='none'"></div></span>
                 </button>
                 <button class="lobby-game-card lobby-game-tower" id="lobbyGameTower" type="button">
-                    <span class="lobby-game-badge new">🏗 NEW · Tower Dash</span>
+                    <span class="lobby-game-badge new">🏗 NEW · Tower Town</span>
                     <span class="lobby-game-art">
                         <span class="lobby-game-art-inner tw-card-scene" aria-hidden="true">
                             <span class="tw-card-cloud c1"></span>
@@ -239,7 +239,7 @@
                     </span>
                     <span class="lobby-game-copy">
                         <span class="lobby-game-name">Башня</span>
-                        <span class="lobby-game-sub">Tower Dash · до x13952</span>
+                        <span class="lobby-game-sub">Tower Town · до x13952</span>
                     </span>
                 </button>
             </div>
@@ -817,7 +817,7 @@
                 <canvas class="td-canvas" id="tdCanvas" aria-hidden="true"></canvas>
             </div>
 
-            <img class="td-logo" data-img="ui/logo" alt="Tower Dash" draggable="false">
+            <img class="td-logo" src="towerdash/assets/v2/logo.webp" alt="Tower Town" draggable="false">
 
             <button class="td-sound" id="tdSoundBtn" type="button" aria-label="Звук">
                 <svg class="td-ico-on" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg>
@@ -840,36 +840,35 @@
                 <button class="td-lad-arrow td-lad-down is-grey" id="tdLadDown" type="button" aria-label="Ниже"></button>
             </div>
 
-            <button class="td-buybonus" id="tdBuyBonus" type="button" aria-label="Купить бонус">
-                <img data-img="ui/buy_bonus" alt="BUY BONUS" draggable="false">
-            </button>
+            <button class="td-buybonus" id="tdBuyBonus" type="button" aria-label="Купить бонус"><span class="td-bb-star">★</span><span>БОНУСЫ</span></button>
 
             <div class="td-lives" id="tdLives" hidden>
-                <div class="td-lives-title">ATTEMPTS</div>
+                <div class="td-lives-title">ПОПЫТКИ</div>
                 <div class="td-lives-row" id="tdLivesRow">
-                    <img data-img="helmet/images_helmet_helmet_yellow" alt="" draggable="false">
-                    <img data-img="helmet/images_helmet_helmet_yellow" alt="" draggable="false">
-                    <img data-img="helmet/images_helmet_helmet_yellow" alt="" draggable="false">
+                    <span class="td-helm"><svg viewBox="0 0 64 48" aria-hidden="true"><path class="h-brim" d="M2 36c8-5 18-6 30-6s22 1 30 6c-8 3-18 5-30 5S10 39 2 36z"/><path class="h-body" d="M12 34c0-13 8-24 20-24s20 11 20 24c-6 3-13 4-20 4s-14-1-20-4z"/><path class="h-ridge" d="M29 11h6v25h-6z"/></svg></span>
+                    <span class="td-helm"><svg viewBox="0 0 64 48" aria-hidden="true"><path class="h-brim" d="M2 36c8-5 18-6 30-6s22 1 30 6c-8 3-18 5-30 5S10 39 2 36z"/><path class="h-body" d="M12 34c0-13 8-24 20-24s20 11 20 24c-6 3-13 4-20 4s-14-1-20-4z"/><path class="h-ridge" d="M29 11h6v25h-6z"/></svg></span>
+                    <span class="td-helm"><svg viewBox="0 0 64 48" aria-hidden="true"><path class="h-brim" d="M2 36c8-5 18-6 30-6s22 1 30 6c-8 3-18 5-30 5S10 39 2 36z"/><path class="h-body" d="M12 34c0-13 8-24 20-24s20 11 20 24c-6 3-13 4-20 4s-14-1-20-4z"/><path class="h-ridge" d="M29 11h6v25h-6z"/></svg></span>
                 </div>
             </div>
 
             <div class="td-cityhud" id="tdCityHud" hidden>
-                <div class="td-city-round" id="tdCityRound">ROUND 1/13</div>
+                <div class="td-city-round" id="tdCityRound">ДОМ 1/13</div>
                 <div class="td-city-sum" id="tdCitySum">x0.00</div>
             </div>
 
             <div class="td-qc" id="tdQc">
-                <img class="td-qc-folder" data-img="quality_cntrl/quality_cntrl_folder_2" alt="" draggable="false">
-                <img class="td-qc-t2" data-img="quality_cntrl/quality_cntrl_txt_2" alt="" draggable="false">
-                <img class="td-qc-stamp" id="tdQcStamp" data-img="quality_cntrl/quality_cntrl_well_done" alt="" draggable="false">
-                <img class="td-qc-t1" data-img="quality_cntrl/quality_cntrl_txt_1" alt="" draggable="false">
-                <div class="td-qc-val" id="tdQcVal">1.04X</div>
+                <div class="td-qc-card">
+                    <div class="td-qc-head"><span>ДОМ ПРИНЯТ</span><i>✓</i></div>
+                    <div class="td-qc-t1">ПРОВЕРКА КАЧЕСТВА</div>
+                    <div class="td-qc-val" id="tdQcVal">1.04X</div>
+                    <div class="td-qc-stamp" id="tdQcStamp">ЗАЧЁТ</div>
+                </div>
             </div>
 
             <div class="td-hud" id="tdHud">
                 <div class="td-panel"></div>
                 <div class="td-betzone" id="tdBetBtn" role="button" tabindex="0" aria-label="Ставка">
-                    <span class="td-lbl">BET</span>
+                    <span class="td-lbl">СТАВКА</span>
                     <span class="td-betval"><span class="td-cur">★</span><span id="tdBetVal">10</span></span>
                 </div>
                 <button class="td-chev td-bet-up" id="tdBetUp" type="button" aria-label="Увеличить ставку"></button>
@@ -880,19 +879,19 @@
                 <button class="td-chev td-diff-up" id="tdDiffUp" type="button" aria-label="Сменить сложность"></button>
                 <button class="td-chev td-diff-down td-chev-down" id="tdDiffDown" type="button" aria-label="Сменить сложность"></button>
                 <div class="td-right-idle" id="tdRightIdle">
-                    <span class="td-lbl">DIFFICULTY</span>
-                    <span class="td-diffval" id="tdDiffVal">MEDIUM</span>
+                    <span class="td-lbl">СЛОЖНОСТЬ</span>
+                    <span class="td-diffval" id="tdDiffVal">СРЕДНЯЯ</span>
                 </div>
                 <button class="td-cash" id="tdCashBtn" type="button" hidden>
-                    <span class="td-lbl">CASHOUT</span>
+                    <span class="td-lbl">ЗАБРАТЬ</span>
                     <span class="td-cashval"><span class="td-cur">★</span><span id="tdCashVal">0</span></span>
                 </button>
                 <div class="td-bonuscell" id="tdBonusCell" hidden>
-                    <span class="td-lbl" id="tdBonusLbl">BONUS</span>
+                    <span class="td-lbl" id="tdBonusLbl">БОНУС</span>
                     <span class="td-bonusval" id="tdBonusVal">x1.00</span>
                 </div>
                 <div class="td-balance">
-                    <span class="td-bal-lbl">BALANCE</span>
+                    <span class="td-bal-lbl">БАЛАНС</span>
                     <span class="td-bal-star">★</span>
                     <b id="tdBalVal">0</b>
                 </div>
@@ -900,18 +899,21 @@
 
             <button class="td-autochip" id="tdAutoChip" type="button" hidden>
                 <span class="td-chip-dot"></span>
-                <span id="tdAutoChipTxt">AUTO · 3 · 10</span>
-                <b>STOP</b>
+                <span id="tdAutoChipTxt">АВТО · 3 · 10</span>
+                <b>СТОП</b>
             </button>
 
             <div class="td-win" id="tdWin" hidden>
-                <div class="td-win-title">WIN!</div>
+                <div class="td-win-title">ВЫИГРЫШ!</div>
                 <div class="td-win-amt" id="tdWinAmt">+0 ★</div>
             </div>
 
             <div class="td-complete" id="tdComplete" hidden>
-                <img data-img="construction_complete/card_04_1" alt="" draggable="false">
-                <div class="td-complete-txt">CONSTRUCTION COMPLETE!</div>
+                <div class="td-complete-card">
+                    <div class="td-complete-roof"><i></i><i></i><i></i><i></i><i></i></div>
+                    <div class="td-complete-txt">БАШНЯ ГОТОВА!</div>
+                    <div class="td-complete-sub">Башня достроена до конца — забирайте выигрыш!</div>
+                </div>
             </div>
 
             <div class="td-mask" id="tdMask"></div>
@@ -925,7 +927,7 @@
                     <button class="td-btn" id="tdMenuRules" type="button">ПРАВИЛА</button>
                     <button class="td-btn" id="tdMenuSound" type="button">ЗВУК: ВКЛ</button>
                 </div>
-                <div class="td-sheet-note">Стройте башню блок за блоком и забирайте выигрыш в любой момент. В бонусах «Touch the skies!» и «Build your city!» можно сорвать крупный куш!</div>
+                <div class="td-sheet-note">Стройте башню дом за домом и забирайте выигрыш в любой момент. В бонусах «Три попытки» и «Город мечты» можно сорвать крупный куш!</div>
             </div>
 
             <div class="td-sheet" id="tdSheetBonus" role="dialog" aria-label="Бонусы">
@@ -933,16 +935,20 @@
                 <button class="td-sh-close" type="button" data-close-sheet aria-label="Закрыть">✕</button>
                 <div class="td-bcards">
                     <div class="td-bcard">
-                        <img class="td-bcard-art" data-img="bonus_card/kaska_kaska_01" alt="" draggable="false">
-                        <div class="td-bcard-name">Touch the skies!</div>
-                        <div class="td-bcard-desc">3 попытки построить башню. Упавший блок отнимает попытку, но построенные этажи остаются.</div>
+                        <div class="td-bcard-art" aria-hidden="true">
+                            <svg viewBox="0 0 120 92"><defs><linearGradient id="tdSg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b5e"/><stop offset="1" stop-color="#c23a55"/></linearGradient></defs><rect x="4" y="6" width="112" height="80" rx="16" fill="#241a52"/><rect x="8" y="10" width="104" height="72" rx="13" fill="url(#tdSg1)"/><path d="M12 70c10-6 22-7 48-7s38 1 48 7c-12 5-28 8-48 8s-36-3-48-8z" fill="#3a2d7a"/><path d="M30 66c0-20 13-37 30-37s30 17 30 37c-9 5-19 6-30 6s-21-1-30-6z" fill="#ffd23f"/><path d="M57 24h6v42h-6z" fill="#f2a51c"/><path d="M30 58h60c0 3-1 6-2 8H32c-1-2-2-5-2-8z" fill="#2ec4b6"/><circle cx="60" cy="20" r="5" fill="#ffe9c4"/></svg>
+                        </div>
+                        <div class="td-bcard-name">Три попытки</div>
+                        <div class="td-bcard-desc">3 попытки построить башню. Упавший дом отнимает попытку, но построенные этажи остаются.</div>
                         <div class="td-bcard-price">50× ставки · <b id="tdBonusPrice3">500 ⭐</b></div>
                         <button class="td-btn gold buy" id="tdBuyThreeLives" type="button">КУПИТЬ</button>
                     </div>
                     <div class="td-bcard">
-                        <img class="td-bcard-art" data-img="bonus_card/kran_kran_10" alt="" draggable="false">
-                        <div class="td-bcard-name">Build your city!</div>
-                        <div class="td-bcard-desc">13 башен в Medium строятся автоматически. Множители всех башен суммируются.</div>
+                        <div class="td-bcard-art" aria-hidden="true">
+                            <svg viewBox="0 0 120 92"><defs><linearGradient id="tdSg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2d8a"/><stop offset="1" stop-color="#6b3fa0"/></linearGradient></defs><rect x="4" y="6" width="112" height="80" rx="16" fill="#241a52"/><rect x="8" y="10" width="104" height="72" rx="13" fill="url(#tdSg2)"/><circle cx="88" cy="30" r="10" fill="#ffb86b"/><rect x="18" y="54" width="14" height="28" fill="#ff6b5e"/><path d="M18 54l7-8 7 8z" fill="#ffe9c4"/><rect x="36" y="40" width="16" height="42" fill="#2ec4b6"/><path d="M36 40l8-10 8 10z" fill="#ffd23f"/><rect x="56" y="50" width="14" height="32" fill="#e9e0fa"/><path d="M56 50l7-7 7 7z" fill="#ff6b5e"/><rect x="74" y="44" width="16" height="38" fill="#ffd23f"/><path d="M74 44l8-9 8 9z" fill="#2ec4b6"/><rect x="94" y="58" width="12" height="24" fill="#b06a3b"/><path d="M94 58l6-7 6 7z" fill="#ffe9c4"/><g fill="#ffe9c4"><rect x="22" y="60" width="3" height="4"/><rect x="26" y="68" width="3" height="4"/><rect x="41" y="48" width="3" height="4"/><rect x="46" y="58" width="3" height="4"/><rect x="41" y="68" width="3" height="4"/><rect x="60" y="58" width="3" height="4"/><rect x="79" y="52" width="3" height="4"/><rect x="84" y="62" width="3" height="4"/><rect x="98" y="66" width="3" height="4"/></g><rect x="8" y="78" width="104" height="4" fill="#1b1040" opacity="0.5"/></svg>
+                        </div>
+                        <div class="td-bcard-name">Город мечты</div>
+                        <div class="td-bcard-desc">13 домов в «Средней» сложности строятся автоматически. Множители всех домов суммируются.</div>
                         <div class="td-bcard-price">100× ставки · <b id="tdBonusPriceBc">1 000 ⭐</b></div>
                         <button class="td-btn gold buy" id="tdBuyBuildCity" type="button">КУПИТЬ</button>
                     </div>
@@ -954,7 +960,7 @@
                 <div class="td-sh-title">АВТОИГРА</div>
                 <button class="td-sh-close" type="button" data-close-sheet aria-label="Закрыть">✕</button>
                 <div class="td-arow">
-                    <span>Cash Out на этаже</span>
+                    <span>Забрать на этаже</span>
                     <div class="td-stepper">
                         <button type="button" id="tdAutoStepMinus" aria-label="Меньше">−</button>
                         <input id="tdAutoStepVal" type="number" inputmode="numeric" min="1" max="38" step="1" value="3" aria-label="Этаж для кэшаута">
@@ -988,9 +994,9 @@
             </div>
 
             <div class="td-loading" id="tdLoading">
-                <img class="td-load-logo" data-img="ui/logo" alt="Tower Dash" draggable="false">
+                <img class="td-load-logo" src="towerdash/assets/v2/logo.webp" alt="Tower Town" draggable="false">
                 <div class="td-load-bar"><i id="tdLoadFill"></i></div>
-                <div class="td-load-txt">LOADING</div>
+                <div class="td-load-txt">ЗАГРУЗКА</div>
             </div>
         </section>
 
@@ -2331,8 +2337,7 @@
 
 <script src="app.js?v=43"></script>
 <script src="desktop.js?v=6"></script>
-        <script src="towerdash/assets/meta.js"></script>
-        <script src="towerdash.js?v=3"></script>
+        <script src="towerdash.js?v=7"></script>
 <!-- Service Worker отключён, чтобы Telegram WebView не отдавал старый закэшированный HTML -->
 <!-- <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));</script> -->
 <script>

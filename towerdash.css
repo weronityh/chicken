@@ -1,7 +1,6 @@
-@import url('towerdash/assets/fonts/fonts.css');
-
 /* =====================================================================
-   TOWER DASH — 1:1 ремейк (towerdash.css)
+   TOWER TOWN — «Башня» (towerdash.css)
+   Палитра: индиго/слива (фон), коралл/золото (акценты), мята (успех), крем (текст).
    Все размеры внутри сцены — в виртуальных px через --vu.
    --vu  : css-px на 1 виртуальный px (unitless)
    --vw  : ширина сцены в вирт. px (592 в портрете)
@@ -15,16 +14,16 @@
     display: flex; flex-direction: column;
     overflow: hidden; box-sizing: border-box;
     padding: 0 !important;
-    background: #0b78d8;
+    background: #17123d;
     -webkit-user-select: none; user-select: none;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
-    font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif;
+    font-family: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif;
     --vu: 1; --vw: 592; --vh: 1066; --fx: 296;
 }
 #towerView.td-root *, #towerView.td-root *::before, #towerView.td-root *::after { box-sizing: border-box; }
 #towerView [hidden] { display: none !important; }
-#chickenApp[data-view="tower"] { background: #0b78d8; }
+#chickenApp[data-view="tower"] { background: #17123d; }
 
 html.pc #chickenScreen #towerView {
     padding-bottom: 0 !important;
@@ -45,7 +44,7 @@ html.pc #chickenScreen #towerView {
     left: 0; right: 0; top: 0;
     bottom: calc(84px + env(safe-area-inset-bottom, 0px) * 0.65);
     overflow: hidden;
-    background: #0b78d8;
+    background: #17123d;
     isolation: isolate;
 }
 html.pc #towerView .td-stage { bottom: 0; }
@@ -61,12 +60,12 @@ html.pc #towerView .td-stage { bottom: 0; }
 #towerView .td-logo {
     position: absolute;
     left: calc(var(--vu) * (var(--fx) - 274) * 1px);
-    top: calc(var(--vu) * 24px);
-    width: calc(var(--vu) * 130px);
+    top: calc(var(--vu) * 16px);
+    width: calc(var(--vu) * 138px);
     height: auto;
     z-index: 6;
     pointer-events: none;
-    filter: drop-shadow(0 calc(var(--vu) * 3px) calc(var(--vu) * 3px) rgba(0, 30, 70, 0.35));
+    filter: drop-shadow(0 calc(var(--vu) * 4px) calc(var(--vu) * 5px) rgba(8, 4, 30, 0.5));
 }
 #towerView .td-menu,
 #towerView .td-sound {
@@ -74,7 +73,7 @@ html.pc #towerView .td-stage { bottom: 0; }
     z-index: 8;
     border: 0; margin: 0; padding: 0;
     border-radius: 50%;
-    background: rgba(16, 48, 82, 0.42);
+    background: rgba(23, 18, 61, 0.6);
     color: #fff;
     cursor: pointer;
     display: flex; align-items: center; justify-content: center;
@@ -99,7 +98,7 @@ html.pc #towerView .td-stage { bottom: 0; }
 #towerView .td-sound .td-ico-off { display: none; }
 #towerView .td-sound.muted .td-ico-on { display: none; }
 #towerView .td-sound.muted .td-ico-off { display: block; }
-#towerView .td-sound.muted { background: rgba(16, 48, 82, 0.28); color: rgba(255, 255, 255, 0.75); }
+#towerView .td-sound.muted { background: rgba(23, 18, 61, 0.4); color: rgba(255, 255, 255, 0.75); }
 
 /* ---------------- ladder ---------------- */
 #towerView .td-ladder {
@@ -118,11 +117,11 @@ html.pc #towerView .td-stage { bottom: 0; }
     border-radius: 999px;
 }
 #towerView .td-lad-track {
-    background: rgba(22, 48, 62, 0.58);
-    box-shadow: 0 0 0 calc(var(--vu) * 2px) rgba(8, 28, 42, 0.20);
+    background: rgba(23, 18, 61, 0.62);
+    box-shadow: 0 0 0 calc(var(--vu) * 2px) rgba(8, 4, 30, 0.3);
 }
 #towerView .td-lad-fill {
-    background: linear-gradient(180deg, #8fe62c 0%, #6ecb16 100%);
+    background: linear-gradient(180deg, #ffe06a 0%, #ff9a3d 100%);
     box-shadow: inset 0 calc(var(--vu) * 1.5px) 0 rgba(255, 255, 255, 0.35);
 }
 #towerView .td-lad-arrow {
@@ -136,8 +135,8 @@ html.pc #towerView .td-stage { bottom: 0; }
 #towerView .td-lad-arrow::before {
     content: ''; position: absolute; inset: calc(var(--vu) * 2px);
     border-radius: 50%;
-    background: linear-gradient(180deg, #ffd94d 0%, #f2a20e 100%);
-    box-shadow: 0 0 0 calc(var(--vu) * 4px) rgba(18, 44, 58, 0.82),
+    background: linear-gradient(180deg, #ff8a7a 0%, #e2453f 100%);
+    box-shadow: 0 0 0 calc(var(--vu) * 4px) rgba(23, 18, 61, 0.88),
                 inset 0 calc(var(--vu) * 2px) 0 rgba(255, 255, 255, 0.45);
 }
 #towerView .td-lad-arrow::after {
@@ -150,7 +149,7 @@ html.pc #towerView .td-stage { bottom: 0; }
     filter: drop-shadow(0 calc(var(--vu) * 1px) 0 rgba(0, 0, 0, 0.25));
 }
 #towerView .td-lad-down::after { transform: rotate(225deg); margin-top: calc(var(--vu) * -2px); }
-#towerView .td-lad-arrow.is-grey::before { background: linear-gradient(180deg, #e4e8ea 0%, #9aa5ab 100%); }
+#towerView .td-lad-arrow.is-grey::before { background: linear-gradient(180deg, #e9e0fa 0%, #9a8fc0 100%); }
 #towerView .td-lad-arrow:active::before { filter: brightness(0.93); }
 #towerView .td-lad-arrow:disabled { opacity: 0.4; cursor: default; }
 #towerView .td-lad-node {
@@ -159,53 +158,71 @@ html.pc #towerView .td-stage { bottom: 0; }
     margin: 0; transform: translate(-50%, -50%);
     border-radius: 50%;
     background: #ffffff;
-    box-shadow: 0 0 0 calc(var(--vu) * 4px) #c6cfd3,
+    box-shadow: 0 0 0 calc(var(--vu) * 4px) #b9a7d6,
                 0 calc(var(--vu) * 2px) calc(var(--vu) * 3px) rgba(0, 0, 0, 0.28);
 }
 #towerView .td-lad-node.done,
 #towerView .td-lad-node.cur {
-    background: #7ed321;
-    box-shadow: 0 0 0 calc(var(--vu) * 4.5px) #7ed321,
+    background: #2ec4b6;
+    box-shadow: 0 0 0 calc(var(--vu) * 4.5px) #2ec4b6,
                 inset 0 0 0 calc(var(--vu) * 4.2px) #ffffff,
                 0 calc(var(--vu) * 2px) calc(var(--vu) * 3px) rgba(0, 0, 0, 0.25);
 }
 #towerView .td-lad-lbl {
     position: absolute; left: 0;
     transform: translate(-50%, -50%);
-    font-family: 'Luckiest Guy', 'Montserrat', sans-serif;
+    font-family: 'Arial Black', 'Segoe UI Black', Impact, 'Segoe UI', sans-serif;
     font-weight: 400;
     font-size: calc(var(--vu) * 28px);
     line-height: 1;
     letter-spacing: calc(var(--vu) * 0.3px);
     white-space: nowrap;
-    color: #ffd21e;
-    -webkit-text-stroke: calc(var(--vu) * 3px) #5a2a07;
+    color: #ffe9c4;
+    -webkit-text-stroke: calc(var(--vu) * 3px) #241a52;
     paint-order: stroke fill;
-    text-shadow: 0 calc(var(--vu) * 3px) 0 #5a2a07,
+    text-shadow: 0 calc(var(--vu) * 3px) 0 #241a52,
                  0 calc(var(--vu) * 5px) calc(var(--vu) * 4px) rgba(0, 0, 0, 0.28);
 }
 #towerView .td-lad-lbl.done,
 #towerView .td-lad-lbl.cur {
-    color: #93e42a;
-    -webkit-text-stroke-color: #35500c;
-    text-shadow: 0 calc(var(--vu) * 3px) 0 #35500c,
+    color: #6ff0dd;
+    -webkit-text-stroke-color: #0f5f5c;
+    text-shadow: 0 calc(var(--vu) * 3px) 0 #0f5f5c,
                  0 calc(var(--vu) * 5px) calc(var(--vu) * 4px) rgba(0, 0, 0, 0.25);
 }
 
-/* ---------------- BUY BONUS ---------------- */
+/* ---------------- BUY BONUS (пилюля) ---------------- */
 #towerView .td-buybonus {
     position: absolute;
     left: calc(var(--vu) * var(--fx) * 1px);
     top: calc(var(--vu) * (var(--vh) - 272) * 1px - var(--navl, 0px));
-    width: calc(var(--vu) * 240px);
     transform: translate(-50%, -50%);
-    margin: 0; padding: 0; border: 0; background: none;
+    display: flex; align-items: center; justify-content: center; gap: calc(var(--vu) * 9px);
+    min-width: calc(var(--vu) * 205px);
+    margin: 0; padding: calc(var(--vu) * 11px) calc(var(--vu) * 22px);
+    border: 0; border-radius: 999px;
+    background: linear-gradient(180deg, #ff8a7a 0%, #ff6b5e 46%, #d9434a 100%);
+    box-shadow: 0 calc(var(--vu) * 5px) 0 #8f2740,
+                0 calc(var(--vu) * 10px) calc(var(--vu) * 16px) rgba(8, 4, 30, 0.45),
+                inset 0 calc(var(--vu) * 2px) 0 rgba(255, 255, 255, 0.35);
+    color: #fff;
+    font-family: 'Arial Black', 'Segoe UI Black', Impact, 'Segoe UI', sans-serif;
+    font-size: calc(var(--vu) * 21px);
+    letter-spacing: calc(var(--vu) * 1.2px);
+    line-height: 1;
     cursor: pointer; z-index: 7;
     transition: transform 0.12s ease, filter 0.15s ease;
     touch-action: manipulation;
 }
-#towerView .td-buybonus img { display: block; width: 100%; height: auto; pointer-events: none; filter: drop-shadow(0 calc(var(--vu) * 4px) calc(var(--vu) * 4px) rgba(0, 0, 0, 0.28)); }
-#towerView .td-buybonus:active { transform: translate(-50%, -50%) scale(0.96); }
+#towerView .td-buybonus .td-bb-star {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: calc(var(--vu) * 30px); height: calc(var(--vu) * 30px);
+    border-radius: 50%;
+    background: #ffd23f; color: #7a3200;
+    font-size: calc(var(--vu) * 18px);
+    box-shadow: inset 0 calc(var(--vu) * -2px) 0 #e08a12;
+}
+#towerView .td-buybonus:active { transform: translate(-50%, -50%) scale(0.96); filter: brightness(0.96); }
 
 /* ---------------- HUD panel ---------------- */
 #towerView .td-hud {
@@ -221,9 +238,9 @@ html.pc #towerView .td-stage { bottom: 0; }
 #towerView .td-panel {
     position: absolute; inset: 0;
     border-radius: calc(var(--vu) * 16px);
-    background: linear-gradient(180deg, #363b40 0%, #292d31 45%, #23272b 100%);
+    background: linear-gradient(180deg, #3d2f80 0%, #2b2064 45%, #221950 100%);
     box-shadow: 0 calc(var(--vu) * 5px) calc(var(--vu) * 14px) rgba(0, 0, 0, 0.35),
-                inset 0 0 0 calc(var(--vu) * 1.5px) #14171a,
+                inset 0 0 0 calc(var(--vu) * 1.5px) #120c34,
                 inset 0 calc(var(--vu) * 2px) 0 rgba(255, 255, 255, 0.07);
     pointer-events: auto;
 }
@@ -232,7 +249,7 @@ html.pc #towerView .td-stage { bottom: 0; }
     font-size: calc(var(--vu) * 12.5px);
     letter-spacing: calc(var(--vu) * 0.8px);
     line-height: 1.1;
-    color: #a3adb3;
+    color: #b9a7d6;
     text-transform: uppercase;
     white-space: nowrap;
 }
@@ -249,7 +266,7 @@ html.pc #towerView .td-stage { bottom: 0; }
     color: #fff; font-weight: 800; font-size: calc(var(--vu) * 20px); line-height: 1;
     transition: opacity 0.18s ease;
 }
-#towerView .td-betval .td-cur { color: #f7b41c; font-size: calc(var(--vu) * 17px); }
+#towerView .td-betval .td-cur { color: #ffd23f; font-size: calc(var(--vu) * 17px); }
 #towerView .td-betzone.locked { cursor: default; }
 #towerView .td-betzone.locked .td-betval { opacity: 0.55; }
 #towerView .td-betzone.locked .td-lbl { opacity: 0.7; }
@@ -264,8 +281,8 @@ html.pc #towerView .td-stage { bottom: 0; }
     content: ''; position: absolute; left: 50%; top: 50%;
     width: calc(var(--vu) * 8px); height: calc(var(--vu) * 8px);
     margin-left: calc(var(--vu) * -4px); margin-top: calc(var(--vu) * -2px);
-    border-left: calc(var(--vu) * 3.2px) solid #c9d0d5;
-    border-top: calc(var(--vu) * 3.2px) solid #c9d0d5;
+    border-left: calc(var(--vu) * 3.2px) solid #c9b8ee;
+    border-top: calc(var(--vu) * 3.2px) solid #c9b8ee;
     transform: rotate(45deg);
     border-radius: calc(var(--vu) * 1px);
 }
@@ -290,10 +307,10 @@ html.pc #towerView .td-stage { bottom: 0; }
 #towerView .td-go-core {
     position: absolute; inset: calc(var(--vu) * 5px);
     border-radius: 50%;
-    background: linear-gradient(180deg, #62e26d 0%, #30ba4c 48%, #1b9440 100%);
+    background: linear-gradient(180deg, #ffa294 0%, #ff6b5e 48%, #d9434a 100%);
     box-shadow: inset 0 calc(var(--vu) * 4px) 0 rgba(255, 255, 255, 0.34),
-                inset 0 calc(var(--vu) * -6px) 0 rgba(0, 55, 20, 0.35),
-                0 0 0 calc(var(--vu) * 5px) #1b2024,
+                inset 0 calc(var(--vu) * -6px) 0 rgba(110, 20, 35, 0.42),
+                0 0 0 calc(var(--vu) * 5px) #120c34,
                 0 0 0 calc(var(--vu) * 7px) rgba(255, 255, 255, 0.07);
     display: flex; align-items: center; justify-content: center;
     overflow: hidden;
@@ -301,13 +318,13 @@ html.pc #towerView .td-stage { bottom: 0; }
 }
 #towerView .td-go:active:not(:disabled) .td-go-core { filter: brightness(0.93); }
 #towerView .td-go-txt {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif;
     font-weight: 800;
     font-size: calc(var(--vu) * 25px);
     letter-spacing: calc(var(--vu) * 0.6px);
     color: #fff;
     line-height: 1;
-    text-shadow: 0 calc(var(--vu) * 2px) 0 rgba(0, 60, 22, 0.55);
+    text-shadow: 0 calc(var(--vu) * 2px) 0 rgba(110, 20, 35, 0.6);
     margin-top: calc(var(--vu) * 1px);
 }
 #towerView .td-go-play {
@@ -317,19 +334,19 @@ html.pc #towerView .td-stage { bottom: 0; }
     border-top: calc(var(--vu) * 17px) solid transparent;
     border-bottom: calc(var(--vu) * 17px) solid transparent;
     border-left: calc(var(--vu) * 28px) solid #fff;
-    filter: drop-shadow(0 calc(var(--vu) * 2px) 0 rgba(0, 60, 22, 0.45));
+    filter: drop-shadow(0 calc(var(--vu) * 2px) 0 rgba(110, 20, 35, 0.5));
 }
 #towerView .td-go.play .td-go-txt { display: none; }
 #towerView .td-go.play .td-go-play { display: block; }
 #towerView .td-go.play:not(:disabled) .td-go-core { animation: tdGoPulse 1.7s ease-in-out infinite; }
 #towerView .td-go.dim .td-go-core {
-    background: linear-gradient(180deg, #3f8f5e 0%, #2c7a4e 100%);
-    box-shadow: inset 0 calc(var(--vu) * 3px) 0 rgba(255, 255, 255, 0.10),
-                inset 0 calc(var(--vu) * -5px) 0 rgba(0, 40, 20, 0.30),
-                0 0 0 calc(var(--vu) * 5px) #1b2024,
+    background: linear-gradient(180deg, #7a6198 0%, #59457a 100%);
+    box-shadow: inset 0 calc(var(--vu) * 3px) 0 rgba(255, 255, 255, 0.12),
+                inset 0 calc(var(--vu) * -5px) 0 rgba(30, 14, 60, 0.35),
+                0 0 0 calc(var(--vu) * 5px) #120c34,
                 0 0 0 calc(var(--vu) * 7px) rgba(255, 255, 255, 0.05);
 }
-#towerView .td-go.dim .td-go-txt { color: #b9cdbf; text-shadow: none; }
+#towerView .td-go.dim .td-go-txt { color: #d3c6e6; text-shadow: none; }
 #towerView .td-go.dim .td-go-play { filter: none; opacity: 0.85; }
 #towerView .td-go:disabled { cursor: default; }
 @keyframes tdGoPulse {
@@ -346,7 +363,7 @@ html.pc #towerView .td-stage { bottom: 0; }
     padding-right: calc(var(--vu) * 22px);
     pointer-events: none;
 }
-#towerView .td-right-idle .td-lbl { color: #b9c1c6; }
+#towerView .td-right-idle .td-lbl { color: #b9a7d6; }
 #towerView .td-diffval {
     color: #fff; font-weight: 800; font-size: calc(var(--vu) * 20px); line-height: 1;
     letter-spacing: calc(var(--vu) * 0.3px);
@@ -359,7 +376,7 @@ html.pc #towerView .td-stage { bottom: 0; }
     top: calc(var(--vu) * 6px); bottom: calc(var(--vu) * 6px);
     margin: 0; padding: 0; border: 0;
     border-radius: calc(var(--vu) * 13px);
-    background: linear-gradient(180deg, #ffd23f 0%, #f0b312 55%, #e3a207 100%);
+    background: linear-gradient(180deg, #ffe06a 0%, #ffd23f 55%, #f2a51c 100%);
     box-shadow: inset 0 0 0 calc(var(--vu) * 2px) rgba(122, 72, 0, 0.38),
                 inset 0 calc(var(--vu) * 2px) 0 rgba(255, 255, 255, 0.35),
                 0 calc(var(--vu) * 2px) 0 rgba(0, 0, 0, 0.25);
@@ -378,7 +395,7 @@ html.pc #towerView .td-stage { bottom: 0; }
 #towerView .td-cash:active:not(:disabled) { filter: brightness(0.95); }
 #towerView .td-cash:disabled,
 #towerView .td-cash.dim {
-    background: linear-gradient(180deg, #96863f 0%, #837530 100%);
+    background: linear-gradient(180deg, #8a7d68 0%, #6f6454 100%);
     box-shadow: inset 0 0 0 calc(var(--vu) * 2px) rgba(50, 42, 8, 0.45),
                 inset 0 calc(var(--vu) * 2px) 0 rgba(255, 255, 255, 0.12);
     cursor: default;
@@ -392,15 +409,15 @@ html.pc #towerView .td-stage { bottom: 0; }
     left: calc(var(--vu) * 336px); right: calc(var(--vu) * 6px);
     top: calc(var(--vu) * 6px); bottom: calc(var(--vu) * 6px);
     border-radius: calc(var(--vu) * 13px);
-    background: linear-gradient(180deg, #3c4350 0%, #2c323d 100%);
+    background: linear-gradient(180deg, #3d2f80 0%, #2b2064 100%);
     box-shadow: inset 0 0 0 calc(var(--vu) * 2px) rgba(0, 0, 0, 0.35);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: calc(var(--vu) * 4px);
     pointer-events: none;
 }
-#towerView .td-bonuscell .td-lbl { color: #9fb1c4; font-size: calc(var(--vu) * 13px); }
+#towerView .td-bonuscell .td-lbl { color: #b9a7d6; font-size: calc(var(--vu) * 13px); }
 #towerView .td-bonusval {
-    color: #ffd84a; font-weight: 800; font-size: calc(var(--vu) * 17px); line-height: 1.05;
+    color: #ffd23f; font-weight: 800; font-size: calc(var(--vu) * 17px); line-height: 1.05;
     text-align: center; padding: 0 calc(var(--vu) * 10px);
     max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
@@ -417,9 +434,9 @@ html.pc #towerView .td-stage { bottom: 0; }
     line-height: 1.2;
     text-shadow: 0 calc(var(--vu) * 1px) calc(var(--vu) * 2px) rgba(0, 0, 0, 0.35);
 }
-#towerView .td-bal-lbl { color: #f5a623; letter-spacing: calc(var(--vu) * 0.6px); }
+#towerView .td-bal-lbl { color: #ffb86b; letter-spacing: calc(var(--vu) * 0.6px); }
 #towerView .td-balance b { color: #ffffff; font-weight: 800; }
-#towerView .td-bal-star { color: #f7b41c; font-size: calc(var(--vu) * 13px); }
+#towerView .td-bal-star { color: #ffd23f; font-size: calc(var(--vu) * 13px); }
 
 /* ---------------- three lives HUD ---------------- */
 #towerView .td-lives {
@@ -438,12 +455,18 @@ html.pc #towerView .td-stage { bottom: 0; }
     text-shadow: 0 calc(var(--vu) * 1px) calc(var(--vu) * 2px) rgba(0, 0, 0, 0.5);
     padding-right: calc(var(--vu) * 6px);
 }
-#towerView .td-lives-row { display: flex; gap: calc(var(--vu) * 1px); }
-#towerView .td-lives-row img {
-    width: calc(var(--vu) * 64px); height: auto; display: block;
-    filter: drop-shadow(0 calc(var(--vu) * 3px) calc(var(--vu) * 2px) rgba(0, 0, 0, 0.35));
+#towerView .td-lives-row { display: flex; gap: calc(var(--vu) * 2px); }
+#towerView .td-helm {
+    display: block;
+    width: calc(var(--vu) * 60px); height: calc(var(--vu) * 45px);
+    filter: drop-shadow(0 calc(var(--vu) * 3px) calc(var(--vu) * 2px) rgba(8, 4, 30, 0.45));
+    transition: opacity 0.18s ease, filter 0.18s ease;
 }
-#towerView .td-lives-row img.off { filter: grayscale(0.15) drop-shadow(0 calc(var(--vu) * 3px) calc(var(--vu) * 2px) rgba(0, 0, 0, 0.3)); opacity: 0.95; }
+#towerView .td-helm svg { display: block; width: 100%; height: 100%; }
+#towerView .td-helm .h-body { fill: #ffd23f; }
+#towerView .td-helm .h-ridge { fill: #f2a51c; }
+#towerView .td-helm .h-brim { fill: #ffb86b; }
+#towerView .td-helm.off { filter: grayscale(1) drop-shadow(0 calc(var(--vu) * 3px) calc(var(--vu) * 2px) rgba(8, 4, 30, 0.35)); opacity: 0.36; }
 
 /* ---------------- build your city HUD ---------------- */
 #towerView .td-cityhud {
@@ -462,62 +485,94 @@ html.pc #towerView .td-stage { bottom: 0; }
     color: #fff;
     padding: calc(var(--vu) * 4px) calc(var(--vu) * 14px);
     border-radius: 999px;
-    background: rgba(10, 34, 66, 0.55);
-    box-shadow: inset 0 0 0 calc(var(--vu) * 1.5px) rgba(255, 255, 255, 0.18);
+    background: rgba(23, 18, 61, 0.66);
+    box-shadow: inset 0 0 0 calc(var(--vu) * 1.5px) rgba(255, 210, 63, 0.35);
     white-space: nowrap;
 }
 #towerView .td-city-sum {
-    font-family: 'Luckiest Guy', 'Montserrat', sans-serif;
+    font-family: 'Arial Black', 'Segoe UI Black', Impact, 'Segoe UI', sans-serif;
     font-size: calc(var(--vu) * 40px);
     line-height: 1;
-    color: #ffd21e;
-    -webkit-text-stroke: calc(var(--vu) * 4px) #5a2a07;
+    color: #ffd23f;
+    -webkit-text-stroke: calc(var(--vu) * 4px) #241a52;
     paint-order: stroke fill;
-    text-shadow: 0 calc(var(--vu) * 4px) 0 #5a2a07, 0 calc(var(--vu) * 7px) calc(var(--vu) * 6px) rgba(0, 0, 0, 0.3);
+    text-shadow: 0 calc(var(--vu) * 4px) 0 #241a52, 0 calc(var(--vu) * 7px) calc(var(--vu) * 6px) rgba(8, 4, 30, 0.4);
     white-space: nowrap;
 }
 
-/* ---------------- QUALITY CONTROL clipboard ---------------- */
+/* ---------------- контроль качества (CSS-карточка) ---------------- */
 #towerView .td-qc {
     position: absolute;
-    left: calc(var(--vu) * (var(--fx) + 194) * 1px);
-    top: calc(var(--vu) * (var(--vh) - 459 + 19) * 1px - var(--navl, 0px));
-    width: calc(var(--vu) * 168px);
-    height: calc(var(--vu) * 155px);
-    margin-left: calc(var(--vu) * -84px);
-    margin-top: calc(var(--vu) * -77.5px);
+    left: calc(var(--vu) * (var(--fx) + 186) * 1px);
+    top: calc(var(--vu) * (var(--vh) - 470) * 1px - var(--navl, 0px));
+    width: calc(var(--vu) * 176px);
+    height: calc(var(--vu) * 124px);
+    margin-left: calc(var(--vu) * -88px);
+    margin-top: calc(var(--vu) * -62px);
     z-index: 6;
     pointer-events: none;
     opacity: 0;
-    transform: scale(0.55) rotate(4deg);
+    transform: scale(0.55) rotate(5deg);
     transform-origin: 50% 60%;
     transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.18, 1.25, 0.4, 1);
-    filter: drop-shadow(0 calc(var(--vu) * 4px) calc(var(--vu) * 5px) rgba(0, 0, 0, 0.28));
 }
 #towerView .td-qc.show { opacity: 1; transform: scale(1) rotate(0deg); }
 #towerView .td-qc.hide { opacity: 0; transform: scale(0.86) translateY(calc(var(--vu) * -8px)); transition: opacity 0.18s ease, transform 0.2s ease; }
-#towerView .td-qc-folder { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-#towerView .td-qc-t2 { position: absolute; left: 22%; top: 10.5%; width: 60%; height: auto; display: block; }
-#towerView .td-qc-stamp {
-    position: absolute; left: 50%; top: 44.5%; width: 78%; height: auto;
-    transform: translate(-50%, -50%) rotate(-8deg) scale(0.2);
-    opacity: 0;
-    transition: opacity 0.12s ease, transform 0.22s cubic-bezier(0.2, 1.5, 0.4, 1);
+#towerView .td-qc-card {
+    position: absolute; inset: 0;
+    border-radius: calc(var(--vu) * 12px);
+    background: linear-gradient(180deg, #fff4da 0%, #ffe9c4 100%);
+    box-shadow: 0 calc(var(--vu) * 5px) calc(var(--vu) * 10px) rgba(8, 4, 30, 0.42),
+                inset 0 0 0 calc(var(--vu) * 2px) #241a52,
+                inset 0 calc(var(--vu) * 2px) 0 rgba(255, 255, 255, 0.7);
+    overflow: hidden;
+    display: flex; flex-direction: column; align-items: center;
 }
-#towerView .td-qc.show .td-qc-stamp { opacity: 1; transform: translate(-50%, -50%) rotate(-8deg) scale(1); transition-delay: 0.2s; }
-#towerView .td-qc-t1 { position: absolute; left: 50%; top: 59.5%; width: 56%; height: auto; transform: translateX(-50%); display: block; }
+#towerView .td-qc-head {
+    width: 100%; height: calc(var(--vu) * 26px);
+    display: flex; align-items: center; justify-content: center; gap: calc(var(--vu) * 6px);
+    background: linear-gradient(180deg, #3d2f80 0%, #2b2064 100%);
+    color: #ffd23f;
+    font-family: 'Arial Black', 'Segoe UI Black', Impact, 'Segoe UI', sans-serif;
+    font-size: calc(var(--vu) * 12px);
+    letter-spacing: calc(var(--vu) * 0.9px);
+    line-height: 1;
+}
+#towerView .td-qc-head i {
+    font-style: normal; display: inline-flex; align-items: center; justify-content: center;
+    width: calc(var(--vu) * 16px); height: calc(var(--vu) * 16px);
+    border-radius: 50%; background: #2ec4b6; color: #0c3b3b; font-size: calc(var(--vu) * 10px);
+}
+#towerView .td-qc-t1 {
+    margin-top: calc(var(--vu) * 9px);
+    font-weight: 800; font-size: calc(var(--vu) * 9.5px); letter-spacing: calc(var(--vu) * 0.8px);
+    color: #7a5a3a; white-space: nowrap;
+}
 #towerView .td-qc-val {
-    position: absolute; left: 50%; top: 69%;
-    transform: translateX(-50%);
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-size: calc(var(--vu) * 18px);
-    line-height: 1.25;
-    letter-spacing: calc(var(--vu) * 0.3px);
-    color: #f59b1f;
-    text-shadow: 0 calc(var(--vu) * 1px) 0 rgba(130, 70, 0, 0.25);
+    margin-top: calc(var(--vu) * 1px);
+    font-family: 'Arial Black', 'Segoe UI Black', Impact, 'Segoe UI', sans-serif;
+    font-size: calc(var(--vu) * 24px);
+    line-height: 1.1;
+    color: #d9434a;
+    text-shadow: 0 calc(var(--vu) * 2px) 0 rgba(143, 39, 64, 0.25);
     white-space: nowrap;
 }
+#towerView .td-qc-stamp {
+    position: absolute; left: 50%; bottom: calc(var(--vu) * 7px);
+    transform: translate(-50%, 0) rotate(-7deg) scale(0.2);
+    opacity: 0;
+    padding: calc(var(--vu) * 2px) calc(var(--vu) * 12px);
+    border-radius: calc(var(--vu) * 6px);
+    border: calc(var(--vu) * 2.5px) solid #2ec4b6;
+    color: #1f9f95;
+    font-family: 'Arial Black', 'Segoe UI Black', Impact, 'Segoe UI', sans-serif;
+    font-size: calc(var(--vu) * 14px);
+    letter-spacing: calc(var(--vu) * 1.4px);
+    line-height: 1.15;
+    white-space: nowrap;
+    transition: opacity 0.12s ease, transform 0.22s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+#towerView .td-qc.show .td-qc-stamp { opacity: 1; transform: translate(-50%, 0) rotate(-7deg) scale(1); transition-delay: 0.18s; }
 
 /* ---------------- AUTO chip ---------------- */
 #towerView .td-autochip {
@@ -528,17 +583,17 @@ html.pc #towerView .td-stage { bottom: 0; }
     display: flex; align-items: center; gap: calc(var(--vu) * 7px);
     margin: 0; padding: calc(var(--vu) * 6px) calc(var(--vu) * 11px);
     border: 0; border-radius: 999px;
-    background: rgba(10, 30, 52, 0.72);
-    box-shadow: inset 0 0 0 calc(var(--vu) * 1.5px) rgba(255, 255, 255, 0.2);
+    background: rgba(23, 18, 61, 0.78);
+    box-shadow: inset 0 0 0 calc(var(--vu) * 1.5px) rgba(255, 210, 63, 0.35);
     color: #fff; cursor: pointer;
-    font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: calc(var(--vu) * 12px);
+    font-family: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif; font-weight: 800; font-size: calc(var(--vu) * 12px);
     letter-spacing: calc(var(--vu) * 0.5px);
     white-space: nowrap;
     touch-action: manipulation;
 }
 #towerView .td-autochip .td-chip-dot {
     width: calc(var(--vu) * 8px); height: calc(var(--vu) * 8px); border-radius: 50%;
-    background: #6ee85a; box-shadow: 0 0 calc(var(--vu) * 6px) #6ee85a;
+    background: #2ec4b6; box-shadow: 0 0 calc(var(--vu) * 6px) #2ec4b6;
     animation: tdBlink 1.1s ease-in-out infinite;
 }
 #towerView .td-autochip b { color: #ff6b5a; font-weight: 800; }
@@ -557,23 +612,23 @@ html.pc #towerView .td-stage { bottom: 0; }
     animation: tdWinPop 0.32s cubic-bezier(0.2, 1.5, 0.4, 1) both;
 }
 #towerView .td-win-title {
-    font-family: 'Luckiest Guy', 'Montserrat', sans-serif;
+    font-family: 'Arial Black', 'Segoe UI Black', Impact, 'Segoe UI', sans-serif;
     font-size: calc(var(--vu) * 34px);
     letter-spacing: calc(var(--vu) * 2px);
     color: #ffffff;
-    -webkit-text-stroke: calc(var(--vu) * 4px) #1c5fb0;
+    -webkit-text-stroke: calc(var(--vu) * 4px) #5b2fa0;
     paint-order: stroke fill;
-    text-shadow: 0 calc(var(--vu) * 4px) 0 #1c5fb0;
+    text-shadow: 0 calc(var(--vu) * 4px) 0 #5b2fa0;
     transform: rotate(-3deg);
 }
 #towerView .td-win-amt {
-    font-family: 'Luckiest Guy', 'Montserrat', sans-serif;
+    font-family: 'Arial Black', 'Segoe UI Black', Impact, 'Segoe UI', sans-serif;
     font-size: calc(var(--vu) * 64px);
     line-height: 1;
-    color: #ffe23c;
-    -webkit-text-stroke: calc(var(--vu) * 5px) #5a2a07;
+    color: #ffd23f;
+    -webkit-text-stroke: calc(var(--vu) * 5px) #241a52;
     paint-order: stroke fill;
-    text-shadow: 0 calc(var(--vu) * 5px) 0 #5a2a07, 0 calc(var(--vu) * 10px) calc(var(--vu) * 12px) rgba(0, 0, 0, 0.4);
+    text-shadow: 0 calc(var(--vu) * 5px) 0 #241a52, 0 calc(var(--vu) * 10px) calc(var(--vu) * 12px) rgba(8, 4, 30, 0.5);
     white-space: nowrap;
 }
 @keyframes tdWinPop {
@@ -582,37 +637,64 @@ html.pc #towerView .td-stage { bottom: 0; }
     100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
 }
 
-/* ---------------- CONSTRUCTION COMPLETE ---------------- */
+/* ---------------- БАШНЯ ГОТОВА (CSS-карточка) ---------------- */
 #towerView .td-complete {
     position: absolute;
     left: calc(var(--vu) * var(--fx) * 1px);
-    top: 42%;
+    top: 40%;
     transform: translate(-50%, -50%);
     z-index: 13;
     pointer-events: none;
-    width: calc(var(--vu) * 300px);
+    width: calc(var(--vu) * 330px);
     text-align: center;
     animation: tdWinPop 0.34s cubic-bezier(0.2, 1.5, 0.4, 1) both;
 }
-#towerView .td-complete img { display: block; width: 100%; height: auto; filter: drop-shadow(0 calc(var(--vu) * 8px) calc(var(--vu) * 10px) rgba(0, 0, 0, 0.4)); }
+#towerView .td-complete-card {
+    position: relative;
+    padding: calc(var(--vu) * 26px) calc(var(--vu) * 18px) calc(var(--vu) * 18px);
+    border-radius: calc(var(--vu) * 22px);
+    background: linear-gradient(180deg, #3d2f80 0%, #241a52 70%, #1b1440 100%);
+    box-shadow: 0 calc(var(--vu) * 10px) calc(var(--vu) * 24px) rgba(8, 4, 30, 0.55),
+                inset 0 0 0 calc(var(--vu) * 2.5px) #ffd23f,
+                inset 0 calc(var(--vu) * 3px) 0 rgba(255, 255, 255, 0.16);
+    display: flex; flex-direction: column; align-items: center; gap: calc(var(--vu) * 7px);
+}
+#towerView .td-complete-roof {
+    display: flex; align-items: flex-end; gap: calc(var(--vu) * 5px);
+    height: calc(var(--vu) * 34px);
+    margin-bottom: calc(var(--vu) * 2px);
+}
+#towerView .td-complete-roof i {
+    display: block; width: calc(var(--vu) * 22px);
+    background: #ffd23f;
+    clip-path: polygon(50% 0, 100% 46%, 100% 100%, 0 100%, 0 46%);
+}
+#towerView .td-complete-roof i:nth-child(1), #towerView .td-complete-roof i:nth-child(5) { height: calc(var(--vu) * 20px); background: #ff6b5e; }
+#towerView .td-complete-roof i:nth-child(2), #towerView .td-complete-roof i:nth-child(4) { height: calc(var(--vu) * 27px); background: #2ec4b6; }
+#towerView .td-complete-roof i:nth-child(3) { height: calc(var(--vu) * 34px); background: #ffd23f; }
 #towerView .td-complete-txt {
-    position: absolute; left: 50%; bottom: 7%;
-    transform: translateX(-50%);
-    font-family: 'Luckiest Guy', 'Montserrat', sans-serif;
-    font-size: calc(var(--vu) * 26px);
+    font-family: 'Arial Black', 'Segoe UI Black', Impact, 'Segoe UI', sans-serif;
+    font-size: calc(var(--vu) * 31px);
     line-height: 1;
     white-space: nowrap;
-    color: #ffe23c;
-    -webkit-text-stroke: calc(var(--vu) * 3.5px) #5a2a07;
+    color: #ffd23f;
+    -webkit-text-stroke: calc(var(--vu) * 3.5px) #241a52;
     paint-order: stroke fill;
-    text-shadow: 0 calc(var(--vu) * 3px) 0 #5a2a07;
+    text-shadow: 0 calc(var(--vu) * 3px) 0 #8f2740;
+}
+#towerView .td-complete-sub {
+    font-weight: 700; font-size: calc(var(--vu) * 12.5px); line-height: 1.35;
+    color: #ffe9c4; opacity: 0.92;
+}
+@media (max-height: 560px) and (orientation: landscape) {
+    #towerView .td-sheet { max-height: 98%; }
 }
 
 /* ---------------- sheets / mask / bet pop ---------------- */
 #towerView .td-mask {
     position: absolute; inset: 0;
     z-index: 30;
-    background: rgba(3, 12, 26, 0.55);
+    background: rgba(10, 6, 30, 0.62);
     opacity: 0; pointer-events: none;
     transition: opacity 0.22s ease;
 }
@@ -630,22 +712,22 @@ html.pc #towerView .td-stage { bottom: 0; }
     transition: transform 0.28s cubic-bezier(0.2, 0.85, 0.25, 1);
     padding: calc(var(--vu) * 18px) calc(var(--vu) * 20px) calc(var(--vu) * 22px);
     border-radius: calc(var(--vu) * 24px) calc(var(--vu) * 24px) 0 0;
-    background: linear-gradient(180deg, #1a4d7c 0%, #0f2f50 55%, #0a2138 100%);
+    background: linear-gradient(180deg, #3a2c78 0%, #241a52 55%, #1a1340 100%);
     box-shadow: 0 calc(var(--vu) * -6px) calc(var(--vu) * 28px) rgba(0, 0, 0, 0.5),
                 inset 0 calc(var(--vu) * 2px) 0 rgba(255, 255, 255, 0.14);
     color: #fff;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif;
 }
 #towerView .td-sheet.open { transform: translate(-50%, 0); }
 #towerView .td-sh-title {
-    font-family: 'Luckiest Guy', 'Montserrat', sans-serif;
+    font-family: 'Arial Black', 'Segoe UI Black', Impact, 'Segoe UI', sans-serif;
     font-size: calc(var(--vu) * 32px);
     line-height: 1.1;
     text-align: center;
-    color: #ffd21e;
-    -webkit-text-stroke: calc(var(--vu) * 3.5px) #5a2a07;
+    color: #ffd23f;
+    -webkit-text-stroke: calc(var(--vu) * 3.5px) #241a52;
     paint-order: stroke fill;
-    text-shadow: 0 calc(var(--vu) * 3px) 0 #5a2a07;
+    text-shadow: 0 calc(var(--vu) * 3px) 0 #8f2740;
     letter-spacing: calc(var(--vu) * 0.8px);
     margin-bottom: calc(var(--vu) * 14px);
 }
@@ -654,7 +736,7 @@ html.pc #towerView .td-stage { bottom: 0; }
     width: calc(var(--vu) * 34px); height: calc(var(--vu) * 34px);
     border: 0; border-radius: 50%; padding: 0; margin: 0;
     background: rgba(255, 255, 255, 0.12);
-    color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: calc(var(--vu) * 16px); line-height: 1;
+    color: #fff; font-family: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif; font-weight: 800; font-size: calc(var(--vu) * 16px); line-height: 1;
     cursor: pointer;
 }
 #towerView .td-btn {
@@ -662,10 +744,10 @@ html.pc #towerView .td-stage { bottom: 0; }
     min-height: calc(var(--vu) * 46px);
     padding: calc(var(--vu) * 8px) calc(var(--vu) * 16px);
     margin: 0; border: 0; border-radius: calc(var(--vu) * 14px);
-    background: linear-gradient(180deg, #3aa6f0 0%, #1a75c6 100%);
-    box-shadow: inset 0 calc(var(--vu) * 2px) 0 rgba(255, 255, 255, 0.28), 0 calc(var(--vu) * 3px) 0 rgba(0, 20, 50, 0.45);
+    background: linear-gradient(180deg, #3fd0c2 0%, #1f9f95 100%);
+    box-shadow: inset 0 calc(var(--vu) * 2px) 0 rgba(255, 255, 255, 0.28), 0 calc(var(--vu) * 3px) 0 rgba(8, 50, 50, 0.5);
     color: #fff;
-    font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: calc(var(--vu) * 15px); line-height: 1.15;
+    font-family: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif; font-weight: 800; font-size: calc(var(--vu) * 15px); line-height: 1.15;
     text-align: center;
     cursor: pointer; touch-action: manipulation;
     transition: transform 0.1s ease, filter 0.12s ease;
@@ -673,12 +755,12 @@ html.pc #towerView .td-stage { bottom: 0; }
 #towerView .td-btn:active:not(:disabled) { transform: translateY(calc(var(--vu) * 2px)) scale(0.985); filter: brightness(0.96); }
 #towerView .td-btn:disabled { opacity: 0.45; cursor: default; filter: grayscale(0.25); }
 #towerView .td-btn.gold {
-    background: linear-gradient(180deg, #ffd84a 0%, #f3a912 100%);
+    background: linear-gradient(180deg, #ffe06a 0%, #ffb01f 100%);
     color: #4a2b00;
-    box-shadow: inset 0 calc(var(--vu) * 2px) 0 rgba(255, 255, 255, 0.5), 0 calc(var(--vu) * 3px) 0 rgba(110, 60, 0, 0.55);
+    box-shadow: inset 0 calc(var(--vu) * 2px) 0 rgba(255, 255, 255, 0.5), 0 calc(var(--vu) * 3px) 0 rgba(120, 60, 0, 0.55);
 }
 #towerView .td-btn.red {
-    background: linear-gradient(180deg, #ff7a45 0%, #dc3d1b 100%);
+    background: linear-gradient(180deg, #ff7a6e 0%, #e2453f 100%);
     color: #fff;
     box-shadow: inset 0 calc(var(--vu) * 2px) 0 rgba(255, 255, 255, 0.3), 0 calc(var(--vu) * 3px) 0 rgba(110, 20, 0, 0.55);
 }
@@ -708,12 +790,13 @@ html.pc #towerView .td-stage { bottom: 0; }
 }
 #towerView .td-bcard-art {
     width: calc(var(--vu) * 118px); height: calc(var(--vu) * 92px);
-    object-fit: contain; display: block;
-    filter: drop-shadow(0 calc(var(--vu) * 4px) calc(var(--vu) * 4px) rgba(0, 0, 0, 0.3));
+    display: block;
+    filter: drop-shadow(0 calc(var(--vu) * 4px) calc(var(--vu) * 8px) rgba(8, 4, 30, 0.45));
 }
+#towerView .td-bcard-art svg { display: block; width: 100%; height: 100%; }
 #towerView .td-bcard-name {
     font-weight: 900; font-size: calc(var(--vu) * 15px); line-height: 1.15;
-    color: #ffd84a;
+    color: #ffd23f;
 }
 #towerView .td-bcard-desc {
     font-weight: 600; font-size: calc(var(--vu) * 11px); line-height: 1.35;
@@ -741,7 +824,7 @@ html.pc #towerView .td-stage { bottom: 0; }
     border: 0; border-radius: calc(var(--vu) * 11px); padding: 0; margin: 0;
     background: rgba(255, 255, 255, 0.12);
     box-shadow: inset 0 0 0 calc(var(--vu) * 1.5px) rgba(255, 255, 255, 0.22);
-    color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: calc(var(--vu) * 20px); line-height: 1;
+    color: #fff; font-family: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif; font-weight: 800; font-size: calc(var(--vu) * 20px); line-height: 1;
     cursor: pointer; touch-action: manipulation;
 }
 #towerView .td-stepper button:active { background: rgba(255, 255, 255, 0.22); }
@@ -751,7 +834,7 @@ html.pc #towerView .td-stage { bottom: 0; }
     background: rgba(0, 0, 0, 0.32);
     box-shadow: inset 0 0 0 calc(var(--vu) * 1.5px) rgba(255, 255, 255, 0.18);
     color: #fff; text-align: center;
-    font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: calc(var(--vu) * 16px);
+    font-family: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif; font-weight: 800; font-size: calc(var(--vu) * 16px);
     outline: none;
     -moz-appearance: textfield; appearance: textfield;
 }
@@ -765,7 +848,7 @@ html.pc #towerView .td-stage { bottom: 0; }
 }
 #towerView .td-acheck input {
     width: calc(var(--vu) * 20px); height: calc(var(--vu) * 20px);
-    accent-color: #ffc21f;
+    accent-color: #ffd23f;
     margin: 0;
 }
 #towerView .td-arow-btns { padding-top: calc(var(--vu) * 12px); }
@@ -783,19 +866,19 @@ html.pc #towerView .td-stage { bottom: 0; }
     transition: opacity 0.16s ease, transform 0.18s ease;
     padding: calc(var(--vu) * 14px) calc(var(--vu) * 14px) calc(var(--vu) * 14px);
     border-radius: calc(var(--vu) * 18px);
-    background: linear-gradient(180deg, #2b333c 0%, #1f262d 100%);
+    background: linear-gradient(180deg, #35286f 0%, #221950 100%);
     box-shadow: 0 calc(var(--vu) * 8px) calc(var(--vu) * 20px) rgba(0, 0, 0, 0.45),
                 inset 0 0 0 calc(var(--vu) * 1.5px) rgba(255, 255, 255, 0.12);
     color: #fff;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif;
 }
 #towerView .td-betpop.open { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
 #towerView .td-bp-title {
     display: flex; justify-content: space-between; align-items: baseline;
     font-weight: 800; font-size: calc(var(--vu) * 12.5px); letter-spacing: calc(var(--vu) * 0.8px);
-    color: #a3adb3; margin-bottom: calc(var(--vu) * 10px);
+    color: #b9a7d6; margin-bottom: calc(var(--vu) * 10px);
 }
-#towerView .td-bp-title span { color: #ffd84a; font-size: calc(var(--vu) * 16px); letter-spacing: 0; }
+#towerView .td-bp-title span { color: #ffd23f; font-size: calc(var(--vu) * 16px); letter-spacing: 0; }
 #towerView .td-bp-presets {
     display: grid; grid-template-columns: repeat(8, 1fr); gap: calc(var(--vu) * 6px);
     margin-bottom: calc(var(--vu) * 10px);
@@ -805,11 +888,11 @@ html.pc #towerView .td-stage { bottom: 0; }
     border-radius: calc(var(--vu) * 11px);
     background: rgba(255, 255, 255, 0.09);
     box-shadow: inset 0 0 0 calc(var(--vu) * 1.5px) rgba(255, 255, 255, 0.16);
-    color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: calc(var(--vu) * 13px);
+    color: #fff; font-family: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif; font-weight: 800; font-size: calc(var(--vu) * 13px);
     cursor: pointer; touch-action: manipulation;
 }
 #towerView .td-bp-presets button.active {
-    background: linear-gradient(180deg, #ffd84a 0%, #f3a912 100%);
+    background: linear-gradient(180deg, #ffe06a 0%, #ffb01f 100%);
     color: #4a2b00;
     box-shadow: inset 0 calc(var(--vu) * 2px) 0 rgba(255, 255, 255, 0.45);
 }
@@ -818,7 +901,7 @@ html.pc #towerView .td-stage { bottom: 0; }
     width: calc(var(--vu) * 40px); height: calc(var(--vu) * 40px);
     border: 0; border-radius: calc(var(--vu) * 12px); padding: 0; margin: 0;
     background: rgba(255, 255, 255, 0.12);
-    color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: calc(var(--vu) * 20px); line-height: 1;
+    color: #fff; font-family: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif; font-weight: 800; font-size: calc(var(--vu) * 20px); line-height: 1;
     cursor: pointer; touch-action: manipulation;
 }
 #towerView .td-bp-custom input {
@@ -827,7 +910,7 @@ html.pc #towerView .td-stage { bottom: 0; }
     background: rgba(0, 0, 0, 0.35);
     box-shadow: inset 0 0 0 calc(var(--vu) * 1.5px) rgba(255, 255, 255, 0.2);
     color: #fff; text-align: center;
-    font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: calc(var(--vu) * 17px);
+    font-family: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif; font-weight: 800; font-size: calc(var(--vu) * 17px);
     outline: none;
     -moz-appearance: textfield; appearance: textfield;
 }
@@ -841,33 +924,29 @@ html.pc #towerView .td-stage { bottom: 0; }
     z-index: 60;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: calc(var(--vu) * 18px);
-    background: linear-gradient(180deg, #1aa0ea 0%, #0d68cf 60%, #0a49ad 100%);
+    background: radial-gradient(120% 80% at 50% 100%, #5b2fa0 0%, #241a52 45%, #17123d 75%, #0f0a2e 100%);
     transition: opacity 0.35s ease;
 }
 #towerView .td-loading.hide { opacity: 0; pointer-events: none; }
-#towerView .td-load-logo { width: calc(var(--vu) * 220px); height: auto; display: block; filter: drop-shadow(0 calc(var(--vu) * 6px) calc(var(--vu) * 6px) rgba(0, 20, 60, 0.35)); }
+#towerView .td-load-logo { width: calc(var(--vu) * 236px); height: auto; display: block; filter: drop-shadow(0 calc(var(--vu) * 6px) calc(var(--vu) * 8px) rgba(8, 4, 30, 0.55)); }
 #towerView .td-load-bar {
     width: calc(var(--vu) * 220px); height: calc(var(--vu) * 12px);
     border-radius: 999px; overflow: hidden;
-    background: rgba(0, 20, 60, 0.35);
-    box-shadow: inset 0 0 0 calc(var(--vu) * 2px) rgba(255, 255, 255, 0.25);
+    background: rgba(8, 4, 30, 0.55);
+    box-shadow: inset 0 0 0 calc(var(--vu) * 2px) rgba(255, 210, 63, 0.35);
 }
 #towerView .td-load-bar i {
     display: block; height: 100%; width: 0%;
     border-radius: 999px;
-    background: linear-gradient(180deg, #ffe86a 0%, #f7b41c 100%);
+    background: linear-gradient(180deg, #ffe06a 0%, #ff8a5c 100%);
     transition: width 0.12s linear;
 }
 #towerView .td-load-txt {
-    font-family: 'Luckiest Guy', 'Montserrat', sans-serif;
+    font-family: 'Arial Black', 'Segoe UI Black', Impact, 'Segoe UI', sans-serif;
     font-size: calc(var(--vu) * 18px);
     letter-spacing: calc(var(--vu) * 1px);
     color: #fff;
-    -webkit-text-stroke: calc(var(--vu) * 2px) #0b3f8f;
+    -webkit-text-stroke: calc(var(--vu) * 2px) #241a52;
     paint-order: stroke fill;
-}
-
-/* ---------------- narrow / short tweaks ---------------- */
-@media (max-height: 560px) and (orientation: landscape) {
-    #towerView .td-sheet { max-height: 98%; }
+    letter-spacing: calc(var(--vu) * 2px);
 }
