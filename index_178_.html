@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-        <link rel="stylesheet" href="styles.css?v=31">
+        <link rel="stylesheet" href="styles.css?v=33">
         <link rel="stylesheet" href="desktop.css?v=15">
         <link rel="stylesheet" href="towerdash.css?v=8">
 </head>
@@ -401,24 +401,35 @@
                     <div class="cases-live-tape" id="casesLiveTape"></div>
                 </div>
 
-                <!-- Вкладки-пилюли -->
-                <div class="cases-toolbar">
-                    <div class="cases-tabs" role="tablist">
-                        <button class="cases-tab active" type="button" role="tab" data-tab="cases" aria-selected="true">Все кейсы</button>
-                        <button class="cases-tab" type="button" role="tab" data-tab="inventory" aria-selected="false">Инвентарь <span class="cases-inv-count">(0)</span></button>
-                        <button class="cases-tab" type="button" role="tab" data-tab="upgrade" aria-selected="false">Апгрейд</button>
-                    </div>
-                </div>
-
                 <!-- Экран «Все кейсы» -->
                 <div id="casesCasesPanel" class="cases-list-panel">
+                    <!-- Большой баннер апгрейда подарков -->
+                    <div class="cases-upg-banner">
+                        <button type="button" class="cases-upg-banner-main" id="casesUpgradeBanner" aria-label="Апгрейд подарков">
+                            <span class="cases-upg-banner-glow" aria-hidden="true"></span>
+                            <span class="cases-upg-banner-rays" aria-hidden="true"></span>
+                            <span class="cases-upg-banner-copy">
+                                <span class="cases-upg-banner-kicker">⚡ Апгрейд подарков</span>
+                                <span class="cases-upg-banner-title">Прокачай подарок <em>дороже</em></span>
+                                <span class="cases-upg-banner-sub">Выбери подарок и цель — колесо фортуны решит всё</span>
+                                <span class="cases-upg-banner-cta">Улучшить подарок <b>→</b></span>
+                            </span>
+                            <span class="cases-upg-banner-art" aria-hidden="true">
+                                <img class="b-art b-art-1" src="gift_rose.webp" alt="" loading="lazy" draggable="false">
+                                <img class="b-art b-art-2" src="gift_diamond.webp" alt="" loading="lazy" draggable="false">
+                                <img class="b-art b-art-3" src="gift_stellar_rocket.webp" alt="" loading="lazy" draggable="false">
+                            </span>
+                        </button>
+                        <button type="button" class="cases-upg-banner-inv" id="casesInvShortcut" aria-label="Открыть инвентарь">🎒 <span class="cases-inv-count">(0)</span></button>
+                    </div>
                     <div class="cases-case-grid" id="casesCaseGrid"></div>
                 </div>
 
                 <!-- Экран «Инвентарь» -->
                 <div id="casesInventoryPanel" class="cases-panel" style="display:none;">
                     <div class="cases-inv-head">
-                        <div class="cases-inv-title">Инвентарь подарков</div>
+                        <button type="button" class="cases-inv-back" onclick="casesSetTab('cases')">← Кейсы</button>
+                        <div class="cases-inv-title">Инвентарь</div>
                         <div class="cases-inv-hint" id="casesInvHint"></div>
                     </div>
                     <div class="cases-inv-summary" id="casesInvSummary" style="display:none;"></div>
@@ -1235,19 +1246,6 @@
                         <button class="cashier-chip" type="button" data-amount="500">500 <img src="goldstar.webp" alt="⭐"></button>
                     </div>
 
-                    <div id="withdrawGiftSelection" style="display:none; margin-top:10px; padding:12px 10px 0; background:#0b1216; border:1px solid #1c2833; border-radius:12px;">
-                        <div class="rc-lbl" style="margin-top:0;">🎁 Вывод подарками: выберите подарки на сумму до <span id="withdrawGiftBudget">0</span> <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
-                        <div style="font-size:11px;color:#8b95a7;margin:4px 0 8px;">Стоимость подарков (по цене в Telegram Stars) спишется с реального баланса, а администрация отправит их вам в Telegram. Минимум — 15 <img class="inline-star" src="goldstar.webp" alt="⭐">. Можно выбрать несколько подарков.</div>
-                        <div id="withdrawGiftList" class="rc-gift-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap:8px; margin:8px 0; max-height:260px; overflow-y:auto; padding:4px; background:#070c0a; border:1px solid #1c2833; border-radius:10px;"></div>
-                        <div class="rc-gift-summary" id="withdrawGiftSummary" style="font-size:12px; color:#cfd8e2; margin:4px 0;">Выбрано: 0 подарков · 0 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
-                        <div class="rc-gift-summary" id="withdrawGiftRemaining" style="font-size:12px; color:#8b95a7; margin:4px 0;">Остаток бюджета: 0 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
-                        <div class="rc-err" id="withdrawGiftError" aria-live="polite"></div>
-                        <div style="position:sticky; bottom:0; z-index:2; background:linear-gradient(180deg, rgba(11,18,22,0) 0%, #0b1216 22%); padding:10px 0 8px; margin:0 -10px; padding-left:10px; padding-right:10px;">
-                            <button class="rc-submit" id="withdrawGiftConfirmBtn" type="button" style="width:100%;">Оформить вывод подарками →</button>
-                        </div>
-                        <button class="rc-ghost" id="withdrawGiftBackBtn" type="button" style="margin:0 0 8px; background:transparent; border:1px solid #334155; color:#94a3b8; padding:6px 12px; border-radius:6px; cursor:pointer;">← Назад к сумме</button>
-                    </div>
-
                     <div class="rc-err" id="withdrawError" aria-live="polite"></div>
 
                     <button class="rc-submit" id="withdrawSubmitBtn" type="button">Вывести 15 <img src="goldstar.webp" alt="⭐"> →</button>
@@ -1265,6 +1263,28 @@
                         <div id="withdrawHistory"></div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Отдельное красивое окно выбора подарков для вывода -->
+    <div class="wdg-modal" id="withdrawGiftSelection" aria-hidden="true">
+        <div class="wdg-card" role="dialog" aria-modal="true" aria-labelledby="wdgTitle">
+            <button type="button" class="wdg-close" id="withdrawGiftCloseBtn" aria-label="Закрыть">×</button>
+            <div class="wdg-head">
+                <div class="wdg-kicker">🎁 Вывод подарками</div>
+                <div class="wdg-title" id="wdgTitle">Выбери подарки на <span id="withdrawGiftBudget">0</span> <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+                <div class="wdg-sub">Стоимость подарков спишется с баланса, а администрация отправит их вам в Telegram. Минимум — 15 <img class="inline-star" src="goldstar.webp" alt="⭐">. Можно выбрать несколько.</div>
+            </div>
+            <div id="withdrawGiftList" class="wdg-grid"></div>
+            <div class="wdg-error" id="withdrawGiftError" aria-live="polite"></div>
+            <div class="wdg-summary">
+                <div class="wdg-sum" id="withdrawGiftSummary">Выбрано: 0 подарков · 0 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+                <div class="wdg-rem" id="withdrawGiftRemaining">Остаток бюджета: 0 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
+            </div>
+            <div class="wdg-foot">
+                <button class="wdg-btn primary" id="withdrawGiftConfirmBtn" type="button">Оформить вывод подарками →</button>
+                <button class="wdg-btn ghost" id="withdrawGiftBackBtn" type="button">← Назад к сумме</button>
             </div>
         </div>
     </div>
@@ -2335,7 +2355,7 @@
 
 </div>
 
-<script src="app.js?v=43"></script>
+<script src="app.js?v=46"></script>
 <script src="desktop.js?v=7"></script>
         <script src="towerdash.js?v=8"></script>
 <!-- Service Worker отключён, чтобы Telegram WebView не отдавал старый закэшированный HTML -->

@@ -3409,7 +3409,10 @@ function resetWithdrawGiftSelectionUI() {
     withdrawGiftBudget = 0;
     if (withdrawGiftErrorEl) withdrawGiftErrorEl.textContent = '';
     if (withdrawGiftList) withdrawGiftList.innerHTML = '';
-    if (withdrawGiftSelection) withdrawGiftSelection.style.display = 'none';
+    if (withdrawGiftSelection) {
+        withdrawGiftSelection.style.display = 'none';
+        withdrawGiftSelection.setAttribute('aria-hidden', 'true');
+    }
     if (withdrawSubmitBtn) withdrawSubmitBtn.style.display = '';
     if (withdrawChips) withdrawChips.style.display = '';
     if (withdrawInput) withdrawInput.style.display = '';
@@ -3432,11 +3435,16 @@ document.getElementById('withdrawMaxBtn').onclick = () => {
     updateWithdrawSubmitBtn();
 };
 withdrawInput.addEventListener('input', () => setWithdrawError(''));
-withdrawGiftBackBtn.onclick = () => {
+const closeWithdrawGiftModal = () => {
     resetWithdrawGiftSelectionUI();
     setWithdrawError('');
     updateWithdrawGiftSummary();
 };
+withdrawGiftBackBtn.onclick = closeWithdrawGiftModal;
+document.getElementById('withdrawGiftCloseBtn')?.addEventListener('click', closeWithdrawGiftModal);
+withdrawGiftSelection?.addEventListener('click', (e) => {
+    if (e.target === withdrawGiftSelection) closeWithdrawGiftModal();
+});
 withdrawGiftConfirmBtn.onclick = confirmGiftWithdraw;
 async function submitWithdraw() {
     if (withdrawBusy) return;
@@ -3495,7 +3503,9 @@ async function submitWithdraw() {
                 if (withdrawAmountLabel) withdrawAmountLabel.style.display = 'none';
                 if (withdrawAmountRow) withdrawAmountRow.style.display = 'none';
                 document.getElementById('withdrawMaxBtn').style.display = 'none';
-                withdrawGiftSelection.style.display = 'block';
+                withdrawGiftSelection.style.display = 'flex';
+                withdrawGiftSelection.setAttribute('aria-hidden', 'false');
+                if (withdrawGiftList) withdrawGiftList.scrollTop = 0;
                 updateWithdrawGiftSummary();
             } else {
                 if (!isSuppressedError(data && data.error)) setWithdrawError((data && data.error) || 'Не удалось отправить заявку');
@@ -3577,12 +3587,13 @@ function withdrawGiftCost(g) {
 }
 function renderWithdrawGifts(available, budget) {
     const b = Number(budget) || 0;
+    if (!withdrawGiftList) return;
     const selectedTotal = selectedWithdrawGifts.reduce((s, x) => s + withdrawGiftCost(x), 0);
     const remaining = Math.max(0, +(b - selectedTotal).toFixed(2));
     withdrawGiftList.innerHTML = '';
     if (!Array.isArray(available) || available.length === 0) {
         const empty = document.createElement('div');
-        empty.style = 'grid-column:1/-1;padding:14px;text-align:center;font-size:12px;color:#8b95a7;';
+        empty.className = 'wdg-empty';
         empty.innerHTML = withGoldStars(`Для суммы ${b} ⭐ пока нет подходящих подарков. Уменьшите сумму или выберите обычный вывод звёзд.`);
         withdrawGiftList.appendChild(empty);
         return;
@@ -3592,17 +3603,20 @@ function renderWithdrawGifts(available, budget) {
         const selected = selectedWithdrawGifts.some(sg => sg.giftId === g.giftId);
         const tooBig = !selected && val > remaining;
         const el = document.createElement('div');
-        el.className = 'rc-gift-item' + (selected ? ' selected' : '') + (tooBig ? ' disabled' : '');
+        el.className = 'wdg-item' + (selected ? ' selected' : '') + (tooBig ? ' disabled' : '');
         el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', tooBig ? '-1' : '0');
         el.setAttribute('aria-pressed', selected ? 'true' : 'false');
         el.title = tooBig ? `Не хватает ${val - remaining} ⭐ до остатка бюджета` : (selected ? 'Нажмите, чтобы убрать' : 'Нажмите, чтобы выбрать');
-        el.style = 'position:relative;border:1px solid ' + (selected ? '#00E68A' : (tooBig ? '#1c2833' : '#334155')) + ';border-radius:8px;padding:6px;background:' + (selected ? '#00261a' : (tooBig ? '#080e12' : '#0b1216')) + ';cursor:' + (tooBig ? 'not-allowed' : 'pointer') + ';opacity:' + (tooBig ? '0.45' : '1') + ';text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#cfd8e2;';
-        el.innerHTML = (selected ? '<div style="position:absolute;top:3px;right:5px;color:#00E68A;font-weight:bold;font-size:13px;">✓</div>' : '')
-            + `<img src="${g.img || 'goldstar.webp'}" style="width:48px;height:48px;object-fit:contain;" alt="">`
-            + `<div style="font-weight:bold;line-height:1.15;">${escapeHtml(g.name || '')}</div>`
-            + `<div style="color:#ffd166;font-weight:bold;">${val} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>`
-            + (Number(g.value || 0) !== val ? `<div style="color:#8b95a7;font-size:10px;">номинал ${Number(g.value || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>` : '');
-        el.onclick = () => toggleWithdrawGift(g);
+        el.innerHTML = (selected ? '<span class="wdg-item-check" aria-hidden="true">✓</span>' : '')
+            + `<img class="wdg-item-img" src="${escapeHtml(g.img || 'goldstar.webp')}" alt="" loading="lazy" draggable="false">`
+            + `<div class="wdg-item-name">${escapeHtml(g.name || '')}</div>`
+            + `<div class="wdg-item-price">${val} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>`
+            + (Number(g.value || 0) !== val ? `<div class="wdg-item-nom">номинал ${Number(g.value || 0)} <img class="inline-star" src="goldstar.webp" alt="⭐"></div>` : '');
+        if (!tooBig) {
+            el.onclick = () => toggleWithdrawGift(g);
+            el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleWithdrawGift(g); } };
+        }
         withdrawGiftList.appendChild(el);
     }
 }
@@ -3781,7 +3795,7 @@ function switchCashierTab(tab) {
     if (tab !== 'deposit' && tab !== 'withdraw' && tab !== 'history') tab = 'deposit';
     if (tab !== 'withdraw') {
         const wgs = document.getElementById('withdrawGiftSelection');
-        if (wgs) wgs.style.display = 'none';
+        if (wgs) { wgs.style.display = 'none'; wgs.setAttribute('aria-hidden', 'true'); }
         const wsb = document.getElementById('withdrawSubmitBtn');
         if (wsb) wsb.style.display = '';
         const wc = document.getElementById('withdrawChips');
@@ -3820,7 +3834,8 @@ function switchCashierTab(tab) {
         document.getElementById('withdrawInput').value = '';
         rcFit(document.getElementById('withdrawInput'));
         document.getElementById('withdrawError').textContent = '';
-        document.getElementById('withdrawGiftSelection').style.display = 'none';
+        const wgsEl = document.getElementById('withdrawGiftSelection');
+        if (wgsEl) { wgsEl.style.display = 'none'; wgsEl.setAttribute('aria-hidden', 'true'); }
         document.getElementById('withdrawSubmitBtn').style.display = '';
         document.getElementById('withdrawChips').style.display = '';
         document.getElementById('withdrawInput').style.display = '';
@@ -11299,6 +11314,8 @@ function setActiveNav(id) {
 
 function closeModals() { 
     chickenRoot.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open')); 
+    const wgs = document.getElementById('withdrawGiftSelection');
+    if (wgs) { wgs.style.display = 'none'; wgs.setAttribute('aria-hidden', 'true'); }
     closeSettingsPanel();
 }
 chickenRoot.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click', (e) => { if (e.target === m) handleBackNavigation(); }));
@@ -12189,8 +12206,8 @@ const CASE_LIVE_AVA = [
   'linear-gradient(135deg,#34D399,#0EA5E9)'
 ];
 const CASE_SLOTS = {
-  case_1: ['gift_bear', 'gift_heart', 'stars_20', 'gift_rose', 'gift_box', 'stars_35', 'gift_cake', 'gift_rocket', 'gift_bouquet', 'gift_champagne', 'stars_75', 'gift_trophy', 'gift_diamond', 'gift_ring', 'stars_150', 'gift_candy', 'gift_lolpop', 'gift_liberty', 'gift_calendar', 'gift_input_key', 'gift_sword'],
-  case_2: ['stars_35', 'gift_cake', 'gift_rocket', 'gift_bouquet', 'gift_champagne', 'gift_trophy', 'gift_diamond', 'gift_ring', 'stars_150', 'stars_250', 'gift_candy', 'gift_lolpop', 'gift_socks', 'gift_liberty', 'gift_calendar', 'gift_input_key', 'gift_sword', 'gift_mittens', 'gift_mochi', 'gift_bells', 'gift_mask', 'gift_eye', 'gift_bell'],
+  case_1: ['gift_bear', 'gift_heart', 'stars_20', 'gift_rose', 'gift_box', 'stars_35', 'gift_cake', 'gift_rocket', 'gift_bouquet', 'gift_champagne', 'stars_75', 'gift_trophy', 'gift_diamond', 'gift_ring', 'stars_150', 'gift_lolpop'],
+  case_2: ['stars_35', 'gift_cake', 'gift_rocket', 'gift_bouquet', 'gift_champagne', 'gift_trophy', 'gift_diamond', 'gift_ring', 'stars_150', 'stars_250', 'gift_candy', 'gift_lolpop', 'gift_socks', 'gift_liberty', 'gift_calendar', 'gift_input_key', 'gift_sword', 'gift_mittens', 'gift_mochi', 'gift_bells', 'gift_mask', 'gift_eye', 'gift_bell', 'gift_bday'],
   case_3: ['gift_trophy', 'gift_diamond', 'gift_ring', 'stars_150', 'stars_250', 'gift_icecream', 'gift_bday', 'gift_liberty', 'gift_calendar', 'gift_sword', 'gift_bells', 'gift_cupcake', 'gift_crystal', 'gift_eternal_rose', 'stars_300'],
   case_4: ['gift_trophy', 'gift_diamond', 'gift_ring', 'stars_150', 'stars_250', 'stars_300', 'gift_icecream', 'gift_bday', 'gift_lolpop', 'gift_candy', 'gift_socks', 'gift_liberty', 'gift_calendar', 'gift_snoop', 'gift_lemon_bouquet', 'gift_input_key', 'gift_bells', 'gift_sakura', 'gift_pumpkin', 'gift_crystal', 'gift_genie_lamp'],
   case_5: ['gift_trophy', 'gift_diamond', 'gift_ring', 'stars_250', 'stars_300', 'stars_400', 'gift_candy', 'gift_lolpop', 'gift_socks', 'gift_icecream', 'gift_bday', 'gift_liberty', 'gift_calendar', 'gift_snoop', 'gift_lemon_bouquet', 'gift_sword', 'gift_moon', 'gift_peonies', 'gift_mittens', 'gift_mochi', 'gift_bells', 'stars_1000', 'gift_pumpkin', 'gift_crystal', 'gift_ufc', 'gift_pacifier', 'gift_eagle', 'gift_diamond_ring'],
@@ -12470,19 +12487,16 @@ function casesSetWheelCenter(index) {
 function casesMarkWinnerEl(stripEl, winnerIdx, winnerCard) {
   if (!stripEl) return;
   const cards = Array.from(stripEl.children);
-  const nmRaw = Number(stripEl.dataset.nearMiss);
-  const nearMissIdx = stripEl.dataset.nearMiss !== undefined && stripEl.dataset.nearMiss !== '' && Number.isInteger(nmRaw) ? nmRaw : -1;
+  // Подсвечиваем ТОЛЬКО выпавший подарок: с соседних карточек снимаем все эффекты.
   cards.forEach((c, i) => {
     c.classList.remove('winner');
     c.classList.remove('near');
-    if (i !== nearMissIdx) c.classList.remove('near-miss');
-    c.classList.toggle('center', i === winnerIdx);
+    c.classList.remove('near-miss');
+    c.classList.remove('center');
+    if (i === winnerIdx) c.classList.add('center');
   });
   const card = winnerCard || cards[winnerIdx];
   if (card) { card.classList.add('center'); card.classList.add('winner'); }
-  // Карточка ближнего промаха остаётся видимой и подсвеченной рядом с победителем
-  const nmCard = nearMissIdx >= 0 && nearMissIdx !== winnerIdx ? cards[nearMissIdx] : null;
-  if (nmCard) nmCard.classList.add('near-miss');
 }
 function casesMarkWinner(winnerIdx, winnerCard) {
   casesMarkWinnerEl(casesWheel, winnerIdx, winnerCard);
@@ -12668,18 +12682,9 @@ function casesAnimateToEl(wrap, strip, winnerGiftId, customDuration, opts) {
     // Цель — строго по реальному offsetLeft карточки-победителя + случайное смещение
     const cardW = cards[0].offsetWidth || CARD_W;
     const cardStep = (cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : 0) || CARD_STEP;
-    const nmTok = strip.dataset.nearMiss;
-    const isNearMiss = nmTok !== undefined && nmTok !== '' && Number.isInteger(Number(nmTok));
-    // При байте останавливаем ленту у самой грани дорогой карточки:
-    // дорогая справа — «чуть-чуть не долетел» (лента не доезжает), слева — «чуть-чуть перелетел».
-    let jitter;
-    if (isNearMiss) {
-      const nmIdx = Number(nmTok);
-      const dir = nmIdx > winnerIdx ? -1 : 1;
-      jitter = dir * cardStep * (0.35 + Math.random() * 0.05);
-    } else {
-      jitter = (Math.random() * 2 - 1) * cardW * 0.18;
-    }
+    // Останавливаем ленту ровно на выпавшем подарке (без «near miss»-смещения
+    // и без подсветки соседних карточек — под стрелкой только приз).
+    const jitter = (Math.random() * 2 - 1) * cardW * 0.06;
     const targetTx = V / 2 - (winnerCard.offsetLeft + winnerCard.offsetWidth / 2) + jitter;
 
     const dur = Number(customDuration) > 0 ? Number(customDuration) : (5000 + Math.random() * 1500); // 5–6.5 сек, каждый раз разное
@@ -12980,6 +12985,14 @@ function casesWireOnce() {
   document.getElementById('casesDetailBack')?.addEventListener('click', casesCloseDetail);
   document.querySelectorAll('.cases-tab').forEach(b => {
     b.addEventListener('click', () => casesSetTab(b.dataset.tab));
+  });
+  document.getElementById('casesUpgradeBanner')?.addEventListener('click', () => {
+    haptic('light');
+    showView('upgrade');
+  });
+  document.getElementById('casesInvShortcut')?.addEventListener('click', () => {
+    haptic('light');
+    casesSetTab('inventory');
   });
   casesOpenBtn?.addEventListener('click', casesOpen);
   casesSoundBtn?.addEventListener('click', () => {
@@ -15266,6 +15279,10 @@ window.rcFit = rcFit;
     async function syncBalanceOnce() {
         if (busy || document.hidden || !tg?.initData) return;
         if (pendingBalanceApi > 0) return;
+        // Не синхронизируем баланс во время прокрутки кейса и открытого окна выигрыша,
+        // чтобы тост «+N ⭐ на баланс» не спойлерил результат раньше времени.
+        if (typeof casesSpinning !== 'undefined' && casesSpinning) return;
+        if (typeof casesWinPopup !== 'undefined' && casesWinPopup && casesWinPopup.getAttribute('aria-hidden') === 'false') return;
         busy = true;
         try {
             const res = await api('/api/balance', {}, 8000);
