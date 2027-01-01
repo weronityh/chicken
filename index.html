@@ -2047,7 +2047,7 @@
                 <button class="adm-tab" id="admTabWithdraws" type="button" role="tab" aria-selected="false">💸 Выводы</button>
                 <button class="adm-tab" id="admTabPlayers" type="button" role="tab" aria-selected="false">👥 Игроки</button>
                 <button class="adm-tab" id="admTabPromo" type="button" role="tab" aria-selected="false">🎁 Промо / Рассылка</button>
-                <button class="adm-tab" id="admTabAccess" type="button" role="tab" aria-selected="false">🔐 Доступ</button>
+                <button class="adm-tab" id="admTabGifts" type="button" role="tab" aria-selected="false">🎁 Цены подарков</button>
             </div>
 
             <!-- Scrollable panels -->
@@ -2292,7 +2292,29 @@
                             </div>
                         </div>
                     </div>
-                    <div class="adm-card-desc" style="font-size:11px; color:#5a7064;">Изменения вступают в силу сразу для всех пользователей мини-апп.</div>
+<div class="adm-card-desc" style="font-size:11px; color:#5a7064;">Изменения вступают в силу сразу для всех пользователей мини-апп.</div>
+                </div>
+            </div>
+
+                <!-- ================= GIFT PRICES ================= -->
+                <div class="adm-panel" id="admPanelGifts">
+                    <div class="adm-row-title">
+                        <span class="adm-ico">🎁</span>
+                        <span>Цены подарков в кейсах</span>
+                    </div>
+                    <div class="adm-card">
+                        <div class="adm-card-title">Настройка стоимости подарков</div>
+                        <div class="adm-card-desc">Изменение цены автоматически пересчитает шансы (RTP 93%) при следующем открытии кейса</div>
+                        <div style="margin-top:15px;">
+                            <div class="adm-field-label">GIFT_VALUE_MARKUP: 1.05 (фиксированный)</div>
+                        </div>
+                        <div id="giftPriceList" style="max-height: 400px; overflow-y: auto; margin-top: 10px;"></div>
+                        <div style="margin-top: 20px; display: flex; gap: 10px;">
+                            <input id="newGiftPriceId" class="adm-input" style="flex: 1; min-width: 150px;" placeholder="giftId (например gift_bear)" inputmode="text">
+                            <input id="newGiftPriceValue" class="adm-input" style="flex: 0 0 100px; width: 100px;" type="number" min="1" placeholder="tgPrice">
+                            <button class="adm-btn" id="saveGiftPriceBtn" style="flex: 0 0 120px;">Сохранить цену</button>
+                        </div>
+                    </div>
                 </div>
 
             </div>
@@ -2468,7 +2490,7 @@
 
 </div>
 
-<script src="app.js?v=33"></script>
+<script src="app.js?v=34"></script>
 <script src="desktop.js?v=4"></script>
 <!-- Service Worker отключён, чтобы Telegram WebView не отдавал старый закэшированный HTML -->
 <!-- <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));</script> -->
