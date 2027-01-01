@@ -1937,7 +1937,9 @@ async function authUserRequest() {
                 casesRenderInventory();
                 if (typeof upgSyncUI === 'function') { upgSyncUI(); }
             }
-            if (typeof twHandleAuth === 'function') {
+            if (window.tdHandleAuth) {
+                try { window.tdHandleAuth(data.activeTower || null); } catch (e) {}
+            } else if (typeof twHandleAuth === 'function') {
                 try { twHandleAuth(data.activeTower || null); } catch (e) {}
             }
         }
@@ -4175,7 +4177,7 @@ function showView(view, opts) {
         upgWire();
         if (!upgSpinning) upgSyncUI();
     } else if (view === 'tower') {
-        twOnEnter();
+        if (window.tdOnEnter) window.tdOnEnter(); else twOnEnter();
     }
 
     syncNavChrome();
@@ -10861,6 +10863,26 @@ function twInit() {
     twUpdateUI();
     if (view.style.display !== 'none') twPendulumStart(false);
 }
+
+/* ============================================================
+   TOWERDASH HOST BRIDGE (towerdash.js читает window.__tdHost)
+   ============================================================ */
+window.__tdHost = {
+    api, formatStars, applyServerBalance, showAppToast, haptic, hapticNotify, saveSetting,
+    handleLiveWinsPayload, authUser, rpOpenInfo,
+    tw, TW_DIFFS, TW_BONUS, twClampBet, twFallbackTable, twParseList, twMultList,
+    twCurrentMult, twWinPreview, twFmtMult,
+    get balance() { return balance; },
+    set balance(v) { balance = v; },
+    get soundOn() { return soundOn; },
+    set soundOn(v) { soundOn = !!v; },
+    get towerBusy() { return towerBusy; },
+    set towerBusy(v) { towerBusy = !!v; },
+    get twLastBet() { return twLastBet; },
+    set twLastBet(v) { twLastBet = v; },
+    get currentView() { return currentView; },
+    get reduceMotion() { return reduceMotion; }
+};
 
 /* ============================================================
    LOBBY WIRING
