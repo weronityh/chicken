@@ -18,8 +18,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-        <link rel="stylesheet" href="styles.css?v=24">
-        <link rel="stylesheet" href="desktop.css?v=8">
+        <link rel="stylesheet" href="styles.css?v=26">
+        <link rel="stylesheet" href="desktop.css?v=12">
 </head>
 <body>
 <div id="appLoader" class="app-loader">
@@ -237,33 +237,16 @@
                         <span class="lobby-game-art-inner"><img src="Rocketnenwglavnaya.webp" alt="Rocket" fetchpriority="high"></span>
                     </span>
                 </button>
-                <button class="lobby-game-card lobby-game-wheel50" id="lobbyGameWheel50" type="button">
-                    <span class="lobby-game-art"><div class="lobby-game-art-inner"><img src="Wheel50newglavnaya.webp" alt="" loading="lazy" onerror="this.style.display='none'"></div></span>
-                </button>
-                <button class="lobby-game-card lobby-game-fishing" id="lobbyGameFishing" type="button">
-                    <span class="lobby-game-art"><div class="lobby-game-art-inner"><img src="Fishingnewglavnaya.webp" alt="" loading="lazy" onerror="this.style.display='none'"></div></span>
-                </button>
                 <button class="lobby-game-card lobby-game-pickaxe" id="lobbyGamePickaxe" type="button">
                     <span class="lobby-game-art"><div class="lobby-game-art-inner"><img src="Pickaxenewglavnaya.webp" alt="" loading="lazy" onerror="this.style.display='none'"></div></span>
                 </button>
-                <button class="lobby-game-card lobby-game-slots" id="lobbyGameSlots" type="button">
-                    <span class="lobby-game-badge new">⚡ x75</span>
+                <button class="lobby-game-card lobby-game-sport" id="lobbyGameSport" type="button" aria-label="Ставки на спорт — скоро открытие">
                     <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner"><img src="Slotnenwglavnaya.webp" alt="SLOTS 3×3" loading="lazy"></span>
+                        <span class="lobby-game-art-inner"><img src="sport.webp" alt="Ставки на спорт" loading="lazy"></span>
                     </span>
-                </button>
-                <button class="lobby-game-card lobby-game-mines" id="lobbyGameMines" type="button">
-                    <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner"><img src="Mininwglavnaya.webp" alt="Сапёр" loading="lazy"></span>
-                    </span>
-                </button>
-                <button class="lobby-game-card lobby-game-coinflip" id="lobbyGameCoinflip" type="button">
-                    <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner"><img src="Orelnwglavnaya.webp" alt="Орёл / Решка" loading="lazy"></span>
-                    </span>
-                </button>
-                <button class="lobby-game-card lobby-game-sport" id="lobbyGameSport" type="button">
-                    <img src="sport.webp" alt="Ставки на спорт" loading="lazy">
+                    <span class="lobby-game-sport-shade" aria-hidden="true"></span>
+                    <span class="lobby-game-sport-shine" aria-hidden="true"></span>
+                    <span class="lobby-game-badge soon"><i class="lobby-game-badge-dot" aria-hidden="true"></i>СКОРО</span>
                 </button>
             </div>
 
@@ -564,120 +547,6 @@
             </div>
         </section>
 
-        <!-- ==================== SLOTS 3x3 (minimal) ==================== -->
-        <section id="slotsView" class="rocket-view sg-view" style="display:none;" aria-label="Слоты 3×3">
-            <div class="rocket-toolbar">
-                <div class="rocket-toolbar-left">
-                    <button type="button" class="rocket-sound-btn sg-sound-btn active" aria-label="Звук"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6"/></svg></button>
-                </div>
-                <div class="rocket-toolbar-right">
-                    <button type="button" class="rocket-icon-btn sg-info-btn" data-sg-info="fair" aria-label="Честная игра"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-2.9 8-7 10-4.1-2-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></button>
-                    <button type="button" class="rocket-icon-btn sg-info-btn" data-sg-info="slots" aria-label="Правила и выплаты"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button>
-                </div>
-            </div>
-            <div class="sg-scene sl-stage">
-                <div class="sl-machine">
-                    <div id="slotsStatus" class="sl-status" aria-live="polite">Крутите барабаны</div>
-                    <div class="sl-frame">
-                        <div class="sl-window">
-                            <div class="sl-reel">
-                                <div>
-                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
-                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
-                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
-                                </div>
-                            </div>
-                            <div class="sl-reel">
-                                <div>
-                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
-                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
-                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
-                                </div>
-                            </div>
-                            <div class="sl-reel">
-                                <div>
-                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
-                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
-                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
-                                </div>
-                            </div>
-                            <svg id="slotsLinesSvg" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true"></svg>
-                        </div>
-                    </div>
-                    <button type="button" id="slotsPaytableBtn" class="sl-lines-btn">Линии и выплаты</button>
-                </div>
-            </div>
-            <div class="sg-content sl-content-grid">
-                <div class="sl-ctrl-left">
-                    <div class="sl-bet-row">
-                        <div class="sl-bet-panel" role="group" aria-label="Ставка">
-                            <button type="button" id="slotsBetMinus" class="sl-bet-step" aria-label="Уменьшить ставку на 20">−</button>
-                            <label class="sl-bet-field" for="slotsBetInput">
-                                <img class="sl-bet-star" src="goldstar.webp" alt="⭐">
-                                <input id="slotsBetInput" type="number" inputmode="numeric" min="1" max="150" step="1" value="1" aria-label="Ставка от 1 до 150">
-                            </label>
-                            <button type="button" id="slotsBetPlus" class="sl-bet-step" aria-label="Увеличить ставку на 20">+</button>
-                        </div>
-                        <button type="button" id="slotsBetMax" class="sl-bet-max" aria-label="Максимальная ставка 150">MAX</button>
-                    </div>
-                    <div class="sl-toggles">
-                        <button type="button" id="slotsTurbo" class="sl-toggle" aria-pressed="false"><span class="sl-bolt" aria-hidden="true">⚡</span>Турбо</button>
-                        <button type="button" id="slotsAutoBtn" class="sl-toggle" aria-pressed="false"><svg class="sl-auto-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-15-6.7L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15 6.7L21 16"/><path d="M16 16h5v5"/></svg>Авто</button>
-                    </div>
-                </div>
-                <button type="button" id="slotsSpinBtn" class="sg-spin">КРУТИТЬ • 10 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
-            </div>
-        </section>
-
-        <!-- ==================== РУЛЕТКА (заглушка) ==================== -->
-        <section id="minesView" class="rocket-view sg-view" style="display:none;" aria-label="Сапёр">
-            <div class="rocket-toolbar">
-                <div class="rocket-toolbar-left"><button type="button" class="rocket-sound-btn sg-sound-btn active" aria-label="Звук"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></svg></button></div>
-                <div class="rocket-toolbar-right"><button type="button" class="rocket-icon-btn sg-info-btn" data-sg-info="fair" aria-label="Честная игра">🛡️</button></div>
-            </div>
-            <div class="sg-scene">
-                <div class="mines-top"><div class="mines-stats-square">
-                    <div class="mines-stat"><span>Множитель</span><b id="minesMultVal">x1.00</b></div>
-                    <div class="mines-stat"><span>Выигрыш</span><b class="gold" id="minesWinVal">0 <img class="inline-star" src="goldstar.webp" alt="⭐"></b></div>
-                </div></div>
-                <div class="mines-grid is-locked" id="minesGrid"></div>
-            </div>
-            <div class="sg-content">
-                <div class="mines-stepper">
-                    <button type="button" class="mines-step-btn" id="minesMinusBtn" aria-label="Меньше мин">−</button>
-                    <div class="mines-step-val" id="minesCountLabel" style="flex:1;display:flex;align-items:center;justify-content:center;">💣 3</div>
-                    <button type="button" class="mines-step-btn" id="minesPlusBtn" aria-label="Больше мин">+</button>
-                </div>
-                <div class="sg-quick-bets" data-game="mines"><button type="button" class="sg-bet-chip" data-game="mines" data-sg-bet="1">1</button><button type="button" class="sg-bet-chip" data-game="mines" data-sg-bet="5">5</button><button type="button" class="sg-bet-chip" data-game="mines" data-sg-bet="10">10</button><button type="button" class="sg-bet-chip" data-game="mines" data-sg-bet="25">25</button><button type="button" class="sg-bet-chip sg-all" data-game="mines" data-sg-bet="all">ВСЁ</button></div>
-                <input id="minesBetInput" type="number" inputmode="numeric" min="1" max="150" value="1" aria-label="Ставка от 1 до 150" style="width:100%;box-sizing:border-box;height:42px;border-radius:14px;border:1px solid rgba(52,235,140,.3);background:rgba(8,24,17,.92);color:#fff;text-align:center;font-size:16px;font-weight:800;">
-                <button type="button" class="sg-action-btn" id="minesActionBtn">ИГРАТЬ • 10 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
-            </div>
-        </section>
-
-        <section id="coinflipView" class="rocket-view sg-view" style="display:none;" aria-label="Орёл и Решка">
-            <div class="rocket-toolbar">
-                <div class="rocket-toolbar-left"><button type="button" class="rocket-sound-btn sg-sound-btn active" aria-label="Звук"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></svg></button><div class="rocket-history-strip" id="coinflipHistoryStrip"></div></div>
-                <div class="rocket-toolbar-right"><button type="button" class="rocket-icon-btn sg-info-btn" data-sg-info="fair" aria-label="Честная игра">🛡️</button></div>
-            </div>
-            <div class="sg-scene">
-                <div class="sg-scene-title" id="coinflipStatus">Выбери сторону • выплата x2</div>
-                <div class="cf-stage" id="cfStage">
-                    <div class="cf-aura"></div><div class="cf-shadow"></div>
-                    <div class="cf-coin3d" id="cfCoin"><div class="cf-face cf-face-heads" style="font-size:56px">🦅</div><div class="cf-face cf-face-tails" style="font-size:56px"><img class="inline-star" src="goldstar.webp" alt="⭐" style="width:48px;height:48px;vertical-align:middle;"></div></div>
-                </div>
-            </div>
-            <div class="sg-content">
-                <div class="cf-pick">
-                    <button type="button" class="cf-pick-btn on" data-cf-side="heads" aria-pressed="true"><span class="cf-pick-ico">🦅</span><span class="cf-pick-name">Орёл</span><span class="cf-pick-x">x2.00</span></button>
-                    <button type="button" class="cf-pick-btn" data-cf-side="tails" aria-pressed="false"><span class="cf-pick-ico"><img class="inline-star" src="goldstar.webp" alt="⭐"></span><span class="cf-pick-name">Решка</span><span class="cf-pick-x">x2.00</span></button>
-                </div>
-                <div style="text-align:center;font-size:11px;line-height:1.35;color:#8aa694;">Угадай сторону и удвой ставку • x2.00</div>
-                <div class="sg-quick-bets" data-game="coinflip"><button type="button" class="sg-bet-chip" data-game="coinflip" data-sg-bet="1">1</button><button type="button" class="sg-bet-chip" data-game="coinflip" data-sg-bet="5">5</button><button type="button" class="sg-bet-chip" data-game="coinflip" data-sg-bet="10">10</button><button type="button" class="sg-bet-chip" data-game="coinflip" data-sg-bet="25">25</button><button type="button" class="sg-bet-chip sg-all" data-game="coinflip" data-sg-bet="all">ВСЁ</button></div>
-                <input id="coinflipBetInput" type="number" inputmode="numeric" min="1" max="150" value="1" aria-label="Ставка от 1 до 150" style="width:100%;box-sizing:border-box;height:42px;border-radius:14px;border:1px solid rgba(52,235,140,.3);background:rgba(8,24,17,.92);color:#fff;text-align:center;font-size:16px;font-weight:800;">
-                <button type="button" class="sg-action-btn" id="coinflipPlayBtn">БРОСИТЬ • 10 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
-            </div>
-        </section>
-
         <!-- ==================== КЕЙСЫ / ПОДАРКИ ТЕЛЕГРАМ ==================== -->
         <section id="casesView" class="rocket-view sg-view" style="display:none;" aria-label="Кейсы и подарки Telegram">
             <div class="cases-scroll" id="casesScroll">
@@ -889,19 +758,6 @@
                 <label class="upg-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="upgSearchInput" type="search" placeholder="Поиск" autocomplete="off" aria-label="Поиск подарка"></label>
                 <div class="upg-sheet-body"><div class="upg-grid" id="upgTargetsGrid"></div></div>
             </div>
-        </section>
-
-        <section id="wheel50View" style="display:none;" aria-label="Колесо x50">
-            <div class="wh-head">
-                <div id="wheel50HistoryStrip"></div>
-                <button type="button" id="whRulesBtn" aria-label="Правила">?</button>
-                <button type="button" id="whSoundBtn" aria-label="Звук">♪</button>
-            </div>
-            <p id="whRules" hidden>Поставьте на один или несколько множителей. Выигрывают только ставки на выпавший множитель. RTP колеса — 93,46%: x2 — 46,73%, x4 — 23,36%, x5 — 18,69%, x10 — 9,35%, x50 — 1,87%. Шансы не равны количеству секторов на колесе: колесо визуальное, результат определяет сервер.</p>
-            <div class="wh-stage"><canvas id="whCanvas" width="640" height="640"></canvas><i id="whPointer" aria-hidden="true"></i><b id="whCenter" role="status">x50</b></div>
-            <div class="wh-chips"><button type="button" data-chip="1" aria-pressed="true">1</button><button type="button" data-chip="5" aria-pressed="false">5</button><button type="button" data-chip="10" aria-pressed="false">10</button><button type="button" data-chip="25" aria-pressed="false">25</button><button type="button" id="whClear">Очистить</button></div>
-            <div class="wh-spots"><button type="button" class="wh-x2" data-spot="x2"><b>x2</b><span>0</span></button><button type="button" class="wh-x4" data-spot="x4"><b>x4</b><span>0</span></button><button type="button" class="wh-x5" data-spot="x5"><b>x5</b><span>0</span></button><button type="button" class="wh-x10" data-spot="x10"><b>x10</b><span>0</span></button><button type="button" class="wh-x50" data-spot="x50"><b>x50</b><span>0</span></button></div>
-            <button type="button" id="whSpin">КРУТИТЬ • 0 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
         </section>
 
         <section id="fishingView" style="display:none;" aria-label="Рыбалка">
@@ -2489,8 +2345,8 @@
 
 </div>
 
-<script src="app.js?v=35"></script>
-<script src="desktop.js?v=4"></script>
+<script src="app.js?v=38"></script>
+<script src="desktop.js?v=5"></script>
 <!-- Service Worker отключён, чтобы Telegram WebView не отдавал старый закэшированный HTML -->
 <!-- <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));</script> -->
 <script>
