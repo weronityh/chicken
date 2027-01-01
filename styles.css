@@ -4232,8 +4232,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     position: relative; margin-bottom: 12px; border-radius: 24px; overflow: hidden; isolation: isolate;
     border: 1px solid rgba(255, 208, 74, 0.34);
     background:
-        radial-gradient(ellipse 72% 125% at 102% 50%, rgba(245, 158, 11, 0.30) 0%, transparent 64%),
-        radial-gradient(ellipse 68% 100% at 0% 0%, rgba(16, 242, 150, 0.24) 0%, transparent 70%),
+        url('cases_upg_banner.webp') center / cover no-repeat,
         linear-gradient(135deg, #0D1B14 0%, #10231A 46%, #1C1609 100%);
     box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), 0 0 30px rgba(16, 242, 150, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
@@ -4250,11 +4249,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     border-radius: 50%; pointer-events: none; z-index: 0;
     background: radial-gradient(circle, rgba(245, 158, 11, 0.28) 0%, rgba(16, 242, 150, 0.10) 46%, transparent 70%);
 }
-.cases-upg-banner-rays {
-    position: absolute; inset: -45%; z-index: 0; pointer-events: none; opacity: 0.28;
-    background: repeating-conic-gradient(from 0deg at 80% 50%, rgba(255, 208, 74, 0.22) 0deg 8deg, transparent 8deg 26deg);
-    animation: casesBannerRays 22s linear infinite;
-}
+.cases-upg-banner-rays { display: none; }
 @keyframes casesBannerRays { to { transform: rotate(360deg); } }
 .cases-upg-banner-copy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; max-width: 62%; min-width: 0; }
 .cases-upg-banner-kicker {
@@ -4281,7 +4276,7 @@ width: calc(var(--u) * 60); height: calc(var(--u) * 47.2);
     box-shadow: 0 6px 18px rgba(245, 158, 11, 0.38), inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
 }
 .cases-upg-banner-cta b { font-size: 14px; line-height: 1; }
-.cases-upg-banner-art { position: absolute; right: 6px; top: 54%; width: 42%; height: 160px; transform: translateY(-50%); z-index: 1; pointer-events: none; }
+.cases-upg-banner-art { display: none; }
 .cases-upg-banner-art .b-art { position: absolute; object-fit: contain; max-width: none; }
 .cases-upg-banner-art .b-art-1 { width: clamp(42px, 12vw, 58px); height: clamp(42px, 12vw, 58px); left: 2%; bottom: 8px; transform: rotate(-16deg); animation: casesBannerFloat 3.8s ease-in-out infinite; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.5)); }
 .cases-upg-banner-art .b-art-2 { width: clamp(62px, 18vw, 88px); height: clamp(62px, 18vw, 88px); right: 6px; top: 50%; transform: translateY(-50%) rotate(-6deg); animation: casesBannerFloat 3.2s ease-in-out infinite 0.3s; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 16px rgba(245, 158, 11, 0.55)); }
