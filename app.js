@@ -12229,48 +12229,48 @@ function casesCbY(x, p1x, p1y, p2x, p2y) {
 }
 
 let casesTickVibLastAt = 0;
-function casesTick(progress = 0) {
+function casesTick(progress = 0, delayMs = 0) {
   if (!soundOn) return;
   const now = performance.now();
   const p = Math.max(0, Math.min(1, Number(progress) || 0));
 
-  // Премиальный «клик-тик»: высокий щелчок + низкое тело, тембр и громкость зависят от скорости ленты
+  // Мягкий «клик-тик»: короткий щелчок + низкое тело. На высокой скорости — тише, на замедлении — отчётливее
   const ctx = ensureAudio();
   if (ctx) {
     try {
-      const t = ctx.currentTime;
-      const f1 = 1180 + p * 520;
+      const t = ctx.currentTime + Math.max(0, Number(delayMs) || 0) / 1000;
+      const f1 = 1120 + p * 460;
       const o1 = ctx.createOscillator(), g1 = ctx.createGain();
       o1.type = 'triangle';
       o1.frequency.setValueAtTime(f1, t);
-      o1.frequency.exponentialRampToValueAtTime(Math.max(180, f1 * 0.42), t + 0.028);
+      o1.frequency.exponentialRampToValueAtTime(Math.max(180, f1 * 0.45), t + 0.022);
       g1.gain.setValueAtTime(0.0001, t);
-      g1.gain.exponentialRampToValueAtTime(0.038 + p * 0.032, t + 0.004);
-      g1.gain.exponentialRampToValueAtTime(0.0001, t + 0.042);
+      g1.gain.exponentialRampToValueAtTime(0.016 + p * 0.022, t + 0.003);
+      g1.gain.exponentialRampToValueAtTime(0.0001, t + 0.032);
       o1.connect(g1); g1.connect(masterGain);
-      o1.start(t); o1.stop(t + 0.06);
+      o1.start(t); o1.stop(t + 0.05);
 
       const o2 = ctx.createOscillator(), g2 = ctx.createGain();
       o2.type = 'sine';
-      o2.frequency.setValueAtTime(185 + p * 75, t);
+      o2.frequency.setValueAtTime(175 + p * 55, t);
       g2.gain.setValueAtTime(0.0001, t);
-      g2.gain.exponentialRampToValueAtTime(0.042 + p * 0.026, t + 0.005);
-      g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+      g2.gain.exponentialRampToValueAtTime(0.018 + p * 0.018, t + 0.004);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.048);
       o2.connect(g2); g2.connect(masterGain);
-      o2.start(t); o2.stop(t + 0.08);
+      o2.start(t); o2.stop(t + 0.065);
     } catch (e) {}
   }
 
-  // Вибрация ровно в такт пересечению грани карточки
-  if (now - casesTickVibLastAt >= 36) {
+  // Очень мягкая вибрация в такт, с ограничением частоты (не чаще ~14 раз/с)
+  if (p >= 0.2 && now - casesTickVibLastAt >= 70) {
     casesTickVibLastAt = now;
     try {
       const tgHaptic = window.Telegram?.WebApp?.HapticFeedback;
       if (tgHaptic?.impactOccurred) {
         _lastHaptic = now;
-        tgHaptic.impactOccurred(p > 0.78 ? 'medium' : 'light');
+        tgHaptic.impactOccurred('soft');
       } else if (navigator.vibrate) {
-        navigator.vibrate(p > 0.78 ? 12 : 7);
+        navigator.vibrate(3);
       }
     } catch (e) {}
   }
@@ -12371,7 +12371,6 @@ function casesAnimateToEl(wrap, strip, winnerGiftId, customDuration, opts) {
     const t0 = performance.now();
     let lastIdx = half;
     let centerIdx = half;
-    let lastTickAt = 0;
 
     // Точечная подсветка: трогаем только затронутые карточки, а не все 30–58 на каждом кадре
     const setCenter = (idx) => {
@@ -12398,8 +12397,9 @@ function casesAnimateToEl(wrap, strip, winnerGiftId, customDuration, opts) {
       tick(ts) {
         if (finished) return;
         const k = Math.max(0, Math.min(1, (ts - t0) / dur));
-        // CS2-кривая: быстрый старт и долгое плавное торможение
-        const ease = casesCbY(k, 0.06, 0.90, 0.14, 1);
+        // Кривая с быстрым, но контролируемым стартом: лента не проскакивает больше ~1 карточки за кадр,
+        // поэтому каждый тик/вибрация попадают ровно в пересечение грани
+        const ease = casesCbY(k, 0.12, 0.86, 0.18, 1);
         const tx = startTx + (targetTx - startTx) * ease;
 
         strip.style.transform = `translate3d(${tx}px, 0, 0)`;
@@ -12409,12 +12409,11 @@ function casesAnimateToEl(wrap, strip, winnerGiftId, customDuration, opts) {
         if (idx !== lastIdx) {
           setCenter(idx);
           if (useTick) {
-            const tickMs = k > 0.75 ? 22 : 48; // частые тики в конце
-            if (ts - lastTickAt >= tickMs) {
-              lastTickAt = ts;
-              casesTick(k);
-            }
+            // Тик на каждую пересечённую грань (без пропусков из-за троттлинга)
+            const crossed = Math.min(3, Math.abs(idx - lastIdx));
+            for (let ci = 0; ci < crossed; ci++) casesTick(k, ci * 4);
           }
+          lastIdx = idx;
         }
 
         if (k < 1) return;
