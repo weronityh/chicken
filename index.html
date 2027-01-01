@@ -227,7 +227,7 @@
                     <span class="lobby-game-art"><div class="lobby-game-art-inner"><img src="Pickaxenewglavnaya.webp" alt="" loading="lazy" onerror="this.style.display='none'"></div></span>
                 </button>
                 <button class="lobby-game-card lobby-game-tower" id="lobbyGameTower" type="button">
-                    <span class="lobby-game-badge new">🏗 NEW · x60</span>
+                    <span class="lobby-game-badge new">🏗 NEW · Tower Dash</span>
                     <span class="lobby-game-art">
                         <span class="lobby-game-art-inner tw-card-scene" aria-hidden="true">
                             <span class="tw-card-cloud c1"></span>
@@ -237,8 +237,8 @@
                         </span>
                     </span>
                     <span class="lobby-game-copy">
-                        <span class="lobby-game-name">Tower</span>
-                        <span class="lobby-game-sub">Башня · до x60</span>
+                        <span class="lobby-game-name">Башня</span>
+                        <span class="lobby-game-sub">Tower Dash · до x13952</span>
                     </span>
                 </button>
             </div>
@@ -834,7 +834,7 @@
                     <i style="--h:48%;--w:11%"></i>
                 </div>
 
-                <div class="tw-brand" aria-hidden="true"><span>TOWER</span><b>DASH</b></div>
+                <div class="tw-brand" aria-hidden="true"><span>БАШНЯ</span><b>TOWER DASH</b></div>
                 <div class="tw-top-actions">
                     <button class="tw-icon-btn" id="twSoundBtn" type="button" aria-label="Звук" aria-pressed="true">🔊</button>
                     <button class="tw-icon-btn" id="twRulesBtn" type="button" aria-label="Правила">?</button>
@@ -875,6 +875,14 @@
                     <button type="button" data-bet="50">50</button>
                     <button type="button" data-bet="150">MAX</button>
                 </div>
+                <div class="tw-mode-row">
+                    <div class="tw-diff" id="twDifficulty" role="group" aria-label="Сложность">
+                        <button type="button" data-diff="EASY" aria-pressed="false">Лёгкая<small>40</small></button>
+                        <button type="button" data-diff="MEDIUM" class="active" aria-pressed="true">Средняя<small>38</small></button>
+                        <button type="button" data-diff="HARD" aria-pressed="false">Сложная<small>35</small></button>
+                    </div>
+                    <button type="button" class="tw-bonus-btn" id="twBonusBtn" aria-label="Купить бонус">🎁<span>БОНУС</span></button>
+                </div>
                 <div class="tw-panel-top">
                     <div class="tw-stat">
                         <span class="tw-stat-label">Баланс</span>
@@ -894,14 +902,65 @@
                     </button>
                 </div>
                 <div class="tw-panel-bottom">
-                    <button type="button" class="tw-reset-btn" id="twResetBtn" aria-label="Сброс">↺<span>СБРОС</span></button>
+                    <div class="tw-bottom-left">
+                        <button type="button" class="tw-reset-btn" id="twResetBtn" aria-label="Сброс">↺<span>СБРОС</span></button>
+                        <button type="button" class="tw-auto-btn" id="twAutoBtn" aria-label="Автоигра">АВТО</button>
+                    </div>
                     <button type="button" class="tw-go-btn" id="twGoBtn" aria-label="Играть">
                         <span class="tw-go-txt" id="twGoTxt">GO</span>
                     </button>
                     <div class="tw-step-pill">
                         <span>ЭТАЖ</span>
-                        <b id="twStepVal">0/10</b>
+                        <b id="twStepVal">0/38</b>
                     </div>
+                </div>
+            </div>
+
+            <!-- Buy Bonus -->
+            <div class="tw-modal" id="twBonusModal" hidden>
+                <div class="tw-modal-card" role="dialog" aria-label="Покупка бонуса">
+                    <div class="tw-modal-head">
+                        <b>КУПИТЬ БОНУС</b>
+                        <button type="button" class="tw-modal-close" id="twBonusClose" aria-label="Закрыть">×</button>
+                    </div>
+                    <div class="tw-bonus-list">
+                        <button type="button" class="tw-bonus-card tw-bonus-sky" id="twBuyThreeLives">
+                            <span class="tw-bonus-ico">☁️</span>
+                            <span class="tw-bonus-name">Touch the skies!</span>
+                            <span class="tw-bonus-desc">3 попытки. Упавший блок отнимает жизнь, но построенные этажи сохраняются. Выплата — по последнему успешному этажу.</span>
+                            <span class="tw-bonus-price">50× ставки · <b id="twPrice3">500 ⭐</b></span>
+                        </button>
+                        <button type="button" class="tw-bonus-card tw-bonus-city" id="twBuyBuildCity">
+                            <span class="tw-bonus-ico">🏙️</span>
+                            <span class="tw-bonus-name">Build your city!</span>
+                            <span class="tw-bonus-desc">13 башен в Medium строятся автоматически. Множители всех башен суммируются в общий выигрыш.</span>
+                            <span class="tw-bonus-price">100× ставки · <b id="twPriceB">1000 ⭐</b></span>
+                        </button>
+                    </div>
+                    <div class="tw-modal-note">Цена бонуса зависит от ставки и списывается сразу. Результат определяется на сервере.</div>
+                </div>
+            </div>
+
+            <!-- Автоигра -->
+            <div class="tw-modal" id="twAutoModal" hidden>
+                <div class="tw-modal-card tw-auto-card" role="dialog" aria-label="Автоигра">
+                    <div class="tw-modal-head">
+                        <b>АВТОИГРА</b>
+                        <button type="button" class="tw-modal-close" id="twAutoClose" aria-label="Закрыть">×</button>
+                    </div>
+                    <label class="tw-auto-field">
+                        <span>Cash Out на этаже</span>
+                        <input id="twAutoStep" type="number" inputmode="numeric" min="1" max="40" step="1" value="3">
+                    </label>
+                    <label class="tw-auto-field">
+                        <span>Количество раундов</span>
+                        <input id="twAutoRounds" type="number" inputmode="numeric" min="1" max="100" step="1" value="10">
+                    </label>
+                    <div class="tw-auto-row">
+                        <button type="button" class="tw-auto-stop" id="twAutoCancel">ОСТАНОВИТЬ</button>
+                        <button type="button" class="tw-auto-start" id="twAutoStart">СТАРТ</button>
+                    </div>
+                    <div class="tw-modal-note">Каждый раунд играет с текущей ставкой и сложностью. Кнопка АВТО на панели останавливает автоигру.</div>
                 </div>
             </div>
         </section>
