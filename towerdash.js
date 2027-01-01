@@ -1808,23 +1808,26 @@
         td.vu = vu; td.vw = vw; td.vh = vh; td.fx = fx;
         /* сдвиг нижнего HUD вверх, если его перекрывает нижняя навигация приложения */
         let navOff = 0;
+        let navb = 0;
         try {
             const nav = document.querySelector('.cr-bottom-nav');
-            if (nav) {
+            if (nav && getComputedStyle(nav).display !== 'none') {
                 const rr = root.getBoundingClientRect(), nr = nav.getBoundingClientRect();
                 if (rr.height > 0 && nr.height > 0 && nr.width > 0) {
                     const o = rr.bottom - nr.top;
-                    if (o > 0 && o < h * 0.3) navOff = o;
+                    if (o > 0 && o < h * 0.3) { navOff = o; navb = Math.ceil(o + 6); }
                 }
             }
         } catch (e) {}
         const navLift = navOff > 0 ? Math.max(0, Math.ceil(navOff - 85 * vu + 6)) : 0;
         td.navLift = navLift;
+        td.navb = navb;
         root.style.setProperty('--vu', vu.toFixed(5));
         root.style.setProperty('--vw', vw.toFixed(2));
         root.style.setProperty('--vh', vh.toFixed(2));
         root.style.setProperty('--fx', fx.toFixed(2));
         root.style.setProperty('--navl', navLift + 'px');
+        root.style.setProperty('--navb', navb + 'px');
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         td.dpr = dpr;
         if (td.stage && td.canvas) {
@@ -1899,8 +1902,8 @@
         tdResize();
         window.addEventListener('resize', tdResize, { passive: true });
         window.addEventListener('orientationchange', function () { setTimeout(tdResize, 120); }, { passive: true });
-        if (window.ResizeObserver && td.stage) {
-            try { new ResizeObserver(function () { tdResize(); }).observe(td.stage); } catch (e) {}
+        if (window.ResizeObserver && td.root) {
+            try { new ResizeObserver(function () { tdResize(); }).observe(td.root); } catch (e) {}
         }
         document.addEventListener('visibilitychange', function () { td.last = 0; });
 

@@ -20,6 +20,7 @@
     touch-action: manipulation;
     font-family: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif;
     --vu: 1; --vw: 592; --vh: 1066; --fx: 296;
+    --navb: calc(84px + env(safe-area-inset-bottom, 0px) * 0.65);
 }
 #towerView.td-root *, #towerView.td-root *::before, #towerView.td-root *::after { box-sizing: border-box; }
 #towerView [hidden] { display: none !important; }
@@ -42,7 +43,7 @@ html.pc #chickenScreen #towerView {
 #towerView .td-stage {
     position: absolute;
     left: 0; right: 0; top: 0;
-    bottom: calc(84px + env(safe-area-inset-bottom, 0px) * 0.65);
+    bottom: var(--navb, calc(84px + env(safe-area-inset-bottom, 0px) * 0.65));
     overflow: hidden;
     background: #17123d;
     isolation: isolate;
@@ -195,8 +196,9 @@ html.pc #towerView .td-stage { bottom: 0; }
 #towerView .td-buybonus {
     position: absolute;
     left: calc(var(--vu) * var(--fx) * 1px);
-    top: calc(var(--vu) * (var(--vh) - 272) * 1px - var(--navl, 0px));
-    transform: translate(-50%, -50%);
+    top: auto;
+    bottom: calc(var(--navb, 84px) + 8px + var(--vu) * 136px);
+    transform: translateX(-50%);
     display: flex; align-items: center; justify-content: center; gap: calc(var(--vu) * 9px);
     min-width: calc(var(--vu) * 205px);
     margin: 0; padding: calc(var(--vu) * 11px) calc(var(--vu) * 22px);
@@ -222,13 +224,14 @@ html.pc #towerView .td-stage { bottom: 0; }
     font-size: calc(var(--vu) * 18px);
     box-shadow: inset 0 calc(var(--vu) * -2px) 0 #e08a12;
 }
-#towerView .td-buybonus:active { transform: translate(-50%, -50%) scale(0.96); filter: brightness(0.96); }
+#towerView .td-buybonus:active { transform: translateX(-50%) scale(0.96); filter: brightness(0.96); }
 
 /* ---------------- HUD panel ---------------- */
 #towerView .td-hud {
     position: absolute;
     left: calc(var(--vu) * var(--fx) * 1px);
-    top: calc(var(--vu) * (var(--vh) - 208) * 1px - var(--navl, 0px));
+    top: auto;
+    bottom: calc(var(--navb, 84px) + 8px + var(--vu) * 28px);
     width: calc(var(--vu) * 552px);
     height: calc(var(--vu) * 94px);
     transform: translateX(-50%);
@@ -258,6 +261,7 @@ html.pc #towerView .td-stage { bottom: 0; }
     display: flex; flex-direction: column; justify-content: center; gap: calc(var(--vu) * 4px);
     padding-left: calc(var(--vu) * 22px);
     cursor: pointer; border-radius: calc(var(--vu) * 16px) 0 0 calc(var(--vu) * 16px);
+    pointer-events: auto;
     touch-action: manipulation;
 }
 #towerView .td-betzone:active { background: rgba(255, 255, 255, 0.04); }
@@ -275,7 +279,7 @@ html.pc #towerView .td-stage { bottom: 0; }
     position: absolute;
     width: calc(var(--vu) * 36px); height: calc(var(--vu) * 30px);
     margin: 0; padding: 0; border: 0; background: none;
-    cursor: pointer; touch-action: manipulation;
+    cursor: pointer; pointer-events: auto; touch-action: manipulation;
 }
 #towerView .td-chev::after {
     content: ''; position: absolute; left: 50%; top: 50%;
@@ -301,6 +305,7 @@ html.pc #towerView .td-stage { bottom: 0; }
     transform: translate(-50%, -50%);
     border-radius: 50%;
     cursor: pointer; z-index: 2;
+    pointer-events: auto;
     touch-action: manipulation;
     filter: drop-shadow(0 calc(var(--vu) * 5px) calc(var(--vu) * 7px) rgba(0, 0, 0, 0.4));
 }
@@ -382,7 +387,7 @@ html.pc #towerView .td-stage { bottom: 0; }
                 0 calc(var(--vu) * 2px) 0 rgba(0, 0, 0, 0.25);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: calc(var(--vu) * 4px);
-    cursor: pointer;
+    cursor: pointer; pointer-events: auto;
     touch-action: manipulation;
 }
 #towerView .td-cash .td-lbl { color: #6e4a00; font-size: calc(var(--vu) * 13.5px); }
@@ -702,14 +707,15 @@ html.pc #towerView .td-stage { bottom: 0; }
 
 #towerView .td-sheet {
     position: absolute;
-    left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    left: 50%; bottom: var(--navb, calc(84px + env(safe-area-inset-bottom, 0px)));
     width: min(calc(100% - 16px), calc(var(--vu) * 560px));
-    max-height: 94%;
+    max-height: calc(100% - var(--navb, 84px) - 8px);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     z-index: 32;
+    visibility: hidden;
     transform: translate(-50%, 110%);
-    transition: transform 0.28s cubic-bezier(0.2, 0.85, 0.25, 1);
+    transition: transform 0.28s cubic-bezier(0.2, 0.85, 0.25, 1), visibility 0s linear 0.28s;
     padding: calc(var(--vu) * 18px) calc(var(--vu) * 20px) calc(var(--vu) * 22px);
     border-radius: calc(var(--vu) * 24px) calc(var(--vu) * 24px) 0 0;
     background: linear-gradient(180deg, #3a2c78 0%, #241a52 55%, #1a1340 100%);
@@ -718,7 +724,7 @@ html.pc #towerView .td-stage { bottom: 0; }
     color: #fff;
     font-family: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif;
 }
-#towerView .td-sheet.open { transform: translate(-50%, 0); }
+#towerView .td-sheet.open { transform: translate(-50%, 0); visibility: visible; transition: transform 0.28s cubic-bezier(0.2, 0.85, 0.25, 1), visibility 0s linear 0s; }
 #towerView .td-sh-title {
     font-family: 'Arial Black', 'Segoe UI Black', Impact, 'Segoe UI', sans-serif;
     font-size: calc(var(--vu) * 32px);
@@ -858,7 +864,7 @@ html.pc #towerView .td-stage { bottom: 0; }
 #towerView .td-betpop {
     position: absolute;
     left: calc(var(--vu) * var(--fx) * 1px);
-    bottom: calc(env(safe-area-inset-bottom, 0px) + var(--navl, 0px) + 10px + calc(var(--vu) * 208px));
+    bottom: calc(var(--navb, 84px) + 8px + var(--vu) * 122px);
     width: min(calc(100% - 20px), calc(var(--vu) * 500px));
     z-index: 31;
     transform: translate(-50%, calc(var(--vu) * 10px));
