@@ -1704,9 +1704,13 @@ document.addEventListener('pointerdown', (e) => {
     if (btn && !btn.disabled) haptic('light');
 }, { passive: true });
 
+let pendingBalanceApi = 0;
+const BALANCE_MUTATING_PATH = /^\/api\/(game\/|mines\/|rocket\/|pickaxe\/|slots\/|roulette\/|cases\/(open|sell|sell-all|withdraw)|upgrade\/|wheel50\/|fishing\/|coinflip\/|gifts\/|bonus\/|promo\/|withdraw$|admin\/give$)/;
 async function api(path, payload = {}, timeoutMs = 25000) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    const countsForBalance = BALANCE_MUTATING_PATH.test(path);
+    if (countsForBalance) pendingBalanceApi++;
     try {
         const res = await fetch(`${API_URL}${path}`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -1727,6 +1731,7 @@ async function api(path, payload = {}, timeoutMs = 25000) {
         return { ok: false, error: 'Ошибка сети' };
     } finally {
         clearTimeout(timeout);
+        if (countsForBalance) pendingBalanceApi = Math.max(0, pendingBalanceApi - 1);
     }
 }
 function liveEntryKey(it) {
@@ -2716,8 +2721,21 @@ async function buyStars(amount) {
         closeModals();
         const hadFirstDepBonus = firstDepositBonusAvailable;
         const bonusPct = getDepositBonusPct();
+        const startBalance = Number(balance || 0);
+        const targetBalance = startBalance + amount;
         tg.openInvoice(data.invoiceUrl, async (status) => { 
-            if (status === 'paid') { 
+            if (status !== 'paid') return;
+            // Ждём, пока сервер (вебхук Telegram) реально зачислит звёзды на баланс.
+            // Обычно это 0.5–5 секунд; опрашиваем до 25 секунд, чтобы не нужно было перезаходить.
+            showBanner(`Оплата получена, зачисляем ${amount} ⭐...`, 'win');
+            let credited = false;
+            const deadline = Date.now() + 25000;
+            while (Date.now() < deadline) {
+                try { await authUser(); } catch (e) {}
+                if (Number(balance || 0) >= targetBalance - 0.001) { credited = true; break; }
+                await new Promise(r => setTimeout(r, 1000));
+            }
+            if (credited) {
                 if (bonusPct > 0) {
                     const bonus = Math.floor(amount * bonusPct / 100);
                     const total = amount + bonus;
@@ -2725,9 +2743,26 @@ async function buyStars(amount) {
                 } else {
                     showBanner(`+${amount} ⭐ зачислено!`, 'win');
                 }
-                await authUser();
-                setTimeout(authUser, 1500);
-            } 
+            } else {
+                showBanner('Платёж обрабатывается. Баланс обновится автоматически...', 'win');
+                // Продолжаем тихо сверяться с сервером, без перезахода.
+                let tries = 0;
+                const retry = async () => {
+                    tries++;
+                    try { await authUser(); } catch (e) {}
+                    if (Number(balance || 0) >= targetBalance - 0.001) {
+                        if (bonusPct > 0) {
+                            const bonus = Math.floor(amount * bonusPct / 100);
+                            showBanner(`+${amount + bonus} ⭐ (+${bonus} ⭐ бонус ${bonusPct}%)`, 'win');
+                        } else {
+                            showBanner(`+${amount} ⭐ зачислено!`, 'win');
+                        }
+                        return;
+                    }
+                    if (tries < 30) setTimeout(retry, 3000);
+                };
+                setTimeout(retry, 3000);
+            }
         });
     } catch (e) { showBanner('Ошибка оплаты', 'lose'); }
     finally {
@@ -14812,6 +14847,55 @@ window.rcFit = rcFit;
     };
     if (document.readyState === 'complete') schedule();
     else window.addEventListener('load', schedule, { once: true });
+})();
+
+/* ================= АВТООБНОВЛЕНИЕ БАЛАНСА БЕЗ ПЕРЕЗАХОДА =================
+   Раз в 1.5 сек сверяем баланс с сервером. Так звёзды, выданные через
+   админку (или пришедшие после оплаты), появляются сами, без перезахода. */
+(function () {
+    let busy = false;
+    let lastServerBalance = null;
+    function updateBonusUIFromSync(data) {
+        try {
+            const nb = Number(data.bonusBalance || 0);
+            if (nb !== Number(window.currentBonusBalance || 0)) {
+                window.currentBonusBalance = nb;
+                const bonusEl = document.getElementById('rpBonusBalanceVal');
+                if (bonusEl) bonusEl.textContent = formatStars(nb);
+            }
+            pendingBonusWagerRequired = Number(data.bonusWagerRequired || 0);
+            pendingBonusWagerProgress = Number(data.bonusWagerProgress || 0);
+            if (typeof renderPendingBonusInfo === 'function') renderPendingBonusInfo();
+            if (typeof updateWithdrawWagerBox === 'function') updateWithdrawWagerBox();
+        } catch (e) {}
+    }
+    async function syncBalanceOnce() {
+        if (busy || document.hidden || !tg?.initData) return;
+        if (pendingBalanceApi > 0) return;
+        busy = true;
+        try {
+            const res = await api('/api/balance', {}, 8000);
+            if (!res || !res.ok || typeof res.balance !== 'number') return;
+            if (pendingBalanceApi > 0) return;
+            const srv = Number(res.balance) || 0;
+            lastServerBalance = srv;
+            const cur = Number(balance) || 0;
+            const diff = +(srv - cur).toFixed(2);
+            if (Math.abs(diff) >= 0.001) {
+                applyServerBalance(srv, true);
+                if (diff > 0) {
+                    try { showAppToast(`+${formatStars(diff)} ⭐ на баланс`); } catch (e) {}
+                }
+            }
+            updateBonusUIFromSync(res);
+        } catch (e) {
+        } finally {
+            busy = false;
+        }
+    }
+    setInterval(syncBalanceOnce, 1500);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncBalanceOnce(); });
+    setTimeout(syncBalanceOnce, 800);
 })();
 
 /* ================= APP LOADER HIDE ================= */
