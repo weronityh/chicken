@@ -2098,23 +2098,29 @@ async function authUserRequest() {
                 }
 } catch (e) {}
 }
+    } catch (e) { console.error(e); }
+}
 
+let adminGiftPrices = {};
 async function loadAdminGifts() {
     if (!isAdminUser) return;
     try {
+        const res = await api('/api/admin/gift-price', { list: true });
+        if (res && res.ok && res.gifts) {
+            adminGiftPrices = res.gifts;
+        }
         renderGiftPriceUI();
-    } catch (e) {}
+    } catch (e) { console.error(e); }
 }
 
 function renderGiftPriceUI() {
     const giftPriceList = document.getElementById('giftPriceList');
     if (!giftPriceList) return;
-    
-    // Render all gifts from GIFT_CONFIG (defined in worker.js)
-    // We'll list the ones that have tgPrice and value
+
+    // Список подарков приходит с сервера (GIFT_CONFIG живёт в worker.js)
     let html = '';
-    for (const giftId in GIFT_CONFIG) {
-        const gift = GIFT_CONFIG[giftId];
+    for (const giftId in adminGiftPrices) {
+        const gift = adminGiftPrices[giftId];
         if (!gift || !gift.tgPrice) continue;
         html += `
             <div class="adm-access-row" style="padding: 8px 0; border-bottom: 1px solid var(--stroke);">
@@ -2142,9 +2148,14 @@ function saveGiftPrice(giftId) {
     api('/api/admin/gift-price', { giftId, tgPrice })
         .then(res => {
             if (res && res.ok) {
-                // Refresh the UI
+                if (adminGiftPrices[giftId]) {
+                    adminGiftPrices[giftId].tgPrice = res.tgPrice;
+                    adminGiftPrices[giftId].value = res.value;
+                }
                 renderGiftPriceUI();
                 showAppToast(`Цена ${giftId} обновлена`);
+            } else {
+                showAppToast((res && res.error) || 'Ошибка сохранения');
             }
         })
         .catch(() => showAppToast('Ошибка сохранения'));
