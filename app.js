@@ -9322,16 +9322,32 @@ document.querySelectorAll('.access-toggle').forEach(btn => {
 });
 
 /* ============================================================
-   TOWER / БАШНЯ (клиент)
-   Модульные спрайты (base / middle / roof) + маятник + физика падения
+   TOWER / БАШНЯ (клиент) — механика Tower Dash
+   Строительство башни блоками, 3 сложности, Buy Bonus, автоигра
    ============================================================ */
-const TW_FLOORS = 10;
 const TW_MIN_BET = 1;
 const TW_MAX_BET = 150;
 const TW_MAX_WIN = 15000;
-const TW_DEFAULT_MULTIPLIERS = [1.04, 1.22, 1.53, 2.04, 2.92, 4.50, 7.50, 13.63, 27.27, 60.61];
-// Архитектура башни: 3 спрайта вместо 10 разных картинок.
-// 1-й этаж — фундамент, 2..9 — типовые этажи, 10-й — крыша.
+const TW_RTP = 0.94; // запасной расчёт таблиц, если сервер не прислал множители
+const TW_DIFFS = {
+    EASY:   { label: 'Лёгкая',  N: 40, p: 0.925 },
+    MEDIUM: { label: 'Средняя', N: 38, p: 0.82 },
+    HARD:   { label: 'Сложная', N: 35, p: 0.76 }
+};
+const TW_BONUS = {
+    threeLives:    { priceMult: 50,  name: 'Touch the skies!',  icon: '☁️' },
+    buildYourCity: { priceMult: 100, name: 'Build your city!', icon: '🏙️' }
+};
+function twFallbackTable(key) {
+    const d = TW_DIFFS[key] || TW_DIFFS.MEDIUM;
+    const list = [];
+    for (let i = 1; i <= d.N; i++) {
+        list.push(Math.max(1.01, Math.floor((TW_RTP / Math.pow(d.p, i)) * 100) / 100));
+    }
+    return list;
+}
+// Архитектура башни: 3 спрайта вместо 40 разных картинок.
+// 1-й этаж — фундамент, средние — типовые этажи, последний — крыша.
 const TW_SPRITES = {
     base: 'images/tower_base.webp',
     middle: 'images/tower_middle.webp',
@@ -9349,32 +9365,41 @@ const tw = {
     busy: false,
     step: 0,
     bet: 10,
-    multipliers: TW_DEFAULT_MULTIPLIERS.slice(),
+    difficulty: 'MEDIUM',
+    multipliers: twFallbackTable('MEDIUM'),
     winPreview: 0,
     pendingAuth: null,
-    hasPendingAuth: false
+    hasPendingAuth: false,
+    bonusPlaying: false,
+    bonusToken: 0,
+    auto: { on: false, cashStep: 3, roundsLeft: 0, total: 0 }
 };
 
 function twEl(id) { return document.getElementById(id); }
 function twWait(ms) { return new Promise(resolve => setTimeout(resolve, Math.max(0, ms))); }
 function twFmtMult(m) {
     const n = Number(m);
-    return 'x' + (Number.isFinite(n) && n > 0 ? n : 1).toFixed(2);
+    if (!Number.isFinite(n) || n <= 0) return 'x0.00';
+    if (n >= 1000) return 'x' + Math.round(n);
+    return 'x' + n.toFixed(2);
 }
 function twClampBet(v) {
     let n = Math.floor(Number(v));
     if (!Number.isFinite(n)) n = tw.bet || 10;
     return Math.max(TW_MIN_BET, Math.min(TW_MAX_BET, n));
 }
+function twParseList(raw, difficultyKey) {
+    const arr = Array.isArray(raw) ? raw.map(Number).filter(n => Number.isFinite(n) && n > 0) : [];
+    return arr.length ? arr : twFallbackTable(difficultyKey || tw.difficulty);
+}
 function twMultList() {
     const arr = Array.isArray(tw.multipliers)
         ? tw.multipliers.map(Number).filter(n => Number.isFinite(n) && n > 0)
         : [];
-    return arr.length ? arr : TW_DEFAULT_MULTIPLIERS.slice();
+    return arr.length ? arr : twFallbackTable(tw.difficulty);
 }
 function twTotalFloors() {
-    const list = twMultList();
-    return Math.max(TW_FLOORS, list.length);
+    return Math.max(1, twMultList().length);
 }
 function twCurrentMult() {
     const list = twMultList();
@@ -9397,12 +9422,29 @@ function twClearAnimations(el) {
     if (!el) return;
     try { if (typeof el.getAnimations === 'function') el.getAnimations().forEach(a => a.cancel()); } catch (e) {}
 }
+function twBurstAt(el) {
+    if (!el) return;
+    try {
+        if (typeof SGFx !== 'undefined' && SGFx.burstAt) {
+            SGFx.burstAt(el, {
+                count: 28,
+                spread: 118,
+                colors: ['#ffe066', '#fff3b0', '#ffb020', '#7dffc0', '#ffffff'],
+                shape: 'star',
+                gravity: 360,
+                lift: 40,
+                duration: 820,
+                ring: { from: 18, to: 142, duration: 600, color: '#ffe066' }
+            });
+        }
+    } catch (e) {}
+}
 
 /* ---------- Спрайты этажей ---------- */
 // Какой спрайт нужен для этажа step (1..total): base -> middle -> roof.
 function twSpriteForStep(step, total) {
     const n = Math.max(1, Math.floor(Number(step) || 1));
-    const last = Math.max(2, Math.floor(Number(total) || TW_FLOORS));
+    const last = Math.max(2, Math.floor(Number(total) || twTotalFloors()));
     if (n <= 1) return TW_SPRITES.base;
     if (n >= last) return TW_SPRITES.roof;
     return TW_SPRITES.middle;
@@ -9441,14 +9483,22 @@ function twSyncHangingBlock() {
 /* ---------- Шкала прогресса ---------- */
 function twRenderProgress() {
     const nodes = twEl('twProgressNodes');
+    const prog = twEl('twProgress');
     const list = twMultList();
+    const len = list.length;
+    const dense = len > 12;
+    if (prog) prog.classList.toggle('dense', dense);
     if (nodes) {
         nodes.innerHTML = list.map((m, i) => {
             const n = i + 1;
             let cls = '';
             if (n <= tw.step) cls += ' passed';
-            if (tw.active && n === tw.step) cls += ' current';
-            else if (tw.active && n === tw.step + 1) cls += ' next';
+            if ((tw.active || tw.bonusPlaying) && n === tw.step) cls += ' current';
+            else if ((tw.active || tw.bonusPlaying) && n === tw.step + 1) cls += ' next';
+            if (dense) {
+                const major = n === 1 || n === len || (n % 5 === 0) || n === tw.step || n === tw.step + 1;
+                if (major) cls += ' major';
+            }
             return `<div class="tw-progress-node${cls}" data-step="${n}"><span class="tw-node-dot"></span><span class="tw-node-val">${twFmtMult(m)}</span></div>`;
         }).join('');
     }
@@ -9485,19 +9535,20 @@ function twUpdateUI() {
     const len = list.length;
     const active = tw.active;
     const busy = tw.busy;
+    const bonusPlaying = tw.bonusPlaying;
     const top = active && tw.step >= len;
 
     const goBtn = twEl('twGoBtn');
     const goTxt = twEl('twGoTxt');
     if (goBtn) {
-        goBtn.disabled = busy || top;
+        goBtn.disabled = busy || top || bonusPlaying;
         goBtn.setAttribute('aria-busy', busy ? 'true' : 'false');
     }
-    if (goTxt) goTxt.textContent = busy ? '...' : (top ? 'MAX' : 'GO');
+    if (goTxt) goTxt.textContent = bonusPlaying ? '🎁' : (busy ? '...' : (top ? 'MAX' : 'GO'));
 
     const cashBtn = twEl('twCashoutBtn');
     const cashVal = twEl('twCashoutVal');
-    const canCash = active && tw.step > 0 && !busy;
+    const canCash = active && tw.step > 0 && !busy && !bonusPlaying;
     if (cashBtn) cashBtn.disabled = !canCash;
     if (cashVal) {
         cashVal.textContent = (active && tw.step > 0)
@@ -9505,7 +9556,7 @@ function twUpdateUI() {
             : '0 ⭐';
     }
 
-    const betLocked = active || busy;
+    const betLocked = active || busy || bonusPlaying;
     const betInput = twEl('twBetInput');
     if (betInput) {
         betInput.disabled = betLocked;
@@ -9523,7 +9574,33 @@ function twUpdateUI() {
         });
     }
     const resetBtn = twEl('twResetBtn');
-    if (resetBtn) resetBtn.disabled = active || busy;
+    if (resetBtn) resetBtn.disabled = betLocked;
+
+    const diffWrap = twEl('twDifficulty');
+    if (diffWrap) {
+        diffWrap.querySelectorAll('button[data-diff]').forEach(b => {
+            const on = b.dataset.diff === tw.difficulty;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            b.disabled = betLocked;
+        });
+    }
+    const bonusBtn = twEl('twBonusBtn');
+    if (bonusBtn) bonusBtn.disabled = betLocked;
+    const autoBtn = twEl('twAutoBtn');
+    if (autoBtn) {
+        autoBtn.classList.toggle('active', !!tw.auto.on);
+        autoBtn.disabled = bonusPlaying || (busy && !tw.auto.on);
+        autoBtn.textContent = tw.auto.on ? `АВТО·${tw.auto.roundsLeft}` : 'АВТО';
+    }
+    const p3 = twEl('twPrice3');
+    if (p3) p3.textContent = `${formatStars(tw.bet * TW_BONUS.threeLives.priceMult)} ⭐`;
+    const pB = twEl('twPriceB');
+    if (pB) pB.textContent = `${formatStars(tw.bet * TW_BONUS.buildYourCity.priceMult)} ⭐`;
+    const buy3 = twEl('twBuyThreeLives');
+    if (buy3) buy3.disabled = bonusPlaying || busy || balance < tw.bet * TW_BONUS.threeLives.priceMult;
+    const buyB = twEl('twBuyBuildCity');
+    if (buyB) buyB.disabled = bonusPlaying || busy || balance < tw.bet * TW_BONUS.buildYourCity.priceMult;
 
     const stepVal = twEl('twStepVal');
     if (stepVal) stepVal.textContent = `${tw.step}/${len}`;
@@ -9917,9 +9994,10 @@ function twResetToIdle() {
     tw.gameId = '';
     tw.step = 0;
     tw.winPreview = 0;
-    tw.multipliers = TW_DEFAULT_MULTIPLIERS.slice();
+    tw.multipliers = twFallbackTable(tw.difficulty);
     tw.pendingAuth = null;
     tw.hasPendingAuth = false;
+    tw.bonusPlaying = false;
     towerBusy = false;
     if (tower) tower.innerHTML = '';
     twSetCamShift(0, false);
@@ -9937,9 +10015,11 @@ function twRestoreActive(active) {
     const tower = twEl('twTower');
     twCancelFlight();
     twPendulumStop(false);
-    const rawList = Array.isArray(active.multipliers) ? active.multipliers : [];
-    const list = rawList.map(Number).filter(n => Number.isFinite(n) && n > 0);
-    tw.multipliers = list.length ? list : TW_DEFAULT_MULTIPLIERS.slice();
+    tw.bonusPlaying = false;
+    const diffKey = String(active.difficulty || '').toUpperCase();
+    if (TW_DIFFS[diffKey]) tw.difficulty = diffKey;
+    const list = twParseList(active.multipliers, tw.difficulty);
+    tw.multipliers = list;
     const len = tw.multipliers.length;
     const step = Math.max(0, Math.min(len, Math.floor(Number(active.step) || 0)));
     tw.gameId = String(active.gameId || '');
@@ -9973,11 +10053,12 @@ function twRestoreActive(active) {
 
     twRenderProgress();
     twUpdateUI();
+    const diffLabel = (TW_DIFFS[tw.difficulty] || TW_DIFFS.MEDIUM).label;
     twSetStatus(complete
         ? `Верх башни! Заберите ${formatStars(twWinning())} ⭐`
         : (step > 0
-            ? `Игра восстановлена · ${step}/${len} · заберите ${formatStars(twWinning())} ⭐`
-            : 'Игра восстановлена · нажмите GO, чтобы продолжить'));
+            ? `Игра восстановлена (${diffLabel}) · ${step}/${len} · заберите ${formatStars(twWinning())} ⭐`
+            : `Игра восстановлена (${diffLabel}) · нажмите GO, чтобы продолжить`));
 }
 function twWinning() {
     return tw.step > 0 ? Math.min((Number(tw.bet) || 0) * twCurrentMult(), TW_MAX_WIN) : 0;
@@ -9985,15 +10066,15 @@ function twWinning() {
 
 /* ---------- Авторизация / вход на экран ---------- */
 function twHandleAuth(activeTower) {
-    // Во время броска/старта/кэшаута не затираем состояние устаревшим ответом /api/auth
-    if (currentView === 'tower' && tw.busy) return;
+    // Во время броска/старта/кэшаута/бонуса не затираем состояние устаревшим ответом /api/auth
+    if (currentView === 'tower' && (tw.busy || tw.bonusPlaying)) return;
     tw.hasPendingAuth = true;
     tw.pendingAuth = activeTower || null;
     if (currentView === 'tower') twApplyAuth(tw.pendingAuth);
 }
 function twApplyAuth(active) {
     if (currentView !== 'tower') return;
-    if (tw.busy) return;
+    if (tw.busy || tw.bonusPlaying) return;
     if (active && active.gameId) {
         // Если локально уже идёт та же игра и шаг не меньше серверного,
         // не откатываем визуал назад (ответ /api/auth мог устареть).
@@ -10016,6 +10097,7 @@ function twApplyAuth(active) {
         if (tw.step < twMultList().length) twPendulumStart(false);
         else twPendulumStop(true);
         twSyncBalance();
+        twRenderProgress();
         twUpdateUI();
     }
 }
@@ -10025,40 +10107,312 @@ function twOnEnter() {
     if (tw.hasPendingAuth) twApplyAuth(tw.pendingAuth);
     else {
         twSyncHangingBlock();
-        if (!tw.active || tw.step < twMultList().length) twPendulumStart(false);
+        if (!tw.bonusPlaying && (!tw.active || tw.step < twMultList().length)) twPendulumStart(false);
         twRenderProgress();
         twUpdateUI();
     }
     authUser();
 }
 
+/* ---------- АВТОИГРА ---------- */
+function twShowAutoModal(open) {
+    const m = twEl('twAutoModal');
+    if (!m) return;
+    m.hidden = !open;
+    m.classList.toggle('open', !!open);
+    if (open) {
+        const maxH = twMultList().length;
+        const s = twEl('twAutoStep'), r = twEl('twAutoRounds');
+        if (s) {
+            s.max = String(maxH);
+            const v = Math.floor(Number(s.value) || 0);
+            s.value = String(Math.max(1, Math.min(maxH, v || Math.min(3, maxH))));
+        }
+        if (r && !(Math.floor(Number(r.value) || 0) >= 1)) r.value = '10';
+    }
+}
+function twAutoStop() {
+    tw.auto.on = false;
+    tw.auto.roundsLeft = 0;
+    twUpdateUI();
+}
+function twAutoContinue() {
+    if (!tw.auto.on) return;
+    setTimeout(() => { twAutoTick(); }, reduceMotion ? 120 : 560);
+}
+async function twAutoTick() {
+    if (!tw.auto.on || tw.busy || tw.bonusPlaying) return;
+    if (tw.active) {
+        const len = twMultList().length;
+        if (tw.step >= tw.auto.cashStep || tw.step >= len) { twCashout(); return; }
+        twDoStep();
+        return;
+    }
+    if (tw.auto.roundsLeft <= 0) {
+        twAutoStop();
+        twSetStatus('Автоигра завершена. Выберите ставку и нажмите GO');
+        return;
+    }
+    tw.auto.roundsLeft--;
+    twUpdateUI();
+    twSetStatus(`Автоигра · осталось раундов: ${tw.auto.roundsLeft}`);
+    await twStart();
+}
+function twAutoStartFromModal() {
+    const s = twEl('twAutoStep'), r = twEl('twAutoRounds');
+    const len = twMultList().length;
+    const cashStep = Math.max(1, Math.min(len, Math.floor(Number(s && s.value) || 3)));
+    const rounds = Math.max(1, Math.min(100, Math.floor(Number(r && r.value) || 10)));
+    if (tw.busy || tw.bonusPlaying) return;
+    if (tw.active) { showAppToast('Сначала завершите текущий раунд'); return; }
+    if (balance < tw.bet) { showAppToast('Недостаточно звёзд'); hapticNotify('error'); return; }
+    tw.auto.on = true;
+    tw.auto.cashStep = cashStep;
+    tw.auto.roundsLeft = rounds;
+    tw.auto.total = rounds;
+    if (s) s.value = String(cashStep);
+    if (r) r.value = String(rounds);
+    twShowAutoModal(false);
+    haptic('medium');
+    twUpdateUI();
+    twAutoTick();
+}
+
+/* ---------- BUY BONUS: модалка и проигрывание результата ---------- */
+function twShowBonusModal(open) {
+    const m = twEl('twBonusModal');
+    if (!m) return;
+    m.hidden = !open;
+    m.classList.toggle('open', !!open);
+    if (open) { twUpdateUI(); haptic('light'); }
+}
+
+async function twBonusAddFloor(step, quiet, token) {
+    if (token != null && token !== tw.bonusToken) return;
+    const tower = twEl('twTower');
+    if (!tower) return;
+    const len = twMultList().length;
+    const floorEl = twMakeFloor(step, len);
+    tower.appendChild(floorEl);
+    tw.step = step;
+    twBounceFloor(floorEl);
+    if (!quiet) {
+        twImpactFx(floorEl);
+        try { if (typeof sfxStep === 'function') sfxStep(step); } catch (e) {}
+    }
+    const bh = twFloorHeight();
+    void tower.offsetHeight;
+    twSetCamShift(twCamShiftFor(step, bh), true);
+    twRenderProgress();
+    if (!quiet) twShowPop(twFmtMult(twMultList()[step - 1] || 1));
+    haptic('light');
+    await twWait(reduceMotion ? 16 : (quiet ? 70 : 130));
+}
+
+async function twBonusDropFail(token) {
+    const world = twEl('twWorld');
+    const tower = twEl('twTower');
+    twShakeWorld();
+    try { if (typeof sfxLoss === 'function') sfxLoss(); } catch (e) {}
+    hapticNotify('error');
+    if (!world || !tower) { await twWait(180); return; }
+    const wr = world.getBoundingClientRect();
+    const tr = tower.getBoundingClientRect();
+    const bh = twFloorHeight();
+    const bw = tower.offsetWidth || 120;
+    const el = document.createElement('div');
+    el.className = 'tw-block tw-bonus-fall';
+    el.style.width = `${bw}px`;
+    el.style.height = `${bh}px`;
+    const cx = tr.left - wr.left + tr.width / 2;
+    const topY = Math.max(0, tr.top - wr.top - bh - 18);
+    el.style.left = `${cx - bw / 2}px`;
+    el.style.top = `${topY}px`;
+    twSpawnDust(cx, topY + bh, bw * 0.7);
+    el.innerHTML = '<span class="tw-block-shine"></span>';
+    twSetSprite(el, Math.max(1, tw.step + 1), twMultList().length);
+    world.appendChild(el);
+    const dir = Math.random() < 0.5 ? -1 : 1;
+    try {
+        if (el.animate) {
+            const anim = el.animate([
+                { transform: 'translate3d(0, 0, 0) rotate(0deg)', opacity: 1 },
+                { transform: `translate3d(${dir * bw * 1.0}px, ${Math.max(140, bh * 1.4)}px, 0) rotate(${dir * 120}deg)`, opacity: 1, offset: 0.4 },
+                { transform: `translate3d(${dir * bw * 2.1}px, ${Math.max(300, (wr.height || 420) + bh)}px, 0) rotate(${dir * 280}deg)`, opacity: 0 }
+            ], { duration: reduceMotion ? 150 : 640, easing: 'cubic-bezier(.3,.1,.6,1)', fill: 'forwards' });
+            await new Promise(resolve => {
+                let done = false;
+                const fin = () => { if (!done) { done = true; resolve(); } };
+                anim.onfinish = fin;
+                anim.oncancel = fin;
+                setTimeout(fin, 900);
+            });
+        } else {
+            await twWait(reduceMotion ? 60 : 200);
+        }
+    } catch (e) { await twWait(160); }
+    if (token != null && token !== tw.bonusToken) { try { el.remove(); } catch (e) {} return; }
+    el.remove();
+    twSetCamShift(twCamShiftFor(tw.step, bh), true);
+}
+
+async function twPlayThreeLives(res, token) {
+    const attempts = Array.isArray(res.result && res.result.attempts) ? res.result.attempts : [];
+    const totalLives = 3;
+    let livesLeft = totalLives;
+    let step = 0;
+    const len = twMultList().length;
+    for (let a = 0; a < attempts.length; a++) {
+        if (token !== tw.bonusToken) return step;
+        twSetStatus(`${TW_BONUS.threeLives.icon} Touch the skies! · попытка ${Math.min(totalLives, a + 1)}/${totalLives} · жизней: ${livesLeft}`);
+        const seq = Array.isArray(attempts[a]) ? attempts[a] : [];
+        for (let i = 0; i < seq.length; i++) {
+            if (token !== tw.bonusToken) return step;
+            if (seq[i]) {
+                step = Math.min(len, step + 1);
+                await twBonusAddFloor(step, false, token);
+            } else {
+                livesLeft--;
+                twShowBadge(livesLeft > 0 ? '−1 ЖИЗНЬ' : 'ПОПЫТКИ КОНЧИЛИСЬ', 'lose');
+                twSetStatus(livesLeft > 0
+                    ? `Блок сорвался! Жизней осталось: ${livesLeft}. Прогресс сохранён.`
+                    : 'Блок сорвался! Попытки закончились.');
+                await twBonusDropFail(token);
+                await twWait(reduceMotion ? 60 : 380);
+            }
+        }
+        if (step >= len) break;
+        if (seq.length > 0 && seq[seq.length - 1] === true) break;
+        if (livesLeft > 0) await twWait(reduceMotion ? 60 : 320);
+    }
+    return step;
+}
+
+async function twPlayBuildCity(res, token) {
+    const towers = Array.isArray(res.result && res.result.towers) ? res.result.towers : [];
+    const count = towers.length;
+    const list = twMultList();
+    const towerEl = twEl('twTower');
+    let acc = 0;
+    for (let t = 0; t < count; t++) {
+        if (token !== tw.bonusToken) return;
+        const reached = Math.max(0, Math.min(list.length, Math.floor(Number(towers[t] && towers[t].reachedStep) || 0)));
+        if (towerEl) towerEl.innerHTML = '';
+        twSetCamShift(0, false);
+        tw.step = 0;
+        twRenderProgress();
+        twSetStatus(`${TW_BONUS.buildYourCity.icon} Build your city! · башня ${t + 1}/${count} · сумма ${twFmtMult(acc)}`);
+        await twWait(reduceMotion ? 20 : 190);
+        for (let s = 1; s <= reached; s++) {
+            if (token !== tw.bonusToken) return;
+            await twBonusAddFloor(s, true, token);
+        }
+        const tm = Number(towers[t] && towers[t].multiplier) || 0;
+        acc += tm;
+        twShowPop(tm > 0 ? `+${twFmtMult(tm)}` : 'мимо');
+        if (tm > 0) { try { if (typeof sfxStep === 'function') sfxStep(reached); } catch (e) {} }
+        haptic('medium');
+        await twWait(reduceMotion ? 40 : 320);
+    }
+    tw.step = 0;
+    twRenderProgress();
+}
+
+async function twRunBonus(res) {
+    const bonusType = res.bonusType === 'buildYourCity' ? 'buildYourCity' : 'threeLives';
+    const token = ++tw.bonusToken;
+    tw.bonusPlaying = true;
+    tw.active = false;
+    tw.busy = true;
+    towerBusy = true;
+    tw.gameId = '';
+    tw.step = 0;
+    tw.winPreview = 0;
+    tw.difficulty = TW_DIFFS[String(res.difficulty || '').toUpperCase()] ? String(res.difficulty).toUpperCase() : 'MEDIUM';
+    tw.multipliers = twParseList(res.multipliers, tw.difficulty);
+
+    const tower = twEl('twTower');
+    if (tower) tower.innerHTML = '';
+    twCancelFlight();
+    twPendulumStop(true);
+    twRestoreBlockToHook();
+    const block = twEl('twBlock');
+    if (block) block.style.opacity = '0';
+    twSetCamShift(0, false);
+    const badge = twEl('twResultBadge');
+    if (badge) { badge.classList.remove('show', 'win', 'lose'); badge.textContent = ''; }
+    const pop = twEl('twMultPop');
+    if (pop) pop.classList.remove('show');
+    thr: {
+        twRenderProgress();
+        twUpdateUI();
+        if (bonusType === 'threeLives') tw.step = await twPlayThreeLives(res, token);
+        else await twPlayBuildCity(res, token);
+        if (token !== tw.bonusToken) break thr;
+        const win = Number(res.win) || 0;
+        const mult = Number(res.mult) || 0;
+        tw.winPreview = 0;
+        if (win > 0) {
+            try { if (typeof sfxWin === 'function') sfxWin(); } catch (e) {}
+            hapticNotify('success');
+            twShakeWorld();
+            twShowBadge(`+${formatStars(win)} ⭐`, 'win');
+            twShowPop(`+${formatStars(win)} ⭐`, true);
+            twBurstAt((tower && tower.lastElementChild) || tower);
+            try { if (tower && tower.lastElementChild) twBounceFloor(tower.lastElementChild); } catch (e) {}
+        } else {
+            twShowBadge('БЕЗ ВЫИГРЫША', 'lose');
+        }
+        const bmeta = TW_BONUS[bonusType] || { name: 'Бонус' };
+        twSetStatus(win > 0
+            ? `${bmeta.name}: выигрыш +${formatStars(win)} ⭐ (${twFmtMult(mult)})`
+            : `${bmeta.name}: бонус не принёс выигрыша`);
+        twRenderProgress();
+        twUpdateUI();
+        await twWait(reduceMotion ? 250 : 1400);
+        if (token !== tw.bonusToken) break thr;
+        tw.bonusPlaying = false;
+        tw.busy = false;
+        towerBusy = false;
+        twResetToIdle();
+        twSetStatus(win > 0 ? 'Бонус выплачен! Выберите ставку и нажмите GO' : 'Повезёт в следующий раз! Нажмите GO');
+    }
+}
+
 /* ---------- GO: старт и шаг ---------- */
-async function twStart() {
-    if (tw.busy) return;
+async function twStart(bonusType) {
+    if (tw.busy || tw.bonusPlaying) return;
     if (tw.active) { twDoStep(); return; }
     twInit();
     const betInput = twEl('twBetInput');
     const bet = twClampBet(betInput ? betInput.value : tw.bet);
     tw.bet = bet;
     if (betInput) betInput.value = String(bet);
-    if (balance < bet) {
-        showAppToast('Недостаточно звёзд');
+    const bonusMeta = bonusType ? TW_BONUS[bonusType] : null;
+    if (bonusMeta && tw.auto.on) twAutoStop();
+    const cost = bonusMeta ? bet * bonusMeta.priceMult : bet;
+    if (balance < cost) {
+        showAppToast(bonusMeta ? `Недостаточно звёзд: бонус стоит ${formatStars(cost)} ⭐` : 'Недостаточно звёзд');
         hapticNotify('error');
+        if (tw.auto.on) twAutoStop();
         twUpdateUI();
         return;
     }
     tw.busy = true;
     towerBusy = true;
     twUpdateUI();
-    twSetStatus('Запуск башни...');
+    twSetStatus(bonusMeta ? `Покупка бонуса «${bonusMeta.name}»...` : 'Запуск башни...');
     if (typeof sfxStart === 'function') sfxStart();
     haptic('medium');
     twLastBet = bet;
 
-    const res = await api('/api/tower/start', { bet });
+    const payload = { bet, difficulty: tw.difficulty };
+    if (bonusType) payload.bonusType = bonusType;
+    const res = await api('/api/tower/start', payload);
     if (!res || !res.ok) {
         tw.busy = false;
         towerBusy = false;
+        if (tw.auto.on) twAutoStop();
         twUpdateUI();
         twSetStatus('Выберите ставку и нажмите GO');
         showAppToast((res && res.error) || 'Не удалось начать игру');
@@ -10068,10 +10422,21 @@ async function twStart() {
 
     applyServerBalance(res.balance, false);
     twSyncBalance();
+
+    /* ---------- Бонус: результат уже разыгран на сервере, проигрываем анимацию ---------- */
+    if (res.bonus) {
+        tw.busy = false;
+        towerBusy = false;
+        tw.multipliers = twParseList(res.multipliers, res.difficulty || 'MEDIUM');
+        twRenderProgress();
+        twUpdateUI();
+        await twRunBonus(res);
+        return;
+    }
+
     tw.gameId = String(res.gameId || '');
-    const rawList = Array.isArray(res.multipliers) ? res.multipliers : [];
-    const list = rawList.map(Number).filter(n => Number.isFinite(n) && n > 0);
-    tw.multipliers = list.length ? list : TW_DEFAULT_MULTIPLIERS.slice();
+    tw.difficulty = TW_DIFFS[String(res.difficulty || tw.difficulty).toUpperCase()] ? String(res.difficulty).toUpperCase() : tw.difficulty;
+    tw.multipliers = twParseList(res.multipliers, tw.difficulty);
     tw.active = true;
     tw.step = 0;
     tw.winPreview = 0;
@@ -10182,9 +10547,11 @@ async function twDoStep() {
         showAppToast(err);
         hapticNotify('error');
         if (/завершен|не найден/i.test(err)) {
+            if (tw.auto.on) twAutoStop();
             twResetToIdle();
             twSetStatus('Игра завершена. Выберите ставку и нажмите GO');
         } else {
+            if (tw.auto.on) twAutoStop();
             twSetStatus(`Этаж ${tw.step}/${len} · ${twFmtMult(twCurrentMult())} · нажмите GO`);
         }
         return;
@@ -10201,6 +10568,7 @@ async function twDoStep() {
         await twWait(reduceMotion ? 60 : 260);
         twResetToIdle();
         twSetStatus('Блок сорвался! Выберите ставку и нажмите GO');
+        twAutoContinue();
         return;
     }
 
@@ -10249,6 +10617,7 @@ async function twDoStep() {
         towerBusy = false;
         twUpdateUI();
         twSetStatus(`Дальше ${twFmtMult(list[newStep])} · заберите ${formatStars(tw.winPreview)} ⭐`);
+        twAutoContinue();
     } else {
         const blockNow = twEl('twBlock');
         if (blockNow) blockNow.style.opacity = '0';
@@ -10257,12 +10626,13 @@ async function twDoStep() {
         towerBusy = false;
         twUpdateUI();
         twSetStatus(`Верх башни! Заберите ${formatStars(tw.winPreview)} ⭐`);
+        twAutoContinue();
     }
 }
 
 /* ---------- CASHOUT ---------- */
 async function twCashout() {
-    if (!tw.active || tw.busy || tw.step <= 0) return;
+    if (!tw.active || tw.busy || tw.bonusPlaying || tw.step <= 0) return;
     tw.busy = true;
     towerBusy = true;
     twPendulumStop(true);
@@ -10274,6 +10644,7 @@ async function twCashout() {
         if (tw.active) twPendulumStart(false);
         tw.busy = false;
         towerBusy = false;
+        if (tw.auto.on) twAutoStop();
         twUpdateUI();
         const err = (res && res.error) || 'Не удалось забрать выигрыш';
         showAppToast(err);
@@ -10301,35 +10672,24 @@ async function twCashout() {
 
     const tower = twEl('twTower');
     const topFloor = tower && tower.lastElementChild;
-    try {
-        if (typeof SGFx !== 'undefined' && SGFx.burstAt) {
-            SGFx.burstAt(topFloor || tower, {
-                count: 28,
-                spread: 118,
-                colors: ['#ffe066', '#fff3b0', '#ffb020', '#7dffc0', '#ffffff'],
-                shape: 'star',
-                gravity: 360,
-                lift: 40,
-                duration: 820,
-                ring: { from: 18, to: 142, duration: 600, color: '#ffe066' }
-            });
-        }
-    } catch (e) {}
+    twBurstAt(topFloor || tower);
     if (topFloor) twBounceFloor(topFloor);
     twSetStatus(`Выигрыш +${formatStars(win)} ⭐ за ${twFmtMult(mult)} · этаж ${tw.step}`);
 
     await twWait(reduceMotion ? 120 : 850);
     twResetToIdle();
     twSetStatus('Выигрыш зачислен! Выберите ставку и нажмите GO');
+    twAutoContinue();
 }
 
 /* ---------- Сброс ставки ---------- */
 function twHandleReset() {
-    if (tw.active || tw.busy) return;
+    if (tw.active || tw.busy || tw.bonusPlaying) return;
+    if (tw.auto.on) twAutoStop();
     tw.bet = 10;
     tw.step = 0;
     tw.winPreview = 0;
-    tw.multipliers = TW_DEFAULT_MULTIPLIERS.slice();
+    tw.multipliers = twFallbackTable(tw.difficulty);
     twCancelFlight();
     twPendulumStop(false);
     const tower = twEl('twTower');
@@ -10352,6 +10712,32 @@ function twHandleReset() {
     haptic('light');
 }
 
+/* ---------- Выбор сложности ---------- */
+function twSetDifficulty(key) {
+    if (tw.active || tw.busy || tw.bonusPlaying) return;
+    const k = String(key || '').toUpperCase();
+    if (!TW_DIFFS[k] || tw.difficulty === k) return;
+    tw.difficulty = k;
+    tw.step = 0;
+    tw.winPreview = 0;
+    tw.multipliers = twFallbackTable(k);
+    const tower = twEl('twTower');
+    if (tower) tower.innerHTML = '';
+    twSetCamShift(0, false);
+    twSyncHangingBlock();
+    const blockEl = twEl('twBlock');
+    if (blockEl) blockEl.style.opacity = '';
+    twPendulumStop(false);
+    twPendulumStart(true);
+    const badge = twEl('twResultBadge');
+    if (badge) { badge.classList.remove('show', 'win', 'lose'); badge.textContent = ''; }
+    twRenderProgress();
+    twUpdateUI();
+    const d = TW_DIFFS[k];
+    twSetStatus(`${d.label} · ${d.N} блоков · шанс ${Math.round(d.p * 100)}% · топ ${twFmtMult(twMultList()[d.N - 1])}`);
+    haptic('light');
+}
+
 /* ---------- Инициализация и обработчики ---------- */
 function twInit() {
     if (tw.ready) return;
@@ -10364,25 +10750,25 @@ function twInit() {
     twEl('twResetBtn')?.addEventListener('click', () => { twHandleReset(); });
 
     twEl('twBetMinus')?.addEventListener('click', () => {
-        if (tw.active || tw.busy) return;
+        if (tw.active || tw.busy || tw.bonusPlaying) return;
         tw.bet = twClampBet(tw.bet - 1);
         twUpdateUI();
     });
     twEl('twBetPlus')?.addEventListener('click', () => {
-        if (tw.active || tw.busy) return;
+        if (tw.active || tw.busy || tw.bonusPlaying) return;
         tw.bet = twClampBet(tw.bet + 1);
         twUpdateUI();
     });
 
     const betInput = twEl('twBetInput');
     betInput?.addEventListener('change', () => {
-        if (tw.active || tw.busy) { betInput.value = String(tw.bet); return; }
+        if (tw.active || tw.busy || tw.bonusPlaying) { betInput.value = String(tw.bet); return; }
         tw.bet = twClampBet(betInput.value);
         betInput.value = String(tw.bet);
         twUpdateUI();
     });
     betInput?.addEventListener('blur', () => {
-        if (!tw.active && !tw.busy) tw.bet = twClampBet(betInput.value);
+        if (!tw.active && !tw.busy && !tw.bonusPlaying) tw.bet = twClampBet(betInput.value);
         betInput.value = String(tw.bet);
         twUpdateUI();
     });
@@ -10392,10 +10778,54 @@ function twInit() {
 
     twEl('twQuickBets')?.addEventListener('click', (e) => {
         const btn = e.target.closest?.('button[data-bet]');
-        if (!btn || btn.disabled || tw.active || tw.busy) return;
+        if (!btn || btn.disabled || tw.active || tw.busy || tw.bonusPlaying) return;
         tw.bet = twClampBet(btn.dataset.bet);
         twUpdateUI();
         haptic('light');
+    });
+
+    // Сложность
+    twEl('twDifficulty')?.addEventListener('click', (e) => {
+        const btn = e.target.closest?.('button[data-diff]');
+        if (!btn || btn.disabled) return;
+        twSetDifficulty(btn.dataset.diff);
+    });
+
+    // Buy Bonus
+    twEl('twBonusBtn')?.addEventListener('click', () => {
+        if (tw.busy || tw.bonusPlaying) return;
+        if (tw.active) { showAppToast('Сначала завершите текущий раунд'); return; }
+        twShowBonusModal(true);
+    });
+    twEl('twBonusClose')?.addEventListener('click', () => twShowBonusModal(false));
+    twEl('twBonusModal')?.addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) twShowBonusModal(false);
+    });
+    twEl('twBuyThreeLives')?.addEventListener('click', () => {
+        twShowBonusModal(false);
+        twStart('threeLives');
+    });
+    twEl('twBuyBuildCity')?.addEventListener('click', () => {
+        twShowBonusModal(false);
+        twStart('buildYourCity');
+    });
+
+    // Автоигра
+    twEl('twAutoBtn')?.addEventListener('click', () => {
+        if (tw.bonusPlaying) return;
+        if (tw.auto.on) { twAutoStop(); twSetStatus('Автоигра остановлена'); return; }
+        if (tw.busy) return;
+        twShowAutoModal(true);
+    });
+    twEl('twAutoClose')?.addEventListener('click', () => twShowAutoModal(false));
+    twEl('twAutoModal')?.addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) twShowAutoModal(false);
+    });
+    twEl('twAutoStart')?.addEventListener('click', () => twAutoStartFromModal());
+    twEl('twAutoCancel')?.addEventListener('click', () => {
+        twAutoStop();
+        twShowAutoModal(false);
+        twSetStatus('Автоигра остановлена');
     });
 
     twEl('twSoundBtn')?.addEventListener('click', () => {
@@ -10421,7 +10851,7 @@ function twInit() {
     document.addEventListener('visibilitychange', () => {
         if (document.hidden || currentView !== 'tower') return;
         if (!tw.active || (!tw.busy && tw.step < twMultList().length)) {
-            if (tw.active || !tw.busy) twPendulumStart(false);
+            if (!tw.bonusPlaying && (tw.active || !tw.busy)) twPendulumStart(false);
         }
     });
 
@@ -13776,11 +14206,13 @@ const INFO_PAGES = {
               '<div>Результат определяется на сервере.</div>'
     },
     tower: {
-        title: 'Башня Tower',
-        html: '<div>На башне 10 этажей. Нажимайте GO, чтобы кран опустил очередной блок: каждый успешный этаж увеличивает множитель выигрыша.</div>' +
-              '<div>Шанс пройти этаж снижается с 90% на первом до 45% на десятом. Множители: x1.04, x1.22, x1.53, x2.04, x2.92, x4.50, x7.50, x13.63, x27.27, x60.61 (RTP 94%).</div>' +
-              '<div>После первого этажа в любой момент можно нажать CASHOUT и забрать накопленный выигрыш. Если блок сорвётся — ставка сгорает.</div>' +
-              '<div>Максимальный выигрыш за раунд — 15 000 ⭐. Результат определяется на сервере.</div>'
+        title: 'Башня — Tower Dash',
+        html: '<div><b>Цель:</b> постройте башню из блоков. Нажимайте GO — кран роняет очередной блок, и каждый успешный этаж увеличивает множитель выигрыша. Нажмите CASHOUT в любой момент, чтобы забрать выигрыш. Если блок сорвётся до Cash Out — раунд проигран.</div>' +
+              '<div><b>Сложности:</b> Лёгкая — до 40 блоков, шанс 92.5%, топ x21.25. Средняя — до 38 блоков, шанс 82%, топ x1770.93. Сложная — до 35 блоков, шанс 76%, топ x13952.5.</div>' +
+              '<div><b>Touch the skies!</b> (50× ставки): 3 попытки. Упавший блок отнимает жизнь, но построенные этажи сохраняются. Выплата — по множителю последнего успешного этажа.</div>' +
+              '<div><b>Build your city!</b> (100× ставки): автоматически строится 13 башен в сложности «Средняя». Множители всех башен суммируются и умножаются на ставку.</div>' +
+              '<div><b>Автоигра:</b> задайте этаж для автоматического Cash Out и количество раундов.</div>' +
+              '<div>RTP всех режимов — 94%. Максимальный выигрыш за раунд — 15 000 ⭐. Результат определяется на сервере.</div>'
     },
 };
 
