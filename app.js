@@ -144,6 +144,7 @@ function saveSetting(key, val) {
 
 let balance = 0;
 let pickaxeBusy = false;
+let towerBusy = false;
 let fishBusy = false, fishAuto = false, fishTurbo = false, fishTnt = false, fkReady = false;
 let fkState = { fishBars: {}, fishFreeSpins: 0, fishFreeBet: 0, fishFreeTotal: 0, fishFsGrid: null, fishFsCount: 0 };
 let pkAutoPlaying = false;
@@ -1224,7 +1225,7 @@ function renderLobbyWins() {
         const initial = (rawName.replace(/^@+/, '') || 'И')[0].toUpperCase();
         const isHighMult = Number.isFinite(it.mult) && it.mult >= 10;
         const multHtml = isHighMult ? `<span class="win-mult-badge">x${Number(it.mult).toFixed(2)}</span>` : '';
-        const allowedGameViews = ['slots', 'rocket', 'pickaxe', 'fishing', 'cases', 'upgrade', 'lobby'];
+        const allowedGameViews = ['slots', 'rocket', 'pickaxe', 'fishing', 'cases', 'upgrade', 'lobby', 'tower'];
         const rawDiff = String(it.game || it.difficulty || '').toLowerCase();
         const gView = allowedGameViews.includes(rawDiff) ? rawDiff : 'lobby';
         return `<div class="lobby-win-row${isHighMult ? ' win-row-mega' : ''}" onclick="showView('${gView}')" style="cursor:pointer;">
@@ -1570,7 +1571,7 @@ document.addEventListener('pointerdown', (e) => {
 }, { passive: true });
 
 let pendingBalanceApi = 0;
-const BALANCE_MUTATING_PATH = /^\/api\/(game\/|mines\/|rocket\/|pickaxe\/|slots\/|roulette\/|cases\/(open|sell|sell-all|withdraw)|upgrade\/|wheel50\/|fishing\/|coinflip\/|gifts\/|bonus\/|promo\/|withdraw$|admin\/give$)/;
+const BALANCE_MUTATING_PATH = /^\/api\/(game\/|mines\/|rocket\/|pickaxe\/|tower\/|slots\/|roulette\/|cases\/(open|sell|sell-all|withdraw)|upgrade\/|wheel50\/|fishing\/|coinflip\/|gifts\/|bonus\/|promo\/|withdraw$|admin\/give$)/;
 async function api(path, payload = {}, timeoutMs = 25000) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
@@ -1936,6 +1937,9 @@ async function authUserRequest() {
                 casesRenderInventory();
                 if (typeof upgSyncUI === 'function') { upgSyncUI(); }
             }
+            if (typeof twHandleAuth === 'function') {
+                try { twHandleAuth(data.activeTower || null); } catch (e) {}
+            }
         }
     } catch (e) { console.error(e); }
 }
@@ -2240,6 +2244,7 @@ function admGameInfo(key) {
     if (k === 'pickaxe') return { ico: '⛏️', name: 'Кирка' };
     if (k === 'upgrade') return { ico: '⬆️', name: 'Апгрейд' };
     if (k === 'fishing') return { ico: '🎣', name: 'Рыбалка' };
+    if (k === 'tower') return { ico: '🏗', name: 'Башня' };
     return { ico: '🎮', name: k ? k.charAt(0).toUpperCase() + k.slice(1) : 'Игра' };
 }
 function admResetPlayerDetailsView() {
@@ -2499,7 +2504,7 @@ function admTxMetaText(meta) {
     else if (m.kind === 'streak') parts.push(`стрик, день ${m.day ?? '?'}`);
     else if (m.kind === 'promo') { parts.push('промокод'); push('код', m.code); }
     if (m.game) {
-        const gameNames = { rocket: 'Ракетка', mines: 'Мины', cases: 'Кейсы', upgrade: 'Апгрейдер', wheel50: 'Колесо x50', fishing: 'Рыбалка', pickaxe: 'Кирка', slots: 'Слоты', roulette: 'Рулетка', coinflip: 'Орёл/Решка' };
+        const gameNames = { rocket: 'Ракетка', mines: 'Мины', cases: 'Кейсы', upgrade: 'Апгрейдер', wheel50: 'Колесо x50', fishing: 'Рыбалка', pickaxe: 'Кирка', slots: 'Слоты', roulette: 'Рулетка', coinflip: 'Орёл/Решка', tower: 'Башня' };
         parts.push(gameNames[String(m.game)] || String(m.game));
     }
     if (m.difficulty) push('сложность', m.difficulty);
@@ -4040,7 +4045,7 @@ function handleBackNavigation() {
         return;
     }
     if (target.view === 'lobby' && currentView !== 'lobby' &&
-        (rocketStarting || rocketCashing || pickaxeBusy || fishBusy || slotsSpinning || upgSpinning)) {
+        (rocketStarting || rocketCashing || pickaxeBusy || fishBusy || slotsSpinning || upgSpinning || towerBusy)) {
         showAppToast('Сначала завершите активный раунд');
         hapticNotify('warning');
         return;
@@ -4061,11 +4066,11 @@ if (hasTelegramBackButton()) {
 
 function syncActiveNavForView(view) {
     if (view === 'cases' || view === 'upgrade') setActiveNav('navGameBtn');
-    else if (view === 'lobby' || view === 'rocket' || view === 'pickaxe' || view === 'fishing' || view === 'slots') setActiveNav('navShopBtn');
+    else if (view === 'lobby' || view === 'rocket' || view === 'pickaxe' || view === 'fishing' || view === 'slots' || view === 'tower') setActiveNav('navShopBtn');
 }
 
 function goLobby() {
-    if (rocketStarting || rocketCashing || pickaxeBusy || fishBusy || slotsSpinning || upgSpinning) {
+    if (rocketStarting || rocketCashing || pickaxeBusy || fishBusy || slotsSpinning || upgSpinning || towerBusy) {
         showAppToast('Сначала завершите активный раунд');
         hapticNotify('warning');
         return;
@@ -4080,9 +4085,14 @@ function goCases() {
 }
 
 function showView(view, opts) {
-    if (view !== 'lobby' && view !== 'rocket' && view !== 'pickaxe' && view !== 'fishing' && view !== 'cases' && view !== 'upgrade' && view !== 'slots') return;
-    const gameBusy = rocketStarting || rocketCashing || pickaxeBusy || fishBusy || slotsSpinning || upgSpinning;
+    if (view !== 'lobby' && view !== 'rocket' && view !== 'pickaxe' && view !== 'fishing' && view !== 'cases' && view !== 'upgrade' && view !== 'slots' && view !== 'tower') return;
+    const gameBusy = rocketStarting || rocketCashing || pickaxeBusy || fishBusy || slotsSpinning || upgSpinning || towerBusy;
     if ((view === 'lobby' || view === 'cases') && gameBusy && currentView !== view) {
+        showAppToast('Сначала завершите активный раунд');
+        hapticNotify('warning');
+        return;
+    }
+    if (currentView === 'tower' && towerBusy && view !== 'tower') {
         showAppToast('Сначала завершите активный раунд');
         hapticNotify('warning');
         return;
@@ -4128,6 +4138,8 @@ function showView(view, opts) {
     if (casesViewEl) casesViewEl.style.display = view === 'cases' ? 'flex' : 'none';
     const upgradeViewEl = document.getElementById('upgradeView');
     if (upgradeViewEl) upgradeViewEl.style.display = view === 'upgrade' ? 'flex' : 'none';
+    const towerViewEl = document.getElementById('towerView');
+    if (towerViewEl) towerViewEl.style.display = view === 'tower' ? 'flex' : 'none';
 
     syncActiveNavForView(view);
 
@@ -4162,6 +4174,8 @@ function showView(view, opts) {
     } else if (view === 'upgrade') {
         upgWire();
         if (!upgSpinning) upgSyncUI();
+    } else if (view === 'tower') {
+        twOnEnter();
     }
 
     syncNavChrome();
@@ -9308,6 +9322,736 @@ document.querySelectorAll('.access-toggle').forEach(btn => {
 });
 
 /* ============================================================
+   TOWER / БАШНЯ (клиент)
+   ============================================================ */
+const TW_FLOORS = 10;
+const TW_MIN_BET = 1;
+const TW_MAX_BET = 150;
+const TW_MAX_WIN = 15000;
+const TW_DEFAULT_MULTIPLIERS = [1.04, 1.22, 1.53, 2.04, 2.92, 4.50, 7.50, 13.63, 27.27, 60.61];
+let twLastBet = 0;
+
+const tw = {
+    ready: false,
+    gameId: '',
+    active: false,
+    busy: false,
+    step: 0,
+    bet: 10,
+    multipliers: TW_DEFAULT_MULTIPLIERS.slice(),
+    winPreview: 0,
+    pendingAuth: null,
+    hasPendingAuth: false
+};
+
+function twEl(id) { return document.getElementById(id); }
+function twWait(ms) { return new Promise(resolve => setTimeout(resolve, Math.max(0, ms))); }
+function twFmtMult(m) {
+    const n = Number(m);
+    return 'x' + (Number.isFinite(n) && n > 0 ? n : 1).toFixed(2);
+}
+function twClampBet(v) {
+    let n = Math.floor(Number(v));
+    if (!Number.isFinite(n)) n = tw.bet || 10;
+    return Math.max(TW_MIN_BET, Math.min(TW_MAX_BET, n));
+}
+function twMultList() {
+    const arr = Array.isArray(tw.multipliers)
+        ? tw.multipliers.map(Number).filter(n => Number.isFinite(n) && n > 0)
+        : [];
+    return arr.length ? arr : TW_DEFAULT_MULTIPLIERS.slice();
+}
+function twCurrentMult() {
+    const list = twMultList();
+    if (tw.step <= 0) return 1;
+    return Number(list[Math.min(tw.step, list.length) - 1]) || 1;
+}
+function twWinPreview() {
+    if (tw.step <= 0) return 0;
+    return Math.min((Number(tw.bet) || 0) * twCurrentMult(), TW_MAX_WIN);
+}
+function twSetStatus(text) {
+    const el = twEl('twStatus');
+    if (el) el.textContent = text;
+}
+function twSyncBalance() {
+    const el = twEl('twBalance');
+    if (el) el.textContent = formatStars(balance);
+}
+function twClearAnimations(el) {
+    if (!el) return;
+    try { if (typeof el.getAnimations === 'function') el.getAnimations().forEach(a => a.cancel()); } catch (e) {}
+}
+
+/* ---------- Шкала прогресса ---------- */
+function twRenderProgress() {
+    const nodes = twEl('twProgressNodes');
+    const list = twMultList();
+    if (nodes) {
+        nodes.innerHTML = list.map((m, i) => {
+            const n = i + 1;
+            let cls = '';
+            if (n <= tw.step) cls += ' passed';
+            if (tw.active && n === tw.step) cls += ' current';
+            else if (tw.active && n === tw.step + 1) cls += ' next';
+            return `<div class="tw-progress-node${cls}" data-step="${n}"><span class="tw-node-dot"></span><span class="tw-node-val">${twFmtMult(m)}</span></div>`;
+        }).join('');
+    }
+    twUpdateProgressFill();
+}
+function twUpdateProgressFill() {
+    const fill = twEl('twProgressFill');
+    if (!fill) return;
+    const track = fill.parentElement;
+    const nodes = twEl('twProgressNodes');
+    const list = twMultList();
+    if (tw.step <= 0 || !track || !nodes) { fill.style.height = '0%'; return; }
+    const nodeEls = nodes.querySelectorAll('.tw-progress-node');
+    const target = nodeEls[Math.min(tw.step, nodeEls.length) - 1];
+    const trackRect = track.getBoundingClientRect();
+    if (!target || trackRect.height <= 0) {
+        fill.style.height = `${Math.max(0, Math.min(100, (tw.step / list.length) * 100))}%`;
+        return;
+    }
+    const dot = target.querySelector('.tw-node-dot') || target;
+    const r = dot.getBoundingClientRect();
+    const center = (r.top + r.bottom) / 2;
+    if (!Number.isFinite(center) || r.height <= 0) {
+        fill.style.height = `${Math.max(0, Math.min(100, (tw.step / list.length) * 100))}%`;
+        return;
+    }
+    const pct = ((trackRect.bottom - center) / trackRect.height) * 100;
+    fill.style.height = `${Math.max(0, Math.min(100, pct))}%`;
+}
+
+/* ---------- UI ---------- */
+function twUpdateUI() {
+    const list = twMultList();
+    const len = list.length;
+    const active = tw.active;
+    const busy = tw.busy;
+    const top = active && tw.step >= len;
+
+    const goBtn = twEl('twGoBtn');
+    const goTxt = twEl('twGoTxt');
+    if (goBtn) {
+        goBtn.disabled = busy || top;
+        goBtn.setAttribute('aria-busy', busy ? 'true' : 'false');
+    }
+    if (goTxt) goTxt.textContent = busy ? '...' : (top ? 'MAX' : 'GO');
+
+    const cashBtn = twEl('twCashoutBtn');
+    const cashVal = twEl('twCashoutVal');
+    const canCash = active && tw.step > 0 && !busy;
+    if (cashBtn) cashBtn.disabled = !canCash;
+    if (cashVal) {
+        cashVal.textContent = (active && tw.step > 0)
+            ? `${formatStars(twWinPreview())} ⭐`
+            : '0 ⭐';
+    }
+
+    const betLocked = active || busy;
+    const betInput = twEl('twBetInput');
+    if (betInput) {
+        betInput.disabled = betLocked;
+        if (document.activeElement !== betInput) betInput.value = String(tw.bet);
+    }
+    const minusBtn = twEl('twBetMinus');
+    const plusBtn = twEl('twBetPlus');
+    if (minusBtn) minusBtn.disabled = betLocked || tw.bet <= TW_MIN_BET;
+    if (plusBtn) plusBtn.disabled = betLocked || tw.bet >= TW_MAX_BET;
+    const qb = twEl('twQuickBets');
+    if (qb) {
+        qb.querySelectorAll('button').forEach(b => {
+            b.disabled = betLocked;
+            b.classList.toggle('active', Number(b.dataset.bet) === tw.bet);
+        });
+    }
+    const resetBtn = twEl('twResetBtn');
+    if (resetBtn) resetBtn.disabled = active || busy;
+
+    const stepVal = twEl('twStepVal');
+    if (stepVal) stepVal.textContent = `${tw.step}/${len}`;
+
+    const soundBtn = twEl('twSoundBtn');
+    if (soundBtn) {
+        soundBtn.textContent = soundOn ? '🔊' : '🔇';
+        soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    }
+    twSyncBalance();
+}
+
+/* ---------- Визуал башни ---------- */
+function twSetCamShift(px, animate) {
+    const tower = twEl('twTower');
+    if (!tower) return;
+    if (!animate) {
+        const prev = tower.style.transition;
+        tower.style.transition = 'none';
+        tower.style.setProperty('--tw-cam-shift', `${px}px`);
+        void tower.offsetHeight;
+        tower.style.transition = prev || '';
+    } else {
+        tower.style.setProperty('--tw-cam-shift', `${px}px`);
+    }
+}
+function twFloorHeight() {
+    const block = twEl('twBlock');
+    if (!block) return 60;
+    const h = block.getBoundingClientRect().height || block.offsetHeight;
+    return h > 0 ? h : 60;
+}
+// Доля высоты сцены, выше которой не поднимается верх башни (точка подвеса крана):
+// --tw-top-target задаёт отступ снизу, например 40% => верх башни «прилипает» к 60% сверху.
+function twTopTargetFraction() {
+    const view = twEl('towerView');
+    if (!view) return 0.6;
+    try {
+        const raw = getComputedStyle(view).getPropertyValue('--tw-top-target');
+        const n = parseFloat(raw);
+        if (Number.isFinite(n) && n > 0 && n < 100) return 1 - n / 100;
+    } catch (e) {}
+    return 0.6;
+}
+// Сдвиг камеры (вниз, px) для башни из step этажей высотой bh:
+// пока башня помещается между землёй и точкой подвеса — камера стоит на месте.
+function twCamShiftFor(step, bh) {
+    if (step <= 0) return 0;
+    const scene = twEl('twScene');
+    const ground = scene ? scene.querySelector('.tw-ground') : null;
+    const sceneRect = scene ? scene.getBoundingClientRect() : null;
+    const H = sceneRect && sceneRect.height > 0 ? sceneRect.height : 500;
+    const groundH = ground ? (ground.getBoundingClientRect().height || 0) : 44;
+    const pinY = H * twTopTargetFraction();      // y верха башни, когда камера уже поехала
+    const baseY = H - groundH;                    // y низа башни без сдвига камеры (на земле)
+    const visibleSpan = Math.max(0, baseY - pinY);
+    return Math.max(0, step * bh - visibleSpan);
+}
+function twMakeFloor(index) {
+    const floor = document.createElement('div');
+    floor.className = 'tw-floor';
+    floor.dataset.variant = String((((index - 1) % 5) + 5) % 5);
+    floor.innerHTML = '<div class="tw-block"><span class="tw-block-roof"></span><span class="tw-block-face"><i class="tw-win"></i><i class="tw-win"></i><i class="tw-win"></i></span><span class="tw-block-plinth"></span></div>';
+    return floor;
+}
+function twResetBlockVisual() {
+    const block = twEl('twBlock');
+    const hookWrap = twEl('twHookWrap');
+    if (block) {
+        twClearAnimations(block);
+        block.style.opacity = '';
+        block.style.transform = '';
+    }
+    if (hookWrap) hookWrap.style.animation = '';
+}
+function twShowPop(text, isWin) {
+    const el = twEl('twMultPop');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.toggle('is-win', !!isWin);
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+}
+function twShowBadge(text, kind) {
+    const el = twEl('twResultBadge');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.remove('win', 'lose', 'show');
+    el.classList.add(kind === 'win' ? 'win' : 'lose');
+    void el.offsetWidth;
+    el.classList.add('show');
+}
+
+/* ---------- Сброс в ожидание ---------- */
+function twResetToIdle() {
+    const tower = twEl('twTower');
+    tw.active = false;
+    tw.busy = false;
+    tw.gameId = '';
+    tw.step = 0;
+    tw.winPreview = 0;
+    tw.multipliers = TW_DEFAULT_MULTIPLIERS.slice();
+    tw.pendingAuth = null;
+    tw.hasPendingAuth = false;
+    towerBusy = false;
+    if (tower) tower.innerHTML = '';
+    twSetCamShift(0, false);
+    twResetBlockVisual();
+    twRenderProgress();
+    twUpdateUI();
+}
+
+/* ---------- Восстановление активной игры с сервера ---------- */
+function twRestoreActive(active) {
+    const tower = twEl('twTower');
+    const rawList = Array.isArray(active.multipliers) ? active.multipliers : [];
+    const list = rawList.map(Number).filter(n => Number.isFinite(n) && n > 0);
+    tw.multipliers = list.length ? list : TW_DEFAULT_MULTIPLIERS.slice();
+    const len = tw.multipliers.length;
+    const step = Math.max(0, Math.min(len, Math.floor(Number(active.step) || 0)));
+    tw.gameId = String(active.gameId || '');
+    tw.bet = twClampBet(active.bet || tw.bet || 10);
+    tw.step = step;
+    tw.active = true;
+    tw.busy = false;
+    towerBusy = false;
+    twLastBet = tw.bet;
+
+    twResetBlockVisual();
+    const staleBadge = twEl('twResultBadge');
+    if (staleBadge) { staleBadge.classList.remove('show', 'win', 'lose'); staleBadge.textContent = ''; }
+    const stalePop = twEl('twMultPop');
+    if (stalePop) stalePop.classList.remove('show', 'is-win');
+    if (tower) {
+        tower.innerHTML = '';
+        for (let i = 1; i <= step; i++) tower.appendChild(twMakeFloor(i));
+    }
+    const bh = twFloorHeight();
+    twSetCamShift(twCamShiftFor(step, bh), false);
+    const block = twEl('twBlock');
+    const hookWrap = twEl('twHookWrap');
+    if (block) block.style.opacity = step >= len ? '0' : '';
+    if (hookWrap) hookWrap.style.animation = step >= len ? 'none' : '';
+    const betInput = twEl('twBetInput');
+    if (betInput) betInput.value = String(tw.bet);
+    if (step > 0) tw.winPreview = twWinPreview();
+
+    twRenderProgress();
+    twUpdateUI();
+    twSetStatus(step >= len
+        ? `Верх башни! Заберите ${formatStars(twWinning())} ⭐`
+        : (step > 0
+            ? `Игра восстановлена · ${step}/${len} · заберите ${formatStars(twWinning())} ⭐`
+            : 'Игра восстановлена · нажмите GO, чтобы продолжить'));
+}
+function twWinning() {
+    return tw.step > 0 ? Math.min((Number(tw.bet) || 0) * twCurrentMult(), TW_MAX_WIN) : 0;
+}
+
+/* ---------- Авторизация / вход на экран ---------- */
+function twHandleAuth(activeTower) {
+    // Во время броска/старта/кэшаута не затираем состояние устаревшим ответом /api/auth
+    if (currentView === 'tower' && tw.busy) return;
+    tw.hasPendingAuth = true;
+    tw.pendingAuth = activeTower || null;
+    if (currentView === 'tower') twApplyAuth(tw.pendingAuth);
+}
+function twApplyAuth(active) {
+    if (currentView !== 'tower') return;
+    if (tw.busy) return;
+    if (active && active.gameId) {
+        // Если локально уже идёт та же игра и шаг не меньше серверного,
+        // не откатываем визуал назад (ответ /api/auth мог устареть).
+        if (tw.active && String(active.gameId) === String(tw.gameId)) {
+            const srvStep = Math.max(0, Math.floor(Number(active.step) || 0));
+            if (srvStep <= tw.step) {
+                twSyncBalance();
+                twUpdateUI();
+                return;
+            }
+        }
+        twRestoreActive(active);
+    } else if (tw.active) {
+        twResetToIdle();
+        twResetBlockVisual();
+        twSetStatus('Игра завершена. Выберите ставку и нажмите GO');
+    } else {
+        twSyncBalance();
+        twUpdateUI();
+    }
+}
+function twOnEnter() {
+    twInit();
+    twSyncBalance();
+    if (tw.hasPendingAuth) twApplyAuth(tw.pendingAuth);
+    else {
+        twRenderProgress();
+        twUpdateUI();
+    }
+    authUser();
+}
+
+/* ---------- GO: старт и шаг ---------- */
+async function twStart() {
+    if (tw.busy) return;
+    if (tw.active) { twDoStep(); return; }
+    twInit();
+    const betInput = twEl('twBetInput');
+    const bet = twClampBet(betInput ? betInput.value : tw.bet);
+    tw.bet = bet;
+    if (betInput) betInput.value = String(bet);
+    if (balance < bet) {
+        showAppToast('Недостаточно звёзд');
+        hapticNotify('error');
+        twUpdateUI();
+        return;
+    }
+    tw.busy = true;
+    towerBusy = true;
+    twUpdateUI();
+    twSetStatus('Запуск башни...');
+    if (typeof sfxStart === 'function') sfxStart();
+    haptic('medium');
+    twLastBet = bet;
+
+    const res = await api('/api/tower/start', { bet });
+    if (!res || !res.ok) {
+        tw.busy = false;
+        towerBusy = false;
+        twUpdateUI();
+        twSetStatus('Выберите ставку и нажмите GO');
+        showAppToast((res && res.error) || 'Не удалось начать игру');
+        hapticNotify('error');
+        return;
+    }
+
+    applyServerBalance(res.balance, false);
+    twSyncBalance();
+    tw.gameId = String(res.gameId || '');
+    const rawList = Array.isArray(res.multipliers) ? res.multipliers : [];
+    const list = rawList.map(Number).filter(n => Number.isFinite(n) && n > 0);
+    tw.multipliers = list.length ? list : TW_DEFAULT_MULTIPLIERS.slice();
+    tw.active = true;
+    tw.step = 0;
+    tw.winPreview = 0;
+    tw.busy = false;
+
+    // Чистим поле перед первым броском
+    const tower = twEl('twTower');
+    if (tower) tower.innerHTML = '';
+    twSetCamShift(0, false);
+    twResetBlockVisual();
+    const badge = twEl('twResultBadge');
+    if (badge) { badge.classList.remove('show', 'win', 'lose'); badge.textContent = ''; }
+    const pop = twEl('twMultPop');
+    if (pop) pop.classList.remove('show');
+    twRenderProgress();
+    twUpdateUI();
+
+    // Первый GO одновременно стартует игру и роняет первый блок
+    await twDoStep();
+}
+
+async function twDoStep() {
+    if (!tw.active || tw.busy) return;
+    const list = twMultList();
+    const len = list.length;
+    if (tw.step >= len) return;
+
+    tw.busy = true;
+    towerBusy = true;
+    twUpdateUI();
+    twSetStatus('Блок падает...');
+
+    const block = twEl('twBlock');
+    const hookWrap = twEl('twHookWrap');
+    const tower = twEl('twTower');
+    const scene = twEl('twScene');
+    if (!block || !tower) {
+        tw.busy = false;
+        towerBusy = false;
+        twUpdateUI();
+        return;
+    }
+
+    // Замораживаем покачивание крюка и меряем дистанцию падения
+    if (hookWrap) hookWrap.style.animation = 'none';
+    twClearAnimations(block);
+    block.style.transform = '';
+    block.style.opacity = '';
+
+    const bRect = block.getBoundingClientRect();
+    const tRect = tower.getBoundingClientRect();
+    const dy = Math.max(0, tRect.top - bRect.bottom);
+    const bh = bRect.height || twFloorHeight();
+    const bw = bRect.width || 120;
+    const dropMs = reduceMotion ? 80 : 420;
+
+    let dropAnim = null;
+    try {
+        dropAnim = block.animate([
+            { transform: 'translate3d(0, 0, 0)' },
+            { transform: `translate3d(0, ${dy}px, 0)` }
+        ], { duration: dropMs, easing: 'cubic-bezier(0.45, 0, 0.9, 0.62)', fill: 'forwards' });
+    } catch (e) { dropAnim = null; }
+
+    const apiPromise = api('/api/tower/step', { gameId: tw.gameId });
+    // Страховка по таймеру: если WAAPI-анимация не завершится (фоновая вкладка,
+    // троттлинг кадров), шаг всё равно продолжится и игра не зависнет.
+    const animFallback = twWait(dropMs + 120).then(() => null);
+    const animPromise = (dropAnim && dropAnim.finished)
+        ? Promise.race([dropAnim.finished.catch(() => {}), animFallback])
+        : twWait(dropMs);
+    const results = await Promise.all([apiPromise, animPromise]);
+    const res = results[0];
+
+    if (!res || !res.ok) {
+        twClearAnimations(block);
+        block.style.transform = '';
+        if (hookWrap) hookWrap.style.animation = '';
+        tw.busy = false;
+        towerBusy = false;
+        twUpdateUI();
+        const err = (res && res.error) || 'Ошибка соединения';
+        showAppToast(err);
+        hapticNotify('error');
+        if (/завершен|не найден/i.test(err)) {
+            twResetToIdle();
+            twSetStatus('Игра завершена. Выберите ставку и нажмите GO');
+        } else {
+            twSetStatus(`Этаж ${tw.step}/${len} · ${twFmtMult(twCurrentMult())} · нажмите GO`);
+        }
+        return;
+    }
+
+    /* ---------- ПРОИГРЫШ: блок промахивается и падает вниз ---------- */
+    if (res.lost) {
+        twClearAnimations(block);
+        block.style.transform = `translate3d(0, ${dy}px, 0)`;
+        if (typeof sfxLoss === 'function') sfxLoss();
+        hapticNotify('error');
+        const world = twEl('twWorld');
+        try { if (typeof SGFx !== 'undefined' && SGFx.shake) SGFx.shake(world, 'tw-shake'); } catch (e) {}
+        twShowBadge('ПРОМАХ', 'lose');
+        twSetStatus('Блок сорвался! Попробуйте снова');
+
+        const dir = Math.random() < 0.5 ? -1 : 1;
+        const fallMs = reduceMotion ? 120 : 620;
+        const sceneH = scene ? scene.getBoundingClientRect().height : 520;
+        const fallDist = (sceneH > 0 ? sceneH : 520) + bh * 2;
+        let fallAnim = null;
+        try {
+            fallAnim = block.animate([
+                { transform: `translate3d(0, ${dy}px, 0) rotate(0deg)`, opacity: 1 },
+                { transform: `translate3d(${dir * bw * 0.24}px, ${dy + bh * 1.1}px, 0) rotate(${dir * 9}deg)`, opacity: 1, offset: 0.35 },
+                { transform: `translate3d(${dir * bw * 0.86}px, ${dy + fallDist}px, 0) rotate(${dir * 34}deg)`, opacity: 0.82 }
+            ], { duration: fallMs, easing: 'cubic-bezier(0.4, 0, 0.75, 0.55)', fill: 'forwards' });
+        } catch (e) { fallAnim = null; }
+
+        if (fallAnim && fallAnim.finished) {
+            await Promise.race([fallAnim.finished.catch(() => {}), twWait(fallMs + 140)]);
+        } else {
+            await twWait(fallMs);
+        }
+        await twWait(reduceMotion ? 0 : 140);
+
+        twResetToIdle();
+        twSetStatus('Блок сорвался! Выберите ставку и нажмите GO');
+        return;
+    }
+
+    /* ---------- УСПЕХ: блок встаёт этажом, камера едет вверх ---------- */
+    const newStep = Math.max(1, Math.min(len, Math.floor(Number(res.step) || (tw.step + 1))));
+    const mult = Number(res.multiplier) || Number(list[newStep - 1]) || 1;
+    tw.step = newStep;
+    tw.winPreview = Number(res.winPreview) || twWinPreview();
+
+    // Прячем летящий блок и превращаем его в новый этаж на текущем месте
+    twClearAnimations(block);
+    block.style.transform = '';
+    block.style.opacity = '0';
+    if (hookWrap) hookWrap.style.animation = 'none';
+
+    const floorEl = twMakeFloor(newStep);
+    tower.appendChild(floorEl);
+
+    // Искры и вспышка в точке стыковки
+    try {
+        if (typeof SGFx !== 'undefined' && SGFx.burstAt) {
+            SGFx.burstAt(floorEl, {
+                count: 18,
+                spread: 76,
+                colors: ['#ffe066', '#fff3b0', '#ffb020', '#7dffc0', '#ffffff'],
+                shape: 'star',
+                gravity: 420,
+                duration: 720,
+                ring: { from: 16, to: 96, duration: 460, color: '#ffe066' }
+            });
+        }
+    } catch (e) {}
+    try { if (typeof sfxStep === 'function') sfxStep(newStep); } catch (e) {}
+    haptic('medium');
+
+    // Сдвигаем камеру вверх: как только стопка дорастает до точки подвеса крана,
+    // башня уезжает вниз ровно настолько, чтобы её верх остался на месте.
+    void tower.offsetHeight;
+    twSetCamShift(twCamShiftFor(newStep, bh), true);
+
+    twRenderProgress();
+    twShowPop(twFmtMult(mult));
+    twUpdateUI();
+    twSetStatus(`Этаж ${newStep}/${len} · ${twFmtMult(mult)} · ${formatStars(tw.winPreview)} ⭐`);
+
+    await twWait(reduceMotion ? 40 : 430);
+
+    if (newStep < len) {
+        // Готовим крюк к следующему блоку
+        block.style.opacity = '';
+        block.style.transform = '';
+        if (hookWrap) hookWrap.style.animation = '';
+        tw.busy = false;
+        towerBusy = false;
+        twUpdateUI();
+        twSetStatus(`Дальше ${twFmtMult(list[newStep])} · заберите ${formatStars(tw.winPreview)} ⭐`);
+    } else {
+        block.style.opacity = '0';
+        if (hookWrap) hookWrap.style.animation = 'none';
+        tw.busy = false;
+        towerBusy = false;
+        twUpdateUI();
+        twSetStatus(`Верх башни! Заберите ${formatStars(tw.winPreview)} ⭐`);
+    }
+}
+
+/* ---------- CASHOUT ---------- */
+async function twCashout() {
+    if (!tw.active || tw.busy || tw.step <= 0) return;
+    tw.busy = true;
+    towerBusy = true;
+    twUpdateUI();
+    twSetStatus('Забираем выигрыш...');
+
+    const res = await api('/api/tower/cashout', { gameId: tw.gameId });
+    if (!res || !res.ok) {
+        tw.busy = false;
+        towerBusy = false;
+        twUpdateUI();
+        const err = (res && res.error) || 'Не удалось забрать выигрыш';
+        showAppToast(err);
+        hapticNotify('error');
+        if (/завершен|не найден|Пройдите хотя бы/i.test(err)) {
+            twResetToIdle();
+            twSetStatus('Игра завершена. Выберите ставку и нажмите GO');
+        } else {
+            twSetStatus(`Этаж ${tw.step}/${twMultList().length} · ${twFmtMult(twCurrentMult())} · заберите ${formatStars(twWinPreview())} ⭐`);
+        }
+        return;
+    }
+
+    const win = Number(res.win) || 0;
+    const mult = Number(res.mult) || twCurrentMult();
+    if (res.balance !== undefined && res.balance !== null) applyServerBalance(res.balance, true);
+    try { handleLiveWinsPayload(res); } catch (e) {}
+    twSyncBalance();
+    try { if (typeof sfxWin === 'function') sfxWin(); } catch (e) {}
+    hapticNotify('success');
+
+    twShowBadge(`+${formatStars(win)} ⭐`, 'win');
+    twShowPop(`+${formatStars(win)} ⭐`, true);
+
+    const tower = twEl('twTower');
+    const topFloor = tower && tower.lastElementChild;
+    try {
+        if (typeof SGFx !== 'undefined' && SGFx.burstAt) {
+            SGFx.burstAt(topFloor || tower, {
+                count: 28,
+                spread: 118,
+                colors: ['#ffe066', '#fff3b0', '#ffb020', '#7dffc0', '#ffffff'],
+                shape: 'star',
+                gravity: 360,
+                lift: 40,
+                duration: 820,
+                ring: { from: 18, to: 142, duration: 600, color: '#ffe066' }
+            });
+        }
+    } catch (e) {}
+    twSetStatus(`Выигрыш +${formatStars(win)} ⭐ за ${twFmtMult(mult)} · этаж ${tw.step}`);
+
+    await twWait(reduceMotion ? 120 : 850);
+    twResetToIdle();
+    twSetStatus('Выигрыш зачислен! Выберите ставку и нажмите GO');
+}
+
+/* ---------- Сброс ставки ---------- */
+function twHandleReset() {
+    if (tw.active || tw.busy) return;
+    tw.bet = 10;
+    tw.step = 0;
+    tw.winPreview = 0;
+    tw.multipliers = TW_DEFAULT_MULTIPLIERS.slice();
+    const tower = twEl('twTower');
+    if (tower) tower.innerHTML = '';
+    twSetCamShift(0, false);
+    twResetBlockVisual();
+    const betInput = twEl('twBetInput');
+    if (betInput) betInput.value = String(tw.bet);
+    const badge = twEl('twResultBadge');
+    if (badge) { badge.classList.remove('show', 'win', 'lose'); badge.textContent = ''; }
+    const pop = twEl('twMultPop');
+    if (pop) pop.classList.remove('show');
+    twRenderProgress();
+    twUpdateUI();
+    twSetStatus('Ставка сброшена. Нажмите GO');
+    haptic('light');
+}
+
+/* ---------- Инициализация и обработчики ---------- */
+function twInit() {
+    if (tw.ready) return;
+    tw.ready = true;
+    const view = twEl('towerView');
+    if (!view) return;
+
+    twEl('twGoBtn')?.addEventListener('click', () => { twStart(); });
+    twEl('twCashoutBtn')?.addEventListener('click', () => { twCashout(); });
+    twEl('twResetBtn')?.addEventListener('click', () => { twHandleReset(); });
+
+    twEl('twBetMinus')?.addEventListener('click', () => {
+        if (tw.active || tw.busy) return;
+        tw.bet = twClampBet(tw.bet - 1);
+        twUpdateUI();
+    });
+    twEl('twBetPlus')?.addEventListener('click', () => {
+        if (tw.active || tw.busy) return;
+        tw.bet = twClampBet(tw.bet + 1);
+        twUpdateUI();
+    });
+
+    const betInput = twEl('twBetInput');
+    betInput?.addEventListener('change', () => {
+        if (tw.active || tw.busy) { betInput.value = String(tw.bet); return; }
+        tw.bet = twClampBet(betInput.value);
+        betInput.value = String(tw.bet);
+        twUpdateUI();
+    });
+    betInput?.addEventListener('blur', () => {
+        if (!tw.active && !tw.busy) tw.bet = twClampBet(betInput.value);
+        betInput.value = String(tw.bet);
+        twUpdateUI();
+    });
+    betInput?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); betInput.blur(); }
+    });
+
+    twEl('twQuickBets')?.addEventListener('click', (e) => {
+        const btn = e.target.closest?.('button[data-bet]');
+        if (!btn || btn.disabled || tw.active || tw.busy) return;
+        tw.bet = twClampBet(btn.dataset.bet);
+        twUpdateUI();
+        haptic('light');
+    });
+
+    twEl('twSoundBtn')?.addEventListener('click', () => {
+        soundOn = !soundOn;
+        saveSetting('soundOn', soundOn);
+        twUpdateUI();
+        if (soundOn) { try { tone(660, 0.08, 'sine', 0.05); } catch (e) {} }
+    });
+    twEl('twRulesBtn')?.addEventListener('click', () => {
+        try { if (typeof rpOpenInfo === 'function') rpOpenInfo('tower'); } catch (e) {}
+    });
+
+    window.addEventListener('resize', () => {
+        if (currentView === 'tower') twUpdateProgressFill();
+    });
+
+    if (betInput) tw.bet = twClampBet(betInput.value || tw.bet);
+    twRenderProgress();
+    twUpdateUI();
+}
+
+/* ============================================================
    LOBBY WIRING
    ============================================================ */
 document.getElementById('lobbyHeroBtn')?.addEventListener('click', (e) => {
@@ -9324,6 +10068,7 @@ document.getElementById('lobbyGameSlots')?.addEventListener('click', () => showV
 document.getElementById('lobbyGameRocket')?.addEventListener('click', () => showView('rocket'));
 document.getElementById('lobbyGamePickaxe')?.addEventListener('click', () => showView('pickaxe'));
 document.getElementById('lobbyGameFishing')?.addEventListener('click', () => showView('fishing'));
+document.getElementById('lobbyGameTower')?.addEventListener('click', () => showView('tower'));
 hdrBackBtn?.addEventListener('click', handleBackNavigation);
 {
     const hdrLogoBtn = document.getElementById('hdrLogoBtn');
@@ -9351,13 +10096,13 @@ if (window.visualViewport) {
 }
 
 document.getElementById('navShopBtn').onclick = () => {
-    if (pickaxeBusy || rocketStarting || rocketCashing) { showAppToast('Сначала завершите активный раунд'); return; }
+    if (pickaxeBusy || rocketStarting || rocketCashing || towerBusy) { showAppToast('Сначала завершите активный раунд'); return; }
     if (!checkNavLock('home')) return;
     closeModals();
     showView('lobby');
 };
 document.getElementById('navGameBtn').onclick = () => {
-    if (pickaxeBusy || rocketStarting || rocketCashing) { showAppToast('Сначала завершите активный раунд'); return; }
+    if (pickaxeBusy || rocketStarting || rocketCashing || towerBusy) { showAppToast('Сначала завершите активный раунд'); return; }
     if (!checkNavLock('home')) return;
     closeModals();
     casesAbortAllAnimations();
@@ -12649,6 +13394,13 @@ const INFO_PAGES = {
               '<div>Три Wild на линии дают x60.</div>' +
               '<div>Результат определяется на сервере.</div>'
     },
+    tower: {
+        title: 'Башня Tower',
+        html: '<div>На башне 10 этажей. Нажимайте GO, чтобы кран опустил очередной блок: каждый успешный этаж увеличивает множитель выигрыша.</div>' +
+              '<div>Шанс пройти этаж снижается с 90% на первом до 45% на десятом. Множители: x1.04, x1.22, x1.53, x2.04, x2.92, x4.50, x7.50, x13.63, x27.27, x60.61 (RTP 94%).</div>' +
+              '<div>После первого этажа в любой момент можно нажать CASHOUT и забрать накопленный выигрыш. Если блок сорвётся — ставка сгорает.</div>' +
+              '<div>Максимальный выигрыш за раунд — 15 000 ⭐. Результат определяется на сервере.</div>'
+    },
 };
 
 /* ---- Локальная статистика за 30 дней (хранится на устройстве) ---- */
@@ -12713,12 +13465,18 @@ function rpTrack(path, payload, data) {
         rpPush({ t: Date.now(), k: 's', g: 'upgrade', b: stake });
         const win = Number(data.newItem && data.newItem.value) || 0;
         if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'upgrade', b: stake, w: win });
+    } else if (path === '/api/tower/start' && data.ok) {
+        const bet = Number(payload && payload.bet) || 0;
+        rpPush({ t: Date.now(), k: 's', g: 'tower', b: bet });
+    } else if (path === '/api/tower/cashout' && data.ok) {
+        const win = Number(data.win) || 0;
+        if (win > 0) rpPush({ t: Date.now(), k: 'w', g: 'tower', b: Number(twLastBet) || 0, w: win });
     } else {
         return;
     }
     rpRenderStats();
 }
-const RP_GAME_NAMES = { rocket: 'Ракетка', pickaxe: 'Кирка', fishing: 'Рыбалка', wheel50: 'Колесо x50', slots: 'Слоты 3×3', upgrade: 'Апгрейд', cases: 'Кейсы', mines: 'Сапёр', coinflip: 'Орёл / Решка' };
+const RP_GAME_NAMES = { rocket: 'Ракетка', pickaxe: 'Кирка', fishing: 'Рыбалка', wheel50: 'Колесо x50', slots: 'Слоты 3×3', upgrade: 'Апгрейд', cases: 'Кейсы', mines: 'Сапёр', coinflip: 'Орёл / Решка', tower: 'Башня' };
 function rpStar(px) { return `<img src="goldstar.webp" alt="⭐" style="width:${px}px;height:${px}px;object-fit:contain;">`; }
 function rpRenderStats() {
     const cut = Date.now() - RP_DAYS * 86400000;
