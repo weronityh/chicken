@@ -12011,12 +12011,11 @@ function casesRandInt(a, b) { return a + Math.floor(Math.random() * (b - a + 1))
 
 const CASE_SHOWCASE_IDS = new Set(['gift_bag', 'gift_westside', 'gift_cat', 'gift_peach', 'gift_cap']);
 
-/* ================== NEAR MISS (ближний промах) ==================
-   25% открытий кейса средней/высокой стоимости (от 200 ?) рулетка
-   останавливается так, что ультра-дорогой подарок (от 2000 ? или nft: true)
-   стоит ровно на одну карточку левее или правее центрального луча. */
-const NEAR_MISS_CHANCE = 0.25;
-const NEAR_MISS_MIN_CASE_PRICE = 200;
+/* ================== NEAR MISS (ближний промах / байт) ==================
+   10% открытий кейса рулетка останавливается у самой грани дорогой карточки:
+   справа от победителя — «чуть-чуть не долетел», слева — «чуть-чуть перелетел». */
+const NEAR_MISS_CHANCE = 0.10;
+const NEAR_MISS_MIN_CASE_PRICE = 0;
 function casesIsUltraGift(g) {
   return !!g && (Number(g.value) >= 2000 || g.nft === true);
 }
@@ -12098,30 +12097,22 @@ function casesBuildWheelInto(wrapEl, stripEl, winnerGiftId, opts) {
     }
   }
 
-  // победитель и нечастый байт (15% на 9000+, 25% на обычный топ)
-  let winIdx = -1, bait = false, nearMissIdx = -1;
+  // победитель и редкий байт (10%): дорогой подарок вплотную к лучу
+  let winIdx = -1, nearMissIdx = -1;
   const wg = winnerGiftId ? GIFT_BY_ID[winnerGiftId] : null;
   if (wg) {
     winIdx = casesRandInt(totalCards - 16, totalCards - 10);
     if (winIdx < WHEEL_START_IDX + 2) winIdx = Math.min(totalCards - 4, WHEEL_START_IDX + 2);
-    const minTop = GIFT_BY_ID[topIds[topIds.length - 1]].value;
     const nb = [winIdx - 1, winIdx + 1];
-    const baitShowcase = showcaseIds.length > 0 && Math.random() < 0.15;
-    const baitNormal = !baitShowcase && Math.random() < 0.25 && wg.value < minTop;
-    bait = baitShowcase || baitNormal;
-
+    // Соседи победителя по умолчанию без топа, чтобы дорогая карточка рядом появлялась только при байте
     nb.forEach(bi => {
       if (topSet.has(ids[bi]) && cheapIds.length) ids[bi] = pickFrom(cheapIds, [winnerGiftId, ids[bi - 1], ids[bi + 1]]);
     });
-    if (bait) {
-      const bi = nb[Math.random() < 0.5 ? 0 : 1];
-      ids[bi] = pickFrom(baitShowcase ? showcaseIds : topIds, [winnerGiftId]);
-    }
     ids[winIdx] = winnerGiftId;
 
-    // Near Miss: ставим ультра-дорогой подарок ровно в соседнюю с победителем ячейку
+    // Near Miss: ультра-дорогой подарок ровно в соседней с победителем ячейке
     const nmId = o.nearMissGiftId && GIFT_BY_ID[o.nearMissGiftId] ? o.nearMissGiftId : '';
-    if (nmId) {
+    if (nmId && nmId !== winnerGiftId) {
       const side = Math.random() < 0.5 ? -1 : 1;
       let ni = winIdx + side;
       if (ni < 0 || ni >= totalCards) ni = winIdx - side;
@@ -12132,7 +12123,7 @@ function casesBuildWheelInto(wrapEl, stripEl, winnerGiftId, opts) {
     }
   }
   stripEl.innerHTML = ids.map((id, i) => casesWheelCardHtml(GIFT_BY_ID[id], i)).join('');
-  stripEl.dataset.bait = bait ? '1' : '0';
+  stripEl.dataset.bait = nearMissIdx >= 0 ? '1' : '0';
   if (nearMissIdx >= 0) stripEl.dataset.nearMiss = String(nearMissIdx);
   else delete stripEl.dataset.nearMiss;
   if (winIdx >= 0 && stripEl.children[winIdx]) stripEl.children[winIdx].dataset.target = '1';
@@ -12237,13 +12228,52 @@ function casesCbY(x, p1x, p1y, p2x, p2y) {
   return ((ay * t + by) * t + cy) * t;
 }
 
-let casesTickLastAt = 0;
+let casesTickVibLastAt = 0;
 function casesTick(progress = 0) {
   if (!soundOn) return;
   const now = performance.now();
-  if (now - casesTickLastAt < 48) return;
-  casesTickLastAt = now;
-  tone(680 + Math.max(0, Math.min(1, progress)) * 220, 0.022, 'triangle', 0.026);
+  const p = Math.max(0, Math.min(1, Number(progress) || 0));
+
+  // Премиальный «клик-тик»: высокий щелчок + низкое тело, тембр и громкость зависят от скорости ленты
+  const ctx = ensureAudio();
+  if (ctx) {
+    try {
+      const t = ctx.currentTime;
+      const f1 = 1180 + p * 520;
+      const o1 = ctx.createOscillator(), g1 = ctx.createGain();
+      o1.type = 'triangle';
+      o1.frequency.setValueAtTime(f1, t);
+      o1.frequency.exponentialRampToValueAtTime(Math.max(180, f1 * 0.42), t + 0.028);
+      g1.gain.setValueAtTime(0.0001, t);
+      g1.gain.exponentialRampToValueAtTime(0.038 + p * 0.032, t + 0.004);
+      g1.gain.exponentialRampToValueAtTime(0.0001, t + 0.042);
+      o1.connect(g1); g1.connect(masterGain);
+      o1.start(t); o1.stop(t + 0.06);
+
+      const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+      o2.type = 'sine';
+      o2.frequency.setValueAtTime(185 + p * 75, t);
+      g2.gain.setValueAtTime(0.0001, t);
+      g2.gain.exponentialRampToValueAtTime(0.042 + p * 0.026, t + 0.005);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+      o2.connect(g2); g2.connect(masterGain);
+      o2.start(t); o2.stop(t + 0.08);
+    } catch (e) {}
+  }
+
+  // Вибрация ровно в такт пересечению грани карточки
+  if (now - casesTickVibLastAt >= 36) {
+    casesTickVibLastAt = now;
+    try {
+      const tgHaptic = window.Telegram?.WebApp?.HapticFeedback;
+      if (tgHaptic?.impactOccurred) {
+        _lastHaptic = now;
+        tgHaptic.impactOccurred(p > 0.78 ? 'medium' : 'light');
+      } else if (navigator.vibrate) {
+        navigator.vibrate(p > 0.78 ? 12 : 7);
+      }
+    } catch (e) {}
+  }
 }
 
 /* Один общий requestAnimationFrame-цикл на все рулетки — меньше нагрузки на Android */
@@ -12323,11 +12353,18 @@ function casesAnimateToEl(wrap, strip, winnerGiftId, customDuration, opts) {
     // Цель — строго по реальному offsetLeft карточки-победителя + случайное смещение
     const cardW = cards[0].offsetWidth || CARD_W;
     const cardStep = (cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : 0) || CARD_STEP;
-    const isBait = strip.dataset.bait === '1';
     const nmTok = strip.dataset.nearMiss;
     const isNearMiss = nmTok !== undefined && nmTok !== '' && Number.isInteger(Number(nmTok));
-    // При Near Miss джиттер почти нулевой: дорогой подарок стоит ровно на одну карточку от луча
-    const jitter = (Math.random() * 2 - 1) * cardW * (isNearMiss ? 0.04 : (isBait ? 0.28 : 0.18));
+    // При байте останавливаем ленту у самой грани дорогой карточки:
+    // дорогая справа — «чуть-чуть не долетел» (лента не доезжает), слева — «чуть-чуть перелетел».
+    let jitter;
+    if (isNearMiss) {
+      const nmIdx = Number(nmTok);
+      const dir = nmIdx > winnerIdx ? -1 : 1;
+      jitter = dir * cardStep * (0.35 + Math.random() * 0.05);
+    } else {
+      jitter = (Math.random() * 2 - 1) * cardW * 0.18;
+    }
     const targetTx = V / 2 - (winnerCard.offsetLeft + winnerCard.offsetWidth / 2) + jitter;
 
     const dur = Number(customDuration) > 0 ? Number(customDuration) : (5000 + Math.random() * 1500); // 5–6.5 сек, каждый раз разное
@@ -12966,7 +13003,7 @@ async function casesOpen() {
     const item = items[0];
     casesPendingItem = item;
     casesAddDrop(item.giftId, item.value);
-    // лента с «почти докрутом» рядом с победителем + шанс Near Miss (25% для средних/дорогих кейсов)
+    // лента с «почти докрутом» рядом с победителем + шанс Near Miss (10% — байт у грани дорогой карточки)
     casesBuildWheel(item.giftId, { nearMissGiftId: casesRollNearMissGiftId(c.id, item.giftId) });
     const winnerCard = await casesAnimateTo(item.giftId);
     if (spinGen !== casesSpinGen || currentView !== 'cases') {
