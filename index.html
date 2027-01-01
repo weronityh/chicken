@@ -6,11 +6,10 @@
     <title>SermatPlay</title>
     <meta property="og:title" content="SermatPlay">
     <meta property="og:description" content="Быстрые и честные игры на Stars с мгновенным выводом">
-    <meta property="og:image" content="https://raw.githubusercontent.com/weronityh/chicken/main/newtgimage.jpg">
-    <meta property="og:url" content="https://weronityh.github.io/chicken/">
+    <meta property="og:image" content="sermatplay_logo.png?v=1">
     <meta name="twitter:title" content="SermatPlay">
     <meta name="twitter:description" content="Быстрые и честные игры на Stars с мгновенным выводом">
-    <meta name="twitter:image" content="https://raw.githubusercontent.com/weronityh/chicken/main/newtgimage.jpg">
+    <meta name="twitter:image" content="sermatplay_logo.png?v=1">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preload" as="image" href="sermatplay_logo.png?v=1">
     <link rel="preload" as="image" href="goldstar.webp">
@@ -18,8 +17,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-        <link rel="stylesheet" href="styles.css?v=26">
-        <link rel="stylesheet" href="desktop.css?v=12">
+        <link rel="stylesheet" href="styles.css?v=27">
+        <link rel="stylesheet" href="desktop.css?v=13">
 </head>
 <body>
 <div id="appLoader" class="app-loader">
@@ -27,7 +26,7 @@
     <img class="app-loader-logo" src="sermatplay_logo.png?v=1" alt="SermatPlay">
     <div class="app-loader-bar"><i></i></div>
 </div>
-<!-- ================= CHICKEN ROAD ================= -->
+<!-- ================= SERMATPLAY ================= -->
 <div id="chickenScreen" class="game-screen">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
@@ -106,13 +105,13 @@
     </defs>
 </svg>
 
-    <div class="app" id="chickenApp" data-view="lobby">
+    <div class="app" id="chickenApp" data-view="cases">
         <header class="header">
             <div class="top-wallet-bar" id="topWalletBar">
                 <img class="hdr-glass-img" id="hdrLogoBtn" src="sermatplay_logo.png?v=1" alt="SermatPlay" role="button" tabindex="0">
                 <button class="hdr-back-btn" id="hdrBackBtn" type="button" aria-label="Назад в лобби" style="display:none;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-                    <span class="hdr-back-label">На главную</span>
+                    <span class="hdr-back-label">Назад</span>
                 </button>
                 <button class="hdr-balance" type="button" onclick="openCashierTab('deposit')" aria-label="Баланс">
                     <span class="wallet-bal-val">
@@ -126,7 +125,7 @@
             </div>
         </header>
 
-        <section id="lobbyView" class="lobby-view" aria-label="Главная">
+        <section id="lobbyView" class="lobby-view" aria-label="Игры">
             <div class="hh-img-banner" style="display:none;margin-top:8px;margin-bottom:10px;" onclick="openCashierTab('deposit')">
               <div class="hh-stars-layer" aria-hidden="true">
                 <img src="goldstar.webp" class="hh-star s1" alt="">
@@ -212,23 +211,10 @@
             </div>
 
             <div class="lobby-games-grid">
-                <button class="lobby-game-card lobby-game-cases" id="lobbyGameCases" type="button">
+                <button class="lobby-game-card lobby-game-slots" id="lobbyGameSlots" type="button">
+                    <span class="lobby-game-badge new">⚡ x75</span>
                     <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner"><img src="cases_card.webp" alt="Кейсы" fetchpriority="high"></span>
-                    </span>
-                </button>
-                <button class="lobby-game-card lobby-game-upgrade" id="lobbyGameUpgrade" type="button">
-                    <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner"><img src="Upgredenenwglavnaya.webp" alt="Апгрейд" fetchpriority="high"></span>
-                    </span>
-                    <span class="lobby-game-copy">
-                        <span class="lobby-game-name">АПГРЕЙД</span>
-                        <span class="lobby-game-sub">Улучши подарок</span>
-                    </span>
-                </button>
-                <button class="lobby-game-card lobby-game-chicken" id="lobbyGameChicken" type="button">
-                    <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner"><img src="Chicknenwglavnaya.webp" alt="Chicken Road" fetchpriority="high"></span>
+                        <span class="lobby-game-art-inner"><img src="Slotnenwglavnaya.webp" alt="SLOTS 3×3" loading="lazy"></span>
                     </span>
                 </button>
                 <button class="lobby-game-card lobby-game-rocket" id="lobbyGameRocket" type="button">
@@ -239,14 +225,6 @@
                 </button>
                 <button class="lobby-game-card lobby-game-pickaxe" id="lobbyGamePickaxe" type="button">
                     <span class="lobby-game-art"><div class="lobby-game-art-inner"><img src="Pickaxenewglavnaya.webp" alt="" loading="lazy" onerror="this.style.display='none'"></div></span>
-                </button>
-                <button class="lobby-game-card lobby-game-sport" id="lobbyGameSport" type="button" aria-label="Ставки на спорт — скоро открытие">
-                    <span class="lobby-game-art">
-                        <span class="lobby-game-art-inner"><img src="sport.webp" alt="Ставки на спорт" loading="lazy"></span>
-                    </span>
-                    <span class="lobby-game-sport-shade" aria-hidden="true"></span>
-                    <span class="lobby-game-sport-shine" aria-hidden="true"></span>
-                    <span class="lobby-game-badge soon"><i class="lobby-game-badge-dot" aria-hidden="true"></i>СКОРО</span>
                 </button>
             </div>
 
@@ -259,219 +237,6 @@
                 <div class="lobby-wins-empty">Пока нет заносов — стань первым 🔥</div>
             </div>
         </section>
-
-        <div id="chickenView" class="game-view" style="display:none;">
-        <main class="arena">
-            <div class="cr-scene" aria-hidden="true">
-                <div class="cr-sun"></div>
-                <div class="cr-cloud c1"></div>
-                <div class="cr-cloud c2"></div>
-                <div class="cr-cloud c3"></div>
-                <div class="cr-cloud c4"></div>
-                <div class="cr-windmill">
-                    <svg viewBox="0 0 200 210" fill="none">
-                        <g class="cr-wm-blades" fill="#0a4423">
-                            <path d="M100 82 L84 30 L94 6 L116 14 L110 34 L104 82 Z"/>
-                            <path d="M100 82 L84 30 L94 6 L116 14 L110 34 L104 82 Z" transform="rotate(90 100 80)"/>
-                            <path d="M100 82 L84 30 L94 6 L116 14 L110 34 L104 82 Z" transform="rotate(180 100 80)"/>
-                            <path d="M100 82 L84 30 L94 6 L116 14 L110 34 L104 82 Z" transform="rotate(270 100 80)"/>
-                        </g>
-                        <circle cx="100" cy="80" r="8" fill="#0a4423"/>
-                        <path d="M84 84 L116 84 L126 206 L74 206 Z" fill="#0b4b27"/>
-                        <path d="M100 84 L116 84 L126 206 L100 206 Z" fill="#083d20"/>
-                        <path d="M78 86 L100 62 L122 86 Z" fill="#0a4423"/>
-                        <rect x="92" y="178" width="16" height="28" rx="2" fill="#06301a"/>
-                    </svg>
-                </div>
-                <div class="cr-barn">
-                    <svg viewBox="0 0 240 220" fill="none">
-                        <path d="M196 92 a14 14 0 0 1 28 0 V214 H196 Z" fill="#0c4223"/>
-                        <path d="M14 112 L44 62 L120 26 L196 62 L226 112 Z" fill="#0a381d"/>
-                        <path d="M44 62 L120 26 L196 62 L186 112 L54 112 Z" fill="#0e4a28"/>
-                        <rect x="48" y="112" width="144" height="102" fill="#12552e"/>
-                        <rect x="48" y="112" width="144" height="8" fill="#0a3a1f"/>
-                        <path d="M98 214 V164 a22 22 0 0 1 44 0 V214 Z" fill="#0a331c"/>
-                        <g class="cr-barn-win" fill="#ffb347">
-                            <rect x="108" y="66" width="24" height="22" rx="3"/>
-                            <rect x="66" y="140" width="20" height="24" rx="2" opacity=".85"/>
-                            <rect x="154" y="140" width="20" height="24" rx="2" opacity=".7"/>
-                        </g>
-                        <g fill="#0a381d" opacity=".55">
-                            <rect x="119" y="66" width="2.5" height="22"/><rect x="108" y="76" width="24" height="2.5"/>
-                            <rect x="75" y="140" width="2.5" height="24"/><rect x="66" y="151" width="20" height="2.5"/>
-                            <rect x="163" y="140" width="2.5" height="24"/><rect x="154" y="151" width="20" height="2.5"/>
-                        </g>
-                    </svg>
-                </div>
-                <div class="cr-hills">
-                    <svg viewBox="0 0 1200 260" preserveAspectRatio="none">
-                        <path d="M0 148 C 120 92 230 122 330 98 C 450 68 530 132 650 112 C 770 92 860 54 970 102 C 1060 140 1130 112 1200 130 L1200 260 L0 260 Z" fill="#2b8734" opacity=".72"/>
-                        <g fill="#1e7830" opacity=".85">
-                            <ellipse cx="70" cy="168" rx="80" ry="36"/>
-                            <ellipse cx="190" cy="176" rx="60" ry="28"/>
-                            <ellipse cx="470" cy="162" rx="70" ry="32"/>
-                            <ellipse cx="760" cy="170" rx="95" ry="38"/>
-                            <ellipse cx="940" cy="160" rx="62" ry="30"/>
-                            <ellipse cx="1140" cy="172" rx="90" ry="36"/>
-                        </g>
-                        <g fill="#2a8c35" opacity=".8">
-                            <ellipse cx="120" cy="188" rx="90" ry="34"/>
-                            <ellipse cx="560" cy="186" rx="110" ry="36"/>
-                            <ellipse cx="860" cy="192" rx="90" ry="34"/>
-                            <ellipse cx="1040" cy="190" rx="80" ry="30"/>
-                        </g>
-                        <path d="M0 196 C 200 164 420 204 620 184 C 820 164 1010 196 1200 174 L1200 260 L0 260 Z" fill="#3d9a2f"/>
-                        <rect y="214" width="1200" height="46" fill="#4aa832"/>
-                    </svg>
-                </div>
-                <div class="cr-fence f1">
-                    <svg viewBox="0 0 300 80" preserveAspectRatio="none">
-                        <rect x="0" y="28" width="300" height="11" rx="2" fill="#b9792f"/>
-                        <rect x="0" y="52" width="300" height="11" rx="2" fill="#a26626"/>
-                        <g fill="#d0903f">
-                            <path d="M8 78 V14 L17 4 L26 14 V78 Z"/><path d="M48 78 V14 L57 4 L66 14 V78 Z"/>
-                            <path d="M88 78 V14 L97 4 L106 14 V78 Z"/><path d="M128 78 V14 L137 4 L146 14 V78 Z"/>
-                            <path d="M168 78 V14 L177 4 L186 14 V78 Z"/><path d="M208 78 V14 L217 4 L226 14 V78 Z"/>
-                            <path d="M248 78 V14 L257 4 L266 14 V78 Z"/>
-                        </g>
-                    </svg>
-                </div>
-                <div class="cr-fence f2">
-                    <svg viewBox="0 0 300 80" preserveAspectRatio="none">
-                        <rect x="0" y="28" width="300" height="11" rx="2" fill="#b9792f"/>
-                        <rect x="0" y="52" width="300" height="11" rx="2" fill="#a26626"/>
-                        <g fill="#d0903f">
-                            <path d="M8 78 V14 L17 4 L26 14 V78 Z"/><path d="M48 78 V14 L57 4 L66 14 V78 Z"/>
-                            <path d="M88 78 V14 L97 4 L106 14 V78 Z"/><path d="M128 78 V14 L137 4 L146 14 V78 Z"/>
-                            <path d="M168 78 V14 L177 4 L186 14 V78 Z"/><path d="M208 78 V14 L217 4 L226 14 V78 Z"/>
-                            <path d="M248 78 V14 L257 4 L266 14 V78 Z"/>
-                        </g>
-                    </svg>
-                </div>
-                <div class="cr-fence f3">
-                    <svg viewBox="0 0 300 80" preserveAspectRatio="none">
-                        <rect x="0" y="28" width="300" height="11" rx="2" fill="#b9792f"/>
-                        <rect x="0" y="52" width="300" height="11" rx="2" fill="#a26626"/>
-                        <g fill="#d0903f">
-                            <path d="M8 78 V14 L17 4 L26 14 V78 Z"/><path d="M48 78 V14 L57 4 L66 14 V78 Z"/>
-                            <path d="M88 78 V14 L97 4 L106 14 V78 Z"/><path d="M128 78 V14 L137 4 L146 14 V78 Z"/>
-                            <path d="M168 78 V14 L177 4 L186 14 V78 Z"/><path d="M208 78 V14 L217 4 L226 14 V78 Z"/>
-                            <path d="M248 78 V14 L257 4 L266 14 V78 Z"/>
-                        </g>
-                    </svg>
-                </div>
-            </div>
-            <div class="arena-stars" aria-hidden="true">
-                <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span>
-                <span class="spark s4"></span><span class="spark s5"></span><span class="spark s6"></span><span class="spark s7"></span>
-            </div>
-            <div class="cloud cloud-l" aria-hidden="true"></div>
-            <div class="cloud cloud-r" aria-hidden="true"></div>
-            <div class="cloud cloud-b" aria-hidden="true"></div>
-            <div class="live-win-pill" id="liveWinPill" aria-live="polite"></div>
-
-            <div class="road-viewport" id="roadViewport">
-                <div class="road-track" id="roadTrack">
-                    <div class="start-zone">
-                        <div class="coin-fx" aria-hidden="true">
-                            <div class="coin-orbit o1"><span class="coin3d"><i>★</i></span></div>
-                            <div class="coin-orbit o2"><span class="coin3d"><i>★</i></span></div>
-                            <div class="coin-orbit o3"><span class="coin3d"><i>★</i></span></div>
-                        </div>
-                    </div>
-                    <div class="chicken-actor at-start" id="chicken">
-                        <div class="chicken-shadow" aria-hidden="true"></div>
-                        <div class="chicken-body">
-                            <img class="chicken-img" src="chicken.webp" alt="chicken" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='chicken.png'">
-                            <img class="chicken-walk-frame" src="chicken_walk_1.png" alt="" draggable="false" loading="lazy" decoding="async" aria-hidden="true">
-                            <img class="chicken-walk-frame" src="chicken_walk_2.png" alt="" draggable="false" loading="lazy" decoding="async" aria-hidden="true">
-                            <img class="chicken-walk-frame" src="chicken_walk_3.png" alt="" draggable="false" loading="lazy" decoding="async" aria-hidden="true">
-                            <img class="chicken-walk-frame" src="chicken_walk_4.png" alt="" draggable="false" loading="lazy" decoding="async" aria-hidden="true">
-                            <img class="chicken-walk-frame" src="chicken_walk_5.png" alt="" draggable="false" loading="lazy" decoding="async" aria-hidden="true">
-                            <img class="chicken-walk-frame" src="chicken_walk_6.png" alt="" draggable="false" loading="lazy" decoding="async" aria-hidden="true">
-                            <img class="chicken-heat" src="chicken.webp" alt="" draggable="false" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='chicken.png'">
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="result-banner" id="resultBanner"></div>
-            <div class="win-pop" id="winPop" aria-hidden="true">
-                <div class="win-pop-ico"><img class="inline-star" src="goldstar.webp" alt="⭐"></div>
-                <div class="win-pop-title">ЗАБРАНО</div>
-                <div class="win-pop-sum" id="winPopSum">+0 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
-            </div>
-        </main>
-
-        <section class="controls-wrap">
-            <div class="controls-card">
-
-                <div class="bet-input-row">
-                    <button class="bet-edge-btn" id="minBetBtn">MIN</button>
-                    <input type="number" class="bet-val" id="betInput" value="1" min="1" max="150" inputmode="numeric">
-                    <button class="bet-edge-btn" id="maxBetBtn">MAX</button>
-                </div>
-                <div class="quick-bets">
-                    <button class="q-bet active" data-bet="1">1 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
-                    <button class="q-bet" data-bet="5">5 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
-                    <button class="q-bet" data-bet="10">10 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
-                    <button class="q-bet" data-bet="25">25 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
-                </div>
-                <div class="diff-box" id="diffBox">
-                    <button class="diff-trigger" id="diffTrigger" type="button">
-                        <span class="diff-coins" aria-hidden="true">
-                            <svg viewBox="0 0 40 42">
-                                <defs>
-                                    <linearGradient id="coinTop" x1="0%" y1="0%" x2="100%" y2="100%">
-                                        <stop offset="0%" stop-color="#fff49c"/>
-                                        <stop offset="45%" stop-color="#ffc933"/>
-                                        <stop offset="100%" stop-color="#e58506"/>
-                                    </linearGradient>
-                                    <linearGradient id="coinSide" x1="0%" y1="0%" x2="100%" y2="0%">
-                                        <stop offset="0%" stop-color="#b85d00"/>
-                                        <stop offset="35%" stop-color="#f59e0b"/>
-                                        <stop offset="70%" stop-color="#ffd54f"/>
-                                        <stop offset="100%" stop-color="#9e4d00"/>
-                                    </linearGradient>
-                                </defs>
-                                <path d="M8 31.5 v3.2 a12 4.6 0 0 0 24 0 v-3.2 z" fill="url(#coinSide)"/>
-                                <ellipse cx="20" cy="31.5" rx="12" ry="4.6" fill="url(#coinTop)" stroke="#ffe57f" stroke-width="0.8"/>
-                                <path d="M6 25.5 v3.2 a12 4.6 0 0 0 24 0 v-3.2 z" fill="url(#coinSide)"/>
-                                <ellipse cx="18" cy="25.5" rx="12" ry="4.6" fill="url(#coinTop)" stroke="#ffe57f" stroke-width="0.8"/>
-                                <path d="M9 19.5 v3.2 a12 4.6 0 0 0 24 0 v-3.2 z" fill="url(#coinSide)"/>
-                                <ellipse cx="21" cy="19.5" rx="12" ry="4.6" fill="url(#coinTop)" stroke="#ffe57f" stroke-width="0.8"/>
-                                <path d="M7 11.5 v3.4 a12.2 5.2 0 0 0 24.4 0 v-3.4 z" fill="url(#coinSide)"/>
-                                <ellipse cx="19.2" cy="11.5" rx="12.2" ry="5.2" fill="url(#coinTop)" stroke="#fff3a8" stroke-width="1"/>
-                                <ellipse cx="19.2" cy="11.5" rx="8.6" ry="3.2" fill="none" stroke="#c97204" stroke-width="0.8" opacity="0.55"/>
-                                <circle cx="15" cy="10.2" r="1.4" fill="#ffffff" opacity="0.75"/>
-                            </svg>
-                        </span>
-                        <span class="diff-trigger-text">
-                            <span class="diff-trigger-lbl">Сложность</span>
-                            <span class="diff-trigger-val"><span id="diffCurrentLabel">Medium</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
-                        </span>
-                    </button>
-                    <div class="diff-tabs" id="diffTabs">
-                        <button class="diff-btn" data-diff="easy">Easy</button>
-                        <button class="diff-btn active" data-diff="medium">Medium</button>
-                        <button class="diff-btn" data-diff="hard">Hard</button>
-                        <button class="diff-btn" data-diff="hardcore">Hardcore</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="action-row" id="actionRow">
-                <button class="auto-btn" id="autoBtn" title="Autoplay">
-                    <span class="auto-btn-ico">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 12a7.8 7.8 0 0 1 13.1-5.7M18.6 3.8v4h-4"/><path d="M19.8 12a7.8 7.8 0 0 1-13.1 5.7M5.4 20.2v-4h4"/></svg>
-                    </span>
-                    <span class="auto-btn-lbl">Авто</span>
-                </button>
-                <button class="play-btn play-img-btn" id="playBtn">
-                    <img class="play-img" src="playzel.webp" alt="Играть" loading="lazy" decoding="async">
-                </button>
-            </div>
-        </section>
-        </div>
 
         <section id="rocketView" class="rocket-view" style="display:none;" aria-label="Ракетка">
             <div class="rocket-toolbar">
@@ -548,6 +313,70 @@
         </section>
 
         <!-- ==================== КЕЙСЫ / ПОДАРКИ ТЕЛЕГРАМ ==================== -->
+        <section id="slotsView" class="rocket-view sg-view" style="display:none;" aria-label="Слоты 3×3">
+            <div class="rocket-toolbar">
+                <div class="rocket-toolbar-left">
+                    <button type="button" class="rocket-sound-btn sg-sound-btn active" aria-label="Звук"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6"/></svg></button>
+                </div>
+                <div class="rocket-toolbar-right">
+                    <button type="button" class="rocket-icon-btn sg-info-btn" data-sg-info="fair" aria-label="Честная игра"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-2.9 8-7 10-4.1-2-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></button>
+                    <button type="button" class="rocket-icon-btn sg-info-btn" data-sg-info="slots" aria-label="Правила и выплаты"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg></button>
+                </div>
+            </div>
+            <div class="sg-scene sl-stage">
+                <div class="sl-machine">
+                    <div id="slotsStatus" class="sl-status" aria-live="polite">Крутите барабаны</div>
+                    <div class="sl-frame">
+                        <div class="sl-window">
+                            <div class="sl-reel">
+                                <div>
+                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
+                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
+                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
+                                </div>
+                            </div>
+                            <div class="sl-reel">
+                                <div>
+                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
+                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
+                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
+                                </div>
+                            </div>
+                            <div class="sl-reel">
+                                <div>
+                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
+                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
+                                    <div class="sl-cell"><img src="goldstar.webp" alt="wild"></div>
+                                </div>
+                            </div>
+                            <svg id="slotsLinesSvg" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+                        </div>
+                    </div>
+                    <button type="button" id="slotsPaytableBtn" class="sl-lines-btn">Линии и выплаты</button>
+                </div>
+            </div>
+            <div class="sg-content sl-content-grid">
+                <div class="sl-ctrl-left">
+                    <div class="sl-bet-row">
+                        <div class="sl-bet-panel" role="group" aria-label="Ставка">
+                            <button type="button" id="slotsBetMinus" class="sl-bet-step" aria-label="Уменьшить ставку на 20">−</button>
+                            <label class="sl-bet-field" for="slotsBetInput">
+                                <img class="sl-bet-star" src="goldstar.webp" alt="⭐">
+                                <input id="slotsBetInput" type="number" inputmode="numeric" min="1" max="150" step="1" value="1" aria-label="Ставка от 1 до 150">
+                            </label>
+                            <button type="button" id="slotsBetPlus" class="sl-bet-step" aria-label="Увеличить ставку на 20">+</button>
+                        </div>
+                        <button type="button" id="slotsBetMax" class="sl-bet-max" aria-label="Максимальная ставка 150">MAX</button>
+                    </div>
+                    <div class="sl-toggles">
+                        <button type="button" id="slotsTurbo" class="sl-toggle" aria-pressed="false"><span class="sl-bolt" aria-hidden="true">⚡</span>Турбо</button>
+                        <button type="button" id="slotsAutoBtn" class="sl-toggle" aria-pressed="false"><svg class="sl-auto-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-15-6.7L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15 6.7L21 16"/><path d="M16 16h5v5"/></svg>Авто</button>
+                    </div>
+                </div>
+                <button type="button" id="slotsSpinBtn" class="sg-spin">КРУТИТЬ • 10 <img class="inline-star" src="goldstar.webp" alt="⭐"></button>
+            </div>
+        </section>
+
         <section id="casesView" class="rocket-view sg-view" style="display:none;" aria-label="Кейсы и подарки Telegram">
             <div class="cases-scroll" id="casesScroll">
                 <!-- LIVE-лента дропов -->
@@ -561,6 +390,7 @@
                     <div class="cases-tabs" role="tablist">
                         <button class="cases-tab active" type="button" role="tab" data-tab="cases" aria-selected="true">Все кейсы</button>
                         <button class="cases-tab" type="button" role="tab" data-tab="inventory" aria-selected="false">Инвентарь <span class="cases-inv-count">(0)</span></button>
+                        <button class="cases-tab" type="button" role="tab" data-tab="upgrade" aria-selected="false">Апгрейд</button>
                     </div>
                 </div>
 
@@ -970,15 +800,15 @@
 <nav class="cr-bottom-nav" aria-label="Навигация">
             <button class="cr-nav-item" id="navShopBtn" type="button">
                 <span class="cr-nav-ico">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.5 5.4 4.5h13.2l1.2 5"/><path d="M5.4 9.5V19.5h13.2V9.5"/><path d="M9.4 19.5v-4.7h5.2v4.7"/><path d="M4.2 9.5a2.3 2.3 0 0 0 4.2 1.1 2.3 2.3 0 0 0 3.6 0 2.3 2.3 0 0 0 3.6 0 2.3 2.3 0 0 0 4.2-1.1"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 8h9a4.5 4.5 0 0 1 4.4 5.4l-.7 3.2a2.4 2.4 0 0 1-4.2 1l-1.4-1.6H9.4L8 17.6a2.4 2.4 0 0 1-4.2-1l-.7-3.2A4.5 4.5 0 0 1 7.5 8z"/><path d="M8 11.2v2.4"/><path d="M6.8 12.4h2.4"/><circle cx="15.4" cy="11.6" r=".8" fill="currentColor" stroke="none"/><circle cx="17.4" cy="13.6" r=".8" fill="currentColor" stroke="none"/></svg>
                 </span>
-                <span>Магазин</span>
+                <span>Игры</span>
             </button>
             <button class="cr-nav-item active" id="navGameBtn" type="button">
                 <span class="cr-nav-ico">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.4 12 3.5l8.5 6.9"/><path d="M5.5 9.2V20h13V9.2"/><path d="M9.7 20v-5.6h4.6V20"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.5 5.4 4.5h13.2l1.2 5"/><path d="M5.4 9.5V19.5h13.2V9.5"/><path d="M9.4 19.5v-4.7h5.2v4.7"/><path d="M4.2 9.5a2.3 2.3 0 0 0 4.2 1.1 2.3 2.3 0 0 0 3.6 0 2.3 2.3 0 0 0 3.6 0 2.3 2.3 0 0 0 4.2-1.1"/></svg>
                 </span>
-                <span>Главная</span>
+                <span>Кейсы</span>
             </button>
             <button class="cr-nav-item cr-nav-wheel" id="navWheelBtn" type="button">
                 <span class="wheel-orb"><img src="wheel_prizes.webp" alt="Wheel"></span>
@@ -1464,63 +1294,18 @@
         </div>
     </div>
 
-    <div class="modal-bg" id="autoModal">
-        <div class="modal-card">
-            <div class="modal-title"><span>Autoplay</span><button class="close-x" onclick="closeModals()">✕</button></div>
-            <div style="font-size:12px; color:var(--muted);">Количество раундов:</div>
-            <div class="bet-input-row">
-                <button class="bet-edge-btn" onclick="changeAutoRounds(-5)">−</button>
-                <div class="bet-val" id="autoRoundsVal">25</div>
-                <button class="bet-edge-btn" onclick="changeAutoRounds(5)">+</button>
-            </div>
-            <div class="quick-bets">
-                <button class="q-bet" onclick="setAutoRounds(25)">25</button>
-                <button class="q-bet" onclick="setAutoRounds(50)">50</button>
-                <button class="q-bet" onclick="setAutoRounds(75)">75</button>
-                <button class="q-bet" onclick="setAutoRounds(100)">100</button>
-            </div>
-            <div style="font-size:12px; color:var(--muted);">Шаг для кэшаута:</div>
-            <div class="bet-input-row">
-                <button class="bet-edge-btn" onclick="changeAutoStep(-1)">−</button>
-                <div class="bet-val" id="autoStepVal">2</div>
-                <button class="bet-edge-btn" onclick="changeAutoStep(1)">+</button>
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                <div style="background:#101715; padding:10px; border-radius:10px;">
-                    <div style="font-size:11px; color:var(--muted);">Coef</div>
-                    <div style="font-size:16px; font-weight:800;" id="autoCoefPreview">x1.28</div>
-                </div>
-                    <div style="background:#101715; padding:10px; border-radius:10px;">
-                        <div style="font-size:11px; color:var(--muted);">Win</div>
-                        <div style="font-size:16px; font-weight:800; color:var(--green);" id="autoWinPreview">12.8 <img class="inline-star" src="goldstar.webp" alt="⭐"></div>
-                    </div>
-            </div>
-            <button class="play-btn" style="height:48px; font-size:16px;" id="startAutoBtn">START (25)</button>
-        </div>
-    </div>
-
     <div class="modal-bg" id="howModal">
         <div class="modal-card">
             <div class="modal-title"><span>Правила игры</span><button class="close-x" onclick="closeModals()">✕</button></div>
             <div style="font-size:13px; color:#d8ddf0; line-height:1.55; display:flex; flex-direction:column; gap:8px;">
-                <div><b>1.</b> Укажите сумму вашей ставки от <b>10</b> до <b>150 <img class="inline-star" src="goldstar.webp" alt="⭐"></b>.</div>
-                <div><b>2.</b> Выберите уровень сложности:<br>
-                    • <b>Easy</b> — 12 полос<br>
-                    • <b>Medium</b> — 12 полос<br>
-                    • <b>Hard</b> — 10 полос<br>
-                    • <b>Hardcore</b> — 8 полос
-                </div>
-                <div><b>3.</b> Нажмите <b>«Играть»</b> и проходите полосы, не попадая на огонь.</div>
-                <div><b>4.</b> Забрать выигрыш можно на любом шаге кнопкой <b>«ЗАБРАТЬ»</b>.</div>
-                <div><b>5.</b> Раз в 24 часа в разделе <b>«Бонусы»</b> можно забрать <b>10% кэшбэк</b> от проигранных средств.</div>
-                <div><b>Rocket:</b> ставьте и забирайте выигрыш до взрыва ракеты — чем выше полёт, тем выше множитель.</div>
+                <div><b>1.</b> Укажите сумму вашей ставки от <b>1</b> до <b>150 <img class="inline-star" src="goldstar.webp" alt="⭐"></b>.</div>
+                <div><b>2.</b> Раз в 24 часа в разделе <b>«Бонусы»</b> можно забрать <b>10% кэшбэк</b> от проигранных средств.</div>
+                <div><b>Ракетка:</b> ставьте и забирайте выигрыш до взрыва ракеты — чем выше полёт, тем выше множитель.</div>
                 <div><b>Рыбалка:</b> три крючка вытягивают рыбу, множители улова складываются.</div>
                 <div><b>Кирка:</b> рулетка выбирает кирку, а она пробивает слои шахты. Чем глубже, тем выше множитель.</div>
-                <div><b>Slots 3×3:</b> соберите три одинаковых символа в строке на 3 барабанах для выигрыша.</div>
-                <div><b>Mines:</b> открывайте ячейки, избегая мин — каждая безопасная ячейка повышает множитель.</div>
-                <div><b>Coinflip:</b> угадайте сторону монеты, чтобы удвоить ставку.</div>
+                <div><b>Слоты 3×3:</b> соберите три одинаковых символа в линии на 3 барабанах для выигрыша.</div>
                 <div><b>Кейсы:</b> откройте кейс и получите случайный приз из выпадающего набора.</div>
-                <div><b>Апгрейдер:</b> улучшите подарок колесом фортуны — попадание в зелёную зону дарит новый предмет, в тёмную — сжигает вложенные.</div>
+                <div><b>Апгрейд:</b> улучшите подарок колесом фортуны — попадание в зелёную зону дарит новый предмет, в тёмную — сжигает вложенные.</div>
             </div>
         </div>
     </div>
@@ -2345,8 +2130,8 @@
 
 </div>
 
-<script src="app.js?v=38"></script>
-<script src="desktop.js?v=5"></script>
+<script src="app.js?v=39"></script>
+<script src="desktop.js?v=6"></script>
 <!-- Service Worker отключён, чтобы Telegram WebView не отдавал старый закэшированный HTML -->
 <!-- <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));</script> -->
 <script>
