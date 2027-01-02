@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-        <link rel="stylesheet" href="styles.css?v=33">
+        <link rel="stylesheet" href="styles.css?v=34">
         <link rel="stylesheet" href="desktop.css?v=15">
         <link rel="stylesheet" href="towerdash.css?v=9">
 </head>
@@ -764,17 +764,84 @@
        <section id="pickaxeView" style="display: none; flex-direction: column; height: 100%; overflow: hidden; position: relative; padding-bottom: 84px; box-sizing: border-box;">
 
             <div id="pkRules" class="pk-rules" hidden>
-                <div class="pk-rules-inner">
-                    <b>⛏ Falling Pickaxe</b>
-                    <ul>
-                        <li><b>ИГРАТЬ</b> крутит рулетку: Пусто или кирка — Дерево (100 HP), Камень (150 HP), Железо (200 HP), Алмаз (400 HP).</li>
-                        <li>7 пустых спинов подряд — на 8-й гарантированно выпадает кирка.</li>
-                        <li>Кирка падает и отскакивает в шахте 10×400 блоков (как в оригинальном Falling Pickaxe), разрушая блоки, пока не сломается.</li>
-                        <li><b>Руды (множитель за блок):</b> Медь 0,01×, Редстоун 0,05×, Золото 0,2×, Алмаз 1×, Изумруд 5×. Чем глубже, тем чаще и дороже руды; у руды несколько единиц прочности. Земля, камень и булыжник дают 0. Сырой итог раунда умножается на коэффициент RTP (≈0,61).</li>
-                        <li><b>TNT</b> взрывает блоки в радиусе 3 клеток и подбрасывает кирку, <b>Стрелка</b> увеличивает кирку (×1,5 → ×2,5, складывается), <b>Слизь</b> отбрасывает кирку вверх, <b>Верстак</b> повышает тир кирки и полностью восстанавливает HP.</li>
-                        <li><b>Бонус 15×</b> — 4 спина подряд: первый по вашей ставке и ещё 3 по ставке 4,67× (в сумме 15× ставки). Шансы и RTP те же, что в обычной игре.</li>
+                <div class="pk-rules-head">
+                    <span class="pk-rules-title">ПРАВИЛА</span>
+                    <button type="button" id="pkRulesClose" class="pk-rules-close" aria-label="Закрыть правила">✕</button>
+                </div>
+                <div class="pk-rules-body">
+                    <p class="pk-rules-lead">Добро пожаловать в игру Falling Pickaxe!</p>
+                    <p>Falling Pickaxe — это слот с одним барабаном, в котором кирка падает сквозь слои блоков, разбивая их и собирая награды. Крутите барабан, чтобы получить кирку, а затем наблюдайте, как она прокладывает путь вниз, — каждый разбитый блок может принести выплату. Раунд заканчивается, когда у кирки заканчивается прочность.</p>
+
+                    <h4>Рулетка</h4>
+                    <p>Каждое вращение барабана даёт один из пяти исходов: Крест (без кирки), Деревянная кирка, Каменная кирка, Железная кирка или Алмазная кирка. Если 7 вращений подряд выпадает Крест, то 8-е вращение гарантированно приносит одну из четырёх кирок.</p>
+
+                    <h4>Кирки</h4>
+                    <p>У каждой кирки есть прочность (HP). Каждое попадание по блоку уменьшает HP кирки на 1. Раунд заканчивается, когда HP кирки опускается до 0.</p>
+                    <ul class="pk-rules-list">
+                        <li><b>Деревянная кирка</b><span>100 HP.</span></li>
+                        <li><b>Каменная кирка</b><span>150 HP.</span></li>
+                        <li><b>Железная кирка</b><span>200 HP.</span></li>
+                        <li><b>Алмазная кирка</b><span>400 HP.</span></li>
                     </ul>
-                    <button type="button" id="pkRulesClose">Понятно</button>
+
+                    <h4>Блоки и руды</h4>
+                    <p>Чем глубже кирка, тем чаще и ценнее встречаются руды. У руды несколько единиц прочности — она даёт выплату только после разрушения. Земля, камень и булыжник выплат не дают.</p>
+                    <ul class="pk-rules-list">
+                        <li><b>Медь</b><span>0.01× от ставки за блок.</span></li>
+                        <li><b>Редстоун</b><span>0.05× от ставки за блок.</span></li>
+                        <li><b>Золото</b><span>0.2× от ставки за блок.</span></li>
+                        <li><b>Алмаз</b><span>1× от ставки за блок.</span></li>
+                        <li><b>Изумруд</b><span>5× от ставки за блок.</span></li>
+                    </ul>
+
+                    <h4>TNT</h4>
+                    <p>Взрывается при разрушении, уничтожая все блоки в радиусе 3 клеток, и подбрасывает кирку вверх.</p>
+
+                    <h4>Стрелка улучшения</h4>
+                    <p>Временно увеличивает размер кирки в 1.5 раза на 3 секунды, расширяя путь добычи. Разрушение ещё одной стрелки, пока эффект активен, увеличивает размер до 2× от исходного; следующее попадание — до 2.5×.</p>
+
+                    <h4>Слизь</h4>
+                    <p>Отбрасывает кирку вверх, помогая выбраться из глубокой ямы или замедлить падение.</p>
+
+                    <h4>Верстак</h4>
+                    <p>Полностью восстанавливает HP кирки и повышает её на следующий уровень (Деревянная → Каменная → Железная → Алмазная).</p>
+
+                    <h4>Как считается выигрыш</h4>
+                    <p>Выплаты за все разрушенные блоки суммируются и умножаются на ставку. Итоговый множитель раунда уже учитывает коэффициент возврата (RTP ≈ 94%). Если кирка не разбила ни одного ценного блока, раунд считается пустым.</p>
+
+                    <h4>Покупка бонуса (Buy Bonus)</h4>
+                    <p>Вы можете сразу купить раунд с нужной киркой — Деревянной, Каменной, Железной или Алмазной. Рулетка гарантированно выдаст выбранную кирку, а стоимость покупки зависит от вашей ставки и типа кирки. Покупка бонуса не влияет на счётчик пустых вращений. Цены рассчитаны так, чтобы возврат (RTP) оставался около 94%.</p>
+
+                    <h4>Интерфейс</h4>
+                    <p><b>Турбо</b> ускоряет вращение барабана и падение кирки. <b>Пропуск</b> (появляется во время раунда) мгновенно показывает результат. <b>Авто</b> автоматически запускает следующие раунды, пока хватает баланса.</p>
+
+                    <p class="pk-rules-note">Играйте ответственно: азартные игры не способ заработать, а развлечение.</p>
+                </div>
+            </div>
+
+            <!-- Покупка бонуса: выбор кирки (как в оригинале Falling Pickaxe) -->
+            <div id="pkBuyModal" class="pk-buy-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pkBuyTitle">
+                <div class="pk-buy-head">
+                    <span class="pk-buy-title" id="pkBuyTitle">КУПИТЬ БОНУС</span>
+                    <button type="button" id="pkBuyClose" class="pk-buy-close" aria-label="Закрыть">✕</button>
+                </div>
+                <div class="pk-buy-viewport">
+                    <button type="button" id="pkBuyPrev" class="pk-buy-arrow pk-buy-prev" aria-label="Предыдущая кирка">‹</button>
+                    <div class="pk-buy-track" id="pkBuyTrack"></div>
+                    <button type="button" id="pkBuyNext" class="pk-buy-arrow pk-buy-next" aria-label="Следующая кирка">›</button>
+                </div>
+                <div class="pk-buy-dots" id="pkBuyDots"></div>
+                <div class="pk-buy-bet">
+                    <div class="pk-buy-bet-label">ВАША СТАВКА</div>
+                    <div class="pk-buy-bet-row">
+                        <div class="pk-buy-bet-edge"><span>Мин</span><b>1</b></div>
+                        <div class="pk-buy-bet-box">
+                            <button type="button" data-pk-buy-op="minus" aria-label="Уменьшить ставку">−</button>
+                            <input id="pkBuyBet" type="number" inputmode="numeric" min="1" max="150" value="1" aria-label="Ставка для покупки бонуса">
+                            <button type="button" data-pk-buy-op="plus" aria-label="Увеличить ставку">+</button>
+                        </div>
+                        <div class="pk-buy-bet-edge"><span>Макс</span><b>150</b></div>
+                    </div>
                 </div>
             </div>
 
@@ -785,6 +852,7 @@
 
             <div class="pk-mine-wrap">
                 <button type="button" id="pkSoundBtn" class="pk-sound" aria-label="Звук" aria-pressed="true">🔊</button>
+                <button type="button" id="pkRulesBtn" class="pk-rules-btn" aria-label="Правила">?</button>
                 <canvas id="pkCanvas" class="pk-mine-canvas" aria-label="Шахта"></canvas>
                 <div id="pkWin" class="pk-win"></div>
                 <div id="pkRunWin" class="pk-run-win"></div>
@@ -792,9 +860,8 @@
                     <b id="pkMult">x0.00</b>
                 </div>
                 <button type="button" id="pkSkip" class="pk-skip" aria-label="Пропустить" hidden>⏩</button>
-                <button type="button" id="pkBuyBtn" class="pk-buy-float" aria-label="Бонус 15×">
-                    <img src="pk_buy_btn.webp" alt="Бонус 15×" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-                    <span class="pk-buy-fallback" style="display:none">⚡ 15×</span>
+                <button type="button" id="pkBuyBtn" class="pk-buy-float" aria-label="Купить бонус">
+                    <span class="pk-buy-fallback">BONUS<br>BUY</span>
                 </button>
             </div>
 
@@ -2362,7 +2429,7 @@
 
 </div>
 
-<script src="app.js?v=47"></script>
+<script src="app.js?v=48"></script>
 <script src="desktop.js?v=7"></script>
         <script src="towerdash.js?v=9"></script>
 <!-- Service Worker отключён, чтобы Telegram WebView не отдавал старый закэшированный HTML -->

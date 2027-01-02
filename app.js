@@ -7670,6 +7670,7 @@ const PK_VALUABLE_COLORS = {
 };
 let pkPosEvents = [], pkPosCursor = 0;
 let pkSkyGrad = null, pkCssW = 0, pkCssH = 0;
+let pkBgTile = null, pkWheelTex = null;
 let pkTntFlash = 0, pkTntShake = 0;
 let pkWinShown = 0;
 let pkConsecutiveLosses = 0;
@@ -7852,8 +7853,28 @@ function pkInitTextures() {
       }
     });
 
+    // Пиксель-арт кирок (16×16) для отрисовки в игре и в меню Buy Bonus.
+    const makePickTex = (main, light, dark) => pkMakeTex(16, (g) => {
+      // Рукоятка: диагональ снизу-слева вверх-направо
+      for (let k = 0; k < 10; k++) {
+        const x = 1 + k, y = 13 - k;
+        g.fillStyle = '#c58a5a'; g.fillRect(x, y, 2, 2);
+        g.fillStyle = '#dcae82'; g.fillRect(x + 1, y, 1, 1);
+        g.fillStyle = '#8a5a36'; g.fillRect(x, y + 1, 1, 1);
+      }
+      // Голова кирки: дуга сверху-слева → угол → вниз-направо
+      const arc = [[2,4],[3,4],[4,3],[5,3],[6,3],[7,3],[8,3],[9,3],[10,4],[11,5],[11,6],[11,7],[12,8],[12,9],[12,10],[12,11],[12,12]];
+      for (const [x, y] of arc) {
+        g.fillStyle = main; g.fillRect(x, y, 2, 2);
+        g.fillStyle = light; g.fillRect(x, y, 1, 1);
+        g.fillStyle = dark; g.fillRect(x + 1, y + 1, 1, 1);
+      }
+      // Тёмный контур угла и кончика
+      g.fillStyle = dark; g.fillRect(13, 13, 1, 1); g.fillRect(12, 13, 1, 1); g.fillRect(2, 5, 1, 1);
+    });
+
     const T = {};
-    T.dirt = noiseBlock('#865532', '#6b4123', '#9e6840');
+    T.dirt = noiseBlock('#8a5630', '#66391c', '#a46a3c');
     T.dirt_grass = pkMakeTex(16, (g) => {
       if (T.dirt) {
         try { g.drawImage(T.dirt, 0, 0); } catch (e) { g.fillStyle = '#865532'; g.fillRect(0, 0, 16, 16); }
@@ -7866,11 +7887,11 @@ function pkInitTextures() {
       g.fillRect(2, 4, 2, 2); g.fillRect(8, 4, 3, 2); g.fillRect(13, 4, 2, 2);
     });
     T.stone = noiseBlock('#7d858d', '#626970', '#969fa8');
-    T.copper = noiseBlock('#7d858d', '#626970', '#969fa8', [[3,3,'#d97736'],[4,4,'#f59e0b'],[10,5,'#d97736'],[6,11,'#d97736'],[11,11,'#f59e0b']]);
-    T.redstone = noiseBlock('#7d858d', '#626970', '#969fa8', [[2,4,'#ef4444'],[5,3,'#ff7b7b'],[10,6,'#ef4444'],[4,11,'#ef4444'],[11,12,'#ff7b7b']]);
-    T.gold = noiseBlock('#7d858d', '#626970', '#969fa8', [[3,3,'#facc15'],[5,4,'#fef08a'],[10,5,'#eab308'],[5,10,'#facc15'],[11,11,'#fef08a']]);
-    T.diamond = noiseBlock('#7d858d', '#626970', '#969fa8', [[3,3,'#2dd4bf'],[5,4,'#99f6e4'],[10,6,'#14b8a6'],[4,11,'#2dd4bf'],[11,11,'#99f6e4']]);
-    T.emerald = noiseBlock('#7d858d', '#626970', '#969fa8', [[3,4,'#22c55e'],[5,3,'#86efac'],[10,5,'#16a34a'],[5,11,'#22c55e'],[11,10,'#86efac']]);
+    T.copper = noiseBlock('#7e8894', '#586170', '#a2adba', [[3,3,'#d97736'],[4,4,'#f59e0b'],[10,5,'#d97736'],[6,11,'#d97736'],[11,11,'#f59e0b']]);
+    T.redstone = noiseBlock('#7e8894', '#586170', '#a2adba', [[2,4,'#ef4444'],[5,3,'#ff7b7b'],[10,6,'#ef4444'],[4,11,'#ef4444'],[11,12,'#ff7b7b']]);
+    T.gold = noiseBlock('#7e8894', '#586170', '#a2adba', [[3,3,'#facc15'],[5,4,'#fef08a'],[10,5,'#eab308'],[5,10,'#facc15'],[11,11,'#fef08a']]);
+    T.diamond = noiseBlock('#7e8894', '#586170', '#a2adba', [[3,3,'#2dd4bf'],[5,4,'#99f6e4'],[10,6,'#14b8a6'],[4,11,'#2dd4bf'],[11,11,'#99f6e4']]);
+    T.emerald = noiseBlock('#7e8894', '#586170', '#a2adba', [[3,4,'#22c55e'],[5,3,'#86efac'],[10,5,'#16a34a'],[5,11,'#22c55e'],[11,10,'#86efac']]);
 
     T.tnt = pkMakeTex(16, (g) => {
       g.fillStyle = '#dc2626'; g.fillRect(0, 0, 16, 16);
@@ -7880,10 +7901,16 @@ function pkInitTextures() {
       g.fillText('TNT', 8, 8.5);
     });
     T.arrow = pkMakeTex(16, (g) => {
-      g.fillStyle = '#0e7490'; g.fillRect(0, 0, 16, 16);
-      g.fillStyle = '#22d3ee'; g.fillRect(1, 1, 14, 14);
-      g.fillStyle = '#ffffff';
-      g.fillRect(7, 3, 2, 10); g.fillRect(5, 5, 6, 2); g.fillRect(3, 7, 10, 2);
+      // Оранжевый блок со стрелкой вверх (как в оригинале: «Upgrade Arrow»)
+      g.fillStyle = '#8a4b12'; g.fillRect(0, 0, 16, 16);
+      g.fillStyle = '#d98a2b'; g.fillRect(1, 1, 14, 14);
+      g.fillStyle = '#f0a84a'; g.fillRect(1, 1, 14, 2); g.fillRect(1, 1, 2, 14);
+      g.fillStyle = '#b06a1a'; g.fillRect(1, 13, 14, 2); g.fillRect(13, 1, 2, 14);
+      g.fillStyle = '#2f8f2a';
+      g.fillRect(7, 3, 2, 11); g.fillRect(6, 4, 4, 1); g.fillRect(5, 5, 6, 1); g.fillRect(4, 6, 8, 1); g.fillRect(3, 7, 10, 1);
+      g.fillStyle = '#5fd44a';
+      g.fillRect(7, 4, 2, 9); g.fillRect(6, 5, 4, 1); g.fillRect(5, 6, 6, 1);
+      g.fillStyle = '#a8f08a'; g.fillRect(7, 4, 1, 6);
     });
     T.workbench = pkMakeTex(16, (g) => {
       g.fillStyle = '#8d5a2c'; g.fillRect(0, 0, 16, 16);
@@ -7907,13 +7934,22 @@ function pkInitTextures() {
       g.fillStyle = 'rgba(63, 98, 18, 0.65)'; g.fillRect(0, 0, 16, 1); g.fillRect(0, 15, 16, 1); g.fillRect(0, 0, 1, 16); g.fillRect(15, 0, 1, 16);
       g.fillStyle = 'rgba(236, 252, 203, 0.9)'; g.fillRect(10, 5, 2, 2); g.fillRect(11, 9, 2, 2);
     });
+    const pickTex = {
+      wood:    makePickTex('#b5723a', '#d99a5b', '#7d4a22'),
+      stone:   makePickTex('#8d949e', '#b9c0c9', '#5f6670'),
+      iron:    makePickTex('#c7ced8', '#eef2f7', '#8b94a1'),
+      diamond: makePickTex('#39c7c0', '#9af2ec', '#1b8f8b')
+    };
+    T.stone = noiseBlock('#7e8894', '#586170', '#a2adba');
     const keys = ['dirt', 'dirt_grass', 'stone', 'cobblestone', 'slime', 'copper', 'redstone', 'gold', 'diamond', 'emerald', 'tnt', 'arrow', 'workbench'];
-    const complete = keys.every(k => T[k] && T[k].width > 0 && T[k].height > 0);
+    const complete = keys.every(k => T[k] && T[k].width > 0 && T[k].height > 0)
+      && Object.values(pickTex).every(c => c && c.width > 0 && c.height > 0);
     if (!complete) {
       PK_TEX._failAt = Date.now();
       return false;
     }
     keys.forEach(k => { PK_TEX[k] = T[k]; });
+    PK_TEX.picks = pickTex;
     PK_TEX._failAt = 0;
     // ready ставим только после успешного создания ВСЕХ текстур.
     PK_TEX.ready = true;
@@ -8066,10 +8102,21 @@ function pkBuildFieldGrid(field) {
   return grid;
 }
 
-function pkDrawBlock(ctx, bx, by, cs, cell, rowIdx) {
+function pkDrawBlock(ctx, bx, by, cs, cell, rowIdx, colIdx) {
   if (!cell || cell.dead) return;
   const type = cell.type;
   if (!type || type === 'empty') return;
+  // Трава сверху на земле, если над блоком воздух (поверхность и открытые уступы — как в оригинале).
+  const isDirtBlock = !cell.ore && (type === 'dirt' || type === 'grass' || type === 'dirt_grass' || cell.base === 'dirt' || cell.base === 'grass');
+  let grassTop = false;
+  if (isDirtBlock) {
+    if (type === 'grass' || rowIdx === 0) grassTop = true;
+    else {
+      const aboveRow = pkGrid[rowIdx - 1];
+      const above = aboveRow ? aboveRow[colIdx] : null;
+      grassTop = !above || above.dead;
+    }
+  }
   pkLoadSprites();
   pkInitTextures();
 
@@ -8100,6 +8147,17 @@ function pkDrawBlock(ctx, bx, by, cs, cell, rowIdx) {
     ctx.fillRect(0, 0, cs + 0.5, cs + 0.5);
   }
 
+  // Травяная кромка поверх земли
+  if (grassTop && blockDrawn) {
+    const u = cs / 16;
+    ctx.fillStyle = '#57b838'; ctx.fillRect(0, 0, cs + 0.5, u * 4);
+    ctx.fillStyle = '#79dd50'; ctx.fillRect(0, 0, cs + 0.5, u * 1.7);
+    ctx.fillStyle = '#3f8f28';
+    ctx.fillRect(u * 1, u * 4, u * 2, u * 1.6);
+    ctx.fillRect(u * 6, u * 4, u * 3, u * 1.6);
+    ctx.fillRect(u * 12, u * 4, u * 2, u * 1.6);
+  }
+
   // Трещины при получении урона (руды/стрелка)
   if (cell.maxHp > 1 && cell.hp < cell.maxHp) {
     const stage = Math.min(4, Math.max(1, Math.ceil((1 - cell.hp / cell.maxHp) * 4)));
@@ -8127,8 +8185,10 @@ function pkDrawBlock(ctx, bx, by, cs, cell, rowIdx) {
 
 function pkDrawPickaxe(ctx, centerX, centerY, cs, tier, scale, rotation, hp, maxHp, showHp = true, alpha = 1) {
   pkLoadSprites();
-  const s = cs * 1.05 * scale;
+  pkInitTextures();
+  const s = cs * 1.55 * scale;
   const img = PK_SPRITES[tier];
+  const ptex = PK_TEX.picks && PK_TEX.picks[tier];
 
   ctx.save();
   ctx.globalAlpha = alpha;
@@ -8136,12 +8196,14 @@ function pkDrawPickaxe(ctx, centerX, centerY, cs, tier, scale, rotation, hp, max
   ctx.rotate(rotation);
 
   if (!pkSafeDrawImage(ctx, img, -s / 2, -s / 2, s, s)) {
-    const headColor = PK_TIER_COLORS[tier] || '#9c6635';
-    const p = s / 16;
-    ctx.fillStyle = '#5c3a1e';
-    for (let i = -2; i <= 6; i++) ctx.fillRect(-p, i * p, p * 2, p * 1.2);
-    ctx.fillStyle = headColor;
-    ctx.fillRect(-5 * p, -6 * p, 10 * p, 2.5 * p);
+    if (!pkSafeDrawImage(ctx, ptex, -s / 2, -s / 2, s, s)) {
+      const headColor = PK_TIER_COLORS[tier] || '#9c6635';
+      const p = s / 16;
+      ctx.fillStyle = '#8a5a36';
+      for (let i = 0; i < 10; i++) ctx.fillRect((-8 + i) * p, (5 - i) * p, p * 2, p * 2);
+      ctx.fillStyle = headColor;
+      ctx.fillRect(-6 * p, -5 * p, 12 * p, p * 2.5);
+    }
   }
   ctx.restore();
 
@@ -8333,7 +8395,7 @@ function pkSpawnFloatText(x, y, text, color) {
 }
 
 /* ---------- Портал-рулетка прямо поверх шахты ---------- */
-let pkPortalState = { spinning: false, angle: 0, resultKey: 'wood', litSegments: 0 };
+let pkPortalState = { spinning: false, angle: 0, resultKey: 'wood', litSegments: 0, visible: false };
 
 function pkDrawReelSymbol(ctx, cx, cy, r, key) {
   pkLoadSprites();
@@ -8354,62 +8416,249 @@ function pkDrawReelSymbol(ctx, cx, cy, r, key) {
   }
 }
 
+// Пиксель-арт «колесо-портал» (как в оригинале): тёмно-синий барабан со стальной окантовкой,
+// мхом по внешнему ободу, зелёными стрелками внутрь и красными шевронами сверху/снизу.
+// Рисуем на маленьком offscreen-канвасе 84×84 и растягиваем без сглаживания — получается честный пиксель-арт.
+function pkBuildWheelTex() {
+  try {
+    const S = 84, c = document.createElement('canvas'); c.width = S; c.height = S;
+    const g = c.getContext('2d'); if (!g) return null;
+    g.imageSmoothingEnabled = false;
+    const cx = S / 2, cy = S / 2, R = 39;
+    const navy = '#1b2749', navyDark = '#131d3a', rim = '#2f3d68', rimLight = '#93a7c4', steel = '#3d4d7c';
+
+    // Внешний обод: тёмная основа + светлая стальная кромка (сверху-слева ярче).
+    g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fillStyle = rimLight; g.fill();
+    g.beginPath(); g.arc(cx + 1.2, cy + 1.4, R - 1.6, 0, Math.PI * 2); g.fillStyle = rim; g.fill();
+    // блик по верхней-левой дуге
+    g.beginPath(); g.arc(cx, cy, R - 0.8, Math.PI * 0.78, Math.PI * 1.72); g.strokeStyle = '#c3d2e6'; g.lineWidth = 2.2; g.stroke();
+    // затемнение нижней-правой дуги
+    g.beginPath(); g.arc(cx, cy, R - 0.8, -0.38, Math.PI * 0.3); g.strokeStyle = '#1f2a4c'; g.lineWidth = 2.2; g.stroke();
+
+    // Тёмно-синее тело барабана
+    g.beginPath(); g.arc(cx, cy, R - 4, 0, Math.PI * 2); g.fillStyle = navy; g.fill();
+
+    // 8 сегментов: радиальные перемычки и внутреннее кольцо
+    const innerR = R * 0.56;
+    g.strokeStyle = steel; g.lineWidth = 3;
+    for (let i = 0; i < 8; i++) {
+      const a = -Math.PI / 2 + i * (Math.PI * 2 / 8) + Math.PI / 8;
+      g.beginPath();
+      g.moveTo(cx + Math.cos(a) * (innerR + 2), cy + Math.sin(a) * (innerR + 2));
+      g.lineTo(cx + Math.cos(a) * (R - 4.5), cy + Math.sin(a) * (R - 4.5));
+      g.stroke();
+    }
+    g.beginPath(); g.arc(cx, cy, innerR, 0, Math.PI * 2); g.strokeStyle = steel; g.lineWidth = 3.4; g.stroke();
+    g.beginPath(); g.arc(cx, cy, innerR + 1.7, Math.PI * 0.8, Math.PI * 1.7); g.strokeStyle = '#55679a'; g.lineWidth = 1; g.stroke();
+
+    // Внутренний тёмный круг
+    g.beginPath(); g.arc(cx, cy, innerR - 2, 0, Math.PI * 2); g.fillStyle = '#1e2c52'; g.fill();
+    g.beginPath(); g.arc(cx + 1, cy + 1.5, innerR - 3, 0, Math.PI * 0.5); g.strokeStyle = navyDark; g.lineWidth = 2; g.stroke();
+
+    // Мох на внешнем ободе: верх-лево, низ-право, немного сверху-справа
+    const moss = (a0, a1, rOff, col, col2) => {
+      for (let a = a0; a <= a1; a += 0.035) {
+        const rr = R - 2.5 + Math.sin(a * 37) * 1.2 + rOff;
+        const x = Math.round(cx + Math.cos(a) * rr), y = Math.round(cy + Math.sin(a) * rr);
+        g.fillStyle = (Math.sin(a * 61) > 0.2) ? col2 : col;
+        g.fillRect(x, y, 2, 2);
+        if (Math.sin(a * 23) > 0.55) { g.fillStyle = col; g.fillRect(x, y + 2, 2, 2); }
+      }
+    };
+    moss(Math.PI * 1.12, Math.PI * 1.62, 0, '#2f9a33', '#6fe04a');
+    moss(Math.PI * 0.08, Math.PI * 0.42, 0, '#2f9a33', '#6fe04a');
+    moss(Math.PI * 1.78, Math.PI * 1.92, 0, '#2f9a33', '#6fe04a');
+
+    // Зелёные треугольники-стрелки внутрь (слева и справа)
+    const tri = (sign) => {
+      const x0 = cx + sign * (innerR - 7);
+      const tipX = cx + sign * (innerR - 17);
+      for (let i = 0; i < 10; i++) {
+        const h = 9 - i; // высота уменьшается к острию
+        for (let yy = -h; yy <= h; yy++) {
+          if (Math.abs(yy) > h - 0.5) continue;
+          const t = (yy + h) / (2 * h); // 0 верх .. 1 низ
+          g.fillStyle = t < 0.35 ? '#8df07a' : (t < 0.7 ? '#3fc94a' : '#1f9a3a');
+          g.fillRect(Math.round(x0 + (tipX - x0) * (i / 9)), cy + yy, 1, 1);
+        }
+      }
+      // тёмная обводка основания
+      g.fillStyle = '#136b2c';
+      g.fillRect(Math.round(x0), cy - 9, 1, 19);
+    };
+    tri(-1); tri(1);
+
+    // Красные шевроны сверху (∧) и снизу (∨)
+    const chevron = (up) => {
+      for (let i = -9; i <= 9; i++) {
+        const yy = (9 - Math.abs(i)) * (up ? -1 : 1);
+        const by = cy + yy + (up ? -innerR + 13 : innerR - 13);
+        g.fillStyle = '#ff5a3c'; g.fillRect(Math.round(cx + i) - 1, Math.round(by) - 2, 3, 4);
+        g.fillStyle = '#e01b1b'; g.fillRect(Math.round(cx + i) - 2, Math.round(by), 1, 2); g.fillRect(Math.round(cx + i) + 1, Math.round(by), 1, 2);
+      }
+    };
+    chevron(true); chevron(false);
+
+    return c;
+  } catch (e) {
+    console.error('pickaxe wheel tex:', e);
+    return null;
+  }
+}
+
 function pkDrawPortalWheel(ctx, cx, cy, radius) {
   if (cy < -radius - 20) return;
+  if (!pkWheelTex) pkWheelTex = pkBuildWheelTex();
   const outerR = radius;
-  const innerR = outerR * 0.64;
 
-  ctx.beginPath();
-  ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
-  ctx.strokeStyle = '#1e293b';
-  ctx.lineWidth = outerR * 0.26;
-  ctx.stroke();
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  if (pkWheelTex) {
+    const sz = outerR * 2.08;
+    ctx.drawImage(pkWheelTex, cx - sz / 2, cy - sz / 2, sz, sz);
+  } else {
+    ctx.beginPath(); ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+    ctx.fillStyle = '#2f3d68'; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, outerR * 0.82, 0, Math.PI * 2);
+    ctx.fillStyle = '#1b2749'; ctx.fill();
+  }
 
-  const segCount = 7;
-  const gap = 0.09;
-  const step = (Math.PI * 2) / segCount;
-  for (let i = 0; i < segCount; i++) {
-    const a0 = -Math.PI / 2 + i * step + gap / 2;
-    const a1 = -Math.PI / 2 + (i + 1) * step - gap / 2;
+  // Полоса «серии пустых»: сколько сегментов накоплено до гарантированной кирки (0..7)
+  const lit = Math.max(0, Math.min(7, pkPortalState.litSegments | 0));
+  if (lit > 0) {
+    const a0 = -Math.PI / 2 + 0.06;
+    const a1 = -Math.PI / 2 + (Math.PI * 2 / 8) * lit - 0.06;
     ctx.beginPath();
-    ctx.arc(cx, cy, outerR, a0, a1);
-    ctx.strokeStyle = i < pkPortalState.litSegments ? '#ef4444' : '#334155';
-    ctx.lineWidth = outerR * 0.19;
+    ctx.arc(cx, cy, outerR * 0.79, a0, a1);
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = outerR * 0.075;
+    ctx.lineCap = 'butt';
     ctx.stroke();
   }
 
-  ctx.fillStyle = '#0f172a';
-  ctx.beginPath();
-  ctx.arc(cx, cy, innerR + 4, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#475569';
-  ctx.lineWidth = 3;
-  ctx.stroke();
+  // Внутри колеса крутится символ рулетки (кирка / крест). В покое (до первой игры) центр пустой, как в оригинале.
+  const innerR = outerR * 0.56;
+  if (pkPortalState.visible || pkPortalState.spinning) {
+    const isGuaranteed8th = pkPortalState.litSegments >= 7;
+    const symbols = isGuaranteed8th ? PK_REEL_SYMBOLS.filter(s => s.key !== 'empty') : PK_REEL_SYMBOLS;
+    const n = symbols.length;
+    const idx = pkPortalState.spinning
+      ? (((Math.floor(pkPortalState.angle / (Math.PI * 2 / n)) % n) + n) % n)
+      : Math.max(0, symbols.findIndex(s => s.key === pkPortalState.resultKey));
 
-  const isGuaranteed8th = pkPortalState.litSegments >= 7;
-  const symbols = isGuaranteed8th ? PK_REEL_SYMBOLS.filter(s => s.key !== 'empty') : PK_REEL_SYMBOLS;
-  const n = symbols.length;
-  const idx = pkPortalState.spinning
-    ? (((Math.floor(pkPortalState.angle / (Math.PI * 2 / n)) % n) + n) % n)
-    : Math.max(0, symbols.findIndex(s => s.key === pkPortalState.resultKey));
+    const symKey = pkPortalState.spinning ? symbols[idx].key : pkPortalState.resultKey;
+    pkDrawReelSymbol(ctx, cx, cy, innerR * 0.55, symKey);
+  }
+  ctx.restore();
+}
 
-  const symKey = pkPortalState.spinning ? symbols[idx].key : pkPortalState.resultKey;
-  pkDrawReelSymbol(ctx, cx, cy, innerR * 0.75, symKey);
+/* ---------- Фон: яркий пиксель-арт пейзаж (небо, облака, горы, холмы, парящий остров) ---------- */
+function pkBuildBgTile() {
+  try {
+    const W = 195, H = 280;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'); if (!g) return null;
+    g.imageSmoothingEnabled = false;
 
-  ctx.fillStyle = '#22c55e';
-  ctx.beginPath();
-  ctx.moveTo(cx - innerR - 1, cy);
-  ctx.lineTo(cx - innerR - 14, cy - 8);
-  ctx.lineTo(cx - innerR - 14, cy + 8);
-  ctx.closePath();
-  ctx.fill();
+    // Небо: к низу светлеет; низ тайла растворяется обратно в верхний цвет (#4f93ea) — шов незаметен.
+    const sky = g.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#4f93ea');
+    sky.addColorStop(0.5, '#63a7ef');
+    sky.addColorStop(0.82, '#8cc6f6');
+    sky.addColorStop(1, '#a6d6f9');
+    g.fillStyle = sky; g.fillRect(0, 0, W, H);
 
-  ctx.beginPath();
-  ctx.moveTo(cx + innerR + 1, cy);
-  ctx.lineTo(cx + innerR + 14, cy - 8);
-  ctx.lineTo(cx + innerR + 14, cy + 8);
-  ctx.closePath();
-  ctx.fill();
+    const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
+
+    // Блочные облака
+    const cloud = (x, y, s) => {
+      const b = (dx, dy, w, h, col) => R(x + dx * s, y + dy * s, w * s, h * s, col);
+      b(1, 3, 22, 3, '#c3ddf9'); b(4, 5, 16, 2, '#b3d4f6');
+      b(2, 2, 20, 3, '#ffffff'); b(5, 0, 8, 3, '#ffffff'); b(10, -2, 7, 3, '#ffffff'); b(15, 0, 6, 3, '#ffffff');
+      b(3, 1, 18, 1, '#f3f9ff');
+    };
+    cloud(9, 24, 1.0);
+    cloud(140, 16, 0.78);
+    cloud(90, 60, 0.55);
+    cloud(25, 88, 0.6);
+    cloud(150, 112, 0.62);
+
+    // Парящий остров с ёлками и свисающей лозой
+    const pine = (tx, ty, tw, th) => {
+      R(tx + Math.floor(tw / 2) - 1, ty + th - 3, 3, 4, '#6b4123');
+      for (let r = 0; r < th - 3; r++) {
+        const half = Math.min(Math.floor(tw / 2), 1 + Math.floor(r * (tw / 2) / Math.max(1, th - 4)));
+        R(tx + Math.floor(tw / 2) - half, ty + r, half * 2 + 1, 1, (r % 5 < 2) ? '#3aa834' : '#2c8a2c');
+      }
+      R(tx + Math.floor(tw / 2) - 1, ty + 1, 2, 4, '#6fe04a');
+    };
+    const island = (x, y, w) => {
+      for (let r = 0; r < 11; r++) {
+        const rw = Math.max(2, w - r * 3.2), rx = x + (w - rw) / 2;
+        R(rx, y + 4 + r, rw, 1, (r % 3 === 0) ? '#7a4a27' : '#8a5630');
+        if (r > 2) R(rx + 2, y + 4 + r, 3, 1, '#66391c');
+        if (r > 5) R(rx + rw - 5, y + 4 + r, 3, 1, '#66391c');
+      }
+      R(x, y, w, 4, '#4faa36'); R(x, y, w, 1.5, '#7ee055');
+      R(x + 2, y + 4, 4, 1.5, '#3a8a2a'); R(x + w - 8, y + 4, 3, 1.5, '#3a8a2a');
+      pine(x + 3, y - 15, 10, 18);
+      pine(x + 14, y - 21, 12, 24);
+      pine(x + 27, y - 13, 9, 16);
+      // лоза справа
+      R(x + w - 4, y + 2, 2, 13, '#3f9a35'); R(x + w - 4, y + 8, 1, 9, '#6fe04a');
+    };
+    island(24, 112, 46);
+
+    const poly = (pts, col) => {
+      g.fillStyle = col; g.beginPath();
+      g.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+      g.closePath(); g.fill();
+    };
+
+    // Дальние горы (сине-бирюзовые) со снежными шапками
+    const far = [[-10, 226], [8, 178], [24, 154], [36, 168], [54, 138], [72, 166], [92, 148], [112, 176], [134, 150], [152, 170], [170, 144], [188, 164], [205, 176], [205, 230], [-10, 230]];
+    poly(far, '#7aa7cf');
+    poly([[24, 154], [29, 161], [24, 164], [19, 160]], '#d7e8f7');
+    poly([[54, 138], [61, 149], [54, 152], [48, 148]], '#e6f1fb');
+    poly([[134, 150], [141, 160], [134, 163], [128, 158]], '#d7e8f7');
+    poly([[170, 144], [177, 154], [170, 157], [164, 152]], '#e6f1fb');
+    // Тени на дальних горах
+    poly([[54, 138], [72, 166], [62, 180], [54, 152]], '#6b98c2');
+    poly([[134, 150], [152, 170], [142, 182], [134, 163]], '#6b98c2');
+    poly([[170, 144], [188, 164], [180, 178], [170, 157]], '#6b98c2');
+
+    // Средние холмы (зелёные, мягкие)
+    const mid = [[-10, 232], [-10, 204], [10, 196], [28, 190], [46, 196], [64, 206], [82, 198], [100, 186], [118, 192], [136, 204], [152, 196], [170, 186], [186, 192], [205, 186], [205, 236]];
+    poly(mid.map(([x, y]) => [x, y - 2]), '#86d39c');
+    poly(mid, '#5ab07c');
+    // блики на средних холмах
+    poly([[100, 186], [110, 190], [104, 200], [96, 194]], '#8fdcaa');
+    poly([[28, 190], [40, 192], [34, 202], [24, 197]], '#8fdcaa');
+    poly([[170, 186], [182, 190], [176, 200], [166, 194]], '#8fdcaa');
+
+    // Ближние холмы (ярко-зелёные)
+    const near = [[-10, 252], [-10, 226], [12, 216], [32, 208], [52, 214], [72, 224], [90, 218], [110, 206], [130, 210], [150, 222], [170, 214], [190, 206], [205, 208], [205, 262]];
+    poly(near.map(([x, y]) => [x, y - 2]), '#8ee060');
+    poly(near, '#4fae3f');
+    // тёмные кусты и ёлочки на ближних холмах
+    pine(6, 196, 9, 14);
+    pine(118, 196, 10, 15);
+    pine(180, 197, 9, 13);
+    R(44, 212, 6, 3, '#3a8f30'); R(86, 216, 7, 3, '#3a8f30'); R(158, 213, 6, 3, '#3a8f30');
+
+    // Растворяем низ тайла в цвете неба — бесшовная вертикальная склейка
+    const fade = g.createLinearGradient(0, 226, 0, H);
+    fade.addColorStop(0, 'rgba(79,147,234,0)');
+    fade.addColorStop(0.5, 'rgba(79,147,234,0.62)');
+    fade.addColorStop(1, 'rgba(79,147,234,1)');
+    g.fillStyle = fade; g.fillRect(0, 226, W, H - 226);
+
+    return c;
+  } catch (e) {
+    console.error('pickaxe bg tile:', e);
+    return null;
+  }
 }
 
 let pkSpinFinish = null;
@@ -8428,6 +8677,7 @@ function pkSpinSlot(callback, forcedLosses) {
   const resultIdx = symbols.findIndex(s => s.key === resultKey);
 
   pkPortalState.spinning = true;
+  pkPortalState.visible = true;
   pkPortalState.litSegments = curLosses;
   const spinStart = performance.now();
   const spinDur = pkTurbo ? 550 : 1100;
@@ -8804,42 +9054,23 @@ function pkRender(now) {
 
     const fieldTopY = syOf(-BS / 2); // верхняя кромка поля (линия поверхности)
 
-    // Небо (кэшированный градиент)
-    if (!pkSkyGrad) {
-      pkSkyGrad = pkCtx.createLinearGradient(0, 0, 0, h);
-      pkSkyGrad.addColorStop(0, '#60a5fa');
-      pkSkyGrad.addColorStop(0.65, '#93c5fd');
-      pkSkyGrad.addColorStop(1, '#bfdbfe');
-    }
-    pkCtx.fillStyle = pkSkyGrad;
-    pkCtx.fillRect(0, 0, w, h);
-
-    // Облака и зелёные холмы видны, пока камера в верхней части (над шахтой)
-    if (fieldTopY > -h * 0.2) {
-      pkCtx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-      pkCtx.fillRect(w * 0.08, Math.max(8, fieldTopY - 150), 54, 14);
-      pkCtx.fillRect(w * 0.62, Math.max(4, fieldTopY - 190), 68, 16);
-      pkCtx.fillStyle = '#4ade80';
-      pkCtx.beginPath();
-      pkCtx.moveTo(0, fieldTopY + 30);
-      pkCtx.lineTo(0, fieldTopY - 40);
-      pkCtx.lineTo(w * 0.35, fieldTopY - 110);
-      pkCtx.lineTo(w * 0.75, fieldTopY - 60);
-      pkCtx.lineTo(w, fieldTopY - 90);
-      pkCtx.lineTo(w, fieldTopY + 30);
-      pkCtx.closePath();
-      pkCtx.fill();
-    }
-
-    // Пещера: тёмный фон ниже поверхности
-    const caveTop = Math.max(0, fieldTopY);
-    if (caveTop < h) {
-      const cave = pkCtx.createLinearGradient(0, caveTop, 0, h);
-      cave.addColorStop(0, '#1c2536');
-      cave.addColorStop(0.35, '#111a2b');
-      cave.addColorStop(1, '#080d17');
-      pkCtx.fillStyle = cave;
-      pkCtx.fillRect(0, caveTop, w, h - caveTop + 2);
+    // Яркий пиксель-арт пейзаж на фоне (виден над землёй и во всех пробитых отверстиях).
+    // Тайл 195×280 логических пикселей, бесшовно склеен по вертикали, движется с параллаксом.
+    if (!pkBgTile) pkBgTile = pkBuildBgTile();
+    if (pkBgTile) {
+      const tileH = w * 280 / 195;
+      const par = 0.25;
+      let off = (-(pkCameraY + 96) * zoom * par) % tileH;
+      if (off < 0) off += tileH;
+      pkCtx.save();
+      pkCtx.imageSmoothingEnabled = false;
+      for (let ty = off - tileH; ty < h; ty += tileH) {
+        pkCtx.drawImage(pkBgTile, 0, Math.floor(ty), w, Math.ceil(tileH) + 1);
+      }
+      pkCtx.restore();
+    } else {
+      pkCtx.fillStyle = '#4f93ea';
+      pkCtx.fillRect(0, 0, w, h);
     }
 
     pkInitTextures();
@@ -8851,35 +9082,6 @@ function pkRender(now) {
     const worldBottom = pkCameraY + (h - anchorPx) / zoom;
     const startRow = Math.max(-2, Math.floor(worldTop / BS) - 1);
     const endRow = Math.min(PK_GRID_H, Math.ceil(worldBottom / BS) + 1);
-
-    // Стены шахты: 3 блока слева ([-256..-160]) и 3 справа ([160..256])
-    const wallImg = pkImageReady(PK_SPRITES.wall) ? PK_SPRITES.wall : (pkImageReady(PK_TEX.stone) ? PK_TEX.stone : null);
-    const wallCols = [-3, -2, -1, 10, 11, 12];
-    for (let y = Math.max(0, startRow); y < Math.min(PK_GRID_H, endRow); y++) {
-      const by = syOf(y * BS - BS / 2);
-      if (by + bsPx < 0 || by > h) continue;
-      for (const wx of wallCols) {
-        const bx = sxOf((wx - (PK_GRID_W - 1) / 2) * BS - BS / 2);
-        if (bx + bsPx < 0 || bx > w) continue;
-        if (!pkSafeDrawImage(pkCtx, wallImg, bx, by, bsPx + 0.5, bsPx + 0.5)) {
-          pkCtx.fillStyle = '#3f3f46';
-          pkCtx.fillRect(bx, by, bsPx + 0.5, bsPx + 0.5);
-        }
-      }
-    }
-    // Затемнение стен к краям
-    const leftEdgeX = sxOf(-(PK_GRID_W / 2) * BS);
-    const rightEdgeX = sxOf((PK_GRID_W / 2) * BS);
-    if (leftEdgeX > 0) {
-      const gr = pkCtx.createLinearGradient(0, 0, leftEdgeX, 0);
-      gr.addColorStop(0, 'rgba(2,6,23,0.55)'); gr.addColorStop(1, 'rgba(2,6,23,0.1)');
-      pkCtx.fillStyle = gr; pkCtx.fillRect(0, 0, leftEdgeX, h);
-    }
-    if (rightEdgeX < w) {
-      const gr = pkCtx.createLinearGradient(rightEdgeX, 0, w, 0);
-      gr.addColorStop(0, 'rgba(2,6,23,0.1)'); gr.addColorStop(1, 'rgba(2,6,23,0.55)');
-      pkCtx.fillStyle = gr; pkCtx.fillRect(rightEdgeX, 0, w - rightEdgeX, h);
-    }
 
     // Блоки
     for (let y = Math.max(0, startRow); y < Math.min(PK_GRID_H, endRow); y++) {
@@ -8894,7 +9096,7 @@ function pkRender(now) {
         if (cell.hitShake > 0) cell.hitShake = Math.max(0, cell.hitShake - dt / 0.12);
         const bx = sxOf((x - (PK_GRID_W - 1) / 2) * BS - BS / 2);
         if (bx + bsPx < 0 || bx > w) continue;
-        pkDrawBlock(pkCtx, bx, by, bsPx, cell, y);
+        pkDrawBlock(pkCtx, bx, by, bsPx, cell, y, x);
       }
     }
 
@@ -8904,11 +9106,6 @@ function pkRender(now) {
       pkCtx.fillStyle = '#04070d';
       pkCtx.fillRect(0, floorY, w, h - floorY + 2);
     }
-
-    // Портал-рулетка парит над полем (исчезает при спуске камеры)
-    const portalY = syOf(-4.5 * BS);
-    const portalR = bsPx * 1.12;
-    pkDrawPortalWheel(pkCtx, sxOf(0), portalY, portalR);
 
     // Затухание шлейфа кирки
     for (let i = pkPickaxe.trail.length - 1; i >= 0; i--) {
@@ -8937,6 +9134,12 @@ function pkRender(now) {
         true
       );
     }
+
+    // Портал-рулетка парит над полем (большое колесо, как в оригинале; исчезает при спуске камеры).
+    // Рисуем поверх кирки: на старте кирка «выходит» из колеса, а не перекрывает его.
+    const portalY = syOf(-2.6 * BS);
+    const portalR = bsPx * 1.65;
+    pkDrawPortalWheel(pkCtx, sxOf(0), portalY, portalR);
 
     pkDrawParticles(pkCtx, dt);
     pkDrawFloatText(pkCtx, dt);
@@ -9003,6 +9206,154 @@ function pkStartSimulation(onComplete) {
   }
 }
 
+/* ---------- Buy Bonus: покупка кирки (как в оригинале Falling Pickaxe) ---------- */
+// Цены (множители ставки) совпадают с PICKAXE_BUY_MULT в worker.js и подобраны по Монте-Карло
+// так, чтобы RTP покупки оставался ≈ 94% (см. комментарий в worker.js).
+const PK_BUY_TIERS = [
+  { key: 'wood',    name: 'Деревянная кирка', hp: 100, mult: 1.43 },
+  { key: 'stone',   name: 'Каменная кирка',   hp: 150, mult: 2.55 },
+  { key: 'iron',    name: 'Железная кирка',   hp: 200, mult: 3.83 },
+  { key: 'diamond', name: 'Алмазная кирка',   hp: 400, mult: 4.72 }
+];
+const PK_BUY_ACCUSATIVE = { wood: 'Деревянную', stone: 'Каменную', iron: 'Железную', diamond: 'Алмазную' };
+let pkBuyIndex = 0;
+
+function pkBuyCfg(tier) {
+  for (let i = 0; i < PK_BUY_TIERS.length; i++) if (PK_BUY_TIERS[i].key === tier) return PK_BUY_TIERS[i];
+  return null;
+}
+
+function pkBuyCurrentBet() {
+  const el = pkEl('pkBuyBet');
+  const raw = el && el.value !== '' ? Number(el.value) : Number(pkEl('pkBet')?.value);
+  return Math.min(150, Math.max(1, Math.floor(Number(raw) || 1)));
+}
+
+function pkPositionBuyTrack() {
+  const track = pkEl('pkBuyTrack');
+  const vp = track && track.parentElement;
+  if (!track || !vp) return;
+  const vw = vp.clientWidth || 360;
+  const cardW = vw * 0.76, gap = 10;
+  const x = vw * 0.12 - pkBuyIndex * (cardW + gap);
+  track.style.transform = 'translateX(' + x.toFixed(1) + 'px)';
+}
+
+function pkRenderBuyModal() {
+  const track = pkEl('pkBuyTrack');
+  const dots = pkEl('pkBuyDots');
+  if (!track) return;
+  try { pkInitTextures(); } catch (e) {}
+  const bet = pkBuyCurrentBet();
+  const picks = PK_TEX.picks || {};
+  track.innerHTML = '';
+  if (dots) dots.innerHTML = '';
+  PK_BUY_TIERS.forEach((t, i) => {
+    const card = document.createElement('div');
+    card.className = 'pk-buy-card' + (i === pkBuyIndex ? ' active' : '');
+    card.dataset.pkBuyTier = t.key;
+
+    const name = document.createElement('div');
+    name.className = 'pk-buy-card-name';
+    name.textContent = t.name;
+
+    const desc = document.createElement('div');
+    desc.className = 'pk-buy-card-desc';
+    desc.textContent = 'Рулетка гарантированно выдаст ' + (PK_BUY_ACCUSATIVE[t.key] || '') + ' кирку (' + t.hp + ' HP).';
+
+    const art = document.createElement('canvas');
+    art.className = 'pk-buy-card-art';
+    art.width = 128; art.height = 128;
+    try {
+      const g = art.getContext('2d');
+      if (g) {
+        g.imageSmoothingEnabled = false;
+        g.clearRect(0, 0, 128, 128);
+        const tex = picks[t.key];
+        if (tex) g.drawImage(tex, 0, 0, 128, 128);
+      }
+    } catch (e) {}
+
+    const act = document.createElement('button');
+    act.type = 'button';
+    act.className = 'pk-buy-activate';
+    act.dataset.pkBuyActivate = t.key;
+    act.textContent = 'АКТИВИРОВАТЬ';
+    act.disabled = !!pkBusy;
+
+    const price = document.createElement('div');
+    price.className = 'pk-buy-card-price';
+    const costTxt = formatStars(+(bet * t.mult).toFixed(2)) + ' ⭐';
+    price.innerHTML = 'ставка будет <b>' + costTxt + '</b>';
+
+    card.appendChild(name);
+    card.appendChild(desc);
+    card.appendChild(art);
+    card.appendChild(act);
+    card.appendChild(price);
+    track.appendChild(card);
+
+    if (dots) {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'pk-buy-dot' + (i === pkBuyIndex ? ' active' : '');
+      dot.dataset.pkBuyDot = String(i);
+      dot.setAttribute('aria-label', 'Кирка ' + (i + 1));
+      dots.appendChild(dot);
+    }
+  });
+  pkPositionBuyTrack();
+}
+
+function pkBuySelect(idx) {
+  const n = PK_BUY_TIERS.length;
+  pkBuyIndex = (((Number(idx) || 0) % n) + n) % n;
+  pkRenderBuyModal();
+}
+
+function pkOpenBuyModal() {
+  if (pkBusy || pkFreeSpins > 0) return;
+  const modal = pkEl('pkBuyModal');
+  if (!modal) return;
+  const mainBet = Math.min(150, Math.max(1, Math.floor(Number(pkEl('pkBet')?.value) || 1)));
+  pkSetBet(mainBet);
+  const bb = pkEl('pkBuyBet');
+  if (bb) bb.value = String(mainBet);
+  // Открываем на той кирке, что выпала в предыдущем раунде (иначе — Деревянная)
+  const lastTier = pkBuyCfg(pkCurrentRound?.pickaxe?.tier) ? pkCurrentRound.pickaxe.tier : 'wood';
+  pkBuyIndex = Math.max(0, PK_BUY_TIERS.findIndex(t => t.key === lastTier));
+  modal.hidden = false;
+  try { pkRenderBuyModal(); } catch (e) { console.error('pickaxe buy modal:', e); }
+  try { requestAnimationFrame(() => pkPositionBuyTrack()); } catch (e) {}
+  if (!window.__pkBuyResizeHooked) {
+    window.__pkBuyResizeHooked = true;
+    window.addEventListener('resize', () => {
+      const m = pkEl('pkBuyModal');
+      if (m && !m.hidden) pkPositionBuyTrack();
+    });
+  }
+}
+
+function pkCloseBuyModal() {
+  const modal = pkEl('pkBuyModal');
+  if (modal) modal.hidden = true;
+}
+
+function pkBuyActivate(tier) {
+  const cfg = pkBuyCfg(tier);
+  if (!cfg || pkBusy || pkFreeSpins > 0) return;
+  const bet = pkBuyCurrentBet();
+  const cost = +(bet * cfg.mult).toFixed(2);
+  if ((Number(balance) || 0) < cost) {
+    pkCloseBuyModal();
+    try { if (typeof openCashierTab === 'function') openCashierTab('deposit'); } catch (e) {}
+    showAppToast('Недостаточно звёзд');
+    return;
+  }
+  pkCloseBuyModal();
+  pkPlay('bonus_buy', cfg.key);
+}
+
 /* ---------- API и игра ---------- */
 // Планирует следующий авто-спин кирки: бесплатные спины из серии (pkFreeSpins > 0)
 // крутятся сами с паузой ~650 мс; когда они закончились — продолжает только pkAutoPlaying.
@@ -9010,7 +9361,7 @@ function pkScheduleNextSpin(delay) {
   clearTimeout(window.pkNextTimer);
   window.pkNextTimer = setTimeout(function pkAutoTick() {
     if (currentView !== 'pickaxe') return;
-    if (pkBusy || document.getElementById('bonusBuyModal')?.classList.contains('open') || document.getElementById('bonusResultModal')?.classList.contains('open')) {
+    if (pkBusy || !pkEl('pkBuyModal')?.hidden || document.getElementById('bonusBuyModal')?.classList.contains('open') || document.getElementById('bonusResultModal')?.classList.contains('open')) {
       window.pkNextTimer = setTimeout(pkAutoTick, 300);
       return;
     }
@@ -9031,14 +9382,17 @@ function pkFinishBonusIfDone() {
   return true;
 }
 
-async function pkPlay(forcedMode) {
+async function pkPlay(forcedMode, buyTier) {
   if (pkBusy) return;
   clearTimeout(window.pkNextTimer);
   pkSetBet(pkEl('pkBet').value);
   const bet = Number(pkEl('pkBet').value);
   const balanceNum = Number(balance) || 0;
-  const mode = pkFreeSpins > 0 ? 'freespin' : (forcedMode === 'bonus_buy' ? 'bonus_buy' : 'normal');
-  const cost = mode === 'freespin' ? 0 : (mode === 'bonus_buy' ? bet * 15 : bet);
+  // Buy Bonus: покупка конкретной кирки (wood/stone/iron/diamond). Старый режим с 15× и 4 спинами удалён.
+  const buyCfg = forcedMode === 'bonus_buy' ? pkBuyCfg(buyTier) : null;
+  const isBuy = !!buyCfg;
+  const mode = pkFreeSpins > 0 ? 'freespin' : (isBuy ? 'bonus_buy' : 'normal');
+  const cost = mode === 'freespin' ? 0 : (isBuy ? +(bet * buyCfg.mult).toFixed(2) : bet);
   if (cost > 0 && balanceNum < cost) {
     showAppToast('Недостаточно звёзд');
     pkAutoPlaying = false;
@@ -9054,12 +9408,6 @@ async function pkPlay(forcedMode) {
     showAppToast('Не удалось запустить графику. Перезайдите во вкладку «Кирка».');
     pkSync();
     return;
-  }
-  // Старт покупки бонус-раунда: начинаем копить выигрыш серии и запоминаем её стоимость
-  if (mode === 'bonus_buy') {
-    pkBonusActive = true;
-    pkBonusTotalWin = 0;
-    pkBonusCost = bet * 15;
   }
   // Номер раунда: после выхода с экрана/сброса старые await-ответы больше не могут
   // менять состояние игры (и не могут оставить её в вечной загрузке).
@@ -9094,7 +9442,9 @@ async function pkPlay(forcedMode) {
   if (cost > 0) updateBalanceUI(balanceNum - cost, true);
 
   try {
-    const res = await api('/api/pickaxe/play', { bet, mode });
+    const playBody = { bet, mode };
+    if (mode === 'bonus_buy' && buyCfg) playBody.tier = buyCfg.key;
+    const res = await api('/api/pickaxe/play', playBody);
     if (seq !== pkRoundSeq) return;
     if (!res?.ok) {
       if (pkAutoPlaying) {
@@ -9257,7 +9607,7 @@ function pkSync() {
   const buyBtn = pkEl('pkBuyBtn');
   if (buyBtn) {
     buyBtn.disabled = busy || pkFreeSpins > 0;
-    buyBtn.title = 'Бонус 15× · ' + formatStars(bet * 15) + ' ⭐';
+    buyBtn.title = 'Купить бонус · кирка на выбор';
   }
   const skipBtn = pkEl('pkSkip');
   if (skipBtn) { skipBtn.hidden = !(busy && pkTimelinePlaying); skipBtn.disabled = !(busy && pkTimelinePlaying); }
@@ -9307,14 +9657,35 @@ function initPickaxe() {
       if (b.id === 'pkSkip' && pkTimelinePlaying) { pkSkip = true; pkFinishRound(); return; }
 
       const v = Number(pkEl('pkBet').value) || 10;
+      // --- Buy Bonus: выбор кирки, стрелки, точки, ставка, активация ---
+      if (b.id === 'pkBuyClose') { pkCloseBuyModal(); return; }
+      if (b.id === 'pkBuyPrev') { pkBuySelect(pkBuyIndex - 1); return; }
+      if (b.id === 'pkBuyNext') { pkBuySelect(pkBuyIndex + 1); return; }
+      if (b.dataset.pkBuyDot !== undefined) { pkBuySelect(Number(b.dataset.pkBuyDot)); return; }
+      if (b.dataset.pkBuyActivate) { pkBuyActivate(b.dataset.pkBuyActivate); return; }
+      if (b.dataset.pkBuyOp) {
+        const cur = pkBuyCurrentBet();
+        const step = cur < 10 ? 1 : (cur < 50 ? 5 : 10);
+        const next = Math.min(150, Math.max(1, b.dataset.pkBuyOp === 'plus' ? cur + step : cur - step));
+        const bb = pkEl('pkBuyBet'); if (bb) bb.value = String(next);
+        pkSetBet(next);
+        pkRenderBuyModal();
+        return;
+      }
       if (b.dataset.bet) pkSetBet(b.dataset.bet === 'max' ? Math.min(150, Math.max(1, Math.floor(balance))) : b.dataset.bet);
       if (b.dataset.op) pkSetBet({ minus: v - 5, plus: v + 5, half: v / 2, dbl: v * 2 }[b.dataset.op]);
       if (b.id === 'pkRulesBtn') {
         const rules = pkEl('pkRules');
-        if (rules) { rules.hidden = !rules.hidden; if (!rules.hidden) { try { localStorage.setItem('pk_rules_seen', '1'); } catch (e) {} } }
+        if (rules) {
+          rules.hidden = !rules.hidden;
+          if (!rules.hidden) {
+            const body = rules.querySelector('.pk-rules-body'); if (body) body.scrollTop = 0;
+            try { localStorage.setItem('pk_rules_seen', '1'); } catch (e) {}
+          }
+        }
       }
       if (b.id === 'pkRulesClose') { const r = pkEl('pkRules'); if (r) r.hidden = true; try { localStorage.setItem('pk_rules_seen', '1'); } catch (e) {} }
-      if (b.id === 'pkBuyBtn' && !pkBusy && pkFreeSpins <= 0) openBonusBuyModal('pickaxe');
+      if (b.id === 'pkBuyBtn' && !pkBusy && pkFreeSpins <= 0) pkOpenBuyModal();
       if (b.id === 'pkSoundBtn') { soundOn = !soundOn; saveSetting('soundOn', soundOn); }
       if (b.id === 'pkTurbo') { pkTurbo = !pkTurbo; b.setAttribute('aria-pressed', pkTurbo); }
       if (b.id === 'pkAutoBtn') { pkAutoPlaying = !pkAutoPlaying; b.setAttribute('aria-pressed', pkAutoPlaying); if (pkAutoPlaying && !pkBusy) pkPlay(); else if (!pkAutoPlaying) clearTimeout(window.pkNextTimer); }
@@ -9327,10 +9698,23 @@ function initPickaxe() {
   pickaxeViewEl.addEventListener('click', _pickaxeClickHandler);
 
    pkEl('pkBet')?.removeEventListener('change', _pkBetChangeHandler);
+  pkEl('pkBuyBet')?.removeEventListener('change', _pkBetChangeHandler);
   if (!_pkBetChangeHandler) {
-    _pkBetChangeHandler = e => { pkSetBet(e.target.value); pkSync(); };
+    _pkBetChangeHandler = e => {
+      if (e.target && e.target.id === 'pkBuyBet') {
+        const v = Math.min(150, Math.max(1, Math.floor(Number(e.target.value) || 1)));
+        e.target.value = String(v);
+        pkSetBet(v);
+        const bm = pkEl('pkBuyModal');
+        if (bm && !bm.hidden) { try { pkRenderBuyModal(); } catch (err) {} }
+        pkSync();
+        return;
+      }
+      pkSetBet(e.target.value); pkSync();
+    };
   }
   pkEl('pkBet')?.addEventListener('change', _pkBetChangeHandler);
+  pkEl('pkBuyBet')?.addEventListener('change', _pkBetChangeHandler);
 
   pkEnsureLoop();
   // При возврате в мини-апп из фона цикл и размер canvas гарантированно восстанавливаются.
@@ -9374,6 +9758,7 @@ function pkDestroyPickaxe() {
   pkPosCursor = 0;
   pkEndFinishAt = 0;
   pkCurrentRound = null;
+  pkPortalState.visible = false;
   if (pkPickaxe) { pkPickaxe.x = 0; pkPickaxe.y = -96; pkPickaxe.trail = []; }
   pkCameraSnap = true;
   if (pkPickaxe) pkPickaxe.trail = [];
@@ -14154,6 +14539,11 @@ function closeBonusBuyModal() {
 }
 
 function openBonusBuyModal(game) {
+    // Кирка: современное меню выбора кирки (как в оригинале Falling Pickaxe)
+    if (game === 'pickaxe') {
+        if (typeof pkOpenBuyModal === 'function') { pkOpenBuyModal(); return; }
+        return;
+    }
     const cfg = BONUS_BUY_CONFIG[game];
     if (!cfg) return;
     // Не открываем во время активного раунда или серии бесплатных спинов

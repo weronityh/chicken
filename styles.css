@@ -6910,10 +6910,10 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 #pickaxeView button:focus-visible,#pickaxeView input:focus-visible{outline:2px solid #10F296;outline-offset:1px}
 
 #pickaxeView #pkPity{display:none}
-#pickaxeView .pk-buy-float{position:absolute;right:10px;top:58%;transform:translateY(-50%);z-index:12;width:58px;height:58px;padding:0;border-radius:14px;overflow:hidden;background:transparent;border:none;opacity:.45;transition:opacity .15s ease,transform .1s ease}
+#pickaxeView .pk-buy-float{position:absolute;right:10px;top:58%;transform:translateY(-50%);z-index:12;width:62px;height:46px;padding:0;border-radius:9px;overflow:hidden;background:rgba(8,10,12,.86);border:2.5px solid #ffd400;opacity:1;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.45);transition:transform .1s ease}
 #pickaxeView .pk-buy-float img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
-#pickaxeView .pk-buy-float .pk-buy-fallback{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:12px;font-weight:900;color:#FFD66B;background:rgba(7,12,10,.88)}
-#pickaxeView .pk-buy-float:active:not(:disabled){opacity:.9;transform:translateY(-50%) scale(.94)}
+#pickaxeView .pk-buy-float .pk-buy-fallback{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;height:100%;font-size:10.5px;line-height:1.05;font-weight:900;letter-spacing:.02em;color:#fff;text-shadow:0 1px 0 #000;background:transparent}
+#pickaxeView .pk-buy-float:active:not(:disabled){transform:translateY(-50%) scale(.94)}
 #pickaxeView .pk-buy-float:disabled,#pickaxeView.is-busy .pk-buy-float{display:none}
 
 #pickaxeView .pk-mine-wrap{position:relative;flex:1 1 0;min-height:420px;height:auto;max-height:none;width:100%;aspect-ratio:auto;margin:0;padding:0;overflow:hidden;border:0;border-radius:14px}
@@ -6926,6 +6926,8 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 #pickaxeView .pk-sound{position:absolute;top:8px;left:8px;z-index:14;width:34px;height:34px;border-radius:10px;border:1px solid rgba(16,242,150,.3);background:rgba(11,17,14,.7);color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer}
 #pickaxeView .pk-sound.off{opacity:.5;filter:grayscale(1)}
 #pickaxeView .pk-sound:active{transform:scale(.92)}
+#pickaxeView .pk-rules-btn{position:absolute;top:8px;left:48px;z-index:14;width:34px;height:34px;border-radius:10px;border:1px solid rgba(16,242,150,.3);background:rgba(11,17,14,.7);color:#fff;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#pickaxeView .pk-rules-btn:active{transform:scale(.92)}
 
 #pickaxeView .pk-win-bar{display:none}
 #pickaxeView #pkWin,#pickaxeView #pkRunWin{display:none}
@@ -6949,10 +6951,65 @@ html.perf-lite #chickenScreen #chickenApp > .header .topup-pill-btn::after { ani
 
 #pickaxeView button:active:not(:disabled){transform:translateY(1px)}
 #pickaxeView.is-busy .pk-panel{display:none}
-#pkRules{position:absolute;z-index:20;left:8px;right:8px;top:46px;margin:0;padding:10px 12px;max-height:calc(100% - 60px);overflow-y:auto;box-sizing:border-box;background:#0b2a28;border:2px solid #5dffb0;border-radius:12px;color:#eafff9;font-size:clamp(10.5px,2.9vw,12px);line-height:1.45;box-shadow:0 12px 34px rgba(0,0,0,.6)}
-#pkRules b{display:block;margin-bottom:5px;font-size:clamp(12px,3.2vw,14px);color:#ffe08a}
-#pkRules ul{margin:0 0 8px;padding-left:16px;display:flex;flex-direction:column;gap:4px}
-#pkRulesClose{width:100%!important;height:36px!important;background:linear-gradient(180deg,#2ed17f,#139152)!important;border-color:#ffd76a!important;color:#fff!important;font-size:13px!important}
+/* Полноэкранные правила (как в оригинале Falling Pickaxe) */
+#pickaxeView #pkRules{position:absolute;inset:0;z-index:80;margin:0;padding:0;display:flex;flex-direction:column;background:#0d0f12;color:#aeb4bd;font-family:Montserrat,system-ui,sans-serif;overflow:hidden;box-shadow:none;border-radius:0;max-height:none;box-sizing:border-box}
+#pickaxeView #pkRules[hidden]{display:none}
+#pickaxeView .pk-rules-head{position:relative;flex:none;height:56px;display:flex;align-items:center;justify-content:center;background:#0d0f12;border-bottom:1px solid rgba(255,255,255,.05)}
+#pickaxeView .pk-rules-title{font-size:18px;font-weight:600;letter-spacing:.05em;color:#fff}
+#pickaxeView .pk-rules-close{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:42px!important;height:42px!important;padding:0!important;margin:0!important;border:none!important;background:transparent!important;color:#fff!important;font-size:25px!important;font-weight:400!important;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#pickaxeView .pk-rules-close:active{transform:translateY(-50%)!important}
+#pickaxeView .pk-rules-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 22px 110px;font-size:16.5px;line-height:1.42;font-weight:400;color:#aeb4bd;user-select:text;-webkit-user-select:text}
+#pickaxeView .pk-rules-body p{margin:0 0 16px;font-weight:400}
+#pickaxeView .pk-rules-body .pk-rules-lead{font-size:20px;line-height:1.25;color:#fff;margin-bottom:10px;font-weight:500}
+#pickaxeView .pk-rules-body h4{margin:26px 0 8px;font-size:20px;line-height:1.2;font-weight:500;color:#fff}
+#pickaxeView .pk-rules-list{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:12px}
+#pickaxeView .pk-rules-list li{display:flex;flex-direction:column;gap:3px;padding-left:14px}
+#pickaxeView .pk-rules-list li b{font-size:17px;font-weight:500;color:#dfe3e8}
+#pickaxeView .pk-rules-list li span{padding-left:38px;color:#9aa1ab;font-size:15.5px}
+#pickaxeView .pk-rules-body .pk-rules-note{margin-top:26px;font-size:13.5px;color:#7d8590;text-align:center}
+
+/* Покупка бонуса: карусель кирок (как в оригинале) */
+#pickaxeView .pk-buy-modal{position:absolute;inset:0;z-index:85;display:flex;flex-direction:column;background:rgba(9,10,12,.965);padding:0 0 88px;overflow:hidden;color:#fff;box-sizing:border-box}
+#pickaxeView .pk-buy-modal[hidden]{display:none}
+#pickaxeView .pk-buy-head{position:relative;flex:none;height:56px;display:flex;align-items:center;justify-content:center}
+#pickaxeView .pk-buy-title{font-size:19px;font-weight:500;letter-spacing:.04em;color:#fff}
+#pickaxeView .pk-buy-close{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:42px!important;height:42px!important;padding:0!important;margin:0!important;border:none!important;background:transparent!important;color:#fff!important;font-size:25px!important;font-weight:400!important;display:flex;align-items:center;justify-content:center}
+#pickaxeView .pk-buy-viewport{position:relative;flex:1 1 auto;min-height:0;width:100%;overflow:hidden;display:flex;align-items:center}
+#pickaxeView .pk-buy-track{display:flex;align-items:stretch;gap:10px;width:100%;padding:4px 0;transition:transform .28s cubic-bezier(.2,.8,.2,1);will-change:transform}
+#pickaxeView .pk-buy-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:34px!important;height:72px!important;padding:0!important;border:none!important;background:transparent!important;color:#fff!important;font-size:46px!important;font-weight:300!important;line-height:1;display:flex;align-items:center;justify-content:center;text-shadow:0 2px 6px rgba(0,0,0,.85)}
+#pickaxeView .pk-buy-arrow:active{transform:translateY(-50%) scale(.9)!important}
+#pickaxeView .pk-buy-prev{left:0}
+#pickaxeView .pk-buy-next{right:0}
+#pickaxeView .pk-buy-card{position:relative;flex:0 0 76%;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;background:#040506;border:1px solid #1a1d21;border-radius:14px;padding:18px 14px 0;overflow:hidden;opacity:.5;transform:scale(.93);transition:opacity .25s ease,transform .25s ease;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+#pickaxeView .pk-buy-card.active{opacity:1;transform:scale(1);border-color:#262b31}
+#pickaxeView .pk-buy-card-name{font-size:clamp(19px,5.6vw,23px);font-weight:800;line-height:1.15;text-align:center;color:#fff;margin:0 0 8px}
+#pickaxeView .pk-buy-card-desc{font-size:clamp(13px,3.7vw,14.5px);line-height:1.35;font-weight:500;text-align:center;color:#d2d6dc;margin:0 0 4px}
+#pickaxeView .pk-buy-card-art{display:block;width:clamp(92px,20vh,148px);height:clamp(92px,20vh,148px);margin:auto 0;image-rendering:pixelated;flex:none}
+#pickaxeView .pk-buy-activate{margin:4px 0 14px;min-width:150px;height:46px;padding:0 22px;border:2px solid #ffd400!important;border-radius:8px;background:#050607!important;color:#fff!important;font-size:15px!important;font-weight:600!important;letter-spacing:.04em}
+#pickaxeView .pk-buy-activate:active{background:#ffd400!important;color:#111!important}
+#pickaxeView .pk-buy-card-price{flex:none;width:calc(100% + 28px);margin:0 -14px;height:40px;display:flex;align-items:center;justify-content:center;gap:5px;background:#ffd400;color:#0b0c0e;font-size:15.5px;font-weight:500;white-space:nowrap}
+#pickaxeView .pk-buy-card-price b{font-weight:800}
+#pickaxeView .pk-buy-dots{flex:none;display:flex;align-items:center;justify-content:center;gap:7px;height:30px}
+#pickaxeView .pk-buy-dot{width:7px!important;height:7px!important;min-width:0!important;border-radius:50%;border:none!important;background:#4a4f57!important;padding:0!important;transition:all .2s}
+#pickaxeView .pk-buy-dot.active{width:18px!important;border-radius:4px;background:#ffd400!important}
+#pickaxeView .pk-buy-bet{flex:none;padding:2px 14px 0;display:flex;flex-direction:column;align-items:center;gap:9px}
+#pickaxeView .pk-buy-bet-label{font-size:17px;font-weight:500;letter-spacing:.03em;color:#fff}
+#pickaxeView .pk-buy-bet-row{display:flex;align-items:center;gap:12px;width:100%;max-width:340px}
+#pickaxeView .pk-buy-bet-edge{display:flex;flex-direction:column;align-items:center;gap:3px;width:42px;flex:none;font-size:12px;font-weight:400;color:#9aa1ab}
+#pickaxeView .pk-buy-bet-edge b{font-size:14px;font-weight:600;color:#dfe3e8}
+#pickaxeView .pk-buy-bet-box{flex:1 1 auto;display:flex;align-items:center;height:52px;background:#060708;border:1px solid #1a1d21;border-radius:10px;overflow:hidden}
+#pickaxeView .pk-buy-bet-box button{flex:0 0 50px;width:50px;height:100%;border:none!important;background:transparent!important;color:#fff!important;font-size:26px!important;font-weight:400!important;display:flex;align-items:center;justify-content:center}
+#pickaxeView #pkBuyBet{flex:1 1 auto;width:0;min-width:0;height:100%;border:none;background:transparent;color:#fff;text-align:center;font:500 27px Montserrat,system-ui,sans-serif;-moz-appearance:textfield;padding:0;outline:none}
+#pickaxeView #pkBuyBet::-webkit-inner-spin-button,#pickaxeView #pkBuyBet::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+@media (max-height: 640px) {
+    #pickaxeView .pk-buy-modal{padding-bottom:70px}
+    #pickaxeView .pk-buy-card{padding-top:12px}
+    #pickaxeView .pk-buy-card-price{height:34px;font-size:14px}
+    #pickaxeView .pk-buy-activate{height:40px;margin-bottom:10px}
+    #pickaxeView .pk-buy-bet-box{height:44px}
+    #pickaxeView #pkBuyBet{font-size:22px}
+    #pickaxeView .pk-buy-dots{height:22px}
+}
 .pk-reel-overlay{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(8,12,20,0.75);pointer-events:none}
 .pk-reel-canvas{position:relative;width:min(80vw,340px);height:min(80vw,340px);display:block}
 .pk-reel-result{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);font:900 clamp(16px,5vw,24px) "Luckiest Guy",cursive;color:#ffd76a;text-shadow:0 2px 8px rgba(0,0,0,.7);white-space:nowrap;pointer-events:none}
