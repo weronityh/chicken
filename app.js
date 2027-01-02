@@ -7597,8 +7597,24 @@ window.initFishing = fkInit;
    ============================================================ */
 
 /* ---------- Константы ---------- */
-const PK_GRID_W = 7;
-const PK_GRID_H = 120;
+/* PK_FP_CLIENT_V1: поле 10×400 блоков по 32 юнита (1:1 Falling Pickaxe / Pixmove) */
+const PK_GRID_W = 10;
+const PK_GRID_H = 400;
+const PK_FP_BS = 32;
+const PK_FP_FPS = 69;
+const PK_FP_TIERS = ['wood', 'stone', 'iron', 'diamond'];
+const PK_BLOCK_BY_CODE = { g: 'grass', d: 'dirt', s: 'stone', c: 'cobblestone', w: 'crafting_table', t: 'tnt', l: 'slime', a: 'stretch' };
+const PK_ORE_BY_CODE = { c: 'copper', r: 'redstone', o: 'gold', d: 'diamond', e: 'emerald' };
+const PK_ORE_HP = { copper: 5, redstone: 10, gold: 15, diamond: 20, emerald: 30 };
+const PK_SPRITE_FOR_TYPE = {
+  grass: 'block_grass', dirt: 'block_dirt', stone: 'block_stone', copper: 'block_copper', redstone: 'block_redstone',
+  gold: 'block_gold', diamond: 'block_diamond', emerald: 'block_emerald', tnt: 'block_tnt',
+  stretch: 'block_arrow', crafting_table: 'block_workbench'
+};
+const PK_TEX_FOR_TYPE = {
+  grass: 'dirt_grass', dirt: 'dirt', stone: 'stone', cobblestone: 'cobblestone', crafting_table: 'workbench', tnt: 'tnt',
+  slime: 'slime', stretch: 'arrow', copper: 'copper', redstone: 'redstone', gold: 'gold', diamond: 'diamond', emerald: 'emerald'
+};
 const PK_TIER_COLORS = { wood: '#9c6635', stone: '#94a3b8', iron: '#e2e8f0', diamond: '#2dd4bf' };
 const PK_TIER_NAMES = { wood: 'Дерево', stone: 'Камень', iron: 'Железо', diamond: 'Алмаз' };
 const PK_TIER_HP = { wood: 100, stone: 150, iron: 200, diamond: 400 };
@@ -7611,16 +7627,21 @@ const PK_REEL_SYMBOLS = [
 ];
 const PK_BLOCK_COLORS = {
   empty:     'transparent',
+  grass:     '#5aa93a',
   dirt:      '#7c4d25',
   stone:     '#64748b',
+  cobblestone: '#6b7280',
+  crafting_table: '#b45309',
+  slime:     '#84cc16',
+  stretch:   '#38bdf8',
+  tnt:       '#ef4444',
+  arrow:     '#3b82f6',
+  workbench: '#b45309',
   copper:    '#d97706',
   redstone:  '#dc2626',
   gold:      '#eab308',
   diamond:   '#06b6d4',
-  emerald:   '#10b981',
-  tnt:       '#ef4444',
-  arrow:     '#3b82f6',
-  workbench: '#b45309'
+  emerald:   '#10b981'
 };
 const PK_BLOCK_PAYOUTS = {
   copper: 0.01, redstone: 0.05, gold: 0.2, diamond: 1.0, emerald: 5.0
@@ -7655,17 +7676,21 @@ let pkConsecutiveLosses = 0;
 let pkLastFrameTime = 0;
 let pkNearMissDone = false;
 let _pkOnRoundComplete = null;
+let pkCameraX = 0, pkZoom = 2, pkAnchorY = 0.42, pkCameraSnap = true;
+let pkDrawShakeX = 0, pkDrawShakeY = 0;
+let pkWinScale = 0, pkRawWinShown = 0;
+let pkEndFinishAt = 0;
 
 let pkPickaxe = {
   tier: 'wood',
   hp: 100,
   maxHp: 100,
   x: 0,
-  y: 0,
+  y: -96,
   vx: 0,
   vy: 0,
   angle: 0,
-  angularVel: 6,
+  angularVel: 0,
   scale: 1,
   scaleTimer: 0,
   hitScale: 1,
@@ -7673,7 +7698,6 @@ let pkPickaxe = {
   trailAccum: 0,
   hitCooldowns: new Map()
 };
-
 
 
 /* ---------- Аудио ---------- */
@@ -7782,12 +7806,13 @@ function pkResizeCanvas() {
 function pkCalcGridLayout(cssW, cssH) {
   const view = pkEl('pickaxeView');
   if (!view) return;
-  const w = cssW || view.clientWidth;
-  const h = cssH || 420;
-  const availW = Math.max(1, w - 24);
-  pkCellSize = Math.max(28, Math.min(Math.floor(availW / PK_GRID_W), 58));
-  pkGridOriginX = Math.max(0, (w - PK_GRID_W * pkCellSize) / 2);
-  pkGridOriginY = Math.max(190, Math.floor(h * 0.52));
+  const w = cssW || view.clientWidth || 390;
+  const h = cssH || view.clientHeight || 600;
+  // Размер блока на экране: ~5.6 блоков по ширине (как в оригинале на портрете), 44..96 px.
+  const blockPx = Math.max(44, Math.min(Math.min(w, h * 1.15) / 5.6, 96));
+  pkCellSize = blockPx;
+  pkZoom = blockPx / PK_FP_BS;
+  pkAnchorY = 0.42;
 }
 
 /* ---------- Пиксель-арт текстуры и рисование (1-в-1 Falling Pickaxe) ---------- */
@@ -7868,7 +7893,21 @@ function pkInitTextures() {
       g.fillRect(6, 2, 1, 12); g.fillRect(10, 2, 1, 12);
     });
 
-    const keys = ['dirt', 'dirt_grass', 'stone', 'copper', 'redstone', 'gold', 'diamond', 'emerald', 'tnt', 'arrow', 'workbench'];
+    T.cobblestone = pkMakeTex(16, (g) => {
+      g.fillStyle = '#6b7280'; g.fillRect(0, 0, 16, 16);
+      g.fillStyle = '#4b5563';
+      g.fillRect(0, 0, 16, 1); g.fillRect(0, 5, 16, 1); g.fillRect(0, 11, 16, 1);
+      g.fillRect(4, 1, 1, 4); g.fillRect(11, 1, 1, 4); g.fillRect(0, 6, 1, 5); g.fillRect(7, 6, 1, 5); g.fillRect(13, 6, 1, 5); g.fillRect(3, 12, 1, 4); g.fillRect(10, 12, 1, 4);
+      g.fillStyle = '#9ca3af';
+      g.fillRect(1, 2, 2, 1); g.fillRect(6, 2, 3, 1); g.fillRect(12, 2, 2, 1); g.fillRect(2, 8, 3, 1); g.fillRect(9, 8, 2, 1); g.fillRect(14, 8, 1, 1); g.fillRect(5, 13, 3, 1); g.fillRect(12, 13, 2, 1);
+    });
+    T.slime = pkMakeTex(16, (g) => {
+      g.fillStyle = 'rgba(132, 204, 22, 0.82)'; g.fillRect(0, 0, 16, 16);
+      g.fillStyle = 'rgba(190, 242, 100, 0.85)'; g.fillRect(2, 2, 6, 3); g.fillRect(3, 12, 4, 2);
+      g.fillStyle = 'rgba(63, 98, 18, 0.65)'; g.fillRect(0, 0, 16, 1); g.fillRect(0, 15, 16, 1); g.fillRect(0, 0, 1, 16); g.fillRect(15, 0, 1, 16);
+      g.fillStyle = 'rgba(236, 252, 203, 0.9)'; g.fillRect(10, 5, 2, 2); g.fillRect(11, 9, 2, 2);
+    });
+    const keys = ['dirt', 'dirt_grass', 'stone', 'cobblestone', 'slime', 'copper', 'redstone', 'gold', 'diamond', 'emerald', 'tnt', 'arrow', 'workbench'];
     const complete = keys.every(k => T[k] && T[k].width > 0 && T[k].height > 0);
     if (!complete) {
       PK_TEX._failAt = Date.now();
@@ -7962,61 +8001,108 @@ function pkSafeDrawImage(ctx, src, dx, dy, dw, dh) {
 }
 
 function pkCreatePreviewGrid() {
-  const pool = ['dirt', 'dirt', 'stone', 'copper', 'redstone', 'gold', 'tnt', 'workbench', 'diamond'];
-  const grid = [];
-  for (let y = 0; y < 25; y++) {
-    const row = [];
-    for (let x = 0; x < PK_GRID_W; x++) {
-      const t = y === 0 ? 'dirt' : pool[(y * 7 + x * 3 + Math.floor(Math.random() * 4)) % pool.length];
-      row.push({ type: t, hp: 5, maxHp: 5, hitFlash: 0, hitShake: 0 });
+  // Демонстрационное поле, пока нет раунда (детерминированное, без запросов к серверу).
+  const H = PK_GRID_H, W = PK_GRID_W;
+  const grid = new Array(H);
+  let s = 0x5eed1234;
+  const rnd = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  const table = [['dirt', 0.001], ['stone', 100], ['cobblestone', 100], ['crafting_table', 6], ['tnt', 3], ['slime', 1], ['stretch', 2]];
+  for (let y = 0; y < H; y++) {
+    const row = new Array(W);
+    for (let x = 0; x < W; x++) {
+      let type = 'dirt';
+      if (y === 0) type = 'grass';
+      else if (y < 11) {
+        const pr = (y < 10 ? y : 10) / 10;
+        type = rnd() < pr ? (rnd() < 0.5 ? 'stone' : 'cobblestone') : 'dirt';
+      } else {
+        const e = y - 11;
+        const ct = 6 * Math.exp(-e / 20);
+        const sum = 100 + 100 + ct + 3 + 1 + 2;
+        let r = rnd() * sum, acc = 0;
+        type = 'stretch';
+        const arr = [['dirt', 0.001], ['stone', 100], ['cobblestone', 100], ['crafting_table', ct], ['tnt', 3], ['slime', 1], ['stretch', 2]];
+        for (const [k, w] of arr) { acc += w; if (r < acc) { type = k; break; } }
+      }
+      let ore = null;
+      if (y >= 11 && (type === 'stone' || type === 'cobblestone' || type === 'dirt')) {
+        const r = rnd();
+        if (y >= 40 && r < 0.012) ore = 'emerald';
+        else if (y >= 30 && r < 0.03) ore = 'diamond';
+        else if (y >= 20 && r < 0.06) ore = 'gold';
+        else if (y >= 10 && r < 0.10) ore = 'redstone';
+        else if (r < 0.16) ore = 'copper';
+      }
+      const shown = ore || type;
+      const maxHp = ore ? (PK_ORE_HP[ore] || 1) : (type === 'stretch' ? 10 : 1);
+      row[x] = { type: shown, base: type, ore, hp: maxHp, maxHp, dead: false, hitFlash: 0, hitShake: 0 };
     }
-    grid.push(row);
+    grid[y] = row;
   }
   return grid;
 }
 
-function pkDrawBlock(ctx, cx, cy, cs, cell, rowIdx) {
-  if (!cell) return;
-  const type = cell.type, hp = cell.hp, maxHp = cell.maxHp;
-  if (!type || type === 'empty' || hp <= 0) return;
+function pkBuildFieldGrid(field) {
+  const W = Math.max(1, Number(field && field.w) || PK_GRID_W);
+  const H = Math.max(1, Number(field && field.h) || PK_GRID_H);
+  const rows = Array.isArray(field && field.rows) ? field.rows : [];
+  const ores = Array.isArray(field && field.ores) ? field.ores : [];
+  const grid = new Array(H);
+  for (let y = 0; y < H; y++) {
+    const rs = String(rows[y] || 'ssssssssss');
+    const os = String(ores[y] || '..........');
+    const row = new Array(W);
+    for (let x = 0; x < W; x++) {
+      const b = rs[x] || 's';
+      const o = os[x] || '.';
+      const ore = PK_ORE_BY_CODE[o] || null;
+      const base = PK_BLOCK_BY_CODE[b] || 'stone';
+      const type = ore || base;
+      const maxHp = ore ? (PK_ORE_HP[ore] || 1) : (base === 'stretch' ? 10 : 1);
+      row[x] = { type, base, ore, hp: maxHp, maxHp, dead: false, hitFlash: 0, hitShake: 0 };
+    }
+    grid[y] = row;
+  }
+  return grid;
+}
+
+function pkDrawBlock(ctx, bx, by, cs, cell, rowIdx) {
+  if (!cell || cell.dead) return;
+  const type = cell.type;
+  if (!type || type === 'empty') return;
   pkLoadSprites();
   pkInitTextures();
 
   const flash = Math.max(0, Math.min(1, cell.hitFlash || 0));
   const shake = Math.max(0, Math.min(1, cell.hitShake || 0));
-
-  const spriteKey = (type === 'dirt' && rowIdx === 0) ? 'block_grass' : ('block_' + type);
-  const img = PK_SPRITES[spriteKey];
-  const texKey = (type === 'dirt' && rowIdx === 0) ? 'dirt_grass' : type;
+  const img = PK_SPRITES[PK_SPRITE_FOR_TYPE[type] || ''];
+  const texKey = PK_TEX_FOR_TYPE[type] || 'stone';
   const tex = PK_TEX[texKey] || PK_TEX.stone;
 
   ctx.save();
   if (shake > 0) {
-    // Дрожь и лёгкое сжатие блока при ударе (scale 0.92..1.0)
     const sc = 1 - 0.08 * shake;
     const jx = (Math.random() - 0.5) * cs * 0.07 * shake;
     const jy = (Math.random() - 0.5) * cs * 0.07 * shake;
-    ctx.translate(cx + cs * 0.5 + jx, cy + cs * 0.5 + jy);
+    ctx.translate(bx + cs * 0.5 + jx, by + cs * 0.5 + jy);
     ctx.rotate((Math.random() - 0.5) * 0.05 * shake);
     ctx.scale(sc, sc);
     ctx.translate(-cs * 0.5, -cs * 0.5);
   } else {
-    ctx.translate(cx, cy);
+    ctx.translate(bx, by);
   }
 
   let blockDrawn = false;
-  if (pkImageReady(img)) blockDrawn = pkSafeDrawImage(ctx, img, 0, 0, cs, cs);
-  if (!blockDrawn && pkImageReady(tex)) blockDrawn = pkSafeDrawImage(ctx, tex, 0, 0, cs, cs);
+  if (pkImageReady(img)) blockDrawn = pkSafeDrawImage(ctx, img, 0, 0, cs + 0.5, cs + 0.5);
+  if (!blockDrawn && pkImageReady(tex)) blockDrawn = pkSafeDrawImage(ctx, tex, 0, 0, cs + 0.5, cs + 0.5);
   if (!blockDrawn) {
-    // Последний рубеж: если ни спрайт, ни текстура недоступны — рисуем цветной блок,
-    // чтобы игра оставалась играбельной и не падала.
     ctx.fillStyle = PK_BLOCK_COLORS[type] || '#7c4d25';
-    ctx.fillRect(0, 0, cs, cs);
+    ctx.fillRect(0, 0, cs + 0.5, cs + 0.5);
   }
 
-  // Трещины при получении урона
-  if (maxHp > 1 && hp < maxHp) {
-    const stage = Math.min(4, Math.ceil((1 - hp / maxHp) * 4));
+  // Трещины при получении урона (руды/стрелка)
+  if (cell.maxHp > 1 && cell.hp < cell.maxHp) {
+    const stage = Math.min(4, Math.max(1, Math.ceil((1 - cell.hp / cell.maxHp) * 4)));
     ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
     ctx.lineWidth = Math.max(2, cs * 0.05);
     ctx.beginPath();
@@ -8028,11 +8114,10 @@ function pkDrawBlock(ctx, cx, cy, cs, cell, rowIdx) {
     ctx.stroke();
   }
 
-  ctx.strokeStyle = 'rgba(0,0,0,0.28)';
+  ctx.strokeStyle = 'rgba(0,0,0,0.22)';
   ctx.lineWidth = 1;
   ctx.strokeRect(0, 0, cs, cs);
 
-  // Белая вспышка при ударе
   if (flash > 0) {
     ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.45).toFixed(3) + ')';
     ctx.fillRect(0, 0, cs, cs);
@@ -8074,38 +8159,45 @@ function pkDrawPickaxe(ctx, centerX, centerY, cs, tier, scale, rotation, hp, max
   }
 }
 
-function pkDrawParticles(ctx, camY, dt = 0.016) {
-  // Нормируем скорости/затухание по кадру 60 FPS, чтобы физика была одинаковой в 60 и 120 Гц
-  const f = Math.min(2.5, Math.max(0.1, dt * 60));
+function pkWorldToScreen(wx, wy) {
+  const zoom = pkZoom || ((pkCellSize || 64) / PK_FP_BS);
+  const w = pkCssW || 390, h = pkCssH || 600;
+  return {
+    x: w / 2 + (wx - pkCameraX) * zoom + pkDrawShakeX,
+    y: h * pkAnchorY + (wy - pkCameraY) * zoom + pkDrawShakeY
+  };
+}
+
+function pkDrawParticles(ctx, dt = 0.016) {
+  const zoom = pkZoom || ((pkCellSize || 64) / PK_FP_BS);
+  const step = Math.min(0.05, Math.max(0.001, dt));
   for (let i = pkParticles.length - 1; i >= 0; i--) {
     const p = pkParticles[i];
-    p.x += (p.vx || 0) * f;
-    p.y += (p.vy || 0) * f;
-    p.vy += (p.gravity !== undefined ? p.gravity : 0.18) * f;
-    if (p.vr) p.rot = (p.rot || 0) + p.vr * f;
-    p.life -= (p.decay !== undefined ? p.decay : 0.03) * f;
+    p.x += (p.vx || 0) * step;
+    p.y += (p.vy || 0) * step;
+    p.vy += (p.gravity !== undefined ? p.gravity : 700) * step;
+    if (p.vr) p.rot = (p.rot || 0) + p.vr * step;
+    p.life -= (p.decay !== undefined ? p.decay : 1.6) * step;
     if (p.life <= 0) { pkParticles.splice(i, 1); continue; }
-
+    const sp = pkWorldToScreen(p.x, p.y);
     const a = Math.max(0, Math.min(1, p.life));
     if (p.kind === 'ring') {
-      // Расширяющееся кольцо свечения для ценных руд
       const prog = 1 - a;
-      const r = p.size + p.grow * (1 - Math.pow(1 - prog, 2));
+      const r = (p.size + p.grow * (1 - Math.pow(1 - prog, 2))) * zoom;
       ctx.globalAlpha = a * 0.9;
       ctx.strokeStyle = p.color;
       ctx.lineWidth = Math.max(1, (p.lineWidth || 3) * a);
       ctx.beginPath();
-      ctx.arc(p.x, p.y - camY, r, 0, Math.PI * 2);
+      ctx.arc(sp.x, sp.y, r, 0, Math.PI * 2);
       ctx.stroke();
       ctx.globalAlpha = 1;
       continue;
     }
     if (p.kind === 'shard') {
-      // Осколок блока: вращение, гравитация, затухание
-      const s = p.size;
+      const s = p.size * zoom;
       const hgt = s * (p.aspect || 0.7);
       ctx.save();
-      ctx.translate(p.x, p.y - camY);
+      ctx.translate(sp.x, sp.y);
       ctx.rotate(p.rot || 0);
       ctx.globalAlpha = a;
       ctx.fillStyle = p.color;
@@ -8116,48 +8208,48 @@ function pkDrawParticles(ctx, camY, dt = 0.016) {
       continue;
     }
     if (p.kind === 'spark') {
-      // Светящаяся искра (золото/бирюза)
-      const r = p.size * (0.45 + 0.55 * a);
+      const r = p.size * (0.45 + 0.55 * a) * zoom;
       ctx.globalAlpha = a;
       ctx.fillStyle = p.color;
       ctx.beginPath();
-      ctx.arc(p.x, p.y - camY, r, 0, Math.PI * 2);
+      ctx.arc(sp.x, sp.y, r, 0, Math.PI * 2);
       ctx.fill();
       ctx.globalAlpha = a * 0.3;
       ctx.beginPath();
-      ctx.arc(p.x, p.y - camY, r * 2.2, 0, Math.PI * 2);
+      ctx.arc(sp.x, sp.y, r * 2.2, 0, Math.PI * 2);
       ctx.fill();
       ctx.globalAlpha = 1;
       continue;
     }
-    // Классические квадратные частицы
+    const sq = Math.max(1, (p.size || 3) * zoom);
     ctx.globalAlpha = a;
     ctx.fillStyle = p.color;
-    ctx.fillRect(Math.floor(p.x), Math.floor(p.y - camY), p.size, p.size);
+    ctx.fillRect(Math.round(sp.x), Math.round(sp.y), sq, sq);
     ctx.globalAlpha = 1;
   }
 }
 
-function pkDrawFloatText(ctx, camY) {
+function pkDrawFloatText(ctx, dt = 0.016) {
+  const step = Math.min(0.05, Math.max(0.001, dt));
   for (let i = pkFloatTexts.length - 1; i >= 0; i--) {
     const t = pkFloatTexts[i];
-    t.y -= t.vy; t.life -= 0.022;
+    t.y -= (t.vy || 40) * step; t.life -= 1.4 * step;
     if (t.life <= 0) { pkFloatTexts.splice(i, 1); continue; }
-    ctx.globalAlpha = Math.max(0, t.life);
+    const sp = pkWorldToScreen(t.x, t.y);
+    ctx.globalAlpha = Math.max(0, Math.min(1, t.life));
     ctx.lineWidth = 3;
     ctx.strokeStyle = 'rgba(0,0,0,0.85)';
     ctx.font = '900 15px monospace, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.strokeText(t.text, Math.floor(t.x), Math.floor(t.y - camY));
+    ctx.strokeText(t.text, Math.floor(sp.x), Math.floor(sp.y));
     ctx.fillStyle = t.color || '#ffd700';
-    ctx.fillText(t.text, Math.floor(t.x), Math.floor(t.y - camY));
+    ctx.fillText(t.text, Math.floor(sp.x), Math.floor(sp.y));
     ctx.globalAlpha = 1;
   }
 }
 
 function pkPushParticle(p) {
   pkParticles.push(p);
-  // Жёсткий лимит активных частиц (<= 60) — убираем самые старые
   if (pkParticles.length > PK_MAX_PARTICLES) {
     pkParticles.splice(0, pkParticles.length - PK_MAX_PARTICLES);
   }
@@ -8169,25 +8261,24 @@ function pkSpawnParticles(x, y, color, count) {
     pkPushParticle({
       kind: 'square',
       x, y,
-      vx: (Math.random() - 0.5) * 4.5,
-      vy: (Math.random() - 0.5) * 4.5 - 1.2,
-      gravity: 0.18,
-      decay: 0.03,
+      vx: (Math.random() - 0.5) * 150,
+      vy: (Math.random() - 0.5) * 150 - 40,
+      gravity: 700,
+      decay: 2.4,
       life: 1,
-      size: Math.max(3, Math.floor(Math.random() * 4) + 2),
+      size: 1.5 + Math.random() * 2,
       color
     });
   }
 }
 
 function pkSpawnShards(x, y, color, count, opts = {}) {
-  const cs = pkCellSize || 48;
   const spread = opts.spread || 1;
-  const jitter = opts.jitter !== undefined ? opts.jitter : cs * 0.35;
+  const jitter = opts.jitter !== undefined ? opts.jitter : 8;
   for (let i = 0; i < count; i++) {
     const ang = Math.random() * Math.PI * 2;
-    const speed = (1.6 + Math.random() * 4.4) * spread;
-    const size = Math.max(4, Math.round(cs * (0.09 + Math.random() * 0.15)));
+    const speed = (55 + Math.random() * 140) * spread;
+    const size = 2.6 + Math.random() * 3.6;
     const shadeRoll = Math.random();
     const shardColor = shadeRoll < 0.18 ? '#ffffff' : color;
     pkPushParticle({
@@ -8195,14 +8286,14 @@ function pkSpawnShards(x, y, color, count, opts = {}) {
       x: x + (Math.random() - 0.5) * jitter,
       y: y + (Math.random() - 0.5) * jitter,
       vx: Math.cos(ang) * speed,
-      vy: Math.sin(ang) * speed - 1.9,
-      gravity: 0.2 + Math.random() * 0.12,
-      decay: 0.017 + Math.random() * 0.012,
+      vy: Math.sin(ang) * speed - 55,
+      gravity: 720 + Math.random() * 260,
+      decay: 0.9 + Math.random() * 0.5,
       life: 1,
       size,
       aspect: 0.5 + Math.random() * 0.65,
       rot: Math.random() * Math.PI * 2,
-      vr: (Math.random() - 0.5) * 0.36,
+      vr: (Math.random() - 0.5) * 14,
       color: shardColor
     });
   }
@@ -8210,38 +8301,35 @@ function pkSpawnShards(x, y, color, count, opts = {}) {
 
 function pkSpawnValuableBurst(x, y, type) {
   const pal = PK_VALUABLE_COLORS[type] || PK_VALUABLE_COLORS.gold;
-  const cs = pkCellSize || 48;
-  // Расширяющееся кольцо свечения
   pkPushParticle({
     kind: 'ring',
-    x, y, vx: 0, vy: 0, gravity: 0, decay: 0.034,
+    x, y, vx: 0, vy: 0, gravity: 0, decay: 2.0,
     life: 1,
-    size: cs * 0.32,
-    grow: cs * 1.55,
+    size: 9,
+    grow: 44,
     lineWidth: 3.2,
     color: pal.spark
   });
-  // Золотые/бирюзовые искры
   const sparks = PERF.lite ? 6 : 10;
   for (let i = 0; i < sparks; i++) {
     const ang = Math.random() * Math.PI * 2;
-    const speed = 2.0 + Math.random() * 4.4;
+    const speed = 65 + Math.random() * 140;
     pkPushParticle({
       kind: 'spark',
       x, y,
       vx: Math.cos(ang) * speed,
-      vy: Math.sin(ang) * speed - 1.9,
-      gravity: 0.1,
-      decay: 0.026 + Math.random() * 0.014,
+      vy: Math.sin(ang) * speed - 55,
+      gravity: 280,
+      decay: 1.5 + Math.random() * 0.8,
       life: 1,
-      size: 2.6 + Math.random() * 2.8,
+      size: 1.6 + Math.random() * 1.8,
       color: (i % 3 === 0) ? '#ffffff' : ((i % 2) ? pal.spark : pal.spark2)
     });
   }
 }
 
 function pkSpawnFloatText(x, y, text, color) {
-  pkFloatTexts.push({ x, y, vy: 0.9, life: 1, text, color });
+  pkFloatTexts.push({ x, y, vy: 42, life: 1, text, color });
 }
 
 /* ---------- Портал-рулетка прямо поверх шахты ---------- */
@@ -8392,8 +8480,12 @@ function pkSpinSlot(callback, forcedLosses) {
 
 
 /* ---------- Рендер игрового поля (небо, острова, стены, блоки, кирка) ---------- */
-function pkExplodeTNT(gx, gy, payoutAdded = 0) {
-  // Мягкая тряска экрана + короткая белая вспышка на весь экран шахты
+function pkBlockCenter(gx, gy) {
+  return { x: (gx - (PK_GRID_W - 1) / 2) * PK_FP_BS, y: gy * PK_FP_BS };
+}
+
+// Вспышка/тряска/разрушение блоков от TNT. blast: [[x, y, blockCode, oreCode|0, win], ...]
+function pkExplodeTNT(gx, gy, blast) {
   pkShakeX = 8;
   pkShakeY = 6;
   pkTntFlash = 1;
@@ -8401,194 +8493,195 @@ function pkExplodeTNT(gx, gy, payoutAdded = 0) {
   if (!pkSkip && soundOn) pkTone(65, 0.35, 'sawtooth', 0.16, 0, 35);
   haptic('heavy');
 
-  const cx = pkGridOriginX + (gx + 0.5) * pkCellSize;
-  const cy = pkGridOriginY + (gy + 0.5) * pkCellSize;
-  pkSpawnFloatText(cx, cy, 'TNT!', '#ef4444');
-  if (payoutAdded > 0) {
-    pkSpawnFloatText(cx, cy - 18, '+' + payoutAdded + 'x', '#ffd700');
-  }
+  const c0 = pkBlockCenter(gx, gy);
+  pkSpawnFloatText(c0.x, c0.y, 'TNT!', '#ef4444');
   pkPickaxe.hitScale = 1.18;
 
-  for (let dy = -1; dy <= 1; dy++) {
-    for (let dx = -1; dx <= 1; dx++) {
-      const nx = gx + dx;
-      const ny = gy + dy;
-      if (ny < 0 || ny >= PK_GRID_H || nx < 0 || nx >= PK_GRID_W) continue;
-      const cell = pkGrid[ny]?.[nx];
-      if (!cell || cell.type === 'empty' || cell.hp <= 0) continue;
-
-      const bx = pkGridOriginX + (nx + 0.5) * pkCellSize;
-      const by = pkGridOriginY + (ny + 0.5) * pkCellSize;
-      const bType = cell.type;
-      const col = PK_BLOCK_COLORS[bType] || '#f97316';
-      if (bType === 'tnt') {
-        pkSpawnParticles(bx, by, col, 6);
-      } else {
-        pkSpawnShards(bx, by, col, 4, { spread: 1.35 });
-      }
-      if (PK_VALUABLE_COLORS[bType]) pkSpawnValuableBurst(bx, by, bType);
-      cell.hp = 0;
-      cell.type = 'empty';
-      cell.hitFlash = 0;
-      cell.hitShake = 0;
-    }
+  let rawAdded = 0;
+  const list = Array.isArray(blast) ? blast : [];
+  for (const b of list) {
+    if (!Array.isArray(b)) continue;
+    const bxg = Number(b[0]), byg = Number(b[1]);
+    const ore = PK_ORE_BY_CODE[b[3]] || null;
+    const bType = ore || PK_BLOCK_BY_CODE[b[2]] || 'stone';
+    const win = Number(b[4]) || 0;
+    rawAdded += win;
+    const cell = pkGrid[byg] && pkGrid[byg][bxg];
+    if (cell) { cell.dead = true; cell.hp = 0; cell.hitFlash = 0; cell.hitShake = 0; }
+    const bc = pkBlockCenter(bxg, byg);
+    const col = PK_BLOCK_COLORS[bType] || '#f97316';
+    if (bType === 'tnt') pkSpawnParticles(bc.x, bc.y, col, 6);
+    else pkSpawnShards(bc.x, bc.y, col, 4, { spread: 1.35 });
+    if (PK_VALUABLE_COLORS[bType]) pkSpawnValuableBurst(bc.x, bc.y, bType);
   }
+  if (rawAdded > 0) pkAddRawWin(rawAdded);
+}
+
+function pkAddRawWin(rawWin) {
+  if (!(rawWin > 0)) return 0;
+  const prev = +(pkRawWinShown * pkWinScale).toFixed(2);
+  pkRawWinShown += rawWin;
+  const nowShown = +(pkRawWinShown * pkWinScale).toFixed(2);
+  pkWinShown = nowShown;
+  const bet = Number(pkEl('pkBet')?.value) || 0;
+  const multEl = pkEl('pkMult');
+  if (multEl) {
+    multEl.innerHTML = withGoldStars(nowShown > 0
+      ? '+' + formatStars(bet * nowShown) + ' ⭐ · x' + nowShown.toFixed(2)
+      : 'x0.00');
+  }
+  return +(nowShown - prev).toFixed(2);
+}
+
+function pkClearCell(gx, gy) {
+  const cell = pkGrid[gy] && pkGrid[gy][gx];
+  if (cell) { cell.dead = true; cell.hp = 0; cell.hitFlash = 0; cell.hitShake = 0; }
+  return cell;
 }
 
 let pkSimElapsed = 0;
 let pkSimHoldUntil = 0;
 let pkEventCursor = 0;
 
-function pkPosToPixel(ev) {
-  return {
-    x: pkGridOriginX + ev.nx * (PK_GRID_W * pkCellSize),
-    y: pkGridOriginY + ev.ny * pkCellSize
-  };
-}
-
-// Позиция кирки: линейная интерполяция (lerp) между соседними pos-событиями по времени
+// Позиция кирки: линейная интерполяция между соседними pos-событиями (в мировых координатах)
 function pkSamplePickaxePos(t) {
   const arr = pkPosEvents;
   if (!arr.length) return null;
   while (pkPosCursor < arr.length - 1 && arr[pkPosCursor + 1].t <= t) pkPosCursor++;
   const p0 = arr[pkPosCursor];
   const p1 = arr[pkPosCursor + 1];
-  const q0 = pkPosToPixel(p0);
   if (p1) {
     const span = p1.t - p0.t;
     if (span > 0) {
       const a = Math.max(0, Math.min(1, (t - p0.t) / span));
-      const q1 = pkPosToPixel(p1);
-      return { x: q0.x + (q1.x - q0.x) * a, y: q0.y + (q1.y - q0.y) * a, angle: p0.angle + (p1.angle - p0.angle) * a };
+      return { x: p0.x + (p1.x - p0.x) * a, y: p0.y + (p1.y - p0.y) * a, angle: p0.angle + (p1.angle - p0.angle) * a };
     }
   }
-  return { ...q0, angle: p0.angle };
-}
-
-// Ближний промах: кирка разбита, а под ней (радиус 1 клетка) остался живой алмаз/изумруд/тнт с малым остатком HP
-function pkCheckNearMiss() {
-  if (!pkGrid || !pkGrid.length) return;
-  const gx = Math.floor((pkPickaxe.x - pkGridOriginX) / pkCellSize);
-  const gy = Math.floor((pkPickaxe.y - pkGridOriginY + pkCameraY) / pkCellSize);
-  let target = null, targetX = gx, targetY = gy;
-  for (let dy = 1; dy >= -1; dy--) {
-    for (let dx = -1; dx <= 1; dx++) {
-      const nx = gx + dx, ny = gy + dy;
-      if (nx < 0 || nx >= PK_GRID_W || ny < 0 || ny >= pkGrid.length) continue;
-      const cell = pkGrid[ny]?.[nx];
-      if (!cell || cell.type === 'empty' || cell.hp <= 0) continue;
-      if ((cell.type === 'diamond' || cell.type === 'emerald' || cell.type === 'tnt') && cell.hp <= 3) {
-        target = cell; targetX = nx; targetY = ny;
-        break;
-      }
-    }
-    if (target) break;
-  }
-  if (!target) return;
-  const tx = pkGridOriginX + (targetX + 0.5) * pkCellSize;
-  const ty = pkGridOriginY + (targetY + 0.5) * pkCellSize;
-  pkSpawnFloatText(tx, ty - pkCellSize * 0.5, 'ПОЧТИ! 💎', '#c084fc');
-  target.hitShake = 1;
-  if (!pkSkip && soundOn) pkTone(920, 0.14, 'triangle', 0.05);
+  return { x: p0.x, y: p0.y, angle: p0.angle };
 }
 
 function pkStepPhysics(dt) {
-  if (!pkTimelinePlaying || !pkTimeline.length) return;
+  if (!pkTimelinePlaying) return;
   const now = performance.now();
   if (pkSimHoldUntil && now < pkSimHoldUntil) return;
 
-  const speedMult = pkTurbo ? 1.15 : 0.62;
+  // 1:1 реальное время оригинала (69 тиков/с); турбо — ускоренное воспроизведение.
+  const speedMult = pkTurbo ? 2 : 1;
   pkSimElapsed += dt * speedMult;
+  const dtTick = 1 / PK_FP_FPS;
+  const tl = pkTimeline;
+  const BS = PK_FP_BS;
+  const tierAt = (i) => PK_FP_TIERS[Math.max(0, Math.min(3, Number(i) | 0))] || pkPickaxe.tier;
 
-  const multEl = pkEl('pkMult');
-  const bet = Number(pkEl('pkBet')?.value) || 0;
+  while (pkEventCursor < tl.length) {
+    const ev = tl[pkEventCursor];
+    if (!Array.isArray(ev)) { pkEventCursor++; continue; }
+    const evT = (Number(ev[0]) || 0) * dtTick;
+    if (evT > pkSimElapsed) break;
+    pkEventCursor++;
+    const type = ev[1];
 
-  while (pkEventCursor < pkTimeline.length && pkTimeline[pkEventCursor].t <= pkSimElapsed) {
-    const ev = pkTimeline[pkEventCursor++];
-    pkPickaxe.hp = ev.hpLeft;
-    pkPickaxe.maxHp = ev.maxHp;
-    pkPickaxe.tier = ev.tier;
-    pkPickaxe.scale = ev.scale || 1;
-    pkWinShown = Number(ev.mult) || 0;
+    if (type === 0) continue; // позиция сэмплируется отдельно
 
-    if (multEl) {
-      multEl.innerHTML = withGoldStars(pkWinShown > 0
-        ? '+' + formatStars(bet * pkWinShown) + ' ⭐ · x' + pkWinShown.toFixed(2)
-        : 'x0.00');
-    }
-
-    if (ev.action === 'pos') {
-      // Сама позиция теперь вычисляется интерполяцией в pkSamplePickaxePos()
+    if (type === 9) { // spawn
+      pkPickaxe.x = Number(ev[2]) || 0;
+      pkPickaxe.y = Number(ev[3]) !== undefined ? Number(ev[3]) : -96;
+      pkPickaxe.angle = Number(ev[4]) || 0;
       continue;
-    } else if (ev.action === 'hit' || ev.action === 'destroy') {
-      const cell = pkGrid[ev.y]?.[ev.x];
-      const bx = pkGridOriginX + (ev.x + 0.5) * pkCellSize;
-      const by = pkGridOriginY + (ev.y + 0.5) * pkCellSize;
-      const color = PK_BLOCK_COLORS[ev.blockType] || '#94a3b8';
+    }
+    if (type === 1 || type === 2) { // удар / разрушение блока
+      const gx = ev[2], gy = ev[3];
+      const ore = PK_ORE_BY_CODE[ev[5]] || null;
+      const bType = ore || PK_BLOCK_BY_CODE[ev[4]] || 'stone';
+      const cell = pkGrid[gy] && pkGrid[gy][gx];
+      pkPickaxe.hp = Number(ev[7]); pkPickaxe.maxHp = Number(ev[8]); pkPickaxe.tier = tierAt(ev[9]);
+      const c = pkBlockCenter(gx, gy);
+      const col = PK_BLOCK_COLORS[bType] || '#94a3b8';
       pkShakeX = (Math.random() - 0.5) * 4;
       pkShakeY = 3;
-      pkPickaxe.hitScale = 1.18; // лёгкий отскок масштаба при ударе
-      if (!pkSkip && soundOn) pkTone(180 + (ev.y % 12) * 14, 0.04, 'square', 0.04);
-      if (cell) {
-        cell.hp = ev.blockHp;
-        if (ev.action === 'destroy' || cell.hp <= 0) {
-          const bType = ev.blockType || cell.type;
-          cell.hp = 0;
-          cell.type = 'empty';
-          cell.hitFlash = 0;
-          cell.hitShake = 0;
-          // 8–12 осколков разного размера с вращением, гравитацией и затуханием
-          const shardCount = PERF.lite ? 8 : (8 + Math.floor(Math.random() * 5));
-          pkSpawnShards(bx, by, color, shardCount, { jitter: pkCellSize * 0.45 });
-          // Ценные руды: кольцо свечения + золотые/бирюзовые искры
-          if (PK_VALUABLE_COLORS[bType]) pkSpawnValuableBurst(bx, by, bType);
-          if (ev.multAdded > 0) {
-            pkSpawnFloatText(bx, by, '+' + ev.multAdded + 'x', '#ffd700');
+      pkPickaxe.hitScale = 1.18;
+      if (type === 1) {
+        if (cell) {
+          cell.hp = Number(ev[6]) || 1;
+          cell.hitFlash = 1; cell.hitShake = 1;
+        }
+        pkSpawnParticles(c.x, c.y, col, 4);
+        if (!pkSkip && soundOn) pkTone(180 + (gy % 12) * 14, 0.04, 'square', 0.04);
+      } else {
+        if (cell) { cell.dead = true; cell.hp = 0; cell.hitFlash = 0; cell.hitShake = 0; }
+        const shardCount = PERF.lite ? 6 : (7 + Math.floor(Math.random() * 5));
+        pkSpawnShards(c.x, c.y, col, shardCount, { jitter: 12 });
+        if (PK_VALUABLE_COLORS[bType]) pkSpawnValuableBurst(c.x, c.y, bType);
+        const win = Number(ev[6]) || 0;
+        if (win > 0) {
+          const delta = pkAddRawWin(win);
+          if (delta > 0) {
+            pkSpawnFloatText(c.x, c.y, '+' + delta + 'x', PK_VALUABLE_COLORS[bType] ? (PK_VALUABLE_COLORS[bType].spark) : '#ffd700');
             if (!pkSkip && soundOn) pkTone(880, 0.08, 'triangle', 0.06);
           }
-        } else {
-          cell.hitFlash = 1;
-          cell.hitShake = 1;
-          pkSpawnParticles(bx, by, color, 4);
+        } else if (!pkSkip && soundOn) {
+          pkTone(150 + (gy % 10) * 12, 0.035, 'square', 0.03);
         }
-      } else {
-        pkSpawnParticles(bx, by, color, 3);
       }
-    } else if (ev.action === 'tnt') {
-      const cell = pkGrid[ev.y]?.[ev.x];
-      if (cell) { cell.hp = 0; cell.type = 'empty'; cell.hitFlash = 0; cell.hitShake = 0; }
-      pkExplodeTNT(ev.x, ev.y, ev.blast?.tntPayout || 0);
-    } else if (ev.action === 'arrow') {
-      const cell = pkGrid[ev.y]?.[ev.x];
-      if (cell) { cell.hp = 0; cell.type = 'empty'; cell.hitFlash = 0; cell.hitShake = 0; }
-      const bx = pkGridOriginX + (ev.x + 0.5) * pkCellSize;
-      const by = pkGridOriginY + (ev.y + 0.5) * pkCellSize;
-      pkSpawnFloatText(bx, by, 'SIZE UP!', '#38bdf8');
-      pkSpawnParticles(bx, by, '#38bdf8', 10);
-      pkPickaxe.hitScale = 1.18;
-      if (!pkSkip && soundOn) pkTone(780, 0.12, 'sine', 0.07);
-      haptic('medium');
-    } else if (ev.action === 'workbench') {
-      const cell = pkGrid[ev.y]?.[ev.x];
-      if (cell) { cell.hp = 0; cell.type = 'empty'; cell.hitFlash = 0; cell.hitShake = 0; }
-      const bx = pkGridOriginX + (ev.x + 0.5) * pkCellSize;
-      const by = pkGridOriginY + (ev.y + 0.5) * pkCellSize;
-      pkSpawnFloatText(bx, by, 'UPGRADE!', '#10F296');
-      pkSpawnParticles(bx, by, '#10F296', 14);
+      continue;
+    }
+    if (type === 3) { // TNT
+      pkPickaxe.hp = Number(ev[5]); pkPickaxe.maxHp = Number(ev[6]); pkPickaxe.tier = tierAt(ev[7]);
+      pkExplodeTNT(ev[2], ev[3], ev[4]);
+      continue;
+    }
+    if (type === 4) { // верстак — апгрейд кирки
+      const gx = ev[2], gy = ev[3];
+      pkPickaxe.tier = tierAt(ev[4]);
+      pkPickaxe.hp = Number(ev[5]); pkPickaxe.maxHp = Number(ev[6]);
+      const cell = pkClearCell(gx, gy);
+      const c = pkBlockCenter(gx, gy);
+      pkSpawnShards(c.x, c.y, '#b45309', 8, { jitter: 12 });
+      pkSpawnFloatText(c.x, c.y, 'UPGRADE! ' + (PK_TIER_NAMES[pkPickaxe.tier] || ''), '#10F296');
+      pkSpawnParticles(c.x, c.y, '#10F296', 14);
       pkPickaxe.hitScale = 1.18;
       if (!pkSkip && soundOn) pkTone(1047, 0.18, 'triangle', 0.08);
       haptic('heavy');
+      continue;
+    }
+    if (type === 5) { // стрелка (растяжение)
+      const gx = ev[2], gy = ev[3];
+      pkPickaxe.scale = Number(ev[4]) || 1;
+      pkClearCell(gx, gy);
+      const c = pkBlockCenter(gx, gy);
+      pkSpawnShards(c.x, c.y, '#38bdf8', 6, { jitter: 12 });
+      pkSpawnFloatText(c.x, c.y, 'SIZE UP!', '#38bdf8');
+      pkSpawnParticles(c.x, c.y, '#38bdf8', 10);
+      pkPickaxe.hitScale = 1.18;
+      if (!pkSkip && soundOn) pkTone(780, 0.12, 'sine', 0.07);
+      haptic('medium');
+      continue;
+    }
+    if (type === 6) { // конец растяжения
+      pkPickaxe.scale = 1;
+      continue;
+    }
+    if (type === 7) { // слизь — отскок
+      const gx = ev[2], gy = ev[3];
+      const c = pkBlockCenter(gx, gy);
+      pkSpawnParticles(c.x, c.y, '#86efac', 6);
+      if (!pkSkip && soundOn) pkTone(320, 0.08, 'sine', 0.05);
+      continue;
+    }
+    if (type === 8) { // конец падения
+      if (!pkEndFinishAt) pkEndFinishAt = now + 200;
+      continue;
     }
   }
 
-  // Плавное движение кирки: lerp между p0 и p1 по pkSimElapsed
+  // Позиция кирки: плавная интерполяция между pos-событиями
   const prevX = pkPickaxe.x;
   const prevY = pkPickaxe.y;
   const sample = pkSamplePickaxePos(pkSimElapsed);
   if (sample) {
     pkPickaxe.x = sample.x;
     pkPickaxe.y = sample.y;
-    pkPickaxe.angle = sample.angle - Math.PI / 4;
+    pkPickaxe.angle = sample.angle;
     const invDt = 1 / Math.max(dt, 0.001);
     const instVx = (pkPickaxe.x - prevX) * invDt * speedMult;
     const instVy = (pkPickaxe.y - prevY) * invDt * speedMult;
@@ -8597,12 +8690,11 @@ function pkStepPhysics(dt) {
     pkPickaxe.vy += (instVy - pkPickaxe.vy) * kV;
   }
 
-  // Плавное затухание отскока масштаба к 1.0
   pkPickaxe.hitScale += (1 - pkPickaxe.hitScale) * Math.min(1, dt * 15);
 
-  // Шлейф из 3–4 полупрозрачных следов во время быстрого падения
+  // Шлейф из 3–4 полупрозрачных следов во время быстрого падения (мировые координаты)
   pkPickaxe.trailAccum += dt;
-  if (Math.abs(pkPickaxe.vy) > 360 && pkPickaxe.trailAccum >= 0.016) {
+  if (Math.abs(pkPickaxe.vy) > 260 && pkPickaxe.trailAccum >= 0.016) {
     pkPickaxe.trailAccum = 0;
     pkPickaxe.trail.push({
       x: pkPickaxe.x,
@@ -8614,17 +8706,11 @@ function pkStepPhysics(dt) {
     if (pkPickaxe.trail.length > 4) pkPickaxe.trail.shift();
   }
 
-  if (pkEventCursor >= pkTimeline.length || pkPickaxe.hp <= 0) {
-    if (pkPickaxe.hp <= 0 && !pkNearMissDone) {
-      pkNearMissDone = true;
-      pkCheckNearMiss();
-      if (pkCurrentRound?.nearMiss) {
-        pkSpawnFloatText(pkPickaxe.x, pkPickaxe.y - pkCellSize * 0.5, 'ПОЧТИ! 💎', '#c084fc');
-        if (!pkSkip && soundOn) pkTone(920, 0.14, 'triangle', 0.05);
-        haptic('heavy');
-      }
-    }
-    pkFinishRound();
+  // Завершение раунда: все события обработаны и прошла короткая пауза
+  const allDone = pkEventCursor >= tl.length;
+  if (allDone) {
+    if (!pkEndFinishAt) pkEndFinishAt = now + 150;
+    if (now >= pkEndFinishAt) pkFinishRound();
   }
 }
 
@@ -8650,8 +8736,6 @@ function pkEnsureLoop() {
 }
 
 function pkRender(now) {
-  // Текущий кадр «израсходован»: если внутри случится ошибка, pkAnimId не останется
-  // «залипшим» ненулевым, и цикл можно будет перезапустить.
   pkAnimId = 0;
   if (!pkCtx || !pkCanvas || !pkCanvas.isConnected) return;
   try {
@@ -8662,7 +8746,6 @@ function pkRender(now) {
 
     const rawDt = pkLastFrameTime ? (now - pkLastFrameTime) / 1000 : 0.016;
     pkLastFrameTime = now;
-    // Ограничение до 0.1 c: на медленных устройствах раунд не растягивается на минуты.
     const dt = Math.min(0.1, Math.max(0.001, rawDt));
 
     if (pkTimelinePlaying) {
@@ -8670,174 +8753,201 @@ function pkRender(now) {
         pkStepPhysics(dt);
       } catch (err) {
         console.error('pickaxe physics:', err);
-        // Любая ошибка физики не должна оставлять раунд в вечном pkBusy.
         try { pkFinishRound(); } catch (e2) { console.error('pickaxe finish round:', e2); }
       }
     }
 
-  const dpr = window.devicePixelRatio || 1;
-  const w = pkCssW || (pkCanvas.width / dpr);
-  const h = pkCssH || (pkCanvas.height / dpr);
+    const dpr = window.devicePixelRatio || 1;
+    const w = pkCssW || (pkCanvas.width / dpr) || 390;
+    const h = pkCssH || (pkCanvas.height / dpr) || 600;
+    const BS = PK_FP_BS;
+    const zoom = pkZoom || ((pkCellSize || 64) / BS);
+    const bsPx = BS * zoom;
 
-  if (pkTimelinePlaying) {
-    pkTargetCameraY = Math.max(0, pkPickaxe.y - h * 0.54);
-    // Сглаживание камеры, независимое от частоты кадров (60/120 FPS)
-    const camK = 1 - Math.pow(1 - 0.18, dt * 60);
-    pkCameraY += (pkTargetCameraY - pkCameraY) * camK;
-  }
+    // Камера (мировые координаты): следит за киркой, ограничена стенами шахты [-256..256]
+    const halfW = (w / 2) / zoom;
+    const maxCamX = Math.max(0, 256 - halfW);
+    const camTX = Math.max(-maxCamX, Math.min(maxCamX, pkPickaxe.x || 0));
+    // После раунда камера остаётся на месте остановки кирки; до первого раунда — над полем.
+    const camTY = (pkTimelinePlaying || pkCurrentRound) ? (pkPickaxe.y || 0) : -96;
+    const camK = 1 - Math.pow(1 - 0.16, dt * 60);
+    if (pkCameraSnap) {
+      pkCameraX = camTX; pkCameraY = camTY; pkCameraSnap = false;
+    } else {
+      pkCameraX += (camTX - pkCameraX) * camK;
+      pkCameraY += (camTY - pkCameraY) * camK;
+    }
 
-  if (pkShakeX !== 0 || pkShakeY !== 0) {
-    const shakeDecay = Math.pow(0.82, dt * 60);
-    pkShakeX *= shakeDecay;
-    pkShakeY *= shakeDecay;
-    if (Math.abs(pkShakeX) < 0.2) pkShakeX = 0;
-    if (Math.abs(pkShakeY) < 0.2) pkShakeY = 0;
-  }
+    if (pkShakeX !== 0 || pkShakeY !== 0) {
+      const shakeDecay = Math.pow(0.82, dt * 60);
+      pkShakeX *= shakeDecay;
+      pkShakeY *= shakeDecay;
+      if (Math.abs(pkShakeX) < 0.2) pkShakeX = 0;
+      if (Math.abs(pkShakeY) < 0.2) pkShakeY = 0;
+    }
 
-  // Затухание TNT-вспышки (~180 мс) и мягкой тряски экрана
-  if (pkTntFlash > 0) pkTntFlash = Math.max(0, pkTntFlash - dt / 0.18);
-  if (pkTntShake > 0) pkTntShake = Math.max(0, pkTntShake - dt / 0.42);
-  let softX = 0, softY = 0;
-  if (pkTntShake > 0) {
-    const amp = pkTntShake * pkTntShake * 9;
-    const ts = now * 0.001;
-    softX = (Math.sin(ts * 71) * 0.65 + Math.sin(ts * 113) * 0.35) * amp;
-    softY = (Math.cos(ts * 83) * 0.65 + Math.sin(ts * 127) * 0.35) * amp;
-  }
-  const shakeX = pkShakeX + softX;
-  const shakeY = pkShakeY + softY;
+    if (pkTntFlash > 0) pkTntFlash = Math.max(0, pkTntFlash - dt / 0.18);
+    if (pkTntShake > 0) pkTntShake = Math.max(0, pkTntShake - dt / 0.42);
+    let softX = 0, softY = 0;
+    if (pkTntShake > 0) {
+      const amp = pkTntShake * pkTntShake * 9;
+      const ts = now * 0.001;
+      softX = (Math.sin(ts * 71) * 0.65 + Math.sin(ts * 113) * 0.35) * amp;
+      softY = (Math.cos(ts * 83) * 0.65 + Math.sin(ts * 127) * 0.35) * amp;
+    }
+    pkDrawShakeX = pkShakeX + softX;
+    pkDrawShakeY = pkShakeY + softY;
 
-  // Небо: используем кэшированный градиент (пересоздаётся только в pkResizeCanvas)
-  if (!pkSkyGrad) {
-    pkSkyGrad = pkCtx.createLinearGradient(0, 0, 0, h);
-    pkSkyGrad.addColorStop(0, '#60a5fa');
-    pkSkyGrad.addColorStop(0.65, '#93c5fd');
-    pkSkyGrad.addColorStop(1, '#bfdbfe');
-  }
-  pkCtx.fillStyle = pkSkyGrad;
-  pkCtx.fillRect(0, 0, w, h);
+    const anchorPx = h * pkAnchorY;
+    const sxOf = (wx) => w / 2 + (wx - pkCameraX) * zoom + pkDrawShakeX;
+    const syOf = (wy) => anchorPx + (wy - pkCameraY) * zoom + pkDrawShakeY;
 
-  pkCtx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-  pkCtx.fillRect(w * 0.08, h * 0.12, 54, 14);
-  pkCtx.fillRect(w * 0.62, h * 0.18, 68, 16);
-  pkCtx.fillStyle = '#4ade80';
-  pkCtx.beginPath();
-  pkCtx.moveTo(0, h);
-  pkCtx.lineTo(0, h * 0.72);
-  pkCtx.lineTo(w * 0.35, h * 0.56);
-  pkCtx.lineTo(w * 0.75, h * 0.68);
-  pkCtx.lineTo(w, h * 0.58);
-  pkCtx.lineTo(w, h);
-  pkCtx.closePath();
-  pkCtx.fill();
+    const fieldTopY = syOf(-BS / 2); // верхняя кромка поля (линия поверхности)
 
-  pkInitTextures();
-  const mineLeft = pkGridOriginX + shakeX;
-  const mineWidth = PK_GRID_W * pkCellSize;
-  const shaftTopY = Math.max(0, pkGridOriginY - pkCameraY);
+    // Небо (кэшированный градиент)
+    if (!pkSkyGrad) {
+      pkSkyGrad = pkCtx.createLinearGradient(0, 0, 0, h);
+      pkSkyGrad.addColorStop(0, '#60a5fa');
+      pkSkyGrad.addColorStop(0.65, '#93c5fd');
+      pkSkyGrad.addColorStop(1, '#bfdbfe');
+    }
+    pkCtx.fillStyle = pkSkyGrad;
+    pkCtx.fillRect(0, 0, w, h);
 
-  pkCtx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-  pkCtx.fillRect(mineLeft, shaftTopY, mineWidth, h - shaftTopY);
+    // Облака и зелёные холмы видны, пока камера в верхней части (над шахтой)
+    if (fieldTopY > -h * 0.2) {
+      pkCtx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      pkCtx.fillRect(w * 0.08, Math.max(8, fieldTopY - 150), 54, 14);
+      pkCtx.fillRect(w * 0.62, Math.max(4, fieldTopY - 190), 68, 16);
+      pkCtx.fillStyle = '#4ade80';
+      pkCtx.beginPath();
+      pkCtx.moveTo(0, fieldTopY + 30);
+      pkCtx.lineTo(0, fieldTopY - 40);
+      pkCtx.lineTo(w * 0.35, fieldTopY - 110);
+      pkCtx.lineTo(w * 0.75, fieldTopY - 60);
+      pkCtx.lineTo(w, fieldTopY - 90);
+      pkCtx.lineTo(w, fieldTopY + 30);
+      pkCtx.closePath();
+      pkCtx.fill();
+    }
 
-  const startRow = Math.max(0, Math.floor((pkCameraY - pkGridOriginY) / pkCellSize) - 1);
-  const endRow = Math.min(PK_GRID_H - 1, Math.ceil((pkCameraY + h - pkGridOriginY) / pkCellSize) + 1);
+    // Пещера: тёмный фон ниже поверхности
+    const caveTop = Math.max(0, fieldTopY);
+    if (caveTop < h) {
+      const cave = pkCtx.createLinearGradient(0, caveTop, 0, h);
+      cave.addColorStop(0, '#1c2536');
+      cave.addColorStop(0.35, '#111a2b');
+      cave.addColorStop(1, '#080d17');
+      pkCtx.fillStyle = cave;
+      pkCtx.fillRect(0, caveTop, w, h - caveTop + 2);
+    }
 
-  const wallImg = pkImageReady(PK_SPRITES.wall) ? PK_SPRITES.wall : (pkImageReady(PK_TEX.stone) ? PK_TEX.stone : null);
-  for (let y = startRow; y <= endRow; y++) {
-    const by = pkGridOriginY + y * pkCellSize - pkCameraY + shakeY;
-    if (by + pkCellSize < 0 || by > h) continue;
-    const wallX = [mineLeft - pkCellSize * 2, mineLeft - pkCellSize, mineLeft + mineWidth, mineLeft + mineWidth + pkCellSize];
-    for (const wx of wallX) {
-      if (!pkSafeDrawImage(pkCtx, wallImg, wx, by, pkCellSize, pkCellSize)) {
-        pkCtx.fillStyle = '#3f3f46';
-        pkCtx.fillRect(wx, by, pkCellSize, pkCellSize);
+    pkInitTextures();
+    pkLoadSprites();
+    if (!pkGrid || !pkGrid.length) pkGrid = pkCreatePreviewGrid();
+
+    // Видимые строки мира
+    const worldTop = pkCameraY - anchorPx / zoom;
+    const worldBottom = pkCameraY + (h - anchorPx) / zoom;
+    const startRow = Math.max(-2, Math.floor(worldTop / BS) - 1);
+    const endRow = Math.min(PK_GRID_H, Math.ceil(worldBottom / BS) + 1);
+
+    // Стены шахты: 3 блока слева ([-256..-160]) и 3 справа ([160..256])
+    const wallImg = pkImageReady(PK_SPRITES.wall) ? PK_SPRITES.wall : (pkImageReady(PK_TEX.stone) ? PK_TEX.stone : null);
+    const wallCols = [-3, -2, -1, 10, 11, 12];
+    for (let y = Math.max(0, startRow); y < Math.min(PK_GRID_H, endRow); y++) {
+      const by = syOf(y * BS - BS / 2);
+      if (by + bsPx < 0 || by > h) continue;
+      for (const wx of wallCols) {
+        const bx = sxOf((wx - (PK_GRID_W - 1) / 2) * BS - BS / 2);
+        if (bx + bsPx < 0 || bx > w) continue;
+        if (!pkSafeDrawImage(pkCtx, wallImg, bx, by, bsPx + 0.5, bsPx + 0.5)) {
+          pkCtx.fillStyle = '#3f3f46';
+          pkCtx.fillRect(bx, by, bsPx + 0.5, bsPx + 0.5);
+        }
       }
     }
-  }
-
-  const activeGrid = (pkGrid && pkGrid.length) ? pkGrid : (pkGrid = pkCreatePreviewGrid());
-  for (let y = startRow; y <= Math.min(activeGrid.length - 1, endRow); y++) {
-    const by = pkGridOriginY + y * pkCellSize - pkCameraY + shakeY;
-    // Не рисуем невидимые блоки за пределами экрана
-    if (by + pkCellSize < 0 || by > h) continue;
-    for (let x = 0; x < PK_GRID_W; x++) {
-      const cell = activeGrid[y]?.[x];
-      if (!cell) continue;
-      // Затухание вспышки и дрожи удара (~120 мс)
-      if (cell.hitFlash > 0) cell.hitFlash = Math.max(0, cell.hitFlash - dt / 0.12);
-      if (cell.hitShake > 0) cell.hitShake = Math.max(0, cell.hitShake - dt / 0.12);
-      if (cell.type === 'empty' || cell.hp <= 0) continue;
-      const bx = mineLeft + x * pkCellSize;
-      if (bx + pkCellSize < 0 || bx > w) continue;
-      pkDrawBlock(pkCtx, bx, by, pkCellSize, cell, y);
+    // Затемнение стен к краям
+    const leftEdgeX = sxOf(-(PK_GRID_W / 2) * BS);
+    const rightEdgeX = sxOf((PK_GRID_W / 2) * BS);
+    if (leftEdgeX > 0) {
+      const gr = pkCtx.createLinearGradient(0, 0, leftEdgeX, 0);
+      gr.addColorStop(0, 'rgba(2,6,23,0.55)'); gr.addColorStop(1, 'rgba(2,6,23,0.1)');
+      pkCtx.fillStyle = gr; pkCtx.fillRect(0, 0, leftEdgeX, h);
     }
-  }
+    if (rightEdgeX < w) {
+      const gr = pkCtx.createLinearGradient(rightEdgeX, 0, w, 0);
+      gr.addColorStop(0, 'rgba(2,6,23,0.1)'); gr.addColorStop(1, 'rgba(2,6,23,0.55)');
+      pkCtx.fillStyle = gr; pkCtx.fillRect(rightEdgeX, 0, w - rightEdgeX, h);
+    }
 
-  const portalY = pkGridOriginY - pkCellSize * 1.45 - pkCameraY + shakeY;
-  const portalR = Math.min(w * 0.24, pkCellSize * 1.25);
-  pkDrawPortalWheel(pkCtx, w / 2 + shakeX, portalY, portalR);
+    // Блоки
+    for (let y = Math.max(0, startRow); y < Math.min(PK_GRID_H, endRow); y++) {
+      const row = pkGrid[y];
+      if (!row) continue;
+      const by = syOf(y * BS - BS / 2);
+      if (by + bsPx < 0 || by > h) continue;
+      for (let x = 0; x < PK_GRID_W; x++) {
+        const cell = row[x];
+        if (!cell || cell.dead) continue;
+        if (cell.hitFlash > 0) cell.hitFlash = Math.max(0, cell.hitFlash - dt / 0.12);
+        if (cell.hitShake > 0) cell.hitShake = Math.max(0, cell.hitShake - dt / 0.12);
+        const bx = sxOf((x - (PK_GRID_W - 1) / 2) * BS - BS / 2);
+        if (bx + bsPx < 0 || bx > w) continue;
+        pkDrawBlock(pkCtx, bx, by, bsPx, cell, y);
+      }
+    }
 
-  // Неразрушимое дно шахты под последним рядом (убирает размазывание пикселей)
-  const floorY = pkGridOriginY + PK_GRID_H * pkCellSize - pkCameraY + shakeY;
-  if (floorY < h) {
-    pkCtx.fillStyle = '#090d0b';
-    pkCtx.fillRect(0, floorY, w, h - floorY + 20);
-  }
+    // Неразрушимое дно шахты под последним рядом
+    const floorY = syOf(PK_GRID_H * BS);
+    if (floorY < h) {
+      pkCtx.fillStyle = '#04070d';
+      pkCtx.fillRect(0, floorY, w, h - floorY + 2);
+    }
 
-  // Затухание шлейфа кирки
-  for (let i = pkPickaxe.trail.length - 1; i >= 0; i--) {
-    const tr = pkPickaxe.trail[i];
-    tr.life -= dt * 6.0;
-    if (tr.life <= 0) pkPickaxe.trail.splice(i, 1);
-  }
+    // Портал-рулетка парит над полем (исчезает при спуске камеры)
+    const portalY = syOf(-4.5 * BS);
+    const portalR = bsPx * 1.12;
+    pkDrawPortalWheel(pkCtx, sxOf(0), portalY, portalR);
 
-  if (pkPickaxe.hp > 0 && pkTimelinePlaying) {
-    // Полупрозрачные следы кирки (от старых к новым)
-    const trailLen = pkPickaxe.trail.length;
-    for (let i = 0; i < trailLen; i++) {
+    // Затухание шлейфа кирки
+    for (let i = pkPickaxe.trail.length - 1; i >= 0; i--) {
       const tr = pkPickaxe.trail[i];
-      const a = Math.max(0, tr.life) * (0.10 + 0.14 * ((i + 1) / (trailLen + 1)));
+      tr.life -= dt * 6.0;
+      if (tr.life <= 0) pkPickaxe.trail.splice(i, 1);
+    }
+
+    if (pkPickaxe.hp > 0 && pkTimelinePlaying) {
+      const trailLen = pkPickaxe.trail.length;
+      for (let i = 0; i < trailLen; i++) {
+        const tr = pkPickaxe.trail[i];
+        const a = Math.max(0, tr.life) * (0.10 + 0.14 * ((i + 1) / (trailLen + 1)));
+        pkDrawPickaxe(pkCtx, sxOf(tr.x), syOf(tr.y), bsPx, pkPickaxe.tier, tr.scale, tr.angle - Math.PI / 4, pkPickaxe.hp, pkPickaxe.maxHp, false, a);
+      }
       pkDrawPickaxe(
         pkCtx,
-        tr.x + shakeX,
-        tr.y - pkCameraY + shakeY,
-        pkCellSize,
+        sxOf(pkPickaxe.x),
+        syOf(pkPickaxe.y),
+        bsPx,
         pkPickaxe.tier,
-        tr.scale,
-        tr.angle,
+        pkPickaxe.scale * pkPickaxe.hitScale,
+        pkPickaxe.angle - Math.PI / 4,
         pkPickaxe.hp,
         pkPickaxe.maxHp,
-        false,
-        a
+        true
       );
     }
-    pkDrawPickaxe(
-      pkCtx,
-      pkPickaxe.x + shakeX,
-      pkPickaxe.y - pkCameraY + shakeY,
-      pkCellSize,
-      pkPickaxe.tier,
-      pkPickaxe.scale * pkPickaxe.hitScale,
-      pkPickaxe.angle,
-      pkPickaxe.hp,
-      pkPickaxe.maxHp,
-      true
-    );
-  }
 
-  pkDrawParticles(pkCtx, pkCameraY, dt);
-  pkDrawFloatText(pkCtx, pkCameraY);
+    pkDrawParticles(pkCtx, dt);
+    pkDrawFloatText(pkCtx, dt);
 
-  // Короткая белая вспышка TNT на весь экран шахты (alpha 0.25 -> 0)
-  if (pkTntFlash > 0) {
-    pkCtx.fillStyle = 'rgba(255,255,255,' + (pkTntFlash * 0.25).toFixed(3) + ')';
-    pkCtx.fillRect(mineLeft, shaftTopY, mineWidth, h - shaftTopY + 16);
-  }
+    if (pkTntFlash > 0) {
+      pkCtx.fillStyle = 'rgba(255,255,255,' + (pkTntFlash * 0.25).toFixed(3) + ')';
+      pkCtx.fillRect(0, 0, w, h);
+    }
   } catch (err) {
-    // Ошибка отрисовки/физики не должна убивать игровой цикл.
     console.error('pickaxe render:', err);
   } finally {
-    // Следующий кадр планируем ВСЕГДА (в т.ч. после ошибки и в фоне — rAF сам уснёт и проснётся).
     if (pkCtx && pkCanvas && pkCanvas.isConnected) {
       try { pkAnimId = requestAnimationFrame(pkRender); } catch (e) { pkAnimId = 0; }
     }
@@ -8846,22 +8956,29 @@ function pkRender(now) {
 
 function pkStartSimulation(onComplete) {
   _pkOnRoundComplete = onComplete;
-  pkTimeline = Array.isArray(pkCurrentRound?.timeline) ? pkCurrentRound.timeline : [];
-  // Индекс pos-событий для плавной интерполяции позиции кирки
+  const rawTl = Array.isArray(pkCurrentRound?.timeline) ? pkCurrentRound.timeline : [];
+  // Компактные события: [tick, type, ...]. Позиции (type 0) — для интерполяции кирки.
+  pkTimeline = rawTl;
   pkPosEvents = [];
-  for (let i = 0; i < pkTimeline.length; i++) {
-    if (pkTimeline[i] && pkTimeline[i].action === 'pos') pkPosEvents.push(pkTimeline[i]);
+  for (let i = 0; i < rawTl.length; i++) {
+    const ev = rawTl[i];
+    if (Array.isArray(ev) && ev[1] === 0) {
+      pkPosEvents.push({ t: (Number(ev[0]) || 0) / PK_FP_FPS, x: Number(ev[2]) || 0, y: Number(ev[3]) || 0, angle: Number(ev[4]) || 0 });
+    }
   }
   pkPosCursor = 0;
   pkSimElapsed = 0;
   pkSimHoldUntil = performance.now() + 350; // кирка зависает в воздухе перед падением
   pkEventCursor = 0;
+  pkEndFinishAt = 0;
   pkTimelinePlaying = true;
+  pkRawWinShown = 0;
+  pkWinShown = 0;
   pkSync();
   pkLastFrameTime = performance.now();
 
-  pkPickaxe.x = pkGridOriginX + (PK_GRID_W * pkCellSize) / 2;
-  pkPickaxe.y = pkGridOriginY - pkCellSize * 1.2;
+  pkPickaxe.x = 0;
+  pkPickaxe.y = -(3 * PK_FP_BS);
   pkPickaxe.vx = 0;
   pkPickaxe.vy = 0;
   pkPickaxe.angle = 0;
@@ -8873,11 +8990,11 @@ function pkStartSimulation(onComplete) {
   pkTntFlash = 0;
   pkTntShake = 0;
   pkNearMissDone = false;
+  pkCameraSnap = true;
 
   pkEnsureLoop();
 
-  // Страховка от «пустого» раунда: pkStepPhysics выходит при пустом timeline,
-  // поэтому без этого таймера pkBusy навсегда оставался true и игра зависала.
+  // Страховка от «пустого» раунда
   clearTimeout(window.pkEmptyFinishTimer);
   if (!pkTimeline.length) {
     window.pkEmptyFinishTimer = setTimeout(() => {
@@ -8885,8 +9002,6 @@ function pkStartSimulation(onComplete) {
     }, 80);
   }
 }
-
-
 
 /* ---------- API и игра ---------- */
 // Планирует следующий авто-спин кирки: бесплатные спины из серии (pkFreeSpins > 0)
@@ -8965,7 +9080,7 @@ async function pkPlay(forcedMode) {
     pkEnsureLoop();
     pkSync();
     showAppToast('Раунд прерван, попробуйте ещё раз');
-  }, 90000);
+  }, 150000);
   pkSkip = false;
   pkTimelinePlaying = false;
   pkSlotRaf = 0;
@@ -9011,17 +9126,9 @@ async function pkPlay(forcedMode) {
     const data = res.result;
     pkCurrentRound = data;
 
-        pkGrid = data.grid.map(row => row.map(cell => {
-      const fullHp = Math.max(1, Number(cell.maxHp) || Number(cell.hp) || 1);
-      return {
-        ...cell,
-        hp: cell.type === 'empty' ? 0 : fullHp,
-        maxHp: fullHp,
-        destroyed: false,
-        hitFlash: 0,
-        hitShake: 0
-      };
-    }));
+    pkGrid = data.field ? pkBuildFieldGrid(data.field) : [];
+    pkWinScale = (data.pickaxe && Number(data.pickaxe.rawWin) > 0) ? (Number(data.totalMultiplier) || 0) / Number(data.pickaxe.rawWin) : 0;
+    pkRawWinShown = 0;
 
     pkPickaxe.tier = data.pickaxe.tier;
     pkPickaxe.hp = data.pickaxe.startHp;
@@ -9260,6 +9367,15 @@ function pkDestroyPickaxe() {
   pkAutoPlaying = false;
   pkParticles = [];
   pkFloatTexts = [];
+  pkGrid = [];
+  pkTimeline = [];
+  pkPosEvents = [];
+  pkEventCursor = 0;
+  pkPosCursor = 0;
+  pkEndFinishAt = 0;
+  pkCurrentRound = null;
+  if (pkPickaxe) { pkPickaxe.x = 0; pkPickaxe.y = -96; pkPickaxe.trail = []; }
+  pkCameraSnap = true;
   if (pkPickaxe) pkPickaxe.trail = [];
   if (pkPortalState) pkPortalState.spinning = false;
   pkTntFlash = 0;
