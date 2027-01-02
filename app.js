@@ -12195,7 +12195,8 @@ const CASES_LIST = [
   { id: 'case_7', name: 'Премиум', price: 810, accent: '#F59E0B', accentRgb: '245,158,11', img: 'case_7.webp', main: 'gift_pumpkin', corners: ['gift_trophy', 'gift_locket', 'gift_pink_bear', 'gift_pumpkin'] },
   { id: 'case_13', name: 'Бриллиантовый', price: 1200, accent: '#67E8F9', accentRgb: '103,232,249', img: 'case_13.webp', main: 'gift_eagle', corners: ['gift_pink_bear', 'gift_diamond_ring', 'gift_helmet', 'gift_eternal_rose'] },
   { id: 'case_8', name: 'Элитный', price: 1510, accent: '#C084FC', accentRgb: '192,132,252', img: 'case_8.webp', main: 'gift_cat', corners: ['gift_lowrider', 'gift_bag', 'gift_westside', 'gift_brick'] },
-  { id: 'case_14', name: 'Олимп', price: 2500, accent: '#FBBF24', accentRgb: '251,191,36', img: 'case_14.webp', main: 'gift_peach', corners: ['gift_bag', 'gift_cat', 'gift_westside', 'gift_cap'] }
+  { id: 'case_14', name: 'Олимп', price: 2500, accent: '#FBBF24', accentRgb: '251,191,36', img: 'case_14.webp', main: 'gift_peach', corners: ['gift_bag', 'gift_cat', 'gift_westside', 'gift_cap'] },
+  { id: 'case_15', name: 'Золотой', price: 35, accent: '#F59E0B', accentRgb: '245,158,11', img: 'case_15.webp', main: 'gift_rose', corners: ['gift_heart', 'gift_bear', 'gift_rose', 'gift_lolpop'] }
 ];
 const CASE_BY_ID = Object.fromEntries(CASES_LIST.map(c => [c.id, c]));
 const CASE_LIVE_NICKS = ['Алексей', 'Мария', 'Дмитрий', 'Анна', 'Иван', 'Ольга', 'Сергей', 'Елена', 'Максим', 'Виктория', 'Денис', 'Наталья', 'Кирилл', 'Полина'];
@@ -12219,7 +12220,8 @@ const CASE_SLOTS = {
   case_11: ['stars_150', 'stars_250', 'stars_300', 'stars_400', 'gift_calendar', 'gift_input_key', 'gift_sword', 'gift_mask', 'gift_bells'],
   case_12: ['stars_150', 'stars_250', 'stars_300', 'stars_400', 'stars_1000', 'gift_ufc', 'gift_signet', 'gift_crystal', 'gift_eternal_rose', 'gift_voodoo', 'gift_watch'],
   case_13: ['stars_400', 'stars_1000', 'stars_1200', 'stars_1500', 'gift_crystal', 'gift_ufc', 'gift_skull', 'gift_eternal_rose', 'gift_eagle', 'gift_pink_bear', 'gift_genie_lamp', 'gift_diamond_ring', 'gift_helmet'],
-  case_14: ['stars_1000', 'stars_1200', 'stars_1500', 'stars_1600', 'gift_diamond_ring', 'gift_helmet', 'gift_voodoo', 'gift_watch', 'gift_lowrider', 'gift_oscar', 'gift_brick', 'gift_perfume', 'gift_shard', 'gift_westside', 'gift_bag', 'gift_cat', 'gift_peach', 'gift_cap']
+  case_14: ['stars_1000', 'stars_1200', 'stars_1500', 'stars_1600', 'gift_diamond_ring', 'gift_helmet', 'gift_voodoo', 'gift_watch', 'gift_lowrider', 'gift_oscar', 'gift_brick', 'gift_perfume', 'gift_shard', 'gift_westside', 'gift_bag', 'gift_cat', 'gift_peach', 'gift_cap'],
+  case_15: ['stars_5', 'stars_10', 'gift_rose', 'gift_lolpop']
 };
 
 /* Редкость подарка: серый > зелёный > золотой > фиолетовый */
