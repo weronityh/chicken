@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -19,7 +19,7 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
         <link rel="stylesheet" href="styles.css?v=33">
         <link rel="stylesheet" href="desktop.css?v=15">
-        <link rel="stylesheet" href="towerdash.css?v=8">
+        <link rel="stylesheet" href="towerdash.css?v=9">
 </head>
 <body>
 <div id="appLoader" class="app-loader">
@@ -867,13 +867,15 @@
                 <div class="td-city-sum" id="tdCitySum">x0.00</div>
             </div>
 
-            <div class="td-qc" id="tdQc">
-                <div class="td-qc-card">
-                    <div class="td-qc-head"><span>ДОМ ПРИНЯТ</span><i>✓</i></div>
-                    <div class="td-qc-t1">ПРОВЕРКА КАЧЕСТВА</div>
-                    <div class="td-qc-val" id="tdQcVal">1.04X</div>
-                    <div class="td-qc-stamp" id="tdQcStamp">ЗАЧЁТ</div>
-                </div>
+            <div class="td-qc" id="tdQc" role="status" aria-live="polite">
+                <span class="td-qc-ico">✓</span>
+                <span class="td-qc-head" id="tdQcHead">Дом на месте</span>
+                <b class="td-qc-val" id="tdQcVal">×1,14</b>
+            </div>
+
+            <div class="td-hint" id="tdHint">
+                <div class="td-hint-title">КАК ИГРАТЬ</div>
+                <div class="td-hint-txt">Нажмите <b>GO</b> — кран опустит дом на башню, и множитель вырастет. Нажмите <b>ЗАБРАТЬ</b>, чтобы забрать выигрыш, пока дом не рухнул. Если дом упадёт — ставка сгорает.</div>
             </div>
 
             <div class="td-hud" id="tdHud">
@@ -894,17 +896,13 @@
                     <span class="td-diffval" id="tdDiffVal">СРЕДНЯЯ</span>
                 </div>
                 <button class="td-cash" id="tdCashBtn" type="button" hidden>
+                    <span class="td-cash-hint">после 1-го этажа</span>
                     <span class="td-lbl">ЗАБРАТЬ</span>
                     <span class="td-cashval"><span class="td-cur">★</span><span id="tdCashVal">0</span></span>
                 </button>
                 <div class="td-bonuscell" id="tdBonusCell" hidden>
                     <span class="td-lbl" id="tdBonusLbl">БОНУС</span>
-                    <span class="td-bonusval" id="tdBonusVal">x1.00</span>
-                </div>
-                <div class="td-balance">
-                    <span class="td-bal-lbl">БАЛАНС</span>
-                    <span class="td-bal-star">★</span>
-                    <b id="tdBalVal">0</b>
+                    <span class="td-bonusval" id="tdBonusVal">×1,00</span>
                 </div>
             </div>
 
@@ -924,6 +922,15 @@
                     <div class="td-complete-roof"><i></i><i></i><i></i><i></i><i></i></div>
                     <div class="td-complete-txt">БАШНЯ ГОТОВА!</div>
                     <div class="td-complete-sub">Башня достроена до конца — забирайте выигрыш!</div>
+                </div>
+            </div>
+
+            <div class="td-lose" id="tdLose" role="alert" hidden>
+                <div class="td-lose-card">
+                    <div class="td-lose-ico">💥</div>
+                    <div class="td-lose-title">БАШНЯ РУХНУЛА!</div>
+                    <div class="td-lose-amt" id="tdLoseAmt">−5,00 ★</div>
+                    <div class="td-lose-sub" id="tdLoseSub">Первый дом не удержался</div>
                 </div>
             </div>
 
@@ -2357,7 +2364,7 @@
 
 <script src="app.js?v=46"></script>
 <script src="desktop.js?v=7"></script>
-        <script src="towerdash.js?v=8"></script>
+        <script src="towerdash.js?v=9"></script>
 <!-- Service Worker отключён, чтобы Telegram WebView не отдавал старый закэшированный HTML -->
 <!-- <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));</script> -->
 <script>
