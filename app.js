@@ -2521,7 +2521,12 @@ function admTxMetaText(meta) {
     if (m.stars && Number(m.stars) > 0) parts.push(`${formatStars(m.stars)} ⭐`);
     if (m.bonus && Number(m.bonus) > 0) parts.push(`бонус ${formatStars(m.bonus)} ⭐`);
     if (m.code && m.kind !== 'promo') push('код', m.code);
-    if (m.chargeId) push('charge', String(m.chargeId).slice(0, 16));
+    if (m.provider === 'ton') {
+        parts.push('TON');
+        if (m.tonAmount && Number(m.tonAmount) > 0) parts.push(`${tonFmt(Number(m.tonAmount))} TON`);
+    }
+    if (m.chargeId) push(m.provider === 'ton' ? 'заявка' : 'charge', String(m.chargeId).slice(0, 32));
+    if (m.txHash) push('tx', String(m.txHash).slice(0, 12));
     if (m.withdrawId) push('заявка', String(m.withdrawId));
     if (m.roundId) push('раунд', String(m.roundId));
     if (m.gameId) push('игра', String(m.gameId));
@@ -3829,6 +3834,13 @@ function switchCashierTab(tab) {
         rcFit(document.getElementById('customDepositInput'));
         updateDepositSubmitBtn();
         updateFirstDepositUI();
+        // Если открыта вкладка TON / GRAM — обновляем курс, статус заявки и превью.
+        if (document.querySelector('.rc-paytab.active')?.dataset.pay === 'ton' && typeof tonEnsureRateIfNeeded === 'function') {
+            tonEnsureRateIfNeeded();
+            if (typeof tonRestoreOrder === 'function') tonRestoreOrder();
+            rcFit(document.getElementById('tonAmountInput'));
+            if (typeof tonRefreshUI === 'function') tonRefreshUI();
+        }
     } else if (tab === 'withdraw') {
         document.getElementById('withdrawBalanceVal').textContent = formatStars(balance);
         document.getElementById('withdrawInput').value = '';
@@ -11820,7 +11832,12 @@ function closeModals() {
     closeSettingsPanel();
 }
 chickenRoot.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click', (e) => { if (e.target === m) handleBackNavigation(); }));
-document.addEventListener('keydown', (e) => { if (e.code === 'Escape') handleBackNavigation(); });
+document.addEventListener('keydown', (e) => {
+    if (e.code !== 'Escape') return;
+    // Если открыто окно TON Connect — Esc закрывает только его, касса остаётся на месте.
+    try { if (tonConnUI && tonConnUI.modalState && tonConnUI.modalState.status === 'opened') return; } catch (err) {}
+    handleBackNavigation();
+});
 
 /* Запоминаем состояние до клика и отслеживаем открытие модалок для истории «Назад» */
 document.addEventListener('click', () => {
@@ -14696,7 +14713,840 @@ function openBonusResultModal(opts) {
 window.openBonusResultModal = openBonusResultModal;
 window.closeBonusResultModal = closeBonusResultModal;
 
+/* ============================================================
+   TON / GRAM: некастодиальное пополнение через TON Connect
+   ============================================================ */
+const TON_POLL_MS = 4000;
+const TON_ORDER_STORAGE_PREFIX = 'sp_ton_pending_order_v1_';
+let tonRate = null;
+let tonRatePromise = null;
+let tonAmountTouched = false;
+let tonActiveOrder = null;
+let tonPollTimer = null;
+let tonCountdownTimer = null;
+let tonCheckBusy = false;
+let tonPayBusy = false;
+let tonBuyBusy = false;
+let tonWalletAutoSend = false;
+let tonConnUI = null;
+
+function tonFmt(v) {
+    const n = Number(v) || 0;
+    const s = n.toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+    return s === '-0' ? '0' : s;
+}
+
+function tonSetError(msg) {
+    const el = document.getElementById('tonError');
+    if (el) el.textContent = msg ? String(msg) : '';
+}
+
+function tonReadAmount() {
+    const inp = document.getElementById('tonAmountInput');
+    if (!inp) return 0;
+    const n = Number(String(inp.value || '').replace(',', '.').trim());
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    return Math.round(n * 100) / 100;
+}
+
+// Точная копия расчёта с сервера (tonStarsFor в worker.js): звёзды округляются ВНИЗ.
+function tonStarsPreview(amountTon, rate) {
+    const r = rate || tonRate;
+    if (!r || r._error) return 0;
+    const raw = (Number(amountTon) || 0) * (Number(r.usdPrice) || 0) / (Number(r.starPriceUsd) || 0.015);
+    if (!Number.isFinite(raw) || raw <= 0) return 0;
+    return Math.floor(Number(raw.toFixed(6)));
+}
+
+// Бонус к пополнению (только промокод или Счастливый час — что больше). Автобонус первого депозита убран.
+function tonEffectiveBonus() {
+    const promoPct = Math.max(0, Number(pendingDepositPromoPct) || 0);
+    const hhPct = Math.max(0, Number(happyHourPct) || 0);
+    if (hhPct > promoPct) return { pct: hhPct, source: 'hh' };
+    return { pct: promoPct, source: 'promo' };
+}
+
+function tonAmountError(amount, rate) {
+    const r = rate || tonRate;
+    if (!r) return 'Курс TON ещё загружается';
+    if (r._error) return r._error;
+    if (!r.receiverConfigured) return 'TON-пополнение временно недоступно';
+    const minStars = Number(r.minStars) || 15;
+    const minTon = Number(r.minTon) || 0.1;
+    const maxTon = Number(r.maxTon) || 500;
+    if (!Number.isFinite(amount) || amount <= 0) return 'Введите сумму в TON';
+    if (amount < minTon - 1e-9) return `Минимальная сумма — ${tonFmt(minTon)} TON (${minStars} ⭐)`;
+    if (amount > maxTon + 1e-9) return `Максимум — ${tonFmt(maxTon)} TON за заявку`;
+    if (tonStarsPreview(amount, r) < minStars) return `Минимальная сумма — ${tonFmt(minTon)} TON (${minStars} ⭐)`;
+    return '';
+}
+
+/* ---- TON Connect UI ---- */
+function tonManifestUrl() {
+    try { return new URL('tonconnect-manifest.json', location.href).href; } catch (e) { return ''; }
+}
+
+function tonGetUI() {
+    if (tonConnUI) return tonConnUI;
+    const lib = window.TON_CONNECT_UI;
+    if (!lib || !lib.TonConnectUI) {
+        throw new Error('TON Connect не загрузился. Проверьте интернет и обновите страницу.');
+    }
+    const manifestUrl = tonManifestUrl();
+    if (!/^https:\/\//i.test(manifestUrl)) {
+        throw new Error('Откройте игру по HTTPS, чтобы подключить TON-кошелёк.');
+    }
+    const ui = new lib.TonConnectUI({ manifestUrl });
+    ui.onStatusChange((wallet) => {
+        if (wallet && tonWalletAutoSend) {
+            tonWalletAutoSend = false;
+            try {
+                if (!ui.modalState || ui.modalState.status === 'opened') ui.closeModal();
+            } catch (e) {}
+            const o = tonActiveOrder;
+            if (o && o.status === 'pending') {
+                setTimeout(() => { tonSendActiveOrder(); }, 200);
+            }
+        }
+        setTimeout(() => { try { tonRefreshUI(); } catch (e) {} }, 0);
+    });
+    // Если пользователь закрыл окно подключения, не подключив кошелёк, — снимаем флаг автоотправки.
+    if (typeof ui.onModalStateChange === 'function') {
+        ui.onModalStateChange((state) => {
+            const status = state && state.status ? String(state.status) : '';
+            if (status && status !== 'opened' && !ui.connected && tonWalletAutoSend) {
+                tonWalletAutoSend = false;
+                const o = tonActiveOrder;
+                if (o) { o._autoSend = false; tonSaveOrder(); }
+                setTimeout(() => { try { tonRefreshUI(); } catch (e) {} }, 0);
+            }
+        });
+    }
+    tonConnUI = ui;
+    return ui;
+}
+
+// Собирает BOC одной ячейки с текстовым комментарием: op=0 (32 бита) + UTF-8 строка (как storeStringTail в @ton/core).
+// Формат проверен сравнением с beginCell().storeUint(0,32).storeStringTail(text).endCell().toBoc({idx:false,crc32:false}).
+function tonBuildCommentPayload(text) {
+    const bytes = new TextEncoder().encode(String(text || ''));
+    const dataLen = 4 + bytes.length;
+    // Одна ячейка BOC без индексов и CRC: d2 = dataLen*2 должен помещаться в 1 байт => dataLen <= 63.
+    if (!bytes.length || dataLen > 63) throw new Error('Некорректный комментарий к платежу');
+    const total = 2 + dataLen;
+    const out = new Uint8Array(13 + dataLen);
+    out.set([0xb5, 0xee, 0x9c, 0x72], 0); // magic
+    out[4] = 0x01; // flags: has_idx=0, has_crc32c=0, has_cache_bits=0, size_bytes=1
+    out[5] = 0x01; // off_bytes = 1
+    out[6] = 0x01; // cells = 1
+    out[7] = 0x01; // roots = 1
+    out[8] = 0x00; // absent = 0
+    out[9] = total & 0xff;
+    out[10] = 0x00; // root index
+    out[11] = 0x00; // d1: ordinary cell, 0 refs, no special bits
+    out[12] = dataLen * 2; // d2: 4 op-байта + текст
+    out[13] = 0; out[14] = 0; out[15] = 0; out[16] = 0; // op = 0
+    out.set(bytes, 17);
+    let bin = '';
+    for (let i = 0; i < out.length; i++) bin += String.fromCharCode(out[i]);
+    return btoa(bin);
+}
+
+/* ---- Курс TON ---- */
+function tonRefreshRateUI() {
+    const line = document.getElementById('tonRateLine');
+    const note = document.getElementById('tonRateNote');
+    const minLabel = document.getElementById('tonMinLabel');
+    const minHint = document.getElementById('tonMinHint');
+    const rate = tonRate;
+    if (line) {
+        if (!rate) line.textContent = 'Загрузка…';
+        else if (rate._error) line.textContent = 'Недоступен';
+        else {
+            const perTon = Number(rate.starsPerTon) || 0;
+            line.textContent = `1 TON ≈ $${Number(rate.usdPrice).toFixed(2)} · ${(+(perTon.toFixed(2))).toLocaleString('ru-RU')} ⭐`;
+        }
+    }
+    if (note) {
+        note.style.color = '';
+        note.style.borderColor = '';
+        if (rate && rate._error) {
+            note.textContent = rate._error;
+            note.style.display = 'block';
+            note.style.color = '#ff8b84';
+            note.style.borderColor = 'rgba(255, 107, 107, 0.3)';
+        } else if (rate && rate.stale) {
+            note.textContent = 'Курс временно из кэша — обновим автоматически.';
+            note.style.display = 'block';
+        } else {
+            note.style.display = 'none';
+        }
+    }
+    const minTonText = rate && !rate._error && rate.minTon ? tonFmt(rate.minTon) : '';
+    if (minLabel) minLabel.textContent = minTonText ? `(мин. ${minTonText} TON)` : '';
+    if (minHint) minHint.textContent = minTonText || '0.1';
+}
+
+function tonEnsureRate(force) {
+    if (!force && tonRate && !tonRate._error) return Promise.resolve(tonRate);
+    if (tonRatePromise) return tonRatePromise;
+    tonRatePromise = (async () => {
+        try {
+            let data = null;
+            try { data = await api('/api/ton/rate', {}, 15000); } catch (e) { data = null; }
+            if (data && data.ok) {
+                tonRate = { ...data, _at: Date.now() };
+                const inp = document.getElementById('tonAmountInput');
+                if (inp && !tonAmountTouched) {
+                    const def = Math.max(1, Number(data.minTon) || 0.1);
+                    inp.value = tonFmt(def);
+                    try { rcFit(inp); } catch (e) {}
+                }
+            } else {
+                tonRate = { _error: (data && data.error) || 'Курс TON временно недоступен', _at: Date.now() };
+            }
+        } catch (e) {
+            tonRate = { _error: 'Ошибка сети при загрузке курса TON', _at: Date.now() };
+        } finally {
+            tonRatePromise = null;
+        }
+        tonRefreshUI();
+        return tonRate;
+    })();
+    return tonRatePromise;
+}
+
+function tonEnsureRateIfNeeded() {
+    if (!tonRate) { tonEnsureRate(true); return; }
+    const age = Date.now() - Number(tonRate._at || 0);
+    if (tonRate._error) {
+        if (age > 10000) tonEnsureRate(true);
+        return;
+    }
+    if (age > 5 * 60 * 1000) tonEnsureRate(true);
+}
+
+/* ---- Сохранение активной заявки между перезаходами ---- */
+function tonStorageKey() {
+    const uid = tg?.initDataUnsafe?.user?.id ?? window.Telegram?.WebApp?.initDataUnsafe?.user?.id ?? 'guest';
+    return `${TON_ORDER_STORAGE_PREFIX}${uid}`;
+}
+
+function tonClearSavedOrder() {
+    try { localStorage.removeItem(tonStorageKey()); } catch (e) {}
+}
+
+function tonSaveOrder() {
+    const o = tonActiveOrder;
+    if (!o || !o.orderId || !/^dep_/i.test(String(o.orderId))) return;
+    if (o.status === 'paid' || o.status === 'credit_failed' || o.status === 'unrecognized') { tonClearSavedOrder(); return; }
+    try {
+        localStorage.setItem(tonStorageKey(), JSON.stringify({
+            orderId: o.orderId, status: o.status, amountTon: o.amountTon, amountNanotons: o.amountNanotons,
+            expectedStars: o.expectedStars, creditedStars: o.creditedStars ?? null, bonusStars: o.bonusStars || 0,
+            paidTon: o.paidTon ?? null, rateUsd: o.rateUsd, comment: o.comment || o.orderId,
+            createdAt: o.createdAt, expiresAt: o.expiresAt, receiver: o.receiver || '',
+            paidAt: o.paidAt || null, txHash: o.txHash || '', note: o.note || '',
+            _walletSentAt: o._walletSentAt || 0, _lastCheckAt: o._lastCheckAt || 0,
+            _autoSend: !!o._autoSend, _savedAt: Date.now()
+        }));
+    } catch (e) {}
+}
+
+function tonRestoreOrder() {
+    if (tonActiveOrder) return;
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(tonStorageKey()) || 'null'); } catch (e) { saved = null; }
+    if (!saved || !/^dep_[a-z0-9_]+$/i.test(String(saved.orderId || ''))) { tonClearSavedOrder(); return; }
+    if (saved._savedAt && Date.now() - Number(saved._savedAt) > 24 * 60 * 60 * 1000) { tonClearSavedOrder(); return; }
+    tonActiveOrder = {
+        orderId: String(saved.orderId),
+        status: String(saved.status || 'pending'),
+        amountTon: Number(saved.amountTon || 0),
+        amountNanotons: String(saved.amountNanotons || ''),
+        expectedStars: Number(saved.expectedStars || 0),
+        creditedStars: saved.creditedStars ?? null,
+        bonusStars: Number(saved.bonusStars || 0),
+        paidTon: saved.paidTon ?? null,
+        rateUsd: Number(saved.rateUsd || 0),
+        comment: String(saved.comment || saved.orderId),
+        createdAt: Number(saved.createdAt || 0),
+        expiresAt: Number(saved.expiresAt || 0),
+        receiver: String(saved.receiver || ''),
+        paidAt: saved.paidAt || null,
+        txHash: String(saved.txHash || ''),
+        note: String(saved.note || ''),
+        _walletSentAt: Number(saved._walletSentAt || 0),
+        _lastCheckAt: Number(saved._lastCheckAt || 0),
+        _autoSend: !!saved._autoSend
+    };
+    const wantAutoSend = tonActiveOrder._autoSend && tonActiveOrder.status === 'pending';
+    if (wantAutoSend) {
+        // Пользователь уже нажал «Пополнить» и подключал кошелёк: после возврата в мини-апп
+        // отправка произойдёт автоматически, как только TON Connect восстановит подключение.
+        tonWalletAutoSend = true;
+        try { tonGetUI(); } catch (e) { tonWalletAutoSend = false; }
+    }
+    if (tonActiveOrder.status === 'pending' || tonActiveOrder.status === 'processing') tonStartPolling();
+    // Сразу сверяемся с сервером, чтобы не показывать устаревший статус.
+    tonFetchOrderStatus(false);
+    tonRefreshUI();
+}
+
+/* ---- Отрисовка ---- */
+function tonOrderStatusText(o) {
+    const st = o.status;
+    if (st === 'processing') return 'Платёж найден, зачисляем ⭐...';
+    if (st === 'paid') {
+        const stars = Number(o.creditedStars !== null && o.creditedStars !== undefined ? o.creditedStars : o.expectedStars) || 0;
+        const bonus = Number(o.bonusStars || 0);
+        return `✅ Готово! Зачислено ${formatStars(stars)} ⭐` + (bonus > 0 ? ` + ${formatStars(bonus)} ⭐ бонус` : '');
+    }
+    if (st === 'expired') return 'Срок заявки истёк. Если вы уже отправили TON, нажмите «Проверить платёж».';
+    if (st === 'credit_failed') return 'Платёж получен, но зачисление задержалось. Мы уже разбираемся — напишите в поддержку.';
+    if (st === 'unrecognized') return 'Платёж не распознан. Напишите в поддержку.';
+    return o._walletSentAt
+        ? 'Транзакция отправлена. Ожидаем подтверждение сети...'
+        : 'Ожидаем подтверждение сети...';
+}
+
+function tonUpdateCountdown() {
+    const o = tonActiveOrder;
+    const timerEl = document.getElementById('tonOrderTimer');
+    if (!timerEl) return;
+    if (!o) { timerEl.textContent = '—'; return; }
+    const st = o.status;
+    if (st === 'paid') { timerEl.textContent = 'Оплачено'; return; }
+    if (st === 'expired') { timerEl.textContent = 'Истекла'; return; }
+    if (st === 'processing') { timerEl.textContent = 'Проверка…'; return; }
+    if (st === 'credit_failed' || st === 'unrecognized') { timerEl.textContent = 'Ошибка'; return; }
+    const left = Math.max(0, Number(o.expiresAt || 0) - Date.now());
+    const totalSec = Math.floor(left / 1000);
+    const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+    const ss = String(totalSec % 60).padStart(2, '0');
+    timerEl.textContent = `${mm}:${ss}`;
+    if (left <= 0 && !o._expireRequested) {
+        o._expireRequested = true;
+        tonFetchOrderStatus(false);
+    }
+}
+
+function tonRefreshUI() {
+    const pane = document.getElementById('depositTonPane');
+    if (!pane) return;
+    tonRefreshRateUI();
+    const o = tonActiveOrder;
+    const box = document.getElementById('tonOrderBox');
+    try { pane.classList.toggle('is-order', !!o); } catch (e) {}
+    if (box) box.style.display = o ? 'flex' : 'none';
+
+    if (o) {
+        if (box) box.dataset.status = o.status || 'pending';
+        const idEl = document.getElementById('tonOrderId');
+        if (idEl) idEl.textContent = o.orderId || '—';
+        const tonEl = document.getElementById('tonOrderTon');
+        if (tonEl) tonEl.textContent = `${tonFmt(o.paidTon !== null && o.paidTon !== undefined && Number(o.paidTon) > 0 ? o.paidTon : o.amountTon)} TON`;
+        const starsEl = document.getElementById('tonOrderStars');
+        if (starsEl) {
+            const s = (o.creditedStars !== null && o.creditedStars !== undefined) ? o.creditedStars : o.expectedStars;
+            starsEl.textContent = `${formatStars(Number(s) || 0)} ⭐`;
+        }
+        const statusEl = document.getElementById('tonOrderStatus');
+        if (statusEl) statusEl.textContent = tonOrderStatusText(o);
+        const addrEl = document.getElementById('tonManualAddress');
+        if (addrEl) addrEl.textContent = o.receiver || '—';
+        const comEl = document.getElementById('tonManualComment');
+        if (comEl) comEl.textContent = o.comment || o.orderId || '—';
+        const manual = document.getElementById('tonManualDetails');
+        if (manual) manual.style.display = o.status === 'paid' ? 'none' : '';
+
+        const payBtn = document.getElementById('tonPayBtn');
+        if (payBtn) {
+            payBtn.style.display = o.status === 'pending' ? '' : 'none';
+            payBtn.disabled = !!tonPayBusy || !!tonWalletAutoSend;
+            payBtn.textContent = tonWalletAutoSend
+                ? 'Подключите кошелёк…'
+                : (tonPayBusy ? 'Открываем кошелёк…' : ((tonConnUI && tonConnUI.connected) ? 'Оплатить в кошельке TON' : 'Открыть кошелёк TON'));
+        }
+        const checkBtn = document.getElementById('tonCheckBtn');
+        if (checkBtn) {
+            const canCheck = o.status === 'pending' || o.status === 'expired' || o.status === 'credit_failed';
+            checkBtn.style.display = canCheck ? '' : 'none';
+            checkBtn.disabled = !!tonCheckBusy;
+            checkBtn.textContent = tonCheckBusy ? 'Проверяем…' : 'Я оплатил / Проверить платёж';
+        }
+        const newBtn = document.getElementById('tonNewOrderBtn');
+        if (newBtn) {
+            newBtn.style.display = o.status === 'processing' ? 'none' : '';
+            newBtn.textContent = o.status === 'paid' ? 'Пополнить ещё' : 'Создать новую заявку';
+        }
+        tonUpdateCountdown();
+        return;
+    }
+
+    // Режим ввода суммы (активной заявки нет)
+    const rate = tonRate;
+    const amount = tonReadAmount();
+    const submit = document.getElementById('tonSubmitBtn');
+    if (submit) {
+        submit.disabled = !!tonBuyBusy || !rate || !!rate._error || !rate.receiverConfigured;
+        submit.textContent = tonBuyBusy
+            ? 'Создаём заявку…'
+            : (amount > 0 ? `Пополнить на ${tonFmt(amount)} TON` : 'Пополнить TON');
+    }
+    let starsP = 0;
+    let previewText = '';
+    let previewErr = '';
+    if (!rate) {
+        previewText = 'Загрузка курса…';
+    } else if (rate._error) {
+        previewText = 'Курс TON временно недоступен';
+        previewErr = rate._error;
+    } else {
+        const aerr = tonAmountError(amount, rate);
+        if (!aerr) {
+            starsP = tonStarsPreview(amount, rate);
+            previewText = `${tonFmt(amount)} TON ≈ ${formatStars(starsP)} ⭐`;
+        } else {
+            previewErr = aerr;
+            previewText = amount > 0 ? aerr : 'Введите сумму в TON';
+        }
+    }
+    const preview = document.getElementById('tonPreview');
+    if (preview) {
+        preview.textContent = previewText;
+        preview.classList.toggle('is-error', !!previewErr && amount > 0);
+    }
+    const bonusEl = document.getElementById('tonBonusPreview');
+    if (bonusEl) {
+        const bp = tonEffectiveBonus();
+        if (starsP > 0 && bp.pct > 0) {
+            const bonus = +(starsP * bp.pct / 100).toFixed(2);
+            const src = bp.source === 'hh' ? `счастливый час ${bp.pct}%` : `бонус ${bp.pct}%`;
+            bonusEl.textContent = `🎁 +${formatStars(bonus)} ⭐ ${src} — на отложенный бонус с отыгрышем`;
+            bonusEl.style.display = 'block';
+        } else {
+            bonusEl.style.display = 'none';
+        }
+    }
+    document.querySelectorAll('#tonChips .rc-add').forEach(ch => {
+        ch.classList.toggle('active', amount > 0 && Number(ch.dataset.ton) === amount);
+    });
+    tonUpdateCountdown();
+}
+
+/* ---- Поллинг статуса и проверка платежа ---- */
+function tonStartPolling() {
+    if (tonPollTimer) return;
+    tonPollTimer = setInterval(tonPollTick, TON_POLL_MS);
+    if (!tonCountdownTimer) tonCountdownTimer = setInterval(() => { if (tonActiveOrder) tonUpdateCountdown(); }, 1000);
+}
+
+function tonStopPolling() {
+    if (tonPollTimer) { clearInterval(tonPollTimer); tonPollTimer = null; }
+    if (tonCountdownTimer) { clearInterval(tonCountdownTimer); tonCountdownTimer = null; }
+}
+
+function tonPollTick() {
+    const o = tonActiveOrder;
+    if (!o) { tonStopPolling(); return; }
+    const st = o.status;
+    if (st !== 'pending' && st !== 'processing') {
+        if (tonPollTimer) { clearInterval(tonPollTimer); tonPollTimer = null; }
+        return;
+    }
+    if (document.hidden) return;
+    const sentAt = Number(o._walletSentAt || 0);
+    // Если кошелёк недавно отправил транзакцию, раз в ~12 секунд сами дёргаем проверку через TON API.
+    const autoCheck = sentAt > 0 && Date.now() - sentAt < 120000 && Date.now() - Number(o._lastCheckAt || 0) > 12000 && !tonCheckBusy;
+    if (autoCheck) tonFetchOrderStatus(true);
+    else tonFetchOrderStatus(false);
+}
+
+async function tonFetchOrderStatus(forceCheck) {
+    const o = tonActiveOrder;
+    if (!o || !o.orderId) return null;
+    if (forceCheck) o._lastCheckAt = Date.now();
+    const data = await api(forceCheck ? '/api/ton/deposit/check' : '/api/ton/deposit/status', { orderId: o.orderId }, 20000);
+    if (!tonActiveOrder || tonActiveOrder.orderId !== o.orderId) return data;
+    if (!data || !data.ok) {
+        if (data && data._status === 404) {
+            tonResetOrderState();
+            showBanner('Заявка не найдена', 'lose');
+        } else if (forceCheck && data && data._status !== 429) {
+            tonSetError((data && data.error) || 'Не удалось проверить платёж');
+        }
+        return data;
+    }
+    tonSetError('');
+    tonApplyServerOrder(data.order, data.balance);
+    return data;
+}
+
+function tonApplyServerOrder(so, serverBalance) {
+    if (!so || !tonActiveOrder || so.orderId !== tonActiveOrder.orderId) return;
+    const prev = tonActiveOrder;
+    const next = {
+        ...prev,
+        ...so,
+        receiver: so.receiver || prev.receiver || '',
+        comment: so.comment || prev.comment || so.orderId,
+        _walletSentAt: prev._walletSentAt || 0,
+        _lastCheckAt: prev._lastCheckAt || 0,
+        _paidHandled: prev._paidHandled || false,
+        _autoSend: prev._autoSend || false
+    };
+    tonActiveOrder = next;
+    if (next.status === 'paid') {
+        if (!next._paidHandled) {
+            next._paidHandled = true;
+            tonHandlePaid(next, serverBalance);
+        }
+        tonRefreshUI();
+        return;
+    }
+    if (next.status === 'pending' || next.status === 'processing') {
+        tonStartPolling();
+    } else {
+        tonStopPolling();
+        if (next._autoSend || tonWalletAutoSend) {
+            next._autoSend = false;
+            tonWalletAutoSend = false;
+        }
+    }
+    tonSaveOrder();
+    tonRefreshUI();
+}
+
+function tonHandlePaid(order, serverBalance) {
+    tonStopPolling();
+    tonClearSavedOrder();
+    const stars = Number(order.creditedStars !== null && order.creditedStars !== undefined ? order.creditedStars : order.expectedStars) || 0;
+    const bonus = Number(order.bonusStars || 0);
+    if (serverBalance !== undefined && serverBalance !== null && Number.isFinite(Number(serverBalance))) {
+        try { applyServerBalance(Number(serverBalance)); } catch (e) {}
+    }
+    let msg = `+${formatStars(stars)} ⭐ зачислено!`;
+    if (bonus > 0) msg += ` (+${formatStars(bonus)} ⭐ бонус)`;
+    showBanner(msg, 'win', 3000);
+    try { hapticNotify('success'); } catch (e) {}
+    try { authUser(); } catch (e) {}
+}
+
+async function tonCheckPayment() {
+    const o = tonActiveOrder;
+    if (!o || tonCheckBusy) return;
+    if (o.status === 'paid') return;
+    tonCheckBusy = true;
+    tonSetError('');
+    tonRefreshUI();
+    try {
+        const data = await tonFetchOrderStatus(true);
+        if (!tonActiveOrder || tonActiveOrder.orderId !== o.orderId) return;
+        if (!data) { showBanner('Ошибка сети', 'lose'); return; }
+        if (!data.ok) {
+            if (data._status === 429) showBanner('Подождите пару секунд перед повторной проверкой', 'lose', 1600);
+            else showBanner(data.error || 'Не удалось проверить платёж', 'lose');
+            return;
+        }
+        const st = tonActiveOrder.status;
+        if (st === 'paid') return;
+        if (data.pollError) { showBanner(data.pollError, 'lose', 2600); return; }
+        if (data.polled === false) { showBanner('TON API временно недоступен. Попробуйте через несколько секунд.', 'lose', 2400); return; }
+        if (st === 'processing') showBanner('Платёж найден, зачисляем ⭐...', 'win', 2200);
+        else if (st === 'pending' || st === 'expired') {
+            showBanner('Платёж пока не подтверждён сетью. Если TON отправлен, подождите 10–30 секунд и проверьте снова.', 'win', 2800);
+        }
+    } finally {
+        tonCheckBusy = false;
+        tonRefreshUI();
+    }
+}
+
+/* ---- Действия пользователя ---- */
+function tonResetOrderState() {
+    tonStopPolling();
+    tonWalletAutoSend = false;
+    tonActiveOrder = null;
+    tonClearSavedOrder();
+}
+
+function tonNewOrder() {
+    tonResetOrderState();
+    tonSetError('');
+    tonRefreshUI();
+    try { rcFit(document.getElementById('tonAmountInput')); } catch (e) {}
+}
+
+function tonIsUserReject(e) {
+    const name = String(e?.name || '');
+    const msg = String(e?.message || e || '');
+    return /reject|declin|cancel|abort/i.test(name + ' ' + msg);
+}
+
+function tonMarkWalletSent() {
+    const o = tonActiveOrder;
+    if (!o) return;
+    o._walletSentAt = Date.now();
+    o._autoSend = false;
+    tonWalletAutoSend = false;
+    tonSetError('');
+    tonSaveOrder();
+    tonRefreshUI();
+    showBanner('Транзакция отправлена. Ожидаем подтверждение сети...', 'win', 2400);
+    setTimeout(() => {
+        if (!tonActiveOrder || tonActiveOrder.orderId !== o.orderId) return;
+        if (tonActiveOrder.status !== 'pending' && tonActiveOrder.status !== 'processing') return;
+        tonFetchOrderStatus(true);
+    }, 7000);
+}
+
+async function tonSendActiveOrder() {
+    const order = tonActiveOrder;
+    if (!order || tonPayBusy) return;
+    if (order.status !== 'pending') {
+        if (order.status === 'expired') showBanner('Срок заявки истёк. Создайте новую заявку.', 'lose');
+        return;
+    }
+    let ui;
+    try {
+        ui = tonGetUI();
+    } catch (e) {
+        tonWalletAutoSend = false;
+        tonSetError(e?.message || 'TON Connect недоступен');
+        return;
+    }
+    if (typeof ui.openModal !== 'function' || typeof ui.sendTransaction !== 'function') {
+        tonWalletAutoSend = false;
+        tonSetError('TON Connect не поддерживается в этом браузере');
+        return;
+    }
+    tonPayBusy = true;
+    tonSetError('');
+    tonRefreshUI();
+    try {
+        if (!ui.connected) {
+            // Сначала подключаем кошелёк; отправка произойдёт автоматически в onStatusChange
+            // (в том числе если мини-апп перезагрузится при возврате из кошелька).
+            tonWalletAutoSend = true;
+            order._autoSend = true;
+            tonSaveOrder();
+            tonRefreshUI();
+            await ui.openModal();
+            return;
+        }
+        tonWalletAutoSend = false;
+        order._autoSend = false;
+        const chain = (ui.account && ui.account.chain !== undefined && ui.account.chain !== null) ? String(ui.account.chain) : '';
+        if (chain && chain !== '-239') {
+            tonSetError('Переключите кошелёк на основную сеть TON (Mainnet) и попробуйте снова.');
+            return;
+        }
+        const payload = tonBuildCommentPayload(order.comment || order.orderId);
+        const tx = {
+            validUntil: Math.floor(Date.now() / 1000) + 600,
+            messages: [{
+                address: order.receiver || '',
+                amount: String(order.amountNanotons || ''),
+                payload
+            }]
+        };
+        await ui.sendTransaction(tx);
+        tonMarkWalletSent();
+    } catch (e) {
+        tonWalletAutoSend = false;
+        if (tonActiveOrder && tonActiveOrder.orderId === order.orderId) {
+            tonActiveOrder._autoSend = false;
+            tonSaveOrder();
+        }
+        if (tonIsUserReject(e)) {
+            tonSetError('Вы отменили отправку в кошельке. Нажмите кнопку оплаты, чтобы попробовать снова.');
+        } else if (/not\s*connected|connect/i.test(String(e?.message || ''))) {
+            // Кошелёк отключился — пробуем ещё раз через модалку подключения.
+            tonWalletAutoSend = true;
+            if (tonActiveOrder && tonActiveOrder.orderId === order.orderId) {
+                tonActiveOrder._autoSend = true;
+                tonSaveOrder();
+            }
+            try { await ui.openModal(); } catch (e2) { tonSetError(String(e?.message || 'Не удалось открыть кошелёк')); }
+        } else {
+            tonSetError('Не удалось отправить транзакцию: ' + String(e?.message || 'неизвестная ошибка'));
+        }
+    } finally {
+        tonPayBusy = false;
+        tonRefreshUI();
+    }
+}
+
+async function tonBuy() {
+    if (tonBuyBusy) return;
+    if (!tg?.initData) {
+        tonSetError('Откройте игру в Telegram');
+        showBanner('Откройте игру в Telegram', 'lose');
+        return;
+    }
+    const cur = tonActiveOrder;
+    if (cur && cur.status === 'pending') { tonSendActiveOrder(); return; }
+    if (cur && cur.status === 'processing') return;
+
+    let rate = tonRate;
+    if (!rate || rate._error) rate = await tonEnsureRate(true);
+    if (!rate || rate._error) { tonSetError((rate && rate._error) || 'Курс TON ещё загружается'); return; }
+    if (!rate.receiverConfigured) { tonSetError('TON-пополнение временно недоступно'); return; }
+
+    const amount = tonReadAmount();
+    const aerr = tonAmountError(amount, rate);
+    if (aerr) { tonSetError(aerr); return; }
+
+    tonBuyBusy = true;
+    tonSetError('');
+    tonRefreshUI();
+    try {
+        const data = await api('/api/ton/deposit/create', { amountTon: amount }, 20000);
+        if (!data || !data.ok) {
+            tonSetError((data && data.error) || 'Не удалось создать заявку. Попробуйте ещё раз.');
+            return;
+        }
+        tonActiveOrder = {
+            orderId: String(data.orderId),
+            status: 'pending',
+            amountTon: Number(data.amountTon) || amount,
+            amountNanotons: String(data.amountNanotons || ''),
+            expectedStars: Number(data.expectedStars) || 0,
+            creditedStars: null,
+            bonusStars: 0,
+            paidTon: null,
+            rateUsd: Number(data.rateUsd) || Number(rate.usdPrice) || 0,
+            comment: String(data.comment || data.orderId),
+            createdAt: Number(data.createdAt) || Date.now(),
+            expiresAt: Number(data.expiresAt) || (Date.now() + 30 * 60 * 1000),
+            receiver: String(data.receiver || ''),
+            paidAt: null,
+            txHash: '',
+            note: '',
+            _walletSentAt: 0,
+            _lastCheckAt: 0,
+            _paidHandled: false,
+            _expireRequested: false
+        };
+        tonAmountTouched = false;
+        tonSaveOrder();
+        tonStartPolling();
+        tonRefreshUI();
+        try { haptic('light'); } catch (e) {}
+        // Открываем кошелёк (если не подключён — сначала подключение, затем автоотправка).
+        tonSendActiveOrder();
+    } catch (e) {
+        tonSetError('Ошибка сети. Попробуйте ещё раз.');
+    } finally {
+        tonBuyBusy = false;
+        tonRefreshUI();
+    }
+}
+
+function tonCopyField(field) {
+    const o = tonActiveOrder;
+    const val = field === 'address' ? (o && o.receiver ? o.receiver : '') : (o ? (o.comment || o.orderId || '') : '');
+    if (!val) return;
+    const done = () => {
+        try { haptic('light'); } catch (e) {}
+        showBanner(field === 'address' ? 'Адрес скопирован' : 'Комментарий скопирован', 'win', 1500);
+    };
+    const fallback = () => {
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = val;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '-1000px';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, val.length);
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            if (ok) done(); else showBanner('Не удалось скопировать', 'lose');
+        } catch (e) { showBanner('Не удалось скопировать', 'lose'); }
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(val).then(done).catch(fallback);
+    } else {
+        fallback();
+    }
+}
+
+function switchDepositMethod(method) {
+    const m = method === 'ton' ? 'ton' : 'stars';
+    document.querySelectorAll('.rc-paytab').forEach(b => {
+        const on = b.dataset.pay === m;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    const sp = document.getElementById('depositStarsPane');
+    const tp = document.getElementById('depositTonPane');
+    if (sp) sp.style.display = m === 'stars' ? 'flex' : 'none';
+    if (tp) tp.style.display = m === 'ton' ? 'flex' : 'none';
+    if (m === 'ton') {
+        tonEnsureRateIfNeeded();
+        tonRestoreOrder();
+        try { rcFit(document.getElementById('tonAmountInput')); } catch (e) {}
+        tonRefreshUI();
+    } else {
+        updateFirstDepositUI();
+    }
+}
+
+/* ---- Привязка обработчиков TON-панели ---- */
+const tonInputEl = document.getElementById('tonAmountInput');
+if (tonInputEl) {
+    tonInputEl.addEventListener('input', () => {
+        tonAmountTouched = true;
+        if (tonActiveOrder && tonActiveOrder.status === 'pending') { tonInputEl.value = String(tonActiveOrder.amountTon || ''); return; }
+        const n = Number(String(tonInputEl.value || '').replace(',', '.'));
+        // Не даём ввести больше 2 знаков после запятой (точность 0.01 TON).
+        if (Number.isFinite(n) && !Number.isInteger(n * 100)) {
+            tonInputEl.value = String(Math.round(n * 100) / 100);
+        }
+        tonSetError('');
+        rcFit(tonInputEl);
+        tonRefreshUI();
+    });
+    tonInputEl.addEventListener('blur', () => {
+        const v = tonReadAmount();
+        if (v > 0) {
+            const cur = Number(String(tonInputEl.value || '').replace(',', '.'));
+            if (cur !== v) { tonInputEl.value = String(v); rcFit(tonInputEl); tonRefreshUI(); }
+        }
+    });
+    tonInputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            try { tonInputEl.blur(); } catch (err) {}
+            tonBuy();
+        }
+    });
+}
+document.querySelectorAll('#tonChips .rc-add').forEach(chip => {
+    chip.addEventListener('click', () => {
+        const cur = tonActiveOrder;
+        if (cur && (cur.status === 'pending' || cur.status === 'processing')) return;
+        tonAmountTouched = true;
+        const val = String(chip.dataset.ton || '');
+        if (tonInputEl && val) { tonInputEl.value = val; try { rcFit(tonInputEl); } catch (e) {} }
+        tonSetError('');
+        tonRefreshUI();
+    });
+});
+document.getElementById('tonSubmitBtn')?.addEventListener('click', () => {
+    try { tonInputEl?.blur(); } catch (e) {}
+    tonBuy();
+});
+document.getElementById('tonPayBtn')?.addEventListener('click', () => { tonSendActiveOrder(); });
+document.getElementById('tonCheckBtn')?.addEventListener('click', () => { tonCheckPayment(); });
+document.getElementById('tonNewOrderBtn')?.addEventListener('click', () => { tonNewOrder(); });
+
 window.closeModals = closeModals; window.buyStars = buyStars; window.showView = showView;
+window.switchDepositMethod = switchDepositMethod; window.tonCopyField = tonCopyField;
 window.pkResizeCanvas = pkResizeCanvas; window.pkEnsureLoop = pkEnsureLoop;
 window.closeBonusModals = closeBonusModals; window.openBonusesHub = openBonusesHub;
 window.chickenAuth = authUser;
@@ -15840,6 +16690,7 @@ function rcSyncTabs(tab) {
     if (t) t.textContent = tab === 'withdraw' ? 'Вывод средств' : (tab === 'history' ? 'История операций' : 'Пополнить баланс');
     rcFit(document.getElementById('customDepositInput'));
     rcFit(document.getElementById('withdrawInput'));
+    rcFit(document.getElementById('tonAmountInput'));
 }
 window.rcSyncTabs = rcSyncTabs;
     window.casesSetTab = casesSetTab;

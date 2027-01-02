@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-        <link rel="stylesheet" href="styles.css?v=34">
+        <link rel="stylesheet" href="styles.css?v=35">
         <link rel="stylesheet" href="desktop.css?v=15">
         <link rel="stylesheet" href="towerdash.css?v=9">
 </head>
@@ -1239,34 +1239,103 @@
             <div class="rc-body">
                 <!-- DEPOSIT -->
                 <div id="cashierDepositTab" role="tabpanel">
-                    <div class="rc-balrow">
-                        <span>Ваш баланс</span>
-                        <span class="v"><span id="depositBalanceVal">0</span><img src="goldstar.webp" alt="⭐"></span>
+                    <div class="rc-paytabs" role="tablist" aria-label="Способ пополнения">
+                        <button class="rc-paytab active" type="button" role="tab" data-pay="stars" onclick="switchDepositMethod('stars')"><img src="goldstar.webp" alt="⭐"> Stars</button>
+                        <button class="rc-paytab" type="button" role="tab" data-pay="ton" onclick="switchDepositMethod('ton')"><span class="rc-paytab-ton-ico">💎</span> TON / GRAM</button>
                     </div>
 
-                    <div id="depositNeedBanner" class="rc-banner" style="display:none;"></div>
-                    <div id="firstDepBanner" class="rc-banner good" style="display:none;">Бонус на первый депозит: <b>+<span id="firstDepBannerPct">10</span>%</b> <img src="goldstar.webp" alt="⭐"></div>
-                    <div id="depositPromoBanner" class="rc-banner good" style="display:none;"></div>
+                    <div id="depositStarsPane">
+                        <div class="rc-balrow">
+                            <span>Ваш баланс</span>
+                            <span class="v"><span id="depositBalanceVal">0</span><img src="goldstar.webp" alt="⭐"></span>
+                        </div>
 
-                    <div class="rc-lbl">Сумма пополнения</div>
-                    <div class="rc-amount">
-                        <input type="number" id="customDepositInput" value="10" min="10" max="500" inputmode="numeric" placeholder="10" autocomplete="off">
-                        <img class="rc-amount-star" src="goldstar.webp" alt="⭐">
+                        <div id="depositNeedBanner" class="rc-banner" style="display:none;"></div>
+                        <div id="firstDepBanner" class="rc-banner good" style="display:none;">Бонус на первый депозит: <b>+<span id="firstDepBannerPct">10</span>%</b> <img src="goldstar.webp" alt="⭐"></div>
+                        <div id="depositPromoBanner" class="rc-banner good" style="display:none;"></div>
+
+                        <div class="rc-lbl">Сумма пополнения</div>
+                        <div class="rc-amount">
+                            <input type="number" id="customDepositInput" value="10" min="10" max="500" inputmode="numeric" placeholder="10" autocomplete="off">
+                            <img class="rc-amount-star" src="goldstar.webp" alt="⭐">
+                        </div>
+                        <div id="firstDepPreview" class="rc-bonus" style="display:none;"></div>
+
+                        <div class="rc-chips" id="depositChips">
+                            <button type="button" class="rc-add" data-add="15">15 <img src="goldstar.webp" alt="⭐"></button>
+                            <button type="button" class="rc-add" data-add="25">25 <img src="goldstar.webp" alt="⭐"></button>
+                            <button type="button" class="rc-add" data-add="50">50 <img src="goldstar.webp" alt="⭐"></button>
+                            <button type="button" class="rc-add" data-add="100">100 <img src="goldstar.webp" alt="⭐"></button>
+                            <button type="button" class="rc-add" data-add="250">250 <img src="goldstar.webp" alt="⭐"></button>
+                        </div>
+
+                        <button class="rc-submit" id="depositSubmitBtn" type="button" onclick="document.getElementById('customDepositInput').blur(); buyStars(document.getElementById('customDepositInput').value)">Оплатить звёздами</button>
+                        <p class="rc-hint">При нажатии кнопки «Оплатить звёздами» вы подтверждаете своё совершеннолетие (18+).</p>
+                        <p class="rc-hint">Мин. 15 <img src="goldstar.webp" alt="⭐"> • Макс. 500 <img src="goldstar.webp" alt="⭐"> • Мгновенно</p>
+                        <p class="rc-hint">🔒 Официальный платёж Telegram Stars</p>
                     </div>
-                    <div id="firstDepPreview" class="rc-bonus" style="display:none;"></div>
 
-                    <div class="rc-chips" id="depositChips">
-                        <button type="button" class="rc-add" data-add="15">15 <img src="goldstar.webp" alt="⭐"></button>
-                        <button type="button" class="rc-add" data-add="25">25 <img src="goldstar.webp" alt="⭐"></button>
-                        <button type="button" class="rc-add" data-add="50">50 <img src="goldstar.webp" alt="⭐"></button>
-                        <button type="button" class="rc-add" data-add="100">100 <img src="goldstar.webp" alt="⭐"></button>
-                        <button type="button" class="rc-add" data-add="250">250 <img src="goldstar.webp" alt="⭐"></button>
+                    <!-- TON / GRAM (нативный Toncoin) -->
+                    <div id="depositTonPane" style="display:none;">
+                        <div class="rc-balrow">
+                            <span>Курс TON / GRAM</span>
+                            <span class="v" id="tonRateLine">Загрузка…</span>
+                        </div>
+                        <div id="tonRateNote" class="rc-banner" style="display:none;"></div>
+
+                        <div class="rc-lbl">Сумма в TON <span class="rc-lbl-soft" id="tonMinLabel"></span></div>
+                        <div class="rc-amount rc-amount-ton">
+                            <input type="number" id="tonAmountInput" value="1" min="0.1" max="500" step="0.01" inputmode="decimal" placeholder="1" autocomplete="off">
+                            <span class="rc-ton-unit">TON</span>
+                        </div>
+
+                        <div class="rc-chips rc-ton-chips" id="tonChips">
+                            <button type="button" class="rc-add" data-ton="0.5">0.5</button>
+                            <button type="button" class="rc-add" data-ton="1">1</button>
+                            <button type="button" class="rc-add" data-ton="2">2</button>
+                            <button type="button" class="rc-add" data-ton="5">5</button>
+                            <button type="button" class="rc-add" data-ton="10">10</button>
+                        </div>
+
+                        <div class="rc-ton-preview" id="tonPreview">Введите сумму в TON</div>
+                        <div class="rc-ton-bonus" id="tonBonusPreview" style="display:none;"></div>
+                        <div id="tonError" class="rc-err" aria-live="polite"></div>
+
+                        <button class="rc-submit" id="tonSubmitBtn" type="button">Пополнить TON</button>
+
+                        <div class="rc-ton-order" id="tonOrderBox" style="display:none;">
+                            <div class="rc-ton-order-head">
+                                <span>Заявка <b id="tonOrderId">—</b></span>
+                                <span class="rc-ton-timer" id="tonOrderTimer">30:00</span>
+                            </div>
+                            <div class="rc-ton-order-grid">
+                                <div><span>К оплате</span><b id="tonOrderTon">—</b></div>
+                                <div><span>Будет зачислено</span><b id="tonOrderStars">—</b></div>
+                            </div>
+                            <div class="rc-ton-status" id="tonOrderStatus">Ожидаем подтверждение сети...</div>
+                            <details class="rc-ton-manual" id="tonManualDetails">
+                                <summary>Реквизиты для перевода вручную</summary>
+                                <div class="rc-ton-manual-row">
+                                    <span>Адрес</span>
+                                    <code id="tonManualAddress">—</code>
+                                    <button type="button" onclick="tonCopyField('address')">Копировать</button>
+                                </div>
+                                <div class="rc-ton-manual-row">
+                                    <span>Комментарий</span>
+                                    <code id="tonManualComment">—</code>
+                                    <button type="button" onclick="tonCopyField('comment')">Копировать</button>
+                                </div>
+                                <p class="rc-ton-manual-hint">Переводите только TON (Toncoin) в сети TON. Комментарий обязателен — по нему платёж привязывается к заявке.</p>
+                            </details>
+                            <button class="rc-ton-pay-btn" id="tonPayBtn" type="button">Открыть кошелёк TON</button>
+                            <button class="rc-ton-check-btn" id="tonCheckBtn" type="button">Я оплатил / Проверить платёж</button>
+                            <button class="rc-ton-new-btn" id="tonNewOrderBtn" type="button">Создать новую заявку</button>
+                        </div>
+
+                        <p class="rc-hint">Мин. <span id="tonMinHint">0.1</span> TON • Макс. 500 TON • Газ сети оплачивает отправитель</p>
+                        <p class="rc-hint">Курс фиксируется на 30 минут. ⭐ начисляются после подтверждения сети.</p>
+                        <p class="rc-hint">🔒 Некастодиальный приём через TON Connect</p>
                     </div>
-
-                    <button class="rc-submit" id="depositSubmitBtn" type="button" onclick="document.getElementById('customDepositInput').blur(); buyStars(document.getElementById('customDepositInput').value)">Оплатить звёздами</button>
-                    <p class="rc-hint">При нажатии кнопки «Оплатить звёздами» вы подтверждаете своё совершеннолетие (18+).</p>
-                    <p class="rc-hint">Мин. 15 <img src="goldstar.webp" alt="⭐"> • Макс. 500 <img src="goldstar.webp" alt="⭐"> • Мгновенно</p>
-                    <p class="rc-hint">🔒 Официальный платёж Telegram Stars</p>
                 </div>
 
                 <!-- WITHDRAW -->
@@ -2429,7 +2498,8 @@
 
 </div>
 
-<script src="app.js?v=48"></script>
+<script src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
+<script src="app.js?v=49"></script>
 <script src="desktop.js?v=7"></script>
         <script src="towerdash.js?v=9"></script>
 <!-- Service Worker отключён, чтобы Telegram WebView не отдавал старый закэшированный HTML -->

@@ -12065,3 +12065,107 @@ body { color: var(--rx-text); }
         transition-duration: 0.001ms !important;
     }
 }
+
+/* ================= TON / GRAM: касса ================= */
+#depositStarsPane, #depositTonPane { display: flex; flex-direction: column; gap: 12px; }
+.rc-paytabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px;
+    border-radius: 18px; background: #0C1310; border: 1px solid var(--rp-line);
+}
+.rc-paytab {
+    height: 42px; border-radius: 14px; background: transparent; color: #8B94A5;
+    font-family: var(--rp-font); font-size: 13.5px; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+.rc-paytab img { width: 16px; height: 16px; object-fit: contain; }
+.rc-paytab:active { transform: scale(0.97); }
+.rc-paytab.active {
+    background: #1C2823; color: #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(0, 230, 138, 0.3);
+}
+.rc-paytab-ton-ico { font-size: 14px; line-height: 1; }
+.rc-lbl-soft { font-weight: 600; color: #6B7C74; margin-left: 4px; }
+.rc-amount-ton input { font-size: 40px; }
+.rc-ton-unit { color: #00E68A; font-size: 20px; font-weight: 900; letter-spacing: 0.3px; flex-shrink: 0; }
+#tonChips.rc-ton-chips { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+#tonChips.rc-ton-chips button { height: 40px; padding: 0 2px; font-size: clamp(11px, 3vw, 13.5px); }
+.rc-ton-preview {
+    text-align: center; font-size: 16px; font-weight: 800; color: #00E68A; line-height: 1.35;
+    padding: 10px 12px; border-radius: 14px; background: rgba(0, 230, 138, 0.08);
+    border: 1px solid rgba(0, 230, 138, 0.18);
+}
+.rc-ton-preview.is-error { color: #ff8b84; background: rgba(255, 107, 107, 0.07); border-color: rgba(255, 107, 107, 0.2); }
+.rc-ton-bonus { text-align: center; font-size: 12.5px; font-weight: 800; color: #FFD166; line-height: 1.4; }
+.rc-ton-order {
+    display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 20px;
+    background: linear-gradient(180deg, #121C17, #0B120F);
+    border: 1px solid rgba(0, 230, 138, 0.25);
+}
+.rc-ton-order-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 700; color: #8B94A5;
+}
+.rc-ton-order-head b { color: #fff; font-size: 12.5px; font-weight: 800; word-break: break-all; }
+.rc-ton-timer {
+    flex-shrink: 0; padding: 4px 9px; border-radius: 99px; background: #0A100D;
+    border: 1px solid var(--rp-line); color: #00E68A; font-size: 12px; font-weight: 900;
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.rc-ton-order-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rc-ton-order-grid > div {
+    display: flex; flex-direction: column; gap: 3px; padding: 10px 11px; border-radius: 14px;
+    background: #0A100D; border: 1px solid rgba(255, 255, 255, 0.06); min-width: 0;
+}
+.rc-ton-order-grid span { font-size: 11px; font-weight: 700; color: #8B94A5; }
+.rc-ton-order-grid b { font-size: 16px; font-weight: 900; color: #fff; white-space: nowrap; }
+.rc-ton-status { text-align: center; font-size: 13px; font-weight: 800; line-height: 1.4; color: #FFD166; padding: 2px 0; }
+.rc-ton-order[data-status="paid"] .rc-ton-status { color: #00E68A; }
+.rc-ton-order[data-status="expired"] .rc-ton-status,
+.rc-ton-order[data-status="credit_failed"] .rc-ton-status { color: #ff8b84; }
+.rc-ton-manual { border-radius: 14px; background: #0A100D; border: 1px solid rgba(255, 255, 255, 0.06); padding: 9px 11px; }
+.rc-ton-manual summary {
+    cursor: pointer; font-size: 12px; font-weight: 800; color: #8B94A5; list-style: none;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.rc-ton-manual summary::-webkit-details-marker { display: none; }
+.rc-ton-manual summary::after { content: '▾'; color: #00E68A; font-size: 13px; }
+.rc-ton-manual[open] summary::after { transform: rotate(180deg); }
+.rc-ton-manual-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.rc-ton-manual-row span { flex-shrink: 0; width: 78px; font-size: 11px; font-weight: 700; color: #8B94A5; }
+.rc-ton-manual-row code {
+    flex: 1; min-width: 0; padding: 7px 8px; border-radius: 9px; background: #070C0A; color: #fff;
+    font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.rc-ton-manual-row button {
+    flex-shrink: 0; height: 30px; padding: 0 9px; border-radius: 9px; background: rgba(0, 230, 138, 0.14);
+    color: #00E68A; font-family: var(--rp-font); font-size: 11px; font-weight: 800; cursor: pointer;
+}
+.rc-ton-manual-hint { margin: 8px 0 0; font-size: 10.5px; line-height: 1.45; font-weight: 600; color: #6B7C74; }
+.rc-ton-pay-btn, .rc-ton-check-btn, .rc-ton-new-btn {
+    width: 100%; min-height: 48px; padding: 8px 12px; border-radius: 16px;
+    font-family: var(--rp-font); font-size: 14px; font-weight: 800; cursor: pointer;
+    transition: transform 0.1s ease, opacity 0.15s ease;
+}
+.rc-ton-pay-btn {
+    background: var(--rp-green-grad); color: #031A10;
+    box-shadow: 0 6px 18px rgba(0, 230, 138, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.rc-ton-check-btn { background: #131C18; color: #fff; border: 1px solid rgba(0, 230, 138, 0.35) !important; }
+.rc-ton-new-btn { min-height: 38px; background: transparent; color: #8B94A5; font-size: 12.5px; font-weight: 700; }
+.rc-ton-pay-btn:active, .rc-ton-check-btn:active, .rc-ton-new-btn:active { transform: scale(0.975); }
+.rc-ton-pay-btn:disabled, .rc-ton-check-btn:disabled { opacity: 0.55; }
+@media (max-width: 360px) {
+    .rc-paytab { font-size: 12.5px; gap: 4px; }
+    .rc-amount-ton input { font-size: 34px; }
+    .rc-ton-unit { font-size: 17px; }
+    .rc-ton-order-grid b { font-size: 14px; }
+}
+/* Когда активна заявка, поля ввода суммы скрыты — показываем только карточку заявки */
+#depositTonPane.is-order .rc-lbl,
+#depositTonPane.is-order .rc-amount-ton,
+#depositTonPane.is-order #tonChips,
+#depositTonPane.is-order #tonPreview,
+#depositTonPane.is-order #tonBonusPreview,
+#depositTonPane.is-order #tonSubmitBtn { display: none !important; }
