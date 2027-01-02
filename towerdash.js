@@ -11,8 +11,9 @@
     const TW = H.tw;
 
     const IMG_BASE = 'towerdash/assets/v2/';
-    const P = 190;          // шаг этажа (вирт. px)
-    const K = 0.95;         // масштаб спрайта дома (300 * K = 285)
+    const P = 132;          // шаг этажа (вирт. px)
+    const K = 0.68;         // масштаб спрайта дома (300 * K = 204)
+    const ROPE = 80;        // длина подвеса дома под клешнёй (вирт. px)
     const MAXW = 15000;
     const BET_MIN = 1, BET_MAX = 150;
     const BET_PRESETS = [1, 3, 5, 10, 20, 50, 100, 150];
@@ -43,7 +44,7 @@
         hangVisible: true,
         skyMix: 0, skyTarget: 0, alt: 0, worldShift: 0,
         popups: [], flashes: [], smokes: [], coins: [], shake: null,
-        resetFx: null, flow: false, busy: false,
+        resetFx: null, flow: false, busy: false, losing: false,
         bonus: null, bonusToken: 0, bonusSeq: 0,
         manualLadder: false, lowIdx: 0,
         bet: 10, difficulty: 'MEDIUM', betPopVal: 10,
@@ -68,6 +69,19 @@
         if (n >= 1000) return String(Math.round(n));
         return n.toFixed(2);
     }
+    /* множитель: единый вид «×1,14» (знак умножения, запятая) */
+    function tdFmtMult(m) {
+        const n = Number(m);
+        if (!Number.isFinite(n) || n <= 0) return '×0,00';
+        if (n >= 1000) return '×' + Math.round(n).toLocaleString('ru-RU');
+        return '×' + n.toFixed(2).replace('.', ',');
+    }
+    /* звёзды: всегда два знака после запятой — «8,50», «1 000,21» */
+    function tdFmtMoney(n) {
+        const v = Number(n) || 0;
+        try { return v.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+        catch (e) { return v.toFixed(2).replace('.', ','); }
+    }
     function tdHash(str) {
         let h = 2166136261 >>> 0;
         for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -79,7 +93,9 @@
         const A = tdHexToRgb(a), B = tdHexToRgb(b); t = tdClamp01(t);
         return 'rgb(' + Math.round(A[0] + (B[0] - A[0]) * t) + ',' + Math.round(A[1] + (B[1] - A[1]) * t) + ',' + Math.round(A[2] + (B[2] - A[2]) * t) + ')';
     }
-    function tdLandY() { return td.vh - 459; }
+    /* верх последнего уложенного дома; ниже остаётся место ещё на 3–4 этажа до HUD */
+    function tdLandY() { return td.vh - 706; }
+    function tdBlockHalf() { return 150 * K; }
 
     /* ------------------------------------------------------------------ images */
     function tdImg(name) {
@@ -488,26 +504,40 @@
     function tdShowQC(mult) {
         if (!EL.tdQc) return;
         tdHideQc();
-        EL.tdQcVal.textContent = tdFmtNum(mult) + 'X';
+        EL.tdQcVal.textContent = tdFmtMult(mult);
         // reflow, чтобы transition сработал заново
         void EL.tdQc.offsetWidth;
         EL.tdQc.classList.add('show');
-        tdSfx('QualityControl', 0.9);
+        tdSfx('QualityControl', 0.75);
         td.qcTimers.push(setTimeout(function () {
             EL.tdQc.classList.remove('show');
             EL.tdQc.classList.add('hide');
-            td.qcTimers.push(setTimeout(function () { EL.tdQc.classList.remove('hide'); }, 260));
-        }, 670));
+            td.qcTimers.push(setTimeout(function () { EL.tdQc.classList.remove('hide'); }, 220));
+        }, 1150));
     }
     function tdShowWin(win) {
         if (!EL.tdWin) return;
-        EL.tdWinAmt.textContent = '+' + H.formatStars(win) + ' ★';
+        EL.tdWinAmt.textContent = '+' + tdFmtMoney(win) + ' ★';
         EL.tdWin.hidden = false;
         EL.tdWin.style.animation = 'none';
         void EL.tdWin.offsetWidth;
         EL.tdWin.style.animation = '';
     }
     function tdHideWin() { if (EL.tdWin) EL.tdWin.hidden = true; }
+    function tdShowLose() {
+        if (!EL.tdLose) return;
+        const bet = Number(TW.bet) || td.bet || 0;
+        const steps = Math.max(0, Math.floor(Number(TW.step) || 0));
+        EL.tdLoseAmt.textContent = '−' + tdFmtMoney(bet) + ' ★';
+        EL.tdLoseSub.textContent = steps > 0
+            ? ('Дом рухнул на ' + (steps + 1) + '-м этаже · построено этажей: ' + steps)
+            : 'Первый дом не удержался — попробуйте ещё раз!';
+        EL.tdLose.hidden = false;
+        EL.tdLose.style.animation = 'none';
+        void EL.tdLose.offsetWidth;
+        EL.tdLose.style.animation = '';
+    }
+    function tdHideLose() { if (EL.tdLose) EL.tdLose.hidden = true; }
 
     /* ------------------------------------------------------------------ camera & tweens */
     const anims = new Set();
@@ -544,7 +574,7 @@
     }
     function tdHangCenter(cr) {
         const s = Math.sin(cr.rot), c = Math.cos(cr.rot);
-        return { x: cr.px - 110 * s, y: cr.clawY + 110 * c };
+        return { x: cr.px - ROPE * s, y: cr.clawY + ROPE * c };
     }
 
     /* ------------------------------------------------------------------ ladder */
@@ -558,7 +588,7 @@
         if (!td.manualLadder) td.lowIdx = tdClamp(curStep - 1, 0, maxLow);
         else td.lowIdx = tdClamp(td.lowIdx, 0, maxLow);
         const low = td.lowIdx;
-        const VH = td.vh, downY = VH - 255 - (td.navLift || 0) / td.vu;
+        const VH = td.vh, downY = VH - 232 - (td.navLift || 0) / td.vu;
         const nodeY = function (k) { return downY - 94 - 118.5 * k; };
         const upY = nodeY(3) - 104;
         const px = function (v) { return 'calc(var(--vu) * ' + v.toFixed(2) + 'px)'; };
@@ -586,7 +616,7 @@
             node.style.top = px(y);
             lbl.style.top = px(y - 37);
             const m = Number(list[Math.min(stepN, len) - 1]) || 1;
-            lbl.textContent = 'X' + tdFmtNum(m);
+            lbl.textContent = tdFmtMult(m);
             const isCur = curStep > 0 && stepN === curStep && stepN <= len;
             const isDone = curStep > 0 && stepN < curStep;
             node.classList.toggle('cur', isCur);
@@ -623,7 +653,7 @@
     function tdUpdateCities() {}
     function tdUpdateCityHud(round, acc) {
         if (EL.tdCityRound) EL.tdCityRound.textContent = 'ДОМ ' + Math.max(1, round) + '/13';
-        if (EL.tdCitySum) EL.tdCitySum.textContent = 'x' + (Number(acc) || 0).toFixed(2);
+        if (EL.tdCitySum) EL.tdCitySum.textContent = tdFmtMult(acc);
     }
     function tdUpdateLives(n) {
         if (!EL.tdLivesRow) return;
@@ -633,41 +663,44 @@
     function tdUpdateUI() {
         if (!EL.tdGo) return;
         const mode = td.mode;
-        const busy = !!td.busy, flow = !!td.flow;
+        const busy = !!td.busy, flow = !!td.flow, losing = !!td.losing;
         const inPlay = mode === 'play', inBonus = mode === 'bonus', inIdle = mode === 'idle';
+        const stepNow = Math.max(0, Math.floor(Number(TW.step) || 0));
 
         // GO
         EL.tdGo.classList.toggle('play', inIdle);
-        const goLocked = flow || (inIdle ? busy : (busy || inBonus || !TW.active));
+        const goLocked = flow || losing || (inIdle ? busy : (busy || inBonus || !TW.active));
         EL.tdGo.disabled = goLocked;
         EL.tdGo.classList.toggle('dim', inBonus || ((inIdle || inPlay) && goLocked));
         if (!inIdle) EL.tdGoTxt.textContent = 'GO';
 
         // right zones
         EL.tdRightIdle.hidden = !inIdle;
-        EL.tdCashBtn.hidden = !inPlay;
-        const cashLocked = busy || flow || !TW.active || (Number(TW.step) || 0) < 1;
+        EL.tdCashBtn.hidden = !inPlay || losing;
+        const cashWait = inPlay && stepNow < 1;
+        EL.tdCashBtn.classList.toggle('wait', cashWait);
+        const cashLocked = busy || flow || !TW.active || stepNow < 1;
         EL.tdCashBtn.disabled = cashLocked;
-        EL.tdCashBtn.classList.toggle('dim', cashLocked);
-        EL.tdCashVal.textContent = H.formatStars(Number(TW.winPreview) || 0);
+        EL.tdCashBtn.classList.toggle('dim', cashLocked && !cashWait);
+        EL.tdCashVal.textContent = tdFmtMoney(Number(TW.winPreview) || 0);
 
         EL.tdBonusCell.hidden = !inBonus;
         if (inBonus && td.bonus) {
             if (td.bonus.type === 'buildYourCity') {
                 EL.tdBonusLbl.textContent = 'ИТОГО';
-                EL.tdBonusVal.textContent = 'x' + (Number(td.bonus.acc) || 0).toFixed(2);
+                EL.tdBonusVal.textContent = tdFmtMult(Number(td.bonus.acc) || 0);
             } else {
                 EL.tdBonusLbl.textContent = 'БОНУС';
-                EL.tdBonusVal.textContent = 'x' + tdFmtNum(H.twCurrentMult());
+                EL.tdBonusVal.textContent = tdFmtMult(H.twCurrentMult());
             }
         }
 
         // buy bonus
         EL.tdBuyBonus.hidden = !inIdle;
-        EL.tdBuyBonus.disabled = busy || flow;
+        EL.tdBuyBonus.disabled = busy || flow || losing;
 
         // bet / difficulty
-        const lockCtl = !inIdle || busy || flow;
+        const lockCtl = !inIdle || busy || flow || losing;
         EL.tdBetBtn.classList.toggle('locked', lockCtl);
         EL.tdBetVal.textContent = H.formatStars(td.bet);
         EL.tdDiffVal.textContent = DIFF_LABEL[td.difficulty] || td.difficulty;
@@ -677,10 +710,13 @@
         EL.tdDiffUp.disabled = lockCtl || di >= DIFF_KEYS.length - 1;
         EL.tdDiffDown.disabled = lockCtl || di <= 0;
 
-        // balance
+        // подсказка «как играть» — только в спокойном idle
+        if (EL.tdHint) EL.tdHint.hidden = !(inIdle && !busy && !flow && !losing);
+
+        // баланс (в шапке приложения); в самой игре элемента может не быть
         const bal = Number(H.balance) || 0;
         td.lastBal = bal;
-        EL.tdBalVal.textContent = H.formatStars(bal);
+        if (EL.tdBalVal) EL.tdBalVal.textContent = tdFmtMoney(bal);
 
         // auto chip
         const autoOn = !!TW.auto.on;
@@ -712,6 +748,7 @@
         td.falling = null; td.brokenBlock = null; td.brokenFall = null; td.hangVisible = true;
         td.popups = []; td.flashes = []; td.smokes = []; td.coins = []; td.shake = null;
         td.manualLadder = false; td.lowIdx = 0;
+        td.losing = false;
         td.bonus = null; td.bonusToken++;
         td.localActiveSince = 0;
         TW.bonusPlaying = false; TW.active = false; TW.gameId = ''; TW.step = 0; TW.winPreview = 0;
@@ -720,24 +757,28 @@
         td.mode = 'idle'; td.skyTarget = 0;
         td.root.classList.remove('td-city');
         EL.tdLives.hidden = true; EL.tdCityHud.hidden = true;
-        tdHideWin(); EL.tdComplete.hidden = true; tdHideQc();
+        tdHideWin(); EL.tdComplete.hidden = true; tdHideQc(); tdHideLose();
         if (!keepBusy) tdSetBusy(false);
         tdUpdateUI();
     }
 
+    /* Сброс раунда: сначала плавно затемняем сцену, на пике затемнения
+       переключаем состояние на idle (чтобы старые кнопки/суммы не висели
+       поверх затемнения), затем проявляем стартовый экран. */
     function tdResetFlow(done) {
         return new Promise(function (resolve) {
             tdSetBusy(true);
             td.flow = true;
             tdUpdateUI();
-            const dur = H.reduceMotion ? 600 : 1250;
+            const dur = H.reduceMotion ? 480 : 1000;
+            const peak = Math.round(dur * 0.5);
             if (td.resetT1) clearTimeout(td.resetT1);
             if (td.resetT2) clearTimeout(td.resetT2);
-            td.resetFx = { t0: performance.now(), dur: dur };
+            td.resetFx = { t0: performance.now(), dur: dur, peak: 0.5 };
             td.resetT1 = setTimeout(function () {
                 td.resetT1 = null;
                 tdResetIdle(true);
-            }, Math.round(dur * 0.30));
+            }, peak);
             td.resetT2 = setTimeout(function () {
                 td.resetT2 = null;
                 td.resetFx = null; td.flow = false;
@@ -816,10 +857,11 @@
         td.falling = null; td.brokenBlock = null; td.brokenFall = null; td.hangVisible = true;
         td.popups = []; td.flashes = []; td.smokes = []; td.coins = []; td.shake = null;
         td.manualLadder = false; td.lowIdx = 0; td.skyTarget = 1;
+        td.losing = false;
         td.mode = 'play';
         td.root.classList.remove('td-city');
         EL.tdLives.hidden = true; EL.tdCityHud.hidden = true;
-        tdHideWin(); EL.tdComplete.hidden = true; tdHideQc();
+        tdHideWin(); EL.tdComplete.hidden = true; tdHideQc(); tdHideLose();
         tdSetBusy(false);
         tdUpdateUI();
         tdSfx('uiTransition', 0.5);
@@ -890,14 +932,13 @@
         td.cam = -P;
         const camP = tdAnimCam(0, 520);
         // fx
-        const fy = tdLandY() - P + 141;
+        const fy = tdLandY() - P + tdBlockHalf();
         td.flashes.push({ t0: performance.now(), dur: 550, x: td.fx, y: fy, s: 2.4 });
         td.popups.length = 0;
-        td.popups.push(tdMakePopup('X' + tdFmtNum(mult), 78));
+        tdShowQC(mult);
         tdSfx('blockHit' + (1 + Math.floor(Math.random() * 5)), 0.9);
         H.haptic('medium');
         tdSpawnLandSmoke(xOff);
-        if (newStep === 1) tdShowQC(mult);
         if (Math.random() < 0.32) tdSfx('voiceCharacterLineMove' + (1 + Math.floor(Math.random() * 8)), 0.5);
         tdUpdateUI();
         if (newStep >= len) {
@@ -912,22 +953,29 @@
 
     async function tdMissFx(skin, xOff) {
         const broken = tdBrokenSkin(skin);
-        td.hangVisible = true;
+        // Раунд проигран: следующий дом не показываем, кэшаут убираем и
+        // показываем понятный итог «БАШНЯ РУХНУЛА!» с суммой проигрыша.
+        td.hangVisible = false;
+        td.losing = true;
+        TW.active = false;
+        TW.winPreview = 0;
         td.brokenBlock = { skin: broken, xOff: xOff };
         tdSfx('blockDestroy', 0.95);
         tdSfx('stingerFail', 0.9);
         tdVoiceFail();
         H.hapticNotify('error');
         tdShake(320, 9);
-        tdSpawnMissSmoke(td.fx + xOff, tdLandY() - P + 200);
+        tdSpawnMissSmoke(td.fx + xOff, tdLandY() - P + tdBlockHalf() + 46);
         tdUpdateUI();
-        await tdWait(H.reduceMotion ? 60 : 280);
+        tdShowLose();
+        await tdWait(H.reduceMotion ? 60 : 300);
         td.brokenBlock = null;
         const dir = xOff >= 0 ? 1 : -1;
-        td.brokenFall = { skin: broken, cx0: td.fx + xOff, cy0: tdLandY() - P + 149, dir: dir, t0: performance.now(), dur: H.reduceMotion ? 1 : 620 };
-        await tdWait(H.reduceMotion ? 60 : 620);
+        td.brokenFall = { skin: broken, cx0: td.fx + xOff, cy0: tdLandY() - P + tdBlockHalf(), dir: dir, t0: performance.now(), dur: H.reduceMotion ? 1 : 640 };
+        await tdWait(H.reduceMotion ? 60 : 640);
         td.brokenFall = null;
-        tdUpdateUI();
+        // даём прочитать итог, затем плавный сброс (плашка уйдёт на пике затемнения)
+        await tdWait(H.reduceMotion ? 120 : 520);
         await tdResetFlow();
         tdAutoContinue();
     }
@@ -1011,9 +1059,10 @@
         td.falling = null; td.brokenBlock = null; td.brokenFall = null; td.hangVisible = true;
         td.popups = []; td.flashes = []; td.smokes = []; td.coins = []; td.shake = null;
         td.manualLadder = false; td.lowIdx = 0; td.skyTarget = 1; td.skyMix = 1;
+        td.losing = false;
         td.mode = 'bonus';
         td.root.classList.toggle('td-city', btype === 'buildYourCity');
-        tdHideWin(); EL.tdComplete.hidden = true; tdHideQc();
+        tdHideWin(); EL.tdComplete.hidden = true; tdHideQc(); tdHideLose();
         EL.tdLives.hidden = btype !== 'threeLives';
         EL.tdCityHud.hidden = btype !== 'buildYourCity';
         if (btype === 'threeLives') tdUpdateLives(3);
@@ -1078,9 +1127,9 @@
             TW.winPreview = Math.min((Number(TW.bet) || 0) * mult, MAXW);
             tdSfx('bonusBlockHit' + (1 + Math.floor(Math.random() * 5)), 0.9);
             H.haptic('medium');
-            td.flashes.push({ t0: performance.now(), dur: 420, x: td.fx, y: tdLandY() - P + 141, s: 2.0 });
+            td.flashes.push({ t0: performance.now(), dur: 420, x: td.fx, y: tdLandY() - P + tdBlockHalf(), s: 2.0 });
             td.popups.length = 0;
-            td.popups.push(tdMakePopup('X' + tdFmtNum(mult), 72));
+            td.popups.push(tdMakePopup(tdFmtMult(mult), 72));
             tdUpdateUI();
             await camP;
         } else {
@@ -1092,11 +1141,11 @@
             tdSfx('AttemptLost', 0.9);
             H.hapticNotify('error');
             tdShake(320, 8);
-            tdSpawnMissSmoke(td.fx + xOff, tdLandY() - P + 200);
+            tdSpawnMissSmoke(td.fx + xOff, tdLandY() - P + tdBlockHalf() + 46);
             await tdWait(H.reduceMotion ? 60 : 380);
             td.brokenBlock = null;
             const dir = xOff >= 0 ? 1 : -1;
-            td.brokenFall = { skin: broken, cx0: td.fx + xOff, cy0: tdLandY() - P + 149, dir: dir, t0: performance.now(), dur: 500 };
+            td.brokenFall = { skin: broken, cx0: td.fx + xOff, cy0: tdLandY() - P + tdBlockHalf(), dir: dir, t0: performance.now(), dur: 500 };
             await tdWait(H.reduceMotion ? 60 : 500);
             td.brokenFall = null;
         }
@@ -1186,7 +1235,7 @@
                 acc += tm;
                 tdSfx('FreeSpinsCounterIncrease', 0.8);
                 td.popups.length = 0;
-                tdPopFx('+' + H.twFmtMult(tm));
+                tdPopFx('+' + tdFmtMult(tm));
                 H.haptic('medium');
             } else {
                 td.popups.length = 0;
@@ -1282,10 +1331,10 @@
         TW.winPreview = n > 0 ? Math.min(TW.bet * mult, MAXW) : 0;
         if (Number(active.winPreview) > 0) TW.winPreview = Math.min(Number(active.winPreview), MAXW);
         td.popups = []; td.flashes = []; td.smokes = []; td.coins = []; td.shake = null;
-        td.manualLadder = false; td.lowIdx = 0;
+        td.manualLadder = false; td.lowIdx = 0; td.losing = false;
         td.mode = 'play'; td.skyTarget = 1; td.skyMix = 1;
         td.root.classList.remove('td-city');
-        tdHideWin(); EL.tdComplete.hidden = true; EL.tdLives.hidden = true; EL.tdCityHud.hidden = true; tdHideQc();
+        tdHideWin(); EL.tdComplete.hidden = true; EL.tdLives.hidden = true; EL.tdCityHud.hidden = true; tdHideQc(); tdHideLose();
         tdSetBusy(false);
         tdUpdateUI();
     }
@@ -1486,7 +1535,9 @@
         const c = Math.cos(cr.rot), s = Math.sin(cr.rot);
         ctx.save();
         ctx.lineCap = 'round';
-        const pts = [[-92, -92], [92, -92]];
+        // точки крепления тросов на крыше масштабируются вместе со спрайтом дома
+        const A = 92 * (K / 0.95);
+        const pts = [[-A, -A], [A, -A]];
         for (let i = 0; i < pts.length; i++) {
             const lx = pts[i][0], ly = pts[i][1];
             const ax = C.x + lx * c - ly * s, ay = C.y + lx * s + ly * c;
@@ -1589,7 +1640,7 @@
         ctx.setTransform(dpr * vu, 0, 0, dpr * vu, shx * dpr * vu, shy * dpr * vu);
 
         const skyMix = td.skyMix, alt = td.alt, ws = td.worldShift;
-        const groundRest = vh - 190, landY = groundRest - 269;
+        const landY = tdLandY();   // верх последнего уложенного дома (над HUD остаётся 3–4 этажа)
 
         /* --- фон: вечерний городок (bg.webp, 1170×2000), прижат к низу сцены --- */
         const bg = tdImg('bg');
@@ -1664,10 +1715,10 @@
         for (let i = 0; i < td.blocks.length; i++) {
             const b = td.blocks[i];
             const top = landY + P * (td.n - 1 - b.e) + td.cam;
-            tdDrawBlock(ctx, b.skin, fx + b.xOff, top + 149, K, 0, 1);
+            tdDrawBlock(ctx, b.skin, fx + b.xOff, top + tdBlockHalf(), K, 0, 1);
         }
         if (td.brokenBlock) {
-            tdDrawBlock(ctx, td.brokenBlock.skin, fx + td.brokenBlock.xOff, landY - P + 149, K, 0, 1);
+            tdDrawBlock(ctx, td.brokenBlock.skin, fx + td.brokenBlock.xOff, landY - P + tdBlockHalf(), K, 0, 1);
         }
 
         /* --- кран + висящий дом --- */
@@ -1689,7 +1740,7 @@
         if (td.falling) {
             const f = td.falling;
             const p = tdClamp01((now - f.t0) / f.dur);
-            const tx = fx + f.xOff, ty = landY - P + 149;
+            const tx = fx + f.xOff, ty = landY - P + tdBlockHalf();
             const x = f.cx0 + (tx - f.cx0) * p;
             const y = f.cy0 + (ty - f.cy0) * (p * p);
             const rot = f.rot0 * (1 - p);
@@ -1733,9 +1784,10 @@
         if (td.resetFx) {
             const p = tdClamp01((now - td.resetFx.t0) / td.resetFx.dur);
             let a;
-            if (p < 0.30) a = tdSmooth(p / 0.30);
-            else if (p < 0.42) a = 1;
-            else a = 1 - tdSmooth((p - 0.42) / 0.58);
+            // на пике (p ~ 0.5) занавес полностью непрозрачен — в этот момент состояние уже idle
+            if (p < 0.36) a = tdSmooth(p / 0.36);
+            else if (p < 0.52) a = 1;
+            else a = 1 - tdSmooth((p - 0.52) / 0.48);
             if (a > 0.001) {
                 ctx.globalAlpha = a; ctx.fillStyle = '#1b1040';
                 ctx.fillRect(-40, -40, vw + 80, vh + 80);
@@ -1793,7 +1845,7 @@
         if (td.hudAcc > 0.15) {
             td.hudAcc = 0;
             const b = Number(H.balance) || 0;
-            if (b !== td.lastBal) { td.lastBal = b; if (EL.tdBalVal) EL.tdBalVal.textContent = H.formatStars(b); }
+            if (b !== td.lastBal) { td.lastBal = b; if (EL.tdBalVal) EL.tdBalVal.textContent = tdFmtMoney(b); }
         }
     }
 
@@ -1853,7 +1905,8 @@
         try { td.ctx = td.canvas ? td.canvas.getContext('2d') : null; } catch (e) { td.ctx = null; }
 
         const ids = ['tdStage', 'tdCanvas', 'tdSoundBtn', 'tdMenuBtn', 'tdLadder', 'tdLadTrack', 'tdLadFill', 'tdLadUp', 'tdLadDown',
-            'tdBuyBonus', 'tdLives', 'tdLivesRow', 'tdCityHud', 'tdCityRound', 'tdCitySum', 'tdQc', 'tdQcVal',
+            'tdBuyBonus', 'tdLives', 'tdLivesRow', 'tdCityHud', 'tdCityRound', 'tdCitySum', 'tdQc', 'tdQcHead', 'tdQcVal',
+            'tdHint', 'tdLose', 'tdLoseAmt', 'tdLoseSub', 'tdBalVal',
             'tdBetBtn', 'tdBetVal', 'tdBetUp', 'tdBetDown', 'tdGo', 'tdGoTxt', 'tdDiffUp', 'tdDiffDown', 'tdRightIdle', 'tdDiffVal',
             'tdCashBtn', 'tdCashVal', 'tdBonusCell', 'tdBonusLbl', 'tdBonusVal', 'tdBalVal', 'tdAutoChip', 'tdAutoChipTxt',
             'tdWin', 'tdWinAmt', 'tdComplete', 'tdMask', 'tdSheetMenu', 'tdSheetBonus', 'tdSheetAuto',

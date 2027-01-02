@@ -197,7 +197,7 @@ html.pc #towerView .td-stage { bottom: 0; }
     position: absolute;
     left: calc(var(--vu) * var(--fx) * 1px);
     top: auto;
-    bottom: calc(var(--navb, 84px) + 8px + var(--vu) * 136px);
+    bottom: calc(var(--navb, 84px) + 8px + var(--vu) * 108px);
     transform: translateX(-50%);
     display: flex; align-items: center; justify-content: center; gap: calc(var(--vu) * 9px);
     min-width: calc(var(--vu) * 205px);
@@ -231,7 +231,7 @@ html.pc #towerView .td-stage { bottom: 0; }
     position: absolute;
     left: calc(var(--vu) * var(--fx) * 1px);
     top: auto;
-    bottom: calc(var(--navb, 84px) + 8px + var(--vu) * 28px);
+    bottom: calc(var(--navb, 84px) + 8px + var(--vu) * 10px);
     width: calc(var(--vu) * 552px);
     height: calc(var(--vu) * 94px);
     transform: translateX(-50%);
@@ -285,8 +285,8 @@ html.pc #towerView .td-stage { bottom: 0; }
     content: ''; position: absolute; left: 50%; top: 50%;
     width: calc(var(--vu) * 8px); height: calc(var(--vu) * 8px);
     margin-left: calc(var(--vu) * -4px); margin-top: calc(var(--vu) * -2px);
-    border-left: calc(var(--vu) * 3.2px) solid #c9b8ee;
-    border-top: calc(var(--vu) * 3.2px) solid #c9b8ee;
+    border-left: calc(var(--vu) * 3.2px) solid #e6dbff;
+    border-top: calc(var(--vu) * 3.2px) solid #e6dbff;
     transform: rotate(45deg);
     border-radius: calc(var(--vu) * 1px);
 }
@@ -408,6 +408,24 @@ html.pc #towerView .td-stage { bottom: 0; }
 #towerView .td-cash:disabled .td-lbl, #towerView .td-cash.dim .td-lbl { color: #5e5522; }
 #towerView .td-cash:disabled .td-cashval, #towerView .td-cash.dim .td-cashval { color: #4d451a; }
 #towerView .td-cash:disabled .td-cashval .td-cur, #towerView .td-cash.dim .td-cashval .td-cur { color: #5e5522; }
+/* кэшаут ещё недоступен (ни один этаж не принят) — нейтральная ячейка без «★ 0» */
+#towerView .td-cash-hint {
+    display: none;
+    padding: 0 calc(var(--vu) * 9px);
+    font-weight: 800; font-size: calc(var(--vu) * 12.5px); line-height: 1.25;
+    letter-spacing: calc(var(--vu) * 0.6px); text-transform: uppercase;
+    color: #cbbcec; text-align: center;
+}
+#towerView .td-cash.wait,
+#towerView .td-cash.wait:disabled {
+    background: linear-gradient(180deg, #3d2f80 0%, #2b2064 100%);
+    box-shadow: inset 0 0 0 calc(var(--vu) * 2px) rgba(0, 0, 0, 0.35),
+                inset 0 calc(var(--vu) * 2px) 0 rgba(255, 255, 255, 0.07);
+    cursor: default;
+}
+#towerView .td-cash.wait .td-lbl,
+#towerView .td-cash.wait .td-cashval { display: none; }
+#towerView .td-cash.wait .td-cash-hint { display: block; }
 
 #towerView .td-bonuscell {
     position: absolute;
@@ -505,79 +523,87 @@ html.pc #towerView .td-stage { bottom: 0; }
     white-space: nowrap;
 }
 
-/* ---------------- контроль качества (CSS-карточка) ---------------- */
+/* ---------------- «дом на месте»: компактная плашка в верхней панели ---------------- */
 #towerView .td-qc {
     position: absolute;
-    left: calc(var(--vu) * (var(--fx) + 186) * 1px);
-    top: calc(var(--vu) * (var(--vh) - 470) * 1px - var(--navl, 0px));
-    width: calc(var(--vu) * 176px);
-    height: calc(var(--vu) * 124px);
-    margin-left: calc(var(--vu) * -88px);
-    margin-top: calc(var(--vu) * -62px);
-    z-index: 6;
+    left: calc(var(--vu) * var(--fx) * 1px);
+    top: calc(var(--vu) * 24px);
+    transform: translate(-50%, calc(var(--vu) * -10px)) scale(0.92);
+    transform-origin: 50% 50%;
+    z-index: 9;
+    display: flex; align-items: center; justify-content: center;
+    gap: calc(var(--vu) * 8px);
+    padding: calc(var(--vu) * 7px) calc(var(--vu) * 16px) calc(var(--vu) * 7px) calc(var(--vu) * 11px);
+    border-radius: 999px;
+    background: linear-gradient(180deg, #3d2f80 0%, #241a52 100%);
+    box-shadow: 0 calc(var(--vu) * 5px) calc(var(--vu) * 12px) rgba(8, 4, 30, 0.5),
+                inset 0 0 0 calc(var(--vu) * 2px) rgba(46, 196, 182, 0.7),
+                inset 0 calc(var(--vu) * 2px) 0 rgba(255, 255, 255, 0.12);
+    color: #fff;
+    white-space: nowrap;
     pointer-events: none;
     opacity: 0;
-    transform: scale(0.55) rotate(5deg);
-    transform-origin: 50% 60%;
-    transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.18, 1.25, 0.4, 1);
+    transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.18, 1.25, 0.4, 1);
 }
-#towerView .td-qc.show { opacity: 1; transform: scale(1) rotate(0deg); }
-#towerView .td-qc.hide { opacity: 0; transform: scale(0.86) translateY(calc(var(--vu) * -8px)); transition: opacity 0.18s ease, transform 0.2s ease; }
-#towerView .td-qc-card {
-    position: absolute; inset: 0;
-    border-radius: calc(var(--vu) * 12px);
-    background: linear-gradient(180deg, #fff4da 0%, #ffe9c4 100%);
-    box-shadow: 0 calc(var(--vu) * 5px) calc(var(--vu) * 10px) rgba(8, 4, 30, 0.42),
-                inset 0 0 0 calc(var(--vu) * 2px) #241a52,
-                inset 0 calc(var(--vu) * 2px) 0 rgba(255, 255, 255, 0.7);
-    overflow: hidden;
-    display: flex; flex-direction: column; align-items: center;
+#towerView .td-qc.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+#towerView .td-qc.hide { opacity: 0; transform: translate(-50%, calc(var(--vu) * -8px)) scale(0.94); transition: opacity 0.18s ease, transform 0.2s ease; }
+#towerView .td-qc-ico {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: calc(var(--vu) * 24px); height: calc(var(--vu) * 24px);
+    border-radius: 50%;
+    background: #2ec4b6; color: #0c3b3b;
+    font-weight: 900; font-size: calc(var(--vu) * 14px); line-height: 1;
 }
 #towerView .td-qc-head {
-    width: 100%; height: calc(var(--vu) * 26px);
-    display: flex; align-items: center; justify-content: center; gap: calc(var(--vu) * 6px);
-    background: linear-gradient(180deg, #3d2f80 0%, #2b2064 100%);
-    color: #ffd23f;
-    font-family: 'Arial Black', 'Segoe UI Black', Impact, 'Segoe UI', sans-serif;
-    font-size: calc(var(--vu) * 12px);
+    color: #e9fdf9;
+    font-weight: 900;
+    font-size: calc(var(--vu) * 14px);
     letter-spacing: calc(var(--vu) * 0.9px);
     line-height: 1;
-}
-#towerView .td-qc-head i {
-    font-style: normal; display: inline-flex; align-items: center; justify-content: center;
-    width: calc(var(--vu) * 16px); height: calc(var(--vu) * 16px);
-    border-radius: 50%; background: #2ec4b6; color: #0c3b3b; font-size: calc(var(--vu) * 10px);
-}
-#towerView .td-qc-t1 {
-    margin-top: calc(var(--vu) * 9px);
-    font-weight: 800; font-size: calc(var(--vu) * 9.5px); letter-spacing: calc(var(--vu) * 0.8px);
-    color: #7a5a3a; white-space: nowrap;
+    text-transform: uppercase;
 }
 #towerView .td-qc-val {
-    margin-top: calc(var(--vu) * 1px);
     font-family: 'Arial Black', 'Segoe UI Black', Impact, 'Segoe UI', sans-serif;
-    font-size: calc(var(--vu) * 24px);
-    line-height: 1.1;
-    color: #d9434a;
-    text-shadow: 0 calc(var(--vu) * 2px) 0 rgba(143, 39, 64, 0.25);
+    font-weight: 400;
+    font-size: calc(var(--vu) * 19px);
+    line-height: 1;
+    color: #ffd23f;
+    text-shadow: 0 calc(var(--vu) * 2px) 0 rgba(122, 60, 0, 0.65);
     white-space: nowrap;
 }
-#towerView .td-qc-stamp {
-    position: absolute; left: 50%; bottom: calc(var(--vu) * 7px);
-    transform: translate(-50%, 0) rotate(-7deg) scale(0.2);
-    opacity: 0;
-    padding: calc(var(--vu) * 2px) calc(var(--vu) * 12px);
-    border-radius: calc(var(--vu) * 6px);
-    border: calc(var(--vu) * 2.5px) solid #2ec4b6;
-    color: #1f9f95;
-    font-family: 'Arial Black', 'Segoe UI Black', Impact, 'Segoe UI', sans-serif;
-    font-size: calc(var(--vu) * 14px);
-    letter-spacing: calc(var(--vu) * 1.4px);
-    line-height: 1.15;
-    white-space: nowrap;
-    transition: opacity 0.12s ease, transform 0.22s cubic-bezier(0.2, 1.5, 0.4, 1);
+
+/* ---------------- подсказка «как играть» (только в idle) ---------------- */
+#towerView .td-hint {
+    position: absolute;
+    /* чуть правее центра, чтобы не перекрывать подписи множителей у лестницы */
+    left: calc(var(--vu) * (var(--fx) + 14) * 1px);
+    bottom: calc(var(--navb, 84px) + 8px + var(--vu) * 170px);
+    transform: translateX(-50%);
+    width: min(calc(var(--vu) * 420px), calc((100% - var(--vu) * (var(--fx) + 14) * 1px - 8px) * 2));
+    padding: calc(var(--vu) * 12px) calc(var(--vu) * 16px) calc(var(--vu) * 13px);
+    border-radius: calc(var(--vu) * 18px);
+    background: rgba(23, 18, 61, 0.74);
+    box-shadow: 0 calc(var(--vu) * 6px) calc(var(--vu) * 14px) rgba(8, 4, 30, 0.35),
+                inset 0 0 0 calc(var(--vu) * 1.5px) rgba(255, 210, 63, 0.32);
+    -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+    color: #ffe9c4;
+    text-align: center;
+    z-index: 6;
+    pointer-events: none;
 }
-#towerView .td-qc.show .td-qc-stamp { opacity: 1; transform: translate(-50%, 0) rotate(-7deg) scale(1); transition-delay: 0.18s; }
+#towerView .td-hint-title {
+    font-weight: 900;
+    font-size: calc(var(--vu) * 12px);
+    letter-spacing: calc(var(--vu) * 1.5px);
+    color: #ffd23f;
+    margin-bottom: calc(var(--vu) * 5px);
+}
+#towerView .td-hint-txt {
+    font-weight: 600;
+    font-size: calc(var(--vu) * 13px);
+    line-height: 1.42;
+}
+#towerView .td-hint-txt b { color: #ffffff; font-weight: 800; }
 
 /* ---------------- AUTO chip ---------------- */
 #towerView .td-autochip {
@@ -690,6 +716,66 @@ html.pc #towerView .td-stage { bottom: 0; }
 #towerView .td-complete-sub {
     font-weight: 700; font-size: calc(var(--vu) * 12.5px); line-height: 1.35;
     color: #ffe9c4; opacity: 0.92;
+}
+
+/* ---------------- БАШНЯ РУХНУЛА (итог проигрыша) ---------------- */
+#towerView .td-lose {
+    position: absolute;
+    left: calc(var(--vu) * var(--fx) * 1px);
+    top: 40%;
+    transform: translate(-50%, -50%);
+    z-index: 13;
+    pointer-events: none;
+    width: calc(var(--vu) * 370px);
+    max-width: calc(100% - 24px);
+    text-align: center;
+    animation: tdWinPop 0.3s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+#towerView .td-lose-card {
+    position: relative;
+    padding: calc(var(--vu) * 18px) calc(var(--vu) * 18px) calc(var(--vu) * 18px);
+    border-radius: calc(var(--vu) * 22px);
+    background: linear-gradient(180deg, #43226b 0%, #2a1748 65%, #1e1038 100%);
+    box-shadow: 0 calc(var(--vu) * 10px) calc(var(--vu) * 26px) rgba(8, 4, 30, 0.6),
+                inset 0 0 0 calc(var(--vu) * 2.5px) #ff6b5e,
+                inset 0 calc(var(--vu) * 3px) 0 rgba(255, 255, 255, 0.14);
+    display: flex; flex-direction: column; align-items: center; gap: calc(var(--vu) * 4px);
+}
+#towerView .td-lose-ico {
+    font-size: calc(var(--vu) * 34px);
+    line-height: 1;
+    margin-bottom: calc(var(--vu) * 2px);
+    filter: drop-shadow(0 calc(var(--vu) * 3px) calc(var(--vu) * 4px) rgba(0, 0, 0, 0.4));
+}
+#towerView .td-lose-title {
+    font-family: 'Arial Black', 'Segoe UI Black', Impact, 'Segoe UI', sans-serif;
+    font-size: calc(var(--vu) * 29px);
+    line-height: 1.05;
+    letter-spacing: calc(var(--vu) * 0.6px);
+    white-space: nowrap;
+    color: #ffffff;
+    -webkit-text-stroke: calc(var(--vu) * 3.5px) #7a1f36;
+    paint-order: stroke fill;
+    text-shadow: 0 calc(var(--vu) * 4px) 0 #7a1f36;
+}
+#towerView .td-lose-amt {
+    margin-top: calc(var(--vu) * 2px);
+    font-family: 'Arial Black', 'Segoe UI Black', Impact, 'Segoe UI', sans-serif;
+    font-size: calc(var(--vu) * 46px);
+    line-height: 1.05;
+    color: #ff9d8f;
+    -webkit-text-stroke: calc(var(--vu) * 4px) #241a52;
+    paint-order: stroke fill;
+    text-shadow: 0 calc(var(--vu) * 4px) 0 #241a52, 0 calc(var(--vu) * 8px) calc(var(--vu) * 10px) rgba(8, 4, 30, 0.5);
+    white-space: nowrap;
+}
+#towerView .td-lose-sub {
+    margin-top: calc(var(--vu) * 2px);
+    font-weight: 700;
+    font-size: calc(var(--vu) * 13px);
+    line-height: 1.35;
+    color: #ffe9c4;
+    opacity: 0.94;
 }
 @media (max-height: 560px) and (orientation: landscape) {
     #towerView .td-sheet { max-height: 98%; }
